@@ -2,17 +2,17 @@ import type { Span } from '@hahoe/core';
 import { describe, expect, it } from 'vitest';
 import { brnChecksum, createKoRuleDetector, ipv4, luhn, rrnChecksum } from '../src/index';
 
-// 시험용 번호. 체크섬만 맞춘 가짜 값이다.
+// Test numbers: fake values that only pass the checksum.
 const RRN = '900101-1234568';
 const BRN = '123-45-67891';
 const CARD = '4111-1111-1111-1111';
 
-describe('검증 함수', () => {
-  it('주민등록번호 체크섬', () => {
+describe('validators', () => {
+  it('resident registration number checksum', () => {
     expect(rrnChecksum(RRN)).toBe(true);
     expect(rrnChecksum('900101-1234567')).toBe(false);
   });
-  it('사업자등록번호 체크섬', () => {
+  it('business registration number checksum', () => {
     expect(brnChecksum(BRN)).toBe(true);
     expect(brnChecksum('123-45-67890')).toBe(false);
   });
@@ -34,7 +34,7 @@ const found = (text: string) =>
     score: s.score,
   }));
 
-describe('한국어 규칙', () => {
+describe('Korean rules', () => {
   it.each([
     ['주민번호 ' + RRN + ' 입니다', 'RRN', RRN],
     ['번호는 9001011234568이고', 'RRN', '9001011234568'],
@@ -56,20 +56,20 @@ describe('한국어 규칙', () => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
 
-  it('하이픈 있는 주민번호는 체크섬이 틀려도 낮은 점수로 남긴다(2020년 10월 이후 번호)', () => {
+  it('keeps a hyphenated RRN with a bad checksum at a lower score (issued since October 2020)', () => {
     const [r] = found('900101-3234567');
     expect(r).toMatchObject({ type: 'RRN', score: 0.8 });
   });
 
   it.each([
-    ['체크섬이 틀린 13자리', '주문번호 9001011234567'],
-    ['Luhn이 틀린 카드 꼴', '코드 4111-1111-1111-1112'],
-    ['계좌 낱말이 없는 숫자', '문서번호 123456-78-901234'],
-    ['여권 낱말이 없는 제품 코드', '모델 M123A4567 재고'],
-    ['단위가 붙은 수', '15주 1000원'],
-    ['쌍점 없는 라벨', '담당자 변경 요청'],
-    ['날짜', '2024-01-15 회의'],
-  ])('잡지 않는다: %s', (_, text) => {
+    ['13 digits with a bad checksum', '주문번호 9001011234567'],
+    ['card-like number failing Luhn', '코드 4111-1111-1111-1112'],
+    ['number without an account word', '문서번호 123456-78-901234'],
+    ['product code without a passport word', '모델 M123A4567 재고'],
+    ['numbers with units', '15주 1000원'],
+    ['label without a colon', '담당자 변경 요청'],
+    ['date', '2024-01-15 회의'],
+  ])('does not match: %s', (_, text) => {
     expect(found(text)).toEqual([]);
   });
 });

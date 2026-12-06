@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { alignTokens, chunkText, groupEntities } from '../src/index';
 
 describe('alignTokens', () => {
-  it('WordPiece 토큰을 원문 위치에 맞춘다', () => {
+  it('aligns WordPiece tokens to offsets in the text', () => {
     const text = '김민준 씨한테 010-1234';
     const tokens = ['[CLS]', '김민', '##준', '씨', '##한테', '010', '-', '123', '##4', '[SEP]'];
     const offsets = alignTokens(text, tokens);
@@ -11,13 +11,13 @@ describe('alignTokens', () => {
     ]);
   });
 
-  it('[UNK]는 낱말 하나를 덮고 뒤 토큰은 계속 맞는다', () => {
+  it('lets [UNK] cover one word and keeps later tokens aligned', () => {
     const text = '연락 😀😀 주세요';
     const offsets = alignTokens(text, ['연락', '[UNK]', '주', '##세요']);
     expect(offsets.map((o) => (o ? text.slice(o[0], o[1]) : null))).toEqual(['연락', '😀😀', '주', '세요']);
   });
 
-  it('제어·서식 문자(정규화가 지우는 것)를 건너뛴다', () => {
+  it('skips control and format characters that normalization removes', () => {
     const text = '홍​길동';
     const offsets = alignTokens(text, ['홍', '##길동']);
     expect(offsets).toEqual([
@@ -34,7 +34,7 @@ describe('groupEntities', () => {
     score,
   });
 
-  it('B·I를 묶고, 붙어 있는 같은 종류의 B는 이어 붙인다', () => {
+  it('groups B and I, and joins adjacent B tags of the same type', () => {
     const ents = groupEntities([
       { offset: null, label: 'O', score: 1 },
       at(0, 2, 'B-NAME', 0.8),
@@ -51,14 +51,14 @@ describe('groupEntities', () => {
     ]);
   });
 
-  it('띄어 있는 같은 종류의 B는 따로 둔다', () => {
+  it('keeps separated B tags of the same type apart', () => {
     const ents = groupEntities([at(0, 3, 'B-NAME'), at(4, 7, 'B-NAME')]);
     expect(ents).toHaveLength(2);
   });
 });
 
 describe('chunkText', () => {
-  it('조각을 이으면 원문이 되고, 각 조각은 maxChars 이하', () => {
+  it('returns pieces that join back into the text, none longer than maxChars', () => {
     const text = Array.from({ length: 40 }, (_, i) => `${i}번째 문장은 여기까지입니다.`).join(' ') + '\n끝';
     const chunks = chunkText(text, 120);
     expect(chunks.map((c) => c.text).join('')).toBe(text);
@@ -68,7 +68,7 @@ describe('chunkText', () => {
     }
   });
 
-  it('낱말 중간을 자르지 않는다', () => {
+  it('does not cut in the middle of a word', () => {
     const chunks = chunkText('가나다 라마바 사아자 차카타 파하', 10);
     for (const c of chunks.slice(0, -1)) expect(c.text.endsWith(' ')).toBe(true);
   });
