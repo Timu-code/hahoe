@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 /**
@@ -43,7 +43,7 @@ export default defineConfig({
         // Precache the page, the NER model and the WASM runtime. Revisions come from file contents,
         // so a new model or runtime replaces the old copy after the next deploy.
         globPatterns: ['**/*.{html,js,mjs,css,txt,json,wasm,onnx}'],
-        // The model (14.7 MB) and the WASM runtime (11 MB) exceed Workbox's 2 MiB default
+        // The model (14.7 MB) and the WASM runtime (14.3 MB) exceed Workbox's 2 MiB default
         maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
         clientsClaim: true,
         // A new version waits until every tab is closed: taking over a tab could break it mid-session
@@ -57,13 +57,17 @@ export default defineConfig({
   // The model worker uses code splitting, which needs ES module output
   worker: { format: 'es' },
   resolve: {
-    // Swap the onnxruntime-web that transformers.js imports for its WASM-only build.
-    // A model this small does not need WebGPU, and the runtime shrinks from 21.6 MB to 11 MB (gzip 5.1 MB → 2.9 MB).
-    alias: [{ find: /^onnxruntime-web$/, replacement: 'onnxruntime-web/wasm' }],
+    // Swap the onnxruntime-web build that transformers.js imports (v4 imports onnxruntime-web/webgpu)
+    // for the WASM-only build. A model this small does not need WebGPU, and the WebGPU build would add
+    // a 26.9 MB asyncify WASM. The browser's default device in transformers.js is wasm either way.
+    alias: [{ find: /^onnxruntime-web(\/webgpu)?$/, replacement: 'onnxruntime-web/wasm' }],
+    // Pick the build that loads its .wasm and .mjs from wasmPaths (public/ort/, set in src/model.worker.ts)
+    // instead of the bundle build, which would emit a second 14 MB copy of the .wasm into assets/.
+    conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions],
   },
   build: {
     target: 'es2022',
-    // The transformers.js chunk (about 540 KB) only loads in the model worker, so raise the warning limit
+    // The transformers.js chunk (about 460 KB) only loads in the model worker, so raise the warning limit
     chunkSizeWarningLimit: 600,
   },
 });

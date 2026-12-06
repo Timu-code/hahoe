@@ -1281,7 +1281,7 @@
       {
         "doc": "config-file",
         "type": "GENERIC_ID",
-        "value": "ADMIN_EMAIL"
+        "value": "MIN_EMAIL"
       }
     ]
   },
@@ -1937,7 +1937,7 @@
       {
         "doc": "config-file",
         "type": "GENERIC_ID",
-        "value": "ADMIN_EMAIL"
+        "value": "MIN_EMAIL"
       }
     ]
   }

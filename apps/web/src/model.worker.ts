@@ -21,8 +21,21 @@ const api = {
     // Load the model and the WASM runtime from this site only (no external requests). See npm run fetch-model.
     env.allowRemoteModels = false;
     env.allowLocalModels = true;
-    env.localModelPath = new URL('models/', opts.base).href;
-    env.useBrowserCache = opts.browserCache;
+    // transformers.js 4 skips the local lookup when localModelPath is an http(s) URL, so keep it relative.
+    // A blob worker cannot resolve relative URLs, so resolve them against the site root here.
+    env.localModelPath = 'models/';
+    const resolve = (path: string) => new URL(path, opts.base);
+    env.fetch = (input, init) => fetch(resolve(String(input)), init);
+    // Cache Storage keys hit the same problem, so wrap the cache transformers.js would open itself.
+    env.useBrowserCache = false;
+    env.useCustomCache = opts.browserCache;
+    if (opts.browserCache) {
+      const cache = await caches.open(env.cacheKey);
+      env.customCache = {
+        match: (key) => cache.match(resolve(key)),
+        put: (key, response) => cache.put(resolve(key), response),
+      };
+    }
     const wasm = env.backends.onnx.wasm!;
     wasm.wasmPaths = new URL('ort/', opts.base).href;
     wasm.numThreads = 1;

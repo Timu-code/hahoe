@@ -34,6 +34,9 @@ export async function createModelDetector(opts: ModelDetectorOptions = {}): Prom
     progress_callback: opts.progress as any,
   });
   const id2label: Record<string, string> = model.config.id2label;
+  // Token strings by id, to align tokens with the text (the tokenizer returns no offsets).
+  const idToToken = new Map<number, string>();
+  for (const [token, tokenId] of tokenizer.get_vocab() as Map<string, number>) idToToken.set(tokenId, token);
 
   async function detectChunk(text: string): Promise<Span[]> {
     const inputs = tokenizer(text, { truncation: true, max_length: 512 });
@@ -41,7 +44,7 @@ export async function createModelDetector(opts: ModelDetectorOptions = {}): Prom
     const [, n, numLabels] = logits.dims as number[];
     const data = logits.data as Float32Array;
     const ids = Array.from(inputs.input_ids.data as ArrayLike<bigint | number>, Number);
-    const tokens: string[] = tokenizer.model.convert_ids_to_tokens(ids);
+    const tokens = ids.map((i) => idToToken.get(i) ?? '[UNK]');
     const offsets = alignTokens(text, tokens);
 
     const preds: TokenPrediction[] = [];
