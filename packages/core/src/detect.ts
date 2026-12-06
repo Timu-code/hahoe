@@ -3,8 +3,8 @@ import type { Detector, Source, Span } from './types';
 const PRIORITY: Record<Source, number> = { user: 3, rule: 2, model: 1 };
 
 /**
- * 겹치는 곳을 하나만 남긴다.
- * 우선순위: 사용자 사전 > 규칙 > 모델, 같으면 점수가 높은 것, 그다음 긴 것.
+ * Keep one span wherever spans overlap.
+ * Priority: user dictionary > rules > model, then the higher score, then the longer span.
  */
 export function mergeSpans(spans: readonly Span[]): Span[] {
   const sorted = spans
@@ -23,7 +23,7 @@ export function mergeSpans(spans: readonly Span[]): Span[] {
   return kept.sort((a, b) => a.start - b.start);
 }
 
-/** 모든 탐지기를 돌리고 겹치는 곳을 정리한다. */
+/** Run every detector and resolve overlaps. */
 export async function detectAll(text: string, detectors: readonly Detector[]): Promise<Span[]> {
   const results = await Promise.all(detectors.map((d) => d.detect(text)));
   return mergeSpans(results.flat());

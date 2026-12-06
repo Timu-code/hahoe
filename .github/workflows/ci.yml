@@ -1,7 +1,7 @@
-# 커밋을 올릴 때마다 Windows(개발 환경), Linux, macOS에서 테스트한다.
-# 탐지 모델(14.7MB)은 고정된 revision에서 받아 실제로 돌리고, 평가 세트도 다시 돌린다.
-# 비공개 저장소에서는 Actions 사용 시간이 차감된다(Windows 2배, macOS 10배).
-# 그래서 문서만 바꾼 커밋은 건너뛰고, 같은 브랜치에 새로 올리면 이전 실행을 취소한다.
+# Test on Windows (the development machine), Linux and macOS on every push.
+# The NER model (14.7 MB) is fetched at a pinned revision and actually run, and the evaluation set is rerun.
+# Actions minutes count against the plan on a private repository (Windows 2x, macOS 10x),
+# so docs-only commits are skipped and a newer push to the same branch cancels the older run.
 name: CI
 
 on:
@@ -31,24 +31,24 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: 설치
+      - name: Install
         run: npm ci
-      - name: 타입 검사
+      - name: Type check
         run: npm run typecheck
-      - name: 탐지 모델 캐시
+      - name: Cache the NER model
         uses: actions/cache@v6
         with:
           path: apps/web/public/models
           key: model-${{ runner.os }}-${{ hashFiles('scripts/fetch-model.mjs') }}
-      - name: 탐지 모델과 WASM 실행 파일 받기
+      - name: Fetch the NER model and WASM runtime
         run: npm run fetch-model
-      - name: 테스트 (실제 모델 포함)
+      - name: Test (including the real model)
         run: npm test
-      - name: 평가
+      - name: Evaluate
         run: npm run eval
-      - name: 평가 결과가 저장된 것과 다른지
-        # 운영체제에 따라 모델 점수가 미세하게 달라 경계의 결과가 바뀔 수 있어, 실패로 두지 않고 보여만 준다.
+      - name: Compare evaluation results with the committed ones
+        # Model scores can differ slightly by OS and flip borderline cases, so only warn instead of failing.
         shell: bash
-        run: git diff --stat --exit-code eval/results || echo "::warning::eval/results가 저장된 결과와 다르다"
-      - name: 페이지 빌드
+        run: git diff --stat --exit-code eval/results || echo "::warning::eval/results differ from the committed results"
+      - name: Build the page
         run: npm run build

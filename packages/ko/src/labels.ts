@@ -1,9 +1,10 @@
 /**
- * 종류 이름은 탐지 모델(atonlee/koelectra-ko-pii-ner)의 라벨을 따른다.
- * BRN(사업자등록번호)과 CUSTOM(사용자 사전)은 규칙·사용자 전용이다.
+ * Type names follow the labels of the NER model (atonlee/koelectra-ko-pii-ner).
+ * BRN (business registration number) and CUSTOM (user dictionary) come only from rules and the user.
+ * Values are the Korean names used in placeholders, e.g. NAME → [이름1].
  */
 export const LABELS: Readonly<Record<string, string>> = {
-  // 그 자체로 사람을 특정한다
+  // Identify a person on their own
   RRN: '주민번호',
   ALIEN_ID: '외국인번호',
   PASSPORT: '여권번호',
@@ -14,7 +15,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   CVC: 'CVC',
   ACCOUNT_NUMBER: '계좌번호',
   SECRET: '비밀정보',
-  // 다른 정보와 합치면 사람을 특정한다
+  // Identify a person when combined with other data
   NAME: '이름',
   PHONE: '전화',
   EMAIL: '이메일',
@@ -29,13 +30,13 @@ export const LABELS: Readonly<Record<string, string>> = {
   DEPARTMENT: '부서',
   POSITION: '직책',
   ATTRIBUTE: '속성',
-  // 개인정보로 보지 않는다
+  // Not treated as personal data
   PLACE: '장소',
   ORGANIZATION: '기관',
   DATE: '날짜',
   TIME: '시간',
   QUANTITY: '수량',
-  // 규칙·사용자 전용
+  // Rules and user dictionary only
   BRN: '사업자번호',
   CUSTOM: '비공개',
 };
@@ -49,7 +50,7 @@ export const TIERS = {
   none: ['PLACE', 'ORGANIZATION', 'DATE', 'TIME', 'QUANTITY'],
 } as const;
 
-/** 부서·직책은 가리면 AI 답변이 쓸모없어지기 쉬워서 기본으로는 남긴다. */
+/** Departments and positions stay visible by default: masking them often makes the AI answer useless. */
 export const DEFAULT_TYPES: ReadonlySet<string> = new Set([
   ...TIERS.tier1,
   ...TIERS.tier2.filter((t) => t !== 'DEPARTMENT' && t !== 'POSITION'),

@@ -7,8 +7,8 @@ export interface Entry {
 }
 
 /**
- * 원래 값 ↔ 자리표시자 대응표. 같은 값은 같은 자리표시자를 받는다.
- * 메모리에만 있고, 어디에도 저장하지 않는다.
+ * Mapping between original values and placeholders. The same value always gets the same placeholder.
+ * It lives in memory only and is never stored anywhere.
  */
 export class MaskSession {
   private readonly byTag = new Map<string, Entry>();
@@ -60,14 +60,14 @@ export interface MaskResult {
   spans: MaskedSpan[];
 }
 
-/** spans 자리를 자리표시자로 바꾼다. 번호는 글에 나오는 순서대로 붙는다. */
+/** Replace each span with a placeholder. Numbers follow the order of appearance in the text. */
 export function mask(text: string, spans: readonly Span[], session: MaskSession): MaskResult {
   const sorted = [...spans].sort((a, b) => a.start - b.start);
   let out = '';
   let pos = 0;
   const used: MaskedSpan[] = [];
   for (const s of sorted) {
-    if (s.start < pos) continue; // 겹침은 mergeSpans에서 정리해야 한다
+    if (s.start < pos) continue; // overlaps should already be resolved by mergeSpans
     const tag = session.tagFor(text.slice(s.start, s.end), s.type);
     out += text.slice(pos, s.start) + tag;
     pos = s.end;
@@ -79,15 +79,15 @@ export function mask(text: string, spans: readonly Span[], session: MaskSession)
 export interface RestoreResult {
   text: string;
   restored: number;
-  /** 대응표에 없는 자리표시자 */
+  /** Placeholders that are not in the mapping */
   unknown: string[];
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * AI 답변 속 자리표시자를 원래 값으로 되돌린다.
- * AI가 바꿔 쓴 모양([이름 1], 【이름1】, ［이름1］)도 찾는다.
+ * Turn placeholders in an AI answer back into the original values.
+ * Also matches forms the AI rewrote ([이름 1], 【이름1】, ［이름1］).
  */
 export function restore(text: string, session: MaskSession): RestoreResult {
   const labels = [...new Set(session.entries.map((e) => session.pack.label(e.type)))];

@@ -1,14 +1,14 @@
-// 탐지 모델과 onnxruntime-web 실행 파일을 apps/web/public/ 아래에 놓는다.
-// 페이지가 이 파일들을 같은 사이트에서 받게 해서, 외부로 나가는 요청이 없게 한다.
-//   node scripts/fetch-model.mjs          이미 있으면 건너뜀
-//   node scripts/fetch-model.mjs --force  다시 받음
+// Put the NER model and the onnxruntime-web runtime under apps/web/public/.
+// The page then loads these files from its own site and makes no external requests.
+//   node scripts/fetch-model.mjs          skip files that already exist
+//   node scripts/fetch-model.mjs --force  download again
 import { copyFile, mkdir, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MODEL_ID = 'atonlee/koelectra-ko-pii-ner';
-const REVISION = '1e75c01e707232401883cf364151bbe2e560c708'; // packages/ko/src/model.ts와 같아야 한다
+const REVISION = '1e75c01e707232401883cf364151bbe2e560c708'; // must match packages/ko/src/model.ts
 const FILES = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx', 'README.md'];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,7 +27,7 @@ async function fetchModel() {
   for (const file of FILES) {
     const dest = join(publicDir, 'models', MODEL_ID, file);
     if (!force && (await exists(dest))) {
-      console.log(`있음  ${file}`);
+      console.log(`exists      ${file}`);
       continue;
     }
     const url = `https://huggingface.co/${MODEL_ID}/resolve/${REVISION}/${file}`;
@@ -36,20 +36,20 @@ async function fetchModel() {
     const buf = Buffer.from(await res.arrayBuffer());
     await mkdir(dirname(dest), { recursive: true });
     await writeFile(dest, buf);
-    console.log(`받음  ${file} (${(buf.length / 1e6).toFixed(1)} MB)`);
+    console.log(`downloaded  ${file} (${(buf.length / 1e6).toFixed(1)} MB)`);
   }
 }
 
-// transformers.js가 쓰는 onnxruntime-web의 WASM 전용 판(WebGPU 없는 판, 11MB / gzip 2.9MB)
+// WASM-only build of the onnxruntime-web used by transformers.js (no WebGPU, 11 MB / gzip 2.9 MB)
 async function copyOrt() {
   const require = createRequire(join(root, 'apps', 'web', 'package.json'));
-  // package.json은 exports에 없어서 진입 파일(dist/ort.min.js)로 위치를 찾는다
+  // package.json is not in its exports, so find the folder through the entry file (dist/ort.min.js)
   const ortDist = dirname(require.resolve('onnxruntime-web'));
   const destDir = join(publicDir, 'ort');
   await mkdir(destDir, { recursive: true });
   for (const file of ['ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs']) {
     await copyFile(join(ortDist, file), join(destDir, file));
-    console.log(`복사  ort/${file}`);
+    console.log(`copied      ort/${file}`);
   }
 }
 

@@ -41,13 +41,13 @@ const SOURCE_NAME = { user: '직접 등록', rule: '규칙', model: '모델' } a
 
 const rules = createKoRuleDetector();
 let model: Detector | null = null;
-/** 가린 글을 복사할 때 확정되는 대응표 */
+/** Mapping fixed when the masked text is copied */
 let committed = new MaskSession(ko);
-/** 화면에 보이는 가린 글의 대응표(확정 전) */
+/** Mapping behind the masked text on screen, not yet fixed */
 let pending = committed.clone();
 let spans: Span[] = [];
 const enabledTypes = new Set(DEFAULT_TYPES);
-/** 사용자가 누른 값별 켜고 끄기. 키: 종류 + 값 */
+/** Per-value on/off choices the user clicked. Key: type + value */
 const overrides = new Map<string, boolean>();
 let runId = 0;
 
@@ -69,7 +69,7 @@ async function runDetection() {
   const text = els.source.value;
   const detectors = [dictionaryDetector(), rules, ...(model ? [model] : [])];
   const found = text.trim() ? await detectAll(text, detectors) : [];
-  if (id !== runId) return; // 그사이 입력이 바뀌었다
+  if (id !== runId) return; // the input changed in the meantime
   spans = found;
   render();
 }
@@ -105,7 +105,7 @@ function render() {
 
 function renderRestore() {
   const answer = els.answer.value;
-  // 아직 복사 전이면 화면에 보이는 대응표로 되돌린다
+  // Before the first copy, restore with the mapping shown on screen
   const session = committed.size > 0 ? committed : pending;
   const r = restore(answer, session);
   els.restored.value = r.text;
@@ -194,14 +194,14 @@ function debounce(fn: () => void, ms: number) {
   };
 }
 
-/** transformers.js(약 500KB)는 따로 받아서, 그동안에도 규칙으로 바로 찾게 한다. */
+/** transformers.js (about 500 KB) loads separately, so the rules can find matches in the meantime. */
 async function loadModel() {
   try {
     const [{ env }, { createModelDetector }] = await Promise.all([
       import('@huggingface/transformers'),
       import('@hahoe/ko/model'),
     ]);
-    // 모델과 WASM 실행 파일을 이 사이트에서 받는다(외부 요청 없음). npm run fetch-model 참고.
+    // Load the model and the WASM runtime from this site (no external requests). See npm run fetch-model.
     const base = new URL('./', document.baseURI);
     env.allowRemoteModels = false;
     env.allowLocalModels = true;
