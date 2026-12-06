@@ -4,6 +4,6 @@ dist/
 .DS_Store
 .vite/
 
-# npm run fetch-model 이 받는 파일(고정된 revision에서 다시 받을 수 있다)
+# Files fetched by npm run fetch-model (reproducible from the pinned revision)
 apps/web/public/models/
 apps/web/public/ort/
