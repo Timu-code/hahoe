@@ -19,7 +19,7 @@ concurrency:
 
 env:
   # Skip the CUDA download of onnxruntime-node on Linux x64 (see ci.yml)
-  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+  ONNXRUNTIME_NODE_INSTALL: skip
 
 jobs:
   build:
