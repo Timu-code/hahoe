@@ -22,3 +22,5 @@ export { DEFAULT_TYPES, LABELS, label, TIERS } from './labels';
 export { adjustFollowing, finalSound } from './particles';
 export type { FinalSound } from './particles';
 export { accountDigits, brnChecksum, ipv4, luhn, rrnChecksum, validators } from './validators';
+export { alignTokens, chunkText, groupEntities } from './align';
+export type { Chunk, Entity, Offset, TokenPrediction } from './align';
