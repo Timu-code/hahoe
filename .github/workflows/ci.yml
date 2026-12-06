@@ -52,7 +52,9 @@ jobs:
       - name: Evaluate
         run: npm run eval
       - name: Compare evaluation results with the committed ones
-        # Model scores can differ slightly by OS and flip borderline cases, so only warn instead of failing.
+        # The committed results come from Windows. Linux and macOS builds of ONNX Runtime give slightly
+        # different scores that flip a borderline span or two, so compare on Windows only, and only warn.
+        if: runner.os == 'Windows'
         shell: bash
         run: git diff --stat --exit-code eval/results || echo "::warning::eval/results differ from the committed results"
       - name: Build the page
