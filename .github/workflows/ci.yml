@@ -17,9 +17,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # onnxruntime-node (transformers.js in Node) downloads CUDA binaries during install on Linux x64,
-  # and that download returns 404 for the pinned version. This project only runs on the CPU.
-  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+  # On Linux x64, installing onnxruntime-node (transformers.js in Node) also downloads its CUDA 12
+  # binaries from NuGet (236 MB for 1.30). This project only runs on the CPU, so skip them.
+  ONNXRUNTIME_NODE_INSTALL: skip
 
 jobs:
   test:
