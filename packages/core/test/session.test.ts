@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { mask, MaskSession, restore, type LanguagePack, type Span } from '../src/index';
+
+const pack: LanguagePack = {
+  id: 'test',
+  label: (t) => ({ NAME: '이름', PHONE: '전화' })[t] ?? '비공개',
+  defaultTypes: new Set(['NAME', 'PHONE']),
+};
+
+const span = (start: number, end: number, type: string, source: Span['source'], score = 0.9): Span => ({
+  start,
+  end,
+  type,
+  source,
+  score,
+});
+
+describe('mask · restore', () => {
+  const text = '홍길동(010-1234-5678)에게 홍길동 건을 전달';
+  const spans = [span(0, 3, 'NAME', 'model'), span(4, 17, 'PHONE', 'rule'), span(21, 24, 'NAME', 'model')];
+
+  it('같은 값은 같은 자리표시자, 번호는 나오는 순서대로', () => {
+    const session = new MaskSession(pack);
+    const { masked } = mask(text, spans, session);
+    expect(masked).toBe('[이름1]([전화1])에게 [이름1] 건을 전달');
+    expect(session.size).toBe(2);
+  });
+
+  it('AI가 바꿔 쓴 자리표시자도 되돌리고, 모르는 것은 그대로 둔다', () => {
+    const session = new MaskSession(pack);
+    mask(text, spans, session);
+    const r = restore('[이름 1]님께 【전화1】로 연락하고 [이름2]도 확인', session);
+    expect(r.text).toBe('홍길동님께 010-1234-5678로 연락하고 [이름2]도 확인');
+    expect(r.restored).toBe(2);
+    expect(r.unknown).toEqual(['[이름2]']);
+  });
+
+  it('언어 팩이 뒤에 오는 글을 고칠 수 있다', () => {
+    const withFix: LanguagePack = { ...pack, adjustFollowing: (_v, f) => (f.startsWith('가') ? { length: 1, text: '이' } : null) };
+    const session = new MaskSession(withFix);
+    mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
+    expect(restore('[이름1]가 왔다', session).text).toBe('홍길동이 왔다');
+  });
+
+  it('clone은 원래 대응표를 건드리지 않는다', () => {
+    const session = new MaskSession(pack);
+    const copy = session.clone();
+    mask(text, spans, copy);
+    expect(session.size).toBe(0);
+    expect(copy.size).toBe(2);
+  });
+});

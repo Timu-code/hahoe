@@ -2,3 +2,5 @@ export type { Detector, LanguagePack, Replacement, Source, Span } from './types'
 export { detectAll, mergeSpans } from './detect';
 export { createDictionaryDetector, createRuleDetector } from './rules';
 export type { DictionaryEntry, RuleSpec, Validator } from './rules';
+export { mask, MaskSession, restore } from './session';
+export type { Entry, MaskedSpan, MaskResult, RestoreResult } from './session';
