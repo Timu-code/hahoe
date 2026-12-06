@@ -72,6 +72,17 @@ test('sends nothing to other origins and keeps the model worker under the page C
   expect(verdict).toBe('blocked by connect-src');
 });
 
+test.describe('without a service worker', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('still downloads the model once', async ({ page, request }) => {
+    await page.goto('/');
+    await waitUntilReady(page);
+    await maskExample(page);
+    expect((await hits(request))[MODEL]).toBe(1);
+  });
+});
+
 test('downloads the model and runtime once, then opens and detects offline', async ({ page, request }) => {
   await page.goto('/');
   await waitUntilReady(page);
