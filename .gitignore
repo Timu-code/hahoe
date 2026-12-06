@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.vite/
+
+# npm run fetch-model 이 받는 파일(고정된 revision에서 다시 받을 수 있다)
+apps/web/public/models/
+apps/web/public/ort/

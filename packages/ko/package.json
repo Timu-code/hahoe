@@ -1,0 +1,22 @@
+{
+  "name": "@hahoe/ko",
+  "version": "0.1.0",
+  "description": "Hahoe 한국어 팩: 규칙, 조사 보정, 탐지 모델 연결",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts"
+  },
+  "dependencies": {
+    "@hahoe/core": "*"
+  },
+  "peerDependencies": {
+    "@huggingface/transformers": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@huggingface/transformers": {
+      "optional": true
+    }
+  }
+}
