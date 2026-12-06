@@ -28,7 +28,7 @@ AI 답변  [이름1]는 [전화1]로 안내 문자를 받으시게 됩니다.
 
 ## 써 보기
 
-[Node.js](https://nodejs.org) 22.12 이상이 필요하다(24 LTS 권장).
+[Node.js](https://nodejs.org) 22.12 이상이 필요하다(최신 LTS 권장).
 
 ```
 git clone https://github.com/Timu-code/hahoe.git
