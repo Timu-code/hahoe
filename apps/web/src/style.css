@@ -1,0 +1,331 @@
+:root {
+  --bg: #f5f3ee;
+  --card: #fffdf9;
+  --ink: #1f1d1a;
+  --muted: #6b665e;
+  --line: #dcd6cb;
+  --accent: #8a3a28;
+  --accent-ink: #fffaf5;
+  --mark-on: #f0d6c6;
+  --mark-on-ink: #5a2414;
+  --mark-off: #ece8df;
+  --ok: #2f6b3a;
+  --warn: #9a5b00;
+  --radius: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+  word-break: keep-all;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 32px 24px 48px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.3;
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.brand h1 {
+  font-size: 28px;
+  letter-spacing: -0.01em;
+}
+
+.brand p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.status {
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status[data-state='ready'] {
+  color: var(--ok);
+  border-color: #b9d4bd;
+}
+
+.status[data-state='error'] {
+  color: var(--warn);
+  border-color: #e3c79a;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pane {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pane-head h2 {
+  font-size: 16px;
+}
+
+.step {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-right: 6px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+textarea,
+input[type='text'] {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+textarea {
+  min-height: 200px;
+  resize: vertical;
+}
+
+textarea[readonly] {
+  background: #faf8f4;
+}
+
+textarea:focus,
+input:focus,
+button:focus-visible,
+mark:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  border-radius: 8px;
+  padding: 5px 14px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+button.primary:hover {
+  background: #73301f;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--muted);
+}
+
+button.ghost:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.options {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.options summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0 12px;
+  font-size: 14px;
+}
+
+.types label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.types .group {
+  flex-basis: 100%;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.sub {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.count {
+  margin-left: 6px;
+  font-weight: 400;
+}
+
+.hint,
+.note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.note {
+  margin: 8px 0 0;
+  min-height: 1.6em;
+}
+
+.preview {
+  margin-top: 8px;
+  min-height: 64px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.preview:empty::before {
+  content: '원문을 넣으면 찾은 곳이 여기에 표시됩니다.';
+  color: var(--muted);
+  font-size: 13px;
+}
+
+mark {
+  border-radius: 4px;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+mark.on {
+  background: var(--mark-on);
+  color: var(--mark-on-ink);
+}
+
+mark.off {
+  background: var(--mark-off);
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: #b8b1a4;
+}
+
+mark::after {
+  content: attr(data-label);
+  margin-left: 3px;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.mapping {
+  margin-top: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+td:first-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+table:has(tbody:empty) {
+  display: none;
+}
+
+footer {
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+footer p {
+  margin: 0 0 6px;
+}
+
+footer a {
+  color: inherit;
+}
