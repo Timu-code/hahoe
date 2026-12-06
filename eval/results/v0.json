@@ -1,0 +1,1944 @@
+[
+  {
+    "mode": "규칙만",
+    "occurrences": [
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "이서연",
+        "start": 13,
+        "end": 16,
+        "status": "missed"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 21,
+        "end": 24,
+        "status": "missed"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 133,
+        "end": 136,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 164,
+        "end": 167,
+        "status": "missed"
+      },
+      {
+        "doc": "support-refund",
+        "type": "PHONE",
+        "value": "010-1234-5678",
+        "start": 29,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "EMAIL",
+        "value": "gildong.hong@example.com",
+        "start": 44,
+        "end": 68,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "ACCOUNT_NUMBER",
+        "value": "123456-78-901234",
+        "start": 110,
+        "end": 126,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "ADDRESS",
+        "value": "서울특별시 마포구 독막로 999 3층",
+        "start": 143,
+        "end": 163,
+        "status": "missed"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "김민수",
+        "start": 34,
+        "end": 37,
+        "status": "missed"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "김민수",
+        "start": 178,
+        "end": 181,
+        "status": "missed"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "박지훈",
+        "start": 42,
+        "end": 45,
+        "status": "missed"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "박지훈",
+        "start": 73,
+        "end": 76,
+        "status": "missed"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "최유진",
+        "start": 50,
+        "end": 53,
+        "status": "missed"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "최유진",
+        "start": 122,
+        "end": 125,
+        "status": "missed"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "PHONE",
+        "value": "010-9876-5432",
+        "start": 97,
+        "end": 110,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "IP_ADDRESS",
+        "value": "10.0.3.15",
+        "start": 130,
+        "end": 139,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "NAME",
+        "value": "정하늘",
+        "start": 3,
+        "end": 6,
+        "status": "missed"
+      },
+      {
+        "doc": "self-intro",
+        "type": "NAME",
+        "value": "정하늘",
+        "start": 95,
+        "end": 98,
+        "status": "missed"
+      },
+      {
+        "doc": "self-intro",
+        "type": "BIRTHDATE",
+        "value": "1999년 4월 2일",
+        "start": 11,
+        "end": 22,
+        "status": "missed"
+      },
+      {
+        "doc": "self-intro",
+        "type": "PHONE",
+        "value": "010 2345 6789",
+        "start": 113,
+        "end": 126,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "EMAIL",
+        "value": "haneul.jung@example.com",
+        "start": 134,
+        "end": 157,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "윤서아",
+        "start": 22,
+        "end": 25,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "BIRTHDATE",
+        "value": "2010. 5. 21.",
+        "start": 33,
+        "end": 45,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "윤재석",
+        "start": 51,
+        "end": 54,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "PHONE",
+        "value": "010-4567-8912",
+        "start": 56,
+        "end": 69,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "서아",
+        "start": 71,
+        "end": 73,
+        "status": "missed"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "강도윤",
+        "start": 95,
+        "end": 98,
+        "status": "missed"
+      },
+      {
+        "doc": "server-log",
+        "type": "USER_ID",
+        "value": "quiet_owl22",
+        "start": 46,
+        "end": 57,
+        "status": "missed"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "203.0.113.42",
+        "start": 61,
+        "end": 73,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "203.0.113.42",
+        "start": 92,
+        "end": 104,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "SECRET",
+        "value": "Tr0ub4dor&3",
+        "start": 165,
+        "end": 176,
+        "status": "missed"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "10.0.0.12",
+        "start": 177,
+        "end": 186,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "민재",
+        "start": 0,
+        "end": 2,
+        "status": "missed"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "민재",
+        "start": 58,
+        "end": 60,
+        "status": "missed"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "수빈",
+        "start": 18,
+        "end": 20,
+        "status": "missed"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "수빈",
+        "start": 87,
+        "end": 89,
+        "status": "missed"
+      },
+      {
+        "doc": "group-chat",
+        "type": "PHONE",
+        "value": "01033334444",
+        "start": 41,
+        "end": 52,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "VEHICLE_NUMBER",
+        "value": "12가 3456",
+        "start": 72,
+        "end": 80,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "ACCOUNT_NUMBER",
+        "value": "3333-01-2345678",
+        "start": 101,
+        "end": 116,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "임수빈",
+        "start": 118,
+        "end": 121,
+        "status": "missed"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "NAME",
+        "value": "서준호",
+        "start": 16,
+        "end": 19,
+        "status": "missed"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "RRN",
+        "value": "771122-1543211",
+        "start": 28,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "ADDRESS",
+        "value": "경기도 성남시 분당구 판교역로 998",
+        "start": 48,
+        "end": 68,
+        "status": "missed"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "NAME",
+        "value": "신예린",
+        "start": 74,
+        "end": 77,
+        "status": "missed"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "RRN",
+        "value": "020507-4123451",
+        "start": 86,
+        "end": 100,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "PHONE",
+        "value": "031-123-4567",
+        "start": 107,
+        "end": 119,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "NAME",
+        "value": "권태양",
+        "start": 14,
+        "end": 17,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "BIRTHDATE",
+        "value": "1981. 7. 9.",
+        "start": 35,
+        "end": 46,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "NAME",
+        "value": "김지원",
+        "start": 73,
+        "end": 76,
+        "status": "missed"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "CARD_NUMBER",
+        "value": "9410-1234-5678-9010",
+        "start": 90,
+        "end": 109,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "CARD_EXPIRY",
+        "value": "08/29",
+        "start": 116,
+        "end": 121,
+        "status": "missed"
+      },
+      {
+        "doc": "job-application",
+        "type": "NAME",
+        "value": "황보민",
+        "start": 11,
+        "end": 14,
+        "status": "caught"
+      },
+      {
+        "doc": "job-application",
+        "type": "EMAIL",
+        "value": "bomin.hwangbo@example.net",
+        "start": 20,
+        "end": 45,
+        "status": "caught"
+      },
+      {
+        "doc": "job-application",
+        "type": "PHONE",
+        "value": "010-5555-1212",
+        "start": 51,
+        "end": 64,
+        "status": "caught"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "NAME",
+        "value": "남궁하은",
+        "start": 22,
+        "end": 26,
+        "status": "missed"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "ADDRESS",
+        "value": "부산광역시 해운대구 센텀중앙로 997 1204호",
+        "start": 31,
+        "end": 57,
+        "status": "missed"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "PHONE",
+        "value": "010-7777-8888",
+        "start": 62,
+        "end": 75,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "BRN",
+        "value": "214-86-12341",
+        "start": 28,
+        "end": 40,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "NAME",
+        "value": "장민재",
+        "start": 47,
+        "end": 50,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "PHONE",
+        "value": "010-2222-3333",
+        "start": 59,
+        "end": 72,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "EMAIL",
+        "value": "tax@barun-food.example",
+        "start": 83,
+        "end": 105,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "한지우",
+        "start": 19,
+        "end": 22,
+        "status": "missed"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PASSPORT",
+        "value": "M123A4567",
+        "start": 29,
+        "end": 38,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "HAN JIWOO",
+        "start": 44,
+        "end": 53,
+        "status": "missed"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "오민준",
+        "start": 59,
+        "end": 62,
+        "status": "missed"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PASSPORT",
+        "value": "M98765432",
+        "start": 69,
+        "end": 78,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PHONE",
+        "value": "070-1234-5678",
+        "start": 87,
+        "end": 100,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "NAME",
+        "value": "백승현",
+        "start": 9,
+        "end": 12,
+        "status": "missed"
+      },
+      {
+        "doc": "car-rental",
+        "type": "DRIVER_LICENSE",
+        "value": "서울 13-654321-21",
+        "start": 20,
+        "end": 35,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "VEHICLE_NUMBER",
+        "value": "123나4567",
+        "start": 40,
+        "end": 48,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "CARD_NUMBER",
+        "value": "4518-4421-3355-7026",
+        "start": 55,
+        "end": 74,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "NAME",
+        "value": "응우옌 반 안",
+        "start": 15,
+        "end": 22,
+        "status": "missed"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "ALIEN_ID",
+        "value": "920314-5234567",
+        "start": 32,
+        "end": 46,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "RRN",
+        "value": "210305-3847261",
+        "start": 70,
+        "end": 84,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "PHONE",
+        "value": "010-3456-7890",
+        "start": 99,
+        "end": 112,
+        "status": "caught"
+      },
+      {
+        "doc": "config-file",
+        "type": "IP_ADDRESS",
+        "value": "192.168.0.10",
+        "start": 30,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "config-file",
+        "type": "SECRET",
+        "value": "qwer1234!@",
+        "start": 69,
+        "end": 79,
+        "status": "missed"
+      },
+      {
+        "doc": "config-file",
+        "type": "EMAIL",
+        "value": "ops-team@example.com",
+        "start": 92,
+        "end": 112,
+        "status": "caught"
+      }
+    ],
+    "falsePositives": []
+  },
+  {
+    "mode": "모델만",
+    "occurrences": [
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "이서연",
+        "start": 13,
+        "end": 16,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 21,
+        "end": 24,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 133,
+        "end": 136,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 164,
+        "end": 167,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "PHONE",
+        "value": "010-1234-5678",
+        "start": 29,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "EMAIL",
+        "value": "gildong.hong@example.com",
+        "start": 44,
+        "end": 68,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "ACCOUNT_NUMBER",
+        "value": "123456-78-901234",
+        "start": 110,
+        "end": 126,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "ADDRESS",
+        "value": "서울특별시 마포구 독막로 999 3층",
+        "start": 143,
+        "end": 163,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "김민수",
+        "start": 34,
+        "end": 37,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "김민수",
+        "start": 178,
+        "end": 181,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "박지훈",
+        "start": 42,
+        "end": 45,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "박지훈",
+        "start": 73,
+        "end": 76,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "최유진",
+        "start": 50,
+        "end": 53,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "최유진",
+        "start": 122,
+        "end": 125,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "PHONE",
+        "value": "010-9876-5432",
+        "start": 97,
+        "end": 110,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "IP_ADDRESS",
+        "value": "10.0.3.15",
+        "start": 130,
+        "end": 139,
+        "status": "missed"
+      },
+      {
+        "doc": "self-intro",
+        "type": "NAME",
+        "value": "정하늘",
+        "start": 3,
+        "end": 6,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "NAME",
+        "value": "정하늘",
+        "start": 95,
+        "end": 98,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "BIRTHDATE",
+        "value": "1999년 4월 2일",
+        "start": 11,
+        "end": 22,
+        "status": "partial"
+      },
+      {
+        "doc": "self-intro",
+        "type": "PHONE",
+        "value": "010 2345 6789",
+        "start": 113,
+        "end": 126,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "EMAIL",
+        "value": "haneul.jung@example.com",
+        "start": 134,
+        "end": 157,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "윤서아",
+        "start": 22,
+        "end": 25,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "BIRTHDATE",
+        "value": "2010. 5. 21.",
+        "start": 33,
+        "end": 45,
+        "status": "missed"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "윤재석",
+        "start": 51,
+        "end": 54,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "PHONE",
+        "value": "010-4567-8912",
+        "start": 56,
+        "end": 69,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "서아",
+        "start": 71,
+        "end": 73,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "강도윤",
+        "start": 95,
+        "end": 98,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "USER_ID",
+        "value": "quiet_owl22",
+        "start": 46,
+        "end": 57,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "203.0.113.42",
+        "start": 61,
+        "end": 73,
+        "status": "partial"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "203.0.113.42",
+        "start": 92,
+        "end": 104,
+        "status": "partial"
+      },
+      {
+        "doc": "server-log",
+        "type": "SECRET",
+        "value": "Tr0ub4dor&3",
+        "start": 165,
+        "end": 176,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "10.0.0.12",
+        "start": 177,
+        "end": 186,
+        "status": "missed"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "민재",
+        "start": 0,
+        "end": 2,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "민재",
+        "start": 58,
+        "end": 60,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "수빈",
+        "start": 18,
+        "end": 20,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "수빈",
+        "start": 87,
+        "end": 89,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "PHONE",
+        "value": "01033334444",
+        "start": 41,
+        "end": 52,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "VEHICLE_NUMBER",
+        "value": "12가 3456",
+        "start": 72,
+        "end": 80,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "ACCOUNT_NUMBER",
+        "value": "3333-01-2345678",
+        "start": 101,
+        "end": 116,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "임수빈",
+        "start": 118,
+        "end": 121,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "NAME",
+        "value": "서준호",
+        "start": 16,
+        "end": 19,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "RRN",
+        "value": "771122-1543211",
+        "start": 28,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "ADDRESS",
+        "value": "경기도 성남시 분당구 판교역로 998",
+        "start": 48,
+        "end": 68,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "NAME",
+        "value": "신예린",
+        "start": 74,
+        "end": 77,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "RRN",
+        "value": "020507-4123451",
+        "start": 86,
+        "end": 100,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "PHONE",
+        "value": "031-123-4567",
+        "start": 107,
+        "end": 119,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "NAME",
+        "value": "권태양",
+        "start": 14,
+        "end": 17,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "BIRTHDATE",
+        "value": "1981. 7. 9.",
+        "start": 35,
+        "end": 46,
+        "status": "missed"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "NAME",
+        "value": "김지원",
+        "start": 73,
+        "end": 76,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "CARD_NUMBER",
+        "value": "9410-1234-5678-9010",
+        "start": 90,
+        "end": 109,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "CARD_EXPIRY",
+        "value": "08/29",
+        "start": 116,
+        "end": 121,
+        "status": "missed"
+      },
+      {
+        "doc": "job-application",
+        "type": "NAME",
+        "value": "황보민",
+        "start": 11,
+        "end": 14,
+        "status": "caught"
+      },
+      {
+        "doc": "job-application",
+        "type": "EMAIL",
+        "value": "bomin.hwangbo@example.net",
+        "start": 20,
+        "end": 45,
+        "status": "caught"
+      },
+      {
+        "doc": "job-application",
+        "type": "PHONE",
+        "value": "010-5555-1212",
+        "start": 51,
+        "end": 64,
+        "status": "caught"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "NAME",
+        "value": "남궁하은",
+        "start": 22,
+        "end": 26,
+        "status": "caught"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "ADDRESS",
+        "value": "부산광역시 해운대구 센텀중앙로 997 1204호",
+        "start": 31,
+        "end": 57,
+        "status": "caught"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "PHONE",
+        "value": "010-7777-8888",
+        "start": 62,
+        "end": 75,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "BRN",
+        "value": "214-86-12341",
+        "start": 28,
+        "end": 40,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "NAME",
+        "value": "장민재",
+        "start": 47,
+        "end": 50,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "PHONE",
+        "value": "010-2222-3333",
+        "start": 59,
+        "end": 72,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "EMAIL",
+        "value": "tax@barun-food.example",
+        "start": 83,
+        "end": 105,
+        "status": "partial"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "한지우",
+        "start": 19,
+        "end": 22,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PASSPORT",
+        "value": "M123A4567",
+        "start": 29,
+        "end": 38,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "HAN JIWOO",
+        "start": 44,
+        "end": 53,
+        "status": "missed"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "오민준",
+        "start": 59,
+        "end": 62,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PASSPORT",
+        "value": "M98765432",
+        "start": 69,
+        "end": 78,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PHONE",
+        "value": "070-1234-5678",
+        "start": 87,
+        "end": 100,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "NAME",
+        "value": "백승현",
+        "start": 9,
+        "end": 12,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "DRIVER_LICENSE",
+        "value": "서울 13-654321-21",
+        "start": 20,
+        "end": 35,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "VEHICLE_NUMBER",
+        "value": "123나4567",
+        "start": 40,
+        "end": 48,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "CARD_NUMBER",
+        "value": "4518-4421-3355-7026",
+        "start": 55,
+        "end": 74,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "NAME",
+        "value": "응우옌 반 안",
+        "start": 15,
+        "end": 22,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "ALIEN_ID",
+        "value": "920314-5234567",
+        "start": 32,
+        "end": 46,
+        "status": "partial"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "RRN",
+        "value": "210305-3847261",
+        "start": 70,
+        "end": 84,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "PHONE",
+        "value": "010-3456-7890",
+        "start": 99,
+        "end": 112,
+        "status": "caught"
+      },
+      {
+        "doc": "config-file",
+        "type": "IP_ADDRESS",
+        "value": "192.168.0.10",
+        "start": 30,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "config-file",
+        "type": "SECRET",
+        "value": "qwer1234!@",
+        "start": 69,
+        "end": 79,
+        "status": "caught"
+      },
+      {
+        "doc": "config-file",
+        "type": "EMAIL",
+        "value": "ops-team@example.com",
+        "start": 92,
+        "end": 112,
+        "status": "caught"
+      }
+    ],
+    "falsePositives": [
+      {
+        "doc": "self-intro",
+        "type": "ATTRIBUTE",
+        "value": "공"
+      },
+      {
+        "doc": "server-log",
+        "type": "USER_ID",
+        "value": "af31c9e2"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "차"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "CARD_NUMBER",
+        "value": "6123-4567-8901"
+      },
+      {
+        "doc": "config-file",
+        "type": "GENERIC_ID",
+        "value": "ADMIN_EMAIL"
+      }
+    ]
+  },
+  {
+    "mode": "규칙+모델",
+    "occurrences": [
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "이서연",
+        "start": 13,
+        "end": 16,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 21,
+        "end": 24,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 133,
+        "end": 136,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "NAME",
+        "value": "홍길동",
+        "start": 164,
+        "end": 167,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "PHONE",
+        "value": "010-1234-5678",
+        "start": 29,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "EMAIL",
+        "value": "gildong.hong@example.com",
+        "start": 44,
+        "end": 68,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "ACCOUNT_NUMBER",
+        "value": "123456-78-901234",
+        "start": 110,
+        "end": 126,
+        "status": "caught"
+      },
+      {
+        "doc": "support-refund",
+        "type": "ADDRESS",
+        "value": "서울특별시 마포구 독막로 999 3층",
+        "start": 143,
+        "end": 163,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "김민수",
+        "start": 34,
+        "end": 37,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "김민수",
+        "start": 178,
+        "end": 181,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "박지훈",
+        "start": 42,
+        "end": 45,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "박지훈",
+        "start": 73,
+        "end": 76,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "최유진",
+        "start": 50,
+        "end": 53,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "NAME",
+        "value": "최유진",
+        "start": 122,
+        "end": 125,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "PHONE",
+        "value": "010-9876-5432",
+        "start": 97,
+        "end": 110,
+        "status": "caught"
+      },
+      {
+        "doc": "meeting-notes",
+        "type": "IP_ADDRESS",
+        "value": "10.0.3.15",
+        "start": 130,
+        "end": 139,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "NAME",
+        "value": "정하늘",
+        "start": 3,
+        "end": 6,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "NAME",
+        "value": "정하늘",
+        "start": 95,
+        "end": 98,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "BIRTHDATE",
+        "value": "1999년 4월 2일",
+        "start": 11,
+        "end": 22,
+        "status": "partial"
+      },
+      {
+        "doc": "self-intro",
+        "type": "PHONE",
+        "value": "010 2345 6789",
+        "start": 113,
+        "end": 126,
+        "status": "caught"
+      },
+      {
+        "doc": "self-intro",
+        "type": "EMAIL",
+        "value": "haneul.jung@example.com",
+        "start": 134,
+        "end": 157,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "윤서아",
+        "start": 22,
+        "end": 25,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "BIRTHDATE",
+        "value": "2010. 5. 21.",
+        "start": 33,
+        "end": 45,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "윤재석",
+        "start": 51,
+        "end": 54,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "PHONE",
+        "value": "010-4567-8912",
+        "start": 56,
+        "end": 69,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "서아",
+        "start": 71,
+        "end": 73,
+        "status": "caught"
+      },
+      {
+        "doc": "student-record",
+        "type": "NAME",
+        "value": "강도윤",
+        "start": 95,
+        "end": 98,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "USER_ID",
+        "value": "quiet_owl22",
+        "start": 46,
+        "end": 57,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "203.0.113.42",
+        "start": 61,
+        "end": 73,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "203.0.113.42",
+        "start": 92,
+        "end": 104,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "SECRET",
+        "value": "Tr0ub4dor&3",
+        "start": 165,
+        "end": 176,
+        "status": "caught"
+      },
+      {
+        "doc": "server-log",
+        "type": "IP_ADDRESS",
+        "value": "10.0.0.12",
+        "start": 177,
+        "end": 186,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "민재",
+        "start": 0,
+        "end": 2,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "민재",
+        "start": 58,
+        "end": 60,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "수빈",
+        "start": 18,
+        "end": 20,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "수빈",
+        "start": 87,
+        "end": 89,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "PHONE",
+        "value": "01033334444",
+        "start": 41,
+        "end": 52,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "VEHICLE_NUMBER",
+        "value": "12가 3456",
+        "start": 72,
+        "end": 80,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "ACCOUNT_NUMBER",
+        "value": "3333-01-2345678",
+        "start": 101,
+        "end": 116,
+        "status": "caught"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "임수빈",
+        "start": 118,
+        "end": 121,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "NAME",
+        "value": "서준호",
+        "start": 16,
+        "end": 19,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "RRN",
+        "value": "771122-1543211",
+        "start": 28,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "ADDRESS",
+        "value": "경기도 성남시 분당구 판교역로 998",
+        "start": 48,
+        "end": 68,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "NAME",
+        "value": "신예린",
+        "start": 74,
+        "end": 77,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "RRN",
+        "value": "020507-4123451",
+        "start": 86,
+        "end": 100,
+        "status": "caught"
+      },
+      {
+        "doc": "lease-contract",
+        "type": "PHONE",
+        "value": "031-123-4567",
+        "start": 107,
+        "end": 119,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "NAME",
+        "value": "권태양",
+        "start": 14,
+        "end": 17,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "BIRTHDATE",
+        "value": "1981. 7. 9.",
+        "start": 35,
+        "end": 46,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "NAME",
+        "value": "김지원",
+        "start": 73,
+        "end": 76,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "CARD_NUMBER",
+        "value": "9410-1234-5678-9010",
+        "start": 90,
+        "end": 109,
+        "status": "caught"
+      },
+      {
+        "doc": "clinic-booking",
+        "type": "CARD_EXPIRY",
+        "value": "08/29",
+        "start": 116,
+        "end": 121,
+        "status": "missed"
+      },
+      {
+        "doc": "job-application",
+        "type": "NAME",
+        "value": "황보민",
+        "start": 11,
+        "end": 14,
+        "status": "caught"
+      },
+      {
+        "doc": "job-application",
+        "type": "EMAIL",
+        "value": "bomin.hwangbo@example.net",
+        "start": 20,
+        "end": 45,
+        "status": "caught"
+      },
+      {
+        "doc": "job-application",
+        "type": "PHONE",
+        "value": "010-5555-1212",
+        "start": 51,
+        "end": 64,
+        "status": "caught"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "NAME",
+        "value": "남궁하은",
+        "start": 22,
+        "end": 26,
+        "status": "caught"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "ADDRESS",
+        "value": "부산광역시 해운대구 센텀중앙로 997 1204호",
+        "start": 31,
+        "end": 57,
+        "status": "caught"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "PHONE",
+        "value": "010-7777-8888",
+        "start": 62,
+        "end": 75,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "BRN",
+        "value": "214-86-12341",
+        "start": 28,
+        "end": 40,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "NAME",
+        "value": "장민재",
+        "start": 47,
+        "end": 50,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "PHONE",
+        "value": "010-2222-3333",
+        "start": 59,
+        "end": 72,
+        "status": "caught"
+      },
+      {
+        "doc": "vendor-registration",
+        "type": "EMAIL",
+        "value": "tax@barun-food.example",
+        "start": 83,
+        "end": 105,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "한지우",
+        "start": 19,
+        "end": 22,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PASSPORT",
+        "value": "M123A4567",
+        "start": 29,
+        "end": 38,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "HAN JIWOO",
+        "start": 44,
+        "end": 53,
+        "status": "missed"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "NAME",
+        "value": "오민준",
+        "start": 59,
+        "end": 62,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PASSPORT",
+        "value": "M98765432",
+        "start": 69,
+        "end": 78,
+        "status": "caught"
+      },
+      {
+        "doc": "travel-insurance",
+        "type": "PHONE",
+        "value": "070-1234-5678",
+        "start": 87,
+        "end": 100,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "NAME",
+        "value": "백승현",
+        "start": 9,
+        "end": 12,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "DRIVER_LICENSE",
+        "value": "서울 13-654321-21",
+        "start": 20,
+        "end": 35,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "VEHICLE_NUMBER",
+        "value": "123나4567",
+        "start": 40,
+        "end": 48,
+        "status": "caught"
+      },
+      {
+        "doc": "car-rental",
+        "type": "CARD_NUMBER",
+        "value": "4518-4421-3355-7026",
+        "start": 55,
+        "end": 74,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "NAME",
+        "value": "응우옌 반 안",
+        "start": 15,
+        "end": 22,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "ALIEN_ID",
+        "value": "920314-5234567",
+        "start": 32,
+        "end": 46,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "RRN",
+        "value": "210305-3847261",
+        "start": 70,
+        "end": 84,
+        "status": "caught"
+      },
+      {
+        "doc": "foreign-worker",
+        "type": "PHONE",
+        "value": "010-3456-7890",
+        "start": 99,
+        "end": 112,
+        "status": "caught"
+      },
+      {
+        "doc": "config-file",
+        "type": "IP_ADDRESS",
+        "value": "192.168.0.10",
+        "start": 30,
+        "end": 42,
+        "status": "caught"
+      },
+      {
+        "doc": "config-file",
+        "type": "SECRET",
+        "value": "qwer1234!@",
+        "start": 69,
+        "end": 79,
+        "status": "caught"
+      },
+      {
+        "doc": "config-file",
+        "type": "EMAIL",
+        "value": "ops-team@example.com",
+        "start": 92,
+        "end": 112,
+        "status": "caught"
+      }
+    ],
+    "falsePositives": [
+      {
+        "doc": "self-intro",
+        "type": "ATTRIBUTE",
+        "value": "공"
+      },
+      {
+        "doc": "server-log",
+        "type": "USER_ID",
+        "value": "af31c9e2"
+      },
+      {
+        "doc": "group-chat",
+        "type": "NAME",
+        "value": "차"
+      },
+      {
+        "doc": "parcel-inquiry",
+        "type": "CARD_NUMBER",
+        "value": "6123-4567-8901"
+      },
+      {
+        "doc": "config-file",
+        "type": "GENERIC_ID",
+        "value": "ADMIN_EMAIL"
+      }
+    ]
+  }
+]
