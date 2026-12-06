@@ -1,0 +1,93 @@
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+
+const MODEL = '/models/atonlee/koelectra-ko-pii-ner/onnx/model_quantized.onnx';
+const RUNTIME = '/ort/ort-wasm-simd-threaded.wasm';
+
+async function hits(request: APIRequestContext): Promise<Record<string, number>> {
+  return (await request.get('/__e2e/hits')).json();
+}
+
+async function waitUntilReady(page: Page) {
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'ready');
+}
+
+/** Load the example and wait until the model has found the names (rules alone do not find them). */
+async function maskExample(page: Page) {
+  await page.click('#example');
+  await expect(page.locator('#masked')).toHaveValue(/\[이름2\]/);
+}
+
+test.beforeEach(async ({ request }) => {
+  await request.post('/__e2e/up');
+  await request.post('/__e2e/reset');
+});
+
+test('masks the example, then restores an AI answer with fitting particles', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await maskExample(page);
+
+  const masked = await page.locator('#masked').inputValue();
+  for (const value of ['이서연', '홍길동', '010-1234-5678', 'gildong.hong@example.com', '123456-78-901234', '독막로 999']) {
+    expect(masked).not.toContain(value);
+  }
+
+  await page.click('#copy-masked');
+  await expect(page.locator('#mapping-table tbody')).toContainText('홍길동');
+
+  // The AI picks particles from the placeholders ([이름2]는, [이름1]가); restoring must fix them.
+  await page.fill('#answer', '[이름2]는 [전화1]로 안내 문자를 받으시게 됩니다. [이름1]가 담당합니다. [이름9]도 참고');
+  await expect(page.locator('#restored')).toHaveValue(
+    '홍길동은 010-1234-5678로 안내 문자를 받으시게 됩니다. 이서연이 담당합니다. [이름9]도 참고',
+  );
+  await expect(page.locator('#restore-note')).toContainText('[이름9]');
+});
+
+test('sends nothing to other origins and keeps the model worker under the page CSP', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin;
+  const foreign: string[] = [];
+  page.context().on('request', (r) => {
+    const url = r.url();
+    if (!url.startsWith(origin) && !/^(blob|data):/.test(url)) foreign.push(url);
+  });
+
+  await page.goto('/');
+  await waitUntilReady(page);
+  await maskExample(page);
+  expect(foreign).toEqual([]);
+
+  // The model worker must be a blob worker: only those inherit the CSP of the page's <meta> tag.
+  expect(page.workers().map((w) => w.url())).toEqual([expect.stringMatching(/^blob:/)]);
+  const verdict = await page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        const code =
+          "self.addEventListener('securitypolicyviolation', (e) => postMessage('blocked by ' + e.violatedDirective));" +
+          "fetch('http://127.0.0.1:9/').catch(() => {});";
+        const worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+        worker.onmessage = (e) => resolve(String(e.data));
+        setTimeout(() => resolve('not blocked'), 5000);
+      }),
+  );
+  expect(verdict).toBe('blocked by connect-src');
+});
+
+test('downloads the model and runtime once, then opens and detects offline', async ({ page, request }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const first = await hits(request);
+  expect(first[MODEL]).toBe(1);
+  expect(first[RUNTIME]).toBe(1);
+
+  await request.post('/__e2e/reset');
+  await page.reload();
+  await waitUntilReady(page);
+  // The browser may still check sw.js for updates; nothing else should reach the server.
+  expect(Object.keys(await hits(request)).filter((p) => p !== '/sw.js')).toEqual([]);
+
+  await request.post('/__e2e/down');
+  await page.reload();
+  await waitUntilReady(page);
+  await maskExample(page);
+});

@@ -13,12 +13,14 @@
     "dev": "npm run dev -w @hahoe/web",
     "build": "npm run build -w @hahoe/web",
     "preview": "npm run preview -w @hahoe/web",
-    "eval": "tsx eval/run.ts"
+    "eval": "tsx eval/run.ts",
+    "e2e": "playwright test"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
