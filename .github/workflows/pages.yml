@@ -1,0 +1,49 @@
+# main에 올리면 데모 페이지를 GitHub Pages에 배포한다.
+# 비공개 저장소는 무료 계정에서 Pages를 쓸 수 없어서, 저장소가 공개일 때만 돈다.
+# 처음 한 번: 저장소 Settings → Pages → Source를 "GitHub Actions"로 바꾼다.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: 설치
+        run: npm ci
+      - name: 탐지 모델과 WASM 실행 파일 받기
+        run: npm run fetch-model
+      - name: 페이지 빌드
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
