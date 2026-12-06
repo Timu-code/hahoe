@@ -11,7 +11,7 @@
   "dependencies": {
     "@hahoe/core": "*",
     "@hahoe/ko": "*",
-    "@huggingface/transformers": "^3.8.1",
+    "@huggingface/transformers": "^4.3.2",
     "comlink": "^4.4.2"
   },
   "devDependencies": {
