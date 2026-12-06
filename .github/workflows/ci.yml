@@ -1,4 +1,4 @@
-# 커밋을 올릴 때마다 Windows(개발 환경)와 Linux에서 테스트한다.
+# 커밋을 올릴 때마다 Windows(개발 환경), Linux, macOS에서 테스트한다.
 # 탐지 모델(14.7MB)은 고정된 revision에서 받아 실제로 돌리고, 평가 세트도 다시 돌린다.
 name: CI
 
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: apps/web/public/models
-          key: model-${{ hashFiles('scripts/fetch-model.mjs') }}
+          key: model-${{ runner.os }}-${{ hashFiles('scripts/fetch-model.mjs') }}
       - name: 탐지 모델과 WASM 실행 파일 받기
         run: npm run fetch-model
       - name: 테스트 (실제 모델 포함)
