@@ -3,6 +3,8 @@ dist/
 *.log
 .DS_Store
 .vite/
+test-results/
+playwright-report/
 
 # Files fetched by npm run fetch-model (reproducible from the pinned revision)
 apps/web/public/models/
