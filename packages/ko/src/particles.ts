@@ -1,15 +1,15 @@
 import type { Replacement } from '@hahoe/core';
 
-/** 끝소리. none: 받침 없음, rieul: ㄹ받침, other: 그 밖의 받침 */
+/** Final sound of a word. none: no final consonant (받침), rieul: final ㄹ, other: any other final consonant */
 export type FinalSound = 'none' | 'rieul' | 'other';
 
-// 숫자는 읽는 소리의 끝 글자로 정한다: 영 일 이 삼 사 오 육 칠 팔 구
+// Digits go by the last syllable of how they are read: 영 일 이 삼 사 오 육 칠 팔 구
 const DIGIT: Record<string, FinalSound> = {
   '0': 'other', '1': 'rieul', '2': 'none', '3': 'other', '4': 'none',
   '5': 'none', '6': 'other', '7': 'rieul', '8': 'rieul', '9': 'none',
 };
 
-/** 로마자 끝 글자로 어림한다. 예: .com(컴) → 받침, Mike(마이크) → 없음 */
+/** Guess from the last Latin letter. e.g. .com (컴) → final consonant, Mike (마이크) → none */
 function latinFinal(lastLetter: string): FinalSound {
   const c = lastLetter.toLowerCase();
   if (c === 'l') return 'rieul';
@@ -17,7 +17,7 @@ function latinFinal(lastLetter: string): FinalSound {
   return 'none';
 }
 
-/** 낱말의 끝소리. 끝에 붙은 괄호·문장부호는 건너뛴다. 알 수 없으면 null. */
+/** Final sound of a word, skipping trailing brackets and punctuation. null if unknown. */
 export function finalSound(word: string): FinalSound | null {
   for (let i = word.length - 1; i >= 0; i--) {
     const ch = word[i]!;
@@ -33,17 +33,17 @@ export function finalSound(word: string): FinalSound | null {
 }
 
 interface Pair {
-  /** 받침 있을 때 */
+  /** Form after a final consonant */
   withFinal: string;
-  /** 받침 없을 때 */
+  /** Form after no final consonant */
   withoutFinal: string;
-  /** 바로 뒤가 낱말 끝이어야 조사로 본다(이다·이번 같은 말과 헷갈리지 않게) */
+  /** Only a particle when a word boundary follows (so words like 이다 or 이번 are not mistaken for 이) */
   needsBoundary: boolean;
-  /** ㄹ받침이면 받침 없는 꼴을 쓴다(서울로) */
+  /** A final ㄹ takes the form without a final consonant (서울로) */
   rieulTakesWithout?: boolean;
 }
 
-// 긴 것부터 본다. "이랑"을 "이"로 잘못 읽지 않게.
+// Longer forms first, so 이랑 is not read as 이.
 const PAIRS: readonly Pair[] = [
   { withFinal: '이에요', withoutFinal: '예요', needsBoundary: false },
   { withFinal: '이었', withoutFinal: '였', needsBoundary: false },
@@ -60,8 +60,8 @@ const PAIRS: readonly Pair[] = [
 const isBoundary = (ch: string | undefined) => ch === undefined || !/[\p{L}\p{N}]/u.test(ch);
 
 /**
- * 되돌린 값 바로 뒤의 조사를 받침에 맞춘다.
- * 예: "[이름1]가 왔다"를 홍길동으로 되돌리면 "홍길동이 왔다".
+ * Make the particle right after a restored value agree with the value's final sound.
+ * e.g. restoring "[이름1]가 왔다" with 홍길동 gives "홍길동이 왔다".
  */
 export function adjustFollowing(restored: string, following: string): Replacement | null {
   const sound = finalSound(restored);

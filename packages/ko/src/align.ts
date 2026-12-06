@@ -1,13 +1,13 @@
 /**
- * 토큰을 원문 위치에 맞추고(BERT WordPiece), BIO 라벨을 개체로 묶는다.
- * transformers.js 토크나이저는 위치(offset)를 돌려주지 않아서 직접 맞춘다.
- * 이 모델의 토크나이저는 소문자 변환·악센트 제거를 하지 않으므로
- * 토큰 글자가 원문 글자와 그대로 같다.
+ * Align tokens to offsets in the original text (BERT WordPiece) and group BIO labels into entities.
+ * The transformers.js tokenizer returns no offsets, so we align them ourselves.
+ * This model's tokenizer neither lowercases nor strips accents,
+ * so token characters match the original text exactly.
  */
 
 const SPECIAL = new Set(['[CLS]', '[SEP]', '[PAD]', '[MASK]']);
 
-/** BERT의 문장부호 판정: ASCII 기호 전체와 유니코드 P 범주 */
+/** BERT's punctuation test: every ASCII symbol plus Unicode category P */
 function isPunct(ch: string): boolean {
   const cp = ch.codePointAt(0)!;
   if ((cp >= 33 && cp <= 47) || (cp >= 58 && cp <= 64) || (cp >= 91 && cp <= 96) || (cp >= 123 && cp <= 126)) {
@@ -16,7 +16,7 @@ function isPunct(ch: string): boolean {
   return /\p{P}/u.test(ch);
 }
 
-/** BERT가 한 글자씩 떼어 내는 한자 */
+/** CJK ideographs, which BERT splits off one character at a time */
 function isCjkIdeograph(ch: string): boolean {
   const cp = ch.codePointAt(0)!;
   return (
@@ -28,10 +28,10 @@ function isCjkIdeograph(ch: string): boolean {
   );
 }
 
-/** 정규화가 지우거나 공백으로 바꾸는 글자: 공백, 제어 문자, 서식 문자 */
+/** Characters that normalization removes or turns into spaces: whitespace, control and format characters */
 const isSkippable = (ch: string) => /[\s\p{Cc}\p{Cf}�]/u.test(ch);
 
-/** [UNK]는 낱말 하나 전체를 대신한다. 낱말 끝 위치를 찾는다. */
+/** [UNK] stands for one whole word. Find where that word ends. */
 function endOfWord(text: string, p: number): number {
   const ch = text[p];
   if (ch === undefined) return p;
@@ -47,7 +47,7 @@ function endOfWord(text: string, p: number): number {
 
 export type Offset = readonly [number, number];
 
-/** 토큰마다 원문 위치 [start, end). 특수 토큰이나 맞출 수 없는 토큰은 null. */
+/** Offset [start, end) in the original text for each token. null for special tokens and tokens that cannot be aligned. */
 export function alignTokens(text: string, tokens: readonly string[]): (Offset | null)[] {
   const out: (Offset | null)[] = [];
   let p = 0;
@@ -69,7 +69,7 @@ export function alignTokens(text: string, tokens: readonly string[]): (Offset | 
       p += piece.length;
       continue;
     }
-    // 정규화 차이로 어긋났을 때 조금 앞까지 찾아본다
+    // If normalization shifted things, look a little further ahead
     const found = piece.length > 0 ? text.indexOf(piece, p) : -1;
     if (found !== -1 && found - p <= 8) {
       out.push([found, found + piece.length]);
@@ -92,11 +92,11 @@ export interface Entity {
   start: number;
   end: number;
   type: string;
-  /** 토큰 점수 평균 */
+  /** Mean of the token scores */
   score: number;
 }
 
-/** BIO 라벨을 개체로 묶는다. 붙어 있는 같은 종류의 B는 하나로 이어 붙인다(모델이 낱말 중간에 B를 내는 경우). */
+/** Group BIO labels into entities. Adjacent B tags of the same type are joined, since the model sometimes emits B mid-word. */
 export function groupEntities(preds: readonly TokenPrediction[]): Entity[] {
   const out: Entity[] = [];
   let cur: { start: number; end: number; type: string; scores: number[] } | null = null;
@@ -131,8 +131,8 @@ export interface Chunk {
 }
 
 /**
- * 긴 글을 모델에 넣을 크기로 자른다. 줄바꿈 → 문장 끝 → 공백 순서로 자를 곳을 찾아
- * 낱말 중간이 잘리지 않게 한다. 각 조각은 원문에서의 시작 위치를 갖는다.
+ * Split long text into pieces the model can take. Cut at a newline, else a sentence end, else whitespace,
+ * so no word is split. Each piece keeps its start offset in the original text.
  */
 export function chunkText(text: string, maxChars = 300): Chunk[] {
   const out: Chunk[] = [];
@@ -156,7 +156,7 @@ export function chunkText(text: string, maxChars = 300): Chunk[] {
   return out;
 }
 
-/** window 안에서 re가 마지막으로 맞는 곳의 끝 위치. min보다 앞이면 null. */
+/** End offset of the last match of re in window, or null if it ends before min. */
 function lastIndexAfter(window: string, re: RegExp, min: number): number | null {
   let best: number | null = null;
   for (const m of window.matchAll(re)) {
