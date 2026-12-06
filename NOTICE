@@ -1,0 +1,13 @@
+Hahoe
+Copyright (c) 2026 Timu-code. MIT License (LICENSE).
+
+이 저장소의 코드는 MIT 라이선스를 따른다. 탐지 모델 파일은 저장소에 들어 있지 않고,
+`npm run fetch-model`이 고정된 revision에서 받는다.
+
+배포본(apps/web의 빌드 결과)은 다음 제3자 구성 요소를 함께 내려보낸다.
+각 라이선스 전문은 apps/web/public/third-party-notices.txt에 있다.
+
+- koelectra-ko-pii-ner (atonlee) — Apache License 2.0
+  https://huggingface.co/atonlee/koelectra-ko-pii-ner
+- Transformers.js (Hugging Face) — Apache License 2.0
+- ONNX Runtime Web (Microsoft) — MIT License
