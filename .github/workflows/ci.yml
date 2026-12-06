@@ -59,3 +59,7 @@ jobs:
         run: git diff --stat --exit-code eval/results || echo "::warning::eval/results differ from the committed results"
       - name: Build the page
         run: npm run build
+      - name: End-to-end test (Chrome)
+        # Linux only, to save minutes. Uses the Google Chrome preinstalled on the runner, so no browser download.
+        if: runner.os == 'Linux'
+        run: npm run e2e
