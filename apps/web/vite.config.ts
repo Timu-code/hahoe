@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
 /**
  * Add a CSP to the production build only. Every file (page, NER model, WASM) comes from the same site,
@@ -31,7 +32,28 @@ function csp(): Plugin {
 export default defineConfig({
   // Relative paths, so the page also works under a subpath such as GitHub Pages (/hahoe/)
   base: './',
-  plugins: [csp()],
+  plugins: [
+    csp(),
+    VitePWA({
+      // src/offline.ts registers the service worker itself, so it can wait for it before loading the model
+      injectRegister: false,
+      // Offline caching only for now: no web app manifest or install prompt
+      manifest: false,
+      workbox: {
+        // Precache the page, the NER model and the WASM runtime. Revisions come from file contents,
+        // so a new model or runtime replaces the old copy after the next deploy.
+        globPatterns: ['**/*.{html,js,mjs,css,txt,json,wasm,onnx}'],
+        // The model (14.7 MB) and the WASM runtime (11 MB) exceed Workbox's 2 MiB default
+        maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
+        clientsClaim: true,
+        // A new version waits until every tab is closed: taking over a tab could break it mid-session
+        // and reloading would lose the mapping, which lives only in memory
+        skipWaiting: false,
+        cleanupOutdatedCaches: true,
+        navigateFallback: null,
+      },
+    }),
+  ],
   // The model worker uses code splitting, which needs ES module output
   worker: { format: 'es' },
   resolve: {

@@ -10,6 +10,7 @@ import {
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TIERS } from '@hahoe/ko';
 import { loadModelDetector } from './model-client';
+import { offlineReady } from './offline';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -198,8 +199,11 @@ function debounce(fn: () => void, ms: number) {
 /** The model runs in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. */
 async function loadModel() {
   try {
+    const offline = await offlineReady((state) => {
+      if (state === 'saving') setStatus('탐지 모델 받는 중 · 다음부터는 인터넷 없이 열립니다', 'busy');
+    });
     model = await loadModelDetector(
-      { base: new URL('./', document.baseURI).href, browserCache: true },
+      { base: new URL('./', document.baseURI).href, browserCache: !offline },
       (info) => {
         const p = info as { status?: string; file?: string; progress?: number };
         if (p.status === 'progress' && p.file?.endsWith('.onnx') && p.progress !== undefined) {
