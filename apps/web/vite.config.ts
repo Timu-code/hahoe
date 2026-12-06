@@ -11,7 +11,8 @@ const CSP = [
   "connect-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
-  "worker-src 'self'",
+  // blob: for the model worker, which inherits this policy (see src/model-client.ts)
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",
@@ -31,6 +32,8 @@ export default defineConfig({
   // Relative paths, so the page also works under a subpath such as GitHub Pages (/hahoe/)
   base: './',
   plugins: [csp()],
+  // The model worker uses code splitting, which needs ES module output
+  worker: { format: 'es' },
   resolve: {
     // Swap the onnxruntime-web that transformers.js imports for its WASM-only build.
     // A model this small does not need WebGPU, and the runtime shrinks from 21.6 MB to 11 MB (gzip 5.1 MB → 2.9 MB).
@@ -38,7 +41,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    // The transformers.js chunk (about 540 KB) loads after the page is up, so raise the warning limit
+    // The transformers.js chunk (about 540 KB) only loads in the model worker, so raise the warning limit
     chunkSizeWarningLimit: 600,
   },
 });

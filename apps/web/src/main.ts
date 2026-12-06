@@ -9,6 +9,7 @@ import {
   type Span,
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TIERS } from '@hahoe/ko';
+import { loadModelDetector } from './model-client';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -194,30 +195,18 @@ function debounce(fn: () => void, ms: number) {
   };
 }
 
-/** transformers.js (about 500 KB) loads separately, so the rules can find matches in the meantime. */
+/** The model runs in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. */
 async function loadModel() {
   try {
-    const [{ env }, { createModelDetector }] = await Promise.all([
-      import('@huggingface/transformers'),
-      import('@hahoe/ko/model'),
-    ]);
-    // Load the model and the WASM runtime from this site (no external requests). See npm run fetch-model.
-    const base = new URL('./', document.baseURI);
-    env.allowRemoteModels = false;
-    env.allowLocalModels = true;
-    env.localModelPath = new URL('models/', base).href;
-    const wasm = env.backends.onnx.wasm!;
-    wasm.wasmPaths = new URL('ort/', base).href;
-    wasm.numThreads = 1;
-
-    model = await createModelDetector({
-      progress: (info) => {
+    model = await loadModelDetector(
+      { base: new URL('./', document.baseURI).href, browserCache: true },
+      (info) => {
         const p = info as { status?: string; file?: string; progress?: number };
         if (p.status === 'progress' && p.file?.endsWith('.onnx') && p.progress !== undefined) {
           setStatus(`탐지 모델 받는 중 ${Math.round(p.progress)}%`, 'busy');
         }
       },
-    });
+    );
     setStatus('준비됨 · 규칙과 탐지 모델이 이 기기에서 돌아갑니다', 'ready');
     void runDetection();
   } catch (err) {
