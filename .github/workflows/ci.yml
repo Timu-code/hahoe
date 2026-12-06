@@ -1,12 +1,20 @@
 # 커밋을 올릴 때마다 Windows(개발 환경), Linux, macOS에서 테스트한다.
 # 탐지 모델(14.7MB)은 고정된 revision에서 받아 실제로 돌리고, 평가 세트도 다시 돌린다.
+# 비공개 저장소에서는 Actions 사용 시간이 차감된다(Windows 2배, macOS 10배).
+# 그래서 문서만 바꾼 커밋은 건너뛰고, 같은 브랜치에 새로 올리면 이전 실행을 취소한다.
 name: CI
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'LICENSE', 'NOTICE']
   pull_request:
+    paths-ignore: ['**.md', 'LICENSE', 'NOTICE']
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
