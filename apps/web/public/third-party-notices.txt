@@ -12,6 +12,9 @@ Third-party components shipped with the Hahoe web build
 2. Transformers.js (@huggingface/transformers)
    https://github.com/huggingface/transformers.js
    License: Apache License 2.0 (below)
+   Its web build includes:
+   - @huggingface/tokenizers (https://github.com/huggingface/tokenizers.js), Apache License 2.0 (below)
+   - @huggingface/jinja (https://github.com/huggingface/huggingface.js), MIT (below)
 
 3. ONNX Runtime Web (onnxruntime-web)
    https://github.com/microsoft/onnxruntime
@@ -73,7 +76,30 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Apache License 2.0 (koelectra-ko-pii-ner, Transformers.js, Comlink)
+MIT License (@huggingface/jinja)
+
+Copyright (c) 2023 Hugging Face
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+Apache License 2.0 (koelectra-ko-pii-ner, Transformers.js, @huggingface/tokenizers, Comlink)
 
                                  Apache License
                            Version 2.0, January 2004
