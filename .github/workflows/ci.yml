@@ -16,6 +16,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # onnxruntime-node (transformers.js in Node) downloads CUDA binaries during install on Linux x64,
+  # and that download returns 404 for the pinned version. This project only runs on the CPU.
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
 jobs:
   test:
     name: ${{ matrix.os }}
