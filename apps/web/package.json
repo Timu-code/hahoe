@@ -13,5 +13,8 @@
     "@hahoe/ko": "*",
     "@huggingface/transformers": "^3.8.1",
     "comlink": "^4.4.2"
+  },
+  "devDependencies": {
+    "vite-plugin-pwa": "^2.0.0"
   }
 }
