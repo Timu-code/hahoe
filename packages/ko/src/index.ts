@@ -6,7 +6,7 @@ import { validators } from './validators';
 
 export const rules: readonly RuleSpec[] = rulesJson as RuleSpec[];
 
-/** 한국어 팩 */
+/** 한국어 팩. 탐지 모델은 '@hahoe/ko/model'에서 따로 불러온다(transformers.js가 필요해서). */
 export const ko: LanguagePack = {
   id: 'ko',
   label,
