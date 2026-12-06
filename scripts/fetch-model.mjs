@@ -40,7 +40,7 @@ async function fetchModel() {
   }
 }
 
-// WASM-only build of the onnxruntime-web used by transformers.js (no WebGPU, 11 MB / gzip 2.9 MB)
+// WASM-only build of the onnxruntime-web used by transformers.js (no WebGPU, 14.3 MB / gzip 3.7 MB)
 async function copyOrt() {
   const require = createRequire(join(root, 'apps', 'web', 'package.json'));
   // package.json is not in its exports, so find the folder through the entry file (dist/ort.min.js)

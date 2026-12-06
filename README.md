@@ -53,11 +53,11 @@ Linux(x64)에서 `npm install`이 onnxruntime-node의 CUDA 파일 다운로드 �
 2. **가리기:** 같은 값은 같은 자리표시자를 받고, 번호는 글에 나오는 순서대로 붙는다.
 3. **되돌리기:** AI가 바꿔 쓴 꼴(`[이름 1]`, `【이름1】`)도 찾는다. 대응표에 없는 자리표시자는 그대로 두고 알려 준다. 되돌린 값 바로 뒤의 조사(이/가, 은/는, 을/를, 과/와, (으)로 등)를 받침에 맞춘다.
 
-탐지 모델은 [atonlee/koelectra-ko-pii-ner](https://huggingface.co/atonlee/koelectra-ko-pii-ner)(KoELECTRA-small, 파라미터 1,400만 개, Apache-2.0)의 uint8 ONNX 판을 [Transformers.js](https://github.com/huggingface/transformers.js)로 돌린다. 브라우저 실행 파일은 WebGPU가 빠진 onnxruntime-web WASM 판(11MB, gzip 2.9MB)을 쓴다. 이 크기의 모델에는 WebGPU가 필요 없어서 기본 판(21.6MB)의 절반으로 줄였다.
+탐지 모델은 [atonlee/koelectra-ko-pii-ner](https://huggingface.co/atonlee/koelectra-ko-pii-ner)(KoELECTRA-small, 파라미터 1,400만 개, Apache-2.0)의 uint8 ONNX 판을 [Transformers.js](https://github.com/huggingface/transformers.js)로 돌린다. 브라우저 실행 파일은 WebGPU가 빠진 onnxruntime-web WASM 판(14.3MB, gzip 3.7MB)을 쓴다. 이 크기의 모델에는 WebGPU가 필요 없어서 Transformers.js가 기본으로 쓰는 WebGPU 판(26.9MB)의 절반 남짓으로 줄였다.
 
 - **Web Worker:** 모델은 별도 스레드에서 돌아서, 긴 글을 넣어도 입력이 끊기지 않는다. 모델을 불러오는 동안에는 규칙으로 먼저 찾는다.
 - **워커에도 CSP:** GitHub Pages는 응답 헤더를 바꿀 수 없어 CSP를 `<meta>`로 넣는데, 따로 띄운 워커에는 이 CSP가 걸리지 않는다. 그래서 워커를 blob URL로 띄워 페이지의 CSP를 물려받게 했다.
-- **오프라인:** 서비스 워커([vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa))가 페이지, 모델, 실행 파일(26.6MB)을 저장한다. 첫 방문에는 저장이 끝난 뒤 모델을 불러서 큰 파일을 한 번만 받는다.
+- **오프라인:** 서비스 워커([vite-plugin-pwa](https://github.com/vite-pwa/vite-plugin-pwa))가 페이지, 모델, 실행 파일(30.3MB)을 저장한다. 첫 방문에는 저장이 끝난 뒤 모델을 불러서 큰 파일을 한 번만 받는다.
 
 ## 찾는 개인정보
 
