@@ -1,23 +1,23 @@
 import type { Detector, Span } from './types';
 
-/** 규칙 하나. 언어 팩의 JSON 파일에 적는다. */
+/** One rule, written in a language pack's JSON file. */
 export interface RuleSpec {
   id: string;
   type: string;
-  /** 정규식 본문. u 플래그로 컴파일한다. */
+  /** Regular expression source, compiled with the u flag. */
   pattern: string;
   flags?: string;
-  /** 이 번호의 캡처 그룹만 가린다(예: "성명: 홍길동"에서 이름만). */
+  /** Mask only this capture group (e.g. just the name in "성명: 홍길동"). */
   group?: number;
-  /** 검증 함수 이름(체크섬 등) */
+  /** Name of a validator function (a checksum, for example) */
   validate?: string;
-  /** 기본 0.9 */
+  /** Default 0.9 */
   score?: number;
-  /** 검증에 실패해도 남길 때의 점수. 없으면 버린다. */
+  /** Score for a match that fails validation. Without it, the match is dropped. */
   invalidScore?: number;
-  /** 앞쪽 window 글자 안에 이 낱말 중 하나가 있어야 한다. */
+  /** One of these words must appear within `window` characters before the match. */
   context?: { before: string[]; window: number };
-  /** 설명(사람이 읽는 용도) */
+  /** Description for people reading the rules */
   note?: string;
 }
 
@@ -30,7 +30,7 @@ export function createRuleDetector(
 ): Detector {
   const compiled = specs.map((spec) => {
     if (spec.validate && !validators[spec.validate]) {
-      throw new Error(`규칙 ${spec.id}: 검증 함수 "${spec.validate}"가 없습니다`);
+      throw new Error(`Rule ${spec.id}: unknown validator "${spec.validate}"`);
     }
     let flags = spec.flags ?? '';
     for (const f of spec.group ? 'gud' : 'gu') if (!flags.includes(f)) flags += f;
@@ -76,7 +76,7 @@ export interface DictionaryEntry {
   type?: string;
 }
 
-/** 사용자가 직접 등록한 말을 모두 찾는다. */
+/** Find every occurrence of the words the user registered. */
 export function createDictionaryDetector(entries: readonly DictionaryEntry[], defaultType = 'CUSTOM'): Detector {
   const words = entries
     .map((e) => ({ text: e.text.trim(), type: e.type ?? defaultType }))

@@ -1,14 +1,14 @@
-/** 누가 찾았는가. 겹치면 user > rule > model 순서로 남긴다. */
+/** Who found a span. When spans overlap, user > rule > model wins. */
 export type Source = 'user' | 'rule' | 'model';
 
-/** 글 안에서 찾은 개인정보 한 곳. start·end는 UTF-16 위치(String.slice와 같다). */
+/** One piece of personal data found in the text. start and end are UTF-16 offsets, as in String.slice. */
 export interface Span {
   start: number;
   end: number;
-  /** 종류. 예: NAME, PHONE, RRN */
+  /** Kind of data, e.g. NAME, PHONE, RRN */
   type: string;
   source: Source;
-  /** 0~1 */
+  /** 0 to 1 */
   score: number;
 }
 
@@ -18,19 +18,19 @@ export interface Detector {
   detect(text: string): Span[] | Promise<Span[]>;
 }
 
-/** 되돌린 값 바로 뒤에서 length 글자를 text로 바꾼다. */
+/** Replace `length` characters right after a restored value with `text`. */
 export interface Replacement {
   length: number;
   text: string;
 }
 
-/** 언어마다 다른 것을 모은다. 엔진은 언어를 모른다. */
+/** Everything that differs by language. The engine itself knows no language. */
 export interface LanguagePack {
   readonly id: string;
-  /** 자리표시자에 쓸 이름. 예: NAME → 이름 → [이름1] */
+  /** Name used in placeholders, e.g. NAME → 이름 → [이름1] */
   label(type: string): string;
-  /** 기본으로 가리는 종류 */
+  /** Types masked by default */
   readonly defaultTypes: ReadonlySet<string>;
-  /** 되돌린 값 뒤의 글을 문법에 맞게 고친다(한국어 조사 등). 고칠 것이 없으면 null. */
+  /** Fix the text after a restored value so it stays grammatical (Korean particles, for example). null if nothing changes. */
   adjustFollowing?(restored: string, following: string): Replacement | null;
 }
