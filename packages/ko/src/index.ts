@@ -1,5 +1,6 @@
 import { createRuleDetector, type Detector, type LanguagePack, type RuleSpec } from '@hahoe/core';
 import { DEFAULT_TYPES, label } from './labels';
+import { adjustFollowing } from './particles';
 import rulesJson from './rules.json' with { type: 'json' };
 import { validators } from './validators';
 
@@ -10,6 +11,7 @@ export const ko: LanguagePack = {
   id: 'ko',
   label,
   defaultTypes: DEFAULT_TYPES,
+  adjustFollowing,
 };
 
 export function createKoRuleDetector(): Detector {
@@ -17,4 +19,6 @@ export function createKoRuleDetector(): Detector {
 }
 
 export { DEFAULT_TYPES, LABELS, label, TIERS } from './labels';
+export { adjustFollowing, finalSound } from './particles';
+export type { FinalSound } from './particles';
 export { accountDigits, brnChecksum, ipv4, luhn, rrnChecksum, validators } from './validators';
