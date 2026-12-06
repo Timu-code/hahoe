@@ -14,6 +14,10 @@ export interface ModelDetectorOptions {
   maxChars?: number;
   /** Entities scoring below this are dropped */
   minScore?: number;
+  /**
+   * transformers.js progress callback. With transformers.js 4 this also makes it request every model file
+   * once more up front to size the total, so leave it out unless those requests are cheap.
+   */
   progress?: (info: unknown) => void;
 }
 

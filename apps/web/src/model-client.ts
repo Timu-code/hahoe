@@ -1,4 +1,4 @@
-import { proxy, wrap } from 'comlink';
+import { wrap } from 'comlink';
 import type { Detector } from '@hahoe/core';
 import type { InitOptions, ModelWorkerApi } from './model.worker';
 import workerUrl from './model.worker.ts?worker&url';
@@ -16,7 +16,7 @@ function startModelWorker(): Worker {
 }
 
 /** Load the NER model in a worker and return a detector that forwards to it. */
-export async function loadModelDetector(opts: InitOptions, progress?: (info: unknown) => void): Promise<Detector> {
+export async function loadModelDetector(opts: InitOptions): Promise<Detector> {
   const worker = startModelWorker();
   const failed = new Promise<never>((_, reject) => {
     worker.addEventListener('error', (e) => reject(new Error(e.message || 'The model worker failed to start')), {
@@ -24,7 +24,7 @@ export async function loadModelDetector(opts: InitOptions, progress?: (info: unk
     });
   });
   const api = wrap<ModelWorkerApi>(worker);
-  await Promise.race([api.init(opts, progress ? proxy(progress) : undefined), failed]);
+  await Promise.race([api.init(opts), failed]);
   return {
     name: 'koelectra-ko-pii-ner',
     source: 'model',

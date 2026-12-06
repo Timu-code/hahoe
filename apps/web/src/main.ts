@@ -202,15 +202,10 @@ async function loadModel() {
     const offline = await offlineReady((state) => {
       if (state === 'saving') setStatus('탐지 모델 받는 중 · 다음부터는 인터넷 없이 열립니다', 'busy');
     });
-    model = await loadModelDetector(
-      { base: new URL('./', document.baseURI).href, browserCache: !offline },
-      (info) => {
-        const p = info as { status?: string; file?: string; progress?: number };
-        if (p.status === 'progress' && p.file?.endsWith('.onnx') && p.progress !== undefined) {
-          setStatus(`탐지 모델 받는 중 ${Math.round(p.progress)}%`, 'busy');
-        }
-      },
-    );
+    // No progress callback: with one, transformers.js 4 requests every model file once more to size the
+    // total, and without a service worker that downloads the model twice. The service worker does the
+    // real download anyway, before this call.
+    model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
     setStatus('준비됨 · 규칙과 탐지 모델이 이 기기에서 돌아갑니다', 'ready');
     void runDetection();
   } catch (err) {
