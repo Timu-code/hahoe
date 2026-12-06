@@ -1,3 +1,4 @@
+import './style.css';
 import { env } from '@huggingface/transformers';
 import {
   createDictionaryDetector,
