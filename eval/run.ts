@@ -1,14 +1,15 @@
 /**
- * 평가 세트로 규칙만 / 모델만 / 둘 다를 비교한다.
+ * Compare rules only, model only, and both on an evaluation set.
  *   npm run eval            (eval/data/v0.json)
  *   npm run eval -- v1      (eval/data/v1.json)
- * 결과는 eval/results/<세트>.md, .json에 쓴다. 모델 파일은 npm run fetch-model로 받는다.
+ * Writes eval/results/<set>.md and .json. Get the model files with npm run fetch-model.
  *
- * 기준: 기본으로 가리는 종류(DEFAULT_TYPES)의 탐지만 센다.
- *   가림     정답 값의 모든 글자가 가려짐
- *   일부만   일부 글자만 가려짐(나머지가 그대로 나간다)
- *   놓침     하나도 가려지지 않음
- *   잘못 가림 정답과 겹치지 않는 곳을 가림
+ * Only detections of the types masked by default (DEFAULT_TYPES) count.
+ * The report is in Korean; its column names are given in brackets.
+ *   caught (가림)              every character of the gold value is masked
+ *   partial (일부만)           only some characters are masked, so the rest still leaks
+ *   missed (놓침)              nothing is masked
+ *   false positive (잘못 가림)  a masked span that overlaps no gold value
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -41,14 +42,14 @@ const docs: Doc[] = JSON.parse(readFileSync(here(`./data/${setName}.json`), 'utf
 env.allowRemoteModels = false;
 env.localModelPath = here('../apps/web/public/models/');
 
-/** 정답 값이 나오는 모든 곳. 더 긴 정답 안에 들어 있는 것(임수빈 속 수빈)은 뺀다. */
+/** Every place a gold value appears, except inside a longer gold value (수빈 inside 임수빈). */
 function occurrencesOf(doc: Doc): Occurrence[] {
   const all: Occurrence[] = [];
   for (const [type, value] of doc.pii) {
     for (let i = doc.text.indexOf(value); i !== -1; i = doc.text.indexOf(value, i + value.length)) {
       all.push({ doc: doc.id, type, value, start: i, end: i + value.length });
     }
-    if (!doc.text.includes(value)) throw new Error(`${doc.id}: 본문에 없는 정답 "${value}"`);
+    if (!doc.text.includes(value)) throw new Error(`${doc.id}: gold value "${value}" is not in the text`);
   }
   return all.filter(
     (o) => !all.some((p) => p !== o && p.start <= o.start && o.end <= p.end && p.end - p.start > o.end - o.start),
