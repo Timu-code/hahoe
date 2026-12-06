@@ -1,6 +1,6 @@
-# main에 올리면 데모 페이지를 GitHub Pages에 배포한다.
-# Pro 계정은 비공개 저장소에서도 Pages를 쓸 수 있다. 저장소가 비공개여도 배포된 페이지는 누구나 볼 수 있다.
-# 처음 한 번: 저장소 Settings → Pages → Source를 "GitHub Actions"로 바꾼다. 그 전에는 deploy 단계가 실패한다.
+# Deploy the demo page to GitHub Pages on every push to main.
+# GitHub Pro allows Pages on private repositories. The deployed page is public even when the repository is private.
+# Once, before the first deploy: set Settings → Pages → Source to "GitHub Actions". Until then the deploy job fails.
 name: Pages
 
 on:
@@ -27,11 +27,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: 설치
+      - name: Install
         run: npm ci
-      - name: 탐지 모델과 WASM 실행 파일 받기
+      - name: Fetch the NER model and WASM runtime
         run: npm run fetch-model
-      - name: 페이지 빌드
+      - name: Build the page
         run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
