@@ -38,5 +38,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // transformers.js 조각(약 540KB)은 페이지가 뜬 뒤에 따로 받으므로 경고 기준을 올린다
+    chunkSizeWarningLimit: 600,
   },
 });

@@ -1,5 +1,4 @@
 import './style.css';
-import { env } from '@huggingface/transformers';
 import {
   createDictionaryDetector,
   detectAll,
@@ -10,16 +9,6 @@ import {
   type Span,
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TIERS } from '@hahoe/ko';
-import { createModelDetector } from '@hahoe/ko/model';
-
-// 모델과 WASM 실행 파일을 이 사이트에서 받는다(외부 요청 없음). npm run fetch-model 참고.
-const base = new URL('./', document.baseURI);
-env.allowRemoteModels = false;
-env.allowLocalModels = true;
-env.localModelPath = new URL('models/', base).href;
-const wasm = env.backends.onnx.wasm!;
-wasm.wasmPaths = new URL('ort/', base).href;
-wasm.numThreads = 1;
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -205,8 +194,22 @@ function debounce(fn: () => void, ms: number) {
   };
 }
 
+/** transformers.js(약 500KB)는 따로 받아서, 그동안에도 규칙으로 바로 찾게 한다. */
 async function loadModel() {
   try {
+    const [{ env }, { createModelDetector }] = await Promise.all([
+      import('@huggingface/transformers'),
+      import('@hahoe/ko/model'),
+    ]);
+    // 모델과 WASM 실행 파일을 이 사이트에서 받는다(외부 요청 없음). npm run fetch-model 참고.
+    const base = new URL('./', document.baseURI);
+    env.allowRemoteModels = false;
+    env.allowLocalModels = true;
+    env.localModelPath = new URL('models/', base).href;
+    const wasm = env.backends.onnx.wasm!;
+    wasm.wasmPaths = new URL('ort/', base).href;
+    wasm.numThreads = 1;
+
     model = await createModelDetector({
       progress: (info) => {
         const p = info as { status?: string; file?: string; progress?: number };
