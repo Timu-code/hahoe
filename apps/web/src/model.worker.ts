@@ -17,7 +17,7 @@ export interface InitOptions {
 let detector: Detector | null = null;
 
 const api = {
-  async init(opts: InitOptions, progress?: (info: unknown) => void): Promise<void> {
+  async init(opts: InitOptions): Promise<void> {
     // Load the model and the WASM runtime from this site only (no external requests). See npm run fetch-model.
     env.allowRemoteModels = false;
     env.allowLocalModels = true;
@@ -39,7 +39,7 @@ const api = {
     const wasm = env.backends.onnx.wasm!;
     wasm.wasmPaths = new URL('ort/', opts.base).href;
     wasm.numThreads = 1;
-    detector = await createModelDetector({ progress });
+    detector = await createModelDetector();
   },
 
   async detect(text: string): Promise<Span[]> {
