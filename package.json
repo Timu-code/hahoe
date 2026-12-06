@@ -1,0 +1,28 @@
+{
+  "name": "hahoe-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "fetch-model": "node scripts/fetch-model.mjs",
+    "dev": "npm run dev -w @hahoe/web",
+    "build": "npm run build -w @hahoe/web",
+    "preview": "npm run preview -w @hahoe/web",
+    "eval": "tsx eval/run.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  }
+}
