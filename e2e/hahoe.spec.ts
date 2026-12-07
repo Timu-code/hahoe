@@ -94,8 +94,10 @@ test('downloads the model and runtime once, then opens and detects offline', asy
   await request.post('/__e2e/reset');
   await page.reload();
   await waitUntilReady(page);
-  // The browser may still check sw.js for updates; nothing else should reach the server.
-  expect(Object.keys(await hits(request)).filter((p) => p !== '/sw.js')).toEqual([]);
+  // The browser may still check the service worker for updates: sw.js, and in Firefox also the workbox
+  // script it imports. Nothing else should reach the server.
+  const updateCheck = /^\/(sw|workbox-[\w-]+)\.js$/;
+  expect(Object.keys(await hits(request)).filter((p) => !updateCheck.test(p))).toEqual([]);
 
   await request.post('/__e2e/down');
   await page.reload();

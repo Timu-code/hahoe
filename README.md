@@ -102,10 +102,10 @@ npm run typecheck
 npm run eval        # 평가 세트 v0
 npm run build       # apps/web/dist (배포본에만 CSP가 들어간다)
 npm run preview     # 빌드한 페이지 열기
-npm run e2e         # 빌드한 페이지를 Chrome으로 끝까지 시험(먼저 npm run build)
+npm run e2e         # 빌드한 페이지를 Chrome, Firefox, WebKit으로 끝까지 시험(먼저 npm run build)
 ```
 
-E2E 테스트(`e2e/`)는 설치된 Google Chrome을 쓰고, 다음을 확인한다.
+E2E 테스트(`e2e/`)는 설치된 Google Chrome과 Playwright의 Firefox, WebKit(Safari의 엔진)을 쓴다. Firefox와 WebKit은 처음 한 번 `npx playwright install firefox webkit`으로 받는다. 한 브라우저만 돌리려면 `npm run e2e -- --project=chrome`처럼 쓴다. 테스트는 다음을 확인한다.
 
 - 가리기 → 복사 → AI 답변 되돌리기와 조사 보정
 - 다른 사이트로 나가는 요청이 없는지, 모델 워커가 페이지 CSP 아래에서 도는지
