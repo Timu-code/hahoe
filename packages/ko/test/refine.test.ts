@@ -17,6 +17,11 @@ describe('refineModelSpans', () => {
     expect(refined(text, span(text, 'Daniel Whitak', 'NAME'))).toEqual([{ type: 'NAME', value: 'Daniel Whitaker' }]);
   });
 
+  it('widens a number over the groups joined to it', () => {
+    const text = '신한카드 2000 1619 3762 3226 이거 맞지?';
+    expect(refined(text, span(text, '1619 3762', 'CARD_NUMBER'))).toEqual([{ type: 'CARD_NUMBER', value: '2000 1619 3762 3226' }]);
+  });
+
   it('trims spaces around a span', () => {
     const text = '중구경찰서 김정민 경장입니다';
     expect(refined(text, span(text, '김정민 ', 'NAME'))).toEqual([{ type: 'NAME', value: '김정민' }]);
