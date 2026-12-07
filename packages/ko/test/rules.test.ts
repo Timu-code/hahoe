@@ -52,6 +52,10 @@ describe('Korean rules', () => {
     ['차량 12가 3456 출차', 'VEHICLE_NUMBER', '12가 3456'],
     ['성명: 김서연, 학년: 2', 'NAME', '김서연'],
     ['생년월일: 1990. 1. 1.', 'BIRTHDATE', '1990. 1. 1.'],
+    ['생일은 1990-03-15이에요', 'BIRTHDATE', '1990-03-15'],
+    ['1999년 4월 2일 대전에서 태어났어요', 'BIRTHDATE', '1999년 4월 2일'],
+    ['저 98년 4월 22일생이에요', 'BIRTHDATE', '98년 4월 22일'],
+    ['나는 96년 5월 23일이니까 언니야', 'BIRTHDATE', '96년 5월 23일'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
@@ -69,6 +73,8 @@ describe('Korean rules', () => {
     ['numbers with units', '15주 1000원'],
     ['label without a colon', '담당자 변경 요청'],
     ['date', '2024-01-15 회의'],
+    ['date of an incident', '2026년 12월 3일 발생한 장애'],
+    ['meeting date', '회의는 2026년 1월 5일입니다'],
   ])('does not match: %s', (_, text) => {
     expect(found(text)).toEqual([]);
   });
