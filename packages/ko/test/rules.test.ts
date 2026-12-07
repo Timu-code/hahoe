@@ -122,3 +122,19 @@ describe('Korean rules', () => {
     expect(found(text)).toEqual([]);
   });
 });
+
+describe('long input', () => {
+  // A pasted hash, token or minified file is one long run of characters. Every rule has to stay
+  // close to linear on it, or the page freezes.
+  it.each([
+    ['letters before 1@', 'a'.repeat(100_000) + '1@'],
+    ['letters and underscores', 'a_'.repeat(50_000) + '9'],
+    ['digits', '1'.repeat(100_000)],
+    ['dotted digits', '1.'.repeat(50_000)],
+    ['an id label and letters', '아이디 ' + 'a'.repeat(100_000) + '1@'],
+  ])('stays fast on %s', (_, text) => {
+    const started = performance.now();
+    createKoRuleDetector().detect(text);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+});

@@ -40,7 +40,8 @@
   {
     "id": "email",
     "type": "EMAIL",
-    "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}",
+    "note": "Email address. A match starts only where a word starts and the part before @ has at most 64 characters, so long runs of letters stay fast.",
+    "pattern": "(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}",
     "score": 0.99
   },
   {
