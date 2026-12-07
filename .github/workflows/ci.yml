@@ -62,7 +62,12 @@ jobs:
         # different scores that flip a borderline span or two, so compare on Windows only, and only warn.
         if: runner.os == 'Windows'
         shell: bash
-        run: git diff --stat --exit-code eval/results || echo "::warning::eval/results differ from the committed results"
+        # The Markdown diff names the span that flipped; the JSON diff would only repeat it.
+        run: |
+          if ! git diff --quiet eval/results; then
+            git diff eval/results/*.md
+            echo "::warning::eval/results differ from the committed results"
+          fi
       - name: Build the page
         run: npm run build
       - name: Install Firefox and WebKit for the end-to-end tests

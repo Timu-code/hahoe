@@ -24,12 +24,24 @@ export interface ModelDetectorOptions {
   progress?: (info: unknown) => void;
 }
 
+export interface DetectOptions {
+  /** Once aborted, stop before the next chunk and reject with the signal's reason */
+  signal?: AbortSignal;
+}
+
+export interface ModelDetector extends Detector {
+  detect(text: string, opts?: DetectOptions): Promise<Span[]>;
+}
+
+/** Chunks whose results are kept, so that after a small edit only the changed chunks run again */
+const CACHE_SIZE = 1000;
+
 /**
  * Detector backed by the Korean PII NER model.
  * The caller sets where the model files live through the transformers.js env
  * (web: /models/ on the same site, eval: apps/web/public/models/).
  */
-export async function createModelDetector(opts: ModelDetectorOptions = {}): Promise<Detector> {
+export async function createModelDetector(opts: ModelDetectorOptions = {}): Promise<ModelDetector> {
   const id = opts.modelId ?? MODEL_ID;
   const maxChars = opts.maxChars ?? 300;
   const minScore = opts.minScore ?? 0.5;
@@ -68,13 +80,30 @@ export async function createModelDetector(opts: ModelDetectorOptions = {}): Prom
       .map((e) => ({ start: e.start, end: e.end, type: e.type, source: 'model' as const, score: e.score }));
   }
 
+  // Chunk text → spans relative to the chunk. The model sees one chunk at a time, so a chunk's result
+  // does not depend on the text around it. The least recently used entry goes first.
+  const cache = new Map<string, Span[]>();
+  async function detectCached(text: string): Promise<Span[]> {
+    const hit = cache.get(text);
+    if (hit) {
+      cache.delete(text);
+      cache.set(text, hit);
+      return hit;
+    }
+    const spans = await detectChunk(text);
+    cache.set(text, spans);
+    if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
+    return spans;
+  }
+
   return {
     name: 'koelectra-ko-pii-ner',
     source: 'model',
-    async detect(text) {
+    async detect(text, detectOpts = {}) {
       const spans: Span[] = [];
       for (const chunk of chunkText(text, maxChars)) {
-        for (const s of await detectChunk(chunk.text)) {
+        detectOpts.signal?.throwIfAborted();
+        for (const s of await detectCached(chunk.text)) {
           spans.push({ ...s, start: s.start + chunk.start, end: s.end + chunk.start });
         }
       }

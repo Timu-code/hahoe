@@ -4,8 +4,8 @@
  */
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
-import type { Detector, Span } from '@hahoe/core';
-import { createModelDetector } from '@hahoe/ko/model';
+import type { Span } from '@hahoe/core';
+import { createModelDetector, type ModelDetector } from '@hahoe/ko/model';
 
 export interface InitOptions {
   /** URL of the site root, where models/ and ort/ live */
@@ -14,7 +14,9 @@ export interface InitOptions {
   browserCache: boolean;
 }
 
-let detector: Detector | null = null;
+let detector: ModelDetector | null = null;
+/** The scan in progress. A newer text aborts it, so edits to a long text do not queue up scans. */
+let current: AbortController | null = null;
 
 const api = {
   async init(opts: InitOptions): Promise<void> {
@@ -42,9 +44,18 @@ const api = {
     detector = await createModelDetector();
   },
 
-  async detect(text: string): Promise<Span[]> {
+  /** Spans in text, or null if a newer call replaced this one before it finished. */
+  async detect(text: string): Promise<Span[] | null> {
     if (!detector) throw new Error('The model is not loaded yet');
-    return detector.detect(text);
+    current?.abort();
+    const controller = new AbortController();
+    current = controller;
+    try {
+      return await detector.detect(text, { signal: controller.signal });
+    } catch (err) {
+      if (controller.signal.aborted) return null;
+      throw err;
+    }
   },
 };
 

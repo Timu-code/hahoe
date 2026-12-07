@@ -23,6 +23,7 @@ const els = {
   count: byId('found-count'),
   preview: byId('preview'),
   masked: byId<HTMLTextAreaElement>('masked'),
+  maskedNote: byId('masked-note'),
   copyMasked: byId<HTMLButtonElement>('copy-masked'),
   answer: byId<HTMLTextAreaElement>('answer'),
   restored: byId<HTMLTextAreaElement>('restored'),
@@ -40,6 +41,7 @@ const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
 const SOURCE_NAME = { user: '직접 등록', rule: '규칙', model: '모델' } as const;
+const MASKED_NOTE = els.maskedNote.textContent;
 
 const rules = createKoRuleDetector();
 let model: Detector | null = null;
@@ -47,6 +49,11 @@ let model: Detector | null = null;
 let committed = new MaskSession(ko);
 /** Mapping behind the masked text on screen, not yet fixed */
 let pending = committed.clone();
+/**
+ * The text that spans were found in. Drawing always uses this text, never the text box, so offsets
+ * cannot slip when the text box has changed and its new scan has not finished yet.
+ */
+let scanned = '';
 let spans: Span[] = [];
 const enabledTypes = new Set(DEFAULT_TYPES);
 /** Per-value on/off choices the user clicked. Key: type + value */
@@ -66,18 +73,45 @@ function dictionaryDetector(): Detector {
   return createDictionaryDetector(words);
 }
 
+/**
+ * While a newer text is being scanned, the masked text on screen belongs to the older one,
+ * so hold copying until the scan ends.
+ */
+function setScanning(on: boolean) {
+  els.copyMasked.disabled = on;
+  els.masked.setAttribute('aria-busy', String(on));
+  els.maskedNote.textContent = on ? '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.' : MASKED_NOTE;
+}
+
 async function runDetection() {
   const id = ++runId;
   const text = els.source.value;
-  const detectors = [dictionaryDetector(), rules, ...(model ? [model] : [])];
-  const found = text.trim() ? await detectAll(text, detectors) : [];
-  if (id !== runId) return; // the input changed in the meantime
+  setScanning(true);
+  const found = await findSpans(text);
+  if (id !== runId) return; // a newer scan has started
+  scanned = text;
   spans = found;
+  setScanning(false);
   render();
 }
 
+/** If the model fails, carry on with the rules and say so. */
+async function findSpans(text: string): Promise<Span[]> {
+  if (!text.trim()) return [];
+  const base = [dictionaryDetector(), rules];
+  if (!model) return detectAll(text, base);
+  try {
+    return await detectAll(text, [...base, model]);
+  } catch (err) {
+    console.error(err);
+    model = null;
+    setStatus('탐지 모델이 멈춰서 규칙으로만 찾습니다', 'error');
+    return detectAll(text, base);
+  }
+}
+
 function render() {
-  const text = els.source.value;
+  const text = scanned;
   els.preview.replaceChildren();
   let pos = 0;
   let on = 0;
@@ -155,7 +189,7 @@ function toggleSpan(target: EventTarget | null) {
   const mark = (target as HTMLElement | null)?.closest('mark');
   const s = mark ? spans[Number(mark.dataset.i)] : undefined;
   if (!s) return;
-  const text = els.source.value;
+  const text = scanned;
   overrides.set(keyOf(text, s), !isOn(text, s));
   render();
   els.preview.querySelector<HTMLElement>(`mark[data-i="${mark!.dataset.i}"]`)?.focus();
@@ -215,8 +249,12 @@ async function loadModel() {
 }
 
 const detectSoon = debounce(() => void runDetection(), 200);
-els.source.addEventListener('input', detectSoon);
-els.dictionary.addEventListener('input', detectSoon);
+const onEdit = () => {
+  setScanning(true);
+  detectSoon();
+};
+els.source.addEventListener('input', onEdit);
+els.dictionary.addEventListener('input', onEdit);
 els.answer.addEventListener('input', renderRestore);
 els.preview.addEventListener('click', (e) => toggleSpan(e.target));
 els.preview.addEventListener('keydown', (e) => {

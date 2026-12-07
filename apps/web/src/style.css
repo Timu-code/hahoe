@@ -141,6 +141,17 @@ textarea[readonly] {
   background: #faf8f4;
 }
 
+/* Out of date while a newer text is being scanned. The delay keeps short scans from flickering. */
+textarea[aria-busy='true'] {
+  opacity: 0.55;
+  transition: opacity 0.15s 0.3s;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 textarea:focus,
 input:focus,
 button:focus-visible,
@@ -164,7 +175,7 @@ button.primary {
   color: var(--accent-ink);
 }
 
-button.primary:hover {
+button.primary:hover:enabled {
   background: #73301f;
 }
 

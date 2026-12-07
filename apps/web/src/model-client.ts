@@ -40,6 +40,7 @@ export async function loadModelDetector(opts: InitOptions): Promise<Detector> {
   return {
     name: 'koelectra-ko-pii-ner',
     source: 'model',
-    detect: (text) => api.detect(text),
+    // null means a newer text replaced this one; main.ts drops that result anyway
+    detect: async (text) => (await api.detect(text)) ?? [],
   };
 }
