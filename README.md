@@ -38,6 +38,8 @@ npm run fetch-model   # 탐지 모델(약 15MB)을 받고 WASM 실행 파일을 
 npm run dev           # http://localhost:5173
 ```
 
+`npm run fetch-model`은 Hugging Face의 고정된 revision에서 모델을 받고 SHA-256으로 확인한다. Hugging Face에서 받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-koelectra-ko-pii-ner-1e75c01)에 올려 둔 같은 파일을 받는다.
+
 Linux(x64)에서는 `npm install`이 onnxruntime-node의 CUDA 파일(236MB)까지 받는다. Hahoe는 CPU로만 돌려서 필요 없으니 `ONNXRUNTIME_NODE_INSTALL=skip npm install`로 건너뛰어도 된다.
 
 1. 원문을 붙여넣는다(`예시` 버튼으로 바로 해 볼 수 있다).
