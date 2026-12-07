@@ -9,3 +9,6 @@ playwright-report/
 # Files fetched by npm run fetch-model (reproducible from the pinned revision)
 apps/web/public/models/
 apps/web/public/ort/
+
+# Public datasets fetched by npm run eval:kdpii (CC BY 4.0, not redistributed here)
+eval/external/
