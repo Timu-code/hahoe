@@ -6,8 +6,13 @@ Third-party components shipped with the Hahoe web build
    revision 1e75c01e707232401883cf364151bbe2e560c708
    License: Apache License 2.0 (below)
    Base model: monologg/koelectra-small-v3-discriminator (Apache License 2.0)
-   Training data (not redistributed here): BCCard/pii-masking-openpii-finance (CC BY 4.0),
-   townboy/korean-pii-dataset (CC BY 4.0)
+   Training data (not redistributed here):
+   - BCCard/privacy-filter-openpii-masking (formerly BCCard/pii-masking-openpii-finance), CC BY 4.0
+     https://huggingface.co/datasets/BCCard/privacy-filter-openpii-masking
+     Derived from ai4privacy/pii-masking-openpii-1.5m by Ai4Privacy / Ai Suisse SA, CC BY 4.0
+     https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1.5m
+   - townboy/korean-pii-dataset, CC BY 4.0
+     https://huggingface.co/datasets/townboy/korean-pii-dataset
 
 2. Transformers.js (@huggingface/transformers)
    https://github.com/huggingface/transformers.js
