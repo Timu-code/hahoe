@@ -157,7 +157,7 @@
     "id": "labeled-name-latin",
     "type": "NAME",
     "note": "Name in Latin letters after a label: '카드 소유자: HONG SEOYEON', '영문 HA YUNSEO', 'Name: Jane Doe'",
-    "pattern": "(?:성명|이름|성함|영문\\s?(?:이름|성명)?|소유자|명의|예금주|Name|NAME|Guest|GUEST|Cardholder|Card holder)\\s*[:：]?\\s*([A-Z][A-Za-z]+(?:[ -][A-Z][A-Za-z]+){1,3})(?![A-Za-z])",
+    "pattern": "(?:성명|이름|성함|영문\\s?(?:이름|성명|명)?|소유자|명의|예금주|Name|NAME|Guest|GUEST|Cardholder|Card holder)\\s*[:：]?\\s*([A-Z][A-Za-z]+(?:[ -][A-Z][A-Za-z]+){1,3})(?![A-Za-z])",
     "group": 1,
     "score": 0.85
   },
