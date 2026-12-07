@@ -61,6 +61,20 @@ describe('Korean rules', () => {
     ['친구가 다니는 빛금교회는', 'ATTRIBUTE', '빛금교회'],
     ['경영학과 졸업', 'ATTRIBUTE', '경영학과'],
     ['항공과 1학년이네', 'ATTRIBUTE', '항공과'],
+    ['유효기간: 09/27', 'CARD_EXPIRY', '09/27'],
+    ['VISA ending 5246, exp 11/28', 'CARD_EXPIRY', '11/28'],
+    ['CVC: 381', 'CVC', '381'],
+    ['여권번호: C1234567', 'PASSPORT', 'C1234567'],
+    ['카드 소유자: HONG SEOYEON', 'NAME', 'HONG SEOYEON'],
+    ['성명: NGUYEN VAN AN (응우옌 반 안)', 'NAME', 'NGUYEN VAN AN'],
+    ['등록번호 00482913 / 혈액형', 'GENERIC_ID', '00482913'],
+    ['공동현관 비밀번호는 #7429* 이고', 'SECRET', '#7429*'],
+    ['spring.datasource.password=Bl4ckC@t!2026', 'SECRET', 'Bl4ckC@t!2026'],
+    ['카뱅 1030 74 9996747이에요', 'ACCOUNT_NUMBER', '1030 74 9996747'],
+    ['706 358 773722 광주은행 맞지?', 'ACCOUNT_NUMBER', '706 358 773722'],
+    ['01 우 7182번호 차 보이면', 'VEHICLE_NUMBER', '01 우 7182'],
+    ['내 아이디 써. calbison12, 나 여기 단골', 'USER_ID', 'calbison12'],
+    ['"loginId":"sunny_day07"', 'USER_ID', 'sunny_day07'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
@@ -86,6 +100,13 @@ describe('Korean rules', () => {
     ['maths and science', '수학과 과학 교육'],
     ['with parents', '부모님과 다니긴 했는데'],
     ['a clinic', '이비인후과 들렀다 갈게요'],
+    ['a date without a card word', '12/15(월) 14:00 회의'],
+    ['a password field set to YES', '(using password: YES)'],
+    ['the word password alone', '비밀번호를 잊어버렸어요'],
+    ['a tracking number', '송장번호 5512 3344 6677 보내드릴게요'],
+    ['a firmware version', '펌웨어 버전 1.0.2.48'],
+    ['a hex trace id', '"traceId":"a1b2c3d4e5f60718"'],
+    ['a file name near 로그인', '로그인 화면 report2024.pdf 확인'],
   ])('does not match: %s', (_, text) => {
     expect(found(text)).toEqual([]);
   });

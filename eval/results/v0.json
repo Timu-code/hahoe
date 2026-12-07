@@ -232,7 +232,7 @@
         "value": "quiet_owl22",
         "start": 46,
         "end": 57,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "server-log",
@@ -416,7 +416,7 @@
         "value": "08/29",
         "start": 116,
         "end": 121,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "job-application",
@@ -624,7 +624,7 @@
         "value": "qwer1234!@",
         "start": 69,
         "end": 79,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "config-file",
@@ -1277,22 +1277,30 @@
       {
         "doc": "server-log",
         "type": "USER_ID",
-        "value": "af31c9e2"
+        "value": "af31c9e2",
+        "start": 114,
+        "end": 122
       },
       {
         "doc": "group-chat",
         "type": "NAME",
-        "value": "차"
+        "value": "차",
+        "start": 69,
+        "end": 70
       },
       {
         "doc": "parcel-inquiry",
         "type": "CARD_NUMBER",
-        "value": "6123-4567-8901"
+        "value": "6123-4567-8901",
+        "start": 86,
+        "end": 100
       },
       {
         "doc": "config-file",
         "type": "GENERIC_ID",
-        "value": "MIN_EMAIL"
+        "value": "MIN_EMAIL",
+        "start": 82,
+        "end": 91
       }
     ]
   },
@@ -1713,7 +1721,7 @@
         "value": "08/29",
         "start": 116,
         "end": 121,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "job-application",
@@ -1936,22 +1944,30 @@
       {
         "doc": "server-log",
         "type": "USER_ID",
-        "value": "af31c9e2"
+        "value": "af31c9e2",
+        "start": 114,
+        "end": 122
       },
       {
         "doc": "group-chat",
         "type": "NAME",
-        "value": "차"
+        "value": "차",
+        "start": 69,
+        "end": 70
       },
       {
         "doc": "parcel-inquiry",
         "type": "CARD_NUMBER",
-        "value": "6123-4567-8901"
+        "value": "6123-4567-8901",
+        "start": 86,
+        "end": 100
       },
       {
         "doc": "config-file",
         "type": "GENERIC_ID",
-        "value": "MIN_EMAIL"
+        "value": "MIN_EMAIL",
+        "start": 82,
+        "end": 91
       }
     ]
   }

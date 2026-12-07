@@ -39,7 +39,7 @@ export interface Occurrence {
 export interface ModeResult {
   mode: string;
   occurrences: Occurrence[];
-  falsePositives: { doc: string; type: string; value: string }[];
+  falsePositives: { doc: string; type: string; value: string; start: number; end: number }[];
   ms: number;
 }
 
@@ -61,7 +61,7 @@ export async function runMode(mode: string, docs: readonly EvalDoc[], detectors:
     }
     for (const s of spans) {
       if (doc.gold.some((g) => overlaps(s, g)) || doc.other?.some((o) => overlaps(s, o))) continue;
-      result.falsePositives.push({ doc: doc.id, type: s.type, value: doc.text.slice(s.start, s.end) });
+      result.falsePositives.push({ doc: doc.id, type: s.type, value: doc.text.slice(s.start, s.end), start: s.start, end: s.end });
     }
   }
   return result;
