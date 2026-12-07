@@ -65,7 +65,8 @@
     "id": "resume",
     "genre": "이력서",
     "text": "이력서 기본 정보 부분을 깔끔하게 정리해 줘.\n성명 하윤서 / 영문 HA YUNSEO\n생년월일 2000. 11. 23.\n주소 (06236) 서울특별시 강남구 테헤란로 999-1, 703호\n휴대전화 010-7531-8642 / 이메일 yunseo.ha@example.com\n블로그 https://yunseo-dev.example.com\n학력 한국대학교 경영학과 졸업 (2023.02), 학점 3.87/4.5",
-    "pii": [["NAME","하윤서"],["NAME","HA YUNSEO"],["BIRTHDATE","2000. 11. 23."],["ZIPCODE","06236"],["ADDRESS","서울특별시 강남구 테헤란로 999-1, 703호"],["PHONE","010-7531-8642"],["EMAIL","yunseo.ha@example.com"],["URL","https://yunseo-dev.example.com"],["ATTRIBUTE","경영학과"]]
+    "pii": [["NAME","하윤서"],["NAME","HA YUNSEO"],["BIRTHDATE","2000. 11. 23."],["ZIPCODE","06236"],["ADDRESS","서울특별시 강남구 테헤란로 999-1, 703호"],["PHONE","010-7531-8642"],["EMAIL","yunseo.ha@example.com"],["URL","https://yunseo-dev.example.com"]],
+    "other": ["경영학과"]
   },
   {
     "id": "delivery-note",
