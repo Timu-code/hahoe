@@ -9,7 +9,7 @@ import type { Span } from '@hahoe/core';
 export function refineModelSpans(text: string, spans: readonly Span[]): Span[] {
   const out: Span[] = [];
   for (const span of spans) {
-    const s = widen(text, trim(text, span));
+    const s = retype(text, widen(text, trim(text, span)));
     if (s.end > s.start && keep(text, s)) out.push(s);
   }
   return joinOverlaps(out);
@@ -77,6 +77,12 @@ const NOT_NAMES = new Set([
   '엄마', '엄만', '아빠', '아빤', '언니', '오빠', '누나', '동생', '이모', '삼촌', '고모',
 ]);
 
+/** The model calls a major (경영학과) an attribute, like a blood type. Hahoe keeps majors apart as MAJOR. */
+function retype(text: string, s: Span): Span {
+  if (s.type === 'ATTRIBUTE' && /(?:과|학부|전공)$/.test(text.slice(s.start, s.end))) return { ...s, type: 'MAJOR' };
+  return s;
+}
+
 function keep(text: string, s: Span): boolean {
   const value = text.slice(s.start, s.end);
   if (!/[\p{L}\p{N}]/u.test(value)) return false;
@@ -103,6 +109,7 @@ function keep(text: string, s: Span): boolean {
       // A host has a dot. The model sometimes tags only the scheme and calls the rest an email.
       return value.includes('.') || /^https?:\/\//.test(value);
     case 'ATTRIBUTE':
+    case 'MAJOR':
       // Blood type, religion, major: no digits (500mg → m)
       return !/\d/.test(value);
     default:

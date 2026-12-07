@@ -1,6 +1,7 @@
 /**
  * Type names follow the labels of the NER model (atonlee/koelectra-ko-pii-ner).
  * BRN (business registration number) and CUSTOM (user dictionary) come only from rules and the user.
+ * MAJOR is split off the model's ATTRIBUTE (refine.ts) so that it can stay visible by default.
  * Values are the Korean names used in placeholders, e.g. NAME → [이름1].
  */
 export const LABELS: Readonly<Record<string, string>> = {
@@ -30,6 +31,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   DEPARTMENT: '부서',
   POSITION: '직책',
   ATTRIBUTE: '속성',
+  MAJOR: '전공',
   // Not treated as personal data
   PLACE: '장소',
   ORGANIZATION: '기관',
@@ -45,15 +47,15 @@ export const TIERS = {
   tier1: ['RRN', 'ALIEN_ID', 'PASSPORT', 'DRIVER_LICENSE', 'IPIN', 'CARD_NUMBER', 'CARD_EXPIRY', 'CVC', 'ACCOUNT_NUMBER', 'SECRET'],
   tier2: [
     'NAME', 'PHONE', 'EMAIL', 'ADDRESS', 'ZIPCODE', 'BIRTHDATE', 'USER_ID', 'GENERIC_ID',
-    'VEHICLE_NUMBER', 'IP_ADDRESS', 'URL', 'DEPARTMENT', 'POSITION', 'ATTRIBUTE',
+    'VEHICLE_NUMBER', 'IP_ADDRESS', 'URL', 'DEPARTMENT', 'POSITION', 'ATTRIBUTE', 'MAJOR',
   ],
   none: ['PLACE', 'ORGANIZATION', 'DATE', 'TIME', 'QUANTITY'],
 } as const;
 
-/** Departments and positions stay visible by default: masking them often makes the AI answer useless. */
+/** Departments, positions and majors stay visible by default: masking them often makes the AI answer useless. */
 export const DEFAULT_TYPES: ReadonlySet<string> = new Set([
   ...TIERS.tier1,
-  ...TIERS.tier2.filter((t) => t !== 'DEPARTMENT' && t !== 'POSITION'),
+  ...TIERS.tier2.filter((t) => t !== 'DEPARTMENT' && t !== 'POSITION' && t !== 'MAJOR'),
   'BRN',
   'CUSTOM',
 ]);

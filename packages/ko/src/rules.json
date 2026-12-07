@@ -208,8 +208,8 @@
   },
   {
     "id": "major",
-    "type": "ATTRIBUTE",
-    "note": "Major (경영학과 졸업, 기계과 2학년). '수학과 과학' (maths and science) is left alone: after 학과 only a particle or a school word may follow, and a shorter name like 기계과 needs a word such as 학년 or 졸업 after it.",
+    "type": "MAJOR",
+    "note": "Major (경영학과 졸업, 기계과 2학년), off by default. '수학과 과학' (maths and science) is left alone: after 학과 only a particle or a school word may follow, and a shorter name like 기계과 needs a word such as 학년 or 졸업 after it.",
     "pattern": "(?<![가-힣])(?:[가-힣]{1,10}학과(?=[을를에이로]|\\s?(?:[1-6]\\s?학년|졸업|출신|학생|동기|선배|후배|교수|조교|전공|재학|수석|신입생|과대|복학|휴학|입학|편입|다니|다녀|다닌|다녔|나왔|나와|나온|갔|붙|합격|지원)|[,.)!?]|$|\\s(?![가-힣]))|[가-힣]{2,6}(?<![님들])과(?=(?:에서|를|을|에)?\\s?(?:[1-6]\\s?학년|졸업|출신|학생|동기|선배|후배|교수|조교|전공|재학|수석|신입생|과대|복학|휴학|입학|편입)))",
     "score": 0.75
   },
