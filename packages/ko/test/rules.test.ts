@@ -67,6 +67,7 @@ describe('Korean rules', () => {
     ['여권번호: C1234567', 'PASSPORT', 'C1234567'],
     ['카드 소유자: HONG SEOYEON', 'NAME', 'HONG SEOYEON'],
     ['성명: NGUYEN VAN AN (응우옌 반 안)', 'NAME', 'NGUYEN VAN AN'],
+    ['영문명 HAN JIWOO', 'NAME', 'HAN JIWOO'],
     ['등록번호 00482913 / 혈액형', 'GENERIC_ID', '00482913'],
     ['공동현관 비밀번호는 #7429* 이고', 'SECRET', '#7429*'],
     ['spring.datasource.password=Bl4ckC@t!2026', 'SECRET', 'Bl4ckC@t!2026'],
