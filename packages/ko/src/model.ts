@@ -1,6 +1,7 @@
 import { AutoModelForTokenClassification, AutoTokenizer } from '@huggingface/transformers';
 import type { Detector, Span } from '@hahoe/core';
 import { alignTokens, chunkText, type TokenPrediction, groupEntities } from './align';
+import { refineModelSpans } from './refine';
 
 export const MODEL_ID = 'atonlee/koelectra-ko-pii-ner';
 /** Pins the downloaded files (must match scripts/fetch-model.mjs). */
@@ -14,6 +15,8 @@ export interface ModelDetectorOptions {
   maxChars?: number;
   /** Entities scoring below this are dropped */
   minScore?: number;
+  /** Clean up spans that cut words or do not look like their type (refine.ts). Default true. */
+  refine?: boolean;
   /**
    * transformers.js progress callback. With transformers.js 4 this also makes it request every model file
    * once more up front to size the total, so leave it out unless those requests are cheap.
@@ -75,7 +78,7 @@ export async function createModelDetector(opts: ModelDetectorOptions = {}): Prom
           spans.push({ ...s, start: s.start + chunk.start, end: s.end + chunk.start });
         }
       }
-      return spans;
+      return opts.refine === false ? spans : refineModelSpans(text, spans);
     },
   };
 }

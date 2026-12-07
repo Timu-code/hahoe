@@ -870,7 +870,7 @@
         "value": "KANG MINJUN",
         "start": 90,
         "end": 101,
-        "status": "caught"
+        "status": "missed"
       },
       {
         "doc": "hotel-booking-en",
@@ -1046,7 +1046,7 @@
         "value": "1002123456789",
         "start": 9,
         "end": 22,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "secondhand-trade",
@@ -1302,7 +1302,7 @@
         "value": "HA YUNSEO",
         "start": 38,
         "end": 47,
-        "status": "partial"
+        "status": "missed"
       },
       {
         "doc": "resume",
@@ -1446,7 +1446,7 @@
         "value": "950621-5123456",
         "start": 61,
         "end": 75,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "foreign-worker",
@@ -1715,38 +1715,10 @@
       },
       {
         "doc": "spring-error",
-        "type": "GENERIC_ID",
-        "value": "1Z ERROR",
-        "start": 56,
-        "end": 64
-      },
-      {
-        "doc": "spring-error",
-        "type": "USER_ID",
-        "value": "java.sql",
-        "start": 153,
-        "end": 161
-      },
-      {
-        "doc": "spring-error",
         "type": "SECRET",
-        "value": "f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
-        "start": 257,
+        "value": "3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
+        "start": 256,
         "end": 292
-      },
-      {
-        "doc": "spring-error",
-        "type": "USER_ID",
-        "value": "spring.da",
-        "start": 324,
-        "end": 333
-      },
-      {
-        "doc": "clinic-record",
-        "type": "ATTRIBUTE",
-        "value": "m",
-        "start": 102,
-        "end": 103
       },
       {
         "doc": "swim-club-chat",
@@ -1758,9 +1730,9 @@
       {
         "doc": "english-email",
         "type": "NAME",
-        "value": "LinkedI",
+        "value": "LinkedIn",
         "start": 230,
-        "end": 237
+        "end": 238
       },
       {
         "doc": "json-log",
@@ -1770,39 +1742,11 @@
         "end": 102
       },
       {
-        "doc": "json-log",
-        "type": "USER_ID",
-        "value": "a1b2c3d4e5f60718",
-        "start": 115,
-        "end": 131
-      },
-      {
-        "doc": "json-log",
-        "type": "ZIPCODE",
-        "value": "402",
-        "start": 252,
-        "end": 255
-      },
-      {
-        "doc": "router-settings",
-        "type": "GENERIC_ID",
-        "value": "Wi-Fi",
-        "start": 51,
-        "end": 56
-      },
-      {
         "doc": "religion-class",
         "type": "ATTRIBUTE",
         "value": "불교",
         "start": 15,
         "end": 17
-      },
-      {
-        "doc": "python-review",
-        "type": "URL",
-        "value": "///app",
-        "start": 82,
-        "end": 88
       }
     ]
   },
@@ -2668,38 +2612,10 @@
       },
       {
         "doc": "spring-error",
-        "type": "GENERIC_ID",
-        "value": "1Z ERROR",
-        "start": 56,
-        "end": 64
-      },
-      {
-        "doc": "spring-error",
-        "type": "USER_ID",
-        "value": "java.sql",
-        "start": 153,
-        "end": 161
-      },
-      {
-        "doc": "spring-error",
         "type": "SECRET",
-        "value": "f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
-        "start": 257,
+        "value": "3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
+        "start": 256,
         "end": 292
-      },
-      {
-        "doc": "spring-error",
-        "type": "USER_ID",
-        "value": "spring.da",
-        "start": 324,
-        "end": 333
-      },
-      {
-        "doc": "clinic-record",
-        "type": "ATTRIBUTE",
-        "value": "m",
-        "start": 102,
-        "end": 103
       },
       {
         "doc": "swim-club-chat",
@@ -2711,9 +2627,9 @@
       {
         "doc": "english-email",
         "type": "NAME",
-        "value": "LinkedI",
+        "value": "LinkedIn",
         "start": 230,
-        "end": 237
+        "end": 238
       },
       {
         "doc": "json-log",
@@ -2723,39 +2639,11 @@
         "end": 102
       },
       {
-        "doc": "json-log",
-        "type": "USER_ID",
-        "value": "a1b2c3d4e5f60718",
-        "start": 115,
-        "end": 131
-      },
-      {
-        "doc": "json-log",
-        "type": "ZIPCODE",
-        "value": "402",
-        "start": 252,
-        "end": 255
-      },
-      {
-        "doc": "router-settings",
-        "type": "GENERIC_ID",
-        "value": "Wi-Fi",
-        "start": 51,
-        "end": 56
-      },
-      {
         "doc": "religion-class",
         "type": "ATTRIBUTE",
         "value": "불교",
         "start": 15,
         "end": 17
-      },
-      {
-        "doc": "python-review",
-        "type": "URL",
-        "value": "///app",
-        "start": 82,
-        "end": 88
       }
     ]
   }

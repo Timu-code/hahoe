@@ -1134,7 +1134,7 @@
         "value": "tax@barun-food.example",
         "start": 83,
         "end": 105,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "travel-insurance",
@@ -1230,7 +1230,7 @@
         "value": "920314-5234567",
         "start": 32,
         "end": 46,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "foreign-worker",
@@ -1273,36 +1273,7 @@
         "status": "caught"
       }
     ],
-    "falsePositives": [
-      {
-        "doc": "server-log",
-        "type": "USER_ID",
-        "value": "af31c9e2",
-        "start": 114,
-        "end": 122
-      },
-      {
-        "doc": "group-chat",
-        "type": "NAME",
-        "value": "차",
-        "start": 69,
-        "end": 70
-      },
-      {
-        "doc": "parcel-inquiry",
-        "type": "CARD_NUMBER",
-        "value": "6123-4567-8901",
-        "start": 86,
-        "end": 100
-      },
-      {
-        "doc": "config-file",
-        "type": "GENERIC_ID",
-        "value": "MIN_EMAIL",
-        "start": 82,
-        "end": 91
-      }
-    ]
+    "falsePositives": []
   },
   {
     "mode": "규칙+모델",
@@ -1940,35 +1911,6 @@
         "status": "caught"
       }
     ],
-    "falsePositives": [
-      {
-        "doc": "server-log",
-        "type": "USER_ID",
-        "value": "af31c9e2",
-        "start": 114,
-        "end": 122
-      },
-      {
-        "doc": "group-chat",
-        "type": "NAME",
-        "value": "차",
-        "start": 69,
-        "end": 70
-      },
-      {
-        "doc": "parcel-inquiry",
-        "type": "CARD_NUMBER",
-        "value": "6123-4567-8901",
-        "start": 86,
-        "end": 100
-      },
-      {
-        "doc": "config-file",
-        "type": "GENERIC_ID",
-        "value": "MIN_EMAIL",
-        "start": 82,
-        "end": 91
-      }
-    ]
+    "falsePositives": []
   }
 ]
