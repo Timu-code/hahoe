@@ -75,7 +75,7 @@
     "score": 0.85,
     "context": {
       "window": 15,
-      "before": ["유효기간", "유효 기간", "만료", "유효", "exp", "EXP", "Exp", "expiry", "Expiry", "valid", "Valid", "VALID"]
+      "before": ["유효기간", "유효 기간", "만료", "exp", "EXP", "Exp", "expiry", "Expiry", "VALID THRU", "Valid Thru", "valid thru"]
     }
   },
   {
