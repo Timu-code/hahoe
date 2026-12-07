@@ -149,5 +149,31 @@
     "note": "A full date with a two-digit year from 1930 to 1999 ('96년 5월 23일'). In conversation this is nearly always someone's birthday.",
     "pattern": "(?<![\\d.])[3-9]\\d\\s?년\\s?(?:0?[1-9]|1[0-2])\\s?월\\s?(?:0?[1-9]|[12]\\d|3[01])\\s?일",
     "score": 0.7
+  },
+  {
+    "id": "blood-type",
+    "type": "ATTRIBUTE",
+    "note": "Blood type (A형, AB형). Not before the names of diseases ('A형 독감').",
+    "pattern": "(?<![A-Za-z0-9])(?:AB|A|B|O)\\s?형(?!\\s?(?:독감|간염|인플루엔자|당뇨))",
+    "score": 0.8
+  },
+  {
+    "id": "religion",
+    "type": "ATTRIBUTE",
+    "note": "Religion, only when a word about practising it is near ('기독교를 믿고', '빛금교회 다녀'). A religion named in an essay stays visible.",
+    "pattern": "(?:기독교|천주교|개신교|원불교|불교|이슬람교?|힌두교|유대교|가톨릭|카톨릭|무교(?!동)|무슬림|크리스[천찬])(?:인|신자|도)?|[가-힣]{0,6}(?:교회|성당)",
+    "score": 0.75,
+    "context": {
+      "window": 12,
+      "before": ["믿", "신자", "다니", "다녀", "다닌", "종교", "세례", "신앙", "교인", "집사", "권사", "장로", "개종", "모태", "기도", "예배", "미사", "법회", "헌금", "십일조"],
+      "after": ["믿", "신자", "다니", "다녀", "다닌", "종교", "세례", "신앙", "교인", "집사", "권사", "장로", "개종", "모태", "기도", "예배", "미사", "법회", "헌금", "십일조"]
+    }
+  },
+  {
+    "id": "major",
+    "type": "ATTRIBUTE",
+    "note": "Major (경영학과 졸업, 기계과 2학년). '수학과 과학' (maths and science) is left alone: after 학과 only a particle or a school word may follow, and a shorter name like 기계과 needs a word such as 학년 or 졸업 after it.",
+    "pattern": "(?<![가-힣])(?:[가-힣]{1,10}학과(?=[을를에이로]|\\s?(?:[1-6]\\s?학년|졸업|출신|학생|동기|선배|후배|교수|조교|전공|재학|수석|신입생|과대|복학|휴학|입학|편입|다니|다녀|다닌|다녔|나왔|나와|나온|갔|붙|합격|지원)|[,.)!?]|$|\\s(?![가-힣]))|[가-힣]{2,6}(?<![님들])과(?=(?:에서|를|을|에)?\\s?(?:[1-6]\\s?학년|졸업|출신|학생|동기|선배|후배|교수|조교|전공|재학|수석|신입생|과대|복학|휴학|입학|편입)))",
+    "score": 0.75
   }
 ]
