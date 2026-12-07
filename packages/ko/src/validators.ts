@@ -49,10 +49,21 @@ export const accountDigits: Validator = (value) => {
   return n >= 10 && n <= 14;
 };
 
+/**
+ * A birthdate is not later than today, so a date such as a party next week is left alone.
+ * Two-digit years (99년, 05.03.02) are taken to be in the past.
+ */
+export const notFuture: Validator = (value) => {
+  const m = /(\d{2,4})\D+(\d{1,2})\D+(\d{1,2})/.exec(value) ?? /^(\d{4})(\d{2})(\d{2})$/.exec(value);
+  if (!m || m[1]!.length !== 4) return true;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime() <= Date.now();
+};
+
 export const validators: Readonly<Record<string, Validator>> = {
   rrn: rrnChecksum,
   brn: brnChecksum,
   luhn,
   ipv4,
   accountDigits,
+  notFuture,
 };
