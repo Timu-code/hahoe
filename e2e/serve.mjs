@@ -3,7 +3,8 @@
 //   GET  /__e2e/hits    request counts since the last reset, as JSON
 //   POST /__e2e/reset   clear the counts
 //   POST /__e2e/down    drop every other request, as if the site were unreachable
-//   POST /__e2e/up      serve again
+//   POST /__e2e/up      serve again, model files included
+//   POST /__e2e/hide-model  answer 404 for the model files, as if they could not be loaded
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
@@ -24,6 +25,7 @@ const types = {
 
 let hits = {};
 let down = false;
+let hideModel = false;
 
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
@@ -32,13 +34,19 @@ createServer(async (req, res) => {
     else {
       if (path === '/__e2e/reset') hits = {};
       if (path === '/__e2e/down') down = true;
-      if (path === '/__e2e/up') down = false;
+      if (path === '/__e2e/up') down = hideModel = false;
+      if (path === '/__e2e/hide-model') hideModel = true;
       res.end('ok');
     }
     return;
   }
   if (down) {
     req.socket.destroy();
+    return;
+  }
+  if (hideModel && path.startsWith('/models/')) {
+    res.writeHead(404);
+    res.end();
     return;
   }
   const file = normalize(join(root, path.endsWith('/') ? `${path}index.html` : path));

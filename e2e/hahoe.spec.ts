@@ -110,6 +110,15 @@ test.describe('without a service worker', () => {
     await maskExample(page);
     expect((await hits(request))[MODEL]).toBe(1);
   });
+
+  test('warns under the masked text when the model cannot be loaded', async ({ page, request }) => {
+    await request.post('/__e2e/hide-model');
+    await page.goto('/');
+    await expect(page.locator('#status')).toHaveAttribute('data-state', 'error');
+    await page.click('#example');
+    await expect(page.locator('#masked')).toHaveValue(/\[전화1\]/);
+    await expect(page.locator('#masked-note')).toContainText('이름·주소 등은 찾지 못합니다');
+  });
 });
 
 test('downloads the model and runtime once, then opens and detects offline', async ({ page, request }) => {
