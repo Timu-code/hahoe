@@ -247,6 +247,10 @@ button.ghost:hover {
   font-size: 13px;
 }
 
+.note[data-warn='true'] {
+  color: var(--accent);
+}
+
 .note {
   margin: 8px 0 0;
   min-height: 1.6em;

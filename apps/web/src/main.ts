@@ -45,6 +45,9 @@ const MASKED_NOTE = els.maskedNote.textContent;
 
 const rules = createKoRuleDetector();
 let model: Detector | null = null;
+/** Names, addresses and other free-form data are only found once the model is ready. */
+let modelState: 'loading' | 'ready' | 'failed' = 'loading';
+let scanning = false;
 /** Mapping fixed when the masked text is copied */
 let committed = new MaskSession(ko);
 /** Mapping behind the masked text on screen, not yet fixed */
@@ -78,9 +81,22 @@ function dictionaryDetector(): Detector {
  * so hold copying until the scan ends.
  */
 function setScanning(on: boolean) {
+  scanning = on;
   els.copyMasked.disabled = on;
   els.masked.setAttribute('aria-busy', String(on));
-  els.maskedNote.textContent = on ? '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.' : MASKED_NOTE;
+  updateMaskedNote();
+}
+
+/** The note under the masked text also warns while only the rules are running. */
+function updateMaskedNote() {
+  const warn = !scanning && modelState !== 'ready';
+  els.maskedNote.dataset.warn = String(warn);
+  if (scanning) els.maskedNote.textContent = '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.';
+  else if (modelState === 'loading') {
+    els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭 확인하세요.';
+  } else if (modelState === 'failed') {
+    els.maskedNote.textContent = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭 확인하세요.';
+  } else els.maskedNote.textContent = MASKED_NOTE;
 }
 
 async function runDetection() {
@@ -105,6 +121,7 @@ async function findSpans(text: string): Promise<Span[]> {
   } catch (err) {
     console.error(err);
     model = null;
+    modelState = 'failed';
     setStatus('탐지 모델이 멈춰서 규칙으로만 찾습니다', 'error');
     return detectAll(text, base);
   }
@@ -240,11 +257,14 @@ async function loadModel() {
     // total, and without a service worker that downloads the model twice. The service worker does the
     // real download anyway, before this call.
     model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
+    modelState = 'ready';
     setStatus('준비됨 · 규칙과 탐지 모델이 이 기기에서 돌아갑니다', 'ready');
     void runDetection();
   } catch (err) {
     console.error(err);
+    modelState = 'failed';
     setStatus('탐지 모델을 불러오지 못해 규칙으로만 찾습니다', 'error');
+    updateMaskedNote();
   }
 }
 
@@ -287,5 +307,6 @@ els.reset.addEventListener('click', () => {
 
 buildTypeOptions();
 renderMapping();
+updateMaskedNote();
 setStatus('탐지 모델 준비 중 · 그동안 규칙으로 찾습니다', 'busy');
 void loadModel();
