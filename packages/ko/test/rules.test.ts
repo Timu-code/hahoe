@@ -56,6 +56,11 @@ describe('Korean rules', () => {
     ['1999년 4월 2일 대전에서 태어났어요', 'BIRTHDATE', '1999년 4월 2일'],
     ['저 98년 4월 22일생이에요', 'BIRTHDATE', '98년 4월 22일'],
     ['나는 96년 5월 23일이니까 언니야', 'BIRTHDATE', '96년 5월 23일'],
+    ['나도 A형인데', 'ATTRIBUTE', 'A형'],
+    ['걔는 불교 믿는대', 'ATTRIBUTE', '불교'],
+    ['친구가 다니는 빛금교회는', 'ATTRIBUTE', '빛금교회'],
+    ['경영학과 졸업', 'ATTRIBUTE', '경영학과'],
+    ['항공과 1학년이네', 'ATTRIBUTE', '항공과'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
@@ -75,6 +80,12 @@ describe('Korean rules', () => {
     ['date', '2024-01-15 회의'],
     ['date of an incident', '2026년 12월 3일 발생한 장애'],
     ['meeting date', '회의는 2026년 1월 5일입니다'],
+    ['a disease, not a blood type', 'A형 독감에 걸렸어'],
+    ['religions in an essay', '불교와 기독교가 근대 교육에 끼친 영향'],
+    ['a landmark', '명동성당 건축 사진'],
+    ['maths and science', '수학과 과학 교육'],
+    ['with parents', '부모님과 다니긴 했는데'],
+    ['a clinic', '이비인후과 들렀다 갈게요'],
   ])('does not match: %s', (_, text) => {
     expect(found(text)).toEqual([]);
   });

@@ -344,7 +344,7 @@
         "value": "O형",
         "start": 65,
         "end": 67,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "clinic-record",
@@ -504,7 +504,7 @@
         "value": "경영학과",
         "start": 196,
         "end": 200,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "delivery-note",

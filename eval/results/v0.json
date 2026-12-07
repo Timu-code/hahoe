@@ -176,7 +176,7 @@
         "value": "컴퓨터공학과",
         "start": 40,
         "end": 46,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "student-record",
@@ -1473,7 +1473,7 @@
         "value": "컴퓨터공학과",
         "start": 40,
         "end": 46,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "student-record",
