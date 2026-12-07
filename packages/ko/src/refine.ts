@@ -42,11 +42,27 @@ function trim(text: string, s: Span): Span {
   return { ...s, start, end };
 }
 
-/** A span that stops inside a run of Latin letters or digits is widened to the whole run (Whitak → Whitaker). */
+/** Types whose value is a number written in groups (2000 1619 3762 3226) */
+const NUMBERS = new Set(['CARD_NUMBER', 'ACCOUNT_NUMBER', 'PHONE', 'RRN', 'ALIEN_ID', 'DRIVER_LICENSE', 'BRN', 'IPIN', 'GENERIC_ID']);
+const isDigit = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9';
+
+/**
+ * A span that stops inside a run of Latin letters or digits is widened to the whole run (Whitak → Whitaker).
+ * A number is also widened over the other groups of digits joined to it by a space or a hyphen.
+ */
 function widen(text: string, s: Span): Span {
   let { start, end } = s;
-  if (start < end && isAlnum(text[start])) while (isAlnum(text[start - 1])) start--;
-  if (start < end && isAlnum(text[end - 1])) while (isAlnum(text[end])) end++;
+  const grouped = NUMBERS.has(s.type);
+  for (;;) {
+    if (start < end && isAlnum(text[start])) while (isAlnum(text[start - 1])) start--;
+    if (grouped && isDigit(text[start]) && /[ -]/.test(text[start - 1] ?? '') && isDigit(text[start - 2])) start -= 2;
+    else break;
+  }
+  for (;;) {
+    if (start < end && isAlnum(text[end - 1])) while (isAlnum(text[end])) end++;
+    if (grouped && isDigit(text[end - 1]) && /[ -]/.test(text[end] ?? '') && isDigit(text[end + 1])) end += 2;
+    else break;
+  }
   return { ...s, start, end };
 }
 
