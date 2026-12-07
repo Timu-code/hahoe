@@ -63,7 +63,11 @@ jobs:
         run: git diff --stat --exit-code eval/results || echo "::warning::eval/results differ from the committed results"
       - name: Build the page
         run: npm run build
-      - name: End-to-end test (Chrome)
-        # Linux only, to save minutes. Uses the Google Chrome preinstalled on the runner, so no browser download.
+      - name: Install Firefox and WebKit for the end-to-end tests
+        # Linux only, to save minutes. Chrome is preinstalled on the runner; Playwright builds of
+        # Firefox and WebKit (the engine of Safari) are downloaded with the system libraries they need.
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps firefox webkit
+      - name: End-to-end test (Chrome, Firefox, WebKit)
         if: runner.os == 'Linux'
         run: npm run e2e
