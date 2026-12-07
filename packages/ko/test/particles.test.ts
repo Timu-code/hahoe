@@ -31,6 +31,20 @@ describe('adjustFollowing', () => {
     ['홍길동', '로 보내', '으로'],
     ['서울', '으로 가', '로'], // a final ㄹ takes 로
     ['홍길동', '였다', '이었'],
+    // Copula endings the AI wrote without 이 after a placeholder read with a vowel ([이름2] → 이름이)
+    ['홍길동', '고 연락처는', '이고'],
+    ['홍길동', '며 ', '이며'],
+    ['홍길동', '면 된다', '이면'],
+    ['홍길동', '지만요', '이지만'],
+    ['홍길동', '니까요', '이니까'],
+    ['홍길동', '면서 ', '이면서'],
+    ['홍길동', '든지 ', '이든지'],
+    ['홍길동', '든 ', '이든'],
+    ['홍길동', '죠?', '이죠'],
+    ['홍길동', '다.', '이다'],
+    ['홍길동', '란 사람', '이란'],
+    ['김민수', '이란 사람', '란'],
+    ['김민수', '이야.', '야'],
   ])('%s + %s → %s', (word, following, want) => {
     const r = adjustFollowing(word, following);
     expect(r?.text).toBe(want);
@@ -42,6 +56,11 @@ describe('adjustFollowing', () => {
     ['not a particle (이다)', '김민수', '이다'],
     ['separated by a space', '홍길동', ' 가 왔다'],
     ['nothing follows', '홍길동', ''],
+    ['the copula may stay after a vowel', '김민수', '이고 연락처는'],
+    ['the copula may stay after a vowel (이다)', '김민수', '이다.'],
+    ['야 may call someone (길동아)', '홍길동', '야, 잘 지내?'],
+    ['not a particle (다른)', '홍길동', '다른 사람'],
+    ['not a particle (고객)', '홍길동', '고객'],
   ])('leaves it alone: %s', (_, word, following) => {
     expect(adjustFollowing(word, following)).toBeNull();
   });
