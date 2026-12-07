@@ -16,7 +16,7 @@
         "value": "KANG MINJUN",
         "start": 90,
         "end": 101,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "hotel-booking-en",
@@ -32,7 +32,7 @@
         "value": "11/28",
         "start": 155,
         "end": 160,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "hotel-booking-en",
@@ -64,7 +64,7 @@
         "value": "09/27",
         "start": 70,
         "end": 75,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "card-payment",
@@ -72,7 +72,7 @@
         "value": "381",
         "start": 89,
         "end": 92,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "card-payment",
@@ -80,7 +80,7 @@
         "value": "HONG SEOYEON",
         "start": 101,
         "end": 113,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "card-payment",
@@ -272,7 +272,7 @@
         "value": "Bl4ckC@t!2026",
         "start": 351,
         "end": 364,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "estimate",
@@ -336,7 +336,7 @@
         "value": "00482913",
         "start": 50,
         "end": 58,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "clinic-record",
@@ -448,7 +448,7 @@
         "value": "HA YUNSEO",
         "start": 38,
         "end": 47,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "resume",
@@ -520,7 +520,7 @@
         "value": "#7429*",
         "start": 73,
         "end": 79,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "delivery-note",
@@ -576,7 +576,7 @@
         "value": "NGUYEN VAN AN",
         "start": 28,
         "end": 41,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "foreign-worker",
@@ -600,7 +600,7 @@
         "value": "C1234567",
         "start": 82,
         "end": 90,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "foreign-worker",
@@ -720,7 +720,7 @@
         "value": "sunflower!0915",
         "start": 63,
         "end": 77,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "router-settings",
@@ -728,7 +728,7 @@
         "value": "admin1234",
         "start": 119,
         "end": 128,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "router-settings",
@@ -1817,7 +1817,7 @@
         "value": "11/28",
         "start": 155,
         "end": 160,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "hotel-booking-en",
@@ -1849,7 +1849,7 @@
         "value": "09/27",
         "start": 70,
         "end": 75,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "card-payment",
@@ -1857,7 +1857,7 @@
         "value": "381",
         "start": 89,
         "end": 92,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "card-payment",
@@ -1865,7 +1865,7 @@
         "value": "HONG SEOYEON",
         "start": 101,
         "end": 113,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "card-payment",
@@ -2121,7 +2121,7 @@
         "value": "00482913",
         "start": 50,
         "end": 58,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "clinic-record",
@@ -2233,7 +2233,7 @@
         "value": "HA YUNSEO",
         "start": 38,
         "end": 47,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "resume",
@@ -2305,7 +2305,7 @@
         "value": "#7429*",
         "start": 73,
         "end": 79,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "delivery-note",
@@ -2361,7 +2361,7 @@
         "value": "NGUYEN VAN AN",
         "start": 28,
         "end": 41,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "foreign-worker",

@@ -416,7 +416,7 @@
         "value": "08/29",
         "start": 116,
         "end": 121,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "job-application",
@@ -624,7 +624,7 @@
         "value": "qwer1234!@",
         "start": 69,
         "end": 79,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "config-file",
@@ -1713,7 +1713,7 @@
         "value": "08/29",
         "start": 116,
         "end": 121,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "job-application",

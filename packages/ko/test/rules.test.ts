@@ -61,6 +61,15 @@ describe('Korean rules', () => {
     ['친구가 다니는 빛금교회는', 'ATTRIBUTE', '빛금교회'],
     ['경영학과 졸업', 'ATTRIBUTE', '경영학과'],
     ['항공과 1학년이네', 'ATTRIBUTE', '항공과'],
+    ['유효기간: 09/27', 'CARD_EXPIRY', '09/27'],
+    ['VISA ending 5246, exp 11/28', 'CARD_EXPIRY', '11/28'],
+    ['CVC: 381', 'CVC', '381'],
+    ['여권번호: C1234567', 'PASSPORT', 'C1234567'],
+    ['카드 소유자: HONG SEOYEON', 'NAME', 'HONG SEOYEON'],
+    ['성명: NGUYEN VAN AN (응우옌 반 안)', 'NAME', 'NGUYEN VAN AN'],
+    ['등록번호 00482913 / 혈액형', 'GENERIC_ID', '00482913'],
+    ['공동현관 비밀번호는 #7429* 이고', 'SECRET', '#7429*'],
+    ['spring.datasource.password=Bl4ckC@t!2026', 'SECRET', 'Bl4ckC@t!2026'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
@@ -86,6 +95,9 @@ describe('Korean rules', () => {
     ['maths and science', '수학과 과학 교육'],
     ['with parents', '부모님과 다니긴 했는데'],
     ['a clinic', '이비인후과 들렀다 갈게요'],
+    ['a date without a card word', '12/15(월) 14:00 회의'],
+    ['a password field set to YES', '(using password: YES)'],
+    ['the word password alone', '비밀번호를 잊어버렸어요'],
   ])('does not match: %s', (_, text) => {
     expect(found(text)).toEqual([]);
   });

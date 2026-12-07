@@ -68,6 +68,25 @@
     "score": 0.9
   },
   {
+    "id": "card-expiry",
+    "type": "CARD_EXPIRY",
+    "note": "Card expiry MM/YY after a word such as 유효기간 or exp. Dates like 12/15 elsewhere stay visible.",
+    "pattern": "(?<![\\d/])(?:0[1-9]|1[0-2])\\s?/\\s?(?:20)?\\d{2}(?![\\d/])",
+    "score": 0.85,
+    "context": {
+      "window": 15,
+      "before": ["유효기간", "유효 기간", "만료", "유효", "exp", "EXP", "Exp", "expiry", "Expiry", "valid", "Valid", "VALID"]
+    }
+  },
+  {
+    "id": "cvc",
+    "type": "CVC",
+    "note": "Card security code right after CVC or 보안코드",
+    "pattern": "(?<!\\d)\\d{3,4}(?!\\d)",
+    "score": 0.85,
+    "context": { "window": 12, "before": ["CVC", "CVV", "cvc", "cvv", "보안코드", "보안 코드"] }
+  },
+  {
     "id": "brn",
     "type": "BRN",
     "note": "Business registration number (사업자등록번호) 3-2-5 (checksum). The unhyphenated 10-digit form is left out because it is easy to confuse with other numbers.",
@@ -103,6 +122,14 @@
     "context": { "window": 20, "before": ["여권", "passport", "Passport", "PASSPORT"] }
   },
   {
+    "id": "passport-foreign",
+    "type": "PASSPORT",
+    "note": "Other countries' passport numbers (C1234567, AB1234567), after '여권' (passport)",
+    "pattern": "(?<![A-Za-z0-9])[A-Z]{1,2}\\d{6,8}(?![A-Za-z0-9])",
+    "score": 0.85,
+    "context": { "window": 20, "before": ["여권", "passport", "Passport", "PASSPORT"] }
+  },
+  {
     "id": "ipv4",
     "type": "IP_ADDRESS",
     "pattern": "(?<![\\d.])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\d.])",
@@ -121,6 +148,14 @@
     "type": "NAME",
     "note": "Name after a label and a colon, as in '성명: 홍길동'",
     "pattern": "(?:성명|이름|성함|담당자|보호자|신청인|민원인|작성자|고객명|환자명|학생명|예금주|수신인|발신인|대표자)\\s*[:：]\\s*([가-힣]{2,4})(?![가-힣])",
+    "group": 1,
+    "score": 0.85
+  },
+  {
+    "id": "labeled-name-latin",
+    "type": "NAME",
+    "note": "Name in Latin letters after a label: '카드 소유자: HONG SEOYEON', '영문 HA YUNSEO', 'Name: Jane Doe'",
+    "pattern": "(?:성명|이름|성함|영문\\s?(?:이름|성명)?|소유자|명의|예금주|Name|NAME|Guest|GUEST|Cardholder|Card holder)\\s*[:：]?\\s*([A-Z][A-Za-z]+(?:[ -][A-Z][A-Za-z]+){1,3})(?![A-Za-z])",
     "group": 1,
     "score": 0.85
   },
@@ -175,5 +210,21 @@
     "note": "Major (경영학과 졸업, 기계과 2학년). '수학과 과학' (maths and science) is left alone: after 학과 only a particle or a school word may follow, and a shorter name like 기계과 needs a word such as 학년 or 졸업 after it.",
     "pattern": "(?<![가-힣])(?:[가-힣]{1,10}학과(?=[을를에이로]|\\s?(?:[1-6]\\s?학년|졸업|출신|학생|동기|선배|후배|교수|조교|전공|재학|수석|신입생|과대|복학|휴학|입학|편입|다니|다녀|다닌|다녔|나왔|나와|나온|갔|붙|합격|지원)|[,.)!?]|$|\\s(?![가-힣]))|[가-힣]{2,6}(?<![님들])과(?=(?:에서|를|을|에)?\\s?(?:[1-6]\\s?학년|졸업|출신|학생|동기|선배|후배|교수|조교|전공|재학|수석|신입생|과대|복학|휴학|입학|편입)))",
     "score": 0.75
+  },
+  {
+    "id": "labeled-id",
+    "type": "GENERIC_ID",
+    "note": "Number assigned to a person, after its label: '회원번호 A-10234', '사번: 20190412'",
+    "pattern": "(?<![가-힣])(?:회원번호|등록번호|환자번호|사번|사원번호|직원번호|학번|고객번호|수험번호|군번|차트번호)(?:은|는|이)?\\s*[:：]?\\s*((?=[A-Za-z-]*\\d)[A-Za-z0-9][A-Za-z0-9-]{3,19})(?![A-Za-z0-9-])",
+    "group": 1,
+    "score": 0.7
+  },
+  {
+    "id": "labeled-secret",
+    "type": "SECRET",
+    "note": "Password after its label: '비밀번호: sunflower!0915', 'password=…', '공동현관 비밀번호는 #7429*'",
+    "pattern": "(?:(?<![A-Za-z])(?:password|Password|PASSWORD|passwd|pwd|PW|pw)(?![A-Za-z])|비밀번호|비번|패스워드|암호(?!화))(?:\\s?(?:는|은|가))?\\s*[:：=]?\\s*['\"]?((?=[!-~]*[A-Za-z0-9])[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]{4,64}(?<![.:;?]))",
+    "group": 1,
+    "score": 0.85
   }
 ]
