@@ -104,7 +104,7 @@
         "value": "1990.03.15",
         "start": 56,
         "end": 66,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "member-list",
@@ -152,7 +152,7 @@
         "value": "95년 7월 21일",
         "start": 146,
         "end": 156,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "member-list",
@@ -752,7 +752,7 @@
         "value": "1962년 8월 9일",
         "start": 30,
         "end": 41,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "insurance-claim",
@@ -1889,7 +1889,7 @@
         "value": "1990.03.15",
         "start": 56,
         "end": 66,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "member-list",
@@ -1937,7 +1937,7 @@
         "value": "95년 7월 21일",
         "start": 146,
         "end": 156,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "member-list",
