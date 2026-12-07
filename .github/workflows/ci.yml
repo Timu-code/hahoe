@@ -47,6 +47,10 @@ jobs:
           key: model-${{ runner.os }}-${{ hashFiles('scripts/fetch-model.mjs') }}
       - name: Fetch the NER model and WASM runtime
         run: npm run fetch-model
+        env:
+          # If Hugging Face fails, the script downloads the copy on this repository's releases,
+          # which needs a token while the repository is private
+          GH_TOKEN: ${{ github.token }}
       - name: Test (including the real model)
         run: npm test
       - name: Evaluate

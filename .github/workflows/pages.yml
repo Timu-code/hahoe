@@ -35,6 +35,9 @@ jobs:
         run: npm ci
       - name: Fetch the NER model and WASM runtime
         run: npm run fetch-model
+        env:
+          # For the model copy on this repository's releases (see ci.yml)
+          GH_TOKEN: ${{ github.token }}
       - name: Build the page
         run: npm run build
       - uses: actions/upload-pages-artifact@v5
