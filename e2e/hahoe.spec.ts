@@ -48,20 +48,25 @@ test('keeps the masked text whole until the edited text has been scanned', async
   await waitUntilReady(page);
   await maskExample(page);
 
-  // Shift every offset, then redraw before the 200 ms debounce has even started the new scan.
-  const source = page.locator('#source');
-  await source.press('Control+Home');
-  await source.pressSequentially('안녕하세요 ');
-  await expect(page.locator('#copy-masked')).toBeDisabled();
-  await page.locator('#types input[type=checkbox]').last().evaluate((box: HTMLInputElement) => {
+  // Shift every offset and redraw in one go, so the new scan (which waits 200 ms) cannot have started.
+  const seen = await page.evaluate(() => {
+    const source = document.querySelector<HTMLTextAreaElement>('#source')!;
+    source.value = '안녕하세요 ' + source.value;
+    source.dispatchEvent(new Event('input'));
+    const boxes = document.querySelectorAll<HTMLInputElement>('#types input[type=checkbox]');
+    const box = boxes[boxes.length - 1]!;
     for (let i = 0; i < 2; i++) {
       box.checked = !box.checked;
       box.dispatchEvent(new Event('change'));
     }
+    return {
+      copyDisabled: document.querySelector<HTMLButtonElement>('#copy-masked')!.disabled,
+      masked: document.querySelector<HTMLTextAreaElement>('#masked')!.value,
+    };
   });
+  expect(seen.copyDisabled).toBe(true);
   // Old spans laid over the new text left pieces visible, such as '홍길[전화1]4-[이메일1]le.com'
-  const masked = await page.locator('#masked').inputValue();
-  for (const piece of ['이서', '홍길', '010-', '5678', 'gildong', 'example.com']) expect(masked).not.toContain(piece);
+  for (const piece of ['이서', '홍길', '010-', '5678', 'gildong', 'example.com']) expect(seen.masked).not.toContain(piece);
 
   await expect(page.locator('#copy-masked')).toBeEnabled();
   await expect(page.locator('#masked')).toHaveValue(/^안녕하세요 안녕하세요, 고객지원팀 \[이름1\]입니다/);
