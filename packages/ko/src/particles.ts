@@ -41,15 +41,35 @@ interface Pair {
   needsBoundary: boolean;
   /** A final ㄹ takes the form without a final consonant (서울로) */
   rieulTakesWithout?: boolean;
+  /**
+   * The copula 이 may stay after a vowel (김철수이고 and 김철수고 are both fine), so the long form is
+   * left as it is there. After a final consonant it cannot drop (홍길동고 is wrong).
+   */
+  keepLongAfterVowel?: boolean;
+  /** The short form has another meaning (야 also calls someone: 길동아), so only the long form is fixed */
+  fixLongOnly?: boolean;
 }
 
-// Longer forms first, so 이랑 is not read as 이.
+// Longer forms first, so 이랑 is not read as 이 and 이든지 not as 이든.
 const PAIRS: readonly Pair[] = [
   { withFinal: '이에요', withoutFinal: '예요', needsBoundary: false },
   { withFinal: '이었', withoutFinal: '였', needsBoundary: false },
   { withFinal: '이랑', withoutFinal: '랑', needsBoundary: false },
   { withFinal: '이라', withoutFinal: '라', needsBoundary: false },
   { withFinal: '으로', withoutFinal: '로', needsBoundary: false, rieulTakesWithout: true },
+  // Endings of the copula 이다, which the AI may write without 이 after a placeholder read with a vowel ([이름2] → 이름이)
+  { withFinal: '이지만', withoutFinal: '지만', needsBoundary: false, keepLongAfterVowel: true },
+  { withFinal: '이니까', withoutFinal: '니까', needsBoundary: false, keepLongAfterVowel: true },
+  { withFinal: '이면서', withoutFinal: '면서', needsBoundary: false, keepLongAfterVowel: true },
+  { withFinal: '이든지', withoutFinal: '든지', needsBoundary: false, keepLongAfterVowel: true },
+  { withFinal: '이고', withoutFinal: '고', needsBoundary: true, keepLongAfterVowel: true },
+  { withFinal: '이며', withoutFinal: '며', needsBoundary: true, keepLongAfterVowel: true },
+  { withFinal: '이면', withoutFinal: '면', needsBoundary: true, keepLongAfterVowel: true },
+  { withFinal: '이든', withoutFinal: '든', needsBoundary: true, keepLongAfterVowel: true },
+  { withFinal: '이죠', withoutFinal: '죠', needsBoundary: true, keepLongAfterVowel: true },
+  { withFinal: '이다', withoutFinal: '다', needsBoundary: true, keepLongAfterVowel: true },
+  { withFinal: '이란', withoutFinal: '란', needsBoundary: true },
+  { withFinal: '이야', withoutFinal: '야', needsBoundary: true, fixLongOnly: true },
   { withFinal: '이나', withoutFinal: '나', needsBoundary: true },
   { withFinal: '은', withoutFinal: '는', needsBoundary: true },
   { withFinal: '이', withoutFinal: '가', needsBoundary: true },
@@ -72,7 +92,10 @@ export function adjustFollowing(restored: string, following: string): Replacemen
       if (p.needsBoundary && !isBoundary(following[form.length])) continue;
       const want =
         sound === 'none' || (sound === 'rieul' && p.rieulTakesWithout) ? p.withoutFinal : p.withFinal;
-      return form === want ? null : { length: form.length, text: want };
+      if (form === want) return null;
+      if (p.keepLongAfterVowel && form === p.withFinal) return null;
+      if (p.fixLongOnly && form === p.withoutFinal) return null;
+      return { length: form.length, text: want };
     }
   }
   return null;
