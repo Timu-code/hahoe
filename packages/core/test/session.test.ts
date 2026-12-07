@@ -35,6 +35,24 @@ describe('mask · restore', () => {
     expect(r.unknown).toEqual(['[이름2]']);
   });
 
+  it('skips placeholder numbers that the text already holds', () => {
+    const session = new MaskSession(pack);
+    const source = '안내문 [이름1]와 【이름 2】 자리에 넣을 고객: 홍길동';
+    const { masked } = mask(source, [span(29, 32, 'NAME', 'model')], session);
+    expect(masked).toBe('안내문 [이름1]와 【이름 2】 자리에 넣을 고객: [이름3]');
+    const r = restore('[이름1] 자리에 [이름3]을 넣었습니다', session);
+    expect(r.text).toBe('[이름1] 자리에 홍길동을 넣었습니다');
+    expect(r.unknown).toEqual(['[이름1]']);
+  });
+
+  it('keeps the placeholder a value already has, even if the text now holds it', () => {
+    const session = new MaskSession(pack);
+    mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
+    // The AI answer, pasted back with a new name
+    const { masked } = mask('[이름1]님과 김철수', [span(8, 11, 'NAME', 'model')], session);
+    expect(masked).toBe('[이름1]님과 [이름2]');
+  });
+
   it('lets the language pack fix the text that follows', () => {
     const withFix: LanguagePack = { ...pack, adjustFollowing: (_v, f) => (f.startsWith('가') ? { length: 1, text: '이' } : null) };
     const session = new MaskSession(withFix);

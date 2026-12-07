@@ -17,12 +17,18 @@ export class MaskSession {
 
   constructor(readonly pack: LanguagePack) {}
 
-  tagFor(original: string, type: string): string {
+  /**
+   * Placeholder for a value. A new placeholder skips the numbers in `taken` (label + number, as
+   * placeholdersIn returns them), so it never looks like one that is already in the text.
+   */
+  tagFor(original: string, type: string, taken: ReadonlySet<string> = new Set()): string {
     const key = `${type}\u0000${original}`;
     const found = this.byValue.get(key);
     if (found) return found;
     const label = this.pack.label(type);
-    const n = (this.counters.get(label) ?? 0) + 1;
+    let n = this.counters.get(label) ?? 0;
+    do n++;
+    while (taken.has(`${label}${n}`));
     this.counters.set(label, n);
     const tag = `[${label}${n}]`;
     this.byValue.set(key, tag);
@@ -60,15 +66,26 @@ export interface MaskResult {
   spans: MaskedSpan[];
 }
 
-/** Replace each span with a placeholder. Numbers follow the order of appearance in the text. */
+/** Bracketed text in the forms restore() reads back, as label + number ('이름1' for [이름 1]). */
+export function placeholdersIn(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const m of text.matchAll(/[[［【]\s*([^\s\d[\]［］【】]+)\s*(\d+)\s*[\]］】]/gu)) out.add(`${m[1]}${Number(m[2])}`);
+  return out;
+}
+
+/**
+ * Replace each span with a placeholder. Numbers follow the order of appearance in the text and skip
+ * placeholders the text already holds, so restoring cannot mix the two up.
+ */
 export function mask(text: string, spans: readonly Span[], session: MaskSession): MaskResult {
+  const taken = placeholdersIn(text);
   const sorted = [...spans].sort((a, b) => a.start - b.start);
   let out = '';
   let pos = 0;
   const used: MaskedSpan[] = [];
   for (const s of sorted) {
     if (s.start < pos) continue; // overlaps should already be resolved by mergeSpans
-    const tag = session.tagFor(text.slice(s.start, s.end), s.type);
+    const tag = session.tagFor(text.slice(s.start, s.end), s.type, taken);
     out += text.slice(pos, s.start) + tag;
     pos = s.end;
     used.push({ ...s, tag });
