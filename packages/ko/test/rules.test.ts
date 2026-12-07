@@ -1,6 +1,6 @@
 import type { Span } from '@hahoe/core';
 import { describe, expect, it } from 'vitest';
-import { brnChecksum, createKoRuleDetector, ipv4, luhn, rrnChecksum } from '../src/index';
+import { brnChecksum, createKoRuleDetector, ipv4, luhn, notFuture, rrnChecksum } from '../src/index';
 
 // Test numbers: fake values that only pass the checksum.
 const RRN = '900101-1234568';
@@ -20,6 +20,15 @@ describe('validators', () => {
     expect(luhn(CARD)).toBe(true);
     expect(luhn('4111-1111-1111-1112')).toBe(false);
   });
+  it('birthdate not in the future', () => {
+    expect(notFuture('1998년 4월 22일')).toBe(true);
+    expect(notFuture('1998.04.22')).toBe(true);
+    expect(notFuture('19980422')).toBe(true);
+    expect(notFuture('98년 4월 22일')).toBe(true);
+    expect(notFuture('2099년 1월 5일')).toBe(false);
+    expect(notFuture('2099-01-05')).toBe(false);
+  });
+
   it('IPv4', () => {
     expect(ipv4('192.168.0.1')).toBe(true);
     expect(ipv4('999.1.1.1')).toBe(false);
@@ -114,6 +123,8 @@ describe('Korean rules', () => {
     ['a hidden password', 'password: ********'],
     ['a coupon date', '유효한 쿠폰은 12/25까지예요'],
     ['a user agent', 'user agent mozilla5 브라우저'],
+    ['a birthday party in the future', '생일 파티는 2099년 12월 20일에 해요'],
+    ['a future date labeled as a birthdate', '생년월일: 2099.01.05'],
     ['a tracking number', '송장번호 5512 3344 6677 보내드릴게요'],
     ['a firmware version', '펌웨어 버전 1.0.2.48'],
     ['a hex trace id', '"traceId":"a1b2c3d4e5f60718"'],
