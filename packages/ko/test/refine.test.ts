@@ -22,6 +22,14 @@ describe('refineModelSpans', () => {
     expect(refined(text, span(text, '1619 3762', 'CARD_NUMBER'))).toEqual([{ type: 'CARD_NUMBER', value: '2000 1619 3762 3226' }]);
   });
 
+  it('calls a major a major, not an attribute', () => {
+    const text = '한국대학교 경영학과 졸업, 혈액형 A형';
+    expect(refined(text, span(text, '경영학과', 'ATTRIBUTE'), span(text, 'A형', 'ATTRIBUTE'))).toEqual([
+      { type: 'MAJOR', value: '경영학과' },
+      { type: 'ATTRIBUTE', value: 'A형' },
+    ]);
+  });
+
   it('trims spaces around a span', () => {
     const text = '중구경찰서 김정민 경장입니다';
     expect(refined(text, span(text, '김정민 ', 'NAME'))).toEqual([{ type: 'NAME', value: '김정민' }]);
