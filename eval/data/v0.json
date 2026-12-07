@@ -32,9 +32,9 @@
       ["NAME", "정하늘"],
       ["BIRTHDATE", "1999년 4월 2일"],
       ["PHONE", "010 2345 6789"],
-      ["EMAIL", "haneul.jung@example.com"],
-      ["ATTRIBUTE", "컴퓨터공학과"]
-    ]
+      ["EMAIL", "haneul.jung@example.com"]
+    ],
+    "other": ["컴퓨터공학과"]
   },
   {
     "id": "student-record",

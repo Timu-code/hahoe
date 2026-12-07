@@ -171,14 +171,6 @@
         "status": "caught"
       },
       {
-        "doc": "self-intro",
-        "type": "ATTRIBUTE",
-        "value": "컴퓨터공학과",
-        "start": 40,
-        "end": 46,
-        "status": "caught"
-      },
-      {
         "doc": "student-record",
         "type": "NAME",
         "value": "윤서아",
@@ -809,14 +801,6 @@
         "status": "caught"
       },
       {
-        "doc": "self-intro",
-        "type": "ATTRIBUTE",
-        "value": "컴퓨터공학과",
-        "start": 40,
-        "end": 46,
-        "status": "partial"
-      },
-      {
         "doc": "student-record",
         "type": "NAME",
         "value": "윤서아",
@@ -1444,14 +1428,6 @@
         "value": "haneul.jung@example.com",
         "start": 134,
         "end": 157,
-        "status": "caught"
-      },
-      {
-        "doc": "self-intro",
-        "type": "ATTRIBUTE",
-        "value": "컴퓨터공학과",
-        "start": 40,
-        "end": 46,
         "status": "caught"
       },
       {

@@ -499,14 +499,6 @@
         "status": "missed"
       },
       {
-        "doc": "resume",
-        "type": "ATTRIBUTE",
-        "value": "경영학과",
-        "start": 196,
-        "end": 200,
-        "status": "caught"
-      },
-      {
         "doc": "delivery-note",
         "type": "ADDRESS",
         "value": "경기도 고양시 일산동구 중앙로 1999 우성아파트 203동 804호",
@@ -1353,14 +1345,6 @@
         "status": "caught"
       },
       {
-        "doc": "resume",
-        "type": "ATTRIBUTE",
-        "value": "경영학과",
-        "start": 196,
-        "end": 200,
-        "status": "caught"
-      },
-      {
         "doc": "delivery-note",
         "type": "ADDRESS",
         "value": "경기도 고양시 일산동구 중앙로 1999 우성아파트 203동 804호",
@@ -1719,13 +1703,6 @@
         "value": "3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
         "start": 256,
         "end": 292
-      },
-      {
-        "doc": "swim-club-chat",
-        "type": "ATTRIBUTE",
-        "value": "이비인후과",
-        "start": 125,
-        "end": 130
       },
       {
         "doc": "english-email",
@@ -2250,14 +2227,6 @@
         "status": "caught"
       },
       {
-        "doc": "resume",
-        "type": "ATTRIBUTE",
-        "value": "경영학과",
-        "start": 196,
-        "end": 200,
-        "status": "caught"
-      },
-      {
         "doc": "delivery-note",
         "type": "ADDRESS",
         "value": "경기도 고양시 일산동구 중앙로 1999 우성아파트 203동 804호",
@@ -2616,13 +2585,6 @@
         "value": "3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
         "start": 256,
         "end": 292
-      },
-      {
-        "doc": "swim-club-chat",
-        "type": "ATTRIBUTE",
-        "value": "이비인후과",
-        "start": 125,
-        "end": 130
       },
       {
         "doc": "english-email",
