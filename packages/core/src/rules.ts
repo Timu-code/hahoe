@@ -15,8 +15,11 @@ export interface RuleSpec {
   score?: number;
   /** Score for a match that fails validation. Without it, the match is dropped. */
   invalidScore?: number;
-  /** One of these words must appear within `window` characters before the match. */
-  context?: { before: string[]; window: number };
+  /**
+   * One of these words must appear within `window` characters of the match: a word from `before`
+   * before it, or a word from `after` after it (생년월일 1990. 1. 1. / 1990. 1. 1.생).
+   */
+  context?: { before?: string[]; after?: string[]; window: number };
   /** Description for people reading the rules */
   note?: string;
 }
@@ -55,8 +58,11 @@ export function createRuleDetector(
           }
           if (value.length === 0) continue;
           if (spec.context) {
-            const before = text.slice(Math.max(0, start - spec.context.window), start);
-            if (!spec.context.before.some((w) => before.includes(w))) continue;
+            const { before = [], after = [], window } = spec.context;
+            const end = start + value.length;
+            const textBefore = text.slice(Math.max(0, start - window), start);
+            const textAfter = text.slice(end, end + window);
+            if (!before.some((w) => textBefore.includes(w)) && !after.some((w) => textAfter.includes(w))) continue;
           }
           let score = spec.score ?? 0.9;
           if (spec.validate && !validators[spec.validate]!(value)) {

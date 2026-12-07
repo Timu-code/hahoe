@@ -16,6 +16,15 @@ describe('createRuleDetector', () => {
     expect(await d.detect('번호 123-456')).toHaveLength(0);
   });
 
+  it('accepts a context word after the match instead', async () => {
+    const d = createRuleDetector([
+      { id: 'a', type: 'ACCOUNT', pattern: '\\d{3}-\\d{3}', context: { before: ['계좌'], after: ['은행'], window: 5 } },
+    ]);
+    expect(await d.detect('123-456 국민은행')).toHaveLength(1);
+    expect(await d.detect('계좌 123-456')).toHaveLength(1);
+    expect(await d.detect('은행 123-456 계좌')).toHaveLength(0);
+  });
+
   it('drops matches that fail validation, or keeps them at invalidScore', async () => {
     const even = (v: string) => Number(v) % 2 === 0;
     const drop = createRuleDetector([{ id: 'x', type: 'N', pattern: '\\d+', validate: 'even' }], { even });

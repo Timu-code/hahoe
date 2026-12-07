@@ -137,5 +137,7 @@ const md = report(
 );
 mkdirSync(here('./results'), { recursive: true });
 writeFileSync(here(`./results/kdpii-${split}.md`), md);
+// Every miss and false positive, for error analysis. It quotes the data, so it stays in the ignored folder.
+writeFileSync(here(`./external/kdpii-${split}-results.json`), JSON.stringify(results, null, 1));
 console.log(md);
 for (const r of results) console.log(`${r.mode}: 대화당 ${(r.ms / docs.length).toFixed(1)}ms (이 PC, Node)`);

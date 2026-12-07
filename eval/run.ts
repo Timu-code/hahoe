@@ -18,6 +18,8 @@ interface Doc {
   genre: string;
   text: string;
   pii: [type: string, value: string][];
+  /** Personal data that is not masked by default (age, diagnosis) or that is debatable. Neither counted nor a false positive. */
+  other?: string[];
 }
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -27,21 +29,29 @@ const docs: Doc[] = JSON.parse(readFileSync(here(`./data/${setName}.json`), 'utf
 env.allowRemoteModels = false;
 env.localModelPath = here('../apps/web/public/models/');
 
+function placesOf(doc: Doc, value: string): { start: number; end: number }[] {
+  if (!doc.text.includes(value)) throw new Error(`${doc.id}: "${value}" is not in the text`);
+  const out = [];
+  for (let i = doc.text.indexOf(value); i !== -1; i = doc.text.indexOf(value, i + value.length)) {
+    out.push({ start: i, end: i + value.length });
+  }
+  return out;
+}
+
 /** Every place a gold value appears, except inside a longer gold value (수빈 inside 임수빈). */
 function goldOf(doc: Doc): Gold[] {
-  const all: Gold[] = [];
-  for (const [type, value] of doc.pii) {
-    for (let i = doc.text.indexOf(value); i !== -1; i = doc.text.indexOf(value, i + value.length)) {
-      all.push({ type, start: i, end: i + value.length });
-    }
-    if (!doc.text.includes(value)) throw new Error(`${doc.id}: gold value "${value}" is not in the text`);
-  }
+  const all: Gold[] = doc.pii.flatMap(([type, value]) => placesOf(doc, value).map((p) => ({ type, ...p })));
   return all.filter(
     (o) => !all.some((p) => p !== o && p.start <= o.start && o.end <= p.end && p.end - p.start > o.end - o.start),
   );
 }
 
-const evalDocs: EvalDoc[] = docs.map((d) => ({ id: d.id, text: d.text, gold: goldOf(d) }));
+const evalDocs: EvalDoc[] = docs.map((d) => ({
+  id: d.id,
+  text: d.text,
+  gold: goldOf(d),
+  other: (d.other ?? []).flatMap((v) => placesOf(d, v)),
+}));
 const rules = createKoRuleDetector();
 const model = await createModelDetector();
 const results = [
