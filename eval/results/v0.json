@@ -1277,22 +1277,30 @@
       {
         "doc": "server-log",
         "type": "USER_ID",
-        "value": "af31c9e2"
+        "value": "af31c9e2",
+        "start": 114,
+        "end": 122
       },
       {
         "doc": "group-chat",
         "type": "NAME",
-        "value": "차"
+        "value": "차",
+        "start": 69,
+        "end": 70
       },
       {
         "doc": "parcel-inquiry",
         "type": "CARD_NUMBER",
-        "value": "6123-4567-8901"
+        "value": "6123-4567-8901",
+        "start": 86,
+        "end": 100
       },
       {
         "doc": "config-file",
         "type": "GENERIC_ID",
-        "value": "MIN_EMAIL"
+        "value": "MIN_EMAIL",
+        "start": 82,
+        "end": 91
       }
     ]
   },
@@ -1936,22 +1944,30 @@
       {
         "doc": "server-log",
         "type": "USER_ID",
-        "value": "af31c9e2"
+        "value": "af31c9e2",
+        "start": 114,
+        "end": 122
       },
       {
         "doc": "group-chat",
         "type": "NAME",
-        "value": "차"
+        "value": "차",
+        "start": 69,
+        "end": 70
       },
       {
         "doc": "parcel-inquiry",
         "type": "CARD_NUMBER",
-        "value": "6123-4567-8901"
+        "value": "6123-4567-8901",
+        "start": 86,
+        "end": 100
       },
       {
         "doc": "config-file",
         "type": "GENERIC_ID",
-        "value": "MIN_EMAIL"
+        "value": "MIN_EMAIL",
+        "start": 82,
+        "end": 91
       }
     ]
   }

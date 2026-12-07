@@ -1709,72 +1709,100 @@
       {
         "doc": "hotel-booking-en",
         "type": "GENERIC_ID",
-        "value": "84721936"
+        "value": "84721936",
+        "start": 273,
+        "end": 281
       },
       {
         "doc": "spring-error",
         "type": "GENERIC_ID",
-        "value": "1Z ERROR"
+        "value": "1Z ERROR",
+        "start": 56,
+        "end": 64
       },
       {
         "doc": "spring-error",
         "type": "USER_ID",
-        "value": "java.sql"
+        "value": "java.sql",
+        "start": 153,
+        "end": 161
       },
       {
         "doc": "spring-error",
         "type": "SECRET",
-        "value": "f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44"
+        "value": "f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
+        "start": 257,
+        "end": 292
       },
       {
         "doc": "spring-error",
         "type": "USER_ID",
-        "value": "spring.da"
+        "value": "spring.da",
+        "start": 324,
+        "end": 333
       },
       {
         "doc": "clinic-record",
         "type": "ATTRIBUTE",
-        "value": "m"
+        "value": "m",
+        "start": 102,
+        "end": 103
       },
       {
         "doc": "swim-club-chat",
         "type": "ATTRIBUTE",
-        "value": "이비인후과"
+        "value": "이비인후과",
+        "start": 125,
+        "end": 130
       },
       {
         "doc": "english-email",
         "type": "NAME",
-        "value": "LinkedI"
+        "value": "LinkedI",
+        "start": 230,
+        "end": 237
       },
       {
         "doc": "json-log",
         "type": "GENERIC_ID",
-        "value": "ORD-20261208-7781"
+        "value": "ORD-20261208-7781",
+        "start": 85,
+        "end": 102
       },
       {
         "doc": "json-log",
         "type": "USER_ID",
-        "value": "a1b2c3d4e5f60718"
+        "value": "a1b2c3d4e5f60718",
+        "start": 115,
+        "end": 131
       },
       {
         "doc": "json-log",
         "type": "ZIPCODE",
-        "value": "402"
+        "value": "402",
+        "start": 252,
+        "end": 255
       },
       {
         "doc": "router-settings",
         "type": "GENERIC_ID",
-        "value": "Wi-Fi"
+        "value": "Wi-Fi",
+        "start": 51,
+        "end": 56
       },
       {
         "doc": "religion-class",
         "type": "ATTRIBUTE",
-        "value": "불교"
+        "value": "불교",
+        "start": 15,
+        "end": 17
       },
       {
         "doc": "python-review",
         "type": "URL",
-        "value": "///app"
+        "value": "///app",
+        "start": 82,
+        "end": 88
       }
     ]
   },
@@ -2634,72 +2662,100 @@
       {
         "doc": "hotel-booking-en",
         "type": "GENERIC_ID",
-        "value": "84721936"
+        "value": "84721936",
+        "start": 273,
+        "end": 281
       },
       {
         "doc": "spring-error",
         "type": "GENERIC_ID",
-        "value": "1Z ERROR"
+        "value": "1Z ERROR",
+        "start": 56,
+        "end": 64
       },
       {
         "doc": "spring-error",
         "type": "USER_ID",
-        "value": "java.sql"
+        "value": "java.sql",
+        "start": 153,
+        "end": 161
       },
       {
         "doc": "spring-error",
         "type": "SECRET",
-        "value": "f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44"
+        "value": "f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
+        "start": 257,
+        "end": 292
       },
       {
         "doc": "spring-error",
         "type": "USER_ID",
-        "value": "spring.da"
+        "value": "spring.da",
+        "start": 324,
+        "end": 333
       },
       {
         "doc": "clinic-record",
         "type": "ATTRIBUTE",
-        "value": "m"
+        "value": "m",
+        "start": 102,
+        "end": 103
       },
       {
         "doc": "swim-club-chat",
         "type": "ATTRIBUTE",
-        "value": "이비인후과"
+        "value": "이비인후과",
+        "start": 125,
+        "end": 130
       },
       {
         "doc": "english-email",
         "type": "NAME",
-        "value": "LinkedI"
+        "value": "LinkedI",
+        "start": 230,
+        "end": 237
       },
       {
         "doc": "json-log",
         "type": "GENERIC_ID",
-        "value": "ORD-20261208-7781"
+        "value": "ORD-20261208-7781",
+        "start": 85,
+        "end": 102
       },
       {
         "doc": "json-log",
         "type": "USER_ID",
-        "value": "a1b2c3d4e5f60718"
+        "value": "a1b2c3d4e5f60718",
+        "start": 115,
+        "end": 131
       },
       {
         "doc": "json-log",
         "type": "ZIPCODE",
-        "value": "402"
+        "value": "402",
+        "start": 252,
+        "end": 255
       },
       {
         "doc": "router-settings",
         "type": "GENERIC_ID",
-        "value": "Wi-Fi"
+        "value": "Wi-Fi",
+        "start": 51,
+        "end": 56
       },
       {
         "doc": "religion-class",
         "type": "ATTRIBUTE",
-        "value": "불교"
+        "value": "불교",
+        "start": 15,
+        "end": 17
       },
       {
         "doc": "python-review",
         "type": "URL",
-        "value": "///app"
+        "value": "///app",
+        "start": 82,
+        "end": 88
       }
     ]
   }
