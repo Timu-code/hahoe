@@ -171,6 +171,14 @@
         "status": "caught"
       },
       {
+        "doc": "self-intro",
+        "type": "ATTRIBUTE",
+        "value": "컴퓨터공학과",
+        "start": 40,
+        "end": 46,
+        "status": "missed"
+      },
+      {
         "doc": "student-record",
         "type": "NAME",
         "value": "윤서아",
@@ -801,6 +809,14 @@
         "status": "caught"
       },
       {
+        "doc": "self-intro",
+        "type": "ATTRIBUTE",
+        "value": "컴퓨터공학과",
+        "start": 40,
+        "end": 46,
+        "status": "partial"
+      },
+      {
         "doc": "student-record",
         "type": "NAME",
         "value": "윤서아",
@@ -1258,11 +1274,6 @@
       }
     ],
     "falsePositives": [
-      {
-        "doc": "self-intro",
-        "type": "ATTRIBUTE",
-        "value": "공"
-      },
       {
         "doc": "server-log",
         "type": "USER_ID",
@@ -1457,6 +1468,14 @@
         "status": "caught"
       },
       {
+        "doc": "self-intro",
+        "type": "ATTRIBUTE",
+        "value": "컴퓨터공학과",
+        "start": 40,
+        "end": 46,
+        "status": "partial"
+      },
+      {
         "doc": "student-record",
         "type": "NAME",
         "value": "윤서아",
@@ -1914,11 +1933,6 @@
       }
     ],
     "falsePositives": [
-      {
-        "doc": "self-intro",
-        "type": "ATTRIBUTE",
-        "value": "공"
-      },
       {
         "doc": "server-log",
         "type": "USER_ID",
