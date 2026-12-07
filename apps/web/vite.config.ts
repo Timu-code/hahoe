@@ -67,7 +67,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    // The transformers.js chunk (about 460 KB) only loads in the model worker, so raise the warning limit
+    // The transformers.js chunk (about 490 KB) only loads in the model worker, so raise the warning limit
     chunkSizeWarningLimit: 600,
   },
 });
