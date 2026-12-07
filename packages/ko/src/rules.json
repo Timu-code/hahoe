@@ -224,8 +224,8 @@
   {
     "id": "labeled-secret",
     "type": "SECRET",
-    "note": "Password after its label: '비밀번호: sunflower!0915', 'password=…', '공동현관 비밀번호는 #7429*'",
-    "pattern": "(?:(?<![A-Za-z])(?:password|Password|PASSWORD|passwd|pwd|PW|pw)(?![A-Za-z])|비밀번호|비번|패스워드|암호(?!화))(?:\\s?(?:는|은|가))?\\s*[:：=]?\\s*['\"]?((?=[!-~]*[A-Za-z0-9])[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]{4,64}(?<![.:;?]))",
+    "note": "Password after its label: '비밀번호: sunflower!0915', 'password=…', '공동현관 비밀번호는 #7429*'. The value needs a digit or a symbol, so code such as 'password: string' or 'password_hash' stays visible.",
+    "pattern": "(?:(?<![A-Za-z])(?:password|Password|PASSWORD|passwd|pwd|PW|pw)(?![A-Za-z_])|비밀번호|비번|패스워드|암호(?!화))(?:\\s?(?:는|은|가))?\\s*[:：=]?\\s*['\"]?((?![:=])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[A-Za-z0-9])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[0-9!@#$%^&*+=?~|])[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]{4,64}(?<![.:;?]))",
     "group": 1,
     "score": 0.85
   },
