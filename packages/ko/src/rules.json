@@ -232,12 +232,12 @@
   {
     "id": "user-id",
     "type": "USER_ID",
-    "note": "Account id of letters and digits near a word such as 아이디 or 계정 ('calbison12 로그인')",
-    "pattern": "(?<![\\w.@/:-])(?=[a-z0-9_.]*\\d)[a-z][a-z_]{2,}[a-z0-9_.]*(?<![._])(?<!\\.(?:pdf|docx?|xlsx?|pptx?|hwp|txt|csv|jpe?g|png|gif|zip|exe|js|ts|py|java|html?|json|md))(?![\\w@-]|\\.\\w)",
+    "note": "Account id of letters and digits near a word such as 아이디 or 계정 ('calbison12 로그인'). Lengths are capped so a very long run of letters stays fast.",
+    "pattern": "(?<![\\w.@/:-])(?=[a-z0-9_.]{0,64}\\d)[a-z][a-z_]{2,31}[a-z0-9_.]{0,32}(?<![._])(?<!\\.(?:pdf|docx?|xlsx?|pptx?|hwp|txt|csv|jpe?g|png|gif|zip|exe|js|ts|py|java|html?|json|md))(?![\\w@-]|\\.\\w)",
     "score": 0.75,
     "context": {
       "window": 15,
-      "before": ["아이디", "아디", "계정", "로그인", "닉네임", "인스타", "트위터", "디엠", "DM", "ID", "Id", "user", "User"],
+      "before": ["아이디", "아디", "계정", "로그인", "닉네임", "인스타", "트위터", "디엠", "DM", "ID", "Id", "user=", "user:", "username", "Username", "login"],
       "after": ["아이디", "계정", "로그인"]
     }
   }
