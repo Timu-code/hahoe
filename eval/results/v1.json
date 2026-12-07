@@ -616,7 +616,7 @@
         "value": "sunny_day07",
         "start": 152,
         "end": 163,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "json-log",
@@ -851,13 +851,7 @@
         "status": "caught"
       }
     ],
-    "falsePositives": [
-      {
-        "doc": "router-settings",
-        "type": "IP_ADDRESS",
-        "value": "1.0.2.48"
-      }
-    ]
+    "falsePositives": []
   },
   {
     "mode": "모델만",
@@ -2696,11 +2690,6 @@
         "doc": "router-settings",
         "type": "GENERIC_ID",
         "value": "Wi-Fi"
-      },
-      {
-        "doc": "router-settings",
-        "type": "IP_ADDRESS",
-        "value": "1.0.2.48"
       },
       {
         "doc": "religion-class",

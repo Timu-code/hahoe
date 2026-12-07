@@ -97,13 +97,14 @@
   {
     "id": "account",
     "type": "ACCOUNT_NUMBER",
-    "note": "Account number. Formats differ by bank, so only when an account or bank word comes before it.",
-    "pattern": "(?<![\\d-])\\d{2,6}(?:-\\d{2,7}){1,3}(?![\\d-])|(?<!\\d)\\d{10,14}(?!\\d)",
+    "note": "Account number with hyphens, spaces or neither. Formats differ by bank, so only with an account or bank word before it, or a bank after it.",
+    "pattern": "(?<![\\d-])\\d{2,6}(?:-\\d{2,7}){1,3}(?![\\d-])|(?<!\\d\\s?)\\d{2,6}(?: \\d{2,7}){1,3}(?!\\s?\\d)|(?<!\\d)\\d{10,14}(?!\\d)",
     "validate": "accountDigits",
     "score": 0.85,
     "context": {
       "window": 20,
-      "before": ["계좌", "은행", "입금", "송금", "이체", "환불", "예금주", "국민", "신한", "우리", "하나", "농협", "기업", "카카오뱅크", "케이뱅크", "토스뱅크", "새마을", "우체국", "수협", "신협", "SC제일", "씨티", "부산", "대구", "경남", "광주", "전북", "제주", "산업"]
+      "before": ["계좌", "은행", "입금", "송금", "이체", "환불", "예금주", "국민", "신한", "우리", "하나", "농협", "기업", "카카오뱅크", "케이뱅크", "토스뱅크", "새마을", "우체국", "수협", "신협", "SC제일", "씨티", "부산", "대구", "경남", "광주", "전북", "제주", "산업", "카뱅", "토스", "시티", "통장"],
+      "after": ["은행", "뱅크", "카뱅", "계좌", "통장", "예금주"]
     }
   },
   {
@@ -132,15 +133,16 @@
   {
     "id": "ipv4",
     "type": "IP_ADDRESS",
-    "pattern": "(?<![\\d.])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\d.])",
+    "note": "IPv4 address. Not after a word for version (펌웨어 버전 1.0.2.48).",
+    "pattern": "(?<!(?:[vV]|ver\\.?|[vV]ersion|버전|펌웨어)\\s?[:=]?\\s?)(?<![\\d.])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\d.])",
     "validate": "ipv4",
     "score": 0.9
   },
   {
     "id": "vehicle",
     "type": "VEHICLE_NUMBER",
-    "note": "Vehicle plate (12가 3456, 123가4567). Skipped when a unit follows.",
-    "pattern": "(?<!\\d)\\d{2,3} ?[가나다라마거너더러머버서어저고노도로모보소오조구누두루무부수우주아바사자배허하호] ?\\d{4}(?!\\d)(?![원명개번회년월일시분초%])",
+    "note": "Vehicle plate (12가 3456, 123가4567). Skipped when a unit follows, but '번호' may.",
+    "pattern": "(?<!\\d)\\d{2,3} ?[가나다라마거너더러머버서어저고노도로모보소오조구누두루무부수우주아바사자배허하호] ?\\d{4}(?!\\d)(?![원명개회년월일시분초%]|번(?!호))",
     "score": 0.8
   },
   {
@@ -226,5 +228,17 @@
     "pattern": "(?:(?<![A-Za-z])(?:password|Password|PASSWORD|passwd|pwd|PW|pw)(?![A-Za-z])|비밀번호|비번|패스워드|암호(?!화))(?:\\s?(?:는|은|가))?\\s*[:：=]?\\s*['\"]?((?=[!-~]*[A-Za-z0-9])[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]{4,64}(?<![.:;?]))",
     "group": 1,
     "score": 0.85
+  },
+  {
+    "id": "user-id",
+    "type": "USER_ID",
+    "note": "Account id of letters and digits near a word such as 아이디 or 계정 ('calbison12 로그인')",
+    "pattern": "(?<![\\w.@/:-])(?=[a-z0-9_.]*\\d)[a-z][a-z_]{2,}[a-z0-9_.]*(?<![._])(?<!\\.(?:pdf|docx?|xlsx?|pptx?|hwp|txt|csv|jpe?g|png|gif|zip|exe|js|ts|py|java|html?|json|md))(?![\\w@-]|\\.\\w)",
+    "score": 0.75,
+    "context": {
+      "window": 15,
+      "before": ["아이디", "아디", "계정", "로그인", "닉네임", "인스타", "트위터", "디엠", "DM", "ID", "Id", "user", "User"],
+      "after": ["아이디", "계정", "로그인"]
+    }
   }
 ]
