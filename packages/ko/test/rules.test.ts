@@ -76,6 +76,8 @@ describe('Korean rules', () => {
     ['01 우 7182번호 차 보이면', 'VEHICLE_NUMBER', '01 우 7182'],
     ['내 아이디 써. calbison12, 나 여기 단골', 'USER_ID', 'calbison12'],
     ['"loginId":"sunny_day07"', 'USER_ID', 'sunny_day07'],
+    ['login failed user=quiet_owl22', 'USER_ID', 'quiet_owl22'],
+    ['Card VALID THRU 08/29', 'CARD_EXPIRY', '08/29'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
@@ -104,6 +106,14 @@ describe('Korean rules', () => {
     ['a date without a card word', '12/15(월) 14:00 회의'],
     ['a password field set to YES', '(using password: YES)'],
     ['the word password alone', '비밀번호를 잊어버렸어요'],
+    ['a type annotation', 'interface User { password: string; }'],
+    ['a field name', 'user.password_hash = bcrypt.hash(pw)'],
+    ['a constant name', 'const PASSWORD_MIN_LENGTH = 8;'],
+    ['a default value', 'login(user_id, password=None)'],
+    ['an environment variable', 'password: process.env.DB_PASS'],
+    ['a hidden password', 'password: ********'],
+    ['a coupon date', '유효한 쿠폰은 12/25까지예요'],
+    ['a user agent', 'user agent mozilla5 브라우저'],
     ['a tracking number', '송장번호 5512 3344 6677 보내드릴게요'],
     ['a firmware version', '펌웨어 버전 1.0.2.48'],
     ['a hex trace id', '"traceId":"a1b2c3d4e5f60718"'],
