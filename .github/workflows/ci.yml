@@ -54,7 +54,9 @@ jobs:
       - name: Test (including the real model)
         run: npm test
       - name: Evaluate
-        run: npm run eval
+        run: |
+          npm run eval
+          npm run eval -- v1
       - name: Compare evaluation results with the committed ones
         # The committed results come from Windows. Linux and macOS builds of ONNX Runtime give slightly
         # different scores that flip a borderline span or two, so compare on Windows only, and only warn.
