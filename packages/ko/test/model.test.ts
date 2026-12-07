@@ -30,4 +30,24 @@ describe.skipIf(!hasModel)('NER model (real run)', () => {
     expect(got).toContainEqual(['NAME', '이서연']);
     expect(got).toContainEqual(['PHONE', '010-9876-5432']);
   });
+
+  it('gives the same spans when chunks come from the cache', async () => {
+    const detector = await createModelDetector({ maxChars: 60 });
+    const head = '오늘 회의에서는 다음 분기 일정과 예산을 함께 검토했습니다.\n담당은 이서연 매니저입니다.\n';
+    const first = await detector.detect(head);
+    const again = await detector.detect(head);
+    expect(again).toEqual(first);
+    // An edit at the end leaves the earlier chunks and their offsets as they were
+    const longer = await detector.detect(head + '연락처는 010-9876-5432입니다.');
+    expect(longer.filter((s) => s.end <= head.length)).toEqual(first);
+  });
+
+  it('stops when the signal is aborted', async () => {
+    const detector = await createModelDetector();
+    const controller = new AbortController();
+    controller.abort();
+    await expect(detector.detect('김민준 씨한테 연락해줘', { signal: controller.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+  });
 });
