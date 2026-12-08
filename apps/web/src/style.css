@@ -1,3 +1,6 @@
+/* Self-hosted, so the font loads under the page's CSP and is cached for offline use like everything else */
+@import 'pretendard/dist/web/variable/pretendardvariable.css';
+
 /*
  * Colors come from the Hahoe masks:
  * - 쪽빛 indigo marks what the AI sees: the masked text and the answer sit on an indigo field.

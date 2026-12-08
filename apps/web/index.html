@@ -11,11 +11,13 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d2754'/><path d='M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z' fill='%23d9a13b'/><path d='M18 18.5q5-5 11-1M35 17.5q6-4 11 1' fill='none' stroke='%231d2754' stroke-width='3.4' stroke-linecap='round'/><path d='M20 26q4-4 8 0M36 26q4-4 8 0' fill='none' stroke='%231d2754' stroke-width='2.6' stroke-linecap='round'/><path d='M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z' fill='%231d2754'/><path d='M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z' fill='%23d9a13b'/></svg>"
     />
     <title>Hahoe · 붙여넣기 전에 개인정보 가리기</title>
+    <!-- Linked here, not imported from the script, so the page never paints before its styles -->
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <header class="top">
       <p class="wordmark">
-        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <svg class="logo" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
           <rect width="64" height="64" rx="14" fill="#1d2754" />
           <path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="#d9a13b" />
           <path d="M18 18.5q5-5 11-1M35 17.5q6-4 11 1" fill="none" stroke="#1d2754" stroke-width="3.4" stroke-linecap="round" />
@@ -25,7 +27,7 @@
         </svg>
         Hahoe <span lang="ko">하회</span>
       </p>
-      <p class="status" id="status" role="status" data-state="busy"><strong>탐지 모델 준비 중</strong></p>
+      <p class="status" id="status" role="status" data-state="busy"><strong>탐지 모델 준비 중</strong><span>지금 붙여넣어도 규칙으로 가립니다.</span></p>
     </header>
 
     <!-- The one moment of motion: the mask laughs (its jaw is a separate piece, as on the real Hahoe mask) -->
@@ -37,8 +39,8 @@
         <p class="lede">AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다</p>
       </div>
       <div class="hero-mask" aria-hidden="true">
-        <img class="face" src="./src/assets/hahoe-mask.webp" alt="" width="600" height="879" />
-        <span class="hinge"><img class="jaw" src="./src/assets/hahoe-mask.webp" alt="" width="600" height="879" /></span>
+        <img class="face" src="./src/assets/hahoe-mask.webp" alt="" width="200" height="293" />
+        <span class="hinge"><img class="jaw" src="./src/assets/hahoe-mask.webp" alt="" width="200" height="293" /></span>
       </div>
     </section>
 
@@ -67,7 +69,7 @@
 
       <section class="pane ai masked" aria-labelledby="h-masked">
         <p class="side">
-          <svg class="side-mark" viewBox="12 4 40 54" aria-hidden="true">
+          <svg class="side-mark" viewBox="12 4 40 54" width="24" height="32" aria-hidden="true">
             <path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="#d9a13b" />
             <path d="M18 18.5q5-5 11-1M35 17.5q6-4 11 1" fill="none" stroke="#1d2754" stroke-width="3.4" stroke-linecap="round" />
             <path d="M20 26q4-4 8 0M36 26q4-4 8 0" fill="none" stroke="#1d2754" stroke-width="2.6" stroke-linecap="round" />
