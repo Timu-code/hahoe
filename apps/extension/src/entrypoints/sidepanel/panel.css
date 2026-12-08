@@ -74,7 +74,7 @@ a {
 
 .brand {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
 
 .top h1 {
@@ -82,8 +82,8 @@ a {
   align-items: center;
   gap: 8px;
   font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .logo {
@@ -128,7 +128,7 @@ a {
 }
 
 .status strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .status span {
@@ -147,7 +147,7 @@ a {
 .switch {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   font-size: 13px;
   line-height: 1.45;
   cursor: pointer;
@@ -202,7 +202,7 @@ a {
 
 .tabs [role='tab'] {
   flex: 1;
-  padding: 10px 4px;
+  padding: 8px 4px;
   border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 0;
@@ -222,7 +222,7 @@ a {
 .tabs [role='tab'][aria-selected='true'] {
   border-bottom-color: var(--indigo);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tabs .count {
@@ -232,7 +232,7 @@ a {
   background: var(--indigo);
   color: var(--on-indigo);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tabpanel {
@@ -273,18 +273,18 @@ a {
 .side {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 10px;
+  column-gap: 8px;
 }
 
 .side-mark {
   grid-row: span 2;
-  width: 22px;
-  height: 30px;
+  width: 20px;
+  height: 28px;
 }
 
 .side strong {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .side span {
@@ -296,7 +296,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 34px;
+  min-height: 36px;
   margin-bottom: 8px;
 }
 
@@ -305,12 +305,12 @@ a {
   align-items: baseline;
   gap: 8px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .step {
   color: var(--indigo);
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -334,7 +334,7 @@ input[type='text'] {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: 8px 12px;
 }
 
 textarea {
@@ -345,7 +345,7 @@ textarea {
 /* The found-places view below shows the whole text with its marks, so the box itself stays short */
 textarea.source {
   /* Three whole lines, plus the padding and the border */
-  min-height: calc(3lh + 22px);
+  min-height: calc(3lh + 18px);
 }
 
 textarea::placeholder {
@@ -377,7 +377,7 @@ button {
   font-weight: 600;
   line-height: 1.5;
   border-radius: 7px;
-  padding: 6px 14px;
+  padding: 6px 16px;
   cursor: pointer;
   border: 0;
 }
@@ -406,7 +406,7 @@ button.primary:hover:enabled {
 }
 
 button.ghost {
-  padding-inline: 10px;
+  padding-inline: 12px;
   background: transparent;
   color: var(--muted);
   font-weight: 500;
@@ -455,21 +455,21 @@ input[type='text']:focus {
 .types {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
-  margin: 10px 0 12px;
+  gap: 4px 16px;
+  margin: 12px 0;
   font-size: 13px;
 }
 
 .types label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   cursor: pointer;
 }
 
 .types .group {
   flex-basis: 100%;
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
@@ -486,7 +486,7 @@ input[type='checkbox'] {
 }
 
 .switch.keep {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 /* Found spans: each hidden value wears its mask, labelled with what it is */
@@ -494,21 +494,21 @@ input[type='checkbox'] {
 .sub {
   margin-top: 16px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .count {
-  margin-left: 6px;
+  margin-left: 8px;
   color: var(--muted);
   font-weight: 500;
 }
 
 .preview {
-  margin-top: 6px;
+  margin-top: 8px;
   min-height: 60px;
   max-height: 240px;
   overflow: auto;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: 8px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -518,7 +518,7 @@ input[type='checkbox'] {
 }
 
 mark {
-  padding: 1px 3px;
+  padding: 2px 4px;
   border-radius: 4px;
   background: none;
   color: inherit;
@@ -542,9 +542,9 @@ mark.off {
 
 mark::after {
   content: attr(data-label);
-  margin-left: 3px;
+  margin-left: 4px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ochre-label);
 }
 
@@ -568,7 +568,7 @@ mark:hover {
 }
 
 .hint {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .note {
@@ -597,7 +597,7 @@ mark:hover {
 
 .confirm {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 4px 0 12px;
   padding: 12px;
   border-left: 3px solid var(--rouge);
@@ -606,7 +606,7 @@ mark:hover {
 }
 
 .confirm .actions {
-  gap: 6px;
+  gap: 8px;
 }
 
 .confirm button.primary {
@@ -628,7 +628,7 @@ table {
 th,
 td {
   text-align: left;
-  padding: 8px 10px 8px 0;
+  padding: 8px 12px 8px 0;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }

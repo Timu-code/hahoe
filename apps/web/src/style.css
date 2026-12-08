@@ -75,10 +75,10 @@ a {
 .wordmark {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1;
 }
 
@@ -111,10 +111,10 @@ a {
 }
 
 .hero h1 {
-  font-size: clamp(36px, 4.2vw, 48px);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.035em;
+  font-size: clamp(36px, 4.4vw, 56px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -201,7 +201,7 @@ a {
 }
 
 .status strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .status span {
@@ -302,13 +302,13 @@ a {
 
 .side-mark {
   grid-row: span 2;
-  width: 26px;
-  height: 35px;
+  width: 24px;
+  height: 32px;
 }
 
 .side strong {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .side span {
@@ -327,14 +327,14 @@ a {
 .pane-head h2 {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .step {
   color: var(--indigo);
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -358,7 +358,7 @@ input[type='text'] {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 12px 16px;
 }
 
 textarea {
@@ -482,7 +482,7 @@ input[type='text']:focus {
 .types label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   cursor: pointer;
 }
 
@@ -500,7 +500,7 @@ input[type='checkbox'] {
 
 .field {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-size: 14px;
 }
 
@@ -509,7 +509,7 @@ input[type='checkbox'] {
 .sub {
   margin-top: 24px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .count {
@@ -523,7 +523,7 @@ input[type='checkbox'] {
   min-height: 72px;
   max-height: 360px;
   overflow: auto;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-radius: 10px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -565,7 +565,7 @@ mark::after {
   content: attr(data-label);
   margin-left: 4px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ochre-label);
 }
 
@@ -634,7 +634,7 @@ table {
 th,
 td {
   text-align: left;
-  padding: 10px 12px 10px 0;
+  padding: 12px 12px 12px 0;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
@@ -658,7 +658,7 @@ td:last-child {
 
 .tag {
   display: inline-block;
-  padding: 1px 8px;
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--indigo);
   color: var(--on-indigo);
@@ -673,7 +673,7 @@ table:has(tbody:empty) {
 
 footer {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   max-width: 48em;
   margin-top: 64px;
   color: var(--muted);
@@ -685,7 +685,7 @@ footer {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 @media (max-width: 760px) {
@@ -693,7 +693,7 @@ footer {
     grid-template-columns: minmax(0, 1fr) 92px;
     align-items: start;
     gap: 16px 20px;
-    padding: 20px 0 32px;
+    padding: 20px 0 16px;
   }
 
   .hero h1 {
@@ -722,8 +722,8 @@ footer {
   }
 
   .logo {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
   }
 
   .wordmark {
