@@ -70,6 +70,8 @@ jobs:
           fi
       - name: Build the page
         run: npm run build
+      - name: Build the Chrome extension
+        run: npm run build:extension
       - name: Install Firefox and WebKit for the end-to-end tests
         # Linux only, to save minutes. Chrome is preinstalled on the runner; Playwright builds of
         # Firefox and WebKit (the engine of Safari) are downloaded with the system libraries they need.
