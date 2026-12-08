@@ -1,7 +1,18 @@
 /** DOM side of paste masking on AI sites. Runs in the content script. */
 
-/** Paste events this extension dispatched itself, which the paste listener lets through */
-export const ours = new WeakSet<Event>();
+/**
+ * Data type on the paste events this extension dispatches with masked text. Every copy of the content
+ * script in a tab lets them through, so two copies never mask the same paste twice.
+ * Only untrusted events are let through this way, so a real paste is always masked.
+ */
+const MASKED = 'application/x-hahoe-masked';
+
+export const isOurs = (e: ClipboardEvent) => !e.isTrusted && e.clipboardData?.types.includes(MASKED) === true;
+
+/** Ctrl+V (Cmd+V on a Mac) or Shift+Insert. KeyV also catches V typed with a Korean input method on. */
+export const isPasteKey = (e: KeyboardEvent) =>
+  ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'KeyV' || e.key.toLowerCase() === 'v')) ||
+  (e.shiftKey && e.key === 'Insert');
 
 const TEXT_INPUTS = new Set(['text', 'search', 'email', 'url', 'tel']);
 
@@ -37,8 +48,8 @@ export function insert(editor: HTMLElement, target: Element, text: string): void
   }
   const data = new DataTransfer();
   data.setData('text/plain', text);
+  data.setData(MASKED, '1');
   const event = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true, composed: true });
-  ours.add(event);
   const handled = !(target.isConnected ? target : editor).dispatchEvent(event);
   // An editor that left the event alone gets the text as typing instead
   if (!handled) document.execCommand('insertText', false, text);
