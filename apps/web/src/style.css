@@ -670,20 +670,42 @@ table:has(tbody:empty) {
 /* Footer */
 
 footer {
-  display: grid;
-  gap: 8px;
-  max-width: 48em;
+  max-width: 720px;
   margin-top: 64px;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.6;
+}
+
+/* What the page promises, as a short sheet: one row per promise */
+.notes {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.notes dt,
+.notes dd {
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.notes dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.notes dd {
+  text-wrap: pretty;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
-  margin-top: 8px;
+  margin-top: 16px;
 }
 
 @media (max-width: 760px) {

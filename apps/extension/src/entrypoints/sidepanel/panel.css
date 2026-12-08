@@ -657,19 +657,41 @@ td:first-child {
 /* Footer */
 
 footer {
-  display: grid;
-  gap: 4px;
-  margin-top: 24px;
+  margin-top: 32px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
+}
+
+/* What the extension promises, as a short sheet: one row per promise */
+.notes {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.notes dt,
+.notes dd {
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.notes dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.notes dd {
+  text-wrap: pretty;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {
