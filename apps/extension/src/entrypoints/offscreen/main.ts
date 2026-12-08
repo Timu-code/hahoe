@@ -7,13 +7,26 @@ import { browser } from 'wxt/browser';
 import { createDictionaryDetector, detectAll, type Detector, type Span } from '@hahoe/core';
 import { createKoRuleDetector } from '@hahoe/ko';
 import type { Remote } from 'comlink';
-import { serve, type ModelStatus, type OffscreenRequest } from '../../lib/messages';
+import { OFFSCREEN_IDLE, serve, type ModelStatus, type OffscreenRequest } from '../../lib/messages';
 import { startModel } from '../../lib/model-client';
 import type { ModelWorkerApi } from '../../lib/model.worker';
 import type { ModelState } from '../../lib/panel';
 
 /** How long a paste waits for the model before it is masked with the rules alone */
 const MODEL_WAIT_MS = 30_000;
+/** How long without a request before this document asks to be closed, which frees the model's memory */
+const IDLE_MS = 5 * 60_000;
+
+let busy = 0;
+let idleTimer: ReturnType<typeof setTimeout> | undefined;
+/** Start counting idle time again from now */
+function stillNeeded() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (busy === 0) browser.runtime.sendMessage({ type: OFFSCREEN_IDLE }).catch(() => {});
+  }, IDLE_MS);
+}
+stillNeeded();
 
 const rules = createKoRuleDetector();
 let model: Remote<ModelWorkerApi> | null = null;
@@ -24,6 +37,8 @@ function setState(next: ModelState) {
   // No page may be listening, which is fine
   browser.runtime.sendMessage({ type: 'model-status', model: next } satisfies ModelStatus).catch(() => {});
 }
+// A side panel that saw the model ready in a document closed since then learns it is loading again
+setState('loading');
 
 const ready = startModel().then(
   (m) => {
@@ -58,5 +73,13 @@ async function detect(req: Extract<OffscreenRequest, { type: 'detect' }>): Promi
 
 serve(
   (msg): msg is OffscreenRequest => (msg as OffscreenRequest | null)?.target === 'offscreen',
-  async (msg) => (msg.type === 'status' ? { model: state } : detect(msg)),
+  async (msg) => {
+    busy++;
+    try {
+      return msg.type === 'status' ? { model: state } : await detect(msg);
+    } finally {
+      busy--;
+      stillNeeded();
+    }
+  },
 );

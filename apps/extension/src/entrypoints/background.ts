@@ -6,7 +6,7 @@ import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { mask, MaskSession, restore, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
-import { askOffscreen, PING, serve, SITE_REQUESTS, type Request, type Requests } from '../lib/messages';
+import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type Request, type Requests } from '../lib/messages';
 import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
 
@@ -20,9 +20,14 @@ const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 let creating: Promise<void> | null = null;
+let closing: Promise<void> | null = null;
+/** Requests on their way to the offscreen document or waiting for its answer */
+let inFlight = 0;
 
 /** Create the offscreen document unless it is already open. */
 async function ensureOffscreen(): Promise<void> {
+  // A document being closed cannot answer; open a new one once it is gone
+  if (closing) await closing;
   const open = await browser.runtime.getContexts({
     contextTypes: ['OFFSCREEN_DOCUMENT'],
     documentUrls: [browser.runtime.getURL(`/${OFFSCREEN}`)],
@@ -36,6 +41,26 @@ async function ensureOffscreen(): Promise<void> {
     })
     .finally(() => (creating = null));
   await creating;
+}
+
+/** Ask the offscreen document, opening it first if needed. It is not closed while a request is out. */
+async function viaOffscreen<R>(req: OffscreenRequest): Promise<R> {
+  inFlight++;
+  try {
+    await ensureOffscreen();
+    return await askOffscreen<R>(req);
+  } finally {
+    inFlight--;
+  }
+}
+
+/** Close the offscreen document after it said it was idle, unless something needs it meanwhile. */
+function closeIdleOffscreen(): void {
+  if (inFlight > 0 || creating || closing) return;
+  closing = browser.offscreen
+    .closeDocument()
+    .catch(() => {}) // already closed
+    .finally(() => (closing = null));
 }
 
 /** Each change to the mapping reads and writes storage, so changes run one at a time. */
@@ -61,11 +86,9 @@ function commit(text: string, spans: readonly Span[]): Promise<string> {
 async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
   switch (req.type) {
     case 'warmup':
-      await ensureOffscreen();
-      return askOffscreen<Requests['warmup']['res']>({ target: 'offscreen', type: 'status' });
+      return viaOffscreen<Requests['warmup']['res']>({ target: 'offscreen', type: 'status' });
     case 'detect':
-      await ensureOffscreen();
-      return askOffscreen<Requests['detect']['res']>({
+      return viaOffscreen<Requests['detect']['res']>({
         target: 'offscreen',
         type: 'detect',
         text: req.text,
@@ -74,9 +97,8 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         waitForModel: false,
       });
     case 'paste': {
-      await ensureOffscreen();
       const [dictionary, types] = await Promise.all([store.getDictionary(), store.getEnabledTypes()]);
-      const found = await askOffscreen<Requests['detect']['res']>({
+      const found = await viaOffscreen<Requests['detect']['res']>({
         target: 'offscreen',
         type: 'detect',
         text: req.text,
@@ -169,6 +191,11 @@ export default defineBackground(() => {
   // The toolbar button opens the side panel instead of a popup
   void browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   void coverOpenTabs();
+  browser.runtime.onMessage.addListener((msg: unknown, sender) => {
+    const fromOffscreen = sender.id === browser.runtime.id && sender.url === browser.runtime.getURL(`/${OFFSCREEN}`);
+    if (fromOffscreen && (msg as { type?: unknown } | null)?.type === OFFSCREEN_IDLE) closeIdleOffscreen();
+    return false;
+  });
   serve(
     (msg): msg is Request => {
       const m = msg as { type?: unknown; target?: unknown } | null;

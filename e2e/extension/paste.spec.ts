@@ -1,16 +1,32 @@
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { box, drop, expect, launchWithoutExtension, openPanel, paste, seen, serveSites, showTab, test } from './fixtures';
+import {
+  box,
+  drop,
+  expect,
+  launchWithoutExtension,
+  openPanel,
+  paste,
+  sayIdleFromOffscreen,
+  seen,
+  serveSites,
+  showTab,
+  test,
+} from './fixtures';
 
 const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
 환불 계좌: 국민은행 123456-78-901234 (예금주: 홍길동)`;
 const ORIGINALS = ['이서연', '홍길동', '010-1234-5678', 'gildong.hong@example.com', '123456-78-901234'];
 
-/** The part of the extension API the install test calls inside the panel page */
+/** The part of the extension API these tests call in the panel page and the background script */
 declare const chrome: {
   tabs: {
     query(q: { url: string }): Promise<{ id?: number }[]>;
     sendMessage(tabId: number, msg: unknown): Promise<unknown>;
+  };
+  runtime: {
+    getContexts(filter: { contextTypes: string[] }): Promise<unknown[]>;
+    sendMessage(msg: unknown): Promise<unknown>;
   };
 };
 
@@ -77,6 +93,34 @@ test('gives a value the same placeholder on every site', async ({ page }) => {
   await page.goto(SITES[1]!.home);
   await paste(page, '#editor', '새 번호 010-9999-8888, 예전 번호 010-1234-5678');
   await expect(page.locator('#editor')).toHaveText('새 번호 [전화2], 예전 번호 [전화1]');
+});
+
+test('frees the model when idle and loads it again for the next paste', async ({ context, page, extensionId }) => {
+  const worker = context.serviceWorkers()[0]!;
+  const modelOpen = () =>
+    worker.evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length > 0);
+  await page.goto(SITES[0]!.home);
+  await paste(page, '#editor', EXAMPLE);
+  await expect(page.locator('#editor')).toContainText('[이름2]');
+  expect(await modelOpen()).toBe(true);
+
+  // Only the offscreen document itself can say it is idle
+  const panel = await context.newPage();
+  await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
+  await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'hahoe-offscreen-idle' }).catch(() => {}));
+  await panel.waitForTimeout(500);
+  expect(await modelOpen()).toBe(true);
+
+  await sayIdleFromOffscreen(page);
+  await expect.poll(modelOpen).toBe(false);
+
+  // The next paste opens it again and waits for the model, so names are still masked
+  await page.bringToFront();
+  await page.locator('#editor').evaluate((e) => (e.textContent = ''));
+  await paste(page, '#editor', EXAMPLE);
+  await expect(page.locator('#editor')).toContainText('[이름2]');
+  for (const value of ORIGINALS) expect((await seen(page))[1]).not.toContain(value);
+  expect(await modelOpen()).toBe(true);
 });
 
 test('pastes the text unchanged when automatic masking is off', async ({ context, page, extensionId }) => {
