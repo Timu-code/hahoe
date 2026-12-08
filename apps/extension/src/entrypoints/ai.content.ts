@@ -13,7 +13,7 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
-import { COPIED, copiedContent, writeClipboard, type Copied } from '../lib/copy';
+import { COPIED, copiedContent, parseCopied, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
 import { editableFrom, insert, isOurs, isPasteKey, realTarget } from '../lib/paste';
 import { SITES } from '../lib/sites';
@@ -91,8 +91,8 @@ export default defineContentScript({
     document.addEventListener(COPIED, (e) => {
       const id = ++copies;
       if (performance.now() - lastGesture > GESTURE_MS) return;
-      const detail: unknown = (e as CustomEvent<unknown>).detail;
-      if (typeof detail === 'string') void restoreCopy(id, JSON.parse(detail) as Copied);
+      const copied = parseCopied((e as CustomEvent<unknown>).detail);
+      if (copied) void restoreCopy(id, copied);
     });
 
     if (late) {
