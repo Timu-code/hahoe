@@ -31,6 +31,11 @@ const els = {
   mappingBody: document.querySelector<HTMLTableSectionElement>('#mapping-table tbody')!,
   mappingEmpty: byId('mapping-empty'),
   reset: byId<HTMLButtonElement>('reset'),
+  resetConfirm: byId('reset-confirm'),
+  resetYes: byId<HTMLButtonElement>('reset-yes'),
+  resetNo: byId<HTMLButtonElement>('reset-no'),
+  theme: byId<HTMLButtonElement>('theme'),
+  announce: byId('announce'),
 };
 
 const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
@@ -97,9 +102,9 @@ function updateMaskedNote() {
   els.maskedNote.dataset.warn = String(warn);
   if (scanning) els.maskedNote.textContent = '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.';
   else if (modelState === 'loading') {
-    els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭 확인하세요.';
+    els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else if (modelState === 'failed') {
-    els.maskedNote.textContent = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭 확인하세요.';
+    els.maskedNote.textContent = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else els.maskedNote.textContent = MASKED_NOTE;
 }
 
@@ -197,7 +202,13 @@ function commitSession() {
   renderRestore();
 }
 
-async function copy(textarea: HTMLTextAreaElement, button: HTMLButtonElement) {
+/** Tells screen readers what just happened. Cleared first, so the same message is read again. */
+function announce(message: string) {
+  els.announce.textContent = '';
+  setTimeout(() => (els.announce.textContent = message), 100);
+}
+
+async function copy(textarea: HTMLTextAreaElement, button: HTMLButtonElement, done: string) {
   try {
     await navigator.clipboard.writeText(textarea.value);
   } catch {
@@ -207,6 +218,7 @@ async function copy(textarea: HTMLTextAreaElement, button: HTMLButtonElement) {
   const old = button.textContent;
   button.textContent = '복사됨';
   setTimeout(() => (button.textContent = old), 1200);
+  announce(done);
 }
 
 function toggleSpan(target: EventTarget | null) {
@@ -221,7 +233,7 @@ function toggleSpan(target: EventTarget | null) {
 
 function buildTypeOptions() {
   const groups: [string, readonly string[]][] = [
-    ['그 자체로 사람을 특정하는 정보', TIERS.tier1],
+    ['그\u00a0자체로 사람을 특정하는 정보', TIERS.tier1],
     ['다른 정보와 합치면 사람을 특정하는 정보', [...TIERS.tier2, 'BRN', 'CUSTOM']],
     ['보통은 개인정보로 보지 않는 정보', TIERS.none],
   ];
@@ -258,14 +270,14 @@ function debounce(fn: () => void, ms: number) {
 async function loadModel() {
   try {
     const offline = await offlineReady((state) => {
-      if (state === 'saving') setStatus('탐지 모델 받는 중', '지금 붙여넣어도 규칙으로 가립니다. 모델은 처음 한 번만 받습니다.', 'busy');
+      if (state === 'saving') setStatus('탐지 모델 받는 중', '지금 붙여넣어도 규칙으로 가립니다. 모델은 처음 한\u00a0번만 받습니다.', 'busy');
     });
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
     // total, and without a service worker that downloads the model twice. The service worker does the
     // real download anyway, before this call.
     model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
     modelState = 'ready';
-    setStatus('준비됨', '규칙과 탐지 모델이 이 기기에서 돌아갑니다.', 'ready');
+    setStatus('준비됨', '규칙과 탐지 모델이 이\u00a0기기에서 돌아갑니다.', 'ready');
     void runDetection();
   } catch (err) {
     console.error(err);
@@ -292,10 +304,10 @@ els.preview.addEventListener('keydown', (e) => {
 });
 els.copyMasked.addEventListener('click', () => {
   commitSession();
-  void copy(els.masked, els.copyMasked);
+  void copy(els.masked, els.copyMasked, '가린 글을 복사했습니다');
 });
 els.masked.addEventListener('copy', commitSession);
-els.copyRestored.addEventListener('click', () => void copy(els.restored, els.copyRestored));
+els.copyRestored.addEventListener('click', () => void copy(els.restored, els.copyRestored, '되돌린 답변을 복사했습니다'));
 els.example.addEventListener('click', () => {
   els.source.value = EXAMPLE;
   void runDetection();
@@ -304,13 +316,55 @@ els.clearSource.addEventListener('click', () => {
   els.source.value = '';
   void runDetection();
 });
-els.reset.addEventListener('click', () => {
+function resetMapping() {
   committed = new MaskSession(ko);
   overrides.clear();
   els.answer.value = '';
   render();
   renderMapping();
+}
+
+function closeResetConfirm() {
+  els.resetConfirm.hidden = true;
+  els.reset.disabled = false;
+  els.reset.focus();
+}
+
+// Asks first: answers that use the mapping could no longer be restored
+els.reset.addEventListener('click', () => {
+  if (committed.size === 0) return resetMapping();
+  els.resetConfirm.hidden = false;
+  els.reset.disabled = true;
+  els.resetNo.focus();
 });
+els.resetYes.addEventListener('click', () => {
+  resetMapping();
+  closeResetConfirm();
+  announce('대응표를 지웠습니다');
+});
+els.resetNo.addEventListener('click', closeResetConfirm);
+els.resetConfirm.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeResetConfirm();
+});
+
+/** public/theme.js picked the first theme. The button overrides it and remembers the choice. */
+const THEME_KEY = 'hahoe-theme';
+const root = document.documentElement;
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+const syncThemeButton = () => els.theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+els.theme.addEventListener('click', () => {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try {
+    // Choosing what the system shows means following the system again
+    if ((next === 'dark') === systemDark.matches) localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, next);
+  } catch {
+    // Storage can be blocked; the choice then lasts until the page is closed
+  }
+});
+new MutationObserver(syncThemeButton).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+syncThemeButton();
 
 buildTypeOptions();
 renderMapping();

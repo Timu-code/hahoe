@@ -26,7 +26,7 @@ test('opens the side panel from the toolbar button and reaches only the three AI
   // The icons and the notices the panel links to ship with the extension (from src/public)
   expect(Object.keys(manifest.icons ?? {})).toEqual(['16', '32', '48', '128']);
   const notices = await page.evaluate(async () => (await fetch('/third-party-notices.txt')).text());
-  for (const name of ['koelectra-ko-pii-ner', 'Transformers.js', 'ONNX Runtime', 'Svelte', 'Pretendard']) expect(notices).toContain(name);
+  for (const name of ['koelectra-ko-pii-ner', 'Transformers.js', 'ONNX Runtime', 'Svelte', 'Pretendard', 'Octicons']) expect(notices).toContain(name);
   // Set by the background script as it starts, which may still be under way
   await expect
     .poll(() => page.evaluate(async () => (await chrome.sidePanel.getPanelBehavior()).openPanelOnActionClick))
@@ -59,8 +59,11 @@ test('masks the example with the model and restores an AI answer', async ({ cont
 
   // Clearing the mapping asks first, since answers that use it could no longer be restored
   await showTab(page, '대응표');
+  // The question takes focus, and focus goes back to the button when it is turned down
   await page.getByRole('button', { name: '새로 시작' }).click();
+  await expect(page.getByRole('button', { name: '취소' })).toBeFocused();
   await page.getByRole('button', { name: '취소' }).click();
+  await expect(page.getByRole('button', { name: '새로 시작' })).toBeFocused();
   await expect(page.locator('tbody')).toContainText('홍길동');
   await page.getByRole('button', { name: '새로 시작' }).click();
   await page.getByRole('button', { name: '지우기' }).click();

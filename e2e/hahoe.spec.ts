@@ -72,6 +72,49 @@ test('keeps the masked text whole until the edited text has been scanned', async
   await expect(page.locator('#masked')).toHaveValue(/^안녕하세요 안녕하세요, 고객지원팀 \[이름1\]입니다/);
 });
 
+test('asks before clearing the mapping and keeps it when the question is turned down', async ({ page }) => {
+  await page.goto('/');
+  await page.fill('#source', '010-1234-5678로 연락 주세요');
+  await expect(page.locator('#masked')).toHaveValue(/\[전화1\]/);
+  await page.click('#copy-masked');
+  await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+
+  // The question takes focus; Escape turns it down and gives focus back
+  await page.click('#reset');
+  await expect(page.locator('#reset-confirm')).toBeVisible();
+  await expect(page.locator('#reset-no')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#reset-confirm')).toBeHidden();
+  await expect(page.locator('#reset')).toBeFocused();
+  await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await expect(page.locator('#mapping-table tbody tr')).toHaveCount(0);
+  await expect(page.locator('#mapping-empty')).toBeVisible();
+});
+
+test('follows the system theme until one is chosen, then keeps the choice', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, colorScheme: 'dark' });
+  const page = await context.newPage();
+  const root = page.locator('html');
+  await page.goto('/');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.click('#theme');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'false');
+
+  // Choosing the system's theme again means following the system again
+  await page.click('#theme');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await context.close();
+});
+
 test('sends nothing to other origins and keeps the model worker under the page CSP', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   const foreign: string[] = [];

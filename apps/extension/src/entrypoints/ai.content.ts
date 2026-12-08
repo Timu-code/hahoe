@@ -26,7 +26,7 @@ const GESTURE_MS = 2000;
 /** At most one warmup request this often (see warmup below) */
 const WARMUP_EVERY_MS = 30_000;
 
-const RELOAD = 'Hahoe: 이 탭에서는 넣는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 붙여넣거나 끌어다 놓아 주세요.';
+const RELOAD = 'Hahoe: 이\u00a0탭에서는 넣는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 붙여넣거나 끌어다 놓아 주세요.';
 const FILES = 'Hahoe는 파일 안의 글을 가리지 않습니다. 파일에 개인정보가 없는지 확인하세요.';
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
@@ -204,12 +204,12 @@ export default defineContentScript({
       if (!autoRestore.on || placeholdersIn(copied.text).size === 0) return;
       if (orphaned()) {
         // The newer copy restores it
-        if (!replaced) notify('Hahoe가 업데이트되어 이 탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
+        if (!replaced) notify('Hahoe가 업데이트되어 이\u00a0탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
         return;
       }
       if (await siteMayReadClipboard()) {
         notify(
-          'Hahoe: 이 사이트에는 클립보드 읽기가 허용되어 있어 원래 값을 사이트가 읽을 수 있으므로, 되돌리지 않았습니다. 사이드 패널에서 되돌리거나, 사이트 설정에서 클립보드 권한을 바꿔 주세요.',
+          'Hahoe: 이\u00a0사이트에는 클립보드 읽기가 허용되어 있어 원래 값을 사이트가 읽을 수 있으므로, 되돌리지 않았습니다. 사이드 패널에서 되돌리거나, 사이트 설정에서 클립보드 권한을 바꿔 주세요.',
           'warn',
           10_000,
         );
