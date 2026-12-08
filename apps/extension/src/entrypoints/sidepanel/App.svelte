@@ -262,7 +262,7 @@
       <button type="button" class="ghost" onclick={() => setSource('')}>지우기</button>
     </div>
   </div>
-  <textarea bind:value={source} oninput={onEdit} spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
+  <textarea bind:value={source} oninput={onEdit} aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
   ></textarea>
   <details class="options">
     <summary>가릴 종류와 항상 가릴 말</summary>
@@ -334,6 +334,7 @@
     <button
       type="button"
       class="primary"
+      aria-describedby="h-masked"
       disabled={scanning || failed}
       onclick={() => void copyMasked()}>{copied === 'masked' ? '복사됨' : '복사'}</button
     >
@@ -342,6 +343,7 @@
     bind:this={maskedBox}
     value={draft.masked}
     readonly
+    aria-labelledby="h-masked"
     aria-busy={scanning}
     oncopy={() => void onManualCopy()}
     placeholder="원문을 넣으면 가린 글이 여기에 나옵니다."
@@ -357,13 +359,17 @@
   <div class="pane-head">
     <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
   </div>
-  <textarea bind:value={answer} spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
+  <textarea bind:value={answer} aria-labelledby="h-answer" spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
 </section>
 
 <section class="pane mine" aria-labelledby="h-restored">
   <div class="pane-head">
     <h2 id="h-restored"><span class="step">4</span>되돌린 답변</h2>
-    <button type="button" class="primary" onclick={() => void copy(restored.text, restoredBox!, 'restored')}
+    <button
+      type="button"
+      class="primary"
+      aria-describedby="h-restored"
+      onclick={() => void copy(restored.text, restoredBox!, 'restored')}
       >{copied === 'restored' ? '복사됨' : '복사'}</button
     >
   </div>
@@ -371,6 +377,7 @@
     bind:this={restoredBox}
     value={restored.text}
     readonly
+    aria-labelledby="h-restored"
     placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."
   ></textarea>
   <p class="note">{restored.note}</p>
