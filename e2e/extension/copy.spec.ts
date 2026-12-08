@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { expect, launchWithoutExtension, openPanel, paste, serveSites, test } from './fixtures';
+import { expect, launchWithoutExtension, openPanel, paste, readClipboard, serveSites, test } from './fixtures';
 
 /** The part of the extension API the update test calls inside the panel page */
 declare const chrome: {
@@ -29,12 +29,8 @@ async function chatWithAnswer(page: Page) {
   }, ANSWER);
 }
 
-const clipboardText = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
-const clipboardHtml = (page: Page) =>
-  page.evaluate(async () => {
-    const [item] = await navigator.clipboard.read();
-    return item?.types.includes('text/html') ? (await item.getType('text/html')).text() : null;
-  });
+const clipboardText = async (page: Page) => (await readClipboard(page)).text;
+const clipboardHtml = async (page: Page) => (await readClipboard(page)).html;
 
 /** The originals reached the clipboard only: not the page, nor anything the page wrote */
 async function pageNeverSawOriginals(page: Page) {
@@ -51,6 +47,17 @@ test('restores the placeholders in an answer the user selects and copies', async
   // Formatting is kept: the HTML is restored too
   expect(await clipboardHtml(page)).toContain('<strong>홍길동</strong>');
   await pageNeverSawOriginals(page);
+});
+
+test('does not restore copies on a site that may read the clipboard', async ({ context, page }) => {
+  // The site could read the restored values back, so the copy keeps its placeholders
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(SITES[0]!.home).origin });
+  await chatWithAnswer(page);
+  await page.evaluate(() => getSelection()!.selectAllChildren(document.getElementById('answer')!));
+  await page.keyboard.press('ControlOrMeta+C');
+  expect(await clipboardText(page)).toContain('[이름1] 고객님께 [전화1]로 연락드리겠습니다.');
+  await page.click('#copy-text');
+  expect(await clipboardText(page)).toContain('[이름1] 고객님께 [전화1]로 연락드리겠습니다.');
 });
 
 test("restores the site's own version of a copy", async ({ page }) => {

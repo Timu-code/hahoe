@@ -14,7 +14,7 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
-import { COPIED, copiedContent, parseCopied, writeClipboard, type Copied } from '../lib/copy';
+import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
 import { caretAt, editableFrom, insert, isOurs, isPasteKey, realTarget } from '../lib/paste';
 import { SITES } from '../lib/sites';
@@ -183,6 +183,14 @@ export default defineContentScript({
       if (orphaned()) {
         // The newer copy restores it
         if (!replaced) notify('Hahoe가 업데이트되어 이 탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
+        return;
+      }
+      if (await siteMayReadClipboard()) {
+        notify(
+          'Hahoe: 이 사이트에는 클립보드 읽기가 허용되어 있어 원래 값을 사이트가 읽을 수 있으므로, 되돌리지 않았습니다. 사이드 패널에서 되돌리거나, 사이트 설정에서 클립보드 권한을 바꿔 주세요.',
+          'warn',
+          10_000,
+        );
         return;
       }
       try {
