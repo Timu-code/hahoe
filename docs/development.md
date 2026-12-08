@@ -32,7 +32,8 @@ npm run e2e         # 배포본을 세 브라우저로, 확장을 Chromium으로
 ## E2E 테스트
 
 `e2e/`의 테스트는 설치된 Google Chrome과 Playwright의 Firefox, WebKit(Safari의 엔진)을 쓴다.\
-확장은 Playwright의 Chromium에 불러와 시험한다. Chrome과 Edge는 명령줄로 확장을 불러오지 않는다.
+확장은 Playwright의 Chromium에 불러와 시험한다. Chrome과 Edge는 명령줄로 확장을 불러오지 않는다.\
+붙여넣기는 세 사이트 주소에 대신 띄운 시험 페이지(`e2e/extension/ai-site.html`)에서 실제 Ctrl+V로 시험한다. 이때 시스템 클립보드를 쓴다.
 
 - Firefox와 WebKit은 처음 한 번 `npx playwright install firefox webkit`으로 받는다.
 - 확장용 Chromium은 처음 한 번 `npx playwright install --no-shell chromium`으로 받는다.
@@ -46,16 +47,29 @@ npm run e2e         # 배포본을 세 브라우저로, 확장을 Chromium으로
 - 모델과 실행 파일을 한 번만 받는지, 서버가 꺼져도 다시 열리고 탐지되는지
 - 서비스 워커가 없을 때도 모델을 한 번만 받는지
 - 탐지 모델을 불러오지 못하면 가린 글 아래에 경고가 뜨는지
-- 확장: 권한이 사이드 패널뿐인지, 확장 안의 모델로 가리고 되돌리는지, CSP가 확장 밖으로 나가는 요청을 막는지
+- 확장: 권한과 닿는 사이트가 정한 것뿐인지, 확장 안의 모델로 가리고 되돌리는지, CSP가 확장 밖으로 나가는 요청을 막는지
+- 붙여넣기: 사이트가 원문을 한 번도 보지 못하는지, 사이트를 오가도 같은 값에 같은 자리표시자가 붙는지, 자동 가리기를 끄면 그대로 붙는지
 
 ## 크롬 확장
 
-`apps/extension/`은 [WXT](https://wxt.dev)와 Svelte로 만든 크롬 확장이다. 지금은 사이드 패널만 있다.
+`apps/extension/`은 [WXT](https://wxt.dev)와 Svelte로 만든 크롬 확장이다.
+사이드 패널에서 가리고 되돌리며, ChatGPT·Claude·Gemini에 붙여넣는 글을 자동으로 가린다.
 
 - **만들기:** `npm run fetch-model`을 한 번 한 뒤 `npm run build:extension`.\
   모델과 실행 파일은 `apps/web/public/`의 것을 확장 안에 그대로 넣어서, 확장은 아무것도 내려받지 않는다.
 - **불러오기:** Chrome의 `chrome://extensions`에서 개발자 모드를 켜고, "압축해제된 확장 프로그램을 로드합니다"로 `apps/extension/.output/chrome-mv3`를 고른다.\
   툴바의 Hahoe 아이콘을 누르면 사이드 패널이 열린다.
+- **구조:**
+  - `offscreen` 문서 하나가 규칙과 탐지 모델을 돌린다. 사이드 패널과 붙여넣기가 함께 써서 모델이 메모리에 한 번만 올라간다.
+  - `background`가 요청을 offscreen 문서로 넘기고 대응표를 맡는다.
+  - 대응표와 "항상 가릴 말"은 `chrome.storage.session`에 둔다. 메모리에만 있고 브라우저를 닫으면 사라지며, 사이트에 들어가는 스크립트는 읽지 못한다.
+  - 자동 가리기 여부와 가릴 종류는 개인정보가 없어서 `chrome.storage.local`에 둔다.
+- **붙여넣기 가리기:** `ai.content.ts`가 붙여넣기를 사이트보다 먼저 받아 막고, 가린 글을 대신 넣는다.
+  - 붙여넣기를 스스로 처리하는 편집기(ProseMirror 등)에는 가린 글만 담은 붙여넣기 이벤트를 보낸다.
+  - 그 밖의 입력란에는 타이핑처럼 넣는다.
+  - 가리지 못하면 아무것도 붙여넣지 않는다. 원문이 사이트로 가는 일은 없다.
+  - 사이트 스크립트가 보낼 수 있는 요청은 `warmup`과 `paste`뿐이고, 대응표는 받지 못한다.
+- **사이트 더하기:** `src/lib/sites.ts`에 주소를 더하고, `e2e/extension/paste.spec.ts`의 `SITES`에도 더한다.
 - **CSP:** 확장 페이지는 `connect-src 'self'`라서 확장 밖으로 요청을 보내지 못한다.
 - **타입 검사:** TypeScript 7에서는 svelte-check가 돌지 않는다.\
   그래서 패널 로직은 `src/lib/panel.ts`에 두고 tsc와 vitest로 검사하며, `App.svelte`는 화면 연결만 맡는다.
@@ -94,7 +108,7 @@ npm run e2e         # 배포본을 세 브라우저로, 확장을 Chromium으로
 packages/core/   엔진: 탐지기 인터페이스, 겹침 정리, 규칙·사전 탐지기, 가리기·되돌리기 (언어를 모른다)
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 오프라인용 서비스 워커
-apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, 모델 워커
+apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
 e2e/             Playwright 테스트와 테스트용 정적 서버
 eval/            평가 세트(data/), 채점(score.ts, run.ts, kdpii.ts), 결과(results/)
 scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기
