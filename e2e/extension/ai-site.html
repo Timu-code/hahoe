@@ -81,8 +81,9 @@
 
       /** Every paste or drop of text the page's own listeners saw */
       window.seen = [];
-      window.addEventListener('paste', (e) => window.seen.push(e.clipboardData?.getData('text/plain') ?? ''), true);
-      window.addEventListener('drop', (e) => window.seen.push(e.dataTransfer?.getData('text/plain') ?? ''), true);
+      const textIn = (data) => [data?.getData('text/plain'), data?.getData('text/html')].filter(Boolean).join('\n');
+      window.addEventListener('paste', (e) => window.seen.push(textIn(e.clipboardData)), true);
+      window.addEventListener('drop', (e) => window.seen.push(textIn(e.dataTransfer)), true);
 
       const editor = document.getElementById('editor');
       const insertAtCaret = (text) => {

@@ -1,7 +1,8 @@
 /**
  * What the extension keeps, and where.
- * - chrome.storage.session (memory only, cleared when the browser closes): the mapping and the words
- *   always masked, since both hold personal data. Content scripts cannot read it (its default access level).
+ * - chrome.storage.session (memory only): the mapping and the words always masked, since both hold
+ *   personal data. Chrome clears it when the browser closes and when the extension is updated, reloaded
+ *   or turned off. Content scripts cannot read it (its default access level).
  * - chrome.storage.local (on disk, not encrypted): settings, and the words always masked only if the
  *   user chose to keep them on this device.
  */

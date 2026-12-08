@@ -16,7 +16,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
-import { caretAt, editableFrom, insert, isOurs, isPasteKey, realTarget } from '../lib/paste';
+import { caretAt, editableFrom, insert, isOurs, isPasteKey, realTarget, textOf } from '../lib/paste';
 import { SITES } from '../lib/sites';
 import { watchSwitch } from '../lib/store';
 import { notify } from '../lib/toast';
@@ -111,7 +111,7 @@ export default defineContentScript({
       dragSource = null;
       const editor = editableFrom(realTarget(e));
       if (!e.isTrusted || !editor || (from && editor.contains(from))) return '';
-      return e.dataTransfer?.getData('text/plain') ?? '';
+      return textOf(e.dataTransfer);
     };
 
     if (late) {
@@ -133,11 +133,13 @@ export default defineContentScript({
       window.addEventListener(
         'dragover',
         (e) => {
-          if (!autoMask.on || !e.isTrusted || dragSource || !e.dataTransfer?.types.includes('text/plain')) return;
+          const data = e.dataTransfer;
+          const text = data?.types.includes('text/plain') || data?.types.includes('text/html');
+          if (!autoMask.on || !e.isTrusted || dragSource || !data || !text) return;
           if (!editableFrom(realTarget(e))) return;
           e.preventDefault();
           e.stopImmediatePropagation();
-          e.dataTransfer.dropEffect = 'none';
+          data.dropEffect = 'none';
           notify(RELOAD, 'error', 10_000);
         },
         true,
@@ -153,7 +155,7 @@ export default defineContentScript({
 
     /** Pasted text, read now: it is gone once the event is over. Our own masked paste has none. */
     function clipboardText(e: ClipboardEvent): string {
-      return isOurs(e) ? '' : (e.clipboardData?.getData('text/plain') ?? '');
+      return isOurs(e) ? '' : textOf(e.clipboardData);
     }
 
     /**

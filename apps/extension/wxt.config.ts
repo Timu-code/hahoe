@@ -53,7 +53,8 @@ export default defineConfig({
     description: 'AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
     action: { default_title: 'Hahoe 열기' },
     // offscreen: one document runs the detection model for the whole browser
-    // storage: the mapping (session storage, memory only) and the settings
+    // storage: the mapping (session storage, memory only), the settings, and the words always
+    // masked (memory only, or on disk if the user chose to keep them on this device)
     // scripting: adds the paste script to AI site tabs that were open before the extension was
     // installed or updated. It reaches only the sites below, which the paste script runs on anyway.
     permissions: ['sidePanel', 'offscreen', 'storage', 'scripting'],
