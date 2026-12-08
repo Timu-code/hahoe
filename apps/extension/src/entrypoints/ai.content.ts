@@ -15,7 +15,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
 import { COPIED, copiedContent, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
-import { editableFrom, insert, isOurs, isPasteKey } from '../lib/paste';
+import { editableFrom, insert, isOurs, isPasteKey, realTarget } from '../lib/paste';
 import { SITES } from '../lib/sites';
 import { watchSwitch } from '../lib/store';
 import { notify } from '../lib/toast';
@@ -89,7 +89,7 @@ export default defineContentScript({
       window.addEventListener(
         'keydown',
         (e) => {
-          if (!autoMask.on || !isPasteKey(e) || !editableFrom(e.target)) return;
+          if (!autoMask.on || !isPasteKey(e) || !editableFrom(realTarget(e))) return;
           e.preventDefault();
           notify(RELOAD, 'error', 10_000);
         },
@@ -107,7 +107,7 @@ export default defineContentScript({
     /** Stop a paste into a text box. Answers the box and the pasted text, or null if the paste is not ours to stop. */
     function block(e: ClipboardEvent): { editor: HTMLElement; text: string } | null {
       if (!autoMask.on || isOurs(e)) return null;
-      const editor = editableFrom(e.target);
+      const editor = editableFrom(realTarget(e));
       // Read the clipboard now: it is gone once the event is over
       const text = e.clipboardData?.getData('text/plain') ?? '';
       if (!editor || !text.trim()) return null;
@@ -148,7 +148,8 @@ export default defineContentScript({
       const paste = block(e);
       if (!paste) return;
       const { editor, text } = paste;
-      const target = e.target instanceof Element ? e.target : editor;
+      const where = realTarget(e);
+      const target = where instanceof Element ? where : editor;
       const slow = setTimeout(() => notify('Hahoe: 개인정보를 가리는 중입니다…', 'info', 0), 300);
       try {
         const r = await ask({ type: 'paste', text });
