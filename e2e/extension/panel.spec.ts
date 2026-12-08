@@ -9,16 +9,16 @@ declare const chrome: {
 
 test('opens the side panel from the toolbar button and reaches only the three AI sites', async ({ page, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);
-  const { manifest, behavior } = await page.evaluate(async () => ({
-    manifest: chrome.runtime.getManifest(),
-    behavior: await chrome.sidePanel.getPanelBehavior(),
-  }));
+  const manifest = await page.evaluate(() => chrome.runtime.getManifest());
   expect(manifest.permissions).toEqual(['sidePanel', 'offscreen', 'storage', 'scripting']);
   const sites = SITES.flatMap((s) => s.matches);
   expect(manifest.host_permissions).toEqual(sites);
   // The paste script and the clipboard watcher in the page's world
   expect(manifest.content_scripts?.map((c) => c.matches)).toEqual([sites, sites]);
-  expect(behavior.openPanelOnActionClick).toBe(true);
+  // Set by the background script as it starts, which may still be under way
+  await expect
+    .poll(() => page.evaluate(async () => (await chrome.sidePanel.getPanelBehavior()).openPanelOnActionClick))
+    .toBe(true);
 });
 
 test('masks the example with the model and restores an AI answer', async ({ context, page, extensionId }) => {
