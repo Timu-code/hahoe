@@ -66,32 +66,149 @@ a {
 
 .top {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px 32px;
+  gap: 12px 32px;
   flex-wrap: wrap;
-  margin-bottom: 32px;
 }
 
-.brand h1 {
+.wordmark {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 36px;
+  gap: 10px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.wordmark span {
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .logo {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   flex: none;
 }
 
-.brand p {
-  margin-top: 8px;
-  max-width: 40em;
+/* Hero: what Hahoe does, said once in words and once by the mask */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: center;
+  gap: 32px 64px;
+  padding: 40px 0 56px;
+}
+
+.hero h1 {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 34em;
+  margin-top: 20px;
   color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* A sample sentence. Each value gets its mask: an indigo tag laid over it, as the AI will see it. */
+.demo {
+  max-width: 34em;
+  margin-top: 32px;
+  padding: 14px 0 14px 18px;
+  border-left: 3px solid var(--ochre);
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.v {
+  position: relative;
+  white-space: nowrap;
+}
+
+.v::after {
+  content: attr(data-tag);
+  position: absolute;
+  inset: -1px -1px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--indigo);
+  color: var(--on-indigo);
+  font-size: 0.8em;
+  font-weight: 700;
+  transform-origin: left center;
+  animation: mask-on 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both;
+}
+
+.v + .v::after {
+  animation-delay: 1.25s;
+}
+
+@keyframes mask-on {
+  from {
+    transform: scaleX(0);
+    color: transparent;
+  }
+
+  60% {
+    color: transparent;
+  }
+}
+
+/* The mask, drawn twice from one image: the face, and the jaw below the gap, so the jaw can move */
+.hero-mask {
+  position: relative;
+  aspect-ratio: 600 / 879;
+}
+
+.hero-mask img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+}
+
+.hero-mask .face {
+  clip-path: inset(0 0 26.1% 0);
+}
+
+.hero-mask .jaw {
+  clip-path: inset(73.9% 0 0 0);
+  animation: laugh 0.9s ease-in-out 1.8s;
+}
+
+/* Pointing at the mask makes it laugh again. On its own wrapper, so the first laugh never replays. */
+.hinge {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-mask:hover .hinge {
+  animation: laugh 0.9s ease-in-out;
+}
+
+/* Two laughs: the jaw drops and comes back, as it does when a mask dancer throws the head back */
+@keyframes laugh {
+  20%,
+  60% {
+    transform: translateY(4.5%);
+  }
+
+  40%,
+  80% {
+    transform: translateY(0.5%);
+  }
 }
 
 .status {
@@ -599,18 +716,55 @@ footer {
   margin-top: 10px;
 }
 
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    align-items: start;
+    gap: 16px 20px;
+    padding: 28px 0 40px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .lede,
+  .demo {
+    grid-column: 1 / -1;
+  }
+
+  .lede {
+    margin-top: 0;
+    font-size: 16px;
+  }
+
+  .demo {
+    margin-top: 4px;
+    font-size: 16px;
+  }
+
+  .hero-text {
+    display: contents;
+  }
+
+  .hero-mask {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
 @media (max-width: 600px) {
   body {
     padding: 24px 16px 48px;
   }
 
-  .brand h1 {
-    font-size: 30px;
+  .logo {
+    width: 30px;
+    height: 30px;
   }
 
-  .logo {
-    width: 32px;
-    height: 32px;
+  .wordmark {
+    font-size: 21px;
   }
 
   .pane.ai {
@@ -623,8 +777,11 @@ footer {
   }
 }
 
+/* Without motion the page shows how things end: the values masked, the jaw at rest */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::after {
     transition: none !important;
+    animation: none !important;
   }
 }

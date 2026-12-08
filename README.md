@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="apps/web/src/assets/hahoe-mask.webp" alt="" width="120">
+
 # Hahoe
 
 **AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고,<br>답변은 원래대로 되돌린다.**
