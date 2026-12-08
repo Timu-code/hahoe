@@ -76,7 +76,7 @@ export function restoreAnswer(answer: string, committed: MaskSession, draft: Mas
 
 /** The status at the top of the panel: what is going on, then what it means for finding */
 export function modelStatus(model: ModelState): { title: string; detail: string; state: 'busy' | 'ready' | 'error' } {
-  if (model === 'ready') return { title: '준비됨', detail: '규칙과 탐지 모델이 이 기기에서 돌아갑니다.', state: 'ready' };
+  if (model === 'ready') return { title: '준비됨', detail: '규칙과 탐지 모델이 이\u00a0기기에서 돌아갑니다.', state: 'ready' };
   if (model === 'failed') {
     return { title: '규칙으로만 찾는 중', detail: '탐지 모델을 불러오지 못했습니다. 이름과 주소는 찾지 못합니다.', state: 'error' };
   }
@@ -91,12 +91,12 @@ export function maskedNote(scanning: boolean, model: ModelState, failed = false)
   if (failed) return { text: '찾는 중에 문제가 생겼습니다. 글을 다시 고치거나 패널을 다시 열어 주세요.', warn: true };
   if (scanning) return { text: '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.', warn: false };
   if (model === 'loading') {
-    return { text: '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭 확인하세요.', warn: true };
+    return { text: '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
   }
   if (model === 'failed') {
-    return { text: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭 확인하세요.', warn: true };
+    return { text: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
   }
-  return { text: '이 글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.', warn: false };
+  return { text: '이\u00a0글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.', warn: false };
 }
 
 /** Restoring needs the original value of every placeholder in the copied text. */

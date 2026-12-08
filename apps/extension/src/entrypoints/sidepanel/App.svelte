@@ -29,7 +29,7 @@
 홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
   const GROUPS: [string, readonly string[]][] = [
-    ['그 자체로 사람을 특정하는 정보', TIERS.tier1],
+    ['그\u00a0자체로 사람을 특정하는 정보', TIERS.tier1],
     ['다른 정보와 합치면 사람을 특정하는 정보', [...TIERS.tier2, 'BRN', 'CUSTOM']],
     ['보통은 개인정보로 보지 않는 정보', TIERS.none],
   ];
@@ -232,7 +232,7 @@
     </label>
     <label class="switch">
       <input type="checkbox" bind:checked={autoRestore} onchange={() => void store.setSwitch('autoRestore', autoRestore)} />
-      <span>그 사이트에서 복사할 때 원래 값으로 되돌리기</span>
+      <span>그&nbsp;사이트에서 복사할 때 원래 값으로 되돌리기</span>
     </label>
   </div>
   <div class="tabs" role="tablist" aria-label="패널 화면">
@@ -299,11 +299,11 @@
         bind:checked={keepDictionary}
         onchange={() => void store.setKeepDictionary(keepDictionary, dictionary)}
       />
-      <span>이 기기에 저장</span>
+      <span>이&nbsp;기기에 저장</span>
     </label>
     <p class="hint">
       {keepDictionary
-        ? '브라우저를 닫아도 남습니다. 이 기기의 브라우저 프로필에 암호화하지 않은 채로 저장됩니다.'
+        ? '브라우저를 닫아도 남습니다. 이\u00a0기기의 브라우저 프로필에 암호화하지 않은 채로 저장됩니다.'
         : '브라우저를 닫으면 지워집니다.'}
     </p>
   </details>
@@ -336,7 +336,7 @@
       <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
       <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
     </svg>
-    <strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다</span>
+    <strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이&nbsp;브라우저에 남습니다</span>
   </p>
   <div class="pane-head">
     <h2 id="h-masked"><span class="step">2</span>가린 글</h2>
@@ -415,7 +415,7 @@
     </div>
   {/if}
   <p class="hint">
-    대응표는 이 브라우저의 메모리에만 둡니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지고, 그 전에 받은 답변은 되돌릴 수
+    대응표는 이&nbsp;브라우저의 메모리에만 둡니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지고, 그&nbsp;전에 받은 답변은 되돌릴 수
     없습니다.
   </p>
   {#if committed.size > 0}
