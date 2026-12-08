@@ -91,16 +91,24 @@ function dictionaryDetector(): Detector {
  */
 function setScanning(on: boolean) {
   scanning = on;
-  els.copyMasked.disabled = on;
   els.masked.setAttribute('aria-busy', String(on));
   updateMaskedNote();
+  syncCopyButtons();
 }
 
-/** The note under the masked text also warns while only the rules are running. */
+/** A copy button works only when its box has text, and the masked text waits for its scan */
+function syncCopyButtons() {
+  els.copyMasked.disabled = scanning || !els.masked.value;
+  els.copyRestored.disabled = !els.restored.value;
+}
+
+/** The note under the masked text also warns while only the rules are running, once there is text to check */
 function updateMaskedNote() {
-  const warn = !scanning && modelState !== 'ready';
+  const empty = !els.source.value.trim();
+  const warn = !scanning && !empty && modelState !== 'ready';
   els.maskedNote.dataset.warn = String(warn);
   if (scanning) els.maskedNote.textContent = '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.';
+  else if (empty) els.maskedNote.textContent = MASKED_NOTE;
   else if (modelState === 'loading') {
     els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else if (modelState === 'failed') {
@@ -175,6 +183,7 @@ function renderRestore() {
   else if (r.unknown.length) {
     els.restoreNote.textContent = `대응표에 없는 자리표시자는 그대로 두었습니다: ${[...new Set(r.unknown)].join(' ')}`;
   } else els.restoreNote.textContent = `${r.restored}곳을 되돌렸습니다.`;
+  syncCopyButtons();
 }
 
 function renderMapping() {
@@ -369,5 +378,6 @@ syncThemeButton();
 buildTypeOptions();
 renderMapping();
 updateMaskedNote();
-setStatus('탐지 모델 준비 중', '지금 붙여넣어도 규칙으로 가립니다.', 'busy');
+syncCopyButtons();
+setStatus('탐지 모델 준비 중', '지금 붙여넣어도 됩니다', 'busy');
 void loadModel();

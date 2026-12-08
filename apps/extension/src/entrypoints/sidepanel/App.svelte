@@ -78,7 +78,7 @@
   const draft = $derived(maskDraft(scanned, spans, { enabled, overrides }, committed));
   const segs = $derived(segments(scanned, spans, { enabled, overrides }));
   const restored = $derived(restoreAnswer(answer, committed, draft.session));
-  const note = $derived(maskedNote(scanning, modelState, failed));
+  const note = $derived(maskedNote(scanning, modelState, failed, !source.trim()));
 
   let maskedBox = $state<HTMLTextAreaElement>();
   let restoredBox = $state<HTMLTextAreaElement>();
@@ -367,7 +367,7 @@
       type="button"
       class="primary"
       aria-describedby="h-masked"
-      disabled={scanning || failed}
+      disabled={scanning || failed || !draft.masked}
       onclick={() => void copyMasked()}>{copied === 'masked' ? '복사됨' : '복사'}</button
     >
   </div>
@@ -401,6 +401,7 @@
       type="button"
       class="primary"
       aria-describedby="h-restored"
+      disabled={!restored.text}
       onclick={() => void copy(restored.text, restoredBox!, 'restored')}
       >{copied === 'restored' ? '복사됨' : '복사'}</button
     >

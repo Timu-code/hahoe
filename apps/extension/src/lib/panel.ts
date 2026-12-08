@@ -84,16 +84,22 @@ export function modelStatus(model: ModelState): { title: string; detail: string;
 }
 
 /**
- * The note under the masked text. It also warns while only the rules are running.
+ * The note under the masked text. It also warns while only the rules are running, once there is text
+ * to check: an empty panel has nothing to warn about.
  * failed: finding went wrong, so the masked text cannot be trusted and copying is off.
  */
-export function maskedNote(scanning: boolean, model: ModelState, failed = false): { text: string; warn: boolean } {
+export function maskedNote(
+  scanning: boolean,
+  model: ModelState,
+  failed = false,
+  empty = false,
+): { text: string; warn: boolean } {
   if (failed) return { text: '찾는 중에 문제가 생겼습니다. 글을 다시 고치거나 패널을 다시 열어 주세요.', warn: true };
   if (scanning) return { text: '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.', warn: false };
-  if (model === 'loading') {
+  if (!empty && model === 'loading') {
     return { text: '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
   }
-  if (model === 'failed') {
+  if (!empty && model === 'failed') {
     return { text: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
   }
   return { text: '이\u00a0글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.', warn: false };

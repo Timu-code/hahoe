@@ -87,6 +87,11 @@ describe('maskedNote', () => {
     expect(maskedNote(true, 'loading')).toEqual({ text: expect.stringContaining('다시 찾는 중'), warn: false });
   });
 
+  it('does not warn while there is no text to check', () => {
+    expect(maskedNote(false, 'loading', false, true).warn).toBe(false);
+    expect(maskedNote(false, 'failed', false, true).warn).toBe(false);
+  });
+
   it('warns when finding failed, even with the model ready', () => {
     expect(maskedNote(false, 'ready', true)).toEqual({ text: expect.stringContaining('문제가 생겼습니다'), warn: true });
   });
