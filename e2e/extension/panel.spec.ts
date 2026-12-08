@@ -1,3 +1,4 @@
+import { SITES } from '../../apps/extension/src/lib/sites';
 import { box, expect, openPanel, test } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
@@ -13,9 +14,10 @@ test('opens the side panel from the toolbar button and reaches only the three AI
     behavior: await chrome.sidePanel.getPanelBehavior(),
   }));
   expect(manifest.permissions).toEqual(['sidePanel', 'offscreen', 'storage', 'scripting']);
-  const sites = ['https://chatgpt.com/*', 'https://claude.ai/*', 'https://gemini.google.com/*'];
+  const sites = SITES.flatMap((s) => s.matches);
   expect(manifest.host_permissions).toEqual(sites);
-  expect(manifest.content_scripts?.flatMap((c) => c.matches)).toEqual(sites);
+  // The paste script and the clipboard watcher in the page's world
+  expect(manifest.content_scripts?.map((c) => c.matches)).toEqual([sites, sites]);
   expect(behavior.openPanelOnActionClick).toBe(true);
 });
 

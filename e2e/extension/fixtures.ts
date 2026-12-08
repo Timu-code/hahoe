@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect, test as base, type BrowserContext, type Page } from '@playwright/test';
+import { SITES } from '../../apps/extension/src/lib/sites';
 
 /**
  * The built extension (npm run build:extension) loaded into Playwright's Chromium.
@@ -80,3 +81,31 @@ export async function launchWithoutExtension() {
   }
   return { context, install, close };
 }
+
+declare global {
+  interface Window {
+    /** Every paste the stand-in page's own listeners saw (ai-site.html) */
+    seen: string[];
+    /** Everything the stand-in page's own JavaScript world wrote to the clipboard (ai-site.html) */
+    written: string[];
+  }
+}
+
+/** Serve the stand-in page (ai-site.html) at the real addresses, so the content scripts run as they would there. */
+export async function serveSites(context: BrowserContext) {
+  const html = await readFile(new URL('./ai-site.html', import.meta.url), 'utf8');
+  for (const site of SITES) {
+    const { origin } = new URL(site.home);
+    await context.route(`${origin}/**`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+  }
+}
+
+/** A real paste: the text goes on the clipboard and Ctrl+V puts it into the box. */
+export async function paste(page: Page, selector: string, text: string) {
+  await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+  await page.click(selector);
+  await page.keyboard.press('ControlOrMeta+V');
+}
+
+export const seen = (page: Page) => page.evaluate(() => window.seen);

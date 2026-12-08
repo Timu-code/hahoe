@@ -11,11 +11,43 @@
       - chatgpt.com, claude.ai: the editor reads the paste event and inserts the text itself, as
         ProseMirror does (claude.ai also keeps the caret inside a paragraph, as Tiptap does)
       - gemini.google.com: the editor leaves the paste to the browser, as a plain contenteditable does
-      Every page also has a plain textarea.
+      Every page also has a plain textarea, and an answer with two copy buttons like the sites have:
+      one writes plain text with the Clipboard API, the other text and HTML.
     -->
     <div id="editor" contenteditable="true" aria-label="chat box"></div>
     <textarea id="plain" aria-label="plain text box"></textarea>
+    <div id="answer"></div>
+    <button id="copy-text" type="button">copy text</button>
+    <button id="copy-rich" type="button">copy rich</button>
     <script>
+      /** Everything the page's own JavaScript world wrote to the clipboard */
+      window.written = [];
+      const { writeText, write } = Clipboard.prototype;
+      Clipboard.prototype.writeText = function (text) {
+        window.written.push(text);
+        return writeText.call(this, text);
+      };
+      Clipboard.prototype.write = async function (items) {
+        for (const type of items[0].types) window.written.push(await (await items[0].getType(type)).text());
+        return write.call(this, items);
+      };
+      const answer = document.getElementById('answer');
+      document.getElementById('copy-text').onclick = () => navigator.clipboard.writeText(answer.innerText);
+      document.getElementById('copy-rich').onclick = () =>
+        navigator.clipboard.write([
+          new ClipboardItem({
+            'text/plain': new Blob([answer.innerText], { type: 'text/plain' }),
+            'text/html': new Blob([answer.innerHTML], { type: 'text/html' }),
+          }),
+        ]);
+
+      // Like sites that copy their own version of the selection: on when a test sets window.quoteCopies
+      document.addEventListener('copy', (e) => {
+        if (!window.quoteCopies) return;
+        e.preventDefault();
+        e.clipboardData.setData('text/plain', '> ' + getSelection().toString());
+      });
+
       /** Every paste the page's own listeners saw */
       window.seen = [];
       window.addEventListener('paste', (e) => window.seen.push(e.clipboardData?.getData('text/plain') ?? ''), true);
