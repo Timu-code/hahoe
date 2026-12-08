@@ -5,10 +5,11 @@
  */
 export type ToastKind = 'info' | 'warn' | 'error';
 
+/** The side panel's colors: indigo for news, the masks' ochre for warnings, rouge for what was stopped */
 const COLORS: Record<ToastKind, { bg: string; ink: string }> = {
-  info: { bg: '#1f1d1a', ink: '#fffaf5' },
-  warn: { bg: '#9a5b00', ink: '#fffaf5' },
-  error: { bg: '#8a3a28', ink: '#fffaf5' },
+  info: { bg: '#1d2754', ink: '#eef0f8' },
+  warn: { bg: '#d9a13b', ink: '#3e2a05' },
+  error: { bg: '#b4322a', ink: '#ffffff' },
 };
 
 let box: HTMLDivElement | null = null;
@@ -27,10 +28,10 @@ function ensureBox(): HTMLDivElement {
     transform: 'translateX(-50%)',
     zIndex: '2147483647',
     maxWidth: 'min(560px, calc(100vw - 32px))',
-    padding: '10px 16px',
+    padding: '12px 18px',
     borderRadius: '10px',
-    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.2)',
-    font: '14px/1.5 "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif',
+    boxShadow: '0 6px 24px rgba(23, 28, 51, 0.28)',
+    font: '500 14px/1.55 "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif',
     wordBreak: 'keep-all',
     display: 'none',
   } satisfies Partial<CSSStyleDeclaration>);
