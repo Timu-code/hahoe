@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mask, MaskSession, restore, type LanguagePack, type Span } from '../src/index';
+import { mask, MaskSession, placeholdersIn, restore, type LanguagePack, type Span } from '../src/index';
 
 const pack: LanguagePack = {
   id: 'test',
@@ -33,6 +33,16 @@ describe('mask · restore', () => {
     expect(r.text).toBe('홍길동님께 010-1234-5678로 연락하고 [이름2]도 확인');
     expect(r.restored).toBe(2);
     expect(r.unknown).toEqual(['[이름2]']);
+  });
+
+  it('restores placeholders that Markdown escaped', () => {
+    const session = new MaskSession(pack);
+    mask(text, spans, session);
+    const answer = String.raw`\[이름1\]님께 \[전화1\]로 연락`;
+    expect(placeholdersIn(answer)).toEqual(new Set(['이름1', '전화1']));
+    const r = restore(answer, session);
+    expect(r.text).toBe('홍길동님께 010-1234-5678로 연락');
+    expect(r.restored).toBe(2);
   });
 
   it('skips placeholder numbers that the text already holds', () => {
