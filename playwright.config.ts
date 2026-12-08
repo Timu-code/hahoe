@@ -23,12 +23,12 @@ export default defineConfig({
     headless: true,
   },
   projects: [
-    { name: 'chrome', testIgnore: 'extension.spec.ts', use: { browserName: 'chromium', channel: 'chrome' } },
-    { name: 'firefox', testIgnore: 'extension.spec.ts', use: { browserName: 'firefox' } },
+    { name: 'chrome', testIgnore: 'extension/**', use: { browserName: 'chromium', channel: 'chrome' } },
+    { name: 'firefox', testIgnore: 'extension/**', use: { browserName: 'firefox' } },
     // Playwright's WebKit, the engine of Safari. It is not Safari itself, least of all on Windows.
-    { name: 'webkit', testIgnore: 'extension.spec.ts', use: { browserName: 'webkit' } },
+    { name: 'webkit', testIgnore: 'extension/**', use: { browserName: 'webkit' } },
     // Playwright's Chromium: Chrome and Edge no longer load unpacked extensions from the command line
-    { name: 'extension', testMatch: 'extension.spec.ts', use: { browserName: 'chromium', channel: 'chromium' } },
+    { name: 'extension', testMatch: 'extension/**/*.spec.ts', use: { browserName: 'chromium', channel: 'chromium' } },
   ],
   webServer: {
     command: 'node e2e/serve.mjs',
