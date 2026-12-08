@@ -261,7 +261,7 @@ function debounce(fn: () => void, ms: number) {
 async function loadModel() {
   try {
     const offline = await offlineReady((state) => {
-      if (state === 'saving') setStatus('탐지 모델 받는 중', '처음 한 번만 받고, 다음부터는 인터넷 없이 열립니다.', 'busy');
+      if (state === 'saving') setStatus('탐지 모델 받는 중', '지금 붙여넣어도 규칙으로 가립니다. 모델은 처음 한 번만 받습니다.', 'busy');
     });
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
     // total, and without a service worker that downloads the model twice. The service worker does the
@@ -318,5 +318,5 @@ els.reset.addEventListener('click', () => {
 buildTypeOptions();
 renderMapping();
 updateMaskedNote();
-setStatus('탐지 모델 준비 중', '그동안 규칙으로 찾습니다.', 'busy');
+setStatus('탐지 모델 준비 중', '지금 붙여넣어도 규칙으로 가립니다.', 'busy');
 void loadModel();

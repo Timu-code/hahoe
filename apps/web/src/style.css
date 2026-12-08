@@ -234,7 +234,7 @@ a {
   grid-template-columns: auto 1fr;
   column-gap: 8px;
   align-items: baseline;
-  max-width: 24em;
+  max-width: 34em;
   font-size: 14px;
   line-height: 1.5;
 }
