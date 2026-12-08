@@ -342,6 +342,12 @@ textarea {
   resize: vertical;
 }
 
+/* The found-places view below shows the whole text with its marks, so the box itself stays short */
+textarea.source {
+  /* Three whole lines, plus the padding and the border */
+  min-height: calc(3lh + 22px);
+}
+
 textarea::placeholder {
   color: var(--muted);
 }
@@ -500,7 +506,7 @@ input[type='checkbox'] {
 .preview {
   margin-top: 6px;
   min-height: 60px;
-  max-height: 300px;
+  max-height: 240px;
   overflow: auto;
   padding: 10px 12px;
   border-radius: 8px;

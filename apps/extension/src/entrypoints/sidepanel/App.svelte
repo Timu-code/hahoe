@@ -262,7 +262,7 @@
       <button type="button" class="ghost" onclick={() => setSource('')}>지우기</button>
     </div>
   </div>
-  <textarea bind:value={source} oninput={onEdit} aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
+  <textarea class="source" bind:value={source} oninput={onEdit} aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
   ></textarea>
   <details class="options">
     <summary>가릴 종류와 항상 가릴 말</summary>
