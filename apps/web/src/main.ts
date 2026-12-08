@@ -70,7 +70,7 @@ let runId = 0;
 const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
 
-/** The status at the top right: what is going on, then what it means for finding */
+/** The status at the top: one line saying what is going on, then what it means for finding */
 function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'error') {
   const head = document.createElement('strong');
   head.textContent = title;
@@ -91,16 +91,24 @@ function dictionaryDetector(): Detector {
  */
 function setScanning(on: boolean) {
   scanning = on;
-  els.copyMasked.disabled = on;
   els.masked.setAttribute('aria-busy', String(on));
   updateMaskedNote();
+  syncCopyButtons();
 }
 
-/** The note under the masked text also warns while only the rules are running. */
+/** A copy button works only when its box has text, and the masked text waits for its scan */
+function syncCopyButtons() {
+  els.copyMasked.disabled = scanning || !els.masked.value;
+  els.copyRestored.disabled = !els.restored.value;
+}
+
+/** The note under the masked text also warns while only the rules are running, once there is text to check */
 function updateMaskedNote() {
-  const warn = !scanning && modelState !== 'ready';
+  const empty = !els.source.value.trim();
+  const warn = !scanning && !empty && modelState !== 'ready';
   els.maskedNote.dataset.warn = String(warn);
   if (scanning) els.maskedNote.textContent = '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.';
+  else if (empty) els.maskedNote.textContent = MASKED_NOTE;
   else if (modelState === 'loading') {
     els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else if (modelState === 'failed') {
@@ -131,7 +139,7 @@ async function findSpans(text: string): Promise<Span[]> {
     console.error(err);
     model = null;
     modelState = 'failed';
-    setStatus('규칙으로만 찾는 중', '탐지 모델이 멈췄습니다. 페이지를 새로고침하면 다시 불러옵니다.', 'error');
+    setStatus('규칙으로만 찾는 중', '탐지 모델이 멈췄습니다. 새로고침하면 다시 불러옵니다', 'error');
     return detectAll(text, base);
   }
 }
@@ -175,6 +183,7 @@ function renderRestore() {
   else if (r.unknown.length) {
     els.restoreNote.textContent = `대응표에 없는 자리표시자는 그대로 두었습니다: ${[...new Set(r.unknown)].join(' ')}`;
   } else els.restoreNote.textContent = `${r.restored}곳을 되돌렸습니다.`;
+  syncCopyButtons();
 }
 
 function renderMapping() {
@@ -270,19 +279,19 @@ function debounce(fn: () => void, ms: number) {
 async function loadModel() {
   try {
     const offline = await offlineReady((state) => {
-      if (state === 'saving') setStatus('탐지 모델 받는 중', '지금 붙여넣어도 규칙으로 가립니다. 모델은 처음 한\u00a0번만 받습니다.', 'busy');
+      if (state === 'saving') setStatus('탐지 모델 받는 중', '지금 붙여넣어도 됩니다', 'busy');
     });
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
     // total, and without a service worker that downloads the model twice. The service worker does the
     // real download anyway, before this call.
     model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
     modelState = 'ready';
-    setStatus('준비됨', '규칙과 탐지 모델이 이\u00a0기기에서 돌아갑니다.', 'ready');
+    setStatus('준비됨', '이름과 주소까지 찾습니다', 'ready');
     void runDetection();
   } catch (err) {
     console.error(err);
     modelState = 'failed';
-    setStatus('규칙으로만 찾는 중', '탐지 모델을 불러오지 못했습니다. 이름과 주소는 찾지 못합니다.', 'error');
+    setStatus('규칙으로만 찾는 중', '탐지 모델을 불러오지 못해 이름과 주소는 찾지 못합니다', 'error');
     updateMaskedNote();
   }
 }
@@ -369,5 +378,6 @@ syncThemeButton();
 buildTypeOptions();
 renderMapping();
 updateMaskedNote();
-setStatus('탐지 모델 준비 중', '지금 붙여넣어도 규칙으로 가립니다.', 'busy');
+syncCopyButtons();
+setStatus('탐지 모델 준비 중', '지금 붙여넣어도 됩니다', 'busy');
 void loadModel();

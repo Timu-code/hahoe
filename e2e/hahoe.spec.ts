@@ -74,6 +74,9 @@ test('keeps the masked text whole until the edited text has been scanned', async
 
 test('asks before clearing the mapping and keeps it when the question is turned down', async ({ page }) => {
   await page.goto('/');
+  // Nothing to copy yet, so copying is off rather than saying it copied nothing
+  await expect(page.locator('#copy-masked')).toBeDisabled();
+  await expect(page.locator('#copy-restored')).toBeDisabled();
   await page.fill('#source', '010-1234-5678로 연락 주세요');
   await expect(page.locator('#masked')).toHaveValue(/\[전화1\]/);
   await page.click('#copy-masked');

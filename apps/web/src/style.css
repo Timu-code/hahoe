@@ -281,24 +281,23 @@ a {
   }
 }
 
+/* One line: a dot for the state, what is going on, then what it means. A wrapped line starts after the dot. */
 .status {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 8px;
-  align-items: baseline;
+  position: relative;
   max-width: 34em;
   margin-left: auto;
+  padding-left: 16px;
   font-size: 14px;
   line-height: 1.5;
 }
 
 .status::before {
   content: '';
-  grid-row: span 2;
-  align-self: start;
+  position: absolute;
+  top: calc(0.75em - 4px);
+  left: 0;
   width: 8px;
   height: 8px;
-  margin-top: 6px;
   border-radius: 50%;
   background: var(--ochre);
 }
@@ -312,6 +311,7 @@ a {
 }
 
 .status strong {
+  margin-right: 8px;
   font-weight: 600;
 }
 
@@ -830,20 +830,31 @@ footer {
 /* What the page promises, side by side, each opening with the promise itself */
 .promises {
   display: grid;
-  gap: 16px 48px;
+  gap: 24px 48px;
 }
 
+.promises p {
+  text-wrap: balance;
+}
+
+/* Each promise opens on its own line, then says how it holds */
 .promises strong {
+  display: block;
+  margin-bottom: 4px;
   color: var(--ink);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.5;
 }
 
 .colophon {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 24px;
-  margin-top: 40px;
+  gap: 8px 24px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
   font-size: 14px;
 }
 
@@ -869,23 +880,6 @@ footer {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
-}
-
-.button-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 0.15s;
-}
-
-.button-link:hover {
-  background: var(--hover);
 }
 
 @media (min-width: 760px) {
