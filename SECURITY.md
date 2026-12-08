@@ -1,0 +1,27 @@
+# 보안 정책
+
+Hahoe는 원문과 대응표를 브라우저 밖으로 보내지 않도록 만들었다.\
+이를 깨는 문제는 공개 이슈 대신 비공개로 알려 주기 바란다.
+
+## 알리는 방법
+
+저장소의 **Security** 탭에서 **Report a vulnerability**를 눌러 비공개로 알린다.\
+GitHub의 [비공개 취약점 신고](https://docs.github.com/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)를 쓰며, 알린 사람과 관리자만 볼 수 있다.
+
+알릴 때 실제 개인정보는 넣지 말고, 가짜 값으로 다시 해 볼 수 있는 방법을 적어 주기 바란다.
+
+## 보안 문제로 보는 것
+
+- 원문, 가린 글, 대응표가 다른 사이트로 나가는 경우
+- 페이지의 CSP를 우회해 외부로 요청을 보낼 수 있는 경우
+- 탭을 닫은 뒤에도 대응표나 원문이 브라우저에 남는 경우
+- 다른 사이트가 이 페이지 속 원문을 읽을 수 있는 경우
+
+개인정보를 놓치거나 잘못 가린 것은 보안 문제가 아니라 탐지 정확도의 문제다.\
+이런 경우는 가짜 값으로 바꿔 [놓친 곳 / 잘못 가린 곳](https://github.com/Timu-code/hahoe/issues/new?template=detection.yml) 이슈로 알려 주기 바란다.
+
+## 대상 버전
+
+[데모 페이지](https://timu-code.github.io/hahoe/)와 최신 릴리스만 고친다.
+
+개인이 관리하는 프로젝트라 답이 늦을 수 있다.
