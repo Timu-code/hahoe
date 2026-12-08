@@ -1,4 +1,5 @@
 import { writeFile } from 'node:fs/promises';
+import type { BrowserContext } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import {
   box,
@@ -148,24 +149,38 @@ test('gives a value the same placeholder on every site', async ({ page }) => {
   await expect(page.locator('#editor')).toHaveText('새 번호 [전화2], 예전 번호 [전화1]');
 });
 
+/** Whether the offscreen document, which holds the model, is open */
+const modelOpen = (context: BrowserContext) => () =>
+  context
+    .serviceWorkers()[0]!
+    .evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length > 0);
+
+test('loads the model only once the user heads for the chat box', async ({ context, page }) => {
+  await page.goto(SITES[0]!.home);
+  // Clicking outside a text box, as when reading a chat, is not enough
+  await page.mouse.click(5, 5);
+  await page.waitForTimeout(1000);
+  expect(await modelOpen(context)()).toBe(false);
+  await page.locator('#editor').click();
+  await expect.poll(modelOpen(context)).toBe(true);
+});
+
 test('frees the model when idle and loads it again for the next paste', async ({ context, page, extensionId }) => {
-  const worker = context.serviceWorkers()[0]!;
-  const modelOpen = () =>
-    worker.evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length > 0);
+  const open = modelOpen(context);
   await page.goto(SITES[0]!.home);
   await paste(page, '#editor', EXAMPLE);
   await expect(page.locator('#editor')).toContainText('[이름2]');
-  expect(await modelOpen()).toBe(true);
+  expect(await open()).toBe(true);
 
   // Only the offscreen document itself can say it is idle
   const panel = await context.newPage();
   await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
   await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'hahoe-offscreen-idle' }).catch(() => {}));
   await panel.waitForTimeout(500);
-  expect(await modelOpen()).toBe(true);
+  expect(await open()).toBe(true);
 
   await sayIdleFromOffscreen(page);
-  await expect.poll(modelOpen).toBe(false);
+  await expect.poll(open).toBe(false);
 
   // The next paste opens it again and waits for the model, so names are still masked
   await page.bringToFront();
@@ -173,7 +188,7 @@ test('frees the model when idle and loads it again for the next paste', async ({
   await paste(page, '#editor', EXAMPLE);
   await expect(page.locator('#editor')).toContainText('[이름2]');
   for (const value of ORIGINALS) expect((await seen(page))[1]).not.toContain(value);
-  expect(await modelOpen()).toBe(true);
+  expect(await open()).toBe(true);
 });
 
 test('pastes the text unchanged when automatic masking is off', async ({ context, page, extensionId }) => {
