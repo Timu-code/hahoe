@@ -4,16 +4,20 @@
  */
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { mask, MaskSession, type Span } from '@hahoe/core';
+import { mask, MaskSession, restore, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { askOffscreen, PING, serve, SITE_REQUESTS, type Request, type Requests } from '../lib/messages';
 import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
 
 const OFFSCREEN = 'offscreen.html';
-/** Where WXT puts src/entrypoints/ai.content.ts. PublicPath fails the type check if it moves. */
+/** Where WXT puts src/entrypoints/ai.content.ts and ai-clipboard.content.ts. PublicPath fails the type check if they move. */
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
-const KINDS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'detect', 'paste', 'commit', 'reset']);
+const CLIPBOARD_SCRIPT = '/content-scripts/ai-clipboard.js' satisfies PublicPath;
+const KINDS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'detect', 'paste', 'restore', 'commit', 'reset']);
+
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 let creating: Promise<void> | null = null;
 
@@ -84,6 +88,12 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
       const spans = (found.spans ?? []).filter((s) => types.has(s.type));
       return { masked: await commit(req.text, spans), count: spans.length, model: found.model };
     }
+    case 'restore': {
+      const session = await store.getMapping();
+      const r = restore(req.text, session);
+      const html = req.html === undefined ? undefined : restore(req.html, session, { escape: escapeHtml }).text;
+      return { text: r.text, html, restored: r.restored, unknown: r.unknown.length };
+    }
     case 'commit':
       return { masked: await commit(req.text, req.spans) };
     case 'reset':
@@ -113,6 +123,7 @@ async function coverTab(tabId: number): Promise<void> {
       },
     });
     await browser.scripting.executeScript({ target: { tabId }, files: [PASTE_SCRIPT] });
+    await browser.scripting.executeScript({ target: { tabId }, world: 'MAIN', files: [CLIPBOARD_SCRIPT] });
   } catch (err) {
     console.warn(`Could not add the paste script to tab ${tabId}`, err);
   }

@@ -45,6 +45,7 @@
   let dictionary = $state('');
   let answer = $state('');
   let autoMask = $state(true);
+  let autoRestore = $state(true);
   /** The text spans were found in. Drawing uses it, never the text box, so offsets cannot slip mid-scan. */
   let scanned = $state('');
   let spans = $state.raw<Span[]>([]);
@@ -158,13 +159,20 @@
       if (modelState === 'ready' && source.trim()) void runDetection();
     });
     store.onMappingChange((s) => (committed = s));
-    void Promise.all([store.getMapping(), store.getDictionary(), store.getEnabledTypes(), store.getAutoMask()]).then(
-      ([mapping, words, types, on]) => {
+    void Promise.all([
+      store.getMapping(),
+      store.getDictionary(),
+      store.getEnabledTypes(),
+      store.getSwitch('autoMask'),
+      store.getSwitch('autoRestore'),
+    ]).then(
+      ([mapping, words, types, mask, restore]) => {
         committed = mapping;
         dictionary = words;
         enabled.clear();
         for (const t of types) enabled.add(t);
-        autoMask = on;
+        autoMask = mask;
+        autoRestore = restore;
       },
     );
     ask({ type: 'warmup' }).then(
@@ -181,8 +189,12 @@
   <h1>Hahoe</h1>
   <p class="status" role="status" data-state={status.state}>{status.text}</p>
   <label class="switch">
-    <input type="checkbox" bind:checked={autoMask} onchange={() => void store.setAutoMask(autoMask)} />
+    <input type="checkbox" bind:checked={autoMask} onchange={() => void store.setSwitch('autoMask', autoMask)} />
     <span>{SITE_NAMES}에 붙여넣을 때 자동으로 가리기</span>
+  </label>
+  <label class="switch">
+    <input type="checkbox" bind:checked={autoRestore} onchange={() => void store.setSwitch('autoRestore', autoRestore)} />
+    <span>그 사이트에서 복사할 때 원래 값으로 되돌리기</span>
   </label>
 </header>
 

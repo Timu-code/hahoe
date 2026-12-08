@@ -1,0 +1,38 @@
+/**
+ * DOM side of restoring copied text on AI sites. Shared by the paste script and the clipboard watcher
+ * in the page's world, so it must not use extension APIs.
+ */
+
+/** Sent by the clipboard watcher (ai-clipboard.content.ts) with what the page wrote to the clipboard */
+export const COPIED = 'hahoe-page-copied';
+
+export interface Copied {
+  text: string;
+  html?: string;
+}
+
+/** What a copy takes: the selected part of a text box, or the selection with its HTML. */
+export function copiedContent(): Copied | null {
+  const active = document.activeElement;
+  if (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement) {
+    const { selectionStart: start, selectionEnd: end, value } = active;
+    if (start === null || end === null || start === end) return null;
+    return { text: value.slice(start, end) };
+  }
+  const selection = getSelection();
+  if (!selection || selection.isCollapsed) return null;
+  const box = document.createElement('div');
+  for (let i = 0; i < selection.rangeCount; i++) box.append(selection.getRangeAt(i).cloneContents());
+  return { text: selection.toString(), html: box.innerHTML };
+}
+
+/** Put text on the clipboard, with its HTML when there is one. */
+export function writeClipboard({ text, html }: Copied): Promise<void> {
+  if (html === undefined) return navigator.clipboard.writeText(text);
+  return navigator.clipboard.write([
+    new ClipboardItem({
+      'text/plain': new Blob([text], { type: 'text/plain' }),
+      'text/html': new Blob([html], { type: 'text/html' }),
+    }),
+  ]);
+}
