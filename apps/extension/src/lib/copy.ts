@@ -2,6 +2,7 @@
  * DOM side of restoring copied text on AI sites. Shared by the paste script and the clipboard watcher
  * in the page's world, so it must not use extension APIs.
  */
+import { deepActiveElement } from './paste';
 
 /** Sent by the clipboard watcher (ai-clipboard.content.ts) with what the page wrote to the clipboard */
 export const COPIED = 'hahoe-page-copied';
@@ -25,9 +26,7 @@ export function parseCopied(detail: unknown): Copied | null {
 
 /** What a copy takes: the selected part of a text box, or the selection with its HTML. */
 export function copiedContent(): Copied | null {
-  // The focused element, looking inside open shadow roots
-  let active = document.activeElement;
-  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  const active = deepActiveElement();
   if (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement) {
     const { selectionStart: start, selectionEnd: end, value } = active;
     if (start === null || end === null || start === end) return null;
