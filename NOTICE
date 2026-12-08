@@ -7,8 +7,9 @@ Copyright (c) 2026 Timu-code. MIT License (LICENSE).
 같은 파일의 사본은 Apache License 2.0 전문과 함께
 이 저장소의 GitHub 릴리스(model-koelectra-ko-pii-ner-1e75c01)에 올려 두었다.
 
-배포본(apps/web의 빌드 결과)은 아래 제3자 구성 요소를 함께 내려보낸다.
-라이선스 전문은 apps/web/public/third-party-notices.txt에 있다.
+배포본(apps/web의 빌드 결과)과 크롬 확장(apps/extension의 빌드 결과)은 아래 제3자 구성 요소를
+함께 담는다. 라이선스 전문은 apps/web/public/third-party-notices.txt와
+apps/extension/src/public/third-party-notices.txt에 있다.
 
 - koelectra-ko-pii-ner (atonlee): Apache License 2.0
   https://huggingface.co/atonlee/koelectra-ko-pii-ner
@@ -18,7 +19,9 @@ Copyright (c) 2026 Timu-code. MIT License (LICENSE).
   - @huggingface/jinja: MIT License
 - ONNX Runtime Web (Microsoft): MIT License
   WASM 실행 파일에 컴파일되어 든 구성 요소(Eigen, protobuf, Abseil 등)의 고지는
-  apps/web/public/onnxruntime-third-party-notices.txt에 있다.
+  apps/web/public/onnxruntime-third-party-notices.txt에 있다(확장에도 같은 파일을 담는다).
 - Comlink (Google): Apache License 2.0
-- Workbox (Google): MIT License
+- Workbox (Google): MIT License (웹만)
 - Pretendard (길형진): SIL Open Font License 1.1
+- Svelte: MIT License (확장만)
+- WXT (@wxt-dev/browser 포함): MIT License (확장만)
