@@ -128,11 +128,9 @@ for (const r of results) r.falsePositives = r.falsePositives.filter((f) => f.typ
 const md = report(
   `KDPII ${split}`,
   [
-    `- 데이터: [KDPII](https://zenodo.org/records/10968609)의 ${split} 세트(연세대학교 김한샘 연구실, TSCIENTIFIC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 대화 ${docs.length}개(문장 ${sentences.length}개)를 대화마다 하나의 글로 이어 붙였다.`,
-    `- 가려야 할 곳 ${results[0]!.occurrences.length}곳: KDPII 라벨 중 Hahoe가 기본으로 가리는 종류로 옮길 수 있는 것만 센다. 주소는 번지가 있는 것만 센다. 직장, 학교, 전공, 지역, 나이, 키 같은 나머지 라벨은 세지 않고, 그곳을 가려도 잘못 가림으로 치지 않는다.`,
-    '- 번호는 앞뒤에 붙은 은행·카드사·지역 이름을 빼고 숫자 부분만 본다.',
-    '- KDPII에는 비밀번호 라벨이 없다. 그래서 비밀정보로 가린 곳은 잘못 가림으로 세지 않는다.',
-    `- 탐지 모델: \`${MODEL_ID}\` @ \`${MODEL_REVISION.slice(0, 7)}\` (q8). 라벨 대응과 채점 기준은 \`eval/kdpii.ts\`, \`eval/score.ts\` 참고.`,
+    `- 데이터: [KDPII](https://zenodo.org/records/10968609) ${split} 세트 (연세대학교 김한샘 연구실, TSCIENTIFIC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 대화 ${docs.length}개(문장 ${sentences.length}개)를 대화마다 한 글로 이어 붙였다.`,
+    `- 가릴 곳 ${results[0]!.occurrences.length}곳: Hahoe가 기본으로 가리는 종류로 옮길 수 있는 라벨만 센다. 옮기는 방법은 [평가 문서](../../docs/evaluation.md#kdpii-라벨-옮기기)에 있다.`,
+    `- 탐지 모델: \`${MODEL_ID}\` @ \`${MODEL_REVISION.slice(0, 7)}\` (q8)`,
   ],
   results,
   30,

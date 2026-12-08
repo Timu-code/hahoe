@@ -2,8 +2,8 @@
  * Scoring shared by the evaluation sets (run.ts for our own sets, kdpii.ts for KDPII).
  * Only detections of the types masked by default (DEFAULT_TYPES) count.
  * The report is in Korean; its column names are given in brackets.
- *   caught (가림)              every character of the gold value is masked
- *   partial (일부만)           only some characters are masked, so the rest still leaks
+ *   caught (다 가림)           every character of the gold value is masked
+ *   partial (일부만 가림)      only some characters are masked, so the rest still leaks
  *   missed (놓침)              nothing is masked
  *   false positive (잘못 가림)  a masked span that overlaps no gold value and no other personal data
  */
@@ -77,18 +77,21 @@ const count = (r: ModeResult, s: Status) => r.occurrences.filter((o) => o.status
 export function report(title: string, intro: string[], results: ModeResult[], limit = Infinity): string {
   const total = results[0]!.occurrences.length;
   const lines: string[] = [`# 평가 결과: ${title}`, '', ...intro, ''];
-  lines.push('| 방식 | 가림 | 일부만 | 놓침 | 잘못 가림 |', '|---|---:|---:|---:|---:|');
+  lines.push('| 방식 | 다 가림 | 일부만 가림 | 놓침 | 잘못 가림 |', '|---|---:|---:|---:|---:|');
   for (const r of results) {
     lines.push(
       `| ${r.mode} | ${pct(count(r, 'caught'), total)} (${count(r, 'caught')}) | ${count(r, 'partial')} | ${count(r, 'missed')} | ${r.falsePositives.length} |`,
     );
   }
 
-  lines.push('', '## 종류별 (가림 / 전체)', '', `| 종류 | 전체 | ${results.map((r) => r.mode).join(' | ')} |`);
+  lines.push('', '## 종류별', '', '칸은 다 가린 곳 / 가릴 곳이다.', '');
+  lines.push(`| 종류 | 가릴 곳 | ${results.map((r) => r.mode).join(' | ')} |`);
   lines.push(`|---|---:|${results.map(() => '---:').join('|')}|`);
-  const types = [...new Set(results[0]!.occurrences.map((o) => o.type))];
-  for (const t of types) {
-    const n = results[0]!.occurrences.filter((o) => o.type === t).length;
+  // Most frequent types first, so the rows that move the totals are at the top.
+  const totals = new Map<string, number>();
+  for (const o of results[0]!.occurrences) totals.set(o.type, (totals.get(o.type) ?? 0) + 1);
+  const types = [...totals].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  for (const [t, n] of types) {
     const cells = results.map((r) => `${r.occurrences.filter((o) => o.type === t && o.status === 'caught').length}/${n}`);
     lines.push(`| ${label(t)} (${t}) | ${n} | ${cells.join(' | ')} |`);
   }
