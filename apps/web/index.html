@@ -54,7 +54,7 @@
             <button type="button" id="clear-source" class="ghost">지우기</button>
           </div>
         </div>
-        <textarea id="source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."></textarea>
+        <textarea id="source" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."></textarea>
         <details class="options">
           <summary>가릴 종류와 항상 가릴 말</summary>
           <div id="types" class="types"></div>
@@ -72,9 +72,9 @@
         <p class="side"><strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다.</span></p>
         <div class="pane-head">
           <h2 id="h-masked"><span class="step">2</span>가린 글</h2>
-          <button type="button" id="copy-masked" class="primary">복사</button>
+          <button type="button" id="copy-masked" class="primary" aria-describedby="h-masked">복사</button>
         </div>
-        <textarea id="masked" readonly placeholder="원문을 넣으면 가린 글이 여기에 나옵니다."></textarea>
+        <textarea id="masked" aria-labelledby="h-masked" readonly placeholder="원문을 넣으면 가린 글이 여기에 나옵니다."></textarea>
         <p id="masked-note" class="note">이 글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.</p>
       </section>
 
@@ -82,15 +82,15 @@
         <div class="pane-head">
           <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
         </div>
-        <textarea id="answer" spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
+        <textarea id="answer" aria-labelledby="h-answer" spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
       </section>
 
       <section class="pane mine restored" aria-labelledby="h-restored">
         <div class="pane-head">
           <h2 id="h-restored"><span class="step">4</span>되돌린 답변</h2>
-          <button type="button" id="copy-restored" class="primary">복사</button>
+          <button type="button" id="copy-restored" class="primary" aria-describedby="h-restored">복사</button>
         </div>
-        <textarea id="restored" readonly placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."></textarea>
+        <textarea id="restored" aria-labelledby="h-restored" readonly placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."></textarea>
         <p id="restore-note" class="note"></p>
       </section>
     </main>
