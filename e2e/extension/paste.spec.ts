@@ -86,6 +86,22 @@ test('masks text dropped into the chat box from another window', async ({ page }
   await expect(page.locator('#plain')).toHaveValue('연락처는 [전화1]입니다.');
 });
 
+test('masks a paste that carries only rich text', async ({ page }) => {
+  await page.goto(SITES[0]!.home);
+  // Some programs put only HTML on the clipboard, without a plain text version
+  const html = '<style>p { color: red }</style><p><b>홍길동</b> 고객님, 010-1234-5678로 연락 주세요.</p>';
+  await page.evaluate(
+    (h) => navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }) })]),
+    html,
+  );
+  await page.click('#editor');
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect(page.locator('#editor')).toContainText('[전화1]로 연락 주세요.');
+  await expect(page.locator('#editor')).not.toContainText('color');
+  const [pasted] = await seen(page);
+  for (const value of ['홍길동', '010-1234-5678']) expect(pasted).not.toContain(value);
+});
+
 test('gives a value the same placeholder on every site', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');

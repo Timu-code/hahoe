@@ -23,6 +23,22 @@ const TEXT_INPUTS = new Set(['text', 'search', 'email', 'url', 'tel']);
  */
 export const realTarget = (e: Event): EventTarget | null => e.composedPath()[0] ?? e.target;
 
+/**
+ * The text a paste or drop would put in. Rich text that comes without a plain text version, which a
+ * few programs put on the clipboard, is turned into plain text, so that it is masked too.
+ */
+export function textOf(data: DataTransfer | null): string {
+  if (!data) return '';
+  const plain = data.getData('text/plain');
+  if (plain) return plain;
+  const html = data.getData('text/html');
+  if (!html) return '';
+  // Parsed only, never run or shown: a parsed document runs no scripts and loads nothing
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const hidden of doc.querySelectorAll('style, script, template, noscript')) hidden.remove();
+  return doc.body?.textContent ?? '';
+}
+
 /** The focused element, looking inside open shadow roots */
 export function deepActiveElement(): Element | null {
   let el = document.activeElement;
