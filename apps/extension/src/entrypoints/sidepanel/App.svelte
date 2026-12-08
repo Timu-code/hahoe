@@ -2,7 +2,7 @@
   // Logic lives in src/lib/panel.ts, where it is type-checked and tested. This file wires it to the screen.
   // Finding runs in the offscreen document and the mapping lives in session storage, both shared with
   // paste masking on AI sites (see src/lib/messages.ts).
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
   import { MaskSession, type Span } from '@hahoe/core';
@@ -83,6 +83,9 @@
   let maskedBox = $state<HTMLTextAreaElement>();
   let restoredBox = $state<HTMLTextAreaElement>();
   let copied = $state('');
+  /** What screen readers hear after an action that only changes a button for a moment */
+  let announcement = $state('');
+  let resetButton: HTMLButtonElement | undefined = $state();
   let conflict = $state(false);
 
   /** A later answer never takes a model state back to loading */
@@ -156,17 +159,37 @@
     }
     copied = which;
     setTimeout(() => (copied = ''), 1200);
+    announce(which === 'masked' ? '가린 글을 복사했습니다' : '되돌린 답변을 복사했습니다');
+  }
+
+  /** Cleared first, so the same message is read again */
+  function announce(message: string) {
+    announcement = '';
+    setTimeout(() => (announcement = message), 100);
   }
 
   /** Asking before the mapping is cleared: answers that use it could no longer be restored */
   let confirmingReset = $state(false);
 
   async function reset() {
+    const asked = confirmingReset;
     confirmingReset = false;
     await ask({ type: 'reset' });
     overrides.clear();
     answer = '';
     conflict = false;
+    if (asked) {
+      announce('대응표를 지웠습니다');
+      await tick();
+      resetButton?.focus();
+    }
+  }
+
+  /** The question took focus, so it goes back to the button that asked it */
+  async function cancelReset() {
+    confirmingReset = false;
+    await tick();
+    resetButton?.focus();
   }
 
   function setType(t: string, on: boolean) {
@@ -307,9 +330,9 @@
         : '브라우저를 닫으면 지워집니다.'}
     </p>
   </details>
-  <h3 class="sub">찾은 곳 <span class="count">{spans.length ? `${spans.length}곳 중 ${draft.on}곳 가림` : ''}</span></h3>
+  <h3 class="sub" id="h-found">찾은 곳 <span class="count" aria-live="polite">{spans.length ? `${spans.length}곳 중 ${draft.on}곳 가림` : ''}</span></h3>
   <!-- One line on purpose: the preview keeps white space, so template indentation would show -->
-  <div class="preview" aria-live="polite">{#if segs.length === 0}<span class="placeholder">원문을 넣으면 찾은 곳이 여기에 표시됩니다.</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
+  <div class="preview" role="group" aria-labelledby="h-found">{#if segs.length === 0}<span class="placeholder">원문을 넣으면 찾은 곳이 여기에 표시됩니다.</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
           class={seg.on ? 'on' : 'off'}
           data-label={seg.label}
           role="button"
@@ -401,6 +424,7 @@
     <button
       type="button"
       class="ghost"
+      bind:this={resetButton}
       onclick={() => (committed.size > 0 ? (confirmingReset = true) : void reset())}
       disabled={confirmingReset}>새로 시작</button
     >
@@ -410,7 +434,7 @@
       <p>대응표를 지울까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
       <div class="actions">
         <button type="button" class="primary" onclick={() => void reset()}>지우기</button>
-        <button type="button" class="ghost" onclick={() => (confirmingReset = false)}>취소</button>
+        <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>취소</button>
       </div>
     </div>
   {/if}
@@ -434,19 +458,17 @@
   {/if}
 </section>
 <footer>
-  <dl class="notes">
-    <dt>보내는 것</dt>
-    <dd>없습니다. 모든 처리는 이 브라우저 안에서 합니다.</dd>
-    <dt>받는 것</dt>
-    <dd>없습니다. 탐지 모델(14.7MB)과 실행 파일은 확장 안에 들어 있습니다.</dd>
-    <dt>파일</dt>
-    <dd>문서나 이미지 파일은 가리지 않습니다. 붙여넣거나 끌어다 놓으면 그대로 올라갑니다.</dd>
-    <dt>한계</dt>
-    <dd>모든 개인정보를 찾는다고 보장하지 않습니다. 보내기 전에 가린 글을 한 번 더 확인하세요.</dd>
-  </dl>
-  <p class="links">
-    <a href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer">소스 코드</a>
+  <p><strong>입력한 글은 어디에도 보내지 않습니다.</strong> 모든 처리는 이&nbsp;브라우저 안에서 합니다.</p>
+  <p><strong>따로 내려받는 것이 없습니다.</strong> 탐지 모델(14.7MB)과 실행 파일은 확장 안에 들어 있습니다.</p>
+  <p><strong>파일은 가리지 않습니다.</strong> 문서나 이미지 파일을 붙여넣거나 끌어다 놓으면 그대로 올라갑니다.</p>
+  <p><strong>모든 개인정보를 찾는다고 보장하지 않습니다.</strong> 보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.</p>
+  <div class="colophon">
+    <a class="button-link" href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer"
+      ><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>GitHub 저장소</a
+    >
     <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
-  </p>
+  </div>
 </footer>
 </div>
+
+<p class="sr-only" aria-live="polite">{announcement}</p>

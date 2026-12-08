@@ -59,8 +59,11 @@ test('masks the example with the model and restores an AI answer', async ({ cont
 
   // Clearing the mapping asks first, since answers that use it could no longer be restored
   await showTab(page, '대응표');
+  // The question takes focus, and focus goes back to the button when it is turned down
   await page.getByRole('button', { name: '새로 시작' }).click();
+  await expect(page.getByRole('button', { name: '취소' })).toBeFocused();
   await page.getByRole('button', { name: '취소' }).click();
+  await expect(page.getByRole('button', { name: '새로 시작' })).toBeFocused();
   await expect(page.locator('tbody')).toContainText('홍길동');
   await page.getByRole('button', { name: '새로 시작' }).click();
   await page.getByRole('button', { name: '지우기' }).click();
