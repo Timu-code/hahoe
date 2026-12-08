@@ -144,6 +144,30 @@ a {
   gap: 8px;
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.icon-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
 .top h1 {
   display: flex;
   align-items: center;
@@ -176,11 +200,11 @@ a {
 
 .status::before {
   content: '';
-  grid-row: span 2;
-  align-self: start;
+  position: absolute;
+  top: calc(0.75em - 3.5px);
+  left: 0;
   width: 7px;
   height: 7px;
-  margin-top: 5px;
   border-radius: 50%;
   background: var(--ochre);
 }
@@ -734,10 +758,10 @@ td:first-child {
 
 /* Footer */
 
-/* What the extension promises, each opening with the promise itself */
+/* What the extension promises: each opens on its own line, then says how it holds */
 footer {
   display: grid;
-  gap: 8px;
+  gap: 12px;
   margin-top: 32px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
@@ -746,34 +770,18 @@ footer {
   line-height: 1.6;
 }
 
+footer p {
+  text-wrap: balance;
+}
+
 footer strong {
+  display: block;
   color: var(--ink);
   font-weight: 600;
 }
 
 .colophon {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-top: 8px;
-}
-
-.button-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 0.15s;
-}
-
-.button-link:hover {
-  background: var(--hover);
+  margin-top: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
