@@ -1,7 +1,9 @@
 /**
  * Runs in the page's own JavaScript world on the AI sites: only there can it see what the page writes
- * to the clipboard with the Clipboard API, as the sites' copy buttons do. After each write it tells
- * the paste script (ai.content.ts) what was written, which is text already on the page.
+ * to the clipboard, as the sites' copy buttons do. After each write it tells the paste script
+ * (ai.content.ts) what was written, which is text already on the page. Copy buttons write either
+ * with the Clipboard API or in a copy event, with setData, that the page may keep from reaching
+ * listeners further out (ChatGPT, since 2026-12).
  * It never sees the original values: the extension restores the text and the paste script puts the
  * result on the clipboard, out of the page's reach.
  * The page can undo this wrapping, which only means its copies are not restored.
@@ -44,6 +46,31 @@ export default defineContentScript({
         }
       }, () => {});
       return done;
+    };
+
+    // What the page puts into the copy event under way, if any
+    let filling: { data: DataTransfer; set: Map<string, string> } | null = null;
+    window.addEventListener(
+      'copy',
+      (e) => {
+        if (!e.isTrusted || !e.clipboardData) return;
+        const current = { data: e.clipboardData, set: new Map<string, string>() };
+        filling = current;
+        // After the page's listeners, which may stop the event before it gets anywhere else
+        setTimeout(() => {
+          if (filling === current) filling = null;
+          const text = current.set.get('text/plain');
+          if (text !== undefined) tell({ text, html: current.set.get('text/html') });
+        });
+      },
+      true,
+    );
+    const { setData } = DataTransfer.prototype;
+    DataTransfer.prototype.setData = function (this: DataTransfer, format: string, data: string) {
+      setData.call(this, format, data);
+      if (filling?.data !== this) return;
+      const type = format.toLowerCase();
+      filling.set.set(type === 'text' ? 'text/plain' : type, String(data));
     };
     proto[WRAPPED] = true;
   },
