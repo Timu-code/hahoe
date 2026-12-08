@@ -1,0 +1,68 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defaultClientConditions } from 'vite';
+import { defineConfig } from 'wxt';
+
+/** The NER model and the WASM runtime fetched by `npm run fetch-model`, shared with the web page */
+const webPublic = fileURLToPath(new URL('../web/public/', import.meta.url));
+const SHARED = ['models', 'ort', 'onnxruntime-third-party-notices.txt'];
+
+/**
+ * Extension pages may only load files from the extension itself: no request leaves the browser.
+ * 'wasm-unsafe-eval' lets ONNX Runtime compile its WASM, nothing more.
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "connect-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+function sharedFiles(): { absoluteSrc: string; relativeDest: string }[] {
+  const files: { absoluteSrc: string; relativeDest: string }[] = [];
+  for (const name of SHARED) {
+    const src = join(webPublic, name);
+    if (!existsSync(src)) throw new Error(`${src} is missing. Run \`npm run fetch-model\` first.`);
+    if (!name.includes('.')) {
+      for (const rel of readdirSync(src, { recursive: true, withFileTypes: true })) {
+        if (!rel.isFile()) continue;
+        const abs = join(rel.parentPath, rel.name);
+        files.push({ absoluteSrc: abs, relativeDest: abs.slice(webPublic.length).replaceAll('\\', '/') });
+      }
+    } else files.push({ absoluteSrc: src, relativeDest: name });
+  }
+  return files;
+}
+
+export default defineConfig({
+  srcDir: 'src',
+  modules: ['@wxt-dev/module-svelte'],
+  // Explicit imports only, so every file says where its names come from
+  imports: false,
+  manifest: {
+    name: 'Hahoe',
+    description: 'AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
+    action: { default_title: 'Hahoe 열기' },
+    content_security_policy: { extension_pages: CSP },
+  },
+  hooks: {
+    'build:publicAssets': (_wxt, files) => {
+      files.push(...sharedFiles());
+    },
+  },
+  vite: () => ({
+    // Same model setup as apps/web/vite.config.ts: see the comments there
+    worker: { format: 'es' },
+    resolve: {
+      alias: [{ find: /^onnxruntime-web(\/webgpu)?$/, replacement: 'onnxruntime-web/wasm' }],
+      conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions],
+    },
+    build: { target: 'es2022', chunkSizeWarningLimit: 600 },
+  }),
+});

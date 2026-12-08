@@ -24,6 +24,7 @@ npm test            # 단위 테스트 (모델이 있으면 실제 모델 테스
 npm run typecheck   # 타입 검사
 npm run eval        # 평가 (evaluation.md 참고)
 npm run build       # 배포본 만들기: apps/web/dist, CSP는 배포본에만 들어간다
+npm run build:extension   # 크롬 확장 만들기: apps/extension/.output/chrome-mv3
 npm run preview     # 배포본 열기
 npm run e2e         # 배포본을 세 브라우저로 시험 (먼저 build)
 ```
@@ -43,6 +44,20 @@ npm run e2e         # 배포본을 세 브라우저로 시험 (먼저 build)
 - 모델과 실행 파일을 한 번만 받는지, 서버가 꺼져도 다시 열리고 탐지되는지
 - 서비스 워커가 없을 때도 모델을 한 번만 받는지
 - 탐지 모델을 불러오지 못하면 가린 글 아래에 경고가 뜨는지
+
+## 크롬 확장
+
+`apps/extension/`은 [WXT](https://wxt.dev)와 Svelte로 만든 크롬 확장이다. 지금은 사이드 패널만 있다.
+
+- **만들기:** `npm run fetch-model`을 한 번 한 뒤 `npm run build:extension`.\
+  모델과 실행 파일은 `apps/web/public/`의 것을 확장 안에 그대로 넣어서, 확장은 아무것도 내려받지 않는다.
+- **불러오기:** Chrome의 `chrome://extensions`에서 개발자 모드를 켜고, "압축해제된 확장 프로그램을 로드합니다"로 `apps/extension/.output/chrome-mv3`를 고른다.\
+  툴바의 Hahoe 아이콘을 누르면 사이드 패널이 열린다.
+- **CSP:** 확장 페이지는 `connect-src 'self'`라서 확장 밖으로 요청을 보내지 못한다.
+- **타입 검사:** TypeScript 7에서는 svelte-check가 돌지 않는다.\
+  그래서 패널 로직은 `src/lib/panel.ts`에 두고 tsc와 vitest로 검사하며, `App.svelte`는 화면 연결만 맡는다.
+- **제3자 고지:** 확장은 웹 페이지와 담는 것이 조금 달라서 `apps/extension/src/public/third-party-notices.txt`를 따로 둔다.\
+  웹의 고지를 고치면 이 파일도 함께 고친다.
 
 ## 규칙 더하기
 
@@ -76,6 +91,7 @@ npm run e2e         # 배포본을 세 브라우저로 시험 (먼저 build)
 packages/core/   엔진: 탐지기 인터페이스, 겹침 정리, 규칙·사전 탐지기, 가리기·되돌리기 (언어를 모른다)
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 오프라인용 서비스 워커
+apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, 모델 워커
 e2e/             Playwright 테스트와 테스트용 정적 서버
 eval/            평가 세트(data/), 채점(score.ts, run.ts, kdpii.ts), 결과(results/)
 scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기
