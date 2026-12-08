@@ -158,3 +158,32 @@ export async function drop(page: Page, selector: string, text: string) {
 }
 
 export const seen = (page: Page) => page.evaluate(() => window.seen);
+
+/**
+ * Have the offscreen document say it is idle, as it does after five minutes without a request
+ * (OFFSCREEN_IDLE in lib/messages.ts). Tests cannot open that document as a page, so this runs the
+ * message inside it through the DevTools protocol.
+ */
+export async function sayIdleFromOffscreen(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const { targetInfos } = await cdp.send('Target.getTargets');
+    const target = targetInfos.find((t) => t.url.endsWith('/offscreen.html'));
+    if (!target) throw new Error('The offscreen document is not open');
+    const { sessionId } = await cdp.send('Target.attachToTarget', { targetId: target.targetId, flatten: false });
+    const evaluated = new Promise<void>((resolve) =>
+      cdp.on('Target.receivedMessageFromTarget', (e) => {
+        if ((JSON.parse(e.message) as { id?: number }).id === 1) resolve();
+      }),
+    );
+    // Not awaited: the document may be closed before an answer could come back
+    const expression = "void chrome.runtime.sendMessage({ type: 'hahoe-offscreen-idle' }).catch(() => {})";
+    await cdp.send('Target.sendMessageToTarget', {
+      sessionId,
+      message: JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression } }),
+    });
+    await evaluated;
+  } finally {
+    await cdp.detach();
+  }
+}

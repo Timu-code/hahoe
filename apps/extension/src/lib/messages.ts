@@ -55,6 +55,13 @@ export type OffscreenRequest =
   | { target: 'offscreen'; type: 'status' }
   | { target: 'offscreen'; type: 'detect'; text: string; dictionary: string; channel: string; waitForModel: boolean };
 
+/**
+ * Sent by the offscreen document after it has had no request for a while. The model takes about
+ * 200 MB, so the background script closes the document; it opens again, in about a second, when
+ * the next request comes.
+ */
+export const OFFSCREEN_IDLE = 'hahoe-offscreen-idle';
+
 /** Sent by the offscreen document to every extension page when the model state changes */
 export interface ModelStatus {
   type: 'model-status';
