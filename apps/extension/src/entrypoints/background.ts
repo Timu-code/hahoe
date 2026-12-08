@@ -2,14 +2,17 @@
  * Routes requests from the side panel and the AI sites to the offscreen document, which runs the
  * detectors, and owns the mapping (lib/store.ts).
  */
-import { browser, type Browser } from 'wxt/browser';
+import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { mask, MaskSession, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
-import { askOffscreen, serve, SITE_REQUESTS, type Request, type Requests } from '../lib/messages';
+import { askOffscreen, PING, serve, SITE_REQUESTS, type Request, type Requests } from '../lib/messages';
+import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
 
 const OFFSCREEN = 'offscreen.html';
+/** Where WXT puts src/entrypoints/ai.content.ts. PublicPath fails the type check if it moves. */
+const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
 const KINDS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'detect', 'paste', 'commit', 'reset']);
 
 let creating: Promise<void> | null = null;
@@ -90,6 +93,59 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
 }
 
 /**
+ * Add the paste script to an AI site tab that has no live copy of it. Chrome only adds content
+ * scripts to pages loaded after the extension was installed, enabled or updated, so without this a
+ * paste in a tab that was already open would go through unmasked. Added this late, after the page's
+ * own scripts, the paste script cannot mask safely, so the flag makes it block pastes and ask for
+ * the tab to be reloaded (see ai.content.ts).
+ */
+async function coverTab(tabId: number): Promise<void> {
+  const live = await browser.tabs.sendMessage(tabId, { type: PING }, { frameId: 0 }).then(
+    (r: unknown) => r === true,
+    () => false,
+  );
+  if (live) return;
+  try {
+    await browser.scripting.executeScript({
+      target: { tabId },
+      func: () => {
+        (globalThis as { hahoeLate?: boolean }).hahoeLate = true;
+      },
+    });
+    await browser.scripting.executeScript({ target: { tabId }, files: [PASTE_SCRIPT] });
+  } catch (err) {
+    console.warn(`Could not add the paste script to tab ${tabId}`, err);
+  }
+}
+
+const SITE_URLS = SITES.flatMap((s) => s.matches);
+
+/** Whether the tab finished loading within about 30 seconds */
+async function loaded(tabId: number): Promise<boolean> {
+  for (let i = 0; i < 60; i++) {
+    const tab = await browser.tabs.get(tabId).catch(() => null);
+    if (!tab) return false;
+    if (tab.status === 'complete') return true;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+
+/**
+ * Tabs open when the background script starts. A tab still loading is covered once it has loaded,
+ * since the page may get the script from Chrome after all. A discarded tab reloads, and so gets
+ * the script, when it is opened again.
+ */
+async function coverOpenTabs(): Promise<void> {
+  const tabs = await browser.tabs.query({ url: SITE_URLS, discarded: false });
+  await Promise.all(
+    tabs.map(async ({ id }) => {
+      if (id !== undefined && (await loaded(id))) await coverTab(id);
+    }),
+  );
+}
+
+/**
  * Extension pages may send anything. Content scripts on AI sites, whose sender URL is the site's,
  * may only send what SITE_REQUESTS lists.
  */
@@ -101,6 +157,7 @@ function allowed(req: Request, sender: Browser.runtime.MessageSender): boolean {
 export default defineBackground(() => {
   // The toolbar button opens the side panel instead of a popup
   void browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+  void coverOpenTabs();
   serve(
     (msg): msg is Request => {
       const m = msg as { type?: unknown; target?: unknown } | null;

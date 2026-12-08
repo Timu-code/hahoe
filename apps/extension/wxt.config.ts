@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'wxt';
+import { SITES } from './src/lib/sites';
 
 /** The NER model and the WASM runtime fetched by `npm run fetch-model`, shared with the web page */
 const webPublic = fileURLToPath(new URL('../web/public/', import.meta.url));
@@ -51,7 +52,10 @@ export default defineConfig({
     action: { default_title: 'Hahoe 열기' },
     // offscreen: one document runs the detection model for the whole browser
     // storage: the mapping (session storage, memory only) and the settings
-    permissions: ['sidePanel', 'offscreen', 'storage'],
+    // scripting: adds the paste script to AI site tabs that were open before the extension was
+    // installed or updated. It reaches only the sites below, which the paste script runs on anyway.
+    permissions: ['sidePanel', 'offscreen', 'storage', 'scripting'],
+    host_permissions: SITES.flatMap((s) => s.matches),
     content_security_policy: { extension_pages: CSP },
   },
   hooks: {

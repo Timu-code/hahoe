@@ -33,6 +33,9 @@ export interface Requests {
 
 export type Request = Requests[keyof Requests]['req'];
 
+/** Sent by the background script to a tab to see whether its paste script is running */
+export const PING = 'hahoe-ping';
+
 /** The only requests content scripts on AI sites may send. They never get the mapping back. */
 export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste']);
 

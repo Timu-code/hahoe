@@ -12,13 +12,10 @@ test('opens the side panel from the toolbar button and reaches only the three AI
     manifest: chrome.runtime.getManifest(),
     behavior: await chrome.sidePanel.getPanelBehavior(),
   }));
-  expect(manifest.permissions).toEqual(['sidePanel', 'offscreen', 'storage']);
-  expect(manifest.host_permissions).toBeUndefined();
-  expect(manifest.content_scripts?.flatMap((c) => c.matches)).toEqual([
-    'https://chatgpt.com/*',
-    'https://claude.ai/*',
-    'https://gemini.google.com/*',
-  ]);
+  expect(manifest.permissions).toEqual(['sidePanel', 'offscreen', 'storage', 'scripting']);
+  const sites = ['https://chatgpt.com/*', 'https://claude.ai/*', 'https://gemini.google.com/*'];
+  expect(manifest.host_permissions).toEqual(sites);
+  expect(manifest.content_scripts?.flatMap((c) => c.matches)).toEqual(sites);
   expect(behavior.openPanelOnActionClick).toBe(true);
 });
 
