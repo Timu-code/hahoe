@@ -31,6 +31,11 @@ const els = {
   mappingBody: document.querySelector<HTMLTableSectionElement>('#mapping-table tbody')!,
   mappingEmpty: byId('mapping-empty'),
   reset: byId<HTMLButtonElement>('reset'),
+  resetConfirm: byId('reset-confirm'),
+  resetYes: byId<HTMLButtonElement>('reset-yes'),
+  resetNo: byId<HTMLButtonElement>('reset-no'),
+  theme: byId<HTMLButtonElement>('theme'),
+  announce: byId('announce'),
 };
 
 const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
@@ -197,7 +202,13 @@ function commitSession() {
   renderRestore();
 }
 
-async function copy(textarea: HTMLTextAreaElement, button: HTMLButtonElement) {
+/** Tells screen readers what just happened. Cleared first, so the same message is read again. */
+function announce(message: string) {
+  els.announce.textContent = '';
+  setTimeout(() => (els.announce.textContent = message), 100);
+}
+
+async function copy(textarea: HTMLTextAreaElement, button: HTMLButtonElement, done: string) {
   try {
     await navigator.clipboard.writeText(textarea.value);
   } catch {
@@ -207,6 +218,7 @@ async function copy(textarea: HTMLTextAreaElement, button: HTMLButtonElement) {
   const old = button.textContent;
   button.textContent = '복사됨';
   setTimeout(() => (button.textContent = old), 1200);
+  announce(done);
 }
 
 function toggleSpan(target: EventTarget | null) {
@@ -292,10 +304,10 @@ els.preview.addEventListener('keydown', (e) => {
 });
 els.copyMasked.addEventListener('click', () => {
   commitSession();
-  void copy(els.masked, els.copyMasked);
+  void copy(els.masked, els.copyMasked, '가린 글을 복사했습니다');
 });
 els.masked.addEventListener('copy', commitSession);
-els.copyRestored.addEventListener('click', () => void copy(els.restored, els.copyRestored));
+els.copyRestored.addEventListener('click', () => void copy(els.restored, els.copyRestored, '되돌린 답변을 복사했습니다'));
 els.example.addEventListener('click', () => {
   els.source.value = EXAMPLE;
   void runDetection();
@@ -304,13 +316,55 @@ els.clearSource.addEventListener('click', () => {
   els.source.value = '';
   void runDetection();
 });
-els.reset.addEventListener('click', () => {
+function resetMapping() {
   committed = new MaskSession(ko);
   overrides.clear();
   els.answer.value = '';
   render();
   renderMapping();
+}
+
+function closeResetConfirm() {
+  els.resetConfirm.hidden = true;
+  els.reset.disabled = false;
+  els.reset.focus();
+}
+
+// Asks first: answers that use the mapping could no longer be restored
+els.reset.addEventListener('click', () => {
+  if (committed.size === 0) return resetMapping();
+  els.resetConfirm.hidden = false;
+  els.reset.disabled = true;
+  els.resetNo.focus();
 });
+els.resetYes.addEventListener('click', () => {
+  resetMapping();
+  closeResetConfirm();
+  announce('대응표를 지웠습니다');
+});
+els.resetNo.addEventListener('click', closeResetConfirm);
+els.resetConfirm.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeResetConfirm();
+});
+
+/** public/theme.js picked the first theme. The button overrides it and remembers the choice. */
+const THEME_KEY = 'hahoe-theme';
+const root = document.documentElement;
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+const syncThemeButton = () => els.theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+els.theme.addEventListener('click', () => {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try {
+    // Choosing what the system shows means following the system again
+    if ((next === 'dark') === systemDark.matches) localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, next);
+  } catch {
+    // Storage can be blocked; the choice then lasts until the page is closed
+  }
+});
+new MutationObserver(syncThemeButton).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+syncThemeButton();
 
 buildTypeOptions();
 renderMapping();

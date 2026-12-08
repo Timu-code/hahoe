@@ -11,6 +11,8 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d2754'/><path d='M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z' fill='%23d9a13b'/><path d='M18 18.5q5-5 11-1M35 17.5q6-4 11 1' fill='none' stroke='%231d2754' stroke-width='3.4' stroke-linecap='round'/><path d='M20 26q4-4 8 0M36 26q4-4 8 0' fill='none' stroke='%231d2754' stroke-width='2.6' stroke-linecap='round'/><path d='M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z' fill='%231d2754'/><path d='M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z' fill='%23d9a13b'/></svg>"
     />
     <title>Hahoe · 붙여넣기 전에 개인정보 가리기</title>
+    <!-- A plain script before the styles, so the first paint already has the chosen theme -->
+    <script src="./theme.js"></script>
     <!-- Linked here, not imported from the script, so the page never paints before its styles -->
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -28,6 +30,22 @@
         Hahoe <span lang="ko">하회</span>
       </p>
       <p class="status" id="status" role="status" data-state="busy"><strong>탐지 모델 준비 중</strong><span>지금 붙여넣어도 규칙으로 가립니다.</span></p>
+      <div class="top-actions">
+        <a class="icon-button" href="https://github.com/Timu-code/hahoe" aria-label="GitHub 저장소" title="GitHub 저장소">
+          <svg class="gh" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>
+        </a>
+        <button type="button" id="theme" class="icon-button" aria-pressed="false" aria-label="어두운 화면" title="어두운 화면">
+          <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+            </g>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- The one moment of motion: the mask laughs (its jaw is a separate piece, as on the real Hahoe mask) -->
@@ -36,7 +54,7 @@
         <h1 id="hero-title">
           <span>개인정보에 탈을 씌워</span> <span>AI에게 묻고,</span><br /><span>답이 오면</span> <span>탈을 벗깁니다</span>
         </h1>
-        <p class="lede">AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다</p>
+        <p class="lede"><span>AI 채팅에 붙여넣기 전에</span> <span>한국어 개인정보를 브라우저 안에서 가리고,</span> <span>답변은 원래대로 되돌립니다</span></p>
       </div>
       <div class="hero-mask" aria-hidden="true">
         <img class="face" src="./src/assets/hahoe-mask.webp" alt="" width="200" height="293" />
@@ -62,8 +80,8 @@
             <input id="dictionary" type="text" spellcheck="false" autocomplete="off" />
           </label>
         </details>
-        <h3 class="sub">찾은 곳 <span id="found-count" class="count"></span></h3>
-        <div id="preview" class="preview" aria-live="polite"></div>
+        <h3 class="sub" id="h-found">찾은 곳 <span id="found-count" class="count" aria-live="polite"></span></h3>
+        <div id="preview" class="preview" role="group" aria-labelledby="h-found"></div>
         <p class="hint">표시된 곳을 누르면 가리기를 끄거나 켭니다. 같은 값은 모두 함께 바뀝니다.</p>
       </section>
 
@@ -99,7 +117,7 @@
           <button type="button" id="copy-restored" class="primary" aria-describedby="h-restored">복사</button>
         </div>
         <textarea id="restored" aria-labelledby="h-restored" readonly placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."></textarea>
-        <p id="restore-note" class="note"></p>
+        <p id="restore-note" class="note" aria-live="polite"></p>
       </section>
     </main>
 
@@ -108,7 +126,14 @@
         <h2 id="h-mapping">대응표</h2>
         <button type="button" id="reset" class="ghost">새로 시작</button>
       </div>
-      <table id="mapping-table">
+      <div class="confirm" id="reset-confirm" role="alert" hidden>
+        <p>대응표를 지울까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
+        <div class="actions">
+          <button type="button" id="reset-yes" class="danger">지우기</button>
+          <button type="button" id="reset-no" class="ghost">취소</button>
+        </div>
+      </div>
+      <table id="mapping-table" aria-labelledby="h-mapping">
         <thead>
           <tr><th>자리표시자</th><th>원래 값</th></tr>
         </thead>
@@ -118,20 +143,32 @@
     </section>
 
     <footer>
-      <dl class="notes">
-        <dt>보내는 것</dt>
-        <dd>없습니다. 모든 처리는 이 브라우저 안에서 합니다. 개발자 도구의 네트워크 탭에서 확인할 수 있습니다.</dd>
-        <dt>받는 것</dt>
-        <dd>탐지 모델(14.7MB)과 실행 파일을 처음 열 때 한 번, 이 사이트에서 받아 저장합니다. 다음부터는 인터넷 없이 열립니다.</dd>
-        <dt>한계</dt>
-        <dd>모든 개인정보를 찾는다고 보장하지 않습니다. 보내기 전에 가린 글을 한 번 더 확인하세요.</dd>
-      </dl>
-      <p class="links">
-        <a href="https://github.com/Timu-code/hahoe">소스 코드</a>
-        <a href="third-party-notices.txt">제3자 라이선스</a>
-        <span>탐지 모델 <a href="https://huggingface.co/atonlee/koelectra-ko-pii-ner">koelectra-ko-pii-ner</a> (Apache-2.0)</span>
-      </p>
+      <div class="promises">
+        <p><strong>입력한 글은 어디에도 보내지 않습니다.</strong> 모든 처리는 이&nbsp;브라우저 안에서 합니다. 개발자 도구의 네트워크 탭에서 직접 확인할 수 있습니다.</p>
+        <p><strong>처음 한&nbsp;번만 내려받습니다.</strong> 탐지 모델(14.7MB)과 실행 파일을 이&nbsp;사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.</p>
+        <p><strong>모든 개인정보를 찾는다고 보장하지 않습니다.</strong> 보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.</p>
+      </div>
+      <div class="colophon">
+        <p class="sign">
+        <svg class="logo" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1d2754" />
+          <path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="#d9a13b" />
+          <path d="M18 18.5q5-5 11-1M35 17.5q6-4 11 1" fill="none" stroke="#1d2754" stroke-width="3.4" stroke-linecap="round" />
+          <path d="M20 26q4-4 8 0M36 26q4-4 8 0" fill="none" stroke="#1d2754" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
+          <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
+        </svg>
+        Hahoe <span lang="ko">하회</span>
+        </p>
+        <p class="credits">
+          <a href="third-party-notices.txt">제3자 라이선스</a>
+          <span>탐지 모델 <a href="https://huggingface.co/atonlee/koelectra-ko-pii-ner">koelectra-ko-pii-ner</a> (Apache-2.0)</span>
+        </p>
+        <a class="button-link" href="https://github.com/Timu-code/hahoe"><svg class="gh" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>GitHub 저장소</a>
+      </div>
     </footer>
+
+    <p id="announce" class="sr-only" aria-live="polite"></p>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
