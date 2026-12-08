@@ -49,6 +49,9 @@ export default defineConfig({
     name: 'Hahoe',
     description: 'AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
     action: { default_title: 'Hahoe 열기' },
+    // offscreen: one document runs the detection model for the whole browser
+    // storage: the mapping (session storage, memory only) and the settings
+    permissions: ['sidePanel', 'offscreen', 'storage'],
     content_security_policy: { extension_pages: CSP },
   },
   hooks: {

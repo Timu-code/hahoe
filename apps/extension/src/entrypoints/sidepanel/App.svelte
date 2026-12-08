@@ -1,11 +1,26 @@
 <script lang="ts">
   // Logic lives in src/lib/panel.ts, where it is type-checked and tested. This file wires it to the screen.
+  // Finding runs in the offscreen document and the mapping lives in session storage, both shared with
+  // paste masking on AI sites (see src/lib/messages.ts).
   import { onMount } from 'svelte';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-  import { createDictionaryDetector, detectAll, MaskSession, type Detector, type Span } from '@hahoe/core';
-  import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TIERS } from '@hahoe/ko';
-  import { loadModelDetector } from '../../lib/model-client';
-  import { isOn, keyOf, maskDraft, maskedNote, restoreAnswer, segments, type ModelState } from '../../lib/panel';
+  import { browser } from 'wxt/browser';
+  import { MaskSession, type Span } from '@hahoe/core';
+  import { DEFAULT_TYPES, ko, label, TIERS } from '@hahoe/ko';
+  import { ask, type ModelStatus } from '../../lib/messages';
+  import {
+    COPY_CONFLICT,
+    isOn,
+    keyOf,
+    maskDraft,
+    maskedNote,
+    modelStatus,
+    restoreAnswer,
+    segments,
+    type ModelState,
+  } from '../../lib/panel';
+  import { SITES } from '../../lib/sites';
+  import * as store from '../../lib/store';
 
   const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
@@ -19,59 +34,60 @@
     ['보통은 개인정보로 보지 않는 정보', TIERS.none],
   ];
   const SOURCE_NAME = { user: '직접 등록', rule: '규칙', model: '모델' } as const;
+  const SITE_NAMES = SITES.map((s) => s.name).join(', ');
+  /** This panel's scans replace each other, but never another panel's or a paste's */
+  const channel = crypto.randomUUID();
 
-  const rules = createKoRuleDetector();
-  let model: Detector | null = null;
   let modelState = $state<ModelState>('loading');
-  let status = $state({ text: '탐지 모델 준비 중 · 그동안 규칙으로 찾습니다', state: 'busy' });
+  const status = $derived(modelStatus(modelState));
 
   let source = $state('');
   let dictionary = $state('');
   let answer = $state('');
+  let autoMask = $state(true);
   /** The text spans were found in. Drawing uses it, never the text box, so offsets cannot slip mid-scan. */
   let scanned = $state('');
   let spans = $state.raw<Span[]>([]);
   let scanning = $state(false);
+  let failed = $state(false);
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   const overrides = new SvelteMap<string, boolean>();
-  /** Mapping fixed when the masked text is copied */
+  /** The stored mapping, shared with paste masking on AI sites */
   let committed = $state.raw(new MaskSession(ko));
 
   const draft = $derived(maskDraft(scanned, spans, { enabled, overrides }, committed));
   const segs = $derived(segments(scanned, spans, { enabled, overrides }));
   const restored = $derived(restoreAnswer(answer, committed, draft.session));
-  const note = $derived(maskedNote(scanning, modelState));
+  const note = $derived(maskedNote(scanning, modelState, failed));
 
   let maskedBox = $state<HTMLTextAreaElement>();
   let restoredBox = $state<HTMLTextAreaElement>();
   let copied = $state('');
+  let conflict = $state(false);
+
+  /** A later answer never takes a model state back to loading */
+  function setModel(next: ModelState) {
+    if (next !== 'loading') modelState = next;
+  }
 
   let runId = 0;
   async function runDetection() {
     const id = ++runId;
     const text = source;
     scanning = true;
-    const found = await findSpans(text);
-    if (id !== runId) return; // a newer scan has started
-    scanned = text;
-    spans = found;
-    scanning = false;
-  }
-
-  /** If the model fails, carry on with the rules and say so. */
-  async function findSpans(text: string): Promise<Span[]> {
-    if (!text.trim()) return [];
-    const base = [createDictionaryDetector(dictionary.split(/[,，\n]/).map((t) => ({ text: t }))), rules];
-    if (!model) return detectAll(text, base);
     try {
-      return await detectAll(text, [...base, model]);
+      const r = text.trim() ? await ask({ type: 'detect', text, dictionary, channel }) : { spans: [], model: modelState };
+      if (id !== runId || r.spans === null) return; // a newer scan has started
+      setModel(r.model);
+      scanned = text;
+      spans = r.spans;
+      failed = false;
     } catch (err) {
+      if (id !== runId) return;
       console.error(err);
-      model = null;
-      modelState = 'failed';
-      status = { text: '탐지 모델이 멈춰서 규칙으로만 찾습니다', state: 'error' };
-      return detectAll(text, base);
+      failed = true;
     }
+    scanning = false;
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -91,14 +107,30 @@
     if (s) overrides.set(keyOf(scanned, s), !isOn(scanned, s, { enabled, overrides }));
   }
 
-  function commit() {
-    committed = draft.session;
+  /** Store this text's placeholders. Answers the masked text as stored, which the copy must match. */
+  async function commit(): Promise<string> {
+    const chosen = spans.filter((s) => isOn(scanned, s, { enabled, overrides }));
+    const { masked } = await ask({ type: 'commit', text: scanned, spans: chosen });
+    return masked;
   }
 
-  async function copy(box: HTMLTextAreaElement, which: string) {
+  async function copyMasked() {
+    const masked = await commit();
+    conflict = false;
+    await copy(masked, maskedBox!, 'masked');
+  }
+
+  /** Copied by hand: the text is already on the clipboard, so only say if it no longer matches */
+  async function onManualCopy() {
+    const shown = draft.masked;
+    conflict = (await commit()) !== shown;
+  }
+
+  async function copy(text: string, box: HTMLTextAreaElement, which: string) {
     try {
-      await navigator.clipboard.writeText(box.value);
+      await navigator.clipboard.writeText(text);
     } catch {
+      box.value = text;
       box.select();
       document.execCommand('copy');
     }
@@ -106,31 +138,52 @@
     setTimeout(() => (copied = ''), 1200);
   }
 
-  function reset() {
-    committed = new MaskSession(ko);
+  async function reset() {
+    await ask({ type: 'reset' });
     overrides.clear();
     answer = '';
+    conflict = false;
+  }
+
+  function setType(t: string, on: boolean) {
+    if (on) enabled.add(t);
+    else enabled.delete(t);
+    void store.setEnabledTypes(enabled);
   }
 
   onMount(() => {
-    loadModelDetector()
-      .then((d) => {
-        model = d;
-        modelState = 'ready';
-        status = { text: '준비됨 · 규칙과 탐지 모델이 이 기기에서 돌아갑니다', state: 'ready' };
-        void runDetection();
-      })
-      .catch((err) => {
+    browser.runtime.onMessage.addListener((msg: unknown) => {
+      if ((msg as ModelStatus | null)?.type !== 'model-status') return;
+      modelState = (msg as ModelStatus).model;
+      if (modelState === 'ready' && source.trim()) void runDetection();
+    });
+    store.onMappingChange((s) => (committed = s));
+    void Promise.all([store.getMapping(), store.getDictionary(), store.getEnabledTypes(), store.getAutoMask()]).then(
+      ([mapping, words, types, on]) => {
+        committed = mapping;
+        dictionary = words;
+        enabled.clear();
+        for (const t of types) enabled.add(t);
+        autoMask = on;
+      },
+    );
+    ask({ type: 'warmup' }).then(
+      (r) => setModel(r.model),
+      (err: unknown) => {
         console.error(err);
         modelState = 'failed';
-        status = { text: '탐지 모델을 불러오지 못해 규칙으로만 찾습니다', state: 'error' };
-      });
+      },
+    );
   });
 </script>
 
 <header class="top">
   <h1>Hahoe</h1>
   <p class="status" role="status" data-state={status.state}>{status.text}</p>
+  <label class="switch">
+    <input type="checkbox" bind:checked={autoMask} onchange={() => void store.setAutoMask(autoMask)} />
+    <span>{SITE_NAMES}에 붙여넣을 때 자동으로 가리기</span>
+  </label>
 </header>
 
 <section class="pane" aria-labelledby="h-source">
@@ -153,7 +206,7 @@
             <input
               type="checkbox"
               checked={enabled.has(t)}
-              onchange={(e) => (e.currentTarget.checked ? enabled.add(t) : enabled.delete(t))}
+              onchange={(e) => setType(t, e.currentTarget.checked)}
             />{label(t)}
           </label>
         {/each}
@@ -161,7 +214,16 @@
     </div>
     <label class="field">
       <span>항상 가릴 말 <span class="hint">쉼표로 구분 (예: 프로젝트 이름, 거래처)</span></span>
-      <input type="text" bind:value={dictionary} oninput={onEdit} spellcheck="false" autocomplete="off" />
+      <input
+        type="text"
+        bind:value={dictionary}
+        oninput={() => {
+          void store.setDictionary(dictionary);
+          onEdit();
+        }}
+        spellcheck="false"
+        autocomplete="off"
+      />
     </label>
   </details>
   <h3 class="sub">찾은 곳 <span class="count">{spans.length ? `${spans.length}곳 중 ${draft.on}곳 가림` : ''}</span></h3>
@@ -190,15 +252,13 @@
     <button
       type="button"
       class="primary"
-      disabled={scanning}
-      onclick={() => {
-        commit();
-        void copy(maskedBox!, 'masked');
-      }}>{copied === 'masked' ? '복사됨' : '복사'}</button
+      disabled={scanning || failed}
+      onclick={() => void copyMasked()}>{copied === 'masked' ? '복사됨' : '복사'}</button
     >
   </div>
-  <textarea bind:this={maskedBox} value={draft.masked} readonly aria-busy={scanning} oncopy={commit}></textarea>
-  <p class="note" data-warn={note.warn}>{note.text}</p>
+  <textarea bind:this={maskedBox} value={draft.masked} readonly aria-busy={scanning} oncopy={() => void onManualCopy()}
+  ></textarea>
+  <p class="note" data-warn={note.warn || conflict}>{conflict ? COPY_CONFLICT : note.text}</p>
 </section>
 
 <section class="pane" aria-labelledby="h-answer">
@@ -211,7 +271,7 @@
 <section class="pane" aria-labelledby="h-restored">
   <div class="pane-head">
     <h2 id="h-restored"><span class="step">4</span>되돌린 답변</h2>
-    <button type="button" class="primary" onclick={() => void copy(restoredBox!, 'restored')}
+    <button type="button" class="primary" onclick={() => void copy(restored.text, restoredBox!, 'restored')}
       >{copied === 'restored' ? '복사됨' : '복사'}</button
     >
   </div>
@@ -222,7 +282,7 @@
 <section class="pane" aria-labelledby="h-mapping">
   <div class="pane-head">
     <h2 id="h-mapping">대응표</h2>
-    <button type="button" class="ghost" onclick={reset}>새로 시작</button>
+    <button type="button" class="ghost" onclick={() => void reset()}>새로 시작</button>
   </div>
   {#if committed.size > 0}
     <table>
@@ -236,7 +296,7 @@
       </tbody>
     </table>
   {:else}
-    <p class="note">아직 없습니다. 가린 글을 복사하면 여기에 쌓입니다. 패널을 닫으면 사라집니다.</p>
+    <p class="note">아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다. 브라우저를 닫으면 사라집니다.</p>
   {/if}
 </section>
 

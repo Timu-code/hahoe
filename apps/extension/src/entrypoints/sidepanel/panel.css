@@ -74,6 +74,14 @@ h3 {
   border-color: #e3c79a;
 }
 
+/* Functional for now: the web page and the extension get their design pass together at the end */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
 .pane {
   background: var(--card);
   border: 1px solid var(--line);

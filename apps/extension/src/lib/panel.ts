@@ -74,8 +74,19 @@ export function restoreAnswer(answer: string, committed: MaskSession, draft: Mas
   return { text: r.text, note };
 }
 
-/** The note under the masked text also warns while only the rules are running. */
-export function maskedNote(scanning: boolean, model: ModelState): { text: string; warn: boolean } {
+/** The status line at the top of the panel */
+export function modelStatus(model: ModelState): { text: string; state: 'busy' | 'ready' | 'error' } {
+  if (model === 'ready') return { text: '준비됨 · 규칙과 탐지 모델이 이 기기에서 돌아갑니다', state: 'ready' };
+  if (model === 'failed') return { text: '탐지 모델을 불러오지 못해 규칙으로만 찾습니다', state: 'error' };
+  return { text: '탐지 모델 준비 중 · 그동안 규칙으로 찾습니다', state: 'busy' };
+}
+
+/**
+ * The note under the masked text. It also warns while only the rules are running.
+ * failed: finding went wrong, so the masked text cannot be trusted and copying is off.
+ */
+export function maskedNote(scanning: boolean, model: ModelState, failed = false): { text: string; warn: boolean } {
+  if (failed) return { text: '찾는 중에 문제가 생겼습니다. 글을 다시 고치거나 패널을 다시 열어 주세요.', warn: true };
   if (scanning) return { text: '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.', warn: false };
   if (model === 'loading') {
     return { text: '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭 확인하세요.', warn: true };
@@ -85,3 +96,6 @@ export function maskedNote(scanning: boolean, model: ModelState): { text: string
   }
   return { text: '이 글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.', warn: false };
 }
+
+/** Restoring needs the original value of every placeholder in the copied text. */
+export const COPY_CONFLICT = '대응표가 그사이 바뀌어 다른 자리표시자가 붙었습니다. 복사 버튼으로 다시 복사해 주세요.';

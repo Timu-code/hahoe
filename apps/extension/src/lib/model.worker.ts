@@ -1,5 +1,5 @@
 /**
- * Runs the NER model off the panel's main thread, so typing stays smooth while long text is scanned.
+ * Runs the NER model off the main thread of the offscreen document.
  * The model and the WASM runtime ship inside the extension: nothing is downloaded, and the
  * extension's CSP (connect-src 'self') would block any download anyway.
  */
@@ -9,8 +9,11 @@ import type { Span } from '@hahoe/core';
 import { createModelDetector, type ModelDetector } from '@hahoe/ko/model';
 
 let detector: ModelDetector | null = null;
-/** The scan in progress. A newer text aborts it, so edits to a long text do not queue up scans. */
-let current: AbortController | null = null;
+/**
+ * The scan in progress for each channel. A newer text on the same channel aborts the older scan, so
+ * edits in the side panel do not queue up, while a paste on an AI site is never cut short by them.
+ */
+const current = new Map<string, AbortController>();
 
 const api = {
   /** base: the extension root (chrome-extension://<id>/), where models/ and ort/ live */
@@ -28,17 +31,19 @@ const api = {
     detector = await createModelDetector();
   },
 
-  /** Spans in text, or null if a newer call replaced this one before it finished. */
-  async detect(text: string): Promise<Span[] | null> {
+  /** Spans in text, or null if a newer call on the same channel replaced this one before it finished. */
+  async detect(text: string, channel: string): Promise<Span[] | null> {
     if (!detector) throw new Error('The model is not loaded yet');
-    current?.abort();
+    current.get(channel)?.abort();
     const controller = new AbortController();
-    current = controller;
+    current.set(channel, controller);
     try {
       return await detector.detect(text, { signal: controller.signal });
     } catch (err) {
       if (controller.signal.aborted) return null;
       throw err;
+    } finally {
+      if (current.get(channel) === controller) current.delete(channel);
     }
   },
 };

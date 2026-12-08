@@ -86,4 +86,8 @@ describe('maskedNote', () => {
     expect(maskedNote(false, 'ready').warn).toBe(false);
     expect(maskedNote(true, 'loading')).toEqual({ text: expect.stringContaining('다시 찾는 중'), warn: false });
   });
+
+  it('warns when finding failed, even with the model ready', () => {
+    expect(maskedNote(false, 'ready', true)).toEqual({ text: expect.stringContaining('문제가 생겼습니다'), warn: true });
+  });
 });
