@@ -4,7 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="AI 채팅에 붙여넣기 전에 개인정보를 이 기기 안에서 가리고, 답변은 원래대로 되돌립니다." />
-    <link rel="icon" href="data:," />
+    <!-- Inline so the icon never costs a request: the page must work offline and send nothing it does not need -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238a3a28'/><path d='M25 15h-9v34h9M39 15h9v34h-9' fill='none' stroke='%23fffaf5' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/><rect x='26' y='28' width='12' height='8' rx='4' fill='%23f0d6c6'/></svg>"
+    />
     <title>Hahoe · 붙여넣기 전에 개인정보 가리기</title>
   </head>
   <body>
