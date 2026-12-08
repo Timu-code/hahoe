@@ -28,18 +28,13 @@
       <p class="status" id="status" role="status" data-state="busy"><strong>탐지 모델 준비 중</strong></p>
     </header>
 
-    <!-- The one moment of motion: masks go over the values, then the mask laughs (its jaw is a
-         separate piece, as on the real Hahoe mask) -->
+    <!-- The one moment of motion: the mask laughs (its jaw is a separate piece, as on the real Hahoe mask) -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-text">
         <h1 id="hero-title">
           <span>개인정보에 탈을 씌워</span> <span>AI에게 묻고,</span><br /><span>답이 오면</span> <span>탈을 벗깁니다.</span>
         </h1>
         <p class="lede">AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.</p>
-        <p class="demo" aria-hidden="true">
-          <span class="v" data-tag="[이름1]"><span>김철수</span></span> 고객님(<span class="v" data-tag="[전화1]"><span>010-1234-5678</span></span>)께서
-          환불을 요청하셨습니다.
-        </p>
       </div>
       <div class="hero-mask" aria-hidden="true">
         <img class="face" src="./src/assets/hahoe-mask.webp" alt="" width="600" height="879" />
@@ -71,12 +66,21 @@
       </section>
 
       <section class="pane ai masked" aria-labelledby="h-masked">
-        <p class="side"><strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다.</span></p>
+        <p class="side">
+          <svg class="side-mark" viewBox="12 4 40 54" aria-hidden="true">
+            <path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="#d9a13b" />
+            <path d="M18 18.5q5-5 11-1M35 17.5q6-4 11 1" fill="none" stroke="#1d2754" stroke-width="3.4" stroke-linecap="round" />
+            <path d="M20 26q4-4 8 0M36 26q4-4 8 0" fill="none" stroke="#1d2754" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
+            <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
+          </svg>
+          <strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다.</span>
+        </p>
         <div class="pane-head">
           <h2 id="h-masked"><span class="step">2</span>가린 글</h2>
           <button type="button" id="copy-masked" class="primary" aria-describedby="h-masked">복사</button>
         </div>
-        <textarea id="masked" aria-labelledby="h-masked" readonly placeholder="원문을 넣으면 가린 글이 여기에 나옵니다."></textarea>
+        <textarea id="masked" aria-labelledby="h-masked" readonly placeholder="원문을 넣으면 이렇게 가린 글이 나옵니다.&#10;&#10;[이름1] 고객님([전화1])께서 환불을 요청하셨습니다."></textarea>
         <p id="masked-note" class="note">이 글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.</p>
       </section>
 
