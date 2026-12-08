@@ -12,7 +12,7 @@
   --ok: #2f6b3a;
   --warn: #9a5b00;
   --radius: 10px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
   font-size: 15px;
   line-height: 1.6;
   color: var(--ink);
