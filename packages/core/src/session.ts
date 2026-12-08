@@ -8,7 +8,8 @@ export interface Entry {
 
 /**
  * Mapping between original values and placeholders. The same value always gets the same placeholder.
- * It lives in memory only and is never stored anywhere.
+ * The web page keeps it in memory only. The extension keeps its entries in chrome.storage.session,
+ * which also lives in memory and is cleared when the browser closes.
  */
 export class MaskSession {
   private readonly byTag = new Map<string, Entry>();
@@ -16,6 +17,18 @@ export class MaskSession {
   private readonly counters = new Map<string, number>();
 
   constructor(readonly pack: LanguagePack) {}
+
+  /** Rebuild a mapping from its entries. New placeholders continue after the highest number of each label. */
+  static fromEntries(pack: LanguagePack, entries: readonly Entry[]): MaskSession {
+    const session = new MaskSession(pack);
+    for (const e of entries) {
+      session.byTag.set(e.tag, { ...e });
+      session.byValue.set(`${e.type}\u0000${e.original}`, e.tag);
+      const m = /^\[(.+?)(\d+)\]$/u.exec(e.tag);
+      if (m) session.counters.set(m[1]!, Math.max(session.counters.get(m[1]!) ?? 0, Number(m[2])));
+    }
+    return session;
+  }
 
   /**
    * Placeholder for a value. A new placeholder skips the numbers in `taken` (label + number, as
