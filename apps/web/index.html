@@ -8,25 +8,42 @@
     <!-- Inline so the icon never costs a request: the page must work offline and send nothing it does not need -->
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d2754'/><path d='M25 15h-9v34h9M39 15h9v34h-9' fill='none' stroke='%23eef0f8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/><rect x='25' y='28' width='14' height='8' rx='3' fill='%23d9a13b'/></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d2754'/><path d='M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z' fill='%23d9a13b'/><path d='M18 18.5q5-5 11-1M35 17.5q6-4 11 1' fill='none' stroke='%231d2754' stroke-width='3.4' stroke-linecap='round'/><path d='M20 26q4-4 8 0M36 26q4-4 8 0' fill='none' stroke='%231d2754' stroke-width='2.6' stroke-linecap='round'/><path d='M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z' fill='%231d2754'/><path d='M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z' fill='%23d9a13b'/></svg>"
     />
     <title>Hahoe · 붙여넣기 전에 개인정보 가리기</title>
   </head>
   <body>
     <header class="top">
-      <div class="brand">
-        <h1>
-          <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-            <rect width="64" height="64" rx="14" fill="#1d2754" />
-            <path d="M25 15h-9v34h9M39 15h9v34h-9" fill="none" stroke="#eef0f8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="25" y="28" width="14" height="8" rx="3" fill="#d9a13b" />
-          </svg>
-          Hahoe
-        </h1>
-        <p>AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.</p>
-      </div>
+      <p class="wordmark">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1d2754" />
+          <path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="#d9a13b" />
+          <path d="M18 18.5q5-5 11-1M35 17.5q6-4 11 1" fill="none" stroke="#1d2754" stroke-width="3.4" stroke-linecap="round" />
+          <path d="M20 26q4-4 8 0M36 26q4-4 8 0" fill="none" stroke="#1d2754" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
+          <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
+        </svg>
+        Hahoe <span lang="ko">하회</span>
+      </p>
       <p class="status" id="status" role="status" data-state="busy"><strong>탐지 모델 준비 중</strong></p>
     </header>
+
+    <!-- The one moment of motion: masks go over the values, then the mask laughs (its jaw is a
+         separate piece, as on the real Hahoe mask) -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title">개인정보에 탈을 씌워 AI에게 묻고,<br />답이 오면 탈을 벗깁니다.</h1>
+        <p class="lede">AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.</p>
+        <p class="demo" aria-hidden="true">
+          <span class="v" data-tag="[이름1]">김철수</span> 고객님(<span class="v" data-tag="[전화1]">010-1234-5678</span>)께서
+          환불을 요청하셨습니다.
+        </p>
+      </div>
+      <div class="hero-mask" aria-hidden="true">
+        <img class="face" src="./src/assets/hahoe-mask.webp" alt="" width="600" height="879" />
+        <span class="hinge"><img class="jaw" src="./src/assets/hahoe-mask.webp" alt="" width="600" height="879" /></span>
+      </div>
+    </section>
 
     <main class="grid">
       <section class="pane mine source" aria-labelledby="h-source">
