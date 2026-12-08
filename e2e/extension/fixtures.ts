@@ -140,13 +140,14 @@ export async function paste(page: Page, selector: string, text: string) {
 }
 
 /**
- * Drop text onto an element as if dragged from another window: Chrome gets the drag from outside,
- * as from the operating system, so the page's events are real ones.
+ * Drop text, or files given by path, onto an element as if dragged from another window: Chrome gets
+ * the drag from outside, as from the operating system, so the page's events are real ones.
  */
-export async function drop(page: Page, selector: string, text: string) {
+export async function drop(page: Page, selector: string, text: string, files: string[] = []) {
   const box = (await page.locator(selector).boundingBox())!;
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  const data = { items: [{ mimeType: 'text/plain', data: text }], dragOperationsMask: 1 };
+  const items = text ? [{ mimeType: 'text/plain', data: text }] : [];
+  const data = { items, files, dragOperationsMask: 1 };
   const cdp = await page.context().newCDPSession(page);
   try {
     for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
@@ -158,6 +159,32 @@ export async function drop(page: Page, selector: string, text: string) {
 }
 
 export const seen = (page: Page) => page.evaluate(() => window.seen);
+
+/**
+ * The text of the last notice Hahoe showed on the page. It lives in a closed shadow root, out of the
+ * page's reach and so out of a locator's: the DevTools protocol can see inside it.
+ */
+export async function toastText(page: Page): Promise<string> {
+  interface DomNode {
+    nodeName: string;
+    nodeType: number;
+    nodeValue: string;
+    children?: DomNode[];
+    shadowRoots?: DomNode[];
+  }
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const { root } = (await cdp.send('DOM.getDocument', { depth: -1, pierce: true })) as { root: DomNode };
+    const textIn = (node: DomNode): string =>
+      node.nodeType === 3 ? node.nodeValue : [...(node.shadowRoots ?? []), ...(node.children ?? [])].map(textIn).join('');
+    const find = (node: DomNode): DomNode | undefined =>
+      node.nodeName === 'HAHOE-TOAST' ? node : [...(node.shadowRoots ?? []), ...(node.children ?? [])].map(find).find(Boolean);
+    const toast = find(root);
+    return toast ? textIn(toast) : '';
+  } finally {
+    await cdp.detach();
+  }
+}
 
 /**
  * Have the offscreen document say it is idle, as it does after five minutes without a request
