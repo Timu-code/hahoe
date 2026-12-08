@@ -1,3 +1,5 @@
+// Self-hosted, so the font loads under the page's CSP and is cached for offline use like everything else
+import 'pretendard/dist/web/variable/pretendardvariable.css';
 import './style.css';
 import {
   createDictionaryDetector,
