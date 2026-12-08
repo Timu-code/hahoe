@@ -82,6 +82,13 @@ npm run e2e         # 배포본을 세 브라우저로, 확장을 Chromium으로
     그래서 가리지 않고 붙여넣기를 막는다. 단축키 붙여넣기는 키를 누를 때 막아서 붙여넣기 이벤트 자체가 생기지 않는다. 그런 다음 탭을 새로고침하라고 안내한다.
   - 업데이트로 확장과 끊긴 옛 스크립트도 붙여넣기를 막고 같은 안내를 한다.
 - **사이트 더하기:** `src/lib/sites.ts`에 한 줄을 더한다. manifest(사이트 스크립트, 사이트 접근 권한), 사이드 패널 문구, 열린 탭 확인, E2E가 모두 이 목록을 읽는다.
+  - 그대로 되는 입력란: 붙여넣기를 스스로 처리하는 편집기(ProseMirror, Quill, Lexical, Slate, CodeMirror 등), textarea와 input, 열린 shadow root 안의 입력란.
+  - 사이트별 코드가 필요할 수 있는 경우:
+    - 입력란이 iframe 안에 있을 때. 지금은 맨 위 프레임에만 들어간다.
+    - 입력란이 닫힌 shadow root 안에 있을 때.
+    - 사이트가 붙여넣기 이벤트 없이 클립보드를 직접 읽을 때(`navigator.clipboard.read`). 이 경우는 막을 수 없다.
+  - 사이트를 더하면 사이트 접근 권한이 늘어서, 웹 스토어 업데이트 때 Chrome이 확장을 멈추고 권한을 다시 묻는다.\
+    사이트를 자주 더할 거라면, 사용자가 사이트마다 켜는 방식(`optional_host_permissions`와 `scripting.registerContentScripts`)으로 바꾸는 편이 낫다.
 - **CSP:** 확장 페이지는 `connect-src 'self'`라서 확장 밖으로 요청을 보내지 못한다.
 - **타입 검사:** TypeScript 7에서는 svelte-check가 돌지 않는다.\
   그래서 패널 로직은 `src/lib/panel.ts`에 두고 tsc와 vitest로 검사하며, `App.svelte`는 화면 연결만 맡는다.
