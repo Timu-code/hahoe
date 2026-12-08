@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { BrowserContext, Page } from '@playwright/test';
-import { box, expect, openPanel, test } from './fixtures';
+import { box, expect, launchWithoutExtension, openPanel, test } from './fixtures';
 
 const SITES = [
   { name: 'ChatGPT', url: 'https://chatgpt.com/' },
@@ -12,6 +12,14 @@ const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
 환불 계좌: 국민은행 123456-78-901234 (예금주: 홍길동)`;
 const ORIGINALS = ['이서연', '홍길동', '010-1234-5678', 'gildong.hong@example.com', '123456-78-901234'];
+
+/** The part of the extension API the install test calls inside the panel page */
+declare const chrome: {
+  tabs: {
+    query(q: { url: string }): Promise<{ id?: number }[]>;
+    sendMessage(tabId: number, msg: unknown): Promise<unknown>;
+  };
+};
 
 declare global {
   interface Window {
@@ -89,4 +97,63 @@ test('pastes the text unchanged when automatic masking is off', async ({ context
   await paste(page, '#editor', '연락처 010-1234-5678');
   await expect(page.locator('#editor')).toHaveText('연락처 010-1234-5678');
   await expect(panel.locator('tbody')).toHaveCount(0);
+});
+
+test('blocks pastes in tabs open before an install or update until they are reloaded', async () => {
+  const { context, install, close } = await launchWithoutExtension();
+  try {
+    await serveSites(context);
+    const page = await context.newPage();
+    await page.goto(SITES[0]!.url);
+
+    /** Wait until a paste script answers in the site tab */
+    const scriptReady = async (extensionId: string) => {
+      const panel = await context.newPage();
+      await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
+      await expect
+        .poll(() =>
+          panel.evaluate(async () => {
+            const [tab] = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
+            return chrome.tabs.sendMessage(tab!.id!, { type: 'hahoe-ping' }).catch(() => false);
+          }),
+        )
+        .toBe(true);
+      await panel.close();
+    };
+    const clear = () =>
+      page.evaluate(() => {
+        document.getElementById('editor')!.textContent = '';
+        window.seen.length = 0;
+      });
+    const pasteIsBlocked = async () => {
+      await clear();
+      await paste(page, '#editor', '연락처 010-1234-5678');
+      await page.waitForTimeout(500);
+      await expect(page.locator('#editor')).toHaveText('');
+      // Stopped at the key press: the page never got a paste event to read
+      expect(await seen(page)).toEqual([]);
+    };
+    const pasteIsMasked = async () => {
+      await clear();
+      await paste(page, '#editor', '연락처 010-1234-5678');
+      await expect(page.locator('#editor')).toHaveText('연락처 [전화1]');
+      expect(await seen(page)).toEqual(['연락처 [전화1]']);
+    };
+
+    // Installed with the tab already open: the background script adds the script late, after the
+    // page's own paste listeners, so it blocks pastes until the tab is reloaded
+    await scriptReady(await install());
+    await pasteIsBlocked();
+    await page.reload();
+    await pasteIsMasked();
+
+    // An update leaves the old script cut off from the extension. It is still first in line, so it
+    // stops the paste, and the script added late stops keyboard pastes before that.
+    await scriptReady(await install());
+    await pasteIsBlocked();
+    await page.reload();
+    await pasteIsMasked();
+  } finally {
+    await close();
+  }
 });
