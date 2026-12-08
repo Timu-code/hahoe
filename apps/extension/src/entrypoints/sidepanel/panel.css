@@ -166,12 +166,11 @@ a {
   letter-spacing: 0;
 }
 
+/* One line: a dot for the state, what is going on, then what it means. A wrapped line starts after the dot. */
 .status {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 8px;
-  align-items: baseline;
-  font-size: 12px;
+  position: relative;
+  padding-left: 15px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -195,6 +194,7 @@ a {
 }
 
 .status strong {
+  margin-right: 6px;
   font-weight: 600;
 }
 

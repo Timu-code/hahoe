@@ -281,13 +281,12 @@ a {
   }
 }
 
+/* One line: a dot for the state, what is going on, then what it means. A wrapped line starts after the dot. */
 .status {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 8px;
-  align-items: baseline;
+  position: relative;
   max-width: 34em;
   margin-left: auto;
+  padding-left: 16px;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -312,6 +311,7 @@ a {
 }
 
 .status strong {
+  margin-right: 8px;
   font-weight: 600;
 }
 
