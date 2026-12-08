@@ -115,11 +115,17 @@ export interface RestoreResult {
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+export interface RestoreOptions {
+  /** Applied to each value put back, e.g. to escape it for HTML */
+  escape?: (value: string) => string;
+}
+
 /**
  * Turn placeholders in an AI answer back into the original values.
  * Also matches forms the AI rewrote ([이름 1], 【이름1】, ［이름1］).
  */
-export function restore(text: string, session: MaskSession): RestoreResult {
+export function restore(text: string, session: MaskSession, options: RestoreOptions = {}): RestoreResult {
+  const escape = options.escape ?? ((v: string) => v);
   const labels = [...new Set(session.entries.map((e) => session.pack.label(e.type)))];
   if (labels.length === 0) return { text, restored: 0, unknown: [] };
   labels.sort((a, b) => b.length - a.length);
@@ -135,12 +141,12 @@ export function restore(text: string, session: MaskSession): RestoreResult {
       unknown.push(m[0]);
       continue;
     }
-    out += text.slice(pos, m.index) + entry.original;
+    out += text.slice(pos, m.index) + escape(entry.original);
     pos = m.index + m[0].length;
     restored++;
     const fix = session.pack.adjustFollowing?.(entry.original, text.slice(pos));
     if (fix) {
-      out += fix.text;
+      out += escape(fix.text);
       pos += fix.length;
       re.lastIndex = pos;
     }

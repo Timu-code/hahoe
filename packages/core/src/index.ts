@@ -3,4 +3,4 @@ export { detectAll, mergeSpans } from './detect';
 export { createDictionaryDetector, createRuleDetector } from './rules';
 export type { DictionaryEntry, RuleSpec, Validator } from './rules';
 export { mask, MaskSession, placeholdersIn, restore } from './session';
-export type { Entry, MaskedSpan, MaskResult, RestoreResult } from './session';
+export type { Entry, MaskedSpan, MaskResult, RestoreOptions, RestoreResult } from './session';

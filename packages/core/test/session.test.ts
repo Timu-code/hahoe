@@ -70,6 +70,13 @@ describe('mask · restore', () => {
     expect(next.masked).toBe('[이름2]와 [이름1]');
   });
 
+  it('escapes the values it puts back when asked, for HTML', () => {
+    const session = new MaskSession(pack);
+    mask('<김&이>', [span(0, 5, 'NAME', 'model')], session);
+    const html = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    expect(restore('<p>[이름1]</p>', session, { escape: html }).text).toBe('<p>&lt;김&amp;이&gt;</p>');
+  });
+
   it('clone leaves the original mapping untouched', () => {
     const session = new MaskSession(pack);
     const copy = session.clone();
