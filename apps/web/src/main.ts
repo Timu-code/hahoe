@@ -179,7 +179,7 @@ function renderMapping() {
       const tag = document.createElement('span');
       tag.className = 'tag';
       tag.textContent = e.tag;
-      for (const v of [tag, e.original, label(e.type)]) {
+      for (const v of [tag, e.original]) {
         const td = document.createElement('td');
         td.append(v);
         tr.append(td);

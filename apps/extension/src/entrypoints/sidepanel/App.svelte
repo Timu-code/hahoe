@@ -421,11 +421,11 @@
   {#if committed.size > 0}
     <table>
       <thead>
-        <tr><th>자리표시자</th><th>원래 값</th><th>종류</th></tr>
+        <tr><th>자리표시자</th><th>원래 값</th></tr>
       </thead>
       <tbody>
         {#each committed.entries as e (e.tag)}
-          <tr><td><span class="tag">{e.tag}</span></td><td>{e.original}</td><td>{label(e.type)}</td></tr>
+          <tr><td><span class="tag">{e.tag}</span></td><td>{e.original}</td></tr>
         {/each}
       </tbody>
     </table>
