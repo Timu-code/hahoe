@@ -11,15 +11,27 @@
       - chatgpt.com, claude.ai: the editor reads the paste event and inserts the text itself, as
         ProseMirror does (claude.ai also keeps the caret inside a paragraph, as Tiptap does)
       - gemini.google.com: the editor leaves the paste to the browser, as a plain contenteditable does
-      Every page also has a plain textarea, and an answer with two copy buttons like the sites have:
+      Every page also has a plain textarea, one inside a web component, and an answer with two copy buttons like the sites have:
       one writes plain text with the Clipboard API, the other text and HTML.
     -->
     <div id="editor" contenteditable="true" aria-label="chat box"></div>
     <textarea id="plain" aria-label="plain text box"></textarea>
+    <chat-box id="component"></chat-box>
     <div id="answer"></div>
     <button id="copy-text" type="button">copy text</button>
     <button id="copy-rich" type="button">copy rich</button>
     <script>
+      // A text box inside a web component (open shadow root)
+      customElements.define(
+        'chat-box',
+        class extends HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: 'open' }).innerHTML = '<textarea aria-label="box in a web component"></textarea>';
+          }
+        },
+      );
+
       /** Everything the page's own JavaScript world wrote to the clipboard */
       window.written = [];
       const { writeText, write } = Clipboard.prototype;

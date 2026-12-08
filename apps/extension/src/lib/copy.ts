@@ -13,7 +13,9 @@ export interface Copied {
 
 /** What a copy takes: the selected part of a text box, or the selection with its HTML. */
 export function copiedContent(): Copied | null {
-  const active = document.activeElement;
+  // The focused element, looking inside open shadow roots
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
   if (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement) {
     const { selectionStart: start, selectionEnd: end, value } = active;
     if (start === null || end === null || start === end) return null;

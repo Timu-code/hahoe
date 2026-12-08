@@ -50,6 +50,14 @@ test('masks a paste into a plain text box', async ({ page }) => {
   expect(await seen(page)).toEqual([]);
 });
 
+test('masks a paste into a box inside a web component', async ({ page }) => {
+  await page.goto(SITES[0]!.home);
+  // At window level the paste looks like it happened on the component, not the box inside it
+  await paste(page, '#component textarea', '연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#component textarea')).toHaveValue('연락처는 [전화1]입니다.');
+  expect(await seen(page)).toEqual([]);
+});
+
 test('gives a value the same placeholder on every site', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');

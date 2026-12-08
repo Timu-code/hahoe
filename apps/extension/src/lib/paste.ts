@@ -16,6 +16,20 @@ export const isPasteKey = (e: KeyboardEvent) =>
 
 const TEXT_INPUTS = new Set(['text', 'search', 'email', 'url', 'tel']);
 
+/**
+ * Where an event really happened. At window level, e.target of an event inside a web component is
+ * the component itself; the first entry of the composed path is the element inside it (open shadow
+ * roots only: a closed one hides its inside from the page and from extensions alike).
+ */
+export const realTarget = (e: Event): EventTarget | null => e.composedPath()[0] ?? e.target;
+
+/** The focused element, looking inside open shadow roots */
+export function deepActiveElement(): Element | null {
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el;
+}
+
 /** The text box or rich editor that a paste into `target` goes into, if any. */
 export function editableFrom(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Node)) return null;
@@ -37,7 +51,7 @@ export function editableFrom(target: EventTarget | null): HTMLElement | null {
  * browser's undo history. Signed out, ChatGPT's chat box is a plain textarea.
  */
 export function insert(editor: HTMLElement, target: Element, text: string): void {
-  if (!editor.contains(document.activeElement)) editor.focus();
+  if (!editor.contains(deepActiveElement())) editor.focus();
   if (editor instanceof HTMLTextAreaElement || editor instanceof HTMLInputElement) {
     if (!document.execCommand('insertText', false, text)) {
       const end = editor.value.length;
