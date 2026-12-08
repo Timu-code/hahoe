@@ -328,7 +328,16 @@
 </section>
 
 <section class="pane ai" aria-labelledby="h-masked">
-  <p class="side"><strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다.</span></p>
+  <p class="side">
+    <svg class="side-mark" viewBox="12 4 40 54" aria-hidden="true">
+      <path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="#d9a13b" />
+      <path d="M18 18.5q5-5 11-1M35 17.5q6-4 11 1" fill="none" stroke="#1d2754" stroke-width="3.4" stroke-linecap="round" />
+      <path d="M20 26q4-4 8 0M36 26q4-4 8 0" fill="none" stroke="#1d2754" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
+      <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
+    </svg>
+    <strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다.</span>
+  </p>
   <div class="pane-head">
     <h2 id="h-masked"><span class="step">2</span>가린 글</h2>
     <button

@@ -270,8 +270,19 @@ a {
   line-height: 1.5;
 }
 
+.side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.side-mark {
+  grid-row: span 2;
+  width: 22px;
+  height: 30px;
+}
+
 .side strong {
-  display: block;
   font-size: 14px;
   font-weight: 700;
 }
