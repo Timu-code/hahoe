@@ -20,10 +20,10 @@ export function editableFrom(target: EventTarget | null): HTMLElement | null {
 
 /**
  * Put text where the paste would have gone.
- * Rich editors (ProseMirror on ChatGPT and Claude, Quill on Gemini) read paste events themselves, so
+ * Rich editors such as ProseMirror (Claude) and Quill (Gemini) read paste events themselves, so
  * they get a paste event that carries only the masked text and handle it like any paste.
  * Plain text boxes ignore synthetic paste events, so the text goes in as typing, which keeps the
- * browser's undo history.
+ * browser's undo history. Signed out, ChatGPT's chat box is a plain textarea.
  */
 export function insert(editor: HTMLElement, target: Element, text: string): void {
   if (!editor.contains(document.activeElement)) editor.focus();
