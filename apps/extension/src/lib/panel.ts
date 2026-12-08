@@ -1,0 +1,87 @@
+/**
+ * Side panel logic without the UI, so it can be tested on its own.
+ * TypeScript 7 cannot type-check .svelte files (svelte-check needs the TypeScript 5 API), so the
+ * component only wires these functions to the screen.
+ */
+import { mask, MaskSession, restore, type Span } from '@hahoe/core';
+import { label } from '@hahoe/ko';
+
+export type ModelState = 'loading' | 'ready' | 'failed';
+
+/** Choices are keyed by type and value, so the same value flips everywhere at once. */
+export const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
+
+export interface Choices {
+  /** Types masked by default */
+  enabled: ReadonlySet<string>;
+  /** Per-value on/off choices the user clicked, by keyOf */
+  overrides: ReadonlyMap<string, boolean>;
+}
+
+export const isOn = (text: string, s: Span, c: Choices) => c.overrides.get(keyOf(text, s)) ?? c.enabled.has(s.type);
+
+export interface Segment {
+  text: string;
+  /** Index into spans, for a found value */
+  span?: number;
+  on?: boolean;
+  label?: string;
+}
+
+/** The text cut into plain runs and found values, for drawing the preview. */
+export function segments(text: string, spans: readonly Span[], c: Choices): Segment[] {
+  const out: Segment[] = [];
+  let pos = 0;
+  spans.forEach((s, i) => {
+    if (s.start < pos) return; // overlaps are resolved by detectAll already
+    if (s.start > pos) out.push({ text: text.slice(pos, s.start) });
+    out.push({ text: text.slice(s.start, s.end), span: i, on: isOn(text, s, c), label: label(s.type) });
+    pos = s.end;
+  });
+  if (pos < text.length) out.push({ text: text.slice(pos) });
+  return out;
+}
+
+export interface Draft {
+  masked: string;
+  /** Copy of the committed mapping with this text's placeholders added */
+  session: MaskSession;
+  /** Values masked */
+  on: number;
+}
+
+/**
+ * Mask with a copy of the committed mapping. Nothing is fixed until the masked text is copied,
+ * so a value the user turns off again never keeps a placeholder.
+ */
+export function maskDraft(text: string, spans: readonly Span[], c: Choices, committed: MaskSession): Draft {
+  const session = committed.clone();
+  const chosen = spans.filter((s) => isOn(text, s, c));
+  return { masked: mask(text, chosen, session).masked, session, on: chosen.length };
+}
+
+export interface Restored {
+  text: string;
+  note: string;
+}
+
+/** Before the first copy, restore with the draft mapping shown on screen. */
+export function restoreAnswer(answer: string, committed: MaskSession, draft: MaskSession): Restored {
+  const r = restore(answer, committed.size > 0 ? committed : draft);
+  let note = '';
+  if (r.unknown.length) note = `대응표에 없는 자리표시자는 그대로 두었습니다: ${[...new Set(r.unknown)].join(' ')}`;
+  else if (answer) note = `${r.restored}곳을 되돌렸습니다.`;
+  return { text: r.text, note };
+}
+
+/** The note under the masked text also warns while only the rules are running. */
+export function maskedNote(scanning: boolean, model: ModelState): { text: string; warn: boolean } {
+  if (scanning) return { text: '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.', warn: false };
+  if (model === 'loading') {
+    return { text: '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭 확인하세요.', warn: true };
+  }
+  if (model === 'failed') {
+    return { text: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭 확인하세요.', warn: true };
+  }
+  return { text: '이 글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.', warn: false };
+}

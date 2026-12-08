@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { MaskSession, type Span } from '@hahoe/core';
+import { DEFAULT_TYPES, ko } from '@hahoe/ko';
+import { keyOf, maskDraft, maskedNote, restoreAnswer, segments, type Choices } from '../src/lib/panel';
+
+const text = '김철수가 010-1234-5678로 연락했다. 김철수는 내일 온다.';
+const at = (value: string, type: string, from = 0): Span => {
+  const start = text.indexOf(value, from);
+  return { start, end: start + value.length, type, source: 'rule', score: 1 };
+};
+const spans = [at('김철수', 'NAME'), at('010-1234-5678', 'PHONE'), at('김철수', 'NAME', 5)];
+const choices = (overrides: [string, boolean][] = []): Choices => ({
+  enabled: DEFAULT_TYPES,
+  overrides: new Map(overrides),
+});
+
+describe('segments', () => {
+  it('cuts the text into plain runs and found values', () => {
+    const segs = segments(text, spans, choices());
+    expect(segs.map((s) => s.text).join('')).toBe(text);
+    expect(segs.filter((s) => s.span !== undefined).map((s) => [s.text, s.label, s.on])).toEqual([
+      ['김철수', '이름', true],
+      ['010-1234-5678', '전화', true],
+      ['김철수', '이름', true],
+    ]);
+  });
+
+  it('turns off every occurrence of a value the user clicked', () => {
+    const segs = segments(text, spans, choices([[keyOf(text, spans[0]!), false]]));
+    expect(segs.filter((s) => s.text === '김철수').map((s) => s.on)).toEqual([false, false]);
+  });
+});
+
+describe('maskDraft', () => {
+  it('masks the chosen values and leaves the committed mapping alone', () => {
+    const committed = new MaskSession(ko);
+    const draft = maskDraft(text, spans, choices(), committed);
+    expect(draft.masked).toBe('[이름1]가 [전화1]로 연락했다. [이름1]는 내일 온다.');
+    expect(draft.on).toBe(3);
+    expect(draft.session.size).toBe(2);
+    expect(committed.size).toBe(0);
+  });
+
+  it('gives no placeholder to a value that is turned off', () => {
+    const draft = maskDraft(text, spans, choices([[keyOf(text, spans[1]!), false]]), new MaskSession(ko));
+    expect(draft.masked).toBe('[이름1]가 010-1234-5678로 연락했다. [이름1]는 내일 온다.');
+    expect(draft.session.entries.map((e) => e.type)).toEqual(['NAME']);
+  });
+
+  it('keeps placeholders from earlier copies', () => {
+    const committed = maskDraft(text, spans, choices(), new MaskSession(ko)).session;
+    const next = '박민준과 김철수';
+    const s = (v: string): Span => ({ start: next.indexOf(v), end: next.indexOf(v) + v.length, type: 'NAME', source: 'model', score: 0.9 });
+    expect(maskDraft(next, [s('박민준'), s('김철수')], choices(), committed).masked).toBe('[이름2]과 [이름1]');
+  });
+});
+
+describe('restoreAnswer', () => {
+  const draft = maskDraft(text, spans, choices(), new MaskSession(ko)).session;
+
+  it('uses the draft mapping before anything is copied', () => {
+    const r = restoreAnswer('[이름1]가 [전화1]로 다시 연락할 예정입니다.', new MaskSession(ko), draft);
+    expect(r.text).toBe('김철수가 010-1234-5678로 다시 연락할 예정입니다.');
+    expect(r.note).toBe('2곳을 되돌렸습니다.');
+  });
+
+  it('uses the committed mapping once there is one', () => {
+    const committed = new MaskSession(ko);
+    committed.tagFor('박민준', 'NAME');
+    expect(restoreAnswer('[이름1]', committed, draft).text).toBe('박민준');
+  });
+
+  it('names placeholders that are not in the mapping', () => {
+    expect(restoreAnswer('[이름9]', new MaskSession(ko), draft).note).toBe('대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]');
+  });
+
+  it('says nothing for an empty answer', () => {
+    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ text: '', note: '' });
+  });
+});
+
+describe('maskedNote', () => {
+  it('warns until the model is ready', () => {
+    expect(maskedNote(false, 'loading').warn).toBe(true);
+    expect(maskedNote(false, 'failed').warn).toBe(true);
+    expect(maskedNote(false, 'ready').warn).toBe(false);
+    expect(maskedNote(true, 'loading')).toEqual({ text: expect.stringContaining('다시 찾는 중'), warn: false });
+  });
+});
