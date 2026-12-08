@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import {
   box,
@@ -11,6 +12,7 @@ import {
   serveSites,
   showTab,
   test,
+  toastText,
 } from './fixtures';
 
 const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
@@ -100,6 +102,41 @@ test('masks a paste that carries only rich text', async ({ page }) => {
   await expect(page.locator('#editor')).not.toContainText('color');
   const [pasted] = await seen(page);
   for (const value of ['홍길동', '010-1234-5678']) expect(pasted).not.toContain(value);
+});
+
+test('says that files go to the site unmasked', async ({ page }, testInfo) => {
+  await page.goto(SITES[0]!.home);
+  // An image pasted from the clipboard
+  await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(2, 2);
+    canvas.getContext('2d')!.fillRect(0, 0, 2, 2);
+    const image = await canvas.convertToBlob({ type: 'image/png' });
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+  });
+  await page.click('#editor');
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect.poll(() => toastText(page)).toContain('파일 안의 글을 가리지 않습니다');
+
+  // Text that comes with an image, as from a spreadsheet, is masked and put in alone
+  await page.reload();
+  await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(2, 2);
+    canvas.getContext('2d')!.fillRect(0, 0, 2, 2);
+    const image = await canvas.convertToBlob({ type: 'image/png' });
+    const text = new Blob(['연락처 010-1234-5678'], { type: 'text/plain' });
+    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text, 'image/png': image })]);
+  });
+  await page.click('#editor');
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect(page.locator('#editor')).toContainText('연락처 [전화1]');
+  expect(await toastText(page)).toContain('가렸습니다');
+
+  // A document dropped from another window
+  await page.reload();
+  const file = testInfo.outputPath('customer.txt');
+  await writeFile(file, '홍길동 010-1234-5678');
+  await drop(page, '#editor', '', [file]);
+  await expect.poll(() => toastText(page)).toContain('파일 안의 글을 가리지 않습니다');
 });
 
 test('gives a value the same placeholder on every site', async ({ page }) => {

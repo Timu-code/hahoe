@@ -25,6 +25,7 @@ import { notify } from '../lib/toast';
 const GESTURE_MS = 2000;
 
 const RELOAD = 'Hahoe: 이 탭에서는 넣는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 붙여넣거나 끌어다 놓아 주세요.';
+const FILES = 'Hahoe는 파일 안의 글을 가리지 않습니다. 파일에 개인정보가 없는지 확인하세요.';
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -145,6 +146,7 @@ export default defineContentScript({
         true,
       );
       window.addEventListener('drop', (e) => void block(e, dropped(e)), true);
+      noteFiles();
       return;
     }
 
@@ -152,6 +154,19 @@ export default defineContentScript({
     ask({ type: 'warmup' }).catch(() => {});
     window.addEventListener('paste', (e) => void putMasked(e, clipboardText(e)), true);
     window.addEventListener('drop', (e) => void putMasked(e, dropped(e)), true);
+    noteFiles();
+
+    /**
+     * Files pasted or dropped on the page go to the site as they are: Hahoe masks text only, so it
+     * says so. Added after the listeners above, so a paste or drop they stopped never gets here.
+     */
+    function noteFiles() {
+      const note = (e: Event, data: DataTransfer | null) => {
+        if (autoMask.on && e.isTrusted && data?.types.includes('Files')) notify(FILES, 'warn', 10_000);
+      };
+      window.addEventListener('paste', (e) => note(e, e.clipboardData), true);
+      window.addEventListener('drop', (e) => note(e, e.dataTransfer), true);
+    }
 
     /** Pasted text, read now: it is gone once the event is over. Our own masked paste has none. */
     function clipboardText(e: ClipboardEvent): string {

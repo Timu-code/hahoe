@@ -397,6 +397,7 @@
   <p>모든 처리는 이 브라우저 안에서 합니다. 입력한 글은 어디에도 보내지 않습니다.</p>
   <p>탐지 모델(14.7MB)과 실행 파일은 확장 안에 들어 있어서 따로 받지 않습니다.</p>
   <p>모든 개인정보를 찾는다고 보장하지 않습니다. 보내기 전에 가린 글을 한 번 더 확인하세요.</p>
+  <p>파일(문서, 이미지)을 붙여넣거나 끌어다 놓으면 가리지 않고 그대로 올라갑니다.</p>
   <p>
     <a href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer">소스 코드</a> ·
     <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
