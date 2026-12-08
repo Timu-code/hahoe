@@ -60,6 +60,16 @@ describe('mask · restore', () => {
     expect(restore('[이름1]가 왔다', session).text).toBe('홍길동이 왔다');
   });
 
+  it('rebuilds a mapping from its entries and keeps numbering after them', () => {
+    const first = new MaskSession(pack);
+    mask(text, spans, first);
+    const rebuilt = MaskSession.fromEntries(pack, JSON.parse(JSON.stringify(first.entries)));
+    expect(rebuilt.entries).toEqual(first.entries);
+    expect(restore('[이름1]에게 [전화1]로', rebuilt).text).toBe('홍길동에게 010-1234-5678로');
+    const next = mask('김철수와 홍길동', [span(0, 3, 'NAME', 'model'), span(5, 8, 'NAME', 'model')], rebuilt);
+    expect(next.masked).toBe('[이름2]와 [이름1]');
+  });
+
   it('clone leaves the original mapping untouched', () => {
     const session = new MaskSession(pack);
     const copy = session.clone();
