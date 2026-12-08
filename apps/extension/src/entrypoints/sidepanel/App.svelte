@@ -374,6 +374,10 @@
       </div>
     </div>
   {/if}
+  <p class="hint">
+    대응표는 이 브라우저의 메모리에만 둡니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지고, 그 전에 받은 답변은 되돌릴 수
+    없습니다.
+  </p>
   {#if committed.size > 0}
     <table>
       <thead>
@@ -386,7 +390,7 @@
       </tbody>
     </table>
   {:else}
-    <p class="note">아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다. 브라우저를 닫으면 사라집니다.</p>
+    <p class="note">아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다.</p>
   {/if}
 </section>
 <footer>

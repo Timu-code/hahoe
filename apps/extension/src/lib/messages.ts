@@ -4,7 +4,7 @@
  * - The offscreen document runs the detectors (rules and the NER model in a worker), once for the
  *   whole browser, so the side panel and paste masking share one copy of the model.
  * - The background script creates the offscreen document, routes requests to it and owns the mapping,
- *   which it keeps in chrome.storage.session (memory only, cleared when the browser closes).
+ *   which it keeps in chrome.storage.session (memory only: see lib/store.ts).
  * - The side panel and the content scripts on AI sites talk to the background script.
  */
 import { browser, type Browser } from 'wxt/browser';
