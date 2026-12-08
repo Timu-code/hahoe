@@ -11,6 +11,18 @@ export interface Copied {
   html?: string;
 }
 
+/** The detail of a COPIED event, or null if it is not one. The page can send these events too. */
+export function parseCopied(detail: unknown): Copied | null {
+  if (typeof detail !== 'string') return null;
+  try {
+    const value = JSON.parse(detail) as { text?: unknown; html?: unknown } | null;
+    if (typeof value?.text !== 'string') return null;
+    return { text: value.text, html: typeof value.html === 'string' ? value.html : undefined };
+  } catch {
+    return null;
+  }
+}
+
 /** What a copy takes: the selected part of a text box, or the selection with its HTML. */
 export function copiedContent(): Copied | null {
   // The focused element, looking inside open shadow roots

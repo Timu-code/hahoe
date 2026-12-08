@@ -35,9 +35,13 @@ export default defineContentScript({
     proto.write = function (this: Clipboard, items: ClipboardItems) {
       const done = write.call(this, items);
       done.then(async () => {
-        const item = items[0];
-        const text = item && (await read(item, 'text/plain'));
-        if (text !== undefined) tell({ text, html: await read(item!, 'text/html') });
+        try {
+          const item = items[0];
+          const text = item && (await read(item, 'text/plain'));
+          if (text !== undefined) tell({ text, html: await read(item!, 'text/html') });
+        } catch {
+          // The page's own write went through; only restoring this copy is lost
+        }
       }, () => {});
       return done;
     };
