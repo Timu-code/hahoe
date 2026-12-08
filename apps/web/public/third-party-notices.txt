@@ -5,7 +5,8 @@ Third-party components shipped with the Hahoe web build
    https://huggingface.co/atonlee/koelectra-ko-pii-ner
    revision 1e75c01e707232401883cf364151bbe2e560c708
    License: Apache License 2.0 (below)
-   Base model: monologg/koelectra-small-v3-discriminator (Apache License 2.0)
+   Base model: monologg/koelectra-small-v3-discriminator, Apache License 2.0
+     (license stated in the KoELECTRA repository: https://github.com/monologg/KoELECTRA)
    Training data (not redistributed here):
    - BCCard/privacy-filter-openpii-masking (formerly BCCard/pii-masking-openpii-finance), CC BY 4.0
      https://huggingface.co/datasets/BCCard/privacy-filter-openpii-masking
