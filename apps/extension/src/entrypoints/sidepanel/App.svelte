@@ -212,17 +212,33 @@
 
 <header class="top">
   <div class="brand">
-    <h1>Hahoe</h1>
-    <p class="status" role="status" data-state={status.state}>{status.text}</p>
+    <h1>
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#1d2754" />
+        <path
+          d="M25 15h-9v34h9M39 15h9v34h-9"
+          fill="none"
+          stroke="#eef0f8"
+          stroke-width="6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <rect x="25" y="28" width="14" height="8" rx="3" fill="#d9a13b" />
+      </svg>
+      Hahoe
+    </h1>
+    <p class="status" role="status" data-state={status.state}><strong>{status.title}</strong><span>{status.detail}</span></p>
   </div>
-  <label class="switch">
-    <input type="checkbox" bind:checked={autoMask} onchange={() => void store.setSwitch('autoMask', autoMask)} />
-    <span>{SITE_NAMES}에 붙여넣을 때 자동으로 가리기</span>
-  </label>
-  <label class="switch">
-    <input type="checkbox" bind:checked={autoRestore} onchange={() => void store.setSwitch('autoRestore', autoRestore)} />
-    <span>그 사이트에서 복사할 때 원래 값으로 되돌리기</span>
-  </label>
+  <div class="switches">
+    <label class="switch">
+      <input type="checkbox" bind:checked={autoMask} onchange={() => void store.setSwitch('autoMask', autoMask)} />
+      <span>{SITE_NAMES}에 붙여넣을 때 자동으로 가리기</span>
+    </label>
+    <label class="switch">
+      <input type="checkbox" bind:checked={autoRestore} onchange={() => void store.setSwitch('autoRestore', autoRestore)} />
+      <span>그 사이트에서 복사할 때 원래 값으로 되돌리기</span>
+    </label>
+  </div>
   <div class="tabs" role="tablist" aria-label="패널 화면">
     {#each TABS as t (t.id)}
       <button
@@ -234,7 +250,7 @@
         tabindex={tab === t.id ? 0 : -1}
         onclick={() => (tab = t.id)}
         onkeydown={onTabKey}
-        >{t.label}{#if t.id === 'mapping' && committed.size > 0}<span class="count"> {committed.size}</span>{/if}</button
+        >{t.label}{#if t.id === 'mapping' && committed.size > 0}{' '}<span class="count">{committed.size}</span>{/if}</button
       >
     {/each}
   </div>
@@ -242,7 +258,7 @@
 
 <div class="tabpanel" role="tabpanel" id="panel-mask" aria-labelledby="tab-mask" hidden={tab !== 'mask'}>
 
-<section class="pane" aria-labelledby="h-source">
+<section class="pane mine" aria-labelledby="h-source">
   <div class="pane-head">
     <h2 id="h-source"><span class="step">1</span>원문</h2>
     <div class="actions">
@@ -315,7 +331,8 @@
   <p class="hint">표시된 곳을 누르면 가리기를 끄거나 켭니다. 같은 값은 모두 함께 바뀝니다.</p>
 </section>
 
-<section class="pane" aria-labelledby="h-masked">
+<section class="pane ai" aria-labelledby="h-masked">
+  <p class="side"><strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다.</span></p>
   <div class="pane-head">
     <h2 id="h-masked"><span class="step">2</span>가린 글</h2>
     <button
@@ -325,7 +342,13 @@
       onclick={() => void copyMasked()}>{copied === 'masked' ? '복사됨' : '복사'}</button
     >
   </div>
-  <textarea bind:this={maskedBox} value={draft.masked} readonly aria-busy={scanning} oncopy={() => void onManualCopy()}
+  <textarea
+    bind:this={maskedBox}
+    value={draft.masked}
+    readonly
+    aria-busy={scanning}
+    oncopy={() => void onManualCopy()}
+    placeholder="원문을 넣으면 가린 글이 여기에 나옵니다."
   ></textarea>
   <p class="note" data-warn={note.warn || conflict}>{conflict ? COPY_CONFLICT : note.text}</p>
 </section>
@@ -333,29 +356,34 @@
 </div>
 
 <div class="tabpanel" role="tabpanel" id="panel-restore" aria-labelledby="tab-restore" hidden={tab !== 'restore'}>
-<p class="hint">{SITE_NAMES}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변은 여기에 붙여넣으세요.</p>
-<section class="pane" aria-labelledby="h-answer">
+<p class="hint lead">{SITE_NAMES}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변은 여기에 붙여넣으세요.</p>
+<section class="pane ai" aria-labelledby="h-answer">
   <div class="pane-head">
     <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
   </div>
   <textarea bind:value={answer} spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
 </section>
 
-<section class="pane" aria-labelledby="h-restored">
+<section class="pane mine" aria-labelledby="h-restored">
   <div class="pane-head">
     <h2 id="h-restored"><span class="step">4</span>되돌린 답변</h2>
     <button type="button" class="primary" onclick={() => void copy(restored.text, restoredBox!, 'restored')}
       >{copied === 'restored' ? '복사됨' : '복사'}</button
     >
   </div>
-  <textarea bind:this={restoredBox} value={restored.text} readonly></textarea>
+  <textarea
+    bind:this={restoredBox}
+    value={restored.text}
+    readonly
+    placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."
+  ></textarea>
   <p class="note">{restored.note}</p>
 </section>
 
 </div>
 
 <div class="tabpanel" role="tabpanel" id="panel-mapping" aria-labelledby="tab-mapping" hidden={tab !== 'mapping'}>
-<section class="pane" aria-labelledby="h-mapping">
+<section class="pane mine" aria-labelledby="h-mapping">
   <div class="pane-head">
     <h2 id="h-mapping">대응표</h2>
     <button
@@ -385,7 +413,7 @@
       </thead>
       <tbody>
         {#each committed.entries as e (e.tag)}
-          <tr><td>{e.tag}</td><td>{e.original}</td><td>{label(e.type)}</td></tr>
+          <tr><td><span class="tag">{e.tag}</span></td><td>{e.original}</td><td>{label(e.type)}</td></tr>
         {/each}
       </tbody>
     </table>
@@ -398,8 +426,8 @@
   <p>탐지 모델(14.7MB)과 실행 파일은 확장 안에 들어 있어서 따로 받지 않습니다.</p>
   <p>모든 개인정보를 찾는다고 보장하지 않습니다. 보내기 전에 가린 글을 한 번 더 확인하세요.</p>
   <p>파일(문서, 이미지)을 붙여넣거나 끌어다 놓으면 가리지 않고 그대로 올라갑니다.</p>
-  <p>
-    <a href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer">소스 코드</a> ·
+  <p class="links">
+    <a href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer">소스 코드</a>
     <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
   </p>
 </footer>

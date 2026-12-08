@@ -74,11 +74,13 @@ export function restoreAnswer(answer: string, committed: MaskSession, draft: Mas
   return { text: r.text, note };
 }
 
-/** The status line at the top of the panel */
-export function modelStatus(model: ModelState): { text: string; state: 'busy' | 'ready' | 'error' } {
-  if (model === 'ready') return { text: '준비됨 · 규칙과 탐지 모델이 이 기기에서 돌아갑니다', state: 'ready' };
-  if (model === 'failed') return { text: '탐지 모델을 불러오지 못해 규칙으로만 찾습니다', state: 'error' };
-  return { text: '탐지 모델 준비 중 · 그동안 규칙으로 찾습니다', state: 'busy' };
+/** The status at the top of the panel: what is going on, then what it means for finding */
+export function modelStatus(model: ModelState): { title: string; detail: string; state: 'busy' | 'ready' | 'error' } {
+  if (model === 'ready') return { title: '준비됨', detail: '규칙과 탐지 모델이 이 기기에서 돌아갑니다.', state: 'ready' };
+  if (model === 'failed') {
+    return { title: '규칙으로만 찾는 중', detail: '탐지 모델을 불러오지 못했습니다. 이름과 주소는 찾지 못합니다.', state: 'error' };
+  }
+  return { title: '탐지 모델 준비 중', detail: '그동안 규칙으로 찾습니다.', state: 'busy' };
 }
 
 /**
