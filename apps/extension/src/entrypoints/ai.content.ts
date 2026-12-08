@@ -28,6 +28,13 @@ const RELOAD = 'Hahoe: 이 탭에서는 붙여넣는 글을 가릴 수 없어서
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
 
+/**
+ * Sent when this script starts. After an update the background script adds the new version to open
+ * tabs, so an older copy that hears this knows its copy warnings would only contradict the new one.
+ * The page could send it too, which only silences those warnings.
+ */
+const STARTED = 'hahoe-started';
+
 export default defineContentScript({
   matches: SITES.flatMap((s) => s.matches),
   // Before the page's own scripts, so this paste listener runs first
@@ -35,6 +42,11 @@ export default defineContentScript({
   main() {
     /** Set by the background script when it adds this script to a tab that was already open */
     const late = (globalThis as { hahoeLate?: boolean }).hahoeLate === true;
+
+    // Tell older copies first, then listen, so this copy does not hear itself
+    document.dispatchEvent(new CustomEvent(STARTED));
+    let replaced = false;
+    document.addEventListener(STARTED, () => (replaced = true));
 
     const autoMask = watchSwitch('autoMask');
     const autoRestore = watchSwitch('autoRestore');
@@ -123,7 +135,8 @@ export default defineContentScript({
     async function restoreCopy(id: number, copied: Copied) {
       if (!autoRestore.on || placeholdersIn(copied.text).size === 0) return;
       if (orphaned()) {
-        notify('Hahoe가 업데이트되어 이 탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
+        // The newer copy restores it
+        if (!replaced) notify('Hahoe가 업데이트되어 이 탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
         return;
       }
       try {
@@ -158,7 +171,8 @@ export default defineContentScript({
         if (r.model !== 'ready') {
           notify('Hahoe: 탐지 모델 없이 규칙으로만 가렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.', 'warn', 10_000);
         } else if (r.count > 0) {
-          notify(`Hahoe: 개인정보 ${r.count}곳을 가렸습니다. 답변은 사이드 패널에서 되돌릴 수 있습니다.`);
+          const back = autoRestore.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
+          notify(`Hahoe: 개인정보 ${r.count}곳을 가렸습니다. ${back}`);
         } else {
           notify('Hahoe: 가릴 개인정보를 찾지 못해 그대로 붙여넣었습니다.');
         }

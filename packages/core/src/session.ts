@@ -82,7 +82,7 @@ export interface MaskResult {
 /** Bracketed text in the forms restore() reads back, as label + number ('이름1' for [이름 1]). */
 export function placeholdersIn(text: string): Set<string> {
   const out = new Set<string>();
-  for (const m of text.matchAll(/[[［【]\s*([^\s\d[\]［］【】]+)\s*(\d+)\s*[\]］】]/gu)) out.add(`${m[1]}${Number(m[2])}`);
+  for (const m of text.matchAll(/[[［【]\s*([^\s\d[\]［］【】\\]+)\s*(\d+)\s*\\?[\]］】]/gu)) out.add(`${m[1]}${Number(m[2])}`);
   return out;
 }
 
@@ -122,14 +122,15 @@ export interface RestoreOptions {
 
 /**
  * Turn placeholders in an AI answer back into the original values.
- * Also matches forms the AI rewrote ([이름 1], 【이름1】, ［이름1］).
+ * Also matches forms the AI rewrote ([이름 1], 【이름1】, ［이름1］), and Markdown that escapes the
+ * brackets (\[이름1\]), which is what ChatGPT's copy button writes.
  */
 export function restore(text: string, session: MaskSession, options: RestoreOptions = {}): RestoreResult {
   const escape = options.escape ?? ((v: string) => v);
   const labels = [...new Set(session.entries.map((e) => session.pack.label(e.type)))];
   if (labels.length === 0) return { text, restored: 0, unknown: [] };
   labels.sort((a, b) => b.length - a.length);
-  const re = new RegExp(`[\\[［【]\\s*(${labels.map(escapeRe).join('|')})\\s*(\\d+)\\s*[\\]］】]`, 'gu');
+  const re = new RegExp(`\\\\?[\\[［【]\\s*(${labels.map(escapeRe).join('|')})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'gu');
 
   let out = '';
   let pos = 0;

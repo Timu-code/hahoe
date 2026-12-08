@@ -20,6 +20,7 @@
     <div id="answer"></div>
     <button id="copy-text" type="button">copy text</button>
     <button id="copy-rich" type="button">copy rich</button>
+    <button id="copy-markdown" type="button">copy Markdown</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -45,6 +46,9 @@
       };
       const answer = document.getElementById('answer');
       document.getElementById('copy-text').onclick = () => navigator.clipboard.writeText(answer.innerText);
+      // Like ChatGPT's copy button: Markdown, which escapes square brackets
+      document.getElementById('copy-markdown').onclick = () =>
+        navigator.clipboard.writeText(answer.innerText.replace(/[[\]]/g, '\\$&'));
       document.getElementById('copy-rich').onclick = () =>
         navigator.clipboard.write([
           new ClipboardItem({
