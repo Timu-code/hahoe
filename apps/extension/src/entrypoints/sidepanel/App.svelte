@@ -336,7 +336,7 @@
       <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
       <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
     </svg>
-    <strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다.</span>
+    <strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이 브라우저에 남습니다</span>
   </p>
   <div class="pane-head">
     <h2 id="h-masked"><span class="step">2</span>가린 글</h2>
