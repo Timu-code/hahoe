@@ -32,6 +32,10 @@ export { expect };
 /** The textarea in the panel section with this heading id */
 export const box = (page: Page, heading: string) => page.locator(`section[aria-labelledby="${heading}"] textarea`);
 
+/** Switch the side panel to one of its tabs: 가리기, 되돌리기 or 대응표 */
+export const showTab = (page: Page, name: '가리기' | '되돌리기' | '대응표') =>
+  page.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
+
 /** The side panel page, opened in a tab: the toolbar button cannot be clicked from a test */
 export async function openPanel(page: Page, extensionId: string) {
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);

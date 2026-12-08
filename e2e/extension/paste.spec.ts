@@ -1,5 +1,5 @@
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { box, expect, launchWithoutExtension, openPanel, paste, seen, serveSites, test } from './fixtures';
+import { box, expect, launchWithoutExtension, openPanel, paste, seen, serveSites, showTab, test } from './fixtures';
 
 const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
@@ -34,7 +34,9 @@ for (const site of SITES) {
     // The side panel has the mapping and restores the AI's answer with it
     const panel = await context.newPage();
     await openPanel(panel, extensionId);
+    await showTab(panel, '대응표');
     await expect(panel.locator('tbody')).toContainText('홍길동');
+    await showTab(panel, '되돌리기');
     await box(panel, 'h-answer').fill('[이름2] 고객님께 [전화1]로 연락드리겠습니다. - [이름1]');
     await expect(box(panel, 'h-restored')).toHaveValue('홍길동 고객님께 010-1234-5678로 연락드리겠습니다. - 이서연');
   });

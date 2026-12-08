@@ -1,5 +1,5 @@
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { box, expect, openPanel, test } from './fixtures';
+import { box, expect, openPanel, showTab, test } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
 declare const chrome: {
@@ -36,7 +36,9 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   }
 
   await page.getByRole('button', { name: '복사', exact: true }).first().click();
+  await showTab(page, '대응표');
   await expect(page.locator('tbody')).toContainText('홍길동');
+  await showTab(page, '되돌리기');
 
   await box(page, 'h-answer').fill('[이름2]는 [전화1]로 안내 문자를 받으시게 됩니다. [이름1]가 담당합니다. [이름9]도 참고');
   await expect(box(page, 'h-restored')).toHaveValue(

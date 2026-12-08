@@ -35,6 +35,24 @@
   ];
   const SOURCE_NAME = { user: '직접 등록', rule: '규칙', model: '모델' } as const;
   const SITE_NAMES = SITES.map((s) => s.name).join(', ');
+  /** The panel is narrow, so its three jobs each get a tab instead of one long page */
+  const TABS = [
+    { id: 'mask', label: '가리기' },
+    { id: 'restore', label: '되돌리기' },
+    { id: 'mapping', label: '대응표' },
+  ] as const;
+  type Tab = (typeof TABS)[number]['id'];
+  let tab = $state<Tab>('mask');
+
+  /** Arrow keys, Home and End move between tabs, as in other tab lists */
+  function onTabKey(e: KeyboardEvent) {
+    const i = TABS.findIndex((t) => t.id === tab);
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: TABS.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    tab = TABS[(next + TABS.length) % TABS.length]!.id;
+    document.getElementById(`tab-${tab}`)?.focus();
+  }
   /** This panel's scans replace each other, but never another panel's or a paste's */
   const channel = crypto.randomUUID();
 
@@ -186,8 +204,10 @@
 </script>
 
 <header class="top">
-  <h1>Hahoe</h1>
-  <p class="status" role="status" data-state={status.state}>{status.text}</p>
+  <div class="brand">
+    <h1>Hahoe</h1>
+    <p class="status" role="status" data-state={status.state}>{status.text}</p>
+  </div>
   <label class="switch">
     <input type="checkbox" bind:checked={autoMask} onchange={() => void store.setSwitch('autoMask', autoMask)} />
     <span>{SITE_NAMES}에 붙여넣을 때 자동으로 가리기</span>
@@ -196,7 +216,24 @@
     <input type="checkbox" bind:checked={autoRestore} onchange={() => void store.setSwitch('autoRestore', autoRestore)} />
     <span>그 사이트에서 복사할 때 원래 값으로 되돌리기</span>
   </label>
+  <div class="tabs" role="tablist" aria-label="패널 화면">
+    {#each TABS as t (t.id)}
+      <button
+        type="button"
+        role="tab"
+        id={`tab-${t.id}`}
+        aria-controls={`panel-${t.id}`}
+        aria-selected={tab === t.id}
+        tabindex={tab === t.id ? 0 : -1}
+        onclick={() => (tab = t.id)}
+        onkeydown={onTabKey}
+        >{t.label}{#if t.id === 'mapping' && committed.size > 0}<span class="count"> {committed.size}</span>{/if}</button
+      >
+    {/each}
+  </div>
 </header>
+
+<div class="tabpanel" role="tabpanel" id="panel-mask" aria-labelledby="tab-mask" hidden={tab !== 'mask'}>
 
 <section class="pane" aria-labelledby="h-source">
   <div class="pane-head">
@@ -273,6 +310,10 @@
   <p class="note" data-warn={note.warn || conflict}>{conflict ? COPY_CONFLICT : note.text}</p>
 </section>
 
+</div>
+
+<div class="tabpanel" role="tabpanel" id="panel-restore" aria-labelledby="tab-restore" hidden={tab !== 'restore'}>
+<p class="hint">{SITE_NAMES}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변은 여기에 붙여넣으세요.</p>
 <section class="pane" aria-labelledby="h-answer">
   <div class="pane-head">
     <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
@@ -291,6 +332,9 @@
   <p class="note">{restored.note}</p>
 </section>
 
+</div>
+
+<div class="tabpanel" role="tabpanel" id="panel-mapping" aria-labelledby="tab-mapping" hidden={tab !== 'mapping'}>
 <section class="pane" aria-labelledby="h-mapping">
   <div class="pane-head">
     <h2 id="h-mapping">대응표</h2>
@@ -311,7 +355,6 @@
     <p class="note">아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다. 브라우저를 닫으면 사라집니다.</p>
   {/if}
 </section>
-
 <footer>
   <p>모든 처리는 이 브라우저 안에서 합니다. 입력한 글은 어디에도 보내지 않습니다.</p>
   <p>탐지 모델(14.7MB)과 실행 파일은 확장 안에 들어 있어서 따로 받지 않습니다.</p>
@@ -321,3 +364,4 @@
     <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
   </p>
 </footer>
+</div>
