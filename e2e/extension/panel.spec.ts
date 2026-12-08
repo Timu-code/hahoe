@@ -3,8 +3,16 @@ import { box, expect, openPanel, showTab, test } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
 declare const chrome: {
-  runtime: { getManifest(): { permissions?: string[]; host_permissions?: string[]; content_scripts?: { matches: string[] }[] } };
+  runtime: {
+    getManifest(): {
+      permissions?: string[];
+      host_permissions?: string[];
+      content_scripts?: { matches: string[] }[];
+      icons?: Record<string, string>;
+    };
+  };
   sidePanel: { getPanelBehavior(): Promise<{ openPanelOnActionClick?: boolean }> };
+  storage: Record<'local' | 'session', { get(key: string): Promise<Record<string, unknown>> }>;
 };
 
 test('opens the side panel from the toolbar button and reaches only the three AI sites', async ({ page, extensionId }) => {
@@ -15,6 +23,10 @@ test('opens the side panel from the toolbar button and reaches only the three AI
   expect(manifest.host_permissions).toEqual(sites);
   // The paste script and the clipboard watcher in the page's world
   expect(manifest.content_scripts?.map((c) => c.matches)).toEqual([sites, sites]);
+  // The icons and the notices the panel links to ship with the extension (from src/public)
+  expect(Object.keys(manifest.icons ?? {})).toEqual(['16', '32', '48', '128']);
+  const notices = await page.evaluate(async () => (await fetch('/third-party-notices.txt')).text());
+  for (const name of ['koelectra-ko-pii-ner', 'Transformers.js', 'ONNX Runtime', 'Svelte', 'Pretendard']) expect(notices).toContain(name);
   // Set by the background script as it starts, which may still be under way
   await expect
     .poll(() => page.evaluate(async () => (await chrome.sidePanel.getPanelBehavior()).openPanelOnActionClick))
@@ -44,7 +56,44 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   await expect(box(page, 'h-restored')).toHaveValue(
     '홍길동은 010-1234-5678로 안내 문자를 받으시게 됩니다. 이서연이 담당합니다. [이름9]도 참고',
   );
+
+  // Clearing the mapping asks first, since answers that use it could no longer be restored
+  await showTab(page, '대응표');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '취소' }).click();
+  await expect(page.locator('tbody')).toContainText('홍길동');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '지우기' }).click();
+  await expect(page.locator('tbody')).toHaveCount(0);
   expect(external).toEqual([]);
+});
+
+test('keeps the words always masked on this device only when asked', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const words = page.getByRole('textbox', { name: /항상 가릴 말/ });
+  const keep = page.getByRole('checkbox', { name: '이 기기에 저장' });
+  const stored = () =>
+    page.evaluate(async () => ({
+      disk: (await chrome.storage.local.get('dictionary')).dictionary,
+      memory: (await chrome.storage.session.get('dictionary')).dictionary,
+    }));
+  await page.getByText('가릴 종류와 항상 가릴 말').click();
+  await words.fill('하회프로젝트');
+  await expect.poll(stored).toEqual({ disk: undefined, memory: '하회프로젝트' });
+
+  await keep.check();
+  await expect.poll(stored).toEqual({ disk: '하회프로젝트', memory: undefined });
+  // Later edits go where the words are kept, and a new panel finds them there
+  await words.fill('하회프로젝트, 탈춤');
+  await expect.poll(stored).toEqual({ disk: '하회프로젝트, 탈춤', memory: undefined });
+  await page.reload();
+  await page.getByText('가릴 종류와 항상 가릴 말').click();
+  await expect(words).toHaveValue('하회프로젝트, 탈춤');
+  await expect(keep).toBeChecked();
+
+  // Turned off, nothing stays on disk
+  await keep.uncheck();
+  await expect.poll(stored).toEqual({ disk: undefined, memory: '하회프로젝트, 탈춤' });
 });
 
 test('cannot send anything outside the extension', async ({ page, extensionId }) => {

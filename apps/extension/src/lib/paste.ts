@@ -44,6 +44,25 @@ export function editableFrom(target: EventTarget | null): HTMLElement | null {
 }
 
 /**
+ * Put the caret where text was dropped, as the browser would have. Text boxes do not say which
+ * character lies under a point, so in those the text goes at the caret, or at the end if the box
+ * did not have focus.
+ */
+export function caretAt(editor: HTMLElement, x: number, y: number): void {
+  const focused = editor.contains(deepActiveElement());
+  if (!focused) editor.focus();
+  if (editor instanceof HTMLTextAreaElement || editor instanceof HTMLInputElement) {
+    if (!focused) editor.setSelectionRange(editor.value.length, editor.value.length);
+    return;
+  }
+  const range = document.caretRangeFromPoint(x, y);
+  if (!range || !editor.contains(range.startContainer)) return;
+  const selection = getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
+/**
  * Put text where the paste would have gone.
  * Rich editors such as ProseMirror (Claude) and Quill (Gemini) read paste events themselves, so
  * they get a paste event that carries only the masked text and handle it like any paste.

@@ -40,6 +40,19 @@ export function copiedContent(): Copied | null {
   return { text: selection.toString(), html: box.innerHTML };
 }
 
+/**
+ * Whether the site may read the clipboard without asking. Such a site could read restored values
+ * back: it could even write placeholders itself on a click and read what Hahoe made of them.
+ */
+export async function siteMayReadClipboard(): Promise<boolean> {
+  try {
+    const status = await navigator.permissions.query({ name: 'clipboard-read' as PermissionName });
+    return status.state === 'granted';
+  } catch {
+    return false;
+  }
+}
+
 /** Put text on the clipboard, with its HTML when there is one. */
 export function writeClipboard({ text, html }: Copied): Promise<void> {
   if (html === undefined) return navigator.clipboard.writeText(text);

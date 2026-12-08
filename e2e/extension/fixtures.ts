@@ -88,7 +88,7 @@ export async function launchWithoutExtension() {
 
 declare global {
   interface Window {
-    /** Every paste the stand-in page's own listeners saw (ai-site.html) */
+    /** Every paste or drop of text the stand-in page's own listeners saw (ai-site.html) */
     seen: string[];
     /** Everything the stand-in page's own JavaScript world wrote to the clipboard (ai-site.html) */
     written: string[];
@@ -101,7 +101,34 @@ export async function serveSites(context: BrowserContext) {
   for (const site of SITES) {
     const { origin } = new URL(site.home);
     await context.route(`${origin}/**`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+    // Write only: a site that may read the clipboard gets no restored copies (see readClipboard)
+    await context.grantPermissions(['clipboard-write'], { origin });
+  }
+  await context.route(`${CLIPBOARD_READER}**`, (route) => route.fulfill({ contentType: 'text/html', body: '<title>reader</title>' }));
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(CLIPBOARD_READER).origin });
+}
+
+/** A page of its own that may read the clipboard, since the AI sites may not */
+const CLIPBOARD_READER = 'https://clipboard-reader.test/';
+
+/**
+ * What is on the clipboard, read from a page of another site. Reading needs the reading page to have
+ * focus, and so does a restore writing the clipboard: a short wait first lets one under way finish.
+ */
+export async function readClipboard(page: Page): Promise<{ text: string; html: string | null }> {
+  await page.waitForTimeout(300);
+  const reader = await page.context().newPage();
+  try {
+    await reader.goto(CLIPBOARD_READER);
+    await reader.bringToFront();
+    return await reader.evaluate(async () => {
+      const [item] = await navigator.clipboard.read();
+      const get = async (type: string) => (item?.types.includes(type) ? (await item.getType(type)).text() : null);
+      return { text: (await get('text/plain')) ?? '', html: await get('text/html') };
+    });
+  } finally {
+    await reader.close();
+    await page.bringToFront();
   }
 }
 
@@ -110,6 +137,24 @@ export async function paste(page: Page, selector: string, text: string) {
   await page.evaluate((t) => navigator.clipboard.writeText(t), text);
   await page.click(selector);
   await page.keyboard.press('ControlOrMeta+V');
+}
+
+/**
+ * Drop text onto an element as if dragged from another window: Chrome gets the drag from outside,
+ * as from the operating system, so the page's events are real ones.
+ */
+export async function drop(page: Page, selector: string, text: string) {
+  const box = (await page.locator(selector).boundingBox())!;
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const data = { items: [{ mimeType: 'text/plain', data: text }], dragOperationsMask: 1 };
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
+      await cdp.send('Input.dispatchDragEvent', { type, ...at, data });
+    }
+  } finally {
+    await cdp.detach();
+  }
 }
 
 export const seen = (page: Page) => page.evaluate(() => window.seen);
