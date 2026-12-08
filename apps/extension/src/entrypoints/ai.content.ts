@@ -158,7 +158,8 @@ export default defineContentScript({
         if (r.model !== 'ready') {
           notify('Hahoe: 탐지 모델 없이 규칙으로만 가렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.', 'warn', 10_000);
         } else if (r.count > 0) {
-          notify(`Hahoe: 개인정보 ${r.count}곳을 가렸습니다. 답변은 사이드 패널에서 되돌릴 수 있습니다.`);
+          const back = autoRestore.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
+          notify(`Hahoe: 개인정보 ${r.count}곳을 가렸습니다. ${back}`);
         } else {
           notify('Hahoe: 가릴 개인정보를 찾지 못해 그대로 붙여넣었습니다.');
         }
