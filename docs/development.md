@@ -8,22 +8,24 @@
 git clone https://github.com/Timu-code/hahoe.git
 cd hahoe
 npm install
-npm run fetch-model   # 탐지 모델(약 15MB)을 받고 WASM 실행 파일을 복사한다(처음 한 번)
+npm run fetch-model   # 탐지 모델과 WASM 실행 파일 받기 (처음 한 번)
 npm run dev           # http://localhost:5173
 ```
 
-- **모델 받기:** `npm run fetch-model`은 Hugging Face의 고정된 revision에서 모델을 받고 SHA-256으로 확인한다. Hugging Face에서 받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-koelectra-ko-pii-ner-1e75c01)에 올려 둔 같은 파일을 받는다.
-- **Linux(x64):** `npm install`이 onnxruntime-node의 CUDA 파일(236MB)까지 받는다. Hahoe는 CPU로만 돌려서 필요 없으니 `ONNXRUNTIME_NODE_INSTALL=skip npm install`로 건너뛰어도 된다.
+- **모델 받기:** `npm run fetch-model`은 Hugging Face의 고정된 revision에서 모델(약 15MB)을 받아 SHA-256으로 확인한다.\
+  Hugging Face에서 받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-koelectra-ko-pii-ner-1e75c01)에 올려 둔 같은 파일을 받는다.
+- **Linux(x64):** `npm install`이 onnxruntime-node의 CUDA 파일(236MB)까지 받는다.\
+  Hahoe는 CPU로만 돌리므로 `ONNXRUNTIME_NODE_INSTALL=skip npm install`로 건너뛰어도 된다.
 
 ## 명령
 
 ```
-npm test            # 단위 테스트 + 실제 모델 테스트(모델이 있을 때)
-npm run typecheck
-npm run eval        # 평가 (자세한 것은 evaluation.md)
-npm run build       # apps/web/dist (배포본에만 CSP가 들어간다)
-npm run preview     # 빌드한 페이지 열기
-npm run e2e         # 빌드한 페이지를 Chrome, Firefox, WebKit으로 끝까지 시험(먼저 npm run build)
+npm test            # 단위 테스트 (모델이 있으면 실제 모델 테스트도)
+npm run typecheck   # 타입 검사
+npm run eval        # 평가 (evaluation.md 참고)
+npm run build       # 배포본 만들기: apps/web/dist, CSP는 배포본에만 들어간다
+npm run preview     # 배포본 열기
+npm run e2e         # 배포본을 세 브라우저로 시험 (먼저 build)
 ```
 
 ## E2E 테스트
@@ -44,7 +46,29 @@ npm run e2e         # 빌드한 페이지를 Chrome, Firefox, WebKit으로 끝�
 
 ## 규칙 더하기
 
-규칙은 `packages/ko/src/rules.json`에 데이터로 적는다. 정규식, 검증 함수 이름(체크섬 등), 앞뒤 낱말 조건을 쓸 수 있어서 새 번호 꼴은 대부분 JSON만 고쳐서 더한다.
+규칙은 `packages/ko/src/rules.json`에 데이터로 적는다.\
+새 번호 꼴은 대부분 코드 없이 JSON만 고쳐서 더한다.
+
+```json
+{
+  "id": "brn",
+  "type": "BRN",
+  "pattern": "(?<!\\d)\\d{3}-\\d{2}-\\d{5}(?!\\d)",
+  "validate": "brn",
+  "score": 0.95
+}
+```
+
+| 필드 | 뜻 |
+|---|---|
+| `pattern` | 찾을 꼴(정규식, `u` 플래그로 컴파일) |
+| `group` | 이 캡처 그룹만 가린다(`성명: 홍길동`에서 이름만). |
+| `validate` | 검증 함수 이름(`packages/ko/src/validators.ts`). 체크섬 등 |
+| `context` | 앞(`before`)이나 뒤(`after`)에서 `window` 글자 안에 단서 낱말이 있을 때만 찾는다. |
+| `score` | 점수(기본 0.9). `invalidScore`를 주면 검증에 실패해도 그 점수로 남긴다. |
+| `note` | 사람이 읽는 설명 |
+
+규칙을 고친 뒤에는 `packages/ko/test/rules.test.ts`에 맞는 예와 틀린 예를 더하고, `npm run eval`로 놓치거나 잘못 가린 곳이 늘지 않았는지 본다.
 
 ## 폴더 구성
 
@@ -52,6 +76,7 @@ npm run e2e         # 빌드한 페이지를 Chrome, Firefox, WebKit으로 끝�
 packages/core/   엔진: 탐지기 인터페이스, 겹침 정리, 규칙·사전 탐지기, 가리기·되돌리기 (언어를 모른다)
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 오프라인용 서비스 워커
+e2e/             Playwright 테스트와 테스트용 정적 서버
 eval/            평가 세트(data/), 채점(score.ts, run.ts, kdpii.ts), 결과(results/)
 scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기
 docs/            동작 방식, 평가, 개발 문서
