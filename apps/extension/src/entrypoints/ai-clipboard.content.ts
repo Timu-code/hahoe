@@ -1,0 +1,46 @@
+/**
+ * Runs in the page's own JavaScript world on the AI sites: only there can it see what the page writes
+ * to the clipboard with the Clipboard API, as the sites' copy buttons do. After each write it tells
+ * the paste script (ai.content.ts) what was written, which is text already on the page.
+ * It never sees the original values: the extension restores the text and the paste script puts the
+ * result on the clipboard, out of the page's reach.
+ * The page can undo this wrapping, which only means its copies are not restored.
+ */
+import { defineContentScript } from 'wxt/utils/define-content-script';
+import { COPIED, type Copied } from '../lib/copy';
+import { SITES } from '../lib/sites';
+
+/** Marks the wrapped functions, so a second copy of this script (after an update) does not wrap them again */
+const WRAPPED = Symbol.for('hahoe.clipboard');
+
+export default defineContentScript({
+  matches: SITES.flatMap((s) => s.matches),
+  world: 'MAIN',
+  runAt: 'document_start',
+  main() {
+    if (typeof Clipboard === 'undefined') return;
+    const proto = Clipboard.prototype as Clipboard & { [WRAPPED]?: true };
+    if (proto[WRAPPED]) return;
+    const { writeText, write } = proto;
+
+    const tell = (copied: Copied) => document.dispatchEvent(new CustomEvent(COPIED, { detail: JSON.stringify(copied) }));
+    const read = async (item: ClipboardItem, type: string) =>
+      item.types.includes(type) ? (await item.getType(type)).text() : undefined;
+
+    proto.writeText = function (this: Clipboard, data: string) {
+      const done = writeText.call(this, data);
+      done.then(() => tell({ text: String(data) }), () => {});
+      return done;
+    };
+    proto.write = function (this: Clipboard, items: ClipboardItems) {
+      const done = write.call(this, items);
+      done.then(async () => {
+        const item = items[0];
+        const text = item && (await read(item, 'text/plain'));
+        if (text !== undefined) tell({ text, html: await read(item!, 'text/html') });
+      }, () => {});
+      return done;
+    };
+    proto[WRAPPED] = true;
+  },
+});

@@ -25,6 +25,14 @@ export interface Requests {
   };
   /** Mask pasted text with the stored mapping, waiting for the model first */
   paste: { req: { type: 'paste'; text: string }; res: { masked: string; count: number; model: ModelState } };
+  /**
+   * Put the original values back into text copied on an AI site. html, when given, is restored with
+   * escaped values. The answer goes to the clipboard only, never into the page.
+   */
+  restore: {
+    req: { type: 'restore'; text: string; html?: string };
+    res: { text: string; html?: string; restored: number; unknown: number };
+  };
   /** Mask text with the chosen spans and add its placeholders to the stored mapping */
   commit: { req: { type: 'commit'; text: string; spans: Span[] }; res: { masked: string } };
   /** Forget the stored mapping */
@@ -36,8 +44,11 @@ export type Request = Requests[keyof Requests]['req'];
 /** Sent by the background script to a tab to see whether its paste script is running */
 export const PING = 'hahoe-ping';
 
-/** The only requests content scripts on AI sites may send. They never get the mapping back. */
-export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste']);
+/**
+ * The only requests content scripts on AI sites may send. They never get the mapping itself, only the
+ * restored form of text the user copied.
+ */
+export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste', 'restore']);
 
 /** Requests from the background script to the offscreen document */
 export type OffscreenRequest =

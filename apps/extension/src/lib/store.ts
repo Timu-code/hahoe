@@ -14,8 +14,10 @@ interface SessionData {
 }
 
 interface LocalData {
-  /** Mask text pasted on AI sites. On unless turned off. */
+  /** Mask text pasted on AI sites */
   autoMask: boolean;
+  /** Put the original values back into text copied on AI sites */
+  autoRestore: boolean;
   /** Types masked by default, for the panel and for pastes alike */
   enabledTypes: string[];
 }
@@ -31,8 +33,11 @@ export const setMapping = (s: MaskSession) => browser.storage.session.set({ mapp
 export const getDictionary = async () => (await session('dictionary')).dictionary ?? '';
 export const setDictionary = (dictionary: string) => browser.storage.session.set({ dictionary } satisfies Partial<SessionData>);
 
-export const getAutoMask = async () => (await local('autoMask')).autoMask !== false;
-export const setAutoMask = (autoMask: boolean) => browser.storage.local.set({ autoMask } satisfies Partial<LocalData>);
+/** Switches for the AI sites. Each is on unless turned off. */
+export type Switch = 'autoMask' | 'autoRestore';
+
+export const getSwitch = async (key: Switch) => (await local(key))[key] !== false;
+export const setSwitch = (key: Switch, on: boolean) => browser.storage.local.set({ [key]: on });
 
 export const getEnabledTypes = async (): Promise<ReadonlySet<string>> => {
   const { enabledTypes } = await local('enabledTypes');
@@ -48,9 +53,17 @@ export function onMappingChange(cb: (s: MaskSession) => void): void {
   });
 }
 
-/** Call back when paste masking is turned on or off. */
-export function onAutoMaskChange(cb: (on: boolean) => void): void {
+/** Call back when a switch is turned on or off. */
+export function onSwitchChange(key: Switch, cb: (on: boolean) => void): void {
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.autoMask) cb(changes.autoMask.newValue !== false);
+    if (area === 'local' && changes[key]) cb(changes[key].newValue !== false);
   });
+}
+
+/** The current value of a switch, kept up to date */
+export function watchSwitch(key: Switch): { readonly on: boolean } {
+  const state = { on: true };
+  void getSwitch(key).then((on) => (state.on = on));
+  onSwitchChange(key, (on) => (state.on = on));
+  return state;
 }
