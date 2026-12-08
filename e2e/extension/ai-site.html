@@ -21,6 +21,7 @@
     <button id="copy-text" type="button">copy text</button>
     <button id="copy-rich" type="button">copy rich</button>
     <button id="copy-markdown" type="button">copy Markdown</button>
+    <button id="copy-command" type="button">copy with a command</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -56,6 +57,20 @@
             'text/html': new Blob([answer.innerHTML], { type: 'text/html' }),
           }),
         ]);
+
+      // Like ChatGPT's copy button since 2026-12: a copy command, whose copy event the page fills in
+      // itself and stops there, so listeners further out never see it
+      document.getElementById('copy-command').onclick = () => {
+        const markdown = answer.innerText.replace(/[[\]]/g, '\\$&');
+        const fill = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.clipboardData.setData('text/plain', markdown);
+          window.written.push(markdown);
+        };
+        document.addEventListener('copy', fill, { capture: true, once: true });
+        document.execCommand('copy');
+      };
 
       // Like sites that copy their own version of the selection: on when a test sets window.quoteCopies
       document.addEventListener('copy', (e) => {

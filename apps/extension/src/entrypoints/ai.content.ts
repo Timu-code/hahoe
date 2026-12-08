@@ -61,6 +61,7 @@ export default defineContentScript({
       return false;
     });
 
+    let lastGesture = -Infinity;
     // Copies are restored after the fact, so unlike pastes they work in a tab the script was added to late.
     // The page's copy goes through untouched (with placeholders); the restored text then replaces it.
     window.addEventListener(
@@ -68,24 +69,18 @@ export default defineContentScript({
       (e) => {
         const id = ++copies;
         if (!e.isTrusted) return;
-        let copied = copiedContent();
-        // A site may put its own version of the selection on the clipboard (Markdown, for example).
-        // This listener runs last, after the site's own, so it can take that version instead.
-        const custom = () => {
-          const text = e.defaultPrevented ? e.clipboardData?.getData('text/plain') : '';
-          if (text) copied = { text, html: e.clipboardData?.getData('text/html') || undefined };
-        };
-        window.addEventListener('copy', custom, { once: true });
+        lastGesture = performance.now();
+        // If the site puts its own version on the clipboard instead (Markdown, for example), the page
+        // world script reports it right after (COPIED), and that later copy replaces this one.
+        const copied = copiedContent();
         setTimeout(() => {
-          window.removeEventListener('copy', custom);
           if (copied) void restoreCopy(id, copied);
         });
       },
       true,
     );
-    // A site's copy button writes the clipboard right after the click or key press that asked for it.
+    // A site's copy button writes the clipboard right after the click, key press or copy that asked for it.
     // The page can send COPIED itself, so it only counts that soon after a real one.
-    let lastGesture = -Infinity;
     for (const type of ['click', 'keydown']) {
       window.addEventListener(type, (e) => e.isTrusted && (lastGesture = performance.now()), true);
     }

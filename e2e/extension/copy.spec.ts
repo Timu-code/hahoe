@@ -81,6 +81,10 @@ test('restores what the site copy buttons put on the clipboard', async ({ page }
   await expect.poll(() => clipboardText(page)).toContain('홍길동 고객님께 010-1234-5678로 연락드리겠습니다.');
 
   await page.evaluate(() => navigator.clipboard.writeText('-'));
+  await page.click('#copy-command');
+  await expect.poll(() => clipboardText(page)).toContain('홍길동 고객님께 010-1234-5678로 연락드리겠습니다.');
+
+  await page.evaluate(() => navigator.clipboard.writeText('-'));
   await page.click('#copy-rich');
   await expect.poll(() => clipboardHtml(page)).toContain('<strong>홍길동</strong> 고객님께 010-1234-5678로');
   expect(await clipboardText(page)).toContain('메일: gildong.hong@example.com');
