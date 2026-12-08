@@ -1,7 +1,8 @@
 /**
  * Paste masking and copy restoring on AI chat sites (lib/sites.ts).
- * A paste into the chat box is stopped before the page sees it, masked by the extension, and put back
- * as masked text. If masking fails, nothing is pasted: the original text never reaches the page.
+ * A paste into the chat box, or text dropped into it from another window, is stopped before the page
+ * sees it, masked by the extension, and put back as masked text. If masking fails, nothing goes in:
+ * the original text never reaches the page.
  * Text copied from the page (selected and copied, or put on the clipboard by the site's copy button)
  * is restored and written to the clipboard again. The restored text never goes into the page.
  *
@@ -15,7 +16,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
 import { COPIED, copiedContent, parseCopied, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
-import { editableFrom, insert, isOurs, isPasteKey, realTarget } from '../lib/paste';
+import { caretAt, editableFrom, insert, isOurs, isPasteKey, realTarget } from '../lib/paste';
 import { SITES } from '../lib/sites';
 import { watchSwitch } from '../lib/store';
 import { notify } from '../lib/toast';
@@ -23,7 +24,7 @@ import { notify } from '../lib/toast';
 /** How long after a click or key press a site's copy counts as one the user asked for */
 const GESTURE_MS = 2000;
 
-const RELOAD = 'Hahoe: 이 탭에서는 붙여넣는 글을 가릴 수 없어서 붙여넣지 않았습니다. 탭을 새로고침한 뒤 다시 붙여넣어 주세요.';
+const RELOAD = 'Hahoe: 이 탭에서는 넣는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 붙여넣거나 끌어다 놓아 주세요.';
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -95,6 +96,29 @@ export default defineContentScript({
       if (copied) void restoreCopy(id, copied);
     });
 
+    /**
+     * Where a drag that started on this page began. Text moved within the chat box is already in it,
+     * so that drop is left alone; text from anywhere else is masked like a paste.
+     */
+    let dragSource: Node | null = null;
+    window.addEventListener(
+      'dragstart',
+      (e) => {
+        const from = realTarget(e);
+        if (e.isTrusted) dragSource = from instanceof Node ? from : null;
+      },
+      true,
+    );
+    window.addEventListener('dragend', () => (dragSource = null), true);
+    /** The text a drop would put into a text box, or '' if the drop is not ours to stop */
+    const dropped = (e: DragEvent): string => {
+      const from = dragSource;
+      dragSource = null;
+      const editor = editableFrom(realTarget(e));
+      if (!e.isTrusted || !editor || (from && editor.contains(from))) return '';
+      return e.dataTransfer?.getData('text/plain') ?? '';
+    };
+
     if (late) {
       // The page's listeners run before this one, so a paste event would show them the original.
       // Keyboard pastes are stopped at the key press, before there is a paste event at all.
@@ -108,20 +132,42 @@ export default defineContentScript({
         true,
       );
       // Pastes from the context menu have no key press to stop
-      window.addEventListener('paste', (e) => void block(e), true);
+      window.addEventListener('paste', (e) => void block(e, clipboardText(e)), true);
+      // Drops are refused while the text is still being dragged: the page only gets to read dragged
+      // text in the drop event, which then never comes
+      window.addEventListener(
+        'dragover',
+        (e) => {
+          if (!autoMask.on || !e.isTrusted || dragSource || !e.dataTransfer?.types.includes('text/plain')) return;
+          if (!editableFrom(realTarget(e))) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          e.dataTransfer.dropEffect = 'none';
+          notify(RELOAD, 'error', 10_000);
+        },
+        true,
+      );
+      window.addEventListener('drop', (e) => void block(e, dropped(e)), true);
       return;
     }
 
     // Load the model now, so the first paste does not wait for it
     ask({ type: 'warmup' }).catch(() => {});
-    window.addEventListener('paste', (e) => void onPaste(e), true);
+    window.addEventListener('paste', (e) => void putMasked(e, clipboardText(e)), true);
+    window.addEventListener('drop', (e) => void putMasked(e, dropped(e)), true);
 
-    /** Stop a paste into a text box. Answers the box and the pasted text, or null if the paste is not ours to stop. */
-    function block(e: ClipboardEvent): { editor: HTMLElement; text: string } | null {
-      if (!autoMask.on || isOurs(e)) return null;
+    /** Pasted text, read now: it is gone once the event is over. Our own masked paste has none. */
+    function clipboardText(e: ClipboardEvent): string {
+      return isOurs(e) ? '' : (e.clipboardData?.getData('text/plain') ?? '');
+    }
+
+    /**
+     * Stop a paste or drop of text into a text box. Answers the box, or null if there is nothing for
+     * Hahoe to put in: masking is off, it is not a text box, or this copy of the script cannot mask.
+     */
+    function block(e: Event, text: string): HTMLElement | null {
+      if (!autoMask.on) return null;
       const editor = editableFrom(realTarget(e));
-      // Read the clipboard now: it is gone once the event is over
-      const text = e.clipboardData?.getData('text/plain') ?? '';
       if (!editor || !text.trim()) return null;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -129,7 +175,7 @@ export default defineContentScript({
         notify(RELOAD, 'error', 10_000);
         return null;
       }
-      return { editor, text };
+      return editor;
     }
 
     async function restoreCopy(id: number, copied: Copied) {
@@ -157,12 +203,13 @@ export default defineContentScript({
       }
     }
 
-    async function onPaste(e: ClipboardEvent) {
-      const paste = block(e);
-      if (!paste) return;
-      const { editor, text } = paste;
+    /** Mask pasted or dropped text and put it where the original would have gone. */
+    async function putMasked(e: ClipboardEvent | DragEvent, text: string) {
+      const editor = block(e, text);
+      if (!editor) return;
       const where = realTarget(e);
       const target = where instanceof Element ? where : editor;
+      if (e instanceof DragEvent) caretAt(editor, e.clientX, e.clientY);
       const slow = setTimeout(() => notify('Hahoe: 개인정보를 가리는 중입니다…', 'info', 0), 300);
       try {
         const r = await ask({ type: 'paste', text });
@@ -179,7 +226,7 @@ export default defineContentScript({
       } catch (err) {
         clearTimeout(slow);
         console.error(err);
-        notify('Hahoe: 가리지 못해서 붙여넣지 않았습니다. 사이드 패널에서 가려 주세요.', 'error', 10_000);
+        notify('Hahoe: 가리지 못해서 넣지 않았습니다. 사이드 패널에서 가려 주세요.', 'error', 10_000);
       }
     }
   },

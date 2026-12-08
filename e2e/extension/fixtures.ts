@@ -88,7 +88,7 @@ export async function launchWithoutExtension() {
 
 declare global {
   interface Window {
-    /** Every paste the stand-in page's own listeners saw (ai-site.html) */
+    /** Every paste or drop of text the stand-in page's own listeners saw (ai-site.html) */
     seen: string[];
     /** Everything the stand-in page's own JavaScript world wrote to the clipboard (ai-site.html) */
     written: string[];
@@ -110,6 +110,24 @@ export async function paste(page: Page, selector: string, text: string) {
   await page.evaluate((t) => navigator.clipboard.writeText(t), text);
   await page.click(selector);
   await page.keyboard.press('ControlOrMeta+V');
+}
+
+/**
+ * Drop text onto an element as if dragged from another window: Chrome gets the drag from outside,
+ * as from the operating system, so the page's events are real ones.
+ */
+export async function drop(page: Page, selector: string, text: string) {
+  const box = (await page.locator(selector).boundingBox())!;
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const data = { items: [{ mimeType: 'text/plain', data: text }], dragOperationsMask: 1 };
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
+      await cdp.send('Input.dispatchDragEvent', { type, ...at, data });
+    }
+  } finally {
+    await cdp.detach();
+  }
 }
 
 export const seen = (page: Page) => page.evaluate(() => window.seen);

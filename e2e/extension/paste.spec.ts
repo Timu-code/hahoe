@@ -1,5 +1,5 @@
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { box, expect, launchWithoutExtension, openPanel, paste, seen, serveSites, showTab, test } from './fixtures';
+import { box, drop, expect, launchWithoutExtension, openPanel, paste, seen, serveSites, showTab, test } from './fixtures';
 
 const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
@@ -58,6 +58,18 @@ test('masks a paste into a box inside a web component', async ({ page }) => {
   expect(await seen(page)).toEqual([]);
 });
 
+test('masks text dropped into the chat box from another window', async ({ page }) => {
+  for (const site of SITES) {
+    await page.goto(site.home);
+    await drop(page, '#editor', '연락처는 010-1234-5678입니다.');
+    await expect(page.locator('#editor')).toContainText('연락처는 [전화1]입니다.');
+    // The page's drop listeners never saw the text: the masked text came in as a paste
+    expect((await seen(page)).join(' ')).not.toContain('010-1234-5678');
+  }
+  await drop(page, '#plain', '연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#plain')).toHaveValue('연락처는 [전화1]입니다.');
+});
+
 test('gives a value the same placeholder on every site', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');
@@ -111,6 +123,14 @@ test('blocks pastes in tabs open before an install or update until they are relo
       // Stopped at the key press: the page never got a paste event to read
       expect(await seen(page)).toEqual([]);
     };
+    const dropIsBlocked = async () => {
+      await clear();
+      await drop(page, '#editor', '연락처 010-1234-5678');
+      await page.waitForTimeout(500);
+      await expect(page.locator('#editor')).toHaveText('');
+      // Refused while dragging, so there was no drop event to read
+      expect(await seen(page)).toEqual([]);
+    };
     const pasteIsMasked = async () => {
       await clear();
       await paste(page, '#editor', '연락처 010-1234-5678');
@@ -122,6 +142,7 @@ test('blocks pastes in tabs open before an install or update until they are relo
     // page's own paste listeners, so it blocks pastes until the tab is reloaded
     await scriptReady(await install());
     await pasteIsBlocked();
+    await dropIsBlocked();
     await page.reload();
     await pasteIsMasked();
 
@@ -129,6 +150,7 @@ test('blocks pastes in tabs open before an install or update until they are relo
     // stops the paste, and the script added late stops keyboard pastes before that.
     await scriptReady(await install());
     await pasteIsBlocked();
+    await dropIsBlocked();
     await page.reload();
     await pasteIsMasked();
   } finally {
