@@ -12,6 +12,7 @@ declare const chrome: {
     };
   };
   sidePanel: { getPanelBehavior(): Promise<{ openPanelOnActionClick?: boolean }> };
+  storage: Record<'local' | 'session', { get(key: string): Promise<Record<string, unknown>> }>;
 };
 
 test('opens the side panel from the toolbar button and reaches only the three AI sites', async ({ page, extensionId }) => {
@@ -65,6 +66,34 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   await page.getByRole('button', { name: '지우기' }).click();
   await expect(page.locator('tbody')).toHaveCount(0);
   expect(external).toEqual([]);
+});
+
+test('keeps the words always masked on this device only when asked', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const words = page.getByRole('textbox', { name: /항상 가릴 말/ });
+  const keep = page.getByRole('checkbox', { name: '이 기기에 저장' });
+  const stored = () =>
+    page.evaluate(async () => ({
+      disk: (await chrome.storage.local.get('dictionary')).dictionary,
+      memory: (await chrome.storage.session.get('dictionary')).dictionary,
+    }));
+  await page.getByText('가릴 종류와 항상 가릴 말').click();
+  await words.fill('하회프로젝트');
+  await expect.poll(stored).toEqual({ disk: undefined, memory: '하회프로젝트' });
+
+  await keep.check();
+  await expect.poll(stored).toEqual({ disk: '하회프로젝트', memory: undefined });
+  // Later edits go where the words are kept, and a new panel finds them there
+  await words.fill('하회프로젝트, 탈춤');
+  await expect.poll(stored).toEqual({ disk: '하회프로젝트, 탈춤', memory: undefined });
+  await page.reload();
+  await page.getByText('가릴 종류와 항상 가릴 말').click();
+  await expect(words).toHaveValue('하회프로젝트, 탈춤');
+  await expect(keep).toBeChecked();
+
+  // Turned off, nothing stays on disk
+  await keep.uncheck();
+  await expect.poll(stored).toEqual({ disk: undefined, memory: '하회프로젝트, 탈춤' });
 });
 
 test('cannot send anything outside the extension', async ({ page, extensionId }) => {

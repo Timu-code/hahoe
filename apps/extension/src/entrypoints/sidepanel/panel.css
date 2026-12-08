@@ -393,3 +393,7 @@ footer a {
   display: flex;
   gap: 6px;
 }
+
+.switch.keep {
+  margin-top: 8px;
+}

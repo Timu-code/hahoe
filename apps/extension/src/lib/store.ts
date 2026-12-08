@@ -2,7 +2,8 @@
  * What the extension keeps, and where.
  * - chrome.storage.session (memory only, cleared when the browser closes): the mapping and the words
  *   always masked, since both hold personal data. Content scripts cannot read it (its default access level).
- * - chrome.storage.local (on disk): settings that hold no personal data.
+ * - chrome.storage.local (on disk, not encrypted): settings, and the words always masked only if the
+ *   user chose to keep them on this device.
  */
 import { browser } from 'wxt/browser';
 import { MaskSession, type Entry } from '@hahoe/core';
@@ -14,6 +15,10 @@ interface SessionData {
 }
 
 interface LocalData {
+  /** Keep the words always masked on disk, so they outlive the browser session */
+  keepDictionary: boolean;
+  /** The words always masked, when keepDictionary is on */
+  dictionary: string;
   /** Mask text pasted on AI sites */
   autoMask: boolean;
   /** Put the original values back into text copied on AI sites */
@@ -30,8 +35,28 @@ const local = <K extends keyof LocalData>(key: K) =>
 export const getMapping = async () => MaskSession.fromEntries(ko, (await session('mapping')).mapping ?? []);
 export const setMapping = (s: MaskSession) => browser.storage.session.set({ mapping: s.entries } satisfies Partial<SessionData>);
 
-export const getDictionary = async () => (await session('dictionary')).dictionary ?? '';
-export const setDictionary = (dictionary: string) => browser.storage.session.set({ dictionary } satisfies Partial<SessionData>);
+export const getKeepDictionary = async () => (await local('keepDictionary')).keepDictionary === true;
+
+/** The words always masked, from wherever the user chose to keep them */
+export const getDictionary = async () =>
+  ((await getKeepDictionary()) ? (await local('dictionary')).dictionary : (await session('dictionary')).dictionary) ?? '';
+
+export const setDictionary = async (dictionary: string) => {
+  if (await getKeepDictionary()) await browser.storage.local.set({ dictionary } satisfies Partial<LocalData>);
+  else await browser.storage.session.set({ dictionary } satisfies Partial<SessionData>);
+};
+
+/** Move the words to disk, or back to memory only, leaving no copy in the other place. */
+export async function setKeepDictionary(keep: boolean, dictionary: string): Promise<void> {
+  if (keep) {
+    await browser.storage.local.set({ keepDictionary: true, dictionary } satisfies Partial<LocalData>);
+    await browser.storage.session.remove('dictionary');
+  } else {
+    await browser.storage.session.set({ dictionary } satisfies Partial<SessionData>);
+    await browser.storage.local.set({ keepDictionary: false } satisfies Partial<LocalData>);
+    await browser.storage.local.remove('dictionary');
+  }
+}
 
 /** Switches for the AI sites. Each is on unless turned off. */
 export type Switch = 'autoMask' | 'autoRestore';

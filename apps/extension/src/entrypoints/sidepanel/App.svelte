@@ -61,6 +61,7 @@
 
   let source = $state('');
   let dictionary = $state('');
+  let keepDictionary = $state(false);
   let answer = $state('');
   let autoMask = $state(true);
   let autoRestore = $state(true);
@@ -187,8 +188,10 @@
       store.getEnabledTypes(),
       store.getSwitch('autoMask'),
       store.getSwitch('autoRestore'),
+      store.getKeepDictionary(),
     ]).then(
-      ([mapping, words, types, mask, restore]) => {
+      ([mapping, words, types, mask, restore, keep]) => {
+        keepDictionary = keep;
         committed = mapping;
         dictionary = words;
         enabled.clear();
@@ -278,6 +281,19 @@
         autocomplete="off"
       />
     </label>
+    <label class="switch keep">
+      <input
+        type="checkbox"
+        bind:checked={keepDictionary}
+        onchange={() => void store.setKeepDictionary(keepDictionary, dictionary)}
+      />
+      <span>이 기기에 저장</span>
+    </label>
+    <p class="hint">
+      {keepDictionary
+        ? '브라우저를 닫아도 남습니다. 이 기기의 브라우저 프로필에 암호화하지 않은 채로 저장됩니다.'
+        : '브라우저를 닫으면 지워집니다.'}
+    </p>
   </details>
   <h3 class="sub">찾은 곳 <span class="count">{spans.length ? `${spans.length}곳 중 ${draft.on}곳 가림` : ''}</span></h3>
   <!-- One line on purpose: the preview keeps white space, so template indentation would show -->
