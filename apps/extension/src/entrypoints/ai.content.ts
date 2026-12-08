@@ -28,6 +28,13 @@ const RELOAD = 'Hahoe: 이 탭에서는 붙여넣는 글을 가릴 수 없어서
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
 
+/**
+ * Sent when this script starts. After an update the background script adds the new version to open
+ * tabs, so an older copy that hears this knows its copy warnings would only contradict the new one.
+ * The page could send it too, which only silences those warnings.
+ */
+const STARTED = 'hahoe-started';
+
 export default defineContentScript({
   matches: SITES.flatMap((s) => s.matches),
   // Before the page's own scripts, so this paste listener runs first
@@ -35,6 +42,11 @@ export default defineContentScript({
   main() {
     /** Set by the background script when it adds this script to a tab that was already open */
     const late = (globalThis as { hahoeLate?: boolean }).hahoeLate === true;
+
+    // Tell older copies first, then listen, so this copy does not hear itself
+    document.dispatchEvent(new CustomEvent(STARTED));
+    let replaced = false;
+    document.addEventListener(STARTED, () => (replaced = true));
 
     const autoMask = watchSwitch('autoMask');
     const autoRestore = watchSwitch('autoRestore');
@@ -123,7 +135,8 @@ export default defineContentScript({
     async function restoreCopy(id: number, copied: Copied) {
       if (!autoRestore.on || placeholdersIn(copied.text).size === 0) return;
       if (orphaned()) {
-        notify('Hahoe가 업데이트되어 이 탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
+        // The newer copy restores it
+        if (!replaced) notify('Hahoe가 업데이트되어 이 탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
         return;
       }
       try {
