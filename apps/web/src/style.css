@@ -125,6 +125,7 @@ a {
   max-width: 34em;
   margin-top: 20px;
   color: var(--muted);
+  text-wrap: pretty;
   font-size: 18px;
   line-height: 1.6;
 }
@@ -284,6 +285,8 @@ a {
     border-radius: 0 0 18px 18px;
   }
 
+  /* Steps 3 and 4 share a row, so their headings start on one line */
+  .pane.answer,
   .pane.restored {
     padding-top: 24px;
   }
