@@ -23,6 +23,8 @@ import { notify } from '../lib/toast';
 
 /** How long after a click or key press a site's copy counts as one the user asked for */
 const GESTURE_MS = 2000;
+/** At most one warmup request this often (see warmup below) */
+const WARMUP_EVERY_MS = 30_000;
 
 const RELOAD = 'Hahoe: 이 탭에서는 넣는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 붙여넣거나 끌어다 놓아 주세요.';
 const FILES = 'Hahoe는 파일 안의 글을 가리지 않습니다. 파일에 개인정보가 없는지 확인하세요.';
@@ -150,8 +152,16 @@ export default defineContentScript({
       return;
     }
 
-    // Load the model now, so the first paste does not wait for it
-    ask({ type: 'warmup' }).catch(() => {});
+    // Load the model (about 200 MB) once the user heads for a text box, so a paste seldom waits for
+    // it, while a page that is only read loads nothing. Each warmup also keeps a loaded model from
+    // being unloaded as idle, so while the user works in the chat box it stays ready.
+    let warmed = -Infinity;
+    const warmup = (e: Event) => {
+      if (!e.isTrusted || performance.now() - warmed < WARMUP_EVERY_MS || !editableFrom(realTarget(e))) return;
+      warmed = performance.now();
+      ask({ type: 'warmup' }).catch(() => {});
+    };
+    for (const type of ['pointerdown', 'keydown', 'contextmenu', 'dragenter']) window.addEventListener(type, warmup, true);
     window.addEventListener('paste', (e) => void putMasked(e, clipboardText(e)), true);
     window.addEventListener('drop', (e) => void putMasked(e, dropped(e)), true);
     noteFiles();
