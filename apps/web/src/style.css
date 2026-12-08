@@ -99,7 +99,7 @@ a {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: minmax(0, 1fr) 200px;
   align-items: center;
   gap: 32px 64px;
   padding: 24px 0 32px;
@@ -124,64 +124,6 @@ a {
   color: var(--muted);
   font-size: 18px;
   line-height: 1.6;
-}
-
-/* A sample sentence. Each value folds away and its tag takes the place, so the line ends as the AI reads it. */
-.demo {
-  max-width: 34em;
-  margin-top: 32px;
-  padding: 14px 0 14px 18px;
-  border-left: 3px solid var(--ochre);
-  font-size: 18px;
-  line-height: 1.8;
-}
-
-.v {
-  white-space: nowrap;
-}
-
-/* The resting state is the masked one, so without motion the page shows the end */
-.v > span,
-.v::after {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-}
-
-.v > span {
-  max-width: 0;
-  animation: fold 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s backwards;
-}
-
-.v::after {
-  content: attr(data-tag);
-  max-width: 6em;
-  padding: 0 5px;
-  border-radius: 4px;
-  background: var(--indigo);
-  color: var(--on-indigo);
-  font-size: 0.8em;
-  font-weight: 700;
-  line-height: 2.25;
-  animation: mask-on 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s backwards;
-}
-
-.v + .v > span,
-.v + .v::after {
-  animation-delay: 1.25s;
-}
-
-@keyframes fold {
-  from {
-    max-width: 12em;
-  }
-}
-
-@keyframes mask-on {
-  from {
-    max-width: 0;
-    padding: 0;
-  }
 }
 
 /* The mask, drawn twice from one image: the face, and the jaw below the gap, so the jaw can move */
@@ -426,6 +368,7 @@ textarea {
 
 textarea::placeholder {
   color: var(--muted);
+  opacity: 1;
 }
 
 /* Light text on the dark field looks heavier, so it is set a little lighter */
@@ -757,18 +700,9 @@ footer {
     font-size: clamp(22px, 6.8vw, 30px);
   }
 
-  .lede,
-  .demo {
-    grid-column: 1 / -1;
-  }
-
   .lede {
+    grid-column: 1 / -1;
     margin-top: 0;
-    font-size: 16px;
-  }
-
-  .demo {
-    margin-top: 4px;
     font-size: 16px;
   }
 

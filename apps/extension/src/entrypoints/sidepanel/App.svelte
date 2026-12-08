@@ -355,7 +355,7 @@
     aria-labelledby="h-masked"
     aria-busy={scanning}
     oncopy={() => void onManualCopy()}
-    placeholder="원문을 넣으면 가린 글이 여기에 나옵니다."
+    placeholder={"원문을 넣으면 이렇게 가린 글이 나옵니다.\n\n[이름1] 고객님([전화1])께서 환불을 요청하셨습니다."}
   ></textarea>
   <p class="note" data-warn={note.warn || conflict}>{conflict ? COPY_CONFLICT : note.text}</p>
 </section>
