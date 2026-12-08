@@ -8,10 +8,11 @@
   ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w @hahoe/extension",
     "fetch-model": "node scripts/fetch-model.mjs",
     "dev": "npm run dev -w @hahoe/web",
     "build": "npm run build -w @hahoe/web",
+    "build:extension": "npm run build -w @hahoe/extension",
     "preview": "npm run preview -w @hahoe/web",
     "eval": "tsx eval/run.ts",
     "eval:kdpii": "tsx eval/kdpii.ts",
