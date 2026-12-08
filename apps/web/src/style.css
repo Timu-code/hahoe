@@ -1,23 +1,37 @@
+/*
+ * Colors come from the Hahoe masks:
+ * - 쪽빛 indigo marks what the AI sees: the masked text and the answer sit on an indigo field.
+ * - The masks' alder-wood ochre marks what is hidden.
+ * - 연지 rouge is kept for warnings.
+ * Everything off the field stays in this browser.
+ * The extension's side panel uses the same tokens (apps/extension/src/entrypoints/sidepanel/panel.css).
+ */
 :root {
-  --bg: #f5f3ee;
-  --card: #fffdf9;
-  --ink: #1f1d1a;
-  --muted: #6b665e;
-  --line: #dcd6cb;
-  --accent: #8a3a28;
-  --accent-ink: #fffaf5;
-  --mark-on: #f0d6c6;
-  --mark-on-ink: #5a2414;
-  --mark-off: #ece8df;
-  --ok: #2f6b3a;
-  --warn: #9a5b00;
-  --radius: 10px;
+  --paper: #f3f4f7;
+  --surface: #ffffff;
+  --ink: #171c33;
+  --muted: #5c6378;
+  --line: #d6d9e3;
+  --indigo: #1d2754;
+  --indigo-raised: #26316a;
+  --indigo-line: #414c8a;
+  --on-indigo: #eef0f8;
+  --on-indigo-muted: #aab2d6;
+  --ochre: #d9a13b;
+  --ochre-soft: #f6e2b8;
+  --ochre-ink: #3e2a05;
+  --ochre-label: #85600f;
+  --rouge: #b4322a;
+  --rouge-light: #ffb3a7;
+  --ok: #2f7a57;
+
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.65;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--paper);
   word-break: keep-all;
+  -webkit-text-size-adjust: 100%;
 }
 
 * {
@@ -26,74 +40,191 @@
 
 body {
   margin: 0 auto;
-  max-width: 1180px;
-  padding: 32px 24px 48px;
+  max-width: 1240px;
+  padding: 40px 32px 64px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
 h1,
 h2,
 h3 {
-  margin: 0;
   line-height: 1.3;
 }
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* Header */
 
 .top {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 16px 32px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 .brand h1 {
-  font-size: 28px;
-  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
 }
 
 .brand p {
-  margin: 4px 0 0;
+  margin-top: 8px;
+  max-width: 40em;
   color: var(--muted);
 }
 
 .status {
-  margin: 0;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: baseline;
+  max-width: 24em;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.status::before {
+  content: '';
+  grid-row: span 2;
+  align-self: start;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--ochre);
+}
+
+.status[data-state='ready']::before {
+  background: var(--ok);
+}
+
+.status[data-state='error']::before {
+  background: var(--rouge);
+}
+
+.status strong {
+  font-weight: 700;
+}
+
+.status span {
   color: var(--muted);
-  font-size: 13px;
 }
 
-.status[data-state='ready'] {
-  color: var(--ok);
-  border-color: #b9d4bd;
-}
-
-.status[data-state='error'] {
-  color: var(--warn);
-  border-color: #e3c79a;
-}
+/* The four steps. On wide screens the AI's side is the right column, so the steps go around:
+   1 down to 2 across, 3 below it, and 4 back on this browser's side. */
 
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pane {
+  min-width: 0;
+  padding: 24px 0 32px;
+}
+
+.pane.ai {
+  margin-inline: -32px;
+  padding: 24px 32px 32px;
+  background: var(--indigo);
+  color: var(--on-indigo);
+}
+
+/* The masked text box takes the height the steps beside it leave */
+.pane.masked {
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+}
+
+.pane.masked textarea {
+  flex: 1;
 }
 
 @media (min-width: 960px) {
   .grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'source masked'
+      'restored answer';
+  }
+
+  .source {
+    grid-area: source;
+  }
+
+  .masked {
+    grid-area: masked;
+  }
+
+  .answer {
+    grid-area: answer;
+  }
+
+  .restored {
+    grid-area: restored;
+  }
+
+  .pane.mine {
+    padding: 8px 48px 40px 0;
+  }
+
+  .pane.ai {
+    margin-inline: 0;
+    padding: 8px 40px 40px;
+  }
+
+  .pane.masked {
+    padding-top: 24px;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .pane.answer {
+    border-radius: 0 0 18px 18px;
+  }
+
+  .pane.restored {
+    padding-top: 24px;
   }
 }
 
-.pane {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px;
-  min-width: 0;
+.side {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--indigo-line);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.side strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.side span {
+  color: var(--on-indigo-muted);
 }
 
 .pane-head {
@@ -101,19 +232,26 @@ h3 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  min-height: 40px;
+  margin-bottom: 12px;
 }
 
 .pane-head h2 {
-  font-size: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .step {
-  display: inline-block;
-  min-width: 1.4em;
-  margin-right: 6px;
-  color: var(--accent);
+  color: var(--indigo);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+.ai .step {
+  color: var(--ochre);
 }
 
 .actions {
@@ -121,149 +259,186 @@ h3 {
   gap: 4px;
 }
 
+/* Text boxes */
+
 textarea,
 input[type='text'] {
+  display: block;
   width: 100%;
   font: inherit;
   color: inherit;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 10px 12px;
+  border-radius: 10px;
+  padding: 12px 14px;
 }
 
 textarea {
-  min-height: 200px;
+  min-height: 208px;
   resize: vertical;
 }
 
-textarea[readonly] {
-  background: #faf8f4;
+textarea::placeholder {
+  color: var(--muted);
+}
+
+/* Light text on the dark field looks heavier, so it is set a little lighter */
+.ai textarea {
+  background: var(--indigo-raised);
+  border-color: var(--indigo-line);
+  font-weight: 360;
+}
+
+.ai textarea::placeholder {
+  color: var(--on-indigo-muted);
 }
 
 /* Out of date while a newer text is being scanned. The delay keeps short scans from flickering. */
 textarea[aria-busy='true'] {
-  opacity: 0.55;
+  opacity: 0.5;
   transition: opacity 0.15s 0.3s;
 }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-textarea:focus,
-input:focus,
-button:focus-visible,
-mark:focus-visible,
-summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
+/* Buttons */
 
 button {
   font: inherit;
   font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
   border-radius: 8px;
-  padding: 5px 14px;
+  padding: 8px 16px;
   cursor: pointer;
-  border: 1px solid transparent;
+  border: 0;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 button.primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--indigo);
+  color: var(--on-indigo);
 }
 
 button.primary:hover:enabled {
-  background: #73301f;
+  background: #2b3775;
+}
+
+.ai button.primary {
+  background: var(--ochre);
+  color: var(--ochre-ink);
+}
+
+.ai button.primary:hover:enabled {
+  background: #e6b250;
 }
 
 button.ghost {
+  padding-inline: 12px;
   background: transparent;
   color: var(--muted);
+  font-weight: 500;
 }
 
-button.ghost:hover {
+button.ghost:hover:enabled {
+  background: rgb(23 28 51 / 0.06);
   color: var(--ink);
-  border-color: var(--line);
 }
+
+:focus-visible,
+textarea:focus,
+input[type='text']:focus {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+.ai :focus-visible,
+.ai textarea:focus {
+  outline-color: var(--ochre);
+}
+
+/* Options */
 
 .options {
-  margin-top: 10px;
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
+  margin-top: 16px;
 }
 
 .options summary {
+  width: fit-content;
   cursor: pointer;
   color: var(--muted);
   font-size: 14px;
+  font-weight: 500;
+}
+
+.options summary:hover {
+  color: var(--ink);
+}
+
+.options[open] {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
 }
 
 .types {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 10px 0 12px;
+  gap: 4px 16px;
+  margin: 12px 0 16px;
   font-size: 14px;
 }
 
 .types label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   cursor: pointer;
 }
 
 .types .group {
   flex-basis: 100%;
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+input[type='checkbox'] {
+  accent-color: var(--indigo);
 }
 
 .field {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   font-size: 14px;
 }
 
+/* Found spans: each hidden value wears its mask, labelled with what it is */
+
 .sub {
-  margin-top: 14px;
+  margin-top: 24px;
   font-size: 14px;
-  color: var(--muted);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .count {
-  margin-left: 6px;
-  font-weight: 400;
-}
-
-.hint,
-.note {
+  margin-left: 8px;
   color: var(--muted);
-  font-size: 13px;
-}
-
-.note[data-warn='true'] {
-  color: var(--accent);
-}
-
-.note {
-  margin: 8px 0 0;
-  min-height: 1.6em;
+  font-weight: 500;
 }
 
 .preview {
   margin-top: 8px;
-  min-height: 64px;
-  max-height: 320px;
+  min-height: 72px;
+  max-height: 360px;
   overflow: auto;
-  padding: 10px 12px;
-  border: 1px dashed var(--line);
-  border-radius: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  line-height: 1.9;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -271,36 +446,94 @@ button.ghost:hover {
 .preview:empty::before {
   content: '원문을 넣으면 찾은 곳이 여기에 표시됩니다.';
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 mark {
+  padding: 2px 4px;
   border-radius: 4px;
-  padding: 0 2px;
+  background: none;
+  color: inherit;
   cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
 
 mark.on {
-  background: var(--mark-on);
-  color: var(--mark-on-ink);
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+  box-shadow: inset 0 -2px 0 var(--ochre);
 }
 
 mark.off {
-  background: var(--mark-off);
-  color: var(--muted);
-  text-decoration: line-through;
-  text-decoration-color: #b8b1a4;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 mark::after {
   content: attr(data-label);
-  margin-left: 3px;
-  font-size: 11px;
-  opacity: 0.75;
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ochre-label);
 }
 
+mark.off::after {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+mark:hover {
+  box-shadow: inset 0 0 0 1px var(--ochre);
+}
+
+/* Notes */
+
+.hint,
+.note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.hint {
+  margin-top: 8px;
+}
+
+.note {
+  margin-top: 12px;
+  min-height: 1.55em;
+}
+
+.ai .note {
+  color: var(--on-indigo-muted);
+}
+
+.note[data-warn='true'] {
+  color: var(--rouge);
+  font-weight: 600;
+}
+
+.ai .note[data-warn='true'] {
+  color: var(--rouge-light);
+}
+
+/* Mapping: the placeholder the AI sees, next to the value that stayed here */
+
 .mapping {
-  margin-top: 16px;
+  margin-top: 48px;
+}
+
+.mapping .pane-head {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 0;
+}
+
+.mapping .note {
+  margin-top: 12px;
 }
 
 table {
@@ -312,18 +545,34 @@ table {
 th,
 td {
   text-align: left;
-  padding: 6px 8px;
+  padding: 10px 12px 10px 0;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
 
 th {
   color: var(--muted);
+  font-size: 12px;
   font-weight: 600;
 }
 
 td:first-child {
+  width: 1%;
   white-space: nowrap;
+  padding-right: 24px;
+}
+
+td:last-child {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--indigo);
+  color: var(--on-indigo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -331,16 +580,51 @@ table:has(tbody:empty) {
   display: none;
 }
 
+/* Footer */
+
 footer {
-  margin-top: 32px;
+  display: grid;
+  gap: 6px;
+  max-width: 48em;
+  margin-top: 64px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
-footer p {
-  margin: 0 0 6px;
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 10px;
 }
 
-footer a {
-  color: inherit;
+@media (max-width: 600px) {
+  body {
+    padding: 24px 16px 48px;
+  }
+
+  .brand h1 {
+    font-size: 30px;
+  }
+
+  .logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pane.ai {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  textarea {
+    min-height: 168px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
