@@ -17,5 +17,7 @@ Copyright (c) 2026 Timu-code. MIT License (LICENSE).
   - @huggingface/tokenizers: Apache License 2.0
   - @huggingface/jinja: MIT License
 - ONNX Runtime Web (Microsoft): MIT License
+  WASM 실행 파일에 컴파일되어 든 구성 요소(Eigen, protobuf, Abseil 등)의 고지는
+  apps/web/public/onnxruntime-third-party-notices.txt에 있다.
 - Comlink (Google): Apache License 2.0
 - Workbox (Google): MIT License

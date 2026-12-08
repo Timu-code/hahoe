@@ -23,7 +23,12 @@ Third-party components shipped with the Hahoe web build
 
 3. ONNX Runtime Web (onnxruntime-web)
    https://github.com/microsoft/onnxruntime
+   version 1.31.0-dev.20260914, commit 8d85527a010e294a26b274749f74294b2a32cec5
    License: MIT (below)
+   The WASM runtime (ort/ort-wasm-simd-threaded.wasm) is compiled with third-party code such as
+   Eigen (MPL 2.0), protobuf (BSD-3-Clause) and Abseil (Apache License 2.0). Their notices are in
+   ONNX Runtime's ThirdPartyNotices.txt for this commit, shipped unchanged as
+   onnxruntime-third-party-notices.txt. Their source code is available from the links in that file.
 
 4. Comlink
    https://github.com/GoogleChromeLabs/comlink
