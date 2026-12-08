@@ -1,0 +1,57 @@
+name: 버그
+description: 페이지가 멈추거나, 되돌리기·복사·오프라인 등이 제대로 동작하지 않을 때
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **실제 개인정보를 적지 마세요.** 이슈는 누구나 볼 수 있습니다. 화면을 찍을 때도 가짜 값으로 바꿔 주세요.
+        >
+        > 원문이 브라우저 밖으로 나가는 등 보안 문제라면 이슈 대신 [보안 정책](https://github.com/Timu-code/hahoe/security/policy)을 따라 알려 주세요.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 무엇이 잘못됐나요?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 다시 해 보는 방법
+      placeholder: |
+        1. 예시 버튼을 누른다
+        2. 가린 글을 복사한다
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 동작
+
+  - type: input
+    id: browser
+    attributes:
+      label: 브라우저와 운영체제
+      placeholder: 예) Firefox 150, macOS 16
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: 콘솔 오류 (있으면)
+      description: 개발자 도구 콘솔에 뜬 빨간 오류를 붙여넣어 주세요.
+      render: text
+
+  - type: checkboxes
+    id: fake
+    attributes:
+      label: 확인
+      options:
+        - label: 실제 개인정보가 들어 있지 않습니다.
+          required: true

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 보안 문제 알리기
+    url: https://github.com/Timu-code/hahoe/security/policy
+    about: 원문이 브라우저 밖으로 나가는 등 보안 문제는 공개 이슈 대신 여기로 알려 주세요.

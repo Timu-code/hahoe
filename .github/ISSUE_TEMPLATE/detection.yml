@@ -1,0 +1,61 @@
+name: 놓친 곳 / 잘못 가린 곳
+description: 개인정보를 놓쳤거나, 개인정보가 아닌 말을 가렸을 때
+labels: [detection]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **실제 개인정보를 적지 마세요.** 이슈는 누구나 볼 수 있습니다.
+        > 이름·번호·주소는 같은 꼴의 가짜 값으로 바꿔 주세요. 예: 김철수, 010-1234-5678, 서울시 중구 세종대로 1
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 무엇이 틀렸나요?
+      options:
+        - 개인정보를 놓쳤다
+        - 일부만 가렸다
+        - 개인정보가 아닌 말을 가렸다
+    validations:
+      required: true
+
+  - type: input
+    id: type
+    attributes:
+      label: 개인정보 종류
+      placeholder: 예) 이름, 생년월일, 계좌번호
+    validations:
+      required: true
+
+  - type: textarea
+    id: text
+    attributes:
+      label: 원문 (가짜 값으로)
+      description: 틀린 곳이 들어 있는 문장을 앞뒤 맥락과 함께 적어 주세요. 맥락이 있어야 다시 볼 수 있습니다.
+      placeholder: 예) 담당자 김철수 대리에게 1990년 3월 2일생이라고 전했습니다.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 결과
+      placeholder: 예) "1990년 3월 2일"을 생년월일로 가려야 한다.
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: 브라우저
+      placeholder: 예) Chrome 147, Windows 11
+
+  - type: checkboxes
+    id: fake
+    attributes:
+      label: 확인
+      options:
+        - label: 실제 개인정보를 모두 가짜 값으로 바꿨습니다.
+          required: true
