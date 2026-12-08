@@ -1,5 +1,5 @@
 name: 버그
-description: 페이지가 멈추거나, 되돌리기·복사·오프라인 등이 제대로 동작하지 않을 때
+description: 데모 페이지나 크롬 확장이 멈추거나, 가리기·되돌리기·복사 등이 제대로 동작하지 않을 때
 labels: [bug]
 body:
   - type: markdown
@@ -9,6 +9,18 @@ body:
         > **실제 개인정보를 적지 마세요.** 이슈는 누구나 볼 수 있습니다. 화면을 찍을 때도 가짜 값으로 바꿔 주세요.
         >
         > 원문이 브라우저 밖으로 나가는 등 보안 문제라면 이슈 대신 [보안 정책](https://github.com/Timu-code/hahoe/security/policy)을 따라 알려 주세요.
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: 어디서 일어났나요?
+      options:
+        - 데모 페이지
+        - 크롬 확장의 사이드 패널
+        - 크롬 확장, AI 사이트에서 붙여넣기
+        - 크롬 확장, AI 사이트에서 복사
+    validations:
+      required: true
 
   - type: textarea
     id: what
@@ -36,8 +48,8 @@ body:
   - type: input
     id: browser
     attributes:
-      label: 브라우저와 운영체제
-      placeholder: 예) Firefox 150, macOS 16
+      label: 브라우저와 운영체제 (확장이면 Hahoe 버전도)
+      placeholder: 예) Firefox 150, macOS 16 / Chrome 147, Windows 11, Hahoe 0.2.1
     validations:
       required: true
 

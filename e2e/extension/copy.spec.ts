@@ -93,6 +93,17 @@ test('restores what the site copy buttons put on the clipboard', async ({ page }
   await pageNeverSawOriginals(page);
 });
 
+test('adds the wraps an older copy of the clipboard watcher in the tab did not have', async ({ page }) => {
+  // An older version, still in a tab that was open before an update, wrapped the Clipboard API only
+  await page.addInitScript(() => {
+    (Clipboard.prototype as unknown as Record<symbol, boolean>)[Symbol.for('hahoe.clipboard')] = true;
+  });
+  await chatWithAnswer(page);
+  await page.evaluate(() => navigator.clipboard.writeText('-'));
+  await page.click('#copy-command');
+  await expect.poll(() => clipboardText(page)).toContain('홍길동 고객님께 010-1234-5678로 연락드리겠습니다.');
+});
+
 test('does not write the clipboard when the page alone says it copied something', async ({ page }) => {
   await chatWithAnswer(page);
   await page.evaluate(() => navigator.clipboard.writeText('-'));
