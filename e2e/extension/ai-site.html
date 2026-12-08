@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>Stand-in AI chat</title>
+  </head>
+  <body>
+    <!--
+      Served at the addresses of ChatGPT, Claude and Gemini, whose real pages need an account.
+      It does not copy those pages. It covers the two ways a rich chat box takes a paste:
+      - chatgpt.com, claude.ai: the editor reads the paste event and inserts the text itself, as
+        ProseMirror does (claude.ai also keeps the caret inside a paragraph, as Tiptap does)
+      - gemini.google.com: the editor leaves the paste to the browser, as a plain contenteditable does
+      Every page also has a plain textarea.
+    -->
+    <div id="editor" contenteditable="true" aria-label="chat box"></div>
+    <textarea id="plain" aria-label="plain text box"></textarea>
+    <script>
+      /** Every paste the page's own listeners saw */
+      window.seen = [];
+      window.addEventListener('paste', (e) => window.seen.push(e.clipboardData?.getData('text/plain') ?? ''), true);
+
+      const editor = document.getElementById('editor');
+      const insertAtCaret = (text) => {
+        const sel = getSelection();
+        if (!sel.rangeCount) return;
+        const range = sel.getRangeAt(0);
+        range.deleteContents();
+        const node = document.createTextNode(text);
+        range.insertNode(node);
+        range.setStartAfter(node);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      };
+      const handlesPaste = (e) => {
+        e.preventDefault();
+        insertAtCaret(e.clipboardData.getData('text/plain'));
+      };
+
+      if (location.hostname === 'chatgpt.com') {
+        editor.className = 'ProseMirror';
+        editor.addEventListener('paste', handlesPaste);
+      } else if (location.hostname === 'claude.ai') {
+        editor.className = 'tiptap ProseMirror';
+        editor.innerHTML = '<p><br></p>';
+        editor.addEventListener('paste', handlesPaste);
+      }
+    </script>
+  </body>
+</html>

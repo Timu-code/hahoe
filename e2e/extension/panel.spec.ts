@@ -1,50 +1,24 @@
-import { fileURLToPath } from 'node:url';
-import { chromium, expect, test as base, type BrowserContext, type Page } from '@playwright/test';
-
-/**
- * The built extension (npm run build:extension) loaded into Playwright's Chromium.
- * Chrome and Edge no longer load unpacked extensions from the command line, so this needs
- * `npx playwright install --no-shell chromium` once.
- */
-const extensionDir = fileURLToPath(new URL('../apps/extension/.output/chrome-mv3', import.meta.url));
+import { box, expect, openPanel, test } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
 declare const chrome: {
-  runtime: { getManifest(): { permissions?: string[] } };
+  runtime: { getManifest(): { permissions?: string[]; host_permissions?: string[]; content_scripts?: { matches: string[] }[] } };
   sidePanel: { getPanelBehavior(): Promise<{ openPanelOnActionClick?: boolean }> };
 };
 
-const test = base.extend<{ context: BrowserContext; extensionId: string }>({
-  context: async ({}, use) => {
-    const context = await chromium.launchPersistentContext('', {
-      channel: 'chromium',
-      args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
-    });
-    await use(context);
-    await context.close();
-  },
-  extensionId: async ({ context }, use) => {
-    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
-    await use(new URL(worker.url()).host);
-  },
-});
-
-/** The textarea in the panel section with this heading id */
-const box = (page: Page, heading: string) => page.locator(`section[aria-labelledby="${heading}"] textarea`);
-
-async function openPanel(page: Page, extensionId: string) {
-  // The side panel page, opened in a tab: the toolbar button cannot be clicked from a test
+test('opens the side panel from the toolbar button and reaches only the three AI sites', async ({ page, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);
-  await expect(page.getByRole('status')).toContainText('준비됨');
-}
-
-test('opens the side panel from the toolbar button and asks for no other permission', async ({ page, extensionId }) => {
-  await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);
-  const { permissions, behavior } = await page.evaluate(async () => ({
-    permissions: chrome.runtime.getManifest().permissions,
+  const { manifest, behavior } = await page.evaluate(async () => ({
+    manifest: chrome.runtime.getManifest(),
     behavior: await chrome.sidePanel.getPanelBehavior(),
   }));
-  expect(permissions).toEqual(['sidePanel']);
+  expect(manifest.permissions).toEqual(['sidePanel', 'offscreen', 'storage']);
+  expect(manifest.host_permissions).toBeUndefined();
+  expect(manifest.content_scripts?.flatMap((c) => c.matches)).toEqual([
+    'https://chatgpt.com/*',
+    'https://claude.ai/*',
+    'https://gemini.google.com/*',
+  ]);
   expect(behavior.openPanelOnActionClick).toBe(true);
 });
 

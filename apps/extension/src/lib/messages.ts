@@ -1,0 +1,96 @@
+/**
+ * Messages between the parts of the extension.
+ *
+ * - The offscreen document runs the detectors (rules and the NER model in a worker), once for the
+ *   whole browser, so the side panel and paste masking share one copy of the model.
+ * - The background script creates the offscreen document, routes requests to it and owns the mapping,
+ *   which it keeps in chrome.storage.session (memory only, cleared when the browser closes).
+ * - The side panel and the content scripts on AI sites talk to the background script.
+ */
+import { browser, type Browser } from 'wxt/browser';
+import type { Span } from '@hahoe/core';
+import type { ModelState } from './panel';
+
+/** Requests to the background script, with what each one answers */
+export interface Requests {
+  /** Start the model early. Answers the model state. */
+  warmup: { req: { type: 'warmup' }; res: { model: ModelState } };
+  /**
+   * Find spans for the side panel without waiting for the model. Each panel sends its own channel id;
+   * spans is null when a newer text from the same panel replaced this one.
+   */
+  detect: {
+    req: { type: 'detect'; text: string; dictionary: string; channel: string };
+    res: { spans: Span[] | null; model: ModelState };
+  };
+  /** Mask pasted text with the stored mapping, waiting for the model first */
+  paste: { req: { type: 'paste'; text: string }; res: { masked: string; count: number; model: ModelState } };
+  /** Mask text with the chosen spans and add its placeholders to the stored mapping */
+  commit: { req: { type: 'commit'; text: string; spans: Span[] }; res: { masked: string } };
+  /** Forget the stored mapping */
+  reset: { req: { type: 'reset' }; res: Record<string, never> };
+}
+
+export type Request = Requests[keyof Requests]['req'];
+
+/** The only requests content scripts on AI sites may send. They never get the mapping back. */
+export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste']);
+
+/** Requests from the background script to the offscreen document */
+export type OffscreenRequest =
+  | { target: 'offscreen'; type: 'status' }
+  | { target: 'offscreen'; type: 'detect'; text: string; dictionary: string; channel: string; waitForModel: boolean };
+
+/** Sent by the offscreen document to every extension page when the model state changes */
+export interface ModelStatus {
+  type: 'model-status';
+  model: ModelState;
+}
+
+/** Errors do not cross the message boundary, so handlers answer with this instead */
+interface Failure {
+  error: string;
+}
+
+const failed = (res: unknown): res is Failure => typeof res === 'object' && res !== null && 'error' in res;
+
+export async function ask<K extends keyof Requests>(req: Requests[K]['req'] & { type: K }): Promise<Requests[K]['res']> {
+  const res: unknown = await browser.runtime.sendMessage(req);
+  if (failed(res)) throw new Error(res.error);
+  return res as Requests[K]['res'];
+}
+
+/** Ask the offscreen document, retrying while it is still starting up and has no listener yet. */
+export async function askOffscreen<R>(req: OffscreenRequest): Promise<R> {
+  for (let attempt = 1; ; attempt++) {
+    let res: unknown;
+    try {
+      res = await browser.runtime.sendMessage(req);
+    } catch (err) {
+      // The document exists but has not added its listener yet
+      if (!/Receiving end does not exist|message port closed/.test(String(err)) || attempt >= 50) throw err;
+    }
+    if (failed(res)) throw new Error(res.error);
+    if (res !== undefined) return res as R;
+    if (attempt >= 50) throw new Error('The offscreen document did not answer');
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
+/**
+ * Answer runtime messages that `accept` picks with an async handler.
+ * Chrome keeps the channel open only if the listener returns true and calls sendResponse later.
+ */
+export function serve<M>(
+  accept: (msg: unknown) => msg is M,
+  handle: (msg: M, sender: Browser.runtime.MessageSender) => Promise<unknown>,
+): void {
+  browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (!accept(msg)) return false;
+    handle(msg, sender).then(sendResponse, (err: unknown) => {
+      console.error(err);
+      sendResponse({ error: err instanceof Error ? err.message : String(err) } satisfies Failure);
+    });
+    return true;
+  });
+}
