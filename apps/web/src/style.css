@@ -99,14 +99,19 @@ a {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 220px;
   align-items: center;
   gap: 32px 64px;
-  padding: 40px 0 56px;
+  padding: 24px 0 32px;
+}
+
+/* Lines break between phrases, never between an object and its verb */
+.hero h1 span {
+  white-space: nowrap;
 }
 
 .hero h1 {
-  font-size: 48px;
+  font-size: clamp(36px, 4.2vw, 48px);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.035em;
@@ -121,7 +126,7 @@ a {
   line-height: 1.6;
 }
 
-/* A sample sentence. Each value gets its mask: an indigo tag laid over it, as the AI will see it. */
+/* A sample sentence. Each value folds away and its tag takes the place, so the line ends as the AI reads it. */
 .demo {
   max-width: 34em;
   margin-top: 32px;
@@ -132,37 +137,50 @@ a {
 }
 
 .v {
-  position: relative;
   white-space: nowrap;
+}
+
+/* The resting state is the masked one, so without motion the page shows the end */
+.v > span,
+.v::after {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.v > span {
+  max-width: 0;
+  animation: fold 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s backwards;
 }
 
 .v::after {
   content: attr(data-tag);
-  position: absolute;
-  inset: -1px -1px;
-  display: grid;
-  place-items: center;
+  max-width: 6em;
+  padding: 0 5px;
   border-radius: 4px;
   background: var(--indigo);
   color: var(--on-indigo);
   font-size: 0.8em;
   font-weight: 700;
-  transform-origin: left center;
-  animation: mask-on 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both;
+  line-height: 2.25;
+  animation: mask-on 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s backwards;
 }
 
+.v + .v > span,
 .v + .v::after {
   animation-delay: 1.25s;
 }
 
+@keyframes fold {
+  from {
+    max-width: 12em;
+  }
+}
+
 @keyframes mask-on {
   from {
-    transform: scaleX(0);
-    color: transparent;
-  }
-
-  60% {
-    color: transparent;
+    max-width: 0;
+    padding: 0;
   }
 }
 
@@ -718,14 +736,14 @@ footer {
 
 @media (max-width: 760px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-columns: minmax(0, 1fr) 92px;
     align-items: start;
     gap: 16px 20px;
-    padding: 28px 0 40px;
+    padding: 20px 0 32px;
   }
 
   .hero h1 {
-    font-size: 30px;
+    font-size: clamp(22px, 6.8vw, 30px);
   }
 
   .lede,
