@@ -68,8 +68,13 @@ let runId = 0;
 const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
 
-function setStatus(text: string, state: 'busy' | 'ready' | 'error') {
-  els.status.textContent = text;
+/** The status at the top right: what is going on, then what it means for finding */
+function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'error') {
+  const head = document.createElement('strong');
+  head.textContent = title;
+  const rest = document.createElement('span');
+  rest.textContent = detail;
+  els.status.replaceChildren(head, rest);
   els.status.dataset.state = state;
 }
 
@@ -124,7 +129,7 @@ async function findSpans(text: string): Promise<Span[]> {
     console.error(err);
     model = null;
     modelState = 'failed';
-    setStatus('탐지 모델이 멈춰서 규칙으로만 찾습니다', 'error');
+    setStatus('규칙으로만 찾는 중', '탐지 모델이 멈췄습니다. 페이지를 새로고침하면 다시 불러옵니다.', 'error');
     return detectAll(text, base);
   }
 }
@@ -174,9 +179,12 @@ function renderMapping() {
   els.mappingBody.replaceChildren(
     ...committed.entries.map((e) => {
       const tr = document.createElement('tr');
-      for (const v of [e.tag, e.original, label(e.type)]) {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = e.tag;
+      for (const v of [tag, e.original, label(e.type)]) {
         const td = document.createElement('td');
-        td.textContent = v;
+        td.append(v);
         tr.append(td);
       }
       return tr;
@@ -253,19 +261,19 @@ function debounce(fn: () => void, ms: number) {
 async function loadModel() {
   try {
     const offline = await offlineReady((state) => {
-      if (state === 'saving') setStatus('탐지 모델 받는 중 · 다음부터는 인터넷 없이 열립니다', 'busy');
+      if (state === 'saving') setStatus('탐지 모델 받는 중', '처음 한 번만 받고, 다음부터는 인터넷 없이 열립니다.', 'busy');
     });
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
     // total, and without a service worker that downloads the model twice. The service worker does the
     // real download anyway, before this call.
     model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
     modelState = 'ready';
-    setStatus('준비됨 · 규칙과 탐지 모델이 이 기기에서 돌아갑니다', 'ready');
+    setStatus('준비됨', '규칙과 탐지 모델이 이 기기에서 돌아갑니다.', 'ready');
     void runDetection();
   } catch (err) {
     console.error(err);
     modelState = 'failed';
-    setStatus('탐지 모델을 불러오지 못해 규칙으로만 찾습니다', 'error');
+    setStatus('규칙으로만 찾는 중', '탐지 모델을 불러오지 못했습니다. 이름과 주소는 찾지 못합니다.', 'error');
     updateMaskedNote();
   }
 }
@@ -310,5 +318,5 @@ els.reset.addEventListener('click', () => {
 buildTypeOptions();
 renderMapping();
 updateMaskedNote();
-setStatus('탐지 모델 준비 중 · 그동안 규칙으로 찾습니다', 'busy');
+setStatus('탐지 모델 준비 중', '그동안 규칙으로 찾습니다.', 'busy');
 void loadModel();
