@@ -43,6 +43,8 @@ function sharedFiles(): { absoluteSrc: string; relativeDest: string }[] {
 
 export default defineConfig({
   srcDir: 'src',
+  // WXT looks for public/ next to this file unless told otherwise; the icons and notices live in src/public
+  publicDir: 'src/public',
   modules: ['@wxt-dev/module-svelte'],
   // Explicit imports only, so every file says where its names come from
   imports: false,

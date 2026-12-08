@@ -3,7 +3,14 @@ import { box, expect, openPanel, showTab, test } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
 declare const chrome: {
-  runtime: { getManifest(): { permissions?: string[]; host_permissions?: string[]; content_scripts?: { matches: string[] }[] } };
+  runtime: {
+    getManifest(): {
+      permissions?: string[];
+      host_permissions?: string[];
+      content_scripts?: { matches: string[] }[];
+      icons?: Record<string, string>;
+    };
+  };
   sidePanel: { getPanelBehavior(): Promise<{ openPanelOnActionClick?: boolean }> };
 };
 
@@ -15,6 +22,10 @@ test('opens the side panel from the toolbar button and reaches only the three AI
   expect(manifest.host_permissions).toEqual(sites);
   // The paste script and the clipboard watcher in the page's world
   expect(manifest.content_scripts?.map((c) => c.matches)).toEqual([sites, sites]);
+  // The icons and the notices the panel links to ship with the extension (from src/public)
+  expect(Object.keys(manifest.icons ?? {})).toEqual(['16', '32', '48', '128']);
+  const notices = await page.evaluate(async () => (await fetch('/third-party-notices.txt')).text());
+  for (const name of ['koelectra-ko-pii-ner', 'Transformers.js', 'ONNX Runtime', 'Svelte', 'Pretendard']) expect(notices).toContain(name);
   // Set by the background script as it starts, which may still be under way
   await expect
     .poll(() => page.evaluate(async () => (await chrome.sidePanel.getPanelBehavior()).openPanelOnActionClick))
