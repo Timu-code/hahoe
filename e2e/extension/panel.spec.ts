@@ -55,6 +55,15 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   await expect(box(page, 'h-restored')).toHaveValue(
     '홍길동은 010-1234-5678로 안내 문자를 받으시게 됩니다. 이서연이 담당합니다. [이름9]도 참고',
   );
+
+  // Clearing the mapping asks first, since answers that use it could no longer be restored
+  await showTab(page, '대응표');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '취소' }).click();
+  await expect(page.locator('tbody')).toContainText('홍길동');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '지우기' }).click();
+  await expect(page.locator('tbody')).toHaveCount(0);
   expect(external).toEqual([]);
 });
 

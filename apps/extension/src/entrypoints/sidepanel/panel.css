@@ -375,3 +375,21 @@ footer a {
 .tabpanel[hidden] {
   display: none;
 }
+
+.confirm {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.confirm p {
+  margin: 0;
+}
+
+.confirm .actions {
+  display: flex;
+  gap: 6px;
+}

@@ -157,7 +157,11 @@
     setTimeout(() => (copied = ''), 1200);
   }
 
+  /** Asking before the mapping is cleared: answers that use it could no longer be restored */
+  let confirmingReset = $state(false);
+
   async function reset() {
+    confirmingReset = false;
     await ask({ type: 'reset' });
     overrides.clear();
     answer = '';
@@ -338,8 +342,22 @@
 <section class="pane" aria-labelledby="h-mapping">
   <div class="pane-head">
     <h2 id="h-mapping">대응표</h2>
-    <button type="button" class="ghost" onclick={() => void reset()}>새로 시작</button>
+    <button
+      type="button"
+      class="ghost"
+      onclick={() => (committed.size > 0 ? (confirmingReset = true) : void reset())}
+      disabled={confirmingReset}>새로 시작</button
+    >
   </div>
+  {#if confirmingReset}
+    <div class="confirm" role="alert">
+      <p>대응표를 지울까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
+      <div class="actions">
+        <button type="button" class="primary" onclick={() => void reset()}>지우기</button>
+        <button type="button" class="ghost" onclick={() => (confirmingReset = false)}>취소</button>
+      </div>
+    </div>
+  {/if}
   {#if committed.size > 0}
     <table>
       <thead>
