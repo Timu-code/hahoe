@@ -61,9 +61,9 @@ const results = [
 ];
 
 const md = report(setName, [
-  `- 문서 ${docs.length}개, 가려야 할 곳 ${results[0]!.occurrences.length}곳 (모두 합성 데이터)`,
+  `- 합성 문서 ${docs.length}개, 가릴 곳 ${results[0]!.occurrences.length}곳. 번호는 모두 체크섬만 맞춘 가짜 값이다.`,
   `- 탐지 모델: \`${MODEL_ID}\` @ \`${MODEL_REVISION.slice(0, 7)}\` (q8)`,
-  '- 기본으로 가리는 종류만 센다. 기준은 `eval/score.ts` 맨 위 설명 참고.',
+  '- 기본으로 가리는 종류만 센다. 각 열의 뜻은 [평가 문서](../../docs/evaluation.md)에 있다.',
 ], results);
 mkdirSync(here('./results'), { recursive: true });
 writeFileSync(here(`./results/${setName}.md`), md);
