@@ -26,14 +26,16 @@ npm run eval        # 평가 (evaluation.md 참고)
 npm run build       # 배포본 만들기: apps/web/dist, CSP는 배포본에만 들어간다
 npm run build:extension   # 크롬 확장 만들기: apps/extension/.output/chrome-mv3
 npm run preview     # 배포본 열기
-npm run e2e         # 배포본을 세 브라우저로 시험 (먼저 build)
+npm run e2e         # 배포본을 세 브라우저로, 확장을 Chromium으로 시험 (먼저 build, build:extension)
 ```
 
 ## E2E 테스트
 
-`e2e/`의 테스트는 설치된 Google Chrome과 Playwright의 Firefox, WebKit(Safari의 엔진)을 쓴다.
+`e2e/`의 테스트는 설치된 Google Chrome과 Playwright의 Firefox, WebKit(Safari의 엔진)을 쓴다.\
+확장은 Playwright의 Chromium에 불러와 시험한다. Chrome과 Edge는 명령줄로 확장을 불러오지 않는다.
 
 - Firefox와 WebKit은 처음 한 번 `npx playwright install firefox webkit`으로 받는다.
+- 확장용 Chromium은 처음 한 번 `npx playwright install --no-shell chromium`으로 받는다.
 - 한 브라우저만 돌리려면 `npm run e2e -- --project=chrome`처럼 쓴다.
 
 확인하는 것:
@@ -44,6 +46,7 @@ npm run e2e         # 배포본을 세 브라우저로 시험 (먼저 build)
 - 모델과 실행 파일을 한 번만 받는지, 서버가 꺼져도 다시 열리고 탐지되는지
 - 서비스 워커가 없을 때도 모델을 한 번만 받는지
 - 탐지 모델을 불러오지 못하면 가린 글 아래에 경고가 뜨는지
+- 확장: 권한이 사이드 패널뿐인지, 확장 안의 모델로 가리고 되돌리는지, CSP가 확장 밖으로 나가는 요청을 막는지
 
 ## 크롬 확장
 

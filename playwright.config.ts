@@ -3,9 +3,11 @@ import { defineConfig } from '@playwright/test';
 const port = Number(process.env.E2E_PORT ?? 4180);
 
 /**
- * End-to-end tests of the built page (run `npm run build` first).
+ * End-to-end tests of the built page (run `npm run build` first) and of the built extension
+ * (run `npm run build:extension` first).
  * The chrome project uses the installed Google Chrome, so it needs no Playwright browser download.
- * firefox and webkit need `npx playwright install firefox webkit` first.
+ * firefox and webkit need `npx playwright install firefox webkit` first, and the extension project
+ * `npx playwright install --no-shell chromium`.
  * Tests share one server whose request counts they read, so they run one at a time.
  */
 export default defineConfig({
@@ -21,10 +23,12 @@ export default defineConfig({
     headless: true,
   },
   projects: [
-    { name: 'chrome', use: { browserName: 'chromium', channel: 'chrome' } },
-    { name: 'firefox', use: { browserName: 'firefox' } },
+    { name: 'chrome', testIgnore: 'extension.spec.ts', use: { browserName: 'chromium', channel: 'chrome' } },
+    { name: 'firefox', testIgnore: 'extension.spec.ts', use: { browserName: 'firefox' } },
     // Playwright's WebKit, the engine of Safari. It is not Safari itself, least of all on Windows.
-    { name: 'webkit', use: { browserName: 'webkit' } },
+    { name: 'webkit', testIgnore: 'extension.spec.ts', use: { browserName: 'webkit' } },
+    // Playwright's Chromium: Chrome and Edge no longer load unpacked extensions from the command line
+    { name: 'extension', testMatch: 'extension.spec.ts', use: { browserName: 'chromium', channel: 'chromium' } },
   ],
   webServer: {
     command: 'node e2e/serve.mjs',

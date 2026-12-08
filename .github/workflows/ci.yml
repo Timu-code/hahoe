@@ -72,11 +72,13 @@ jobs:
         run: npm run build
       - name: Build the Chrome extension
         run: npm run build:extension
-      - name: Install Firefox and WebKit for the end-to-end tests
+      - name: Install Firefox, WebKit and Chromium for the end-to-end tests
         # Linux only, to save minutes. Chrome is preinstalled on the runner; Playwright builds of
         # Firefox and WebKit (the engine of Safari) are downloaded with the system libraries they need.
+        # The extension runs in Playwright's Chromium, since Chrome no longer loads unpacked extensions
+        # from the command line.
         if: runner.os == 'Linux'
-        run: npx playwright install --with-deps firefox webkit
-      - name: End-to-end test (Chrome, Firefox, WebKit)
+        run: npx playwright install --with-deps --no-shell firefox webkit chromium
+      - name: End-to-end test (Chrome, Firefox, WebKit, extension)
         if: runner.os == 'Linux'
         run: npm run e2e
