@@ -3,15 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="AI 채팅에 붙여넣기 전에 개인정보를 이 기기 안에서 가리고, 답변은 원래대로 되돌립니다." />
-    <link rel="icon" href="data:," />
+    <meta name="description" content="AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다." />
+    <!-- Inline so the icon never costs a request: the page must work offline and send nothing it does not need -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238a3a28'/><path d='M25 15h-9v34h9M39 15h9v34h-9' fill='none' stroke='%23fffaf5' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/><rect x='26' y='28' width='12' height='8' rx='4' fill='%23f0d6c6'/></svg>"
+    />
     <title>Hahoe · 붙여넣기 전에 개인정보 가리기</title>
   </head>
   <body>
     <header class="top">
       <div class="brand">
         <h1>Hahoe</h1>
-        <p>AI에 붙여넣기 전에 개인정보를 가리고, 답변은 원래대로 되돌립니다.</p>
+        <p>AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.</p>
       </div>
       <p class="status" id="status" role="status" data-state="busy">탐지 모델 준비 중</p>
     </header>
@@ -80,10 +84,8 @@
     </section>
 
     <footer>
-      <p>
-        모든 처리는 이 브라우저 안에서 합니다. 탐지 모델(14.7MB)과 실행 파일은 이 사이트에서 받아 브라우저에 저장하고,
-        다음부터는 인터넷 없이도 열립니다. 입력한 글은 어디에도 보내지 않으며, 개발자 도구의 네트워크 탭에서 확인할 수 있습니다.
-      </p>
+      <p>모든 처리는 이 브라우저 안에서 합니다. 입력한 글은 어디에도 보내지 않으며, 개발자 도구의 네트워크 탭에서 확인할 수 있습니다.</p>
+      <p>탐지 모델(14.7MB)과 실행 파일은 처음 열 때 이 사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.</p>
       <p>모든 개인정보를 찾는다고 보장하지 않습니다. 보내기 전에 가린 글을 한 번 더 확인하세요.</p>
       <p>
         <a href="https://github.com/Timu-code/hahoe">소스 코드</a> ·

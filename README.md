@@ -86,6 +86,12 @@ npm run dev           # http://localhost:5173
 
 테스트, 평가, 빌드 명령과 폴더 구성은 [개발 문서](docs/development.md)에 있다.
 
+## 이슈
+
+- 놓친 곳, 잘못 가린 곳, 버그는 [이슈](https://github.com/Timu-code/hahoe/issues/new/choose)로 알려 주면 된다.\
+  **실제 개인정보 대신 같은 꼴의 가짜 값으로 적어 주기 바란다.**
+- 원문이 브라우저 밖으로 나가는 것 같은 보안 문제는 공개 이슈 대신 [보안 정책](SECURITY.md)을 따른다.
+
 ## 라이선스
 
 코드는 [MIT](LICENSE).
