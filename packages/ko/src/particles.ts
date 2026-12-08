@@ -79,6 +79,20 @@ const PAIRS: readonly Pair[] = [
 
 const isBoundary = (ch: string | undefined) => ch === undefined || !/[\p{L}\p{N}]/u.test(ch);
 
+/** Length of a form of `p` that holds both choices at the start of `following`, or 0 */
+function hedgedLength(p: Pair, following: string): number {
+  const { withFinal: a, withoutFinal: b } = p;
+  const forms = [`${a}(${b})`, `${b}(${a})`, `(${a})${b}`, `(${b})${a}`];
+  // (으)로, (이)라: the part only a final consonant needs, in brackets
+  if (a.endsWith(b)) forms.push(`(${a.slice(0, -b.length)})${b}`);
+  for (const form of forms) {
+    if (!following.startsWith(form)) continue;
+    if (p.needsBoundary && !isBoundary(following[form.length])) continue;
+    return form.length;
+  }
+  return 0;
+}
+
 /**
  * Make the particle right after a restored value agree with the value's final sound.
  * e.g. restoring "[이름1]가 왔다" with 홍길동 gives "홍길동이 왔다".
@@ -86,16 +100,22 @@ const isBoundary = (ch: string | undefined) => ch === undefined || !/[\p{L}\p{N}
 export function adjustFollowing(restored: string, following: string): Replacement | null {
   const sound = finalSound(restored);
   if (!sound) return null;
+  const want = (p: Pair) =>
+    sound === 'none' || (sound === 'rieul' && p.rieulTakesWithout) ? p.withoutFinal : p.withFinal;
+  // Both forms at once, as the AI writes when it cannot tell the final sound: 을(를), 이(가), (으)로, (이)라.
+  // Checked first, since 을(를) also starts with 을.
+  for (const p of PAIRS) {
+    const length = hedgedLength(p, following);
+    if (length > 0) return { length, text: want(p) };
+  }
   for (const p of PAIRS) {
     for (const form of [p.withFinal, p.withoutFinal]) {
       if (!following.startsWith(form)) continue;
       if (p.needsBoundary && !isBoundary(following[form.length])) continue;
-      const want =
-        sound === 'none' || (sound === 'rieul' && p.rieulTakesWithout) ? p.withoutFinal : p.withFinal;
-      if (form === want) return null;
+      if (form === want(p)) return null;
       if (p.keepLongAfterVowel && form === p.withFinal) return null;
       if (p.fixLongOnly && form === p.withoutFinal) return null;
-      return { length: form.length, text: want };
+      return { length: form.length, text: want(p) };
     }
   }
   return null;

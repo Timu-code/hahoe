@@ -50,6 +50,24 @@ describe('adjustFollowing', () => {
     expect(r?.text).toBe(want);
   });
 
+  // Both forms at once, as the AI writes when it cannot tell how a placeholder ends
+  it.each([
+    ['gildong.hong@example.com', '(으)로 드릴', '으로', 4],
+    ['서울', '(으)로 가', '로', 4],
+    ['홍길동', '을(를) 불러', '을', 4],
+    ['김민수', '를(을) 불러', '를', 4],
+    ['김민수', '이(가) 왔다', '가', 4],
+    ['홍길동', '(이)가 왔다', '이', 4],
+    ['김민수', '(은)는', '는', 4],
+    ['홍길동', '은(는)', '은', 4],
+    ['김민수', '과(와) 함께', '와', 4],
+    ['홍길동', '(이)라고 했다', '이라', 4],
+    ['김민수', '(이)랑', '랑', 4],
+    ['김민수', '(이)고 연락처는', '고', 4],
+  ])('%s + %s → %s', (word, following, want, length) => {
+    expect(adjustFollowing(word, following)).toEqual({ text: want, length });
+  });
+
   it.each([
     ['already correct', '홍길동', '이 왔다'],
     ['not a particle (이번)', '김민수', '이번 주'],
@@ -78,5 +96,7 @@ describe('Korean mask → restore', () => {
     // The AI picks particles from the placeholder's own final sound ([이름1] ends in 일, a final ㄹ)
     const answer = '[이름1]은 일정을, [이름2]는 예산을 맡고 [이름1]이 [이름2]를 돕습니다.';
     expect(restore(answer, session).text).toBe('김민수는 일정을, 홍길동은 예산을 맡고 김민수가 홍길동을 돕습니다.');
+    // Unsure of the final sound, the AI may write both forms
+    expect(restore('[이름1](이)가 [이름2]을(를) 돕습니다.', session).text).toBe('김민수가 홍길동을 돕습니다.');
   });
 });
