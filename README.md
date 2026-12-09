@@ -42,6 +42,21 @@ Hahoe도 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻게 하
 
 자리표시자와 원래 값을 잇는 대응표는 탭의 메모리에만 있고, 탭을 닫으면 사라진다.
 
+## 크롬 확장
+
+같은 엔진을 크롬 확장에도 담았다. 페이지를 오가며 복사하지 않아도 된다.
+
+- **사이드 패널:** 툴바의 Hahoe 아이콘을 누르면 데모 페이지와 같은 화면이 옆에 열린다.
+- **붙여넣기 가리기:** ChatGPT, Claude, Gemini에 붙여넣거나 끌어다 놓는 글은 사이트에 닿기 전에 가린다.
+- **복사 되돌리기:** 그 사이트에서 답변을 복사하면 자리표시자를 원래 값으로 바꿔 클립보드에 넣는다.
+- 대응표는 브라우저 메모리에만 있어서, 브라우저를 닫거나 확장이 업데이트되면 사라진다.
+- 파일(문서, 이미지) 속 글은 가리지 않는다. 파일을 올리면 그때마다 알린다.
+
+아직 크롬 웹 스토어에는 없다.\
+[직접 실행](#직접-실행)처럼 내려받은 뒤 `npm run build:extension`으로 만들고,
+`chrome://extensions`에서 개발자 모드를 켠 다음 "압축해제된 확장 프로그램을 로드합니다"로 `apps/extension/.output/chrome-mv3`를 고른다.
+Chrome 116 이상이 필요하다.
+
 ## 찾는 개인정보
 
 | 분류 | 기본으로 가리는 것 |
@@ -97,4 +112,4 @@ npm run dev           # http://localhost:5173
 ## 라이선스
 
 코드는 [MIT](LICENSE).
-탐지 모델(Apache-2.0)과 실행 파일의 라이선스는 [NOTICE](NOTICE)와 [third-party-notices.txt](apps/web/public/third-party-notices.txt)에 있다.
+탐지 모델(Apache-2.0)과 실행 파일의 라이선스는 [NOTICE](NOTICE)와 제3자 고지(데모 [third-party-notices.txt](apps/web/public/third-party-notices.txt), 확장 [third-party-notices.txt](apps/extension/src/public/third-party-notices.txt))에 있다.

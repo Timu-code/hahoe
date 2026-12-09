@@ -64,7 +64,7 @@ npm run e2e         # 배포본을 세 브라우저로, 확장을 Chromium으로
 - **만들기:** `npm run fetch-model`을 한 번 한 뒤 `npm run build:extension`.\
   모델과 실행 파일은 `apps/web/public/`의 것을 확장 안에 그대로 넣어서, 확장은 아무것도 내려받지 않는다.
 - **불러오기:** Chrome의 `chrome://extensions`에서 개발자 모드를 켜고, "압축해제된 확장 프로그램을 로드합니다"로 `apps/extension/.output/chrome-mv3`를 고른다.\
-  툴바의 Hahoe 아이콘을 누르면 사이드 패널이 열린다.
+  툴바의 Hahoe 아이콘을 누르면 사이드 패널이 열린다. Chrome 116 이상이 필요하다(offscreen 문서를 찾는 `runtime.getContexts`).
 - **구조:**
   - `offscreen` 문서 하나가 규칙과 탐지 모델을 돌린다. 사이드 패널과 붙여넣기가 함께 써서 모델이 메모리에 한 번만 올라간다.
   - 모델은 메모리를 200MB쯤 쓴다. 그래서 AI 사이트에서는 사용자가 입력란을 누르거나 입력란에서 키를 누를 때 비로소 불러오고, 대화를 읽기만 하면 불러오지 않는다.\
