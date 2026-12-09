@@ -71,6 +71,28 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   expect(external).toEqual([]);
 });
 
+test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  await page.getByRole('button', { name: '예시' }).click();
+  await expect(box(page, 'h-masked')).toHaveValue(/\[이름2\]/);
+  const values = page.locator('.preview mark');
+  await values.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(values.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(values.first()).toBeFocused();
+  await page.keyboard.press('End');
+  await page.keyboard.press(' ');
+  await expect(values.last()).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.preview mark[tabindex="0"]')).toHaveCount(1);
+
+  await page.keyboard.press('Tab');
+  await expect(values.last()).not.toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(values.last()).toBeFocused();
+});
+
 test('explains the detection status in a tooltip that Escape closes', async ({ page, extensionId }) => {
   await openPanel(page, extensionId);
   const tip = page.getByRole('tooltip');

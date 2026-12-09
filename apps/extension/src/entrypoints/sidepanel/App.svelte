@@ -18,6 +18,7 @@
     restoreAnswer,
     segments,
     spanTitle,
+    stepMark,
     type ModelState,
   } from '../../lib/panel';
   import { SITES } from '../../lib/sites';
@@ -121,6 +122,10 @@
     source = text;
     void runDetection();
   }
+
+  /** The found value that holds the preview's one stop in the tab order */
+  let rove = $state(0);
+  const roving = $derived(segs.some((s) => s.span === rove) ? rove : segs.find((s) => s.span !== undefined)?.span);
 
   function toggle(i: number) {
     const s = spans[i];
@@ -385,23 +390,30 @@
   </details>
   <h3 class="sub" id="h-found">찾은 곳 <span class="count" aria-live="polite">{spans.length ? `${spans.length}곳 중 ${draft.on}곳 가림` : ''}</span></h3>
   <!-- One line on purpose: the preview keeps white space, so template indentation would show -->
-  <div class="preview" role="group" aria-labelledby="h-found">{#if segs.length === 0}<span class="placeholder">원문을 넣으면 찾은 곳이 여기에 표시됩니다.</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
+  <div class="preview" role="group" aria-labelledby="h-found" aria-describedby="preview-hint">{#if segs.length === 0}<span class="placeholder">원문을 넣으면 찾은 곳이 여기에 표시됩니다.</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
           class={seg.on ? 'on' : 'off'}
           data-label={seg.label}
           role="button"
-          tabindex="0"
+          tabindex={seg.span === roving ? 0 : -1}
           aria-pressed={seg.on}
           title={spanTitle(seg.label, s.source, s.score, seg.on)}
           onclick={() => toggle(seg.span!)}
+          onfocus={() => (rove = seg.span!)}
           onkeydown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               toggle(seg.span!);
+              return;
+            }
+            const next = stepMark(e.currentTarget.parentElement!, e.currentTarget, e.key);
+            if (next) {
+              e.preventDefault();
+              next.focus();
             }
           }}>{seg.text}</mark
         >{/if}{/each}</div>
   {#if spans.length}
-    <p class="hint">표시된 곳을 누르면 가리기를 끄거나 켭니다. 같은 값은 모두 함께 바뀝니다.</p>
+    <p class="hint" id="preview-hint"><span class="hint-pointer">표시된 곳을 누르면 가리기를 끄거나 켭니다.</span><span class="hint-keys">Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</span> 같은 값은 모두 함께 바뀝니다.</p>
   {/if}
 </section>
 

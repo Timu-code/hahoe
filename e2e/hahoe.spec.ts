@@ -220,6 +220,30 @@ test('explains the detection status in a tooltip that Escape closes', async ({ p
   await expect(tip).toBeHidden();
 });
 
+test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await maskExample(page);
+  const values = page.locator('#preview mark');
+  await page.locator('.options summary').focus();
+  await page.keyboard.press('Tab');
+  await expect(values.first()).toBeFocused();
+  await expect(page.locator('#preview-hint')).toContainText('화살표 키');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(values.nth(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(values.last()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(values.last()).toHaveAttribute('aria-pressed', 'false');
+
+  // One Tab leaves the values, and coming back lands on the one used last
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#copy-masked')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(values.last()).toBeFocused();
+});
+
 test('lets the masked text box be dragged taller where it sits beside the steps', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');

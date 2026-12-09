@@ -123,3 +123,23 @@ export function maskedNote(
 
 /** Restoring needs the original value of every placeholder in the copied text. */
 export const COPY_CONFLICT = '대응표가 그사이 바뀌어 다른 자리표시자가 붙었습니다. 복사 버튼으로 다시 복사해 주세요.';
+
+/**
+ * The found value an arrow, Home or End key moves to. The values are one stop in the tab order, so a
+ * long text does not take dozens of Tab presses to get past.
+ */
+export function stepMark(root: Element, from: EventTarget | null, key: string): HTMLElement | undefined {
+  const marks = [...root.querySelectorAll<HTMLElement>('mark')];
+  const at = marks.indexOf(from as HTMLElement);
+  if (at < 0) return undefined;
+  const steps: Record<string, number> = {
+    ArrowRight: at + 1,
+    ArrowDown: at + 1,
+    ArrowLeft: at - 1,
+    ArrowUp: at - 1,
+    Home: 0,
+    End: marks.length - 1,
+  };
+  const to = steps[key];
+  return to === undefined ? undefined : marks[Math.max(0, Math.min(to, marks.length - 1))];
+}

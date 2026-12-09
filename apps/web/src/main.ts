@@ -157,6 +157,29 @@ function spanTitle(kind: string, source: Source, score: number, on: boolean): st
   return `${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
 }
 
+/**
+ * The found value an arrow, Home or End key moves to. The values are one stop in the tab order, so a
+ * long text does not take dozens of Tab presses to get past.
+ */
+function stepMark(root: Element, from: EventTarget | null, key: string): HTMLElement | undefined {
+  const marks = [...root.querySelectorAll<HTMLElement>('mark')];
+  const at = marks.indexOf(from as HTMLElement);
+  if (at < 0) return undefined;
+  const steps: Record<string, number> = {
+    ArrowRight: at + 1,
+    ArrowDown: at + 1,
+    ArrowLeft: at - 1,
+    ArrowUp: at - 1,
+    Home: 0,
+    End: marks.length - 1,
+  };
+  const to = steps[key];
+  return to === undefined ? undefined : marks[Math.max(0, Math.min(to, marks.length - 1))];
+}
+
+/** The found value that holds the preview's one stop in the tab order */
+let rove = 0;
+
 function render() {
   const text = scanned;
   els.preview.replaceChildren();
@@ -171,7 +194,7 @@ function render() {
     m.dataset.i = String(i);
     m.dataset.label = label(s.type);
     m.title = spanTitle(label(s.type), s.source, s.score, active);
-    m.tabIndex = 0;
+    m.tabIndex = i === rove ? 0 : -1;
     m.setAttribute('role', 'button');
     m.setAttribute('aria-pressed', String(active));
     els.preview.append(m);
@@ -179,6 +202,11 @@ function render() {
     if (active) on++;
   });
   if (pos < text.length) els.preview.append(text.slice(pos));
+  // A new text with fewer values: the first one takes the tab stop
+  if (rove >= spans.length && spans.length) {
+    rove = 0;
+    els.preview.querySelector<HTMLElement>('mark')!.tabIndex = 0;
+  }
   els.count.textContent = spans.length ? `${spans.length}곳 중 ${on}곳 가림` : '';
 
   pending = committed.clone();
@@ -355,7 +383,20 @@ els.preview.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     toggleSpan(e.target);
+    return;
   }
+  const next = stepMark(els.preview, e.target, e.key);
+  if (next) {
+    e.preventDefault();
+    next.focus();
+  }
+});
+// The value focused last keeps the tab stop
+els.preview.addEventListener('focusin', (e) => {
+  const mark = (e.target as HTMLElement).closest('mark');
+  if (!mark) return;
+  rove = Number(mark.dataset.i);
+  for (const m of els.preview.querySelectorAll('mark')) m.tabIndex = m === mark ? 0 : -1;
 });
 els.copyMasked.addEventListener('click', () => {
   commitSession();

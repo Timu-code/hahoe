@@ -1112,3 +1112,13 @@ footer {
     animation: none !important;
   }
 }
+
+/* While a value has keyboard focus, the hint names the keys */
+.hint-keys,
+.preview:has(mark:focus-visible) + .hint .hint-pointer {
+  display: none;
+}
+
+.preview:has(mark:focus-visible) + .hint .hint-keys {
+  display: inline;
+}
