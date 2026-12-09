@@ -365,8 +365,9 @@ a {
   padding-top: 20px;
 }
 
+/* Grows into that height from its own, so dragging the handle still makes it taller */
 .pane.masked textarea {
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 @media (min-width: 960px) {
@@ -590,6 +591,20 @@ input[type='text']:focus {
   outline-color: var(--ochre);
 }
 
+/* Scrollbars in the page's own colours: a muted thumb on no track, thin inside the boxes */
+:root {
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+}
+
+textarea,
+.preview {
+  scrollbar-width: thin;
+}
+
+.ai {
+  scrollbar-color: color-mix(in srgb, var(--on-indigo-muted) 45%, transparent) transparent;
+}
+
 /* Options */
 
 .options {
@@ -716,7 +731,12 @@ input[type='checkbox'] {
   font-size: 14px;
 }
 
+/* A found value moves to the next line whole rather than breaking at a hyphen; one longer than the
+   line still wraps inside. Its own line is 4px shorter, so its padding keeps the text's rhythm. */
 mark {
+  display: inline-block;
+  max-width: 100%;
+  line-height: calc(1.9em - 4px);
   padding: 2px 4px;
   border-radius: 4px;
   background: none;
