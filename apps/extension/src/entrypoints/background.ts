@@ -190,6 +190,10 @@ function allowed(req: Request, sender: Browser.runtime.MessageSender): boolean {
 export default defineBackground(() => {
   // The toolbar button opens the side panel instead of a popup
   void browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+  // Say what text Hahoe handles and where it stays, once, on install (not on updates)
+  browser.runtime.onInstalled.addListener(({ reason }) => {
+    if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/welcome.html') });
+  });
   void coverOpenTabs();
   browser.runtime.onMessage.addListener((msg: unknown, sender) => {
     const fromOffscreen = sender.id === browser.runtime.id && sender.url === browser.runtime.getURL(`/${OFFSCREEN}`);

@@ -18,6 +18,8 @@ export const test = base.extend<{ context: BrowserContext; extensionId: string }
       channel: 'chromium',
       args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
     });
+    // Out of the way of the tabs the tests open
+    await (await welcomePage(context)).close();
     await use(context);
     await context.close();
   },
@@ -28,6 +30,14 @@ export const test = base.extend<{ context: BrowserContext; extensionId: string }
 });
 
 export { expect };
+
+/** The welcome page the extension opens once, right after it is installed */
+export const isWelcome = (page: Page) => page.url().endsWith('/welcome.html');
+
+export async function welcomePage(context: BrowserContext): Promise<Page> {
+  await expect.poll(() => context.pages().some(isWelcome)).toBe(true);
+  return context.pages().find(isWelcome)!;
+}
 
 /** The textarea in the panel section with this heading id */
 export const box = (page: Page, heading: string) => page.locator(`section[aria-labelledby="${heading}"] textarea`);
@@ -46,8 +56,9 @@ export async function openPanel(page: Page, extensionId: string) {
  * Chromium with no extension yet, for tabs that are open before the extension is installed.
  * install() loads the built extension through the DevTools protocol, as installing or updating it
  * from chrome://extensions would; calling it again reloads the extension like an update.
+ * The welcome page the first install opens is closed, unless keepWelcome is set.
  */
-export async function launchWithoutExtension() {
+export async function launchWithoutExtension({ keepWelcome = false } = {}) {
   const profile = await mkdtemp(join(tmpdir(), 'hahoe-e2e-'));
   const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
@@ -62,6 +73,7 @@ export async function launchWithoutExtension() {
     socket.onerror = reject;
   });
   let nextId = 1;
+  let installs = 0;
   async function install(): Promise<string> {
     const id = nextId++;
     const reply = new Promise<{ result?: { id: string }; error?: { message: string } }>((resolve) => {
@@ -76,6 +88,7 @@ export async function launchWithoutExtension() {
     socket.send(JSON.stringify({ id, method: 'Extensions.loadUnpacked', params: { path: extensionDir } }));
     const { result, error } = await reply;
     if (!result) throw new Error(`Could not load the extension: ${error?.message}`);
+    if (installs++ === 0 && !keepWelcome) await (await welcomePage(context)).close();
     return result.id;
   }
   async function close() {
