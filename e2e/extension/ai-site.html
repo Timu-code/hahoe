@@ -120,6 +120,13 @@
         insertAtCaret(e.clipboardData.getData('text/plain'));
       });
 
+      // Like Gemini: drops are taken anywhere on the page (on when a test sets window.takeStrayDrops)
+      for (const type of ['dragover', 'drop']) {
+        document.addEventListener(type, (e) => {
+          if (window.takeStrayDrops && !editor.contains(e.target)) e.preventDefault();
+        });
+      }
+
       if (location.hostname === 'chatgpt.com') {
         editor.className = 'ProseMirror';
         editor.addEventListener('paste', handlesPaste);
