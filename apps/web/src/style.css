@@ -365,8 +365,9 @@ a {
   padding-top: 20px;
 }
 
+/* Grows into that height from its own, so dragging the handle still makes it taller */
 .pane.masked textarea {
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 @media (min-width: 960px) {

@@ -208,3 +208,13 @@ test('says what the closed options hold and goes back to the default kinds', asy
   await expect(meta).toHaveText('23종류와 말 2개 가림');
   await expect(page.getByRole('checkbox', { name: '주민번호' })).toBeFocused();
 });
+
+test('lets the masked text box be dragged taller where it sits beside the steps', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const masked = page.locator('#masked');
+  const before = (await masked.boundingBox())!.height;
+  // The resize handle sets the box's height; filling the column must not override it
+  await masked.evaluate((el, h) => (el.style.height = `${h}px`), before + 120);
+  expect(Math.round((await masked.boundingBox())!.height)).toBe(Math.round(before + 120));
+});
