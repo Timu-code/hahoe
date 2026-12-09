@@ -731,7 +731,12 @@ input[type='checkbox'] {
   font-size: 14px;
 }
 
+/* A found value moves to the next line whole rather than breaking at a hyphen; one longer than the
+   line still wraps inside. Its own line is 4px shorter, so its padding keeps the text's rhythm. */
 mark {
+  display: inline-block;
+  max-width: 100%;
+  line-height: calc(1.9em - 4px);
   padding: 2px 4px;
   border-radius: 4px;
   background: none;
