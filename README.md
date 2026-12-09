@@ -56,6 +56,7 @@ Hahoe도 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻게 하
 [직접 실행](#직접-실행)처럼 내려받은 뒤 `npm run build:extension`으로 만들고,
 `chrome://extensions`에서 개발자 모드를 켠 다음 "압축해제된 확장 프로그램을 로드합니다"로 `apps/extension/.output/chrome-mv3`를 고른다.
 Chrome 116 이상이 필요하다.
+확장이 다루는 글과 두는 곳은 [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html)에 적었다.
 
 ## 찾는 개인정보
 

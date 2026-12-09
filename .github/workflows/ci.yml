@@ -2,6 +2,7 @@
 # The NER model (14.7 MB) is fetched at a pinned revision and actually run, and the evaluation set is rerun.
 # Actions minutes count against the plan on a private repository (Windows 2x, macOS 10x),
 # so docs-only commits are skipped and a newer push to the same branch cancels the older run.
+# Actions are pinned to a commit, since a tag can be moved to other code. The comment names the release.
 name: CI
 
 on:
@@ -35,8 +36,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -45,7 +46,7 @@ jobs:
       - name: Type check
         run: npm run typecheck
       - name: Cache the NER model
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/web/public/models
           key: model-${{ runner.os }}-${{ hashFiles('scripts/fetch-model.mjs') }}

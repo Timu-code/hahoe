@@ -118,6 +118,25 @@ test('follows the system theme until one is chosen, then keeps the choice', asyn
   await context.close();
 });
 
+test('links a privacy policy that keeps the chosen theme and loads nothing from other origins', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, colorScheme: 'dark' });
+  const origin = new URL(baseURL!).origin;
+  const foreign: string[] = [];
+  context.on('request', (r) => {
+    if (!r.url().startsWith(origin) && !/^(blob|data):/.test(r.url())) foreign.push(r.url());
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.click('#theme');
+  await page.getByRole('link', { name: '개인정보처리방침' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('개인정보처리방침');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('link', { name: 'Hahoe 하회' }).click();
+  await expect(page.locator('#source')).toBeVisible();
+  expect(foreign).toEqual([]);
+  await context.close();
+});
+
 test('sends nothing to other origins and keeps the model worker under the page CSP', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   const foreign: string[] = [];

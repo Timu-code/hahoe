@@ -1,0 +1,141 @@
+/* The privacy policy: one column of prose on the demo's paper, under the same wordmark */
+
+.doc .wordmark {
+  width: fit-content;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.doc main {
+  max-width: 720px;
+  margin-top: 56px;
+  line-height: 1.75;
+}
+
+.doc h1 {
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.doc .meta {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.doc .lead {
+  margin-top: 32px;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.doc h2 {
+  margin-top: 48px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.doc main > * + :not(h2) {
+  margin-top: 12px;
+}
+
+.doc ul {
+  padding-left: 20px;
+}
+
+.doc li + li {
+  margin-top: 4px;
+}
+
+.doc dl {
+  margin-bottom: 0;
+}
+
+.doc dt {
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.doc dt:first-child {
+  margin-top: 0;
+}
+
+.doc dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.doc th,
+.doc td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc thead th {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* The mapping table's small muted headers are for column names only: here a row header names the row */
+.doc tbody th {
+  width: 30%;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .doc main {
+    margin-top: 40px;
+  }
+
+  .doc h1 {
+    font-size: 28px;
+  }
+
+  .doc .lead {
+    font-size: 17px;
+  }
+
+  /* Three columns do not fit: each row becomes a block, and every value says which column it is */
+  .doc thead {
+    display: none;
+  }
+
+  .doc table,
+  .doc tbody,
+  .doc tr,
+  .doc tbody th,
+  .doc td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .doc tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .doc td {
+    margin-top: 8px;
+  }
+
+  .doc td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+  }
+}

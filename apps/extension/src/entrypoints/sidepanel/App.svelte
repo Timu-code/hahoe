@@ -546,7 +546,10 @@
     <strong>모든 개인정보를 찾는다고 보장하지 않습니다</strong>
     보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.
   </p>
-  <p class="colophon"><a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a></p>
+  <p class="colophon">
+    <a href="https://timu-code.github.io/hahoe/privacy.html" target="_blank" rel="noreferrer">개인정보처리방침</a>
+    <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
+  </p>
 </footer>
 </div>
 
