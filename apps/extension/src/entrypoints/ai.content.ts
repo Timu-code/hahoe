@@ -16,7 +16,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
-import { caretAt, editableFrom, insert, isOurs, isPasteKey, realTarget, textOf } from '../lib/paste';
+import { caretAt, editableFrom, insert, isPasteKey, realTarget, textOf } from '../lib/paste';
 import { SITES } from '../lib/sites';
 import { watchSwitch } from '../lib/store';
 import { notify } from '../lib/toast';
@@ -180,9 +180,14 @@ export default defineContentScript({
       window.addEventListener('drop', (e) => note(e, e.dataTransfer), true);
     }
 
-    /** Pasted text, read now: it is gone once the event is over. Our own masked paste has none. */
+    /**
+     * Pasted text, read now: it is gone once the event is over. Only a real paste has any. A paste the
+     * page makes up (or our own masked one) is left to the page: the page already has its text, and
+     * masking it would let the page test guessed values against the mapping, since a value seen before
+     * comes back as its old placeholder, even one pasted on another site.
+     */
     function clipboardText(e: ClipboardEvent): string {
-      return isOurs(e) ? '' : textOf(e.clipboardData);
+      return e.isTrusted ? textOf(e.clipboardData) : '';
     }
 
     /**

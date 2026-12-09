@@ -155,6 +155,21 @@ const modelOpen = (context: BrowserContext) => () =>
     .serviceWorkers()[0]!
     .evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length > 0);
 
+test('leaves pastes that the page makes up itself to the page', async ({ page }) => {
+  await page.goto(SITES[0]!.home);
+  await paste(page, '#editor', '연락처 010-1234-5678');
+  await expect(page.locator('#editor')).toHaveText('연락처 [전화1]');
+  // The page already has the text of a paste it makes up. Masking it would show the page whether a
+  // guessed value is in the mapping, since a value seen before comes back as its old placeholder.
+  await page.locator('#editor').evaluate((el) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', ' 010-1234-5678');
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator('#editor')).toHaveText('연락처 [전화1] 010-1234-5678');
+  expect(await seen(page)).toEqual(['연락처 [전화1]', ' 010-1234-5678']);
+});
+
 test('loads the model only once the user heads for the chat box', async ({ context, page }) => {
   await page.goto(SITES[0]!.home);
   // Clicking outside a text box, as when reading a chat, is not enough
