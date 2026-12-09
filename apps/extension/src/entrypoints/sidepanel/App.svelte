@@ -385,7 +385,9 @@
             }
           }}>{seg.text}</mark
         >{/if}{/each}</div>
-  <p class="hint">표시된 곳을 누르면 가리기를 끄거나 켭니다. 같은 값은 모두 함께 바뀝니다.</p>
+  {#if spans.length}
+    <p class="hint">표시된 곳을 누르면 가리기를 끄거나 켭니다. 같은 값은 모두 함께 바뀝니다.</p>
+  {/if}
 </section>
 
 <section class="pane ai" aria-labelledby="h-masked">
