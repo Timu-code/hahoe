@@ -155,6 +155,27 @@ const modelOpen = (context: BrowserContext) => () =>
     .serviceWorkers()[0]!
     .evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] })).length > 0);
 
+test('stops a paste outside the chat box that the site would put in it', async ({ page }) => {
+  await page.goto(SITES[1]!.home);
+  await page.evaluate(() => ((window as unknown as { takeStrayPastes: boolean }).takeStrayPastes = true));
+  await page.evaluate((t) => navigator.clipboard.writeText(t), '연락처 010-1234-5678');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect.poll(() => toastText(page)).toContain('입력란을 누른 뒤 다시 붙여넣어 주세요');
+  expect(await seen(page)).toEqual([]);
+  await expect(page.locator('#editor')).not.toContainText('010-1234-5678');
+});
+
+test('masks a paste that the site moves into its chat box', async ({ page }) => {
+  await page.goto(SITES[0]!.home);
+  await page.evaluate(() => ((window as unknown as { focusOnPasteKey: boolean }).focusOnPasteKey = true));
+  await page.evaluate((t) => navigator.clipboard.writeText(t), '연락처 010-1234-5678');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect(page.locator('#editor')).toHaveText('연락처 [전화1]');
+  expect(await seen(page)).toEqual(['연락처 [전화1]']);
+});
+
 test('leaves pastes that the page makes up itself to the page', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');
