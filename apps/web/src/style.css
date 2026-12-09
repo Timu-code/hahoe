@@ -591,6 +591,20 @@ input[type='text']:focus {
   outline-color: var(--ochre);
 }
 
+/* Scrollbars in the page's own colours: a muted thumb on no track, thin inside the boxes */
+:root {
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+}
+
+textarea,
+.preview {
+  scrollbar-width: thin;
+}
+
+.ai {
+  scrollbar-color: color-mix(in srgb, var(--on-indigo-muted) 45%, transparent) transparent;
+}
+
 /* Options */
 
 .options {
