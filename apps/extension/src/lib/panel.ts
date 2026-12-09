@@ -3,7 +3,7 @@
  * TypeScript 7 cannot type-check .svelte files (svelte-check needs the TypeScript 5 API), so the
  * component only wires these functions to the screen.
  */
-import { mask, MaskSession, restore, type Span } from '@hahoe/core';
+import { mask, MaskSession, restore, type Source, type Span } from '@hahoe/core';
 import { label } from '@hahoe/ko';
 
 export type ModelState = 'loading' | 'ready' | 'failed';
@@ -72,6 +72,17 @@ export function restoreAnswer(answer: string, committed: MaskSession, draft: Mas
   if (r.unknown.length) note = `대응표에 없는 자리표시자는 그대로 두었습니다: ${[...new Set(r.unknown)].join(' ')}`;
   else if (answer) note = `${r.restored}곳을 되돌렸습니다.`;
   return { text: r.text, note };
+}
+
+/** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
+export function spanTitle(kind: string, source: Source, score: number, on: boolean): string {
+  const how =
+    source === 'model'
+      ? `탐지 모델이 찾음 (확신도 ${Math.round(score * 100)}%)`
+      : source === 'rule'
+        ? '규칙으로 찾음'
+        : '항상 가릴 말에 넣은 말';
+  return `${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
 }
 
 /** The status at the top of the panel: one line saying what is going on, then what it means for finding */

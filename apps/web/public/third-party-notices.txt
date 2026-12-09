@@ -1,4 +1,4 @@
-Hahoe 배포본(GitHub Pages)이 함께 내려보내는 제3자 구성 요소와 라이선스
+﻿Hahoe 배포본(GitHub Pages)이 함께 내려보내는 제3자 구성 요소와 라이선스
 Third-party components shipped with the Hahoe web build
 
 1. koelectra-ko-pii-ner (탐지 모델)
