@@ -1,76 +1,9 @@
-/*
- * Same tokens as the web page (apps/web/src/style.css), laid out for a narrow side panel.
- * 쪽빛 indigo marks what the AI sees, the masks' alder-wood ochre marks what is hidden, and 연지 rouge
- * is kept for warnings.
- */
+/* The side panel: the tokens (assets/tokens.css) laid out for a narrow panel */
 :root {
-  --paper: #f3f4f7;
-  --surface: #ffffff;
-  --ink: #171c33;
-  --muted: #5c6378;
-  --line: #d6d9e3;
-  --indigo: #1d2754;
-  --indigo-raised: #26316a;
-  --indigo-line: #414c8a;
-  --on-indigo: #eef0f8;
-  --on-indigo-muted: #aab2d6;
-  --ochre: #d9a13b;
-  --ochre-soft: #f6e2b8;
-  --ochre-ink: #3e2a05;
-  --ochre-label: #85600f;
-  --rouge: #b4322a;
-  --rouge-light: #ffb3a7;
-  --ok: #2f7a57;
-  /* Roles on the paper side, so the dark theme can swap them */
-  --accent: #1d2754;
-  --primary: #1d2754;
-  --primary-hover: #2b3775;
-  --on-primary: #eef0f8;
-  --ochre-hover: #e6b250;
-  --hover: rgb(23 28 51 / 0.06);
-  --tag: #1d2754;
-  --mark-bg: #f6e2b8;
-  --mark-ink: #3e2a05;
-  --mark-label: #85600f;
-  --danger: #b4322a;
-  --danger-hover: #9b2a23;
-  --switch-off: #b9bfcf;
-  --switch-on: #1d2754;
-
-  color-scheme: light dark;
-  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
   font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink);
-  background: var(--paper);
-  /* Korean breaks between words, as it is written; a long address or email still wraps */
-  word-break: keep-all;
-  overflow-wrap: break-word;
 }
 
-/* The side panel follows Chrome's light or dark mode. Tokens as on the web page (style.css). */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f1220;
-    --surface: #171b2d;
-    --ink: #e6e8f2;
-    --muted: #9ca3bd;
-    --line: #2c3252;
-    --rouge: #ff9384;
-    --ok: #52b788;
-    --accent: #aab4f0;
-    --primary: #e6e8f2;
-    --primary-hover: #ffffff;
-    --on-primary: #171c33;
-    --hover: rgb(230 232 242 / 0.08);
-    --tag: #2b3672;
-    --mark-bg: #45330f;
-    --mark-ink: #f6e2b8;
-    --mark-label: #e6b862;
-    --switch-off: #3d4466;
-    --switch-on: #6472d8;
-  }
-
   /* Light text on a dark ground looks heavier, so it is set a little lighter */
   textarea,
   input[type='text'] {
