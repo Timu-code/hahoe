@@ -87,6 +87,12 @@ describe('Korean rules', () => {
     ['"loginId":"sunny_day07"', 'USER_ID', 'sunny_day07'],
     ['login failed user=quiet_owl22', 'USER_ID', 'quiet_owl22'],
     ['Card VALID THRU 08/29', 'CARD_EXPIRY', '08/29'],
+    ['나 기독교라서 주말엔 시간이 없어', 'ATTRIBUTE', '기독교'],
+    ['저는 무교라 직접 가진 못했어요', 'ATTRIBUTE', '무교'],
+    ['한 분이 이슬람이라 급식을 따로 챙겨요', 'ATTRIBUTE', '이슬람'],
+    ['제가 독실한 천주교 집안이라', 'ATTRIBUTE', '천주교'],
+    ['저 새빛교회 다녔었는데', 'ATTRIBUTE', '새빛교회'],
+    ['저희 은혜교회 청년부 모임', 'ATTRIBUTE', '은혜교회'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
@@ -129,6 +135,7 @@ describe('Korean rules', () => {
     ['a firmware version', '펌웨어 버전 1.0.2.48'],
     ['a hex trace id', '"traceId":"a1b2c3d4e5f60718"'],
     ['a file name near 로그인', '로그인 화면 report2024.pdf 확인'],
+    ['a story about a religion', '불교 이야기를 다룬 책'],
   ])('does not match: %s', (_, text) => {
     expect(found(text)).toEqual([]);
   });
