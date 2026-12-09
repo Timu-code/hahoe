@@ -282,22 +282,23 @@
       <span>복사할 때 원래 값으로 되돌리기</span>
     </label>
   </div>
-  <div class="tabs" role="tablist" aria-label="패널 화면">
-    {#each TABS as t (t.id)}
-      <button
-        type="button"
-        role="tab"
-        id={`tab-${t.id}`}
-        aria-controls={`panel-${t.id}`}
-        aria-selected={tab === t.id}
-        tabindex={tab === t.id ? 0 : -1}
-        onclick={() => (tab = t.id)}
-        onkeydown={onTabKey}
-        >{t.label}{#if t.id === 'mapping' && committed.size > 0}{' '}<span class="count">{committed.size}</span>{/if}</button
-      >
-    {/each}
-  </div>
 </header>
+<!-- Out of the header, so the tabs stay at the top while the panel scrolls -->
+<div class="tabs" role="tablist" aria-label="패널 화면">
+  {#each TABS as t (t.id)}
+    <button
+      type="button"
+      role="tab"
+      id={`tab-${t.id}`}
+      aria-controls={`panel-${t.id}`}
+      aria-selected={tab === t.id}
+      tabindex={tab === t.id ? 0 : -1}
+      onclick={() => (tab = t.id)}
+      onkeydown={onTabKey}
+      >{t.label}{#if t.id === 'mapping' && committed.size > 0}{' '}<span class="count">{committed.size}</span>{/if}</button
+    >
+  {/each}
+</div>
 
 <div class="tabpanel" role="tabpanel" id="panel-mask" aria-labelledby="tab-mask" hidden={tab !== 'mask'}>
 
