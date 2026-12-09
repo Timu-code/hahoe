@@ -103,6 +103,23 @@
         insertAtCaret(e.clipboardData.getData('text/plain'));
       };
 
+      // Like ChatGPT: a paste key pressed outside the chat box moves the focus into it first
+      // (on when a test sets window.focusOnPasteKey)
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (window.focusOnPasteKey && (e.ctrlKey || e.metaKey) && e.code === 'KeyV' && !editor.contains(document.activeElement)) editor.focus();
+        },
+        true,
+      );
+      // Like Claude: a paste outside the chat box goes into it (on when a test sets window.takeStrayPastes)
+      document.addEventListener('paste', (e) => {
+        if (!window.takeStrayPastes || editor.contains(e.target)) return;
+        e.preventDefault();
+        editor.focus();
+        insertAtCaret(e.clipboardData.getData('text/plain'));
+      });
+
       if (location.hostname === 'chatgpt.com') {
         editor.className = 'ProseMirror';
         editor.addEventListener('paste', handlesPaste);
