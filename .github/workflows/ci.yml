@@ -12,6 +12,10 @@ on:
     paths-ignore: ['**.md', 'LICENSE', 'NOTICE']
   workflow_dispatch:
 
+# Tests only read the repository (and the model copy on its releases)
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
