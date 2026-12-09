@@ -116,7 +116,7 @@ test('says that files go to the site unmasked', async ({ page }, testInfo) => {
   });
   await page.click('#editor');
   await page.keyboard.press('ControlOrMeta+V');
-  await expect.poll(() => toastText(page)).toContain('파일 안의 글을 가리지 않습니다');
+  await expect.poll(() => toastText(page)).toContain('파일 안의 글은 가리지 않습니다');
 
   // Text that comes with an image, as from a spreadsheet, is masked and put in alone
   await page.reload();
@@ -137,7 +137,7 @@ test('says that files go to the site unmasked', async ({ page }, testInfo) => {
   const file = testInfo.outputPath('customer.txt');
   await writeFile(file, '홍길동 010-1234-5678');
   await drop(page, '#editor', '', [file]);
-  await expect.poll(() => toastText(page)).toContain('파일 안의 글을 가리지 않습니다');
+  await expect.poll(() => toastText(page)).toContain('파일 안의 글은 가리지 않습니다');
 });
 
 test('gives a value the same placeholder on every site', async ({ page }) => {
