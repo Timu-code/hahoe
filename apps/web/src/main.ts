@@ -8,7 +8,7 @@ import {
   type Source,
   type Span,
 } from '@hahoe/core';
-import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TIERS } from '@hahoe/ko';
+import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
 import { loadModelDetector } from './model-client';
 import { offlineReady } from './offline';
 
@@ -19,6 +19,8 @@ const els = {
   example: byId<HTMLButtonElement>('example'),
   clearSource: byId<HTMLButtonElement>('clear-source'),
   types: byId('types'),
+  typesDefault: byId<HTMLButtonElement>('types-default'),
+  optionsMeta: byId('options-meta'),
   dictionary: byId<HTMLInputElement>('dictionary'),
   count: byId('found-count'),
   preview: byId('preview'),
@@ -80,9 +82,10 @@ function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'err
   els.status.dataset.state = state;
 }
 
+const dictionaryWords = () => els.dictionary.value.split(/[,，\n]/).filter((w) => w.trim());
+
 function dictionaryDetector(): Detector {
-  const words = els.dictionary.value.split(/[,，\n]/).map((text) => ({ text }));
-  return createDictionaryDetector(words);
+  return createDictionaryDetector(dictionaryWords().map((text) => ({ text })));
 }
 
 /**
@@ -251,17 +254,17 @@ function toggleSpan(target: EventTarget | null) {
   els.preview.querySelector<HTMLElement>(`mark[data-i="${mark!.dataset.i}"]`)?.focus();
 }
 
+const typeBoxes = new Map<string, HTMLInputElement>();
+
+/** One set of boxes per group, so assistive tech reads the group's name with each box */
 function buildTypeOptions() {
-  const groups: [string, readonly string[]][] = [
-    ['그\u00a0자체로 사람을 특정하는 정보', TIERS.tier1],
-    ['다른 정보와 합치면 사람을 특정하는 정보', [...TIERS.tier2, 'BRN', 'CUSTOM']],
-    ['보통은 개인정보로 보지 않는 정보', TIERS.none],
-  ];
-  for (const [title, types] of groups) {
-    const head = document.createElement('div');
-    head.className = 'group';
-    head.textContent = title;
-    els.types.append(head);
+  for (const [title, types] of TYPE_GROUPS) {
+    const group = document.createElement('fieldset');
+    group.className = 'type-group';
+    const legend = document.createElement('legend');
+    legend.textContent = title;
+    const grid = document.createElement('div');
+    grid.className = 'type-grid';
     for (const t of types) {
       const box = document.createElement('input');
       box.type = 'checkbox';
@@ -269,14 +272,40 @@ function buildTypeOptions() {
       box.addEventListener('change', () => {
         if (box.checked) enabledTypes.add(t);
         else enabledTypes.delete(t);
+        syncOptions();
         render();
       });
+      typeBoxes.set(t, box);
       const lab = document.createElement('label');
       lab.append(box, label(t));
-      els.types.append(lab);
+      if (TYPE_HINTS[t]) lab.title = TYPE_HINTS[t];
+      grid.append(lab);
     }
+    group.append(legend, grid);
+    els.types.append(group);
   }
 }
+
+/** The closed options still say what they hold, and the way back to the defaults shows once they differ */
+function syncOptions() {
+  const on = [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
+  const words = dictionaryWords().length;
+  els.optionsMeta.textContent = words ? `${on}종류와 말 ${words}개 가림` : `${on}종류 가림`;
+  els.typesDefault.hidden = [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+}
+
+els.typesDefault.addEventListener('click', () => {
+  for (const [t, box] of typeBoxes) {
+    box.checked = DEFAULT_TYPES.has(t);
+    if (box.checked) enabledTypes.add(t);
+    else enabledTypes.delete(t);
+  }
+  syncOptions();
+  render();
+  // The button hides itself, so focus goes back to the list it changed
+  typeBoxes.values().next().value?.focus();
+  announce('가릴 종류를 기본값으로 되돌렸습니다');
+});
 
 function debounce(fn: () => void, ms: number) {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -313,7 +342,10 @@ const onEdit = () => {
   detectSoon();
 };
 els.source.addEventListener('input', onEdit);
-els.dictionary.addEventListener('input', onEdit);
+els.dictionary.addEventListener('input', () => {
+  syncOptions();
+  onEdit();
+});
 els.answer.addEventListener('input', renderRestore);
 els.preview.addEventListener('click', (e) => toggleSpan(e.target));
 els.preview.addEventListener('keydown', (e) => {
@@ -392,6 +424,7 @@ new MutationObserver(syncThemeButton).observe(root, { attributes: true, attribut
 syncThemeButton();
 
 buildTypeOptions();
+syncOptions();
 renderMapping();
 updateMaskedNote();
 syncCopyButtons();

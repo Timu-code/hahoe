@@ -188,3 +188,23 @@ test('downloads the model and runtime once, then opens and detects offline', asy
   await waitUntilReady(page);
   await maskExample(page);
 });
+
+test('says what the closed options hold and goes back to the default kinds', async ({ page }) => {
+  await page.goto('/');
+  const meta = page.locator('#options-meta');
+  const back = page.getByRole('button', { name: '기본값으로 되돌리기' });
+  await expect(meta).toHaveText('23종류 가림');
+
+  await page.locator('.options summary').click();
+  await expect(back).toBeHidden();
+  const name = page.getByRole('group', { name: '다른 정보와 합치면 사람을 특정하는 정보' }).getByRole('checkbox', { name: '이름' });
+  await name.uncheck();
+  await page.getByRole('textbox', { name: '항상 가릴 말' }).fill('새벽 프로젝트, 한빛상사');
+  await expect(meta).toHaveText('22종류와 말 2개 가림');
+
+  await back.click();
+  await expect(name).toBeChecked();
+  await expect(back).toBeHidden();
+  await expect(meta).toHaveText('23종류와 말 2개 가림');
+  await expect(page.getByRole('checkbox', { name: '주민번호' })).toBeFocused();
+});

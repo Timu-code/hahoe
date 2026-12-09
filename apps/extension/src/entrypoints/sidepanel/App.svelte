@@ -6,7 +6,7 @@
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
   import { MaskSession, type Span } from '@hahoe/core';
-  import { DEFAULT_TYPES, ko, label, TIERS } from '@hahoe/ko';
+  import { DEFAULT_TYPES, ko, label, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
   import { ask, type ModelStatus } from '../../lib/messages';
   import {
     COPY_CONFLICT,
@@ -29,11 +29,7 @@
 배송지: 서울특별시 마포구 독막로 999 3층
 홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
-  const GROUPS: [string, readonly string[]][] = [
-    ['그\u00a0자체로 사람을 특정하는 정보', TIERS.tier1],
-    ['다른 정보와 합치면 사람을 특정하는 정보', [...TIERS.tier2, 'BRN', 'CUSTOM']],
-    ['보통은 개인정보로 보지 않는 정보', TIERS.none],
-  ];
+  const SHOWN_TYPES = TYPE_GROUPS.flatMap(([, types]) => types);
   const SITE_NAMES = SITES.map((s) => s.name).join(', ');
   /** The panel is narrow, so its three jobs each get a tab instead of one long page */
   const TABS = [
@@ -198,6 +194,20 @@
     void store.setEnabledTypes(enabled);
   }
 
+  /** The closed options still say what they hold, and the way back to the defaults shows once they differ */
+  const typesOn = $derived(SHOWN_TYPES.filter((t) => enabled.has(t)).length);
+  const wordCount = $derived(dictionary.split(/[,，\n]/).filter((w) => w.trim()).length);
+  const typesAreDefault = $derived(SHOWN_TYPES.every((t) => enabled.has(t) === DEFAULT_TYPES.has(t)));
+  let typeList = $state<HTMLElement>();
+
+  async function resetTypes() {
+    for (const t of SHOWN_TYPES) setType(t, DEFAULT_TYPES.has(t));
+    announce('가릴 종류를 기본값으로 되돌렸습니다');
+    // The button hides itself, so focus goes back to the list it changed
+    await tick();
+    typeList?.querySelector('input')?.focus();
+  }
+
   onMount(() => {
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as ModelStatus | null)?.type !== 'model-status') return;
@@ -219,6 +229,8 @@
         dictionary = words;
         enabled.clear();
         for (const t of types) enabled.add(t);
+        // No box for the words always masked any more, so a choice stored before cannot hide them
+        enabled.add('CUSTOM');
         autoMask = mask;
         autoRestore = restore;
       },
@@ -299,25 +311,38 @@
   <textarea class="source" bind:value={source} oninput={onEdit} aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
   ></textarea>
   <details class="options">
-    <summary>가릴 종류와 항상 가릴 말</summary>
-    <div class="types">
-      {#each GROUPS as [title, types] (title)}
-        <div class="group">{title}</div>
-        {#each types as t (t)}
-          <label>
-            <input
-              type="checkbox"
-              checked={enabled.has(t)}
-              onchange={(e) => setType(t, e.currentTarget.checked)}
-            />{label(t)}
-          </label>
-        {/each}
+    <summary>
+      가릴 종류와 항상 가릴 말
+      <span class="summary-meta">{wordCount ? `${typesOn}종류와 말 ${wordCount}개 가림` : `${typesOn}종류 가림`}</span>
+    </summary>
+    <div class="types" bind:this={typeList}>
+      {#each TYPE_GROUPS as [title, types] (title)}
+        <!-- One set of boxes per group, so assistive tech reads the group's name with each box -->
+        <fieldset class="type-group">
+          <legend>{title}</legend>
+          <div class="type-grid">
+            {#each types as t (t)}
+              <label title={TYPE_HINTS[t]}>
+                <input
+                  type="checkbox"
+                  checked={enabled.has(t)}
+                  onchange={(e) => setType(t, e.currentTarget.checked)}
+                />{label(t)}
+              </label>
+            {/each}
+          </div>
+        </fieldset>
       {/each}
     </div>
+    {#if !typesAreDefault}
+      <button type="button" class="ghost types-default" onclick={resetTypes}>기본값으로 되돌리기</button>
+    {/if}
     <label class="field">
-      <span>항상 가릴 말 <span class="hint">쉼표로 구분 (예: 프로젝트 이름, 거래처)</span></span>
+      <span>항상 가릴 말</span>
       <input
         type="text"
+        placeholder="예: 새벽 프로젝트, 한빛상사"
+        aria-describedby="dictionary-hint"
         bind:value={dictionary}
         oninput={() => {
           void store.setDictionary(dictionary);
@@ -327,6 +352,7 @@
         autocomplete="off"
       />
     </label>
+    <p id="dictionary-hint" class="hint">쉼표로 나눠 적으면 [비공개1]처럼 가립니다.</p>
     <label class="switch keep">
       <input
         type="checkbox"

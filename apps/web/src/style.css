@@ -281,21 +281,26 @@ a {
   }
 }
 
-/* One line: a dot for the state, what is going on, then what it means. A wrapped line starts after the dot. */
+/* The model's state, as tall as the header buttons: a mark for the state, what is going on, then what it
+   means. While the model loads the mark turns; once it is ready it settles into a dot. A wrapped line
+   starts after the mark. */
 .status {
   position: relative;
   max-width: 34em;
   margin-left: auto;
-  padding-left: 16px;
+  padding: 8px 14px 8px 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 22px;
 }
 
 .status::before {
   content: '';
   position: absolute;
-  top: calc(0.75em - 4px);
-  left: 0;
+  top: 15px;
+  left: 14px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -493,7 +498,8 @@ textarea {
   resize: vertical;
 }
 
-textarea::placeholder {
+textarea::placeholder,
+input::placeholder {
   color: var(--muted);
   opacity: 1;
 }
@@ -602,32 +608,68 @@ input[type='text']:focus {
   color: var(--ink);
 }
 
+/* What the closed options hold, so a changed setting is not hidden behind the fold */
+.summary-meta {
+  margin-left: 8px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
 .options[open] {
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
 }
 
+/* Boxes in columns, so the names line up and a missing tick stands out. The narrowest column still fits
+   the longest name (카드유효기간), three to a row on a phone. */
 .types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 12px 0 16px;
+  display: grid;
+  gap: 16px;
+  margin: 16px 0;
   font-size: 14px;
 }
 
-.types label {
-  display: inline-flex;
+.type-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Floated, a legend lays out like a heading and takes a margin */
+.type-group legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.type-grid {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 4px 16px;
+}
+
+.type-grid label {
+  display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 28px;
   cursor: pointer;
 }
 
-.types .group {
-  flex-basis: 100%;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+.type-grid input {
+  flex: none;
+  margin: 0;
+}
+
+/* Lined up with the boxes above it; the padding is the ghost button's own */
+.types-default {
+  margin: -4px 0 16px -12px;
 }
 
 input[type='checkbox'] {
@@ -911,6 +953,7 @@ footer {
   .status {
     order: 3;
     flex-basis: 100%;
+    max-width: none;
     margin-left: 0;
   }
 }

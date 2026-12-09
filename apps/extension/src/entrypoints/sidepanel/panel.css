@@ -190,12 +190,17 @@ a {
   letter-spacing: 0;
 }
 
-/* One line: a dot for the state, what is going on, then what it means. A wrapped line starts after the dot. */
+/* The model's state: a mark for the state, what is going on, then what it means. While the model loads
+   the mark turns; once it is ready it settles into a dot. A wrapped line starts after the mark. */
 .status {
   position: relative;
-  padding-left: 15px;
+  width: fit-content;
+  padding: 6px 12px 6px 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 20px;
 }
 
 .status::before {
@@ -453,7 +458,8 @@ textarea.source {
   min-height: calc(3lh + 18px);
 }
 
-textarea::placeholder {
+textarea::placeholder,
+input::placeholder {
   color: var(--muted);
 }
 
@@ -552,32 +558,68 @@ input[type='text']:focus {
   color: var(--ink);
 }
 
+/* What the closed options hold, so a changed setting is not hidden behind the fold */
+.summary-meta {
+  margin-left: 6px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
 .options[open] {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 
+/* Boxes in columns, so the names line up and a missing tick stands out. The narrowest column still fits
+   the longest name (카드유효기간), three to a row in the narrowest panel. */
 .types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+  display: grid;
+  gap: 12px;
   margin: 12px 0;
   font-size: 13px;
 }
 
-.types label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
+.type-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.types .group {
-  flex-basis: 100%;
-  margin-top: 8px;
+/* Floated, a legend lays out like a heading and takes a margin */
+.type-group legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
+}
+
+.type-grid {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 0 8px;
+}
+
+.type-grid label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  cursor: pointer;
+}
+
+.type-grid input {
+  flex: none;
+  margin: 0;
+}
+
+/* Lined up with the boxes above it; the padding is the ghost button's own */
+.types-default {
+  margin: -4px 0 12px -12px;
 }
 
 input[type='checkbox'] {

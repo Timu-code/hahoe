@@ -18,7 +18,7 @@ export function createKoRuleDetector(): Detector {
   return createRuleDetector(rules, validators, 'ko-rules');
 }
 
-export { DEFAULT_TYPES, LABELS, label, TIERS } from './labels';
+export { DEFAULT_TYPES, LABELS, label, TIERS, TYPE_GROUPS, TYPE_HINTS } from './labels';
 export { adjustFollowing, finalSound } from './particles';
 export type { FinalSound } from './particles';
 export { accountDigits, brnChecksum, ipv4, luhn, notFuture, rrnChecksum, validators } from './validators';

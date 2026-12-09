@@ -52,6 +52,29 @@ export const TIERS = {
   none: ['PLACE', 'ORGANIZATION', 'DATE', 'TIME', 'QUANTITY'],
 } as const;
 
+/**
+ * The kinds as the options list groups them, by how much they say about a person.
+ * CUSTOM has no box: the words always masked have their own field, and emptying it turns them off.
+ */
+export const TYPE_GROUPS: readonly (readonly [title: string, types: readonly string[]])[] = [
+  ['그\u00a0자체로 사람을 특정하는 정보', TIERS.tier1],
+  ['다른 정보와 합치면 사람을 특정하는 정보', [...TIERS.tier2, 'BRN']],
+  ['보통은 개인정보로 보지 않는 정보', TIERS.none],
+];
+
+/** What a kind covers, for the names that do not say it on their own (from the model card's label table) */
+export const TYPE_HINTS: Readonly<Record<string, string>> = {
+  IPIN: '아이핀 번호와 연계정보',
+  SECRET: '비밀번호 같은 인증 정보',
+  GENERIC_ID: '사번, 회원번호처럼 부여받은 번호',
+  URL: '사람을 알아볼 수 있는 값이 든 링크',
+  ADDRESS: '건물 번호나 호수까지 적힌 주소',
+  ATTRIBUTE: '혈액형, 종교',
+  PLACE: '건물 번호 없는 지명, 예: 강릉시',
+  ORGANIZATION: '기관, 회사, 단체',
+  QUANTITY: '비율, 개수 같은 수치',
+};
+
 /** Departments, positions and majors stay visible by default: masking them often makes the AI answer useless. */
 export const DEFAULT_TYPES: ReadonlySet<string> = new Set([
   ...TIERS.tier1,

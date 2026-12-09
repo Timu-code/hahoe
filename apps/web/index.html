@@ -73,12 +73,21 @@
         </div>
         <textarea id="source" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."></textarea>
         <details class="options">
-          <summary>가릴 종류와 항상 가릴 말</summary>
+          <summary>가릴 종류와 항상 가릴 말 <span id="options-meta" class="summary-meta"></span></summary>
           <div id="types" class="types"></div>
+          <button type="button" id="types-default" class="ghost types-default" hidden>기본값으로 되돌리기</button>
           <label class="field">
-            <span>항상 가릴 말 <span class="hint">쉼표로 구분 (예: 프로젝트 이름, 거래처)</span></span>
-            <input id="dictionary" type="text" spellcheck="false" autocomplete="off" />
+            <span>항상 가릴 말</span>
+            <input
+              id="dictionary"
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="예: 새벽 프로젝트, 한빛상사"
+              aria-describedby="dictionary-hint"
+            />
           </label>
+          <p id="dictionary-hint" class="hint">쉼표로 나눠 적으면 [비공개1]처럼 가립니다.</p>
         </details>
         <h3 class="sub" id="h-found">찾은 곳 <span id="found-count" class="count" aria-live="polite"></span></h3>
         <div id="preview" class="preview" role="group" aria-labelledby="h-found"></div>
