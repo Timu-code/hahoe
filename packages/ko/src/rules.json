@@ -142,8 +142,8 @@
   {
     "id": "vehicle",
     "type": "VEHICLE_NUMBER",
-    "note": "Vehicle plate (12가 3456, 123가4567). Skipped when a unit follows, but '번호' may.",
-    "pattern": "(?<!\\d)\\d{2,3} ?[가나다라마거너더러머버서어저고노도로모보소오조구누두루무부수우주아바사자배허하호] ?\\d{4}(?!\\d)(?![원명개회년월일시분초%]|번(?!호))",
+    "note": "Vehicle plate (12가 3456, 123가4567). Skipped when a unit follows, but '번호' may, and so may 일 when it means 'is' ('04 러 7089일 거예요').",
+    "pattern": "(?<!\\d)\\d{2,3} ?[가나다라마거너더러머버서어저고노도로모보소오조구누두루무부수우주아바사자배허하호] ?\\d{4}(?!\\d)(?![원명개회년월시분초%]|번(?!호)|일(?!\\s?(?:거|걸|겁|지도|수도)))",
     "score": 0.8
   },
   {

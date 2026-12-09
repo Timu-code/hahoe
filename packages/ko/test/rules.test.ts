@@ -97,6 +97,7 @@ describe('Korean rules', () => {
     ['1990.1.1 (만 35세)', 'BIRTHDATE', '1990.1.1'],
     ['quietfox31에 디엠 보내 줘', 'USER_ID', 'quietfox31'],
     ['sunnyhill07로 하면 되고 비번은 따로 알려줄게', 'USER_ID', 'sunnyhill07'],
+    ['번호판은 12 러 3456일 거예요', 'VEHICLE_NUMBER', '12 러 3456'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
@@ -140,6 +141,7 @@ describe('Korean rules', () => {
     ['a hex trace id', '"traceId":"a1b2c3d4e5f60718"'],
     ['a file name near 로그인', '로그인 화면 report2024.pdf 확인'],
     ['a story about a religion', '불교 이야기를 다룬 책'],
+    ['days, not a plate', '12가 3456일 동안 기다렸다'],
   ])('does not match: %s', (_, text) => {
     expect(found(text)).toEqual([]);
   });
