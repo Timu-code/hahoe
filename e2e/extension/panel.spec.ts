@@ -1,5 +1,5 @@
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { box, expect, openPanel, showTab, test } from './fixtures';
+import { box, expect, isWelcome, launchWithoutExtension, openPanel, showTab, test, welcomePage } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
 declare const chrome: {
@@ -145,4 +145,30 @@ test('cannot send anything outside the extension', async ({ page, extensionId })
     return { outcome, directive: outcome === 'sent' ? null : await violation };
   });
   expect(result).toEqual({ outcome: 'TypeError', directive: 'connect-src' });
+});
+
+test('says what it handles and where it stays on a page opened once on install, not on updates', async () => {
+  const { context, install, close } = await launchWithoutExtension({ keepWelcome: true });
+  try {
+    await install();
+    const welcome = await welcomePage(context);
+    await expect(welcome.getByRole('heading', { level: 1 })).toHaveText('Hahoe를 설치했습니다');
+    await expect(welcome.getByRole('heading', { name: '다루는 글과 두는 곳' })).toBeVisible();
+    await expect(welcome.getByText('누구에게도 보내지 않습니다')).toBeVisible();
+    await expect(welcome.getByRole('link', { name: '개인정보처리방침' })).toHaveAttribute(
+      'href',
+      'https://timu-code.github.io/hahoe/privacy.html',
+    );
+    // The shared tokens and the font reach the page
+    expect(await welcome.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(243, 244, 247)');
+    expect(await welcome.evaluate(() => document.fonts.check('16px "Pretendard Variable"', '가'))).toBe(true);
+    await welcome.close();
+
+    // An update (a reload of the unpacked extension) opens nothing
+    await install();
+    await new Promise((r) => setTimeout(r, 3000));
+    expect(context.pages().filter(isWelcome)).toHaveLength(0);
+  } finally {
+    await close();
+  }
 });

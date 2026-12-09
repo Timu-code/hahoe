@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hahoe를 설치했습니다</title>
+  </head>
+  <!--
+    Opened once, right after the extension is installed (background.ts). It says what text Hahoe
+    handles and where that text stays, before any of it is handled, as the Chrome Web Store asks.
+    Keep it in step with the privacy policy (apps/web/privacy.html).
+  -->
+  <body>
+    <main>
+      <p class="wordmark">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1d2754" />
+          <path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="#d9a13b" />
+          <path d="M18 18.5q5-5 11-1M35 17.5q6-4 11 1" fill="none" stroke="#1d2754" stroke-width="3.4" stroke-linecap="round" />
+          <path d="M20 26q4-4 8 0M36 26q4-4 8 0" fill="none" stroke="#1d2754" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
+          <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
+        </svg>
+        Hahoe <span class="ko">하회</span>
+      </p>
+
+      <h1>Hahoe를 설치했습니다</h1>
+      <p class="lead">
+        ChatGPT, Claude, Gemini에 붙여넣는 글의 개인정보를 가리고,<br />
+        답변을 복사하면 원래 값으로 되돌립니다.
+      </p>
+
+      <figure class="sample">
+        <figcaption>AI가 보는 글</figcaption>
+        <p><span class="ph">[이름1]</span> 고객님(<span class="ph">[전화1]</span>)께서 환불을 요청하셨습니다.</p>
+      </figure>
+
+      <h2>시작하기</h2>
+      <ol>
+        <li>
+          이미 열어 둔 ChatGPT, Claude, Gemini 탭은 새로고침해 주세요.<br />
+          새로고침하기 전에는 그 탭에서 붙여넣기를 막습니다.
+        </li>
+        <li>
+          입력란에 글을 붙여넣으면 개인정보가 [이름1], [전화1] 같은 자리표시자로 바뀝니다.<br />
+          모든 개인정보를 찾는다고 보장하지는 않으니, 보내기 전에 가린 글을 확인해 주세요.
+        </li>
+        <li>답변을 복사하면 자리표시자가 원래 값으로 돌아옵니다.</li>
+      </ol>
+      <p>
+        툴바의 Hahoe 아이콘을 누르면 사이드 패널이 열립니다.<br />
+        글을 직접 가리고 되돌리거나, 자동 가리기와 되돌리기를 끌&nbsp;수&nbsp;있습니다.<br />
+        아이콘이 보이지 않으면 툴바의 확장 프로그램 버튼에서 고정해 두세요.
+      </p>
+
+      <h2>다루는 글과 두는 곳</h2>
+      <ul>
+        <li>
+          세 사이트의 입력란에 붙여넣거나 끌어다 놓는 글, 그 사이트에서 복사하는 글, 사이드&nbsp;패널에 넣는 글을
+          다룹니다.
+        </li>
+        <li>
+          이 글은 이&nbsp;브라우저 안에서만 처리하고, Hahoe를 만든 사람을 포함해 누구에게도 보내지 않습니다.<br />
+          확장은 확장 밖으로 요청을 보내지 않습니다.
+        </li>
+        <li>
+          자리표시자와 원래 값을 잇는 대응표는 브라우저 메모리에만 둡니다.<br />
+          브라우저를 닫거나 확장이 업데이트되면 사라지니, 받은 답변은 그 전에 되돌려 두세요.
+        </li>
+        <li>
+          항상 가릴 말은 사이드 패널에서 "이&nbsp;기기에&nbsp;저장"을 켰을 때만 이&nbsp;기기의 디스크에
+          둡니다(암호화하지&nbsp;않음).
+        </li>
+        <li>파일(문서, 이미지)은 가리지 않고 사이트로 그대로 올라갑니다.</li>
+      </ul>
+      <p>
+        자세한 내용은
+        <a href="https://timu-code.github.io/hahoe/privacy.html" target="_blank" rel="noreferrer">개인정보처리방침</a>에
+        있습니다.
+      </p>
+
+      <p class="note">이 페이지는 설치할 때 한&nbsp;번만 열립니다.</p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
