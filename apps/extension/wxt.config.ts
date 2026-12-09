@@ -64,6 +64,8 @@ export default defineConfig({
     host_permissions: SITES.flatMap((s) => s.matches),
     content_security_policy: { extension_pages: CSP },
   },
+  // The file uploaded to the Chrome Web Store (the default name drops the slash from @hahoe/extension)
+  zip: { artifactTemplate: 'hahoe-{{version}}-chrome.zip' },
   hooks: {
     'build:publicAssets': (_wxt, files) => {
       files.push(...sharedFiles());

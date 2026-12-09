@@ -25,6 +25,7 @@ npm run typecheck   # 타입 검사
 npm run eval        # 평가 (evaluation.md 참고)
 npm run build       # 배포본 만들기: apps/web/dist, CSP는 배포본에만 들어간다
 npm run build:extension   # 크롬 확장 만들기: apps/extension/.output/chrome-mv3
+npm run zip:extension     # 웹 스토어에 올릴 zip: apps/extension/.output/hahoe-<버전>-chrome.zip
 npm run preview     # 배포본 열기
 npm run e2e         # 배포본을 세 브라우저로, 확장을 Chromium으로 시험 (먼저 build, build:extension)
 ```
