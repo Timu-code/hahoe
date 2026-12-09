@@ -29,6 +29,7 @@ const WARMUP_EVERY_MS = 30_000;
 const RELOAD = '이\u00a0탭에서는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 넣어 주세요.';
 const FILES = '파일 안의 글은 가리지 않습니다. 파일에 개인정보가 없는지 확인하세요.';
 const STRAY = '입력란 밖에서 붙여넣은 글은 넣지 않았습니다. 입력란을 누른 뒤 다시 붙여넣어 주세요.';
+const STRAY_DROP = '입력란 밖에 놓은 글은 넣지 않았습니다. 입력란 위에 놓아 주세요.';
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -109,12 +110,18 @@ export default defineContentScript({
       true,
     );
     window.addEventListener('dragend', () => (dragSource = null), true);
-    /** The text a drop would put into a text box, or '' if the drop is not ours to stop */
+    /**
+     * The text a drop hands to the page, or '' if the drop is not ours to stop.
+     * Outside a text box there is only a drop where the page takes it, and then the page could read
+     * the text (Gemini takes drops anywhere), so it is stopped there too. Text dragged from the page
+     * itself and files (see noteFiles) are left to the page.
+     */
     const dropped = (e: DragEvent): string => {
       const from = dragSource;
       dragSource = null;
+      if (!e.isTrusted) return '';
       const editor = editableFrom(realTarget(e));
-      if (!e.isTrusted || !editor || (from && editor.contains(from))) return '';
+      if (editor ? from && editor.contains(from) : from || e.dataTransfer?.types.includes('Files')) return '';
       return textOf(e.dataTransfer);
     };
 
@@ -200,8 +207,9 @@ export default defineContentScript({
      *
      * A paste outside a text box is stopped too. The page could read it, and sites put it into their
      * chat box themselves: ChatGPT moves the focus there on the key press, Claude once it has read
-     * the paste. It goes into the text box that has the focus, if there is one. A field that Hahoe
-     * does not mask, such as a password, keeps its paste.
+     * the paste. It goes into the text box that has the focus, if there is one. A drop outside goes
+     * nowhere: the user did not aim it at a text box. A field that Hahoe does not mask, such as a
+     * password, keeps its paste or drop.
      */
     function block(e: Event, text: string): HTMLElement | null {
       if (!autoMask.on || !text.trim()) return null;
@@ -209,7 +217,7 @@ export default defineContentScript({
       let editor = editableFrom(at);
       if (!editor) {
         if (at instanceof HTMLInputElement) return null;
-        editor = editableFrom(deepActiveElement());
+        if (e.type === 'paste') editor = editableFrom(deepActiveElement());
       }
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -217,7 +225,7 @@ export default defineContentScript({
         notify(RELOAD, 'error', 10_000, editor);
         return null;
       }
-      if (!editor) notify(STRAY, 'warn', 10_000);
+      if (!editor) notify(e.type === 'paste' ? STRAY : STRAY_DROP, 'warn', 10_000);
       return editor;
     }
 

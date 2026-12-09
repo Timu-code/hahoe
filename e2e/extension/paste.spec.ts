@@ -166,6 +166,21 @@ test('stops a paste outside the chat box that the site would put in it', async (
   await expect(page.locator('#editor')).not.toContainText('010-1234-5678');
 });
 
+test('stops text dropped outside the chat box where the site takes drops', async ({ page }, testInfo) => {
+  await page.goto(SITES[2]!.home);
+  await page.evaluate(() => ((window as unknown as { takeStrayDrops: boolean }).takeStrayDrops = true));
+  await drop(page, '#copy-text', '연락처 010-1234-5678');
+  await expect.poll(() => toastText(page)).toContain('입력란 위에 놓아 주세요');
+  expect(await seen(page)).toEqual([]);
+  await expect(page.locator('#editor')).not.toContainText('010-1234-5678');
+
+  // Files still go to the site
+  const file = testInfo.outputPath('customer.txt');
+  await writeFile(file, '홍길동 010-1234-5678');
+  await drop(page, '#copy-text', '', [file]);
+  await expect.poll(() => seen(page)).toHaveLength(1);
+});
+
 test('masks a paste that the site moves into its chat box', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   await page.evaluate(() => ((window as unknown as { focusOnPasteKey: boolean }).focusOnPasteKey = true));
