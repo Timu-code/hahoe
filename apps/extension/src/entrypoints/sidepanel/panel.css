@@ -201,20 +201,34 @@ a {
 .status::before {
   content: '';
   position: absolute;
-  top: calc(0.75em - 3.5px);
-  left: 0;
-  width: 7px;
-  height: 7px;
+  top: 12px;
+  left: 12px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--ochre);
+  background: var(--ok);
 }
 
-.status[data-state='ready']::before {
-  background: var(--ok);
+.status[data-state='busy']::before {
+  top: 10px;
+  left: 10px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  background: none;
+  border: 2px solid color-mix(in srgb, var(--ochre) 30%, transparent);
+  border-top-color: var(--ochre);
+  animation: status-turn 0.9s linear infinite;
 }
 
 .status[data-state='error']::before {
   background: var(--rouge);
+}
+
+@keyframes status-turn {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .status strong {
@@ -785,7 +799,9 @@ footer strong {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before {
     transition: none !important;
+    animation: none !important;
   }
 }

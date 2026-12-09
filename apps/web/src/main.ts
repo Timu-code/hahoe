@@ -139,7 +139,7 @@ async function findSpans(text: string): Promise<Span[]> {
     console.error(err);
     model = null;
     modelState = 'failed';
-    setStatus('규칙으로만 찾는 중', '탐지 모델이 멈췄습니다. 새로고침하면 다시 불러옵니다', 'error');
+    setStatus('탐지 모델이 멈춤', '새로고침하면 다시 불러옵니다', 'error');
     return detectAll(text, base);
   }
 }
@@ -302,7 +302,7 @@ async function loadModel() {
   } catch (err) {
     console.error(err);
     modelState = 'failed';
-    setStatus('규칙으로만 찾는 중', '탐지 모델을 불러오지 못해 이름과 주소는 찾지 못합니다', 'error');
+    setStatus('탐지 모델을 불러오지 못함', '이름과 주소는 찾지 못합니다', 'error');
     updateMaskedNote();
   }
 }
