@@ -1,13 +1,11 @@
 /** DOM side of paste masking on AI sites. Runs in the content script. */
 
 /**
- * Data type on the paste events this extension dispatches with masked text. Every copy of the content
- * script in a tab lets them through, so two copies never mask the same paste twice.
- * Only untrusted events are let through this way, so a real paste is always masked.
+ * Data type on the paste events this extension dispatches with masked text. The content script now
+ * leaves every untrusted paste alone, but a copy from an older version may still run in a tab after
+ * an update, and it lets a paste through only with this type.
  */
 const MASKED = 'application/x-hahoe-masked';
-
-export const isOurs = (e: ClipboardEvent) => !e.isTrusted && e.clipboardData?.types.includes(MASKED) === true;
 
 /** Ctrl+V (Cmd+V on a Mac) or Shift+Insert. KeyV also catches V typed with a Korean input method on. */
 export const isPasteKey = (e: KeyboardEvent) =>
