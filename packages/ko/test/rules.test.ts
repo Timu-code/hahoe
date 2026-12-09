@@ -93,6 +93,8 @@ describe('Korean rules', () => {
     ['제가 독실한 천주교 집안이라', 'ATTRIBUTE', '천주교'],
     ['저 새빛교회 다녔었는데', 'ATTRIBUTE', '새빛교회'],
     ['저희 은혜교회 청년부 모임', 'ATTRIBUTE', '은혜교회'],
+    ['1994년 3월 8일, 31살이에요', 'BIRTHDATE', '1994년 3월 8일'],
+    ['1990.1.1 (만 35세)', 'BIRTHDATE', '1990.1.1'],
   ])('%s → %s', (text, type, value) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type, value }));
   });
