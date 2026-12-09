@@ -209,6 +209,17 @@ test('says what the closed options hold and goes back to the default kinds', asy
   await expect(page.getByRole('checkbox', { name: '주민번호' })).toBeFocused();
 });
 
+test('explains the detection status in a tooltip that Escape closes', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toBeHidden();
+  await page.locator('#status').focus();
+  await expect(tip).toContainText('이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다');
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+});
+
 test('lets the masked text box be dragged taller where it sits beside the steps', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');

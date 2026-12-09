@@ -71,6 +71,15 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   expect(external).toEqual([]);
 });
 
+test('explains the detection status in a tooltip that Escape closes', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const tip = page.getByRole('tooltip');
+  await page.getByRole('status').focus();
+  await expect(tip).toContainText('탐지 모델로 찾습니다');
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+});
+
 test('keeps the words always masked on this device only when asked', async ({ page, extensionId }) => {
   await openPanel(page, extensionId);
   const words = page.getByRole('textbox', { name: /항상 가릴 말/ });

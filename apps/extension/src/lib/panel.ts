@@ -92,13 +92,11 @@ export function spanTitle(kind: string, source: Source, score: number, on: boole
   return `${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
 }
 
-/** The status at the top of the panel: one line saying what is going on, then what it means for finding */
+/** The status at the top of the panel: what is going on in a few words, and in its tip what that means for finding */
 export function modelStatus(model: ModelState): { title: string; detail: string; state: 'busy' | 'ready' | 'error' } {
-  if (model === 'ready') return { title: '준비됨', detail: '이름과 주소까지 찾습니다', state: 'ready' };
-  if (model === 'failed') {
-    return { title: '탐지 모델을 불러오지 못함', detail: '이름과 주소는 찾지 못합니다', state: 'error' };
-  }
-  return { title: '탐지 모델 준비 중', detail: '지금 붙여넣어도 됩니다', state: 'busy' };
+  if (model === 'ready') return { title: '준비됨', detail: '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 이\u00a0브라우저 안에서 처리합니다.', state: 'ready' };
+  if (model === 'failed') return { title: '탐지 모델을 불러오지 못함', detail: '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요.', state: 'error' };
+  return { title: '탐지 모델 준비 중', detail: '지금 붙여넣어도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가립니다. 이름과 주소는 탐지 모델이 준비되면 찾습니다.', state: 'busy' };
 }
 
 /**

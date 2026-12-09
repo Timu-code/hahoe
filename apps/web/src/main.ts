@@ -15,6 +15,8 @@ import { offlineReady } from './offline';
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
   status: byId('status'),
+  statusTitle: byId('status-title'),
+  statusTip: byId('status-tip'),
   source: byId<HTMLTextAreaElement>('source'),
   example: byId<HTMLButtonElement>('example'),
   clearSource: byId<HTMLButtonElement>('clear-source'),
@@ -72,13 +74,10 @@ let runId = 0;
 const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
 
-/** The status at the top: one line saying what is going on, then what it means for finding */
+/** The status at the top: what is going on in a few words, and in its tip what that means for finding */
 function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'error') {
-  const head = document.createElement('strong');
-  head.textContent = title;
-  const rest = document.createElement('span');
-  rest.textContent = detail;
-  els.status.replaceChildren(head, rest);
+  els.statusTitle.textContent = title;
+  els.statusTip.textContent = detail;
   els.status.dataset.state = state;
 }
 
@@ -142,7 +141,7 @@ async function findSpans(text: string): Promise<Span[]> {
     console.error(err);
     model = null;
     modelState = 'failed';
-    setStatus('탐지 모델이 멈춤', '새로고침하면 다시 불러옵니다', 'error');
+    setStatus('탐지 모델이 멈춤', '규칙으로만 찾습니다. 이름과 주소는 놓칠 수 있으니 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
     return detectAll(text, base);
   }
 }
@@ -323,19 +322,19 @@ function debounce(fn: () => void, ms: number) {
 async function loadModel() {
   try {
     const offline = await offlineReady((state) => {
-      if (state === 'saving') setStatus('탐지 모델 받는 중', '지금 붙여넣어도 됩니다', 'busy');
+      if (state === 'saving') setStatus('탐지 모델 받는 중', '처음 한\u00a0번만 탐지 모델(14.7MB)을 받아 이\u00a0브라우저에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 받기를 마치면 찾습니다.', 'busy');
     });
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
     // total, and without a service worker that downloads the model twice. The service worker does the
     // real download anyway, before this call.
     model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
     modelState = 'ready';
-    setStatus('준비됨', '이름과 주소까지 찾습니다', 'ready');
+    setStatus('준비됨', '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 이\u00a0브라우저 안에서 처리합니다.', 'ready');
     void runDetection();
   } catch (err) {
     console.error(err);
     modelState = 'failed';
-    setStatus('탐지 모델을 불러오지 못함', '이름과 주소는 찾지 못합니다', 'error');
+    setStatus('탐지 모델을 불러오지 못함', '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
     updateMaskedNote();
   }
 }
@@ -429,8 +428,15 @@ syncThemeButton();
 
 buildTypeOptions();
 syncOptions();
+
+// The status tip hides on Escape while pointed at or focused, and comes back the next time (WCAG 1.4.13)
+const statusWrap = els.status.parentElement!;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && statusWrap.matches(':hover, :focus-within')) statusWrap.dataset.dismissed = '';
+});
+for (const type of ['mouseleave', 'focusout']) statusWrap.addEventListener(type, () => delete statusWrap.dataset.dismissed);
 renderMapping();
 updateMaskedNote();
 syncCopyButtons();
-setStatus('탐지 모델 준비 중', '지금 붙여넣어도 됩니다', 'busy');
+setStatus('탐지 모델 준비 중', '지금 붙여넣어도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가립니다. 이름과 주소는 탐지 모델이 준비되면 찾습니다.', 'busy');
 void loadModel();

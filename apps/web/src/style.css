@@ -286,8 +286,6 @@ a {
    starts after the mark. */
 .status {
   position: relative;
-  max-width: 34em;
-  margin-left: auto;
   padding: 8px 14px 8px 32px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -330,12 +328,73 @@ a {
 }
 
 .status strong {
-  margin-right: 8px;
   font-weight: 600;
 }
 
-.status span {
+/* What the state means for finding, below the status on hover, focus or a tap. It can be pointed at
+   without vanishing, and Escape hides it. */
+.status-wrap {
+  position: relative;
+}
+
+.status {
+  cursor: help;
+}
+
+.status-info {
+  margin-left: 8px;
   color: var(--muted);
+  vertical-align: -2px;
+}
+
+.status-tip {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(23 28 51 / 0.14);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-wrap: pretty;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.12s ease-out,
+    transform 0.12s ease-out,
+    visibility 0.12s;
+}
+
+/* Covers the gap, so the pointer can cross from the status onto the tip */
+.status-tip::before {
+  content: '';
+  position: absolute;
+  inset: -9px 0 auto;
+  height: 9px;
+}
+
+.status-wrap:hover .status-tip,
+.status:focus + .status-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.status-wrap[data-dismissed] .status-tip {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.status-wrap {
+  margin-left: auto;
 }
 
 /* The four steps. On wide screens the AI's side is the right column, so the steps go around:
@@ -966,16 +1025,24 @@ footer {
 }
 
 /* Until the header fits on one line, the status takes its own line under the wordmark and the buttons */
-@media (max-width: 680px) {
+@media (max-width: 560px) {
   .top-actions {
     margin-left: auto;
   }
 
-  .status {
+  .status-wrap {
     order: 3;
     flex-basis: 100%;
-    max-width: none;
     margin-left: 0;
+  }
+
+  .status {
+    width: fit-content;
+  }
+
+  .status-tip {
+    right: auto;
+    left: 0;
   }
 }
 
