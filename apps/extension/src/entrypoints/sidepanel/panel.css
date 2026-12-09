@@ -729,6 +729,7 @@ mark.off {
 mark::after {
   content: attr(data-label);
   margin-left: 4px;
+  line-height: 1;
   font-size: 11px;
   font-weight: 600;
   color: var(--mark-label);
