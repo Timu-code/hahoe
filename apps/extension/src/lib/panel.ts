@@ -89,7 +89,7 @@ export function spanTitle(kind: string, source: Source, score: number, on: boole
 export function modelStatus(model: ModelState): { title: string; detail: string; state: 'busy' | 'ready' | 'error' } {
   if (model === 'ready') return { title: '준비됨', detail: '이름과 주소까지 찾습니다', state: 'ready' };
   if (model === 'failed') {
-    return { title: '규칙으로만 찾는 중', detail: '탐지 모델을 불러오지 못해 이름과 주소는 찾지 못합니다', state: 'error' };
+    return { title: '탐지 모델을 불러오지 못함', detail: '이름과 주소는 찾지 못합니다', state: 'error' };
   }
   return { title: '탐지 모델 준비 중', detail: '지금 붙여넣어도 됩니다', state: 'busy' };
 }
