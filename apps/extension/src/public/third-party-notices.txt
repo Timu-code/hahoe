@@ -1,4 +1,4 @@
-Hahoe 브라우저 확장(Chrome)이 함께 담는 제3자 구성 요소와 라이선스
+﻿Hahoe 브라우저 확장(Chrome)이 함께 담는 제3자 구성 요소와 라이선스
 Third-party components shipped with the Hahoe browser extension
 
 1. koelectra-ko-pii-ner (탐지 모델)
