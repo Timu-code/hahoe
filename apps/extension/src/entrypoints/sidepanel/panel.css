@@ -269,6 +269,13 @@ textarea,
   border-block: 1px solid var(--line);
 }
 
+/* The sites both switches act on, named once above them so each switch fits on one line */
+.switches-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .switch {
   display: flex;
   align-items: flex-start;
@@ -383,6 +390,12 @@ textarea,
   color: var(--on-indigo);
 }
 
+/* Last on the tab, the AI's side runs to the bottom of the panel instead of stopping above a strip of page */
+.tabpanel > .pane.ai:last-child {
+  margin-bottom: -32px;
+  padding-bottom: 52px;
+}
+
 .pane.ai + .pane.mine {
   padding-top: 16px;
 }
@@ -469,8 +482,8 @@ textarea {
 
 /* The found-places view below shows the whole text with its marks, so the box itself stays short */
 textarea.source {
-  /* Three whole lines, plus the padding and the border */
-  min-height: calc(3lh + 18px);
+  /* Four whole lines, plus the padding and the border */
+  min-height: calc(4lh + 18px);
 }
 
 textarea::placeholder,
@@ -668,7 +681,8 @@ input[type='checkbox'] {
 .preview {
   margin-top: 8px;
   min-height: 60px;
-  max-height: 240px;
+  /* Tall enough for a whole message in most panels; the page scrolls past it */
+  max-height: min(360px, 55vh);
   overflow: auto;
   padding: 8px 12px;
   border-radius: 8px;
@@ -741,7 +755,7 @@ mark:hover {
 .note,
 .placeholder {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
 }
 

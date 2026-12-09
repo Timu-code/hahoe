@@ -271,14 +271,15 @@
     </div>
     <p class="status" role="status" data-state={status.state}><strong>{status.title}</strong><span>{status.detail}</span></p>
   </div>
-  <div class="switches">
+  <div class="switches" role="group" aria-labelledby="h-sites">
+    <p class="switches-label" id="h-sites">{SITE_NAMES}에서</p>
     <label class="switch">
       <input type="checkbox" bind:checked={autoMask} onchange={() => void store.setSwitch('autoMask', autoMask)} />
-      <span>{SITE_NAMES}에 붙여넣을 때 자동으로 가리기</span>
+      <span>붙여넣을 때 자동으로 가리기</span>
     </label>
     <label class="switch">
       <input type="checkbox" bind:checked={autoRestore} onchange={() => void store.setSwitch('autoRestore', autoRestore)} />
-      <span>그&nbsp;사이트에서 복사할 때 원래 값으로 되돌리기</span>
+      <span>복사할 때 원래 값으로 되돌리기</span>
     </label>
   </div>
   <div class="tabs" role="tablist" aria-label="패널 화면">
@@ -423,7 +424,11 @@
 </div>
 
 <div class="tabpanel" role="tabpanel" id="panel-restore" aria-labelledby="tab-restore" hidden={tab !== 'restore'}>
-<p class="hint lead">{SITE_NAMES}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변은 여기에 붙여넣으세요.</p>
+<p class="hint lead">
+  {autoRestore
+    ? `${SITE_NAMES}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변은 여기에 붙여넣으세요.`
+    : '복사할 때 되돌리기가 꺼져 있습니다. AI 답변을 여기에 붙여넣으세요.'}
+</p>
 <section class="pane ai" aria-labelledby="h-answer">
   <div class="pane-head">
     <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
@@ -477,8 +482,8 @@
     </div>
   {/if}
   <p class="hint">
-    대응표는 이&nbsp;브라우저의 메모리에만 둡니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지고, 그&nbsp;전에 받은 답변은 되돌릴 수
-    없습니다.
+    대응표는 이&nbsp;브라우저의 메모리에만 있습니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지니, 받은 답변은 그&nbsp;전에
+    되돌려 두세요.
   </p>
   {#if committed.size > 0}
     <table>
