@@ -193,10 +193,14 @@ function renderRestore() {
   const session = committed.size > 0 ? committed : pending;
   const r = restore(answer, session);
   els.restored.value = r.text;
+  // How many were restored, and the placeholders left as they were
+  const unknown = [...new Set(r.unknown)];
+  const done = r.restored > 0 ? `${r.restored}곳을 되돌렸습니다.` : '되돌릴 자리표시자가 없습니다.';
   if (!answer) els.restoreNote.textContent = '';
-  else if (r.unknown.length) {
-    els.restoreNote.textContent = `대응표에 없는 자리표시자는 그대로 두었습니다: ${[...new Set(r.unknown)].join(' ')}`;
-  } else els.restoreNote.textContent = `${r.restored}곳을 되돌렸습니다.`;
+  else if (unknown.length) {
+    els.restoreNote.textContent = `${r.restored > 0 ? `${done} ` : ''}대응표에 없는 자리표시자는 그대로 두었습니다: ${unknown.join(' ')}`;
+  } else els.restoreNote.textContent = done;
+  els.restoreNote.dataset.warn = String(unknown.length > 0);
   syncCopyButtons();
 }
 

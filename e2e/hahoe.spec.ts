@@ -40,7 +40,7 @@ test('masks the example, then restores an AI answer with fitting particles', asy
   await expect(page.locator('#restored')).toHaveValue(
     '홍길동은 010-1234-5678로 안내 문자를 받으시게 됩니다. 이서연이 담당합니다. [이름9]도 참고',
   );
-  await expect(page.locator('#restore-note')).toContainText('[이름9]');
+  await expect(page.locator('#restore-note')).toHaveText('3곳을 되돌렸습니다. 대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]');
 });
 
 test('keeps the masked text whole until the edited text has been scanned', async ({ page }) => {

@@ -63,15 +63,22 @@ export function maskDraft(text: string, spans: readonly Span[], c: Choices, comm
 export interface Restored {
   text: string;
   note: string;
+  /** Some placeholders were not in the mapping, so the answer is not fully restored */
+  warn: boolean;
 }
 
-/** Before the first copy, restore with the draft mapping shown on screen. */
+/**
+ * Before the first copy, restore with the draft mapping shown on screen. The note says how many were
+ * restored, and names the placeholders left as they were.
+ */
 export function restoreAnswer(answer: string, committed: MaskSession, draft: MaskSession): Restored {
   const r = restore(answer, committed.size > 0 ? committed : draft);
+  const unknown = [...new Set(r.unknown)];
+  const done = r.restored > 0 ? `${r.restored}곳을 되돌렸습니다.` : '되돌릴 자리표시자가 없습니다.';
   let note = '';
-  if (r.unknown.length) note = `대응표에 없는 자리표시자는 그대로 두었습니다: ${[...new Set(r.unknown)].join(' ')}`;
-  else if (answer) note = `${r.restored}곳을 되돌렸습니다.`;
-  return { text: r.text, note };
+  if (unknown.length) note = `${r.restored > 0 ? `${done} ` : ''}대응표에 없는 자리표시자는 그대로 두었습니다: ${unknown.join(' ')}`;
+  else if (answer) note = done;
+  return { text: r.text, note, warn: unknown.length > 0 };
 }
 
 /** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */

@@ -458,7 +458,7 @@
     aria-labelledby="h-restored"
     placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."
   ></textarea>
-  <p class="note">{restored.note}</p>
+  <p class="note" data-warn={restored.warn}>{restored.note}</p>
 </section>
 
 </div>
