@@ -26,8 +26,8 @@ const GESTURE_MS = 2000;
 /** At most one warmup request this often (see warmup below) */
 const WARMUP_EVERY_MS = 30_000;
 
-const RELOAD = 'Hahoe: 이\u00a0탭에서는 넣는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 붙여넣거나 끌어다 놓아 주세요.';
-const FILES = 'Hahoe는 파일 안의 글을 가리지 않습니다. 파일에 개인정보가 없는지 확인하세요.';
+const RELOAD = '이\u00a0탭에서는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 넣어 주세요.';
+const FILES = '파일 안의 글은 가리지 않습니다. 파일에 개인정보가 없는지 확인하세요.';
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -123,9 +123,10 @@ export default defineContentScript({
       window.addEventListener(
         'keydown',
         (e) => {
-          if (!autoMask.on || !isPasteKey(e) || !editableFrom(realTarget(e))) return;
+          const editor = editableFrom(realTarget(e));
+          if (!autoMask.on || !isPasteKey(e) || !editor) return;
           e.preventDefault();
-          notify(RELOAD, 'error', 10_000);
+          notify(RELOAD, 'error', 10_000, editor);
         },
         true,
       );
@@ -139,11 +140,12 @@ export default defineContentScript({
           const data = e.dataTransfer;
           const text = data?.types.includes('text/plain') || data?.types.includes('text/html');
           if (!autoMask.on || !e.isTrusted || dragSource || !data || !text) return;
-          if (!editableFrom(realTarget(e))) return;
+          const editor = editableFrom(realTarget(e));
+          if (!editor) return;
           e.preventDefault();
           e.stopImmediatePropagation();
           data.dropEffect = 'none';
-          notify(RELOAD, 'error', 10_000);
+          notify(RELOAD, 'error', 10_000, editor);
         },
         true,
       );
@@ -172,7 +174,7 @@ export default defineContentScript({
      */
     function noteFiles() {
       const note = (e: Event, data: DataTransfer | null) => {
-        if (autoMask.on && e.isTrusted && data?.types.includes('Files')) notify(FILES, 'warn', 10_000);
+        if (autoMask.on && e.isTrusted && data?.types.includes('Files')) notify(FILES, 'warn', 10_000, editableFrom(realTarget(e)));
       };
       window.addEventListener('paste', (e) => note(e, e.clipboardData), true);
       window.addEventListener('drop', (e) => note(e, e.dataTransfer), true);
@@ -194,7 +196,7 @@ export default defineContentScript({
       e.preventDefault();
       e.stopImmediatePropagation();
       if (late || orphaned()) {
-        notify(RELOAD, 'error', 10_000);
+        notify(RELOAD, 'error', 10_000, editor);
         return null;
       }
       return editor;
@@ -209,7 +211,7 @@ export default defineContentScript({
       }
       if (await siteMayReadClipboard()) {
         notify(
-          'Hahoe: 이\u00a0사이트에는 클립보드 읽기가 허용되어 있어 원래 값을 사이트가 읽을 수 있으므로, 되돌리지 않았습니다. 사이드 패널에서 되돌리거나, 사이트 설정에서 클립보드 권한을 바꿔 주세요.',
+          '이\u00a0사이트는 클립보드를 읽을 수 있어서 원래 값으로 되돌리지 않았습니다. 사이드 패널에서 되돌리거나, 사이트 설정에서 클립보드 권한을 꺼 주세요.',
           'warn',
           10_000,
         );
@@ -221,15 +223,15 @@ export default defineContentScript({
         if (id !== copies) return;
         if (r.restored === 0) {
           if (r.unknown > 0) {
-            notify('Hahoe: 대응표에 없는 자리표시자라 되돌리지 못했습니다. 브라우저를 닫거나 확장이 업데이트되면 대응표가 사라집니다.', 'warn', 10_000);
+            notify('대응표에 없는 자리표시자라 되돌리지 못했습니다. 대응표는 브라우저를 닫거나 Hahoe가 업데이트되면 사라집니다.', 'warn', 10_000);
           }
           return;
         }
         await writeClipboard({ text: r.text, html: r.html });
-        notify(`Hahoe: 복사한 글에서 ${r.restored}곳을 원래 값으로 되돌렸습니다.`);
+        notify(`복사한 글에서 ${r.restored}곳을 원래 값으로 되돌렸습니다.`);
       } catch (err) {
         console.error(err);
-        notify('Hahoe: 복사한 글을 원래 값으로 되돌리지 못했습니다. 사이드 패널에서 되돌려 주세요.', 'warn', 10_000);
+        notify('복사한 글을 원래 값으로 되돌리지 못했습니다. 사이드 패널에서 되돌려 주세요.', 'warn', 10_000);
       }
     }
 
@@ -240,23 +242,23 @@ export default defineContentScript({
       const where = realTarget(e);
       const target = where instanceof Element ? where : editor;
       if (e instanceof DragEvent) caretAt(editor, e.clientX, e.clientY);
-      const slow = setTimeout(() => notify('Hahoe: 개인정보를 가리는 중입니다…', 'info', 0), 300);
+      const slow = setTimeout(() => notify('개인정보를 가리는 중입니다…', 'info', 0, editor), 300);
       try {
         const r = await ask({ type: 'paste', text });
         clearTimeout(slow);
         insert(editor, target, r.masked);
         if (r.model !== 'ready') {
-          notify('Hahoe: 탐지 모델 없이 규칙으로만 가렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.', 'warn', 10_000);
+          notify('탐지 모델 없이 규칙으로만 가렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.', 'warn', 10_000, editor);
         } else if (r.count > 0) {
           const back = autoRestore.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
-          notify(`Hahoe: 개인정보 ${r.count}곳을 가렸습니다. ${back}`);
+          notify(`개인정보 ${r.count}곳을 가렸습니다. ${back}`, 'info', 5000, editor);
         } else {
-          notify('Hahoe: 가릴 개인정보를 찾지 못해 그대로 붙여넣었습니다.');
+          notify('가릴 개인정보를 찾지 못해 그대로 붙여넣었습니다.', 'info', 5000, editor);
         }
       } catch (err) {
         clearTimeout(slow);
         console.error(err);
-        notify('Hahoe: 가리지 못해서 넣지 않았습니다. 사이드 패널에서 가려 주세요.', 'error', 10_000);
+        notify('가리지 못해서 넣지 않았습니다. 사이드 패널에서 가려 주세요.', 'error', 10_000, editor);
       }
     }
   },

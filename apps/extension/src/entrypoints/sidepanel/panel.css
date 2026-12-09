@@ -475,8 +475,12 @@ input[type='text'] {
   padding: 8px 12px;
 }
 
+/* The boxes grow with their text, so the masked text can be checked whole before it is sent, up to
+   about half the panel; past that they scroll. The handle still sets a height of its own. */
 textarea {
   min-height: 128px;
+  max-height: 55vh;
+  field-sizing: content;
   resize: vertical;
 }
 
@@ -484,6 +488,7 @@ textarea {
 textarea.source {
   /* Four whole lines, plus the padding and the border */
   min-height: calc(4lh + 18px);
+  field-sizing: fixed;
 }
 
 textarea::placeholder,
