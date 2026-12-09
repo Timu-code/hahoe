@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -67,6 +68,13 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // The privacy policy is its own page, so the Chrome Web Store listing can link to it
+    rolldownOptions: {
+      input: {
+        main: fileURLToPath(new URL('index.html', import.meta.url)),
+        privacy: fileURLToPath(new URL('privacy.html', import.meta.url)),
+      },
+    },
     // The transformers.js chunk (about 490 KB) only loads in the model worker, so raise the warning limit
     chunkSizeWarningLimit: 600,
   },

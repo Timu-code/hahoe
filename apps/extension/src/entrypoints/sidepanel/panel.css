@@ -935,6 +935,9 @@ footer strong {
 }
 
 .colophon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   margin-top: 4px;
 }
 

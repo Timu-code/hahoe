@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1d2754" />
+    <meta name="description" content="Hahoe 데모 페이지와 크롬 확장이 어떤 글을 다루고, 어디에 두고, 언제 지우는지 적었습니다." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231d2754'/><path d='M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z' fill='%23d9a13b'/><path d='M18 18.5q5-5 11-1M35 17.5q6-4 11 1' fill='none' stroke='%231d2754' stroke-width='3.4' stroke-linecap='round'/><path d='M20 26q4-4 8 0M36 26q4-4 8 0' fill='none' stroke='%231d2754' stroke-width='2.6' stroke-linecap='round'/><path d='M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z' fill='%231d2754'/><path d='M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z' fill='%23d9a13b'/></svg>"
+    />
+    <title>개인정보처리방침 · Hahoe</title>
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/privacy.css" />
+  </head>
+  <body class="doc">
+    <header class="top">
+      <a class="wordmark" href="./">
+        <svg class="logo" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1d2754" />
+          <path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="#d9a13b" />
+          <path d="M18 18.5q5-5 11-1M35 17.5q6-4 11 1" fill="none" stroke="#1d2754" stroke-width="3.4" stroke-linecap="round" />
+          <path d="M20 26q4-4 8 0M36 26q4-4 8 0" fill="none" stroke="#1d2754" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
+          <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
+        </svg>
+        Hahoe <span lang="ko">하회</span>
+      </a>
+    </header>
+
+    <main>
+      <h1>개인정보처리방침</h1>
+      <p class="meta">시행일 2026년 12월 9일</p>
+
+      <p class="lead">
+        Hahoe는 개인정보를 수집하지 않습니다. 입력하거나 붙여넣은 글은 이&nbsp;기기의 브라우저 안에서만 처리하고, Hahoe를 만든 사람을
+        포함해 누구에게도 보내지 않습니다.
+      </p>
+      <p>
+        이&nbsp;방침은 Hahoe 데모 페이지와 크롬 확장 Hahoe에 적용됩니다. Hahoe는 오픈소스라서, 아래 내용을
+        <a href="https://github.com/Timu-code/hahoe">소스 코드</a>에서 직접 확인할 수 있습니다.
+      </p>
+
+      <h2>다루는 글</h2>
+      <p>개인정보를 찾아 가리고 원래대로 되돌리기 위해 다음 글을 다룹니다.</p>
+      <ul>
+        <li>데모 페이지나 확장의 사이드 패널에 입력한 글</li>
+        <li>확장: ChatGPT, Claude, Gemini의 입력란에 붙여넣거나 끌어다 놓는 글</li>
+        <li>확장: 이&nbsp;세 사이트에서 복사하는 글. 자리표시자를 원래 값으로 되돌리는 데 씁니다.</li>
+        <li>항상 가릴 말로 적은 말</li>
+      </ul>
+      <p>
+        개인정보는 페이지와 확장에 들어 있는 규칙과 탐지 모델로 이&nbsp;기기에서 찾습니다. 이&nbsp;글을 다른 목적으로 쓰지 않습니다.
+      </p>
+
+      <h2>두는 곳과 지워지는 때</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">무엇을</th>
+            <th scope="col">어디에</th>
+            <th scope="col">언제 지워지나</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">입력한 글과 가린 글</th>
+            <td data-label="어디에">페이지나 패널의 메모리</td>
+            <td data-label="언제 지워지나">탭이나 패널을 닫을 때</td>
+          </tr>
+          <tr>
+            <th scope="row">대응표 (자리표시자와 원래 값), 데모</th>
+            <td data-label="어디에">탭의 메모리</td>
+            <td data-label="언제 지워지나">탭을 닫거나 새로 고칠 때, "새로 시작"을 누를 때</td>
+          </tr>
+          <tr>
+            <th scope="row">대응표, 확장</th>
+            <td data-label="어디에">브라우저의 메모리</td>
+            <td data-label="언제 지워지나">브라우저를 닫을 때, 확장이 업데이트되거나 꺼질 때, 패널에서 "새로 시작"을 누를 때</td>
+          </tr>
+          <tr>
+            <th scope="row">항상 가릴 말, 데모</th>
+            <td data-label="어디에">탭의 메모리</td>
+            <td data-label="언제 지워지나">탭을 닫거나 새로 고칠 때</td>
+          </tr>
+          <tr>
+            <th scope="row">항상 가릴 말, 확장</th>
+            <td data-label="어디에">브라우저의 메모리. "이&nbsp;기기에 저장"을 켜면 이&nbsp;기기의 브라우저 프로필 (암호화하지 않음)</td>
+            <td data-label="언제 지워지나">메모리에 둔 것은 대응표와 같습니다. 저장한 것은 그 설정을 끄거나 확장을 삭제할 때</td>
+          </tr>
+          <tr>
+            <th scope="row">설정 (가릴 종류, 자동 가리기와 되돌리기)</th>
+            <td data-label="어디에">이&nbsp;기기의 브라우저 프로필</td>
+            <td data-label="언제 지워지나">확장을 삭제할 때</td>
+          </tr>
+          <tr>
+            <th scope="row">화면 테마, 데모</th>
+            <td data-label="어디에">이&nbsp;기기의 브라우저 (localStorage)</td>
+            <td data-label="언제 지워지나">브라우저에서 이&nbsp;사이트의 데이터를 삭제할 때</td>
+          </tr>
+          <tr>
+            <th scope="row">탐지 모델과 실행 파일, 데모</th>
+            <td data-label="어디에">브라우저 캐시</td>
+            <td data-label="언제 지워지나">브라우저에서 이&nbsp;사이트의 데이터를 삭제할 때</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        확장은 원래 값으로 되돌린 글을 클립보드에 씁니다. 클립보드에 쓴 글은 다음에 복사할 때까지 남고, 이&nbsp;기기의 다른 프로그램도
+        읽을 수 있습니다. 클립보드 읽기를 허용한 사이트에서는 되돌리지 않습니다.
+      </p>
+
+      <h2>보내는 곳</h2>
+      <ul>
+        <li>입력한 글, 가린 글, 대응표를 어디에도 보내지 않습니다. 이용 통계, 광고, 오류 보고 도구를 쓰지 않습니다.</li>
+        <li>
+          확장은 확장 밖으로 요청을 보내지 않습니다. 탐지 모델이 도는 확장 페이지는 아예 보낼 수 없게 막아 두었습니다. 데모 페이지도
+          이&nbsp;사이트에서만 파일을 받습니다. 브라우저 개발자 도구의 네트워크 탭에서 확인할 수 있습니다.
+        </li>
+        <li>
+          확장이 AI 사이트의 입력란에 넣는 것은 가린 글뿐이고, 보내기는 이용자가 직접 합니다. 보낸 글은 그 사이트의
+          개인정보처리방침을 따릅니다.
+        </li>
+        <li>파일(문서, 이미지)은 가리지 않습니다. 붙여넣거나 끌어다 놓은 파일은 그대로 사이트에 올라갑니다.</li>
+        <li>
+          데모 페이지는 GitHub Pages에서 제공합니다. 페이지를 열 때 GitHub가 IP 주소 같은 접속 기록을 남길 수 있으며, 이는
+          <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보 처리방침</a>을
+          따릅니다. Hahoe는 이&nbsp;기록을 받지 않습니다.
+        </li>
+        <li>크롬 웹 스토어에서 설치하면 설치와 업데이트는 Chrome과 크롬 웹 스토어가 처리합니다.</li>
+      </ul>
+
+      <h2>제3자 제공과 처리 위탁</h2>
+      <p>받는 정보가 없으므로 다른 곳에 제공하거나 판매하지 않고, 처리를 맡기지도 않습니다.</p>
+
+      <h2>확장이 요청하는 권한</h2>
+      <dl>
+        <dt>ChatGPT, Claude, Gemini 사이트의 데이터 읽기와 변경</dt>
+        <dd>
+          chatgpt.com, claude.ai, gemini.google.com에서 붙여넣거나 끌어다 놓는 글을 가리고, 복사하는 글을 되돌립니다. 다른 사이트에서는
+          동작하지 않습니다.
+        </dd>
+        <dt>사이드 패널 (sidePanel)</dt>
+        <dd>툴바의 Hahoe 아이콘을 누르면 여는 패널입니다.</dd>
+        <dt>오프스크린 문서 (offscreen)</dt>
+        <dd>탐지 모델을 화면에 보이지 않는 확장 페이지에서 돌립니다.</dd>
+        <dt>저장소 (storage)</dt>
+        <dd>위 표의 대응표, 항상 가릴 말, 설정을 둡니다.</dd>
+        <dt>스크립트 넣기 (scripting)</dt>
+        <dd>
+          확장을 설치하거나 업데이트하기 전부터 열려 있던 세 사이트의 탭에서 붙여넣기를 막고, 탭을 새로 고쳐 달라고 알립니다.
+        </dd>
+      </dl>
+
+      <h2>지우는 방법</h2>
+      <p>서버에 아무것도 두지 않으므로 따로 열람이나 삭제를 요청할 정보가 없습니다. 이&nbsp;기기에 남은 것은 직접 지울 수 있습니다.</p>
+      <ul>
+        <li>대응표: "새로 시작"을 누르거나, 데모는 탭을, 확장은 브라우저를 닫습니다.</li>
+        <li>확장에 저장한 모든 것: 확장을 삭제합니다.</li>
+        <li>데모 페이지의 테마와 캐시: 브라우저 설정에서 이&nbsp;사이트의 데이터를 삭제합니다.</li>
+      </ul>
+
+      <h2>문의</h2>
+      <p>
+        이&nbsp;방침에 대한 질문은 <a href="https://github.com/Timu-code/hahoe/issues">GitHub 이슈</a>로 남겨 주세요. 글이 밖으로
+        나가는 문제를 찾았다면 <a href="https://github.com/Timu-code/hahoe/security/policy">보안 정책</a>에 따라 비공개로 알려
+        주세요. Hahoe는 개인이 관리하는 프로젝트라 답이 늦을 수 있습니다.
+      </p>
+
+      <h2>바뀌는 경우</h2>
+      <p>이&nbsp;방침을 바꾸면 새 시행일과 함께 이&nbsp;페이지에 올리고, 바뀐 내용은 저장소 기록에 남깁니다.</p>
+    </main>
+  </body>
+</html>
