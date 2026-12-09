@@ -134,13 +134,25 @@ function ensureBox(): HTMLDivElement {
 }
 
 /**
- * Above the chat box: above its form when the form is the box with its buttons, or above the box
- * itself. Without one, or with no room above it, at the bottom of the page.
+ * The chat box as drawn around the text: the nearest ancestor with a fill, border or shadow and round
+ * corners. The text itself often sits well inside it (Gemini's is ten levels down), and a notice placed
+ * above the text would cover the box's top edge. Failing that, a form that is the box with its buttons.
  */
+function chatBox(anchor: Element): Element {
+  let el: Element | null = anchor;
+  for (let i = 0; el && i < 12; i++, el = el.parentElement) {
+    if (el.getBoundingClientRect().height > innerHeight / 2) break;
+    const s = getComputedStyle(el);
+    const drawn = s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== 'none';
+    if (drawn && parseFloat(s.borderTopLeftRadius) >= 8) return el;
+  }
+  const form = anchor.closest('form');
+  return form && form.getBoundingClientRect().height < innerHeight / 2 ? form : anchor;
+}
+
+/** Above the chat box. Without one, or with no room above it, at the bottom of the page. */
 function place(el: HTMLDivElement, anchor?: Element | null) {
-  const form = anchor?.closest('form');
-  const area = form && form.getBoundingClientRect().height < innerHeight / 2 ? form : anchor;
-  const r = area?.getBoundingClientRect();
+  const r = anchor ? chatBox(anchor).getBoundingClientRect() : undefined;
   const half = el.offsetWidth / 2;
   if (r && r.width > 0 && r.top > 96) {
     el.style.bottom = `${innerHeight - r.top + 12}px`;

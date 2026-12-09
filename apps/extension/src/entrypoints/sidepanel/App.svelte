@@ -18,6 +18,7 @@
     restoreAnswer,
     segments,
     spanTitle,
+    stepMark,
     type ModelState,
   } from '../../lib/panel';
   import { SITES } from '../../lib/sites';
@@ -54,6 +55,7 @@
 
   let modelState = $state<ModelState>('loading');
   const status = $derived(modelStatus(modelState));
+  let tipDismissed = $state(false);
 
   let source = $state('');
   let dictionary = $state('');
@@ -120,6 +122,10 @@
     source = text;
     void runDetection();
   }
+
+  /** The found value that holds the preview's one stop in the tab order */
+  let rove = $state(0);
+  const roving = $derived(segs.some((s) => s.span === rove) ? rove : segs.find((s) => s.span !== undefined)?.span);
 
   function toggle(i: number) {
     const s = spans[i];
@@ -269,7 +275,20 @@
         ><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg></a
       >
     </div>
-    <p class="status" role="status" data-state={status.state}><strong>{status.title}</strong><span>{status.detail}</span></p>
+    <!-- The state in a few words; what it means for finding is in the tip, on hover, focus or a tap.
+         Escape hides the tip until it is pointed at or focused again (WCAG 1.4.13). -->
+    <div
+      class="status-wrap"
+      data-dismissed={tipDismissed || undefined}
+      onmouseleave={() => (tipDismissed = false)}
+      onfocusout={() => (tipDismissed = false)}
+    >
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <p class="status" role="status" data-state={status.state} tabindex="0" aria-describedby="status-tip">
+        <strong>{status.title}</strong><svg class="status-info" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 7.25v3.5M8 5.1v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+      </p>
+      <p class="status-tip" id="status-tip" role="tooltip">{status.detail}</p>
+    </div>
   </div>
   <div class="switches" role="group" aria-labelledby="h-sites">
     <p class="switches-label" id="h-sites">{SITE_NAMES}에서</p>
@@ -371,23 +390,30 @@
   </details>
   <h3 class="sub" id="h-found">찾은 곳 <span class="count" aria-live="polite">{spans.length ? `${spans.length}곳 중 ${draft.on}곳 가림` : ''}</span></h3>
   <!-- One line on purpose: the preview keeps white space, so template indentation would show -->
-  <div class="preview" role="group" aria-labelledby="h-found">{#if segs.length === 0}<span class="placeholder">원문을 넣으면 찾은 곳이 여기에 표시됩니다.</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
+  <div class="preview" role="group" aria-labelledby="h-found" aria-describedby="preview-hint">{#if segs.length === 0}<span class="placeholder">원문을 넣으면 찾은 곳이 여기에 표시됩니다.</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
           class={seg.on ? 'on' : 'off'}
           data-label={seg.label}
           role="button"
-          tabindex="0"
+          tabindex={seg.span === roving ? 0 : -1}
           aria-pressed={seg.on}
           title={spanTitle(seg.label, s.source, s.score, seg.on)}
           onclick={() => toggle(seg.span!)}
+          onfocus={() => (rove = seg.span!)}
           onkeydown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               toggle(seg.span!);
+              return;
+            }
+            const next = stepMark(e.currentTarget.parentElement!, e.currentTarget, e.key);
+            if (next) {
+              e.preventDefault();
+              next.focus();
             }
           }}>{seg.text}</mark
         >{/if}{/each}</div>
   {#if spans.length}
-    <p class="hint">표시된 곳을 누르면 가리기를 끄거나 켭니다. 같은 값은 모두 함께 바뀝니다.</p>
+    <p class="hint" id="preview-hint"><span class="hint-pointer">표시된 곳을 누르면 가리기를 끄거나 켭니다.</span><span class="hint-keys">Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</span> 같은 값은 모두 함께 바뀝니다.</p>
   {/if}
 </section>
 
@@ -458,7 +484,7 @@
     aria-labelledby="h-restored"
     placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."
   ></textarea>
-  <p class="note">{restored.note}</p>
+  <p class="note" data-warn={restored.warn}>{restored.note}</p>
 </section>
 
 </div>
@@ -524,4 +550,9 @@
 </footer>
 </div>
 
+<svelte:document
+  onkeydown={(e) => {
+    if (e.key === 'Escape' && document.querySelector('.status-wrap:hover, .status-wrap:focus-within')) tipDismissed = true;
+  }}
+/>
 <p class="sr-only" aria-live="polite">{announcement}</p>

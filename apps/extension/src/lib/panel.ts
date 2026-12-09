@@ -63,15 +63,22 @@ export function maskDraft(text: string, spans: readonly Span[], c: Choices, comm
 export interface Restored {
   text: string;
   note: string;
+  /** Some placeholders were not in the mapping, so the answer is not fully restored */
+  warn: boolean;
 }
 
-/** Before the first copy, restore with the draft mapping shown on screen. */
+/**
+ * Before the first copy, restore with the draft mapping shown on screen. The note says how many were
+ * restored, and names the placeholders left as they were.
+ */
 export function restoreAnswer(answer: string, committed: MaskSession, draft: MaskSession): Restored {
   const r = restore(answer, committed.size > 0 ? committed : draft);
+  const unknown = [...new Set(r.unknown)];
+  const done = r.restored > 0 ? `${r.restored}곳을 되돌렸습니다.` : '되돌릴 자리표시자가 없습니다.';
   let note = '';
-  if (r.unknown.length) note = `대응표에 없는 자리표시자는 그대로 두었습니다: ${[...new Set(r.unknown)].join(' ')}`;
-  else if (answer) note = `${r.restored}곳을 되돌렸습니다.`;
-  return { text: r.text, note };
+  if (unknown.length) note = `${r.restored > 0 ? `${done} ` : ''}대응표에 없는 자리표시자는 그대로 두었습니다: ${unknown.join(' ')}`;
+  else if (answer) note = done;
+  return { text: r.text, note, warn: unknown.length > 0 };
 }
 
 /** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
@@ -85,13 +92,11 @@ export function spanTitle(kind: string, source: Source, score: number, on: boole
   return `${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
 }
 
-/** The status at the top of the panel: one line saying what is going on, then what it means for finding */
+/** The status at the top of the panel: what is going on in a few words, and in its tip what that means for finding */
 export function modelStatus(model: ModelState): { title: string; detail: string; state: 'busy' | 'ready' | 'error' } {
-  if (model === 'ready') return { title: '준비됨', detail: '이름과 주소까지 찾습니다', state: 'ready' };
-  if (model === 'failed') {
-    return { title: '탐지 모델을 불러오지 못함', detail: '이름과 주소는 찾지 못합니다', state: 'error' };
-  }
-  return { title: '탐지 모델 준비 중', detail: '지금 붙여넣어도 됩니다', state: 'busy' };
+  if (model === 'ready') return { title: '준비됨', detail: '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 이\u00a0브라우저 안에서 처리합니다.', state: 'ready' };
+  if (model === 'failed') return { title: '탐지 모델을 불러오지 못함', detail: '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요.', state: 'error' };
+  return { title: '탐지 모델 준비 중', detail: '지금 붙여넣어도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가립니다. 이름과 주소는 탐지 모델이 준비되면 찾습니다.', state: 'busy' };
 }
 
 /**
@@ -118,3 +123,23 @@ export function maskedNote(
 
 /** Restoring needs the original value of every placeholder in the copied text. */
 export const COPY_CONFLICT = '대응표가 그사이 바뀌어 다른 자리표시자가 붙었습니다. 복사 버튼으로 다시 복사해 주세요.';
+
+/**
+ * The found value an arrow, Home or End key moves to. The values are one stop in the tab order, so a
+ * long text does not take dozens of Tab presses to get past.
+ */
+export function stepMark(root: Element, from: EventTarget | null, key: string): HTMLElement | undefined {
+  const marks = [...root.querySelectorAll<HTMLElement>('mark')];
+  const at = marks.indexOf(from as HTMLElement);
+  if (at < 0) return undefined;
+  const steps: Record<string, number> = {
+    ArrowRight: at + 1,
+    ArrowDown: at + 1,
+    ArrowLeft: at - 1,
+    ArrowUp: at - 1,
+    Home: 0,
+    End: marks.length - 1,
+  };
+  const to = steps[key];
+  return to === undefined ? undefined : marks[Math.max(0, Math.min(to, marks.length - 1))];
+}

@@ -74,8 +74,21 @@ describe('restoreAnswer', () => {
     expect(restoreAnswer('[이름9]', new MaskSession(ko), draft).note).toBe('대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]');
   });
 
+  it('says how many were restored next to the ones left as they were', () => {
+    const r = restoreAnswer('[이름1]님, [이름9]님', new MaskSession(ko), draft);
+    expect(r).toEqual({
+      text: '김철수님, [이름9]님',
+      note: '1곳을 되돌렸습니다. 대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]',
+      warn: true,
+    });
+  });
+
+  it('says when an answer has no placeholders', () => {
+    expect(restoreAnswer('감사합니다.', new MaskSession(ko), draft).note).toBe('되돌릴 자리표시자가 없습니다.');
+  });
+
   it('says nothing for an empty answer', () => {
-    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ text: '', note: '' });
+    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ text: '', note: '', warn: false });
   });
 });
 

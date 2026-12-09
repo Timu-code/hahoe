@@ -15,6 +15,8 @@ import { offlineReady } from './offline';
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
   status: byId('status'),
+  statusTitle: byId('status-title'),
+  statusTip: byId('status-tip'),
   source: byId<HTMLTextAreaElement>('source'),
   example: byId<HTMLButtonElement>('example'),
   clearSource: byId<HTMLButtonElement>('clear-source'),
@@ -72,13 +74,10 @@ let runId = 0;
 const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
 
-/** The status at the top: one line saying what is going on, then what it means for finding */
+/** The status at the top: what is going on in a few words, and in its tip what that means for finding */
 function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'error') {
-  const head = document.createElement('strong');
-  head.textContent = title;
-  const rest = document.createElement('span');
-  rest.textContent = detail;
-  els.status.replaceChildren(head, rest);
+  els.statusTitle.textContent = title;
+  els.statusTip.textContent = detail;
   els.status.dataset.state = state;
 }
 
@@ -142,7 +141,7 @@ async function findSpans(text: string): Promise<Span[]> {
     console.error(err);
     model = null;
     modelState = 'failed';
-    setStatus('탐지 모델이 멈춤', '새로고침하면 다시 불러옵니다', 'error');
+    setStatus('탐지 모델이 멈춤', '규칙으로만 찾습니다. 이름과 주소는 놓칠 수 있으니 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
     return detectAll(text, base);
   }
 }
@@ -158,6 +157,29 @@ function spanTitle(kind: string, source: Source, score: number, on: boolean): st
   return `${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
 }
 
+/**
+ * The found value an arrow, Home or End key moves to. The values are one stop in the tab order, so a
+ * long text does not take dozens of Tab presses to get past.
+ */
+function stepMark(root: Element, from: EventTarget | null, key: string): HTMLElement | undefined {
+  const marks = [...root.querySelectorAll<HTMLElement>('mark')];
+  const at = marks.indexOf(from as HTMLElement);
+  if (at < 0) return undefined;
+  const steps: Record<string, number> = {
+    ArrowRight: at + 1,
+    ArrowDown: at + 1,
+    ArrowLeft: at - 1,
+    ArrowUp: at - 1,
+    Home: 0,
+    End: marks.length - 1,
+  };
+  const to = steps[key];
+  return to === undefined ? undefined : marks[Math.max(0, Math.min(to, marks.length - 1))];
+}
+
+/** The found value that holds the preview's one stop in the tab order */
+let rove = 0;
+
 function render() {
   const text = scanned;
   els.preview.replaceChildren();
@@ -172,7 +194,7 @@ function render() {
     m.dataset.i = String(i);
     m.dataset.label = label(s.type);
     m.title = spanTitle(label(s.type), s.source, s.score, active);
-    m.tabIndex = 0;
+    m.tabIndex = i === rove ? 0 : -1;
     m.setAttribute('role', 'button');
     m.setAttribute('aria-pressed', String(active));
     els.preview.append(m);
@@ -180,6 +202,11 @@ function render() {
     if (active) on++;
   });
   if (pos < text.length) els.preview.append(text.slice(pos));
+  // A new text with fewer values: the first one takes the tab stop
+  if (rove >= spans.length && spans.length) {
+    rove = 0;
+    els.preview.querySelector<HTMLElement>('mark')!.tabIndex = 0;
+  }
   els.count.textContent = spans.length ? `${spans.length}곳 중 ${on}곳 가림` : '';
 
   pending = committed.clone();
@@ -193,10 +220,14 @@ function renderRestore() {
   const session = committed.size > 0 ? committed : pending;
   const r = restore(answer, session);
   els.restored.value = r.text;
+  // How many were restored, and the placeholders left as they were
+  const unknown = [...new Set(r.unknown)];
+  const done = r.restored > 0 ? `${r.restored}곳을 되돌렸습니다.` : '되돌릴 자리표시자가 없습니다.';
   if (!answer) els.restoreNote.textContent = '';
-  else if (r.unknown.length) {
-    els.restoreNote.textContent = `대응표에 없는 자리표시자는 그대로 두었습니다: ${[...new Set(r.unknown)].join(' ')}`;
-  } else els.restoreNote.textContent = `${r.restored}곳을 되돌렸습니다.`;
+  else if (unknown.length) {
+    els.restoreNote.textContent = `${r.restored > 0 ? `${done} ` : ''}대응표에 없는 자리표시자는 그대로 두었습니다: ${unknown.join(' ')}`;
+  } else els.restoreNote.textContent = done;
+  els.restoreNote.dataset.warn = String(unknown.length > 0);
   syncCopyButtons();
 }
 
@@ -319,19 +350,19 @@ function debounce(fn: () => void, ms: number) {
 async function loadModel() {
   try {
     const offline = await offlineReady((state) => {
-      if (state === 'saving') setStatus('탐지 모델 받는 중', '지금 붙여넣어도 됩니다', 'busy');
+      if (state === 'saving') setStatus('탐지 모델 받는 중', '처음 한\u00a0번만 탐지 모델(14.7MB)을 받아 이\u00a0브라우저에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 받기를 마치면 찾습니다.', 'busy');
     });
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
     // total, and without a service worker that downloads the model twice. The service worker does the
     // real download anyway, before this call.
     model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
     modelState = 'ready';
-    setStatus('준비됨', '이름과 주소까지 찾습니다', 'ready');
+    setStatus('준비됨', '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 이\u00a0브라우저 안에서 처리합니다.', 'ready');
     void runDetection();
   } catch (err) {
     console.error(err);
     modelState = 'failed';
-    setStatus('탐지 모델을 불러오지 못함', '이름과 주소는 찾지 못합니다', 'error');
+    setStatus('탐지 모델을 불러오지 못함', '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
     updateMaskedNote();
   }
 }
@@ -352,7 +383,20 @@ els.preview.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     toggleSpan(e.target);
+    return;
   }
+  const next = stepMark(els.preview, e.target, e.key);
+  if (next) {
+    e.preventDefault();
+    next.focus();
+  }
+});
+// The value focused last keeps the tab stop
+els.preview.addEventListener('focusin', (e) => {
+  const mark = (e.target as HTMLElement).closest('mark');
+  if (!mark) return;
+  rove = Number(mark.dataset.i);
+  for (const m of els.preview.querySelectorAll('mark')) m.tabIndex = m === mark ? 0 : -1;
 });
 els.copyMasked.addEventListener('click', () => {
   commitSession();
@@ -425,8 +469,15 @@ syncThemeButton();
 
 buildTypeOptions();
 syncOptions();
+
+// The status tip hides on Escape while pointed at or focused, and comes back the next time (WCAG 1.4.13)
+const statusWrap = els.status.parentElement!;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && statusWrap.matches(':hover, :focus-within')) statusWrap.dataset.dismissed = '';
+});
+for (const type of ['mouseleave', 'focusout']) statusWrap.addEventListener(type, () => delete statusWrap.dataset.dismissed);
 renderMapping();
 updateMaskedNote();
 syncCopyButtons();
-setStatus('탐지 모델 준비 중', '지금 붙여넣어도 됩니다', 'busy');
+setStatus('탐지 모델 준비 중', '지금 붙여넣어도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가립니다. 이름과 주소는 탐지 모델이 준비되면 찾습니다.', 'busy');
 void loadModel();

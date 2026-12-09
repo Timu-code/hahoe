@@ -40,7 +40,7 @@ test('masks the example, then restores an AI answer with fitting particles', asy
   await expect(page.locator('#restored')).toHaveValue(
     '홍길동은 010-1234-5678로 안내 문자를 받으시게 됩니다. 이서연이 담당합니다. [이름9]도 참고',
   );
-  await expect(page.locator('#restore-note')).toContainText('[이름9]');
+  await expect(page.locator('#restore-note')).toHaveText('3곳을 되돌렸습니다. 대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]');
 });
 
 test('keeps the masked text whole until the edited text has been scanned', async ({ page }) => {
@@ -207,6 +207,41 @@ test('says what the closed options hold and goes back to the default kinds', asy
   await expect(back).toBeHidden();
   await expect(meta).toHaveText('23종류와 말 2개 가림');
   await expect(page.getByRole('checkbox', { name: '주민번호' })).toBeFocused();
+});
+
+test('explains the detection status in a tooltip that Escape closes', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toBeHidden();
+  await page.locator('#status').focus();
+  await expect(tip).toContainText('이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다');
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+});
+
+test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await maskExample(page);
+  const values = page.locator('#preview mark');
+  await page.locator('.options summary').focus();
+  await page.keyboard.press('Tab');
+  await expect(values.first()).toBeFocused();
+  await expect(page.locator('#preview-hint')).toContainText('화살표 키');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(values.nth(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(values.last()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(values.last()).toHaveAttribute('aria-pressed', 'false');
+
+  // One Tab leaves the values, and coming back lands on the one used last
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#copy-masked')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(values.last()).toBeFocused();
 });
 
 test('lets the masked text box be dragged taller where it sits beside the steps', async ({ page }) => {
