@@ -13,6 +13,7 @@
     "dev": "npm run dev -w @hahoe/web",
     "build": "npm run build -w @hahoe/web",
     "build:extension": "npm run build -w @hahoe/extension",
+    "zip:extension": "npm run zip -w @hahoe/extension",
     "preview": "npm run preview -w @hahoe/web",
     "eval": "tsx eval/run.ts",
     "eval:kdpii": "tsx eval/kdpii.ts",
