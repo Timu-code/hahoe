@@ -39,6 +39,14 @@
   margin-top: 12px;
 }
 
+/* No line ends on a single short word (p already has this in style.css) */
+.doc li,
+.doc dd,
+.doc th,
+.doc td {
+  text-wrap: pretty;
+}
+
 .doc ul {
   padding-left: 20px;
 }
@@ -92,6 +100,13 @@
   color: var(--ink);
   font-size: 15px;
   font-weight: 600;
+}
+
+.doc th .row-note {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
 }
 
 @media (max-width: 560px) {
