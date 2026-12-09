@@ -5,6 +5,7 @@ import {
   MaskSession,
   restore,
   type Detector,
+  type Source,
   type Span,
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TIERS } from '@hahoe/ko';
@@ -44,7 +45,6 @@ const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 배송지: 서울특별시 마포구 독막로 999 3층
 홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
-const SOURCE_NAME = { user: '직접 등록', rule: '규칙', model: '모델' } as const;
 const MASKED_NOTE = els.maskedNote.textContent;
 
 const rules = createKoRuleDetector();
@@ -144,6 +144,17 @@ async function findSpans(text: string): Promise<Span[]> {
   }
 }
 
+/** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
+function spanTitle(kind: string, source: Source, score: number, on: boolean): string {
+  const how =
+    source === 'model'
+      ? `탐지 모델이 찾음 (확신도 ${Math.round(score * 100)}%)`
+      : source === 'rule'
+        ? '규칙으로 찾음'
+        : '항상 가릴 말에 넣은 말';
+  return `${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
+}
+
 function render() {
   const text = scanned;
   els.preview.replaceChildren();
@@ -157,7 +168,7 @@ function render() {
     m.textContent = text.slice(s.start, s.end);
     m.dataset.i = String(i);
     m.dataset.label = label(s.type);
-    m.title = `${label(s.type)} · ${SOURCE_NAME[s.source]} ${Math.round(s.score * 100)}% · 눌러서 ${active ? '가리지 않기' : '가리기'}`;
+    m.title = spanTitle(label(s.type), s.source, s.score, active);
     m.tabIndex = 0;
     m.setAttribute('role', 'button');
     m.setAttribute('aria-pressed', String(active));
@@ -360,7 +371,12 @@ els.resetConfirm.addEventListener('keydown', (e) => {
 const THEME_KEY = 'hahoe-theme';
 const root = document.documentElement;
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-const syncThemeButton = () => els.theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+// The tooltip says where the button goes; the pressed state says where the page is
+const syncThemeButton = () => {
+  const dark = root.dataset.theme === 'dark';
+  els.theme.setAttribute('aria-pressed', String(dark));
+  els.theme.title = dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기';
+};
 els.theme.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
   root.dataset.theme = next;

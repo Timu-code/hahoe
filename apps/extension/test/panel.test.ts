@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MaskSession, type Span } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
-import { keyOf, maskDraft, maskedNote, restoreAnswer, segments, type Choices } from '../src/lib/panel';
+import { keyOf, maskDraft, maskedNote, restoreAnswer, segments, spanTitle, type Choices } from '../src/lib/panel';
 
 const text = '김철수가 010-1234-5678로 연락했다. 김철수는 내일 온다.';
 const at = (value: string, type: string, from = 0): Span => {
@@ -76,6 +76,14 @@ describe('restoreAnswer', () => {
 
   it('says nothing for an empty answer', () => {
     expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ text: '', note: '' });
+  });
+});
+
+describe('spanTitle', () => {
+  it('says how a value was found and what a click does', () => {
+    expect(spanTitle('이름', 'model', 0.934, true)).toBe('이름, 탐지 모델이 찾음 (확신도 93%)\n누르면 같은 값을 모두 가리지 않습니다');
+    expect(spanTitle('전화', 'rule', 1, false)).toBe('전화, 규칙으로 찾음\n누르면 같은 값을 모두 가립니다');
+    expect(spanTitle('비공개', 'user', 1, true)).toContain('항상 가릴 말에 넣은 말');
   });
 });
 
