@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [동작 방식](docs/how-it-works.md) · [평가](docs/evaluation.md) · [개발](docs/development.md)
+**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [평가](docs/evaluation.md) · [개발](docs/development.md)
 
 </div>
 
@@ -27,8 +27,8 @@ Hahoe도 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻게 하
 ## 특징
 
 - **브라우저 안에서만 돈다.** 원문은 기기 밖으로 나가지 않고, 한 번 열면 인터넷 없이도 쓸 수 있다.
-- **규칙과 경량 모델을 함께 쓴다.** 번호는 체크섬으로 확인하고, 이름·주소는 14.7MB 한국어 NER 모델이 찾는다.
-- **조사까지 맞춘다.** 되돌린 값의 받침에 맞게 조사를 고친다(`[이름1]이` → 김철수가).
+- **규칙과 경량 모델을 함께 쓴다.** 번호는 체크섬으로 확인하고, 이름·주소는 14.7MB 한국어 NER 모델([koelectra-ko-pii-ner](https://huggingface.co/atonlee/koelectra-ko-pii-ner))이 찾는다.
+- **조사까지 맞춘다.** AI가 바꿔 쓴 자리표시자(`[이름 1]`, `\[이름1\]`)도 찾고, 되돌린 값의 받침에 맞게 조사를 고친다(`[이름1]이` → 김철수가).
 - **언어 팩으로 넓힌다.** 엔진은 언어를 모르고, 한국어는 언어 팩으로 붙는다.
 
 ## 사용법
@@ -52,6 +52,7 @@ Hahoe도 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻게 하
 - **복사 되돌리기:** 그 사이트에서 답변을 복사하면 자리표시자를 원래 값으로 바꿔 클립보드에 넣는다.
 - 대응표는 브라우저 메모리에만 있어서, 브라우저를 닫거나 확장이 업데이트되면 사라진다.
 - 파일(문서, 이미지) 속 글은 가리지 않는다. 파일을 올리면 그때마다 알린다.
+- 확장을 설치하거나 업데이트하기 전에 열어 둔 AI 사이트 탭은 새로고침해야 가린다. 그 전에는 붙여넣기를 막는다.
 
 확장이 다루는 글과 두는 곳은 [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html)에 적었다.
 
@@ -74,7 +75,8 @@ Hahoe도 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻게 하
 - 직접 적은 말(프로젝트 이름, 거래처 등)도 항상 가린다.
 - 부서, 직책, 전공, 기관, 장소, 날짜, 시간, 수량은 기본으로 끈다. 페이지에서 켤 수 있다.
 
-종류별로 찾는 방법은 [동작 방식](docs/how-it-works.md#찾는-개인정보)에 있다.
+계좌번호, 여권번호처럼 다른 번호와 꼴이 같은 것은 '계좌', '여권' 같은 단서 낱말이 곁에 있을 때만 찾는다.\
+규칙마다 찾는 조건은 [rules.json](packages/ko/src/rules.json)의 `note`에 있다.
 
 ## 평가
 
