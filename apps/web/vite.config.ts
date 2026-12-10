@@ -40,18 +40,20 @@ export default defineConfig({
       injectRegister: false,
       // Offline caching only for now: no web app manifest or install prompt
       manifest: false,
-      workbox: {
+      // The service worker is src/sw.ts, written by hand so it can add the isolation headers.
+      // A new version waits until every tab is closed: taking over a tab could break it mid-session
+      // and reloading would lose the mapping, which lives only in memory.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: {
         // Precache the page, the NER model and the WASM runtime. Revisions come from file contents,
         // so a new model or runtime replaces the old copy after the next deploy.
         globPatterns: ['**/*.{html,js,mjs,css,txt,json,wasm,onnx,woff2,webp}'],
         // The model (14.7 MB) and the WASM runtime (14.3 MB) exceed Workbox's 2 MiB default
         maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
-        clientsClaim: true,
-        // A new version waits until every tab is closed: taking over a tab could break it mid-session
-        // and reloading would lose the mapping, which lives only in memory
-        skipWaiting: false,
-        cleanupOutdatedCaches: true,
-        navigateFallback: null,
+        // One classic script: offline.ts registers it without type: 'module'
+        rollupFormat: 'iife',
       },
     }),
   ],
