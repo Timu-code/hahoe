@@ -1110,7 +1110,7 @@
         "value": "172.16.4.21",
         "start": 211,
         "end": 222,
-        "status": "caught"
+        "status": "missed"
       },
       {
         "doc": "spring-error",
@@ -1118,7 +1118,7 @@
         "value": "Bl4ckC@t!2026",
         "start": 351,
         "end": 364,
-        "status": "caught"
+        "status": "partial"
       },
       {
         "doc": "estimate",
@@ -1166,7 +1166,7 @@
         "value": "123-456789-01-012",
         "start": 227,
         "end": 244,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "clinic-record",
@@ -1318,7 +1318,7 @@
         "value": "서울특별시 강남구 테헤란로 999-1, 703호",
         "start": 78,
         "end": 104,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "resume",
@@ -1390,7 +1390,7 @@
         "value": "경기 12-345678-90",
         "start": 99,
         "end": 114,
-        "status": "caught"
+        "status": "partial"
       },
       {
         "doc": "accident-report",
@@ -1698,11 +1698,32 @@
         "end": 281
       },
       {
+        "doc": "secondhand-trade",
+        "type": "ACCOUNT_NUMBER",
+        "value": "5512 3344 6677",
+        "start": 114,
+        "end": 128
+      },
+      {
+        "doc": "return-request",
+        "type": "CARD_NUMBER",
+        "value": "2026120814523301",
+        "start": 19,
+        "end": 35
+      },
+      {
         "doc": "spring-error",
         "type": "SECRET",
         "value": "3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
         "start": 256,
         "end": 292
+      },
+      {
+        "doc": "spring-error",
+        "type": "IP_ADDRESS",
+        "value": "9e1f4c2",
+        "start": 300,
+        "end": 307
       },
       {
         "doc": "english-email",
@@ -1714,9 +1735,16 @@
       {
         "doc": "json-log",
         "type": "GENERIC_ID",
-        "value": "ORD-20261208-7781",
-        "start": 85,
+        "value": "20261208-7781",
+        "start": 89,
         "end": 102
+      },
+      {
+        "doc": "router-settings",
+        "type": "IP_ADDRESS",
+        "value": "0.2.48",
+        "start": 182,
+        "end": 188
       },
       {
         "doc": "religion-class",
@@ -1724,6 +1752,20 @@
         "value": "불교",
         "start": 15,
         "end": 17
+      },
+      {
+        "doc": "religion-class",
+        "type": "ATTRIBUTE",
+        "value": "기독교",
+        "start": 19,
+        "end": 22
+      },
+      {
+        "doc": "python-review",
+        "type": "URL",
+        "value": "///app.db",
+        "start": 82,
+        "end": 91
       }
     ]
   },
@@ -2200,7 +2242,7 @@
         "value": "서울특별시 강남구 테헤란로 999-1, 703호",
         "start": 78,
         "end": 104,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "resume",
@@ -2580,11 +2622,32 @@
         "end": 281
       },
       {
+        "doc": "secondhand-trade",
+        "type": "ACCOUNT_NUMBER",
+        "value": "5512 3344 6677",
+        "start": 114,
+        "end": 128
+      },
+      {
+        "doc": "return-request",
+        "type": "CARD_NUMBER",
+        "value": "2026120814523301",
+        "start": 19,
+        "end": 35
+      },
+      {
         "doc": "spring-error",
         "type": "SECRET",
         "value": "3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
         "start": 256,
         "end": 292
+      },
+      {
+        "doc": "spring-error",
+        "type": "IP_ADDRESS",
+        "value": "9e1f4c2",
+        "start": 300,
+        "end": 307
       },
       {
         "doc": "english-email",
@@ -2596,9 +2659,16 @@
       {
         "doc": "json-log",
         "type": "GENERIC_ID",
-        "value": "ORD-20261208-7781",
-        "start": 85,
+        "value": "20261208-7781",
+        "start": 89,
         "end": 102
+      },
+      {
+        "doc": "router-settings",
+        "type": "IP_ADDRESS",
+        "value": "0.2.48",
+        "start": 182,
+        "end": 188
       },
       {
         "doc": "religion-class",
@@ -2606,6 +2676,20 @@
         "value": "불교",
         "start": 15,
         "end": 17
+      },
+      {
+        "doc": "religion-class",
+        "type": "ATTRIBUTE",
+        "value": "기독교",
+        "start": 19,
+        "end": 22
+      },
+      {
+        "doc": "python-review",
+        "type": "URL",
+        "value": "///app.db",
+        "start": 82,
+        "end": 91
       }
     ]
   }

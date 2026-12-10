@@ -3,7 +3,7 @@
 받아서 돌리는 방법은 [README](../README.md#직접-실행)에 있다.
 
 - `npm run fetch-model`은 Hugging Face의 고정된 revision에서 모델을 받아 SHA-256으로 확인한다.\
-  받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-koelectra-ko-pii-ner-1e75c01)에 올려 둔 같은 파일을 받는다.
+  받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-hahoe-ko-pii-ner-38ce904)에 올려 둔 같은 파일을 받는다.
 - Linux(x64)에서는 `ONNXRUNTIME_NODE_INSTALL=skip npm install`로 onnxruntime-node의 CUDA 파일(236MB)을 건너뛰어도 된다.
 
 ## 명령

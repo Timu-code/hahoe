@@ -97,7 +97,7 @@ export async function createModelDetector(opts: ModelDetectorOptions = {}): Prom
   }
 
   return {
-    name: 'koelectra-ko-pii-ner',
+    name: 'hahoe-ko-pii-ner',
     source: 'model',
     async detect(text, detectOpts = {}) {
       const spans: Span[] = [];

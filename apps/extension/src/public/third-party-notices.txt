@@ -1,13 +1,17 @@
 ﻿Hahoe 브라우저 확장(Chrome)이 함께 담는 제3자 구성 요소와 라이선스
 Third-party components shipped with the Hahoe browser extension
 
-1. koelectra-ko-pii-ner (탐지 모델)
-   https://huggingface.co/atonlee/koelectra-ko-pii-ner
-   revision 1e75c01e707232401883cf364151bbe2e560c708
+1. hahoe-ko-pii-ner (탐지 모델)
+   https://huggingface.co/Timu-code/hahoe-ko-pii-ner
+   revision 38ce904d41e0765dd00cb835b0f0bee1cc4322d6
    License: Apache License 2.0 (below)
-   Base model: monologg/koelectra-small-v3-discriminator, Apache License 2.0
+   Trained further from koelectra-ko-pii-ner (atonlee), Apache License 2.0
+     https://huggingface.co/atonlee/koelectra-ko-pii-ner, revision 1e75c01e707232401883cf364151bbe2e560c708
+   Base model of that: monologg/koelectra-small-v3-discriminator, Apache License 2.0
      (license stated in the KoELECTRA repository: https://github.com/monologg/KoELECTRA)
    Training data (not redistributed here):
+   - KDPII (Korean Dialogic Dataset for Personal Identifiable Information De-identification), CC BY 4.0, hahoe-ko-pii-ner only
+     Yonsei University Hansaem Kim's Lab and TSCIENTIFIC, https://zenodo.org/records/10968609
    - BCCard/privacy-filter-openpii-masking (formerly BCCard/pii-masking-openpii-finance), CC BY 4.0
      https://huggingface.co/datasets/BCCard/privacy-filter-openpii-masking
      Derived from ai4privacy/pii-masking-openpii-1.5m by Ai4Privacy / Ai Suisse SA, CC BY 4.0
@@ -102,7 +106,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-Apache License 2.0 (koelectra-ko-pii-ner, Transformers.js, @huggingface/tokenizers, Comlink)
+Apache License 2.0 (hahoe-ko-pii-ner, koelectra-ko-pii-ner, Transformers.js, @huggingface/tokenizers, Comlink)
 
                                  Apache License
                            Version 2.0, January 2004
