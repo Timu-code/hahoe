@@ -46,7 +46,8 @@ E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium(확장
 - **복사:** 사이트의 복사 버튼이 쓴 글은 페이지 쪽에서 도는 `ai-clipboard.content.ts`가 알려 준다.\
   이 스크립트는 원래 값을 보지 않는다.\
   실제 클릭이나 키 입력 뒤 2초 안의 복사만 되돌리고, 사이트에 클립보드 읽기가 허용돼 있으면 되돌리지 않는다.
-- **사이트 스크립트가 보낼 수 있는 요청:** `warmup`, `paste`, `restore`뿐이다. 대응표는 받지 못한다.
+- **사이트 스크립트가 보낼 수 있는 요청:** `warmup`, `paste`, `restore`뿐이다.\
+  대응표는 받지 못한다.
 - **먼저 열려 있던 탭:** `background`가 시작할 때 스크립트를 넣지만, 사이트의 리스너보다 늦어서 붙여넣기를 막고 새로고침하라고 알린다.\
   `ai-clipboard.content.ts`는 감싼 함수마다 표시를 남겨 옛 버전과 겹쳐 감싸지 않는다.\
   감싸는 방식을 바꾸면 표시 이름도 바꾼다.
@@ -93,6 +94,7 @@ packages/core/   엔진: 겹침 정리, 규칙·사전 탐지기, 가리기·되
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
+train/           탐지 모델 미세조정: 데이터 준비, 학습, ONNX 변환 (train/README.md)
 e2e/             Playwright 테스트
 eval/            평가 세트, 채점, 결과
 scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기
