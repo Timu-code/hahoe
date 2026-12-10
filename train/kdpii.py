@@ -54,13 +54,20 @@ TYPES = {
 # Nicknames are often common words (거북), the very thing the model wrongly masks as names; the
 # current model splits heights and weights between ATTRIBUTE and QUANTITY (--audit).
 AMBIGUOUS = {"PS_NICKNAME", "QT_LENGTH", "QT_WEIGHT", "CV_SEX"}
-# The model tags majors as ATTRIBUTE and refine.ts makes those ending so into MAJOR (off by default).
-# Other majors (의대, 철학) would stay ATTRIBUTE and be masked by default, so they are left out.
-MAJOR = re.compile(r"(?:과|학부|전공)$")
+# Majors are not masked by default (refine.ts makes them MAJOR), so they are left out too. Taught as
+# ATTRIBUTE, the model spread that to words near them (예체능, 과학, 스페인어).
+AMBIGUOUS.add("FD_MAJOR")
 # Hahoe's ADDRESS is a place with a number; KDPII addresses without one are regions (부산, 캐나다)
 ADDRESS = "LC_ADDRESS"
-# KDPII numbers often carry a bank, card company or region; only the number is the value
+# KDPII numbers often carry a bank, card company or region. Only the number is the value, and the
+# rest is taught as not personal data: left out of the loss, it became an entity of its own (부산).
 NUMBER_TYPES = {"PHONE", "CARD_NUMBER", "ACCOUNT_NUMBER", "RRN", "ALIEN_ID", "PASSPORT", "DRIVER_LICENSE", "VEHICLE_NUMBER", "IP_ADDRESS"}
+# KDPII labels a surname before a title (박 팀장, 신과장) as a name about half the time (97 to 85 in
+# train). Where it does not, the surname is left out of the loss rather than taught as not a name.
+SURNAME_TITLE = re.compile(
+    r"(?<![가-힣])([김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예경봉사부])"
+    r"\s?(?:대리|과장|차장|부장|팀장|실장|사원|주임|사장|이사|상무|전무|본부장|소장|원장|교수|선생|기사|간호사|씨)"
+)
 
 
 def load(split: str) -> list[dict]:
@@ -86,8 +93,6 @@ def spans(split: str):
 def model_type(label: str, form: str) -> str | None:
     if label == ADDRESS:
         return "ADDRESS" if re.search(r"\d", form) else "PLACE"
-    if label == "FD_MAJOR":
-        return "ATTRIBUTE" if MAJOR.search(form) else IGNORE
     if label in AMBIGUOUS:
         return IGNORE
     return TYPES.get(label)
@@ -103,15 +108,15 @@ def sentence_labels(s: dict, entity: int) -> tuple[list, int]:
             raise SystemExit(f"Unmapped KDPII label {p['label']}")
         start, end = p["begin"], p["end"]
         if t in NUMBER_TYPES:
-            # Leave the bank or region around the number out of the loss
             digits = [i for i in range(start, end) if sent[i].isdigit()]
             if digits:
-                for i in range(start, end):
-                    chars[i] = IGNORE
                 start, end = digits[0], digits[-1] + 1
         entity += 1
         for i in range(start, end):
             chars[i] = IGNORE if t == IGNORE else (t, entity)
+    for m in SURNAME_TITLE.finditer(sent):
+        if chars[m.start(1)] is None:
+            chars[m.start(1)] = IGNORE
     return chars, entity
 
 
