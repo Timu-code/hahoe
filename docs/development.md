@@ -26,6 +26,9 @@ E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium(확장
 ## 웹 페이지
 
 - 모델은 Web Worker에서 돈다.
+- 서비스 워커(`src/sw.ts`)가 페이지와 파일을 내줄 때 교차 출처 격리 헤더(COOP, COEP)를 붙인다.\
+  그래야 ONNX Runtime이 스레드 여러 개를 쓸 수 있는데, GitHub Pages는 이 헤더를 보낼 수 없다.\
+  서비스 워커가 페이지를 맡기 전인 첫 방문에는 스레드 1개로 돈다.
 - CSP는 GitHub Pages가 헤더를 바꿀 수 없어 `<meta>`로 넣고, 모델 워커는 blob URL로 띄워 이 CSP를 물려받게 한다.
 - 대응표는 탭의 메모리에만 둔다.\
   그래서 서비스 워커는 쓰던 탭을 바꾸지 않고, 탭을 모두 닫았다가 다시 열 때 새 버전이 들어온다.
@@ -35,7 +38,8 @@ E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium(확장
 `apps/extension/`은 [WXT](https://wxt.dev)와 Svelte로 만들었다.
 
 - **모델:** `offscreen` 문서 하나가 돌리고, 사이드 패널과 붙여넣기가 함께 쓴다.\
-  메모리를 200MB쯤 써서, 입력란을 누를 때 불러오고 5분 동안 쓰지 않으면 문서를 닫는다.
+  메모리를 200MB쯤 써서, 입력란을 누를 때 불러오고 5분 동안 쓰지 않으면 문서를 닫는다.\
+  manifest의 `cross_origin_embedder_policy`, `cross_origin_opener_policy`로 확장 페이지를 격리해 스레드 여러 개로 돌린다.
 - **저장:** 대응표는 `chrome.storage.session`(메모리)에 둔다.\
   확장이 업데이트되면 비워지지만, 원래 값을 디스크에 남기지 않으려고 옮겨 두지 않는다.\
   "항상 가릴 말"은 "이 기기에 저장"을 켰을 때만 `chrome.storage.local`에 둔다.
