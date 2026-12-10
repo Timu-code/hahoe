@@ -9,7 +9,7 @@ import type { Span } from '@hahoe/core';
 export function refineModelSpans(text: string, spans: readonly Span[]): Span[] {
   const out: Span[] = [];
   for (const span of spans) {
-    const s = retype(text, widen(text, trim(text, span)));
+    const s = retype(text, cutIp(text, widen(text, trim(text, span))));
     if (s.end > s.start && keep(text, s)) out.push(s);
   }
   return joinOverlaps(out);
@@ -66,6 +66,13 @@ function widen(text: string, s: Span): Span {
   return { ...s, start, end };
 }
 
+/** An IPv4 address that runs on into the next word (211.36.140.77\nMAC) is cut back to the address */
+function cutIp(text: string, s: Span): Span {
+  if (s.type !== 'IP_ADDRESS') return s;
+  const ip = /^(?:\d{1,3}\.){3}\d{1,3}(?!\d)/.exec(text.slice(s.start, s.end));
+  return ip ? { ...s, end: s.start + ip[0].length } : s;
+}
+
 /** Titles that may follow a surname on its own (김 대리, 박팀장) */
 const TITLE =
   /^\s?(?:씨|군|양|대리|과장|차장|부장|팀장|실장|사장|주임|계장|사원|상무|전무|이사|대표|회장|선생|교수|원장|소장|국장|반장|기자|작가|감독|코치|선배|후배|형사|순경|경장|경사|경위|경감|상사|중사|하사|원사|이병|일병|상병|병장|소위|중위|대위|소령|중령|대령|박사|변호사|판사|검사|의사|간호사|약사|기사|목사|신부|집사|권사|장로|여사)/;
@@ -77,6 +84,25 @@ const NOT_NAMES = new Set([
   '엄마', '엄만', '아빠', '아빤', '언니', '오빠', '누나', '동생', '이모', '삼촌', '고모',
 ]);
 
+/** Services named next to a contact (LinkedIn: linkedin.com/in/…) are not people */
+const SERVICES = new Set([
+  'linkedin', 'github', 'gitlab', 'instagram', 'facebook', 'twitter', 'youtube', 'tiktok', 'kakaotalk', 'telegram',
+  'whatsapp', 'discord', 'slack', 'notion',
+]);
+
+/**
+ * A label just before a number that says what it numbers: an order, a parcel, a product, a build or a request,
+ * none of them a person (주문번호 2026…, "orderId":"ORD-2026…", commit=9e1f4c2, Confirmation #8472…).
+ */
+const NOT_PERSONAL_NUMBER =
+  /(?:주문|송장|운송장|상품|커밋|빌드|order|confirmation|tracking|invoice|commit|build|request|trace)[\s_-]*(?:번호|코드|id|no\.?|number)?["']?\s*[:=#]?\s*["']?(?:[a-z]{1,5}-)?$/i;
+
+/** Types the model gives numbers that a label before them can show to be about something else */
+const LABELLED_NUMBERS = new Set([...NUMBERS, 'PASSPORT', 'IP_ADDRESS', 'SECRET']);
+
+/** Blood types (A형, AB형, Rh- O형) and religions are what the model's ATTRIBUTE should hold */
+const BLOOD_TYPE = /^(?:rh\s?[+-]?\s?)?(?:a|b|ab|o)\s?형$/i;
+
 /** The model calls a major (경영학과) an attribute, like a blood type. Hahoe keeps majors apart as MAJOR. */
 function retype(text: string, s: Span): Span {
   if (s.type === 'ATTRIBUTE' && /(?:과|학부|전공)$/.test(text.slice(s.start, s.end))) return { ...s, type: 'MAJOR' };
@@ -86,11 +112,17 @@ function retype(text: string, s: Span): Span {
 function keep(text: string, s: Span): boolean {
   const value = text.slice(s.start, s.end);
   if (!/[\p{L}\p{N}]/u.test(value)) return false;
+  // A number type needs a digit: the model sometimes tags the bank or region before the number (부산 387 …).
+  if (NUMBERS.has(s.type) && !/\d/.test(value)) return false;
+  if (LABELLED_NUMBERS.has(s.type)) {
+    const line = text.slice(text.lastIndexOf('\n', s.start - 1) + 1, s.start);
+    if (NOT_PERSONAL_NUMBER.test(line.slice(-30))) return false;
+  }
   switch (s.type) {
     case 'NAME':
       // A name does not start in the middle of a word (지갑 → 갑, 자존심 → 존심).
       if (isHangul(text[s.start - 1])) return false;
-      if (NOT_NAMES.has(value)) return false;
+      if (NOT_NAMES.has(value) || SERVICES.has(value.toLowerCase())) return false;
       // One syllable is a surname only when a title follows (김 대리), not 주님 or 호호호.
       if (value.length === 1 && isHangul(value)) return TITLE.test(text.slice(s.end, s.end + 5));
       return true;
@@ -106,11 +138,24 @@ function keep(text: string, s: Span): boolean {
       // At least 13 digits, counting masked ones (5310-99**-****-1122)
       return (value.match(/[\d*]/g) ?? []).length >= 13;
     case 'URL':
-      // A host has a dot. The model sometimes tags only the scheme and calls the rest an email.
+      // A host has a dot, and a link does not start with a slash (sqlite:///app.db is a path).
+      // The model sometimes tags only the scheme and calls the rest an email.
+      if (value.startsWith('/')) return false;
       return value.includes('.') || /^https?:\/\//.test(value);
+    case 'IP_ADDRESS':
+      // Four numbers (IPv4) or groups with colons (IPv6), not a version (0.2.48) or a hash (9e1f4c2)
+      return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) || (/:/.test(value) && /^[\da-f:.]+$/i.test(value));
+    case 'BIRTHDATE':
+      // A year, or a month or day written out: the model sometimes tags only the month (2014년 10월 → 10).
+      return /\d{3}|[년월일./-]/.test(value);
     case 'ATTRIBUTE':
+      // Blood type or religion. A word ending in 형 is a blood type only as A, B, AB or O (이상형 is not);
+      // the words for them (종교, 혈액형) and languages (스페인어) are not values.
+      if (/\d/.test(value)) return false;
+      if (value.endsWith('형') && !BLOOD_TYPE.test(value)) return false;
+      return value !== '종교' && value !== '혈액형' && !/[가-힣]어$/.test(value);
     case 'MAJOR':
-      // Blood type, religion, major: no digits (500mg → m)
+      // No digits (500mg → m)
       return !/\d/.test(value);
     default:
       return true;
