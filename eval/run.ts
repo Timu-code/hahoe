@@ -9,7 +9,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { env } from '@huggingface/transformers';
 import { createKoRuleDetector } from '@hahoe/ko';
-import { createModelDetector, MODEL_ID, MODEL_REVISION } from '@hahoe/ko/model';
+import { createModelDetector } from '@hahoe/ko/model';
+import { modelId, modelLine, resultsDir } from './trial';
 import { type EvalDoc, type Gold, report, runMode } from './score';
 
 /** Each gold value is listed once and counted everywhere it appears in the text. */
@@ -53,7 +54,7 @@ const evalDocs: EvalDoc[] = docs.map((d) => ({
   other: (d.other ?? []).flatMap((v) => placesOf(d, v)),
 }));
 const rules = createKoRuleDetector();
-const model = await createModelDetector();
+const model = await createModelDetector({ modelId });
 const results = [
   await runMode('규칙만', evalDocs, [rules]),
   await runMode('모델만', evalDocs, [model]),
@@ -62,13 +63,13 @@ const results = [
 
 const md = report(setName, [
   `- 합성 문서 ${docs.length}개, 가릴 곳 ${results[0]!.occurrences.length}곳. 번호는 모두 체크섬만 맞춘 가짜 값이다.`,
-  `- 탐지 모델: \`${MODEL_ID}\` @ \`${MODEL_REVISION.slice(0, 7)}\` (q8)`,
+  modelLine,
   '- 기본으로 가리는 종류만 센다. 각 열의 뜻은 [평가 문서](../../docs/evaluation.md)에 있다.',
 ], results);
-mkdirSync(here('./results'), { recursive: true });
-writeFileSync(here(`./results/${setName}.md`), md);
+mkdirSync(resultsDir, { recursive: true });
+writeFileSync(`${resultsDir}${setName}.md`, md);
 writeFileSync(
-  here(`./results/${setName}.json`),
+  `${resultsDir}${setName}.json`,
   JSON.stringify(
     results.map(({ ms: _ms, ...r }) => r),
     null,
