@@ -1,7 +1,6 @@
 # 평가 결과: KDPII test
 
-- 데이터: [KDPII](https://zenodo.org/records/10968609) test 세트 (연세대학교 김한샘 연구실, TSCIENTIFIC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).\
-  대화 458개(문장 4891개)를 대화마다 한 글로 이어 붙였다.
+- 데이터: [KDPII](https://zenodo.org/records/10968609) test 세트 (연세대학교 김한샘 연구실, TSCIENTIFIC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 대화 458개(문장 4891개)를 대화마다 한 글로 이어 붙였다.
 - 가릴 곳 906곳: Hahoe가 기본으로 가리는 종류로 옮길 수 있는 라벨만 센다.\
   옮기는 방법은 [평가 문서](../../docs/evaluation.md#kdpii-라벨-옮기기)에 있다.
 - 탐지 모델: `Timu-code/hahoe-ko-pii-ner` @ `38ce904` (q8)
