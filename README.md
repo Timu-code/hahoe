@@ -60,7 +60,9 @@ Hahoe도 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻게 하
 
 확장이 다루는 글과 두는 곳은 [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html)에 적었다.
 
-아직 크롬 웹 스토어에는 없어서, 직접 만들어 불러와야 한다(Chrome 116 이상).
+[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 116 이상).
+
+직접 만들어 불러올 수도 있다.
 
 1. [직접 실행](#직접-실행)의 `npm run fetch-model`까지 마친 뒤, `npm run build:extension`으로 만든다.
 2. `chrome://extensions`에서 개발자 모드를 켠다.
