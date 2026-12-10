@@ -86,9 +86,9 @@ def main():
 
     # torch.onnx.export leaves the model in training mode, which would put dropout into the reference
     model.eval()
-    with open(DATA / "valid.jsonl", encoding="utf-8") as f:
+    with open(DATA / "valid-kdpii.jsonl", encoding="utf-8") as f:
         rows = [json.loads(line) for _, line in zip(range(200), f)]
-    print(f"{q8} {q8.stat().st_size / 1e6:.1f}MB, same label as PyTorch on {agreement(model, q8, rows):.2%} of valid tokens")
+    print(f"{q8} {q8.stat().st_size / 1e6:.1f}MB, same label as PyTorch on {agreement(model, q8, rows):.2%} of KDPII valid tokens")
 
 
 if __name__ == "__main__":
