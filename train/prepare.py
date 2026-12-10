@@ -1,15 +1,18 @@
 """Turn labelled data into token-labelled windows for fine-tuning the NER model.
 
-The data's own labels are mapped onto the model's types (kdpii.py). The types the data never
-labels (passwords, ordinary dates, CVCs, ...) are filled in from the current model, so
-fine-tuning does not teach it that those are not personal data.
+KDPII dialogues (kdpii.py) are mixed with as many windows of the data the current model learnt
+from (townboy.py), so it learns the dialogues without forgetting the rest. Each dataset's labels
+are mapped onto the model's types. The types the data never labels (passwords, ordinary dates,
+CVCs, ...) are filled in from the current model, so fine-tuning does not teach it that those are
+not personal data.
 
-    python train/prepare.py --audit     what the current model predicts on each KDPII label
-    python train/prepare.py             write train/out/data/{train,valid}.jsonl
+    python train/prepare.py --audit kdpii     what the current model predicts on each KDPII label
+    python train/prepare.py                   write train/out/data/train.jsonl and valid-*.jsonl
 """
 
 import argparse
 import json
+import random
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -17,6 +20,7 @@ import onnxruntime as ort
 from transformers import AutoTokenizer
 
 import kdpii
+import townboy
 from common import IGNORE, ROOT
 
 MODEL_DIR = ROOT / "apps" / "web" / "public" / "models" / "atonlee" / "koelectra-ko-pii-ner"
@@ -86,38 +90,58 @@ def audit(model: Model, tok, spans, limit=20000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--audit", action="store_true")
+    ap.add_argument("--audit", choices=["kdpii", "townboy"])
+    ap.add_argument("--replay", type=float, default=1.0, help="townboy windows per KDPII window in train")
+    ap.add_argument("--seed", type=int, default=13)
     args = ap.parse_args()
 
     tok = AutoTokenizer.from_pretrained(MODEL_DIR)
     model = Model()
-    blind = {f"{p}-{t}" for t in UNLABELLED for p in "BI"}
-
-    if args.audit:
+    if args.audit == "kdpii":
         audit(model, tok, kdpii.spans("train"))
         return
+    if args.audit == "townboy":
+        audit(model, tok, townboy.spans("train"), limit=4000)
+        return
+
+    label2id = {v: k for k, v in model.id2label.items()}
+    blind = {f"{p}-{t}" for t in UNLABELLED for p in "BI"}
+
+    def rows(windows, stats):
+        for doc, text, labels in windows:
+            enc = tok(text, return_offsets_mapping=True, truncation=True, max_length=512)
+            gold = token_labels(enc, labels)
+            pred = model.predict({k: v for k, v in enc.items() if k != "offset_mapping"})
+            ids = []
+            for g, p in zip(gold, pred):
+                if g == "O" and p in blind:
+                    # A type the data never labels: keep what the current model says
+                    g = p
+                    stats["filled from the current model"] += 1
+                stats["tokens"] += 1
+                stats["left out" if g is None else "O" if g == "O" else "labelled"] += 1
+                ids.append(-100 if g is None else label2id[g])
+            stats["windows"] += 1
+            yield {"doc": doc, "text": text, "input_ids": enc["input_ids"], "labels": ids}
+
+    def write(name, parts):
+        with open(OUT / name, "w", encoding="utf-8") as f:
+            for source, windows in parts:
+                stats = Counter()
+                for row in rows(windows, stats):
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                print(f"{name} {source}: {dict(stats)}")
 
     OUT.mkdir(parents=True, exist_ok=True)
-    label2id = {v: k for k, v in model.id2label.items()}
-    for split in kdpii.SPLITS:
-        stats = Counter()
-        with open(OUT / f"{split}.jsonl", "w", encoding="utf-8") as f:
-            for doc, text, labels in kdpii.windows(split):
-                enc = tok(text, return_offsets_mapping=True, truncation=True, max_length=512)
-                gold = token_labels(enc, labels)
-                pred = model.predict({k: v for k, v in enc.items() if k != "offset_mapping"})
-                ids = []
-                for g, p in zip(gold, pred):
-                    if g == "O" and p in blind:
-                        # A type KDPII never labels: keep what the current model says
-                        g = p
-                        stats["filled from the current model"] += 1
-                    stats["tokens"] += 1
-                    stats["left out" if g is None else "O" if g == "O" else "labelled"] += 1
-                    ids.append(-100 if g is None else label2id[g])
-                stats["windows"] += 1
-                f.write(json.dumps({"doc": doc, "text": text, "input_ids": enc["input_ids"], "labels": ids}, ensure_ascii=False) + "\n")
-        print(split, dict(stats))
+    # train.py scores every valid*.jsonl, so none may be left from an older layout
+    for old in OUT.glob("valid*.jsonl"):
+        old.unlink()
+    dialogues = list(kdpii.windows("train"))
+    replay = list(townboy.windows("train"))
+    replay = random.Random(args.seed).sample(replay, min(len(replay), round(len(dialogues) * args.replay)))
+    write("train.jsonl", [("kdpii", dialogues), ("townboy", replay)])
+    write("valid-kdpii.jsonl", [("kdpii", kdpii.windows("valid"))])
+    write("valid-townboy.jsonl", [("townboy", townboy.windows("validation"))])
 
 
 if __name__ == "__main__":
