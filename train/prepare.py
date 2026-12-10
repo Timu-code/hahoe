@@ -1,10 +1,10 @@
 """Turn labelled data into token-labelled windows for fine-tuning the NER model.
 
-KDPII dialogues (kdpii.py) are mixed with as many windows of the data the current model learnt
-from (townboy.py), so it learns the dialogues without forgetting the rest. Each dataset's labels
-are mapped onto the model's types. The types the data never labels (passwords, ordinary dates,
-CVCs, ...) are filled in from the current model, so fine-tuning does not teach it that those are
-not personal data.
+KDPII dialogues (kdpii.py) are mixed with as many windows of each dataset the current model
+learnt from (townboy.py, bccard.py), so it learns the dialogues without forgetting the rest.
+KDPII's and townboy's labels are mapped onto the model's types, and the types they never label
+(passwords, ordinary dates, CVCs, ...) are filled in from the current model, so fine-tuning does
+not teach it that those are not personal data. BC Card text is labelled by the current model alone.
 
     python train/prepare.py --audit kdpii     what the current model predicts on each KDPII label
     python train/prepare.py                   write train/out/data/train.jsonl and valid-*.jsonl
@@ -19,6 +19,7 @@ import numpy as np
 import onnxruntime as ort
 from transformers import AutoTokenizer
 
+import bccard
 import kdpii
 import townboy
 from common import IGNORE, ROOT
@@ -90,8 +91,8 @@ def audit(model: Model, tok, spans, limit=20000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--audit", choices=["kdpii", "townboy"])
-    ap.add_argument("--replay", type=float, default=1.0, help="townboy windows per KDPII window in train")
+    ap.add_argument("--audit", choices=["kdpii", "townboy", "bccard"])
+    ap.add_argument("--replay", type=float, default=1.0, help="windows of townboy, and of BC Card, per KDPII window in train")
     ap.add_argument("--seed", type=int, default=13)
     args = ap.parse_args()
 
@@ -103,19 +104,24 @@ def main():
     if args.audit == "townboy":
         audit(model, tok, townboy.spans("train"), limit=4000)
         return
+    if args.audit == "bccard":
+        pieces = list(bccard.spans("train"))
+        random.Random(args.seed).shuffle(pieces)
+        audit(model, tok, pieces, limit=5000)
+        return
 
     label2id = {v: k for k, v in model.id2label.items()}
     blind = {f"{p}-{t}" for t in UNLABELLED for p in "BI"}
 
-    def rows(windows, stats):
+    def rows(windows, stats, teacher):
         for doc, text, labels in windows:
             enc = tok(text, return_offsets_mapping=True, truncation=True, max_length=512)
             gold = token_labels(enc, labels)
             pred = model.predict({k: v for k, v in enc.items() if k != "offset_mapping"})
             ids = []
             for g, p in zip(gold, pred):
-                if g == "O" and p in blind:
-                    # A type the data never labels: keep what the current model says
+                if g == "O" and p != "O" and (teacher or p in blind):
+                    # Text labelled by the current model, or a type the data never labels
                     g = p
                     stats["filled from the current model"] += 1
                 stats["tokens"] += 1
@@ -128,7 +134,7 @@ def main():
         with open(OUT / name, "w", encoding="utf-8") as f:
             for source, windows in parts:
                 stats = Counter()
-                for row in rows(windows, stats):
+                for row in rows(windows, stats, teacher=source == "bccard"):
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 print(f"{name} {source}: {dict(stats)}")
 
@@ -137,11 +143,13 @@ def main():
     for old in OUT.glob("valid*.jsonl"):
         old.unlink()
     dialogues = list(kdpii.windows("train"))
-    replay = list(townboy.windows("train"))
-    replay = random.Random(args.seed).sample(replay, min(len(replay), round(len(dialogues) * args.replay)))
-    write("train.jsonl", [("kdpii", dialogues), ("townboy", replay)])
+    n = round(len(dialogues) * args.replay)
+    rng = random.Random(args.seed)
+    replay = [(name, rng.sample(w, min(len(w), n))) for name, w in (("townboy", list(townboy.windows("train"))), ("bccard", list(bccard.windows("train"))))]
+    write("train.jsonl", [("kdpii", dialogues), *replay])
     write("valid-kdpii.jsonl", [("kdpii", kdpii.windows("valid"))])
     write("valid-townboy.jsonl", [("townboy", townboy.windows("validation"))])
+    write("valid-bccard.jsonl", [("bccard", bccard.windows("valid"))])
 
 
 if __name__ == "__main__":

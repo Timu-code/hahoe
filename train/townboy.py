@@ -7,9 +7,8 @@ the model's types, as kdpii.py does for KDPII.
 
 import hashlib
 import json
-import re
 
-from common import EXTERNAL, MAX_CHARS
+from common import EXTERNAL, chunks
 
 REVISION = "076419f07f7073b6b28cdfdb6fbd8b75e1278053"
 SOURCE = "https://huggingface.co/datasets/townboy/korean-pii-dataset/resolve/{revision}/data/{split}.jsonl"
@@ -73,28 +72,6 @@ TYPES = {
     "WEIGHT": "ATTRIBUTE",
     "RELIGION": "ATTRIBUTE",
 }
-
-
-def chunks(text: str):
-    """(start, piece) as Hahoe cuts text for the model (packages/ko/src/align.ts chunkText)"""
-
-    def last_end(window: str, pattern: str, least: int) -> int | None:
-        ends = [m.end() for m in re.finditer(pattern, window) if m.end() >= least]
-        return ends[-1] if ends else None
-
-    s = 0
-    while s < len(text):
-        e = min(len(text), s + MAX_CHARS)
-        if e < len(text):
-            window = text[s:e]
-            least = max(1, MAX_CHARS // 2)
-            cut = last_end(window, r"\n", least) or last_end(window, r"[.!?。]\s", least) or last_end(window, r"\s", least)
-            if cut is not None:
-                e = s + cut
-        e = max(e, s + 1)
-        if text[s:e].strip():
-            yield s, text[s:e]
-        s = e
 
 
 def windows(split: str):

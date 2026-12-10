@@ -1,5 +1,6 @@
 """What the data scripts share: paths, the window size and how sentences are packed into windows."""
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,3 +27,25 @@ def pack(pieces):
         text, labels = text + piece, labels + chars
     if text:
         yield text, labels
+
+
+def chunks(text: str):
+    """(start, piece) as Hahoe cuts text for the model (packages/ko/src/align.ts chunkText)"""
+
+    def last_end(window: str, pattern: str, least: int) -> int | None:
+        ends = [m.end() for m in re.finditer(pattern, window) if m.end() >= least]
+        return ends[-1] if ends else None
+
+    s = 0
+    while s < len(text):
+        e = min(len(text), s + MAX_CHARS)
+        if e < len(text):
+            window = text[s:e]
+            least = max(1, MAX_CHARS // 2)
+            cut = last_end(window, r"\n", least) or last_end(window, r"[.!?。]\s", least) or last_end(window, r"\s", least)
+            if cut is not None:
+                e = s + cut
+        e = max(e, s + 1)
+        if text[s:e].strip():
+            yield s, text[s:e]
+        s = e
