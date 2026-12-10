@@ -60,7 +60,9 @@ Hahoe도 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻게 하
 
 확장이 다루는 글과 두는 곳은 [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html)에 적었다.
 
-[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 116 이상).
+[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 116 이상).\
+Edge에서도 같은 페이지에서 설치할 수 있다.\
+처음 한 번은 다른 스토어의 확장을 허용할지 묻는다.
 
 직접 만들어 불러올 수도 있다.
 
