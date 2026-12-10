@@ -9,7 +9,7 @@ Hahoe의 개인정보 NER 모델([atonlee/koelectra-ko-pii-ner](https://huggingf
 |---|---|
 | [KDPII](https://zenodo.org/records/10968609) v1 train | 대화를 배운다 |
 | [townboy/korean-pii-dataset](https://huggingface.co/datasets/townboy/korean-pii-dataset) | 서식 문서를 잊지 않게 한다 |
-| [BCCard/privacy-filter-openpii-masking](https://huggingface.co/datasets/BCCard/privacy-filter-openpii-masking) validation | 업무·개발 문서를 잊지 않게 한다. 라벨은 지금 모델의 답이다. |
+| [BCCard/privacy-filter-openpii-masking](https://huggingface.co/datasets/BCCard/privacy-filter-openpii-masking) validation | 업무·개발 문서를 잊지 않게 한다(라벨은 지금 모델의 답) |
 
 - 세 데이터에서 300자 창을 5,067개씩 뽑아 섞는다.
 - KDPII의 생년월일, 전공, 별명, 키, 몸무게, 성별, 이름으로 표시되지 않은 "성 + 직함"(박 팀장)은 학습에서 뺀다.\

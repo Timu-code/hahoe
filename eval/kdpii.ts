@@ -129,8 +129,8 @@ for (const r of results) r.falsePositives = r.falsePositives.filter((f) => f.typ
 const md = report(
   `KDPII ${split}`,
   [
-    `- 데이터: [KDPII](https://zenodo.org/records/10968609) ${split} 세트 (연세대학교 김한샘 연구실, TSCIENTIFIC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 대화 ${docs.length}개(문장 ${sentences.length}개)를 대화마다 한 글로 이어 붙였다.`,
-    `- 가릴 곳 ${results[0]!.occurrences.length}곳: Hahoe가 기본으로 가리는 종류로 옮길 수 있는 라벨만 센다. 옮기는 방법은 [평가 문서](../../docs/evaluation.md#kdpii-라벨-옮기기)에 있다.`,
+    `- 데이터: [KDPII](https://zenodo.org/records/10968609) ${split} 세트 (연세대학교 김한샘 연구실, TSCIENTIFIC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).\\\n  대화 ${docs.length}개(문장 ${sentences.length}개)를 대화마다 한 글로 이어 붙였다.`,
+    `- 가릴 곳 ${results[0]!.occurrences.length}곳: Hahoe가 기본으로 가리는 종류로 옮길 수 있는 라벨만 센다.\\\n  옮기는 방법은 [평가 문서](../../docs/evaluation.md#kdpii-라벨-옮기기)에 있다.`,
     modelLine,
   ],
   results,
