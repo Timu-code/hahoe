@@ -1,12 +1,14 @@
-"""Fine-tune the NER model on the windows from prepare.py, keeping the checkpoint that does best on valid.
+"""Fine-tune the NER model on the windows from prepare.py, keeping the checkpoint that does best on the valid sets.
 
     python train/train.py --init <model dir or hub id> --out train/out/<run>
     python train/train.py ... --max-steps 50     time a few steps before a full run
 
 Uses the GPU when there is one.
 
-The score used to pick a checkpoint is entity F1 on KDPII valid over the labelled tokens. The real
-measure is eval/kdpii.ts after export.py, with the rules and the filtering around the model.
+The score used to pick a checkpoint is the mean entity F1 over the labelled tokens of every
+valid*.jsonl: KDPII valid, and the validation split of the data the model learnt first, so a
+checkpoint that has forgotten that data is not picked. The real measure is the evals after
+export.py, with the rules and the filtering around the model.
 """
 
 import argparse
@@ -26,8 +28,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "train" / "out" / "data"
 
 
-def load(data: Path, split: str) -> list[dict]:
-    with open(data / f"{split}.jsonl", encoding="utf-8") as f:
+def load(path: Path) -> list[dict]:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f]
 
 
@@ -93,7 +95,7 @@ def main():
     ap.add_argument("--init", required=True, help="model to start from (local dir or hub id)")
     ap.add_argument("--revision", default=None)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--data", default=str(DATA), help="folder with train.jsonl and valid.jsonl from prepare.py")
+    ap.add_argument("--data", default=str(DATA), help="folder with train.jsonl and valid*.jsonl from prepare.py")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--batch", type=int, default=16)
@@ -114,7 +116,15 @@ def main():
     model = AutoModelForTokenClassification.from_pretrained(args.init, revision=args.revision)
     model.to(device)
     id2label = model.config.id2label
-    train, valid = load(Path(args.data), "train"), load(Path(args.data), "valid")
+    train = load(Path(args.data) / "train.jsonl")
+    valids = {p.stem: load(p) for p in sorted(Path(args.data).glob("valid*.jsonl"))}
+
+    def score() -> tuple[float, dict]:
+        results = {name: evaluate(model, rows, tok.pad_token_id, id2label, device=device) for name, rows in valids.items()}
+        for name, r in results.items():
+            print(f"  {name}: f1 {r['f1']:.4f} fp {r['fp']} fn {r['fn']} loss {r['loss']:.4f}")
+        return sum(r["f1"] for r in results.values()) / len(results), results
+
     steps_per_epoch = math.ceil(len(train) / args.batch)
     total = args.max_steps or steps_per_epoch * args.epochs
     warmup = int(total * args.warmup)
@@ -130,10 +140,10 @@ def main():
     )
 
     log = open(out / "log.jsonl", "a", encoding="utf-8")
-    before = evaluate(model, valid, tok.pad_token_id, id2label, device=device)
-    print(f"before: f1 {before['f1']:.4f} fp {before['fp']} fn {before['fn']} loss {before['loss']:.4f}")
-    log.write(json.dumps({"step": 0, **before}, ensure_ascii=False) + "\n")
-    best, step, started = before["f1"], 0, time.time()
+    print("before:")
+    before, results = score()
+    log.write(json.dumps({"step": 0, "score": before, **results}, ensure_ascii=False) + "\n")
+    best, step, started = before, 0, time.time()
     model.train()
     for epoch in range(args.epochs):
         for ids, mask, labels in batches(train, args.batch, tok.pad_token_id, True, rng, device):
@@ -149,18 +159,19 @@ def main():
                 print(f"step {step}/{total} loss {loss.item():.4f} {rate:.2f}s/step, about {rate * (total - step) / 60:.0f} min left")
             if args.max_steps and step >= args.max_steps:
                 break
-        result = evaluate(model, valid, tok.pad_token_id, id2label, device=device)
-        print(f"epoch {epoch + 1}: f1 {result['f1']:.4f} fp {result['fp']} fn {result['fn']} loss {result['loss']:.4f}")
-        log.write(json.dumps({"step": step, "epoch": epoch + 1, **result}, ensure_ascii=False) + "\n")
+        print(f"epoch {epoch + 1}:")
+        now, results = score()
+        print(f"  mean f1 {now:.4f}")
+        log.write(json.dumps({"step": step, "epoch": epoch + 1, "score": now, **results}, ensure_ascii=False) + "\n")
         log.flush()
-        if result["f1"] > best:
-            best = result["f1"]
+        if now > best:
+            best = now
             model.save_pretrained(out / "best")
             tok.save_pretrained(out / "best")
             print(f"  saved {out / 'best'}")
         if args.max_steps and step >= args.max_steps:
             break
-    print(f"best valid f1 {best:.4f} (was {before['f1']:.4f}), {(time.time() - started) / 60:.1f} min")
+    print(f"best mean f1 {best:.4f} (was {before:.4f}), {(time.time() - started) / 60:.1f} min")
 
 
 if __name__ == "__main__":
