@@ -2,6 +2,7 @@
 
     python train/train.py --init <model dir or hub id> --out train/out/<run>
     python train/train.py ... --max-steps 50     time a few steps before a full run
+    python train/train.py ... --name-weight 2    count a missed name twice in the loss
 
 Uses the GPU when there is one.
 
@@ -102,6 +103,9 @@ def main():
     ap.add_argument("--warmup", type=float, default=0.1)
     ap.add_argument("--max-steps", type=int, default=0, help="stop early, to time a run")
     ap.add_argument("--seed", type=int, default=13)
+    # Fine-tuned on KDPII, the model stops masking common words as names but also misses given
+    # names said alone. Weighting the name tokens in the loss pushes it back toward finding them.
+    ap.add_argument("--name-weight", type=float, default=1.0, help="loss weight of tokens whose label is a name")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -116,6 +120,8 @@ def main():
     model = AutoModelForTokenClassification.from_pretrained(args.init, revision=args.revision)
     model.to(device)
     id2label = model.config.id2label
+    weights = torch.tensor([args.name_weight if id2label[i].endswith("-NAME") else 1.0 for i in range(len(id2label))], device=device)
+    loss_fn = torch.nn.CrossEntropyLoss(weight=weights, ignore_index=-100)
     train = load(Path(args.data) / "train.jsonl")
     valids = {p.stem: load(p) for p in sorted(Path(args.data).glob("valid*.jsonl"))}
 
@@ -147,7 +153,8 @@ def main():
     model.train()
     for epoch in range(args.epochs):
         for ids, mask, labels in batches(train, args.batch, tok.pad_token_id, True, rng, device):
-            loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
+            logits = model(input_ids=ids, attention_mask=mask).logits
+            loss = loss_fn(logits.view(-1, logits.size(-1)), labels.view(-1))
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
