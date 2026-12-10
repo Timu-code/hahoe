@@ -1,12 +1,12 @@
 """BCCard/privacy-filter-openpii-masking (Hugging Face, CC BY 4.0): synthetic Korean and English
 finance, customer-service, security and infrastructure text with personal data.
 
-The current model learnt from it too. It holds what neither KDPII nor townboy does: numbers that
+The original model learnt from it too. It holds what neither KDPII nor townboy does: numbers that
 are not personal data (ports, approval numbers, versions next to IPs) and English. Only its
 validation split is used, cut in two: one part replayed in training, the other to pick the checkpoint.
 
 Its labels do not line up with the model's types (--audit: addresses 41% ADDRESS and 31% PLACE,
-ports 96% ZIPCODE), so its text is labelled by the current model instead, as in Learning without
+ports 96% ZIPCODE), so its text is labelled by the original model instead, as in Learning without
 Forgetting: replayed, it asks the model to keep doing what it did.
 
 The split is a parquet file; convert it once with pandas and pyarrow (Anaconda has both):
@@ -66,7 +66,7 @@ def pieces(part: str):
 
 
 def windows(part: str):
-    """(row uid, piece, char labels) for each piece; the labels are left to the current model"""
+    """(row uid, piece, char labels) for each piece; the labels are left to the original model"""
     for uid, _, piece, _ in pieces(part):
         yield uid, piece, [None] * len(piece)
 

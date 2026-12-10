@@ -60,7 +60,7 @@ def main():
     src = Path(args.src)
     out = MODELS / args.name
     (out / "onnx").mkdir(parents=True, exist_ok=True)
-    # Eager attention, softmax(QK^T / sqrt(d))V, gives the same graph as the shipped model. The SDPA graph
+    # Eager attention, softmax(QK^T / sqrt(d))V, gives the same graph as the original model's ONNX. The SDPA graph
     # that newer transformers exports quantizes about as well (99.15% of tokens kept against 99.17%) but
     # carries twice the Gather and shape ops.
     model = AutoModelForTokenClassification.from_pretrained(src, attn_implementation="eager").eval()
