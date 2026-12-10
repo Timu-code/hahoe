@@ -53,6 +53,20 @@ export async function openPanel(page: Page, extensionId: string) {
 }
 
 /**
+ * The DevTools port Chromium was given by --remote-debugging-port=0. It writes the port file once
+ * DevTools listens, which on a slow machine can be a moment after the launch has returned.
+ */
+async function devToolsPort(profile: string): Promise<{ port: string; path: string }> {
+  const file = join(profile, 'DevToolsActivePort');
+  for (let tries = 0; ; tries++) {
+    const [port, path] = (await readFile(file, 'utf8').catch(() => '')).trim().split('\n');
+    if (port && path) return { port, path };
+    if (tries === 100) throw new Error(`Chromium did not write ${file} within 10 s`);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
+/**
  * Chromium with no extension yet, for tabs that are open before the extension is installed.
  * install() loads the built extension through the DevTools protocol, as installing or updating it
  * from chrome://extensions would; calling it again reloads the extension like an update.
@@ -66,7 +80,7 @@ export async function launchWithoutExtension({ keepWelcome = false } = {}) {
     // Playwright turns extensions off unless it loads them itself
     ignoreDefaultArgs: ['--disable-extensions'],
   });
-  const [port, path] = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).trim().split('\n');
+  const { port, path } = await devToolsPort(profile);
   const socket = new WebSocket(`ws://127.0.0.1:${port}${path}`);
   await new Promise((resolve, reject) => {
     socket.onopen = resolve;
