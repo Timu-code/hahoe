@@ -62,9 +62,9 @@ const results = [
 ];
 
 const md = report(setName, [
-  `- 합성 문서 ${docs.length}개, 가릴 곳 ${results[0]!.occurrences.length}곳. 번호는 모두 체크섬만 맞춘 가짜 값이다.`,
+  `- 합성 문서 ${docs.length}개, 가릴 곳 ${results[0]!.occurrences.length}곳.\\\n  번호는 모두 체크섬만 맞춘 가짜 값이다.`,
   modelLine,
-  '- 기본으로 가리는 종류만 센다. 각 열의 뜻은 [평가 문서](../../docs/evaluation.md)에 있다.',
+  '- 기본으로 가리는 종류만 센다.\\\n  각 열의 뜻은 [평가 문서](../../docs/evaluation.md)에 있다.',
 ], results);
 mkdirSync(resultsDir, { recursive: true });
 writeFileSync(`${resultsDir}${setName}.md`, md);
