@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [평가](docs/evaluation.md) · [개발](docs/development.md)
+**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [평가](docs/evaluation.md) · [개발](docs/development.md) · [변경 기록](CHANGELOG.md)
 
 </div>
 
