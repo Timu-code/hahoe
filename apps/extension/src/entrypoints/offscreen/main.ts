@@ -60,7 +60,7 @@ async function detect(req: Extract<OffscreenRequest, { type: 'detect' }>): Promi
   try {
     const found = await model.detect(req.text, req.channel);
     if (found === null) return { spans: null, model: state };
-    const fromModel: Detector = { name: 'koelectra-ko-pii-ner', source: 'model', detect: async () => found };
+    const fromModel: Detector = { name: 'hahoe-ko-pii-ner', source: 'model', detect: async () => found };
     return { spans: await detectAll(req.text, [...base, fromModel]), model: state };
   } catch (err) {
     // If the model fails, carry on with the rules and say so

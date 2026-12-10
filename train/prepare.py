@@ -1,12 +1,12 @@
 """Turn labelled data into token-labelled windows for fine-tuning the NER model.
 
-KDPII dialogues (kdpii.py) are mixed with as many windows of each dataset the current model
+KDPII dialogues (kdpii.py) are mixed with as many windows of each dataset the original model
 learnt from (townboy.py, bccard.py), so it learns the dialogues without forgetting the rest.
 KDPII's and townboy's labels are mapped onto the model's types, and the types they never label
-(passwords, ordinary dates, CVCs, ...) are filled in from the current model, so fine-tuning does
-not teach it that those are not personal data. BC Card text is labelled by the current model alone.
+(passwords, ordinary dates, CVCs, ...) are filled in from the original model, so fine-tuning does
+not teach it that those are not personal data. BC Card text is labelled by the original model alone.
 
-    python train/prepare.py --audit kdpii     what the current model predicts on each KDPII label
+    python train/prepare.py --audit kdpii     what the original model predicts on each KDPII label
     python train/prepare.py                   write train/out/data/train.jsonl and valid-*.jsonl
 """
 
@@ -22,23 +22,22 @@ from transformers import AutoTokenizer
 import bccard
 import kdpii
 import townboy
-from common import IGNORE, ROOT
+from common import IGNORE, ROOT, original
 
-MODEL_DIR = ROOT / "apps" / "web" / "public" / "models" / "atonlee" / "koelectra-ko-pii-ner"
 OUT = ROOT / "train" / "out" / "data"
 
 # Types KDPII does not label, or labels only in part (QUANTITY: ages and school years only). Where KDPII
-# says O, the current model's answer for these is kept, so fine-tuning does not unlearn them.
+# says O, the original model's answer for these is kept, so fine-tuning does not unlearn them.
 UNLABELLED = {"DATE", "TIME", "QUANTITY", "CARD_EXPIRY", "CVC", "SECRET", "ZIPCODE", "GENERIC_ID", "IPIN"}
 
 
 class Model:
-    """The current model (the uint8 ONNX that Hahoe ships), run with onnxruntime"""
+    """The original model (its uint8 ONNX), run with onnxruntime"""
 
-    def __init__(self):
-        self.session = ort.InferenceSession(str(MODEL_DIR / "onnx" / "model_quantized.onnx"))
+    def __init__(self, folder):
+        self.session = ort.InferenceSession(str(folder / "onnx" / "model_quantized.onnx"))
         self.inputs = {i.name for i in self.session.get_inputs()}
-        config = json.loads((MODEL_DIR / "config.json").read_text(encoding="utf-8"))
+        config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
         self.id2label = {int(k): v for k, v in config["id2label"].items()}
 
     def predict(self, enc) -> list[str]:
@@ -70,7 +69,7 @@ def token_labels(enc, labels: list) -> list[str | None]:
 
 
 def audit(model: Model, tok, spans, limit=20000):
-    """For each label of the data, the type the current model gives most of its tokens"""
+    """For each label of the data, the type the original model gives most of its tokens"""
     seen = defaultdict(Counter)
     for n, (text, labelled) in enumerate(spans):
         if n >= limit:
@@ -96,8 +95,9 @@ def main():
     ap.add_argument("--seed", type=int, default=13)
     args = ap.parse_args()
 
-    tok = AutoTokenizer.from_pretrained(MODEL_DIR)
-    model = Model()
+    folder = original("config.json", "tokenizer.json", "tokenizer_config.json", "onnx/model_quantized.onnx")
+    tok = AutoTokenizer.from_pretrained(folder)
+    model = Model(folder)
     if args.audit == "kdpii":
         audit(model, tok, kdpii.spans("train"))
         return
@@ -121,9 +121,9 @@ def main():
             ids = []
             for g, p in zip(gold, pred):
                 if g == "O" and p != "O" and (teacher or p in blind):
-                    # Text labelled by the current model, or a type the data never labels
+                    # Text labelled by the original model, or a type the data never labels
                     g = p
-                    stats["filled from the current model"] += 1
+                    stats["filled from the original model"] += 1
                 stats["tokens"] += 1
                 stats["left out" if g is None else "O" if g == "O" else "labelled"] += 1
                 ids.append(-100 if g is None else label2id[g])

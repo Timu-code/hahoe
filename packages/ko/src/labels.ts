@@ -1,5 +1,5 @@
 /**
- * Type names follow the labels of the NER model (atonlee/koelectra-ko-pii-ner).
+ * Type names follow the labels of the NER model (hahoe-ko-pii-ner, which keeps those of atonlee/koelectra-ko-pii-ner).
  * BRN (business registration number) and CUSTOM (user dictionary) come only from rules and the user.
  * MAJOR is split off the model's ATTRIBUTE (refine.ts) so that it can stay visible by default.
  * Values are the Korean names used in placeholders, e.g. NAME → [이름1].

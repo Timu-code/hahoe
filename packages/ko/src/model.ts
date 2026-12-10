@@ -3,9 +3,9 @@ import type { Detector, Span } from '@hahoe/core';
 import { alignTokens, chunkText, type TokenPrediction, groupEntities } from './align';
 import { refineModelSpans } from './refine';
 
-export const MODEL_ID = 'atonlee/koelectra-ko-pii-ner';
-/** Pins the downloaded files (must match scripts/fetch-model.mjs). */
-export const MODEL_REVISION = '1e75c01e707232401883cf364151bbe2e560c708';
+import { MODEL_ID } from './model-id';
+
+export { MODEL_ID, MODEL_REVISION } from './model-id';
 
 export interface ModelDetectorOptions {
   modelId?: string;
@@ -97,7 +97,7 @@ export async function createModelDetector(opts: ModelDetectorOptions = {}): Prom
   }
 
   return {
-    name: 'koelectra-ko-pii-ner',
+    name: 'hahoe-ko-pii-ner',
     source: 'model',
     async detect(text, detectOpts = {}) {
       const spans: Span[] = [];

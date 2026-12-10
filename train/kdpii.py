@@ -44,7 +44,7 @@ TYPES = {
     "OGG_EDUCATION": "ORGANIZATION",
     "OGG_CLUB": "ORGANIZATION",
     "CV_MILITARY_CAMP": "ORGANIZATION",
-    # Ages and school years: the current model calls these QUANTITY nine times in ten (--audit)
+    # Ages and school years: the original model calls these QUANTITY nine times in ten (--audit)
     "QT_AGE": "QUANTITY",
     "QT_GRADE": "QUANTITY",
     "LC_PLACE": "PLACE",
@@ -52,7 +52,7 @@ TYPES = {
 }
 # No clear model type, so the tokens are left out of the loss and the model is taught neither way.
 # Nicknames are often common words (거북), the very thing the model wrongly masks as names; the
-# current model splits heights and weights between ATTRIBUTE and QUANTITY (--audit).
+# original model splits heights and weights between ATTRIBUTE and QUANTITY (--audit).
 AMBIGUOUS = {"PS_NICKNAME", "QT_LENGTH", "QT_WEIGHT", "CV_SEX"}
 # Nine in ten KDPII dates are birthdates (497 of 554 in train), so a model taught them as BIRTHDATE
 # takes any date for one (발급일자는 2014년 10월 16일). The rules find birthdates by the words

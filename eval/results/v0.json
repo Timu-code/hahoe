@@ -782,7 +782,7 @@
         "value": "1999년 4월 2일",
         "start": 11,
         "end": 22,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "self-intro",
@@ -862,7 +862,7 @@
         "value": "203.0.113.42",
         "start": 61,
         "end": 73,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "server-log",
@@ -870,7 +870,7 @@
         "value": "203.0.113.42",
         "start": 92,
         "end": 104,
-        "status": "partial"
+        "status": "caught"
       },
       {
         "doc": "server-log",
@@ -1182,7 +1182,7 @@
         "value": "서울 13-654321-21",
         "start": 20,
         "end": 35,
-        "status": "caught"
+        "status": "partial"
       },
       {
         "doc": "car-rental",
@@ -1257,7 +1257,15 @@
         "status": "caught"
       }
     ],
-    "falsePositives": []
+    "falsePositives": [
+      {
+        "doc": "marketing-plan",
+        "type": "RRN",
+        "value": "2026120612345",
+        "start": 96,
+        "end": 109
+      }
+    ]
   },
   {
     "mode": "규칙+모델",
@@ -1887,6 +1895,14 @@
         "status": "caught"
       }
     ],
-    "falsePositives": []
+    "falsePositives": [
+      {
+        "doc": "marketing-plan",
+        "type": "RRN",
+        "value": "2026120612345",
+        "start": 96,
+        "end": 109
+      }
+    ]
   }
 ]

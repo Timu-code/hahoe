@@ -38,7 +38,7 @@ export async function loadModelDetector(opts: InitOptions): Promise<Detector> {
   const api = wrap<ModelWorkerApi>(worker);
   await Promise.race([api.init(opts), failed]);
   return {
-    name: 'koelectra-ko-pii-ner',
+    name: 'hahoe-ko-pii-ner',
     source: 'model',
     // null means a newer text replaced this one; main.ts drops that result anyway
     detect: async (text) => (await api.detect(text)) ?? [],
