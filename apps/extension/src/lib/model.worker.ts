@@ -27,7 +27,9 @@ const api = {
     env.useBrowserCache = false;
     const wasm = env.backends.onnx.wasm!;
     wasm.wasmPaths = new URL('ort/', base).href;
-    wasm.numThreads = 1;
+    // Several threads only when the page is cross-origin isolated (see the manifest in wxt.config.ts);
+    // half the logical cores, at most 4, which is also ONNX Runtime's own default.
+    wasm.numThreads = crossOriginIsolated ? Math.min(4, Math.max(1, Math.floor(navigator.hardwareConcurrency / 2))) : 1;
     detector = await createModelDetector();
   },
 
