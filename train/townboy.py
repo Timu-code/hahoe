@@ -1,6 +1,6 @@
 """townboy/korean-pii-dataset (Hugging Face, CC BY 4.0): synthetic Korean documents with personal data.
 
-The current model learnt from it, so mixing some of it back in keeps fine-tuning on KDPII from
+The original model learnt from it, so mixing some of it back in keeps fine-tuning on KDPII from
 making it forget forms, addresses and numbers in business text (replay). Its labels are mapped onto
 the model's types, as kdpii.py does for KDPII.
 """
@@ -35,7 +35,7 @@ def spans(split: str):
         yield d["source_text"], [(p["label"], p["start"], p["end"]) for p in d["privacy_mask"]]
 
 
-# townboy label -> model type: what the current model predicts on each (prepare.py --audit), all but
+# townboy label -> model type: what the original model predicts on each (prepare.py --audit), all but
 # a few at 92% to 100%. So the replayed data asks of the model what it already does.
 TYPES = {
     "NAME": "NAME",

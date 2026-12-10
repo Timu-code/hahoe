@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
-const MODEL = '/models/atonlee/koelectra-ko-pii-ner/onnx/model_quantized.onnx';
+const MODEL = '/models/Timu-code/hahoe-ko-pii-ner/onnx/model_quantized.onnx';
 const RUNTIME = '/ort/ort-wasm-simd-threaded.wasm';
 
 async function hits(request: APIRequestContext): Promise<Record<string, number>> {

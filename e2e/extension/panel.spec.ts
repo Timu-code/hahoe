@@ -26,7 +26,7 @@ test('opens the side panel from the toolbar button and reaches only the three AI
   // The icons and the notices the panel links to ship with the extension (from src/public)
   expect(Object.keys(manifest.icons ?? {})).toEqual(['16', '32', '48', '128']);
   const notices = await page.evaluate(async () => (await fetch('/third-party-notices.txt')).text());
-  for (const name of ['koelectra-ko-pii-ner', 'Transformers.js', 'ONNX Runtime', 'Svelte', 'Pretendard', 'Octicons']) expect(notices).toContain(name);
+  for (const name of ['hahoe-ko-pii-ner', 'koelectra-ko-pii-ner', 'Transformers.js', 'ONNX Runtime', 'Svelte', 'Pretendard', 'Octicons']) expect(notices).toContain(name);
   // Set by the background script as it starts, which may still be under way
   await expect
     .poll(() => page.evaluate(async () => (await chrome.sidePanel.getPanelBehavior()).openPanelOnActionClick))

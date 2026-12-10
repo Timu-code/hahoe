@@ -9,18 +9,18 @@ import { createRequire } from 'node:module';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const MODEL_ID = 'atonlee/koelectra-ko-pii-ner';
-const REVISION = '1e75c01e707232401883cf364151bbe2e560c708'; // must match packages/ko/src/model.ts
+const MODEL_ID = 'Timu-code/hahoe-ko-pii-ner';
+const REVISION = '38ce904d41e0765dd00cb835b0f0bee1cc4322d6'; // must match packages/ko/src/model-id.ts
 // Unmodified copy of the files (Apache-2.0) on this repository's releases, used when Hugging Face fails,
 // so the build does not depend on one person's model repository staying online.
-const MIRROR = { repo: 'Timu-code/hahoe', tag: 'model-koelectra-ko-pii-ner-1e75c01' };
+const MIRROR = { repo: 'Timu-code/hahoe', tag: 'model-hahoe-ko-pii-ner-38ce904' };
 // SHA-256 of each file at REVISION. Downloads and files already on disk are checked against these.
 const FILES = {
-  'config.json': '65b1c2e17c4eb6d4f5be29e4374784a03c7b886229af948757e55f3b79444a23',
+  'config.json': '6eb2b024f6144b5df04be1304997765aa8518420998ab1f3151a50f570ba0f91',
   'tokenizer.json': '9bc85a2412ae3694bffac69cb152a9aafd59fd0357e540a343fa9daa62099c38',
   'tokenizer_config.json': '9cd988573a9588a6085cd353eeefa09b803dba75b03f58d0c1d302aad3078193',
-  'onnx/model_quantized.onnx': '9eadc789f994ecc59cecafb9ac159a5e9799b389ef3ced0f7a2c76a9f99103f0',
-  'README.md': 'fdf555f378262369d4f6477e3f2f7a07d4b4404bcbbc65e88c73031c92f21597',
+  'onnx/model_quantized.onnx': 'b11da0bb903fda5634d8377f97460d15abecf902bea519f99a41b5b0f419eabd',
+  'README.md': '47a28c138d32a1a05e6529bf282ab855f4259692149cc1da15c5bad189f12f5c',
 };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
