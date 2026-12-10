@@ -54,6 +54,10 @@ TYPES = {
 # Nicknames are often common words (거북), the very thing the model wrongly masks as names; the
 # current model splits heights and weights between ATTRIBUTE and QUANTITY (--audit).
 AMBIGUOUS = {"PS_NICKNAME", "QT_LENGTH", "QT_WEIGHT", "CV_SEX"}
+# Nine in ten KDPII dates are birthdates (497 of 554 in train), so a model taught them as BIRTHDATE
+# takes any date for one (발급일자는 2014년 10월 16일). The rules find birthdates by the words
+# around them (55 of 57 in KDPII valid), so the model is taught neither way here.
+AMBIGUOUS.add("DT_BIRTH")
 # Majors are not masked by default (refine.ts makes them MAJOR), so they are left out too. Taught as
 # ATTRIBUTE, the model spread that to words near them (예체능, 과학, 스페인어).
 AMBIGUOUS.add("FD_MAJOR")
