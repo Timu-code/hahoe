@@ -94,6 +94,7 @@ packages/core/   엔진: 겹침 정리, 규칙·사전 탐지기, 가리기·되
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
+train/           탐지 모델 미세조정: 데이터 준비, 학습, ONNX 변환 (train/README.md)
 e2e/             Playwright 테스트
 eval/            평가 세트, 채점, 결과
 scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기
