@@ -1,0 +1,8 @@
+# Versions used to train the model. torch is the CPU build:
+#   python -m venv train/.venv
+#   train/.venv/Scripts/python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+#   train/.venv/Scripts/python -m pip install -r train/requirements.txt
+torch==2.15.0
+transformers==5.27.0
+onnx==1.23.2
+onnxruntime==1.32.0

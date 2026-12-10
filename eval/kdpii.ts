@@ -15,7 +15,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { env } from '@huggingface/transformers';
 import { createKoRuleDetector } from '@hahoe/ko';
-import { createModelDetector, MODEL_ID, MODEL_REVISION } from '@hahoe/ko/model';
+import { createModelDetector } from '@hahoe/ko/model';
+import { externalDir, modelId, modelLine, resultsDir } from './trial';
 import { type EvalDoc, report, runMode } from './score';
 
 /** MD5 of each split, as published on the Zenodo record */
@@ -116,7 +117,7 @@ const docs = toDocs(sentences);
 env.allowRemoteModels = false;
 env.localModelPath = here('../apps/web/public/models/');
 const rules = createKoRuleDetector();
-const model = await createModelDetector();
+const model = await createModelDetector({ modelId });
 const results = [
   await runMode('규칙만', docs, [rules]),
   await runMode('모델만', docs, [model]),
@@ -130,14 +131,14 @@ const md = report(
   [
     `- 데이터: [KDPII](https://zenodo.org/records/10968609) ${split} 세트 (연세대학교 김한샘 연구실, TSCIENTIFIC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 대화 ${docs.length}개(문장 ${sentences.length}개)를 대화마다 한 글로 이어 붙였다.`,
     `- 가릴 곳 ${results[0]!.occurrences.length}곳: Hahoe가 기본으로 가리는 종류로 옮길 수 있는 라벨만 센다. 옮기는 방법은 [평가 문서](../../docs/evaluation.md#kdpii-라벨-옮기기)에 있다.`,
-    `- 탐지 모델: \`${MODEL_ID}\` @ \`${MODEL_REVISION.slice(0, 7)}\` (q8)`,
+    modelLine,
   ],
   results,
   30,
 );
-mkdirSync(here('./results'), { recursive: true });
-writeFileSync(here(`./results/kdpii-${split}.md`), md);
-// Every miss and false positive, for error analysis. It quotes the data, so it stays in the ignored folder.
-writeFileSync(here(`./external/kdpii-${split}-results.json`), JSON.stringify(results, null, 1));
+mkdirSync(resultsDir, { recursive: true });
+writeFileSync(`${resultsDir}kdpii-${split}.md`, md);
+// Every miss and false positive, for error analysis. It quotes the data, so it stays in an ignored folder.
+writeFileSync(`${externalDir}kdpii-${split}-results.json`, JSON.stringify(results, null, 1));
 console.log(md);
 for (const r of results) console.log(`${r.mode}: 대화당 ${(r.ms / docs.length).toFixed(1)}ms (이 PC, Node)`);

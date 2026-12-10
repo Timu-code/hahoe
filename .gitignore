@@ -12,3 +12,8 @@ apps/web/public/ort/
 
 # Public datasets fetched by npm run eval:kdpii (CC BY 4.0, not redistributed here)
 eval/external/
+
+# Python environment and outputs of the model training (train/)
+train/.venv/
+train/out/
+__pycache__/
