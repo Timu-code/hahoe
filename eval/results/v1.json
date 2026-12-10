@@ -1691,62 +1691,6 @@
     ],
     "falsePositives": [
       {
-        "doc": "hotel-booking-en",
-        "type": "GENERIC_ID",
-        "value": "84721936",
-        "start": 273,
-        "end": 281
-      },
-      {
-        "doc": "secondhand-trade",
-        "type": "ACCOUNT_NUMBER",
-        "value": "5512 3344 6677",
-        "start": 114,
-        "end": 128
-      },
-      {
-        "doc": "return-request",
-        "type": "CARD_NUMBER",
-        "value": "2026120814523301",
-        "start": 19,
-        "end": 35
-      },
-      {
-        "doc": "spring-error",
-        "type": "SECRET",
-        "value": "3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
-        "start": 256,
-        "end": 292
-      },
-      {
-        "doc": "spring-error",
-        "type": "IP_ADDRESS",
-        "value": "9e1f4c2",
-        "start": 300,
-        "end": 307
-      },
-      {
-        "doc": "english-email",
-        "type": "NAME",
-        "value": "LinkedIn",
-        "start": 230,
-        "end": 238
-      },
-      {
-        "doc": "json-log",
-        "type": "GENERIC_ID",
-        "value": "20261208-7781",
-        "start": 89,
-        "end": 102
-      },
-      {
-        "doc": "router-settings",
-        "type": "IP_ADDRESS",
-        "value": "0.2.48",
-        "start": 182,
-        "end": 188
-      },
-      {
         "doc": "religion-class",
         "type": "ATTRIBUTE",
         "value": "불교",
@@ -1759,13 +1703,6 @@
         "value": "기독교",
         "start": 19,
         "end": 22
-      },
-      {
-        "doc": "python-review",
-        "type": "URL",
-        "value": "///app.db",
-        "start": 82,
-        "end": 91
       }
     ]
   },
@@ -2615,62 +2552,6 @@
     ],
     "falsePositives": [
       {
-        "doc": "hotel-booking-en",
-        "type": "GENERIC_ID",
-        "value": "84721936",
-        "start": 273,
-        "end": 281
-      },
-      {
-        "doc": "secondhand-trade",
-        "type": "ACCOUNT_NUMBER",
-        "value": "5512 3344 6677",
-        "start": 114,
-        "end": 128
-      },
-      {
-        "doc": "return-request",
-        "type": "CARD_NUMBER",
-        "value": "2026120814523301",
-        "start": 19,
-        "end": 35
-      },
-      {
-        "doc": "spring-error",
-        "type": "SECRET",
-        "value": "3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44",
-        "start": 256,
-        "end": 292
-      },
-      {
-        "doc": "spring-error",
-        "type": "IP_ADDRESS",
-        "value": "9e1f4c2",
-        "start": 300,
-        "end": 307
-      },
-      {
-        "doc": "english-email",
-        "type": "NAME",
-        "value": "LinkedIn",
-        "start": 230,
-        "end": 238
-      },
-      {
-        "doc": "json-log",
-        "type": "GENERIC_ID",
-        "value": "20261208-7781",
-        "start": 89,
-        "end": 102
-      },
-      {
-        "doc": "router-settings",
-        "type": "IP_ADDRESS",
-        "value": "0.2.48",
-        "start": 182,
-        "end": 188
-      },
-      {
         "doc": "religion-class",
         "type": "ATTRIBUTE",
         "value": "불교",
@@ -2683,13 +2564,6 @@
         "value": "기독교",
         "start": 19,
         "end": 22
-      },
-      {
-        "doc": "python-review",
-        "type": "URL",
-        "value": "///app.db",
-        "start": 82,
-        "end": 91
       }
     ]
   }

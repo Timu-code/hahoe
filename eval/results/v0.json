@@ -1257,15 +1257,7 @@
         "status": "caught"
       }
     ],
-    "falsePositives": [
-      {
-        "doc": "marketing-plan",
-        "type": "RRN",
-        "value": "2026120612345",
-        "start": 96,
-        "end": 109
-      }
-    ]
+    "falsePositives": []
   },
   {
     "mode": "규칙+모델",
@@ -1895,14 +1887,6 @@
         "status": "caught"
       }
     ],
-    "falsePositives": [
-      {
-        "doc": "marketing-plan",
-        "type": "RRN",
-        "value": "2026120612345",
-        "start": 96,
-        "end": 109
-      }
-    ]
+    "falsePositives": []
   }
 ]

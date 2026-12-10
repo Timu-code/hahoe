@@ -41,6 +41,11 @@ describe('refineModelSpans', () => {
     expect(out).toEqual([{ type: 'EMAIL', value: 'https://yunseo-dev.example.com' }]);
   });
 
+  it('cuts an IP address that runs into the next line', () => {
+    const text = 'IP 211.36.140.77\nMAC 00:1A';
+    expect(refined(text, span(text, '211.36.140.77\nMA', 'IP_ADDRESS'))).toEqual([{ type: 'IP_ADDRESS', value: '211.36.140.77' }]);
+  });
+
   it.each([
     ['a name starting inside a word', '지갑을 두고 왔어', '갑', 'NAME'],
     ['a syllable that is not a surname with a title', '주님께 기도', '주', 'NAME'],
@@ -52,6 +57,20 @@ describe('refineModelSpans', () => {
     ['four digits as a postal code', '비번은 8305야', '8305', 'ZIPCODE'],
     ['twelve digits as a card number', '송장번호 6123-4567-8901', '6123-4567-8901', 'CARD_NUMBER'],
     ['a link without a host', 'sqlite:///app.db', '///app', 'URL'],
+    ['a path', 'sqlite:///app.db', '///app.db', 'URL'],
+    ['a number type without a digit', '부산 387 6446 12로 보내', '부산', 'ACCOUNT_NUMBER'],
+    ['an order number', '주문번호 2026120814523301, 상품코드 HB-22', '2026120814523301', 'CARD_NUMBER'],
+    ['a parcel number', '택배 송장번호 5512 3344 6677 보내드릴게요', '5512 3344 6677', 'ACCOUNT_NUMBER'],
+    ['an order id in JSON', '"orderId":"ORD-20261208-7781"', '20261208-7781', 'GENERIC_ID'],
+    ['a booking confirmation', 'Confirmation #84721936', '84721936', 'GENERIC_ID'],
+    ['a request id', 'requestId=3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44', '3f9c2a7e-81d4-4b6a-9e0f-2c5d7a1b8e44', 'SECRET'],
+    ['a hash as an IP', '해시는 9e1f4c2', '9e1f4c2', 'IP_ADDRESS'],
+    ['a version as an IP', '펌웨어 버전 1.0.2.48', '0.2.48', 'IP_ADDRESS'],
+    ['a month alone as a birthdate', '2014년 10월 16일 맞으시죠', '10', 'BIRTHDATE'],
+    ['a word ending in 형 that is not a blood type', '딱 내 이상형이야', '이상형', 'ATTRIBUTE'],
+    ['the word for religion', '종교는 무교', '종교', 'ATTRIBUTE'],
+    ['a language', '스페인어 뿐만 아니라', '스페인어', 'ATTRIBUTE'],
+    ['a service named next to a contact', 'LinkedIn: linkedin.com/in/x', 'LinkedIn', 'NAME'],
     ['an attribute with digits', '메트포르민 500mg', 'm', 'ATTRIBUTE'],
     ['punctuation only', '주소 - 없음', '-', 'ADDRESS'],
   ])('drops %s', (_, text, part, type) => {
@@ -64,6 +83,13 @@ describe('refineModelSpans', () => {
     ['an id with digits', '아이디 quiet_owl22', 'quiet_owl22', 'USER_ID'],
     ['a five-digit postal code', '우편번호 06236', '06236', 'ZIPCODE'],
     ['a partly masked card number', '카드 5310-99**-****-1122', '5310-99**-****-1122', 'CARD_NUMBER'],
+    ['a phone number after its label', '전화번호 010-2345-6789', '010-2345-6789', 'PHONE'],
+    ['an IPv4 address', '서버 211.36.140.77 접속', '211.36.140.77', 'IP_ADDRESS'],
+    ['an IPv6 address', '주소 2001:db8::1 로', '2001:db8::1', 'IP_ADDRESS'],
+    ['a birthdate with a year', '생일은 1995년 10월 19일', '1995년 10월 19일', 'BIRTHDATE'],
+    ['a blood type', '저 AB형이에요', 'AB형', 'ATTRIBUTE'],
+    ['a religion', '저는 기독교라서', '기독교', 'ATTRIBUTE'],
+    ['a church', '주말엔 교회에 있어', '교회', 'ATTRIBUTE'],
   ])('keeps %s', (_, text, part, type) => {
     expect(refined(text, span(text, part, type))).toEqual([{ type, value: part }]);
   });
