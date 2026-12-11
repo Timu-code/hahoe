@@ -349,12 +349,10 @@ function debounce(fn: () => void, ms: number) {
 /** The model runs in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. */
 async function loadModel() {
   try {
-    const offline = await offlineReady((state) => {
-      if (state === 'saving') setStatus('탐지 모델 받는 중', '처음 한\u00a0번만 탐지 모델(14.7MB)을 받아 이\u00a0브라우저에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 받기를 마치면 찾습니다.', 'busy');
-    });
+    // The service worker saves the model as the page loads it, so it must control the page first
+    const offline = await offlineReady();
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
-    // total, and without a service worker that downloads the model twice. The service worker does the
-    // real download anyway, before this call.
+    // total, and without a service worker that downloads the model twice.
     model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
     modelState = 'ready';
     setStatus('준비됨', '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 이\u00a0브라우저 안에서 처리합니다.', 'ready');
@@ -479,5 +477,5 @@ for (const type of ['mouseleave', 'focusout']) statusWrap.addEventListener(type,
 renderMapping();
 updateMaskedNote();
 syncCopyButtons();
-setStatus('탐지 모델 준비 중', '지금 붙여넣어도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가립니다. 이름과 주소는 탐지 모델이 준비되면 찾습니다.', 'busy');
+setStatus('탐지 모델 준비 중', '처음 한\u00a0번은 탐지 모델(14.7MB)을 받아 이\u00a0브라우저에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.', 'busy');
 void loadModel();

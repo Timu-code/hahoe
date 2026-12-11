@@ -5,11 +5,24 @@
  * headers that make the page cross-origin isolated. GitHub Pages cannot send these headers, and without
  * them there is no SharedArrayBuffer, so ONNX Runtime would run the model on one thread only.
  * The first visit is not isolated: the service worker only takes over once the page has loaded.
+ *
+ * The page is saved when the service worker installs. The model and the runtime (29 MB unpacked) are
+ * saved the first time the page loads them, so a visitor who turns the model off never downloads them,
+ * not even when a new version replaces them.
  */
 import { clientsClaim } from 'workbox-core';
 import { addPlugins, cleanupOutdatedCaches, precacheAndRoute, type PrecacheEntry } from 'workbox-precaching';
 
-declare const self: typeof globalThis & { __WB_MANIFEST: (string | PrecacheEntry)[] };
+declare const self: typeof globalThis & { __WB_MANIFEST: (string | PrecacheEntry)[]; registration: { scope: string } };
+
+/** The parts of the service worker events used here: the project's types are the page's, not a worker's */
+interface WaitingEvent extends Event {
+  waitUntil(promise: Promise<unknown>): void;
+}
+interface RequestEvent extends WaitingEvent {
+  request: Request;
+  respondWith(response: Promise<Response>): void;
+}
 
 /** The response with the isolation headers. Every file the page loads is its own, so require-corp blocks nothing. */
 function isolated(response: Response): Response {
@@ -21,9 +34,53 @@ function isolated(response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+/** Files only the model needs, saved on first use */
+const MODEL_CACHE = 'hahoe-model';
+const forModel = (url: string) => url.startsWith('models/') || url.startsWith('ort/');
+const entries = self.__WB_MANIFEST.map((e) => (typeof e === 'string' ? { url: e, revision: null } : e));
+/**
+ * Address of each model file, and the key it is saved under. The key holds the file's revision, so a new
+ * model or runtime is downloaded again instead of served from the old copy.
+ */
+const modelFiles = new Map(
+  entries
+    .filter((e) => forModel(e.url))
+    .map((e) => {
+      const url = new URL(e.url, self.registration.scope).href;
+      return [url, e.revision ? `${url}?rev=${e.revision}` : url] as const;
+    }),
+);
+
+async function modelFile(event: RequestEvent, key: string): Promise<Response> {
+  const cache = await caches.open(MODEL_CACHE);
+  const saved = await cache.match(key);
+  if (saved) return isolated(saved);
+  const response = await fetch(event.request);
+  if (response.ok) event.waitUntil(cache.put(key, response.clone()));
+  // The runtime starts its threads from ort/*.mjs, and they need the headers too
+  return isolated(response);
+}
+
+self.addEventListener('fetch', (e) => {
+  const event = e as RequestEvent;
+  const key = modelFiles.get(event.request.url);
+  if (key && event.request.method === 'GET') event.respondWith(modelFile(event, key));
+});
+
+// A new version takes over only once every tab is closed, so no page still needs the old copies
+self.addEventListener('activate', (e) => {
+  (e as WaitingEvent).waitUntil(
+    (async () => {
+      const keep = new Set(modelFiles.values());
+      const cache = await caches.open(MODEL_CACHE);
+      for (const request of await cache.keys()) if (!keep.has(request.url)) await cache.delete(request);
+    })(),
+  );
+});
+
 addPlugins([{ handlerWillRespond: async ({ response }) => isolated(response) }]);
-precacheAndRoute(self.__WB_MANIFEST);
+precacheAndRoute(entries.filter((e) => !forModel(e.url)));
 cleanupOutdatedCaches();
-// Control the page on the first visit, so it can wait for the precache before loading the model (src/offline.ts).
+// Control the page on the first visit, so the model it loads goes through this worker and is saved.
 // A new version still waits until every tab is closed: there is no skipWaiting.
 clientsClaim();
