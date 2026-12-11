@@ -67,6 +67,10 @@ export default defineConfig({
     permissions: ['sidePanel', 'offscreen', 'storage', 'scripting'],
     host_permissions: SITES.flatMap((s) => s.matches),
     content_security_policy: { extension_pages: CSP },
+    // Cross-origin isolation for the extension's own pages, so ONNX Runtime may share memory across
+    // threads (SharedArrayBuffer). Every file these pages load comes from the extension itself.
+    cross_origin_embedder_policy: { value: 'require-corp' },
+    cross_origin_opener_policy: { value: 'same-origin' },
   },
   // The file uploaded to the Chrome Web Store (the default name drops the slash from @hahoe/extension)
   zip: { artifactTemplate: 'hahoe-{{version}}-chrome.zip' },
