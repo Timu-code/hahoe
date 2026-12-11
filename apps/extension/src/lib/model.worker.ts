@@ -6,7 +6,7 @@
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
 import type { Span } from '@hahoe/core';
-import { createModelDetector, type ModelDetector } from '@hahoe/ko/model';
+import { createModelDetector, wasmThreads, type ModelDetector } from '@hahoe/ko/model';
 
 let detector: ModelDetector | null = null;
 /**
@@ -27,9 +27,8 @@ const api = {
     env.useBrowserCache = false;
     const wasm = env.backends.onnx.wasm!;
     wasm.wasmPaths = new URL('ort/', base).href;
-    // Several threads only when the page is cross-origin isolated (see the manifest in wxt.config.ts);
-    // half the logical cores, at most 4, which is also ONNX Runtime's own default.
-    wasm.numThreads = crossOriginIsolated ? Math.min(4, Math.max(1, Math.floor(navigator.hardwareConcurrency / 2))) : 1;
+    // Several threads, as the extension pages are cross-origin isolated (see the manifest in wxt.config.ts)
+    wasm.numThreads = wasmThreads();
     detector = await createModelDetector();
   },
 

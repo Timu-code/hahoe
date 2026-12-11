@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { env } from '@huggingface/transformers';
-import { describe, expect, it } from 'vitest';
-import { createModelDetector, MODEL_ID } from '../src/model';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createModelDetector, MODEL_ID, wasmThreads } from '../src/model';
 
 // Get the model files with `npm run fetch-model`. These tests are skipped without them.
 const modelsDir = fileURLToPath(new URL('../../../apps/web/public/models/', import.meta.url));
@@ -49,5 +49,23 @@ describe.skipIf(!hasModel)('NER model (real run)', () => {
     await expect(detector.detect('김민준 씨한테 연락해줘', { signal: controller.signal })).rejects.toMatchObject({
       name: 'AbortError',
     });
+  });
+});
+
+describe('wasmThreads', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('uses one thread without cross-origin isolation', () => {
+    vi.stubGlobal('crossOriginIsolated', false);
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8 });
+    expect(wasmThreads()).toBe(1);
+  });
+
+  it('uses half the logical cores, from 1 to 4, when isolated', () => {
+    vi.stubGlobal('crossOriginIsolated', true);
+    for (const [cores, threads] of [[1, 1], [2, 1], [4, 2], [8, 4], [16, 4]]) {
+      vi.stubGlobal('navigator', { hardwareConcurrency: cores });
+      expect(wasmThreads()).toBe(threads);
+    }
   });
 });
