@@ -14,6 +14,9 @@ const COLORS: Record<ToastKind, { bg: string; ink: string }> = {
   error: { bg: '#b4322a', ink: '#ffffff' },
 };
 
+/** The side panel's typeface when the browser has it (the extension's own copy does not reach the page) */
+export const FONT_FAMILY = '"Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif';
+
 const SVG = 'http://www.w3.org/2000/svg';
 const EDGE = 16;
 /** How long the notice stays after the pointer leaves it */
@@ -37,7 +40,7 @@ function svg(viewBox: string, size: number, shapes: Record<string, string>[]): S
 }
 
 /** The panel's mask on its indigo tile, so the notice says whose it is on any of the three colors */
-const logo = () =>
+export const logo = () =>
   svg('0 0 64 64', 20, [
     { tag: 'rect', width: '64', height: '64', rx: '14', fill: '#1d2754' },
     { tag: 'path', d: 'M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z', fill: '#d9a13b' },
@@ -74,7 +77,7 @@ function ensureBox(): HTMLDivElement {
     padding: '10px 8px 10px 12px',
     borderRadius: '12px',
     boxShadow: '0 6px 24px rgba(23, 28, 51, 0.28)',
-    font: '500 14px/1.55 "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif',
+    font: `500 14px/1.55 ${FONT_FAMILY}`,
     wordBreak: 'keep-all',
     overflowWrap: 'break-word',
   } satisfies Partial<CSSStyleDeclaration>);
@@ -156,7 +159,7 @@ function chatBox(anchor: Element): Element {
 }
 
 /** Above the chat box. Without one, or with no room above it, at the bottom of the page. */
-function place(el: HTMLDivElement, anchor?: Element | null) {
+export function place(el: HTMLDivElement, anchor?: Element | null) {
   const r = anchor ? chatBox(anchor).getBoundingClientRect() : undefined;
   const half = el.offsetWidth / 2;
   if (r && r.width > 0 && r.top > 96) {

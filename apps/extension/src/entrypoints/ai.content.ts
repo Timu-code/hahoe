@@ -16,7 +16,8 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
-import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, textOf } from '../lib/paste';
+import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
+import { preview, previewKeys } from '../lib/preview';
 import { siteOf, SITES } from '../lib/sites';
 import { watchSite, watchSwitch } from '../lib/store';
 import { dismiss, notify } from '../lib/toast';
@@ -69,6 +70,9 @@ export default defineContentScript({
       if (doneNotices.on) notify(text, 'info', 5000, editor);
       else dismiss(MASKING);
     };
+    /** Show masked pastes before they go in, if the user asked for it */
+    const previewing = watchSwitch('pastePreview');
+    window.addEventListener('keydown', previewKeys, true);
     /** Counts copies, so a slow restore of an earlier copy never overwrites a later one */
     let copies = 0;
 
@@ -283,10 +287,30 @@ export default defineContentScript({
       // A paste from outside the text box goes to the box itself
       const target = where instanceof Element && editableFrom(where) === editor ? where : editor;
       if (e instanceof DragEvent) caretAt(editor, e.clientX, e.clientY);
+      const caret = saveCaret(editor);
       const slow = setTimeout(() => notify(MASKING, 'info', 0, editor), 300);
       try {
         const r = await ask({ type: 'paste', text });
         clearTimeout(slow);
+        if (previewing.on) {
+          dismiss(MASKING);
+          const found = r.count > 0 ? `${r.count}곳을 가렸습니다.` : '가릴 곳을 찾지 못했습니다.';
+          const yes = await preview({
+            text: r.masked,
+            marks: r.marks,
+            anchor: editor,
+            ...(r.model === 'ready'
+              ? { summary: r.count > 0 ? `개인정보 ${found}` : '가릴 개인정보를 찾지 못했습니다.' }
+              : r.model === 'off'
+                ? { summary: `규칙으로 ${found} 탐지 모델을 꺼 두어 이름·주소 등은 찾지 않았습니다.` }
+                : { summary: `규칙으로 ${found}`, warn: '탐지 모델 없이 찾아서 이름·주소 등이 남아 있을 수 있습니다.' }),
+          });
+          // The user saw what was masked, so no notice follows
+          if (!yes) return;
+          if (!editor.contains(deepActiveElement())) caret();
+          insert(editor, target, r.masked);
+          return;
+        }
         insert(editor, target, r.masked);
         if (r.model === 'off') {
           // The user turned the model off and knows what that means, so this is news, not a warning

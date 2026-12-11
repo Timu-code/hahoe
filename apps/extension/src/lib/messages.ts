@@ -24,7 +24,7 @@ export interface Requests {
     res: { spans: Span[] | null; model: ModelState };
   };
   /** Mask pasted text with the stored mapping, waiting for the model first */
-  paste: { req: { type: 'paste'; text: string }; res: { masked: string; count: number; model: ModelState } };
+  paste: { req: { type: 'paste'; text: string }; res: { masked: string; marks: [number, number][]; count: number; model: ModelState } };
   /**
    * Put the original values back into text copied on an AI site. html, when given, is restored with
    * escaped values. The answer goes to the clipboard only, never into the page.

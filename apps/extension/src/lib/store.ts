@@ -28,6 +28,8 @@ interface LocalData {
   useModel: boolean;
   /** Say on AI sites what was masked or restored. Warnings and errors show either way. */
   doneNotices: boolean;
+  /** Show masked pastes on AI sites before they go into the chat box, which waits for the user's yes */
+  pastePreview: boolean;
   /** AI sites (lib/sites.ts ids) the user turned Hahoe off on */
   offSites: string[];
   /** Types masked by default, for the panel and for pastes alike */
@@ -65,10 +67,11 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
   }
 }
 
-/** On/off settings. Each is on unless turned off. */
-export type Switch = 'autoMask' | 'autoRestore' | 'useModel' | 'doneNotices';
+/** On/off settings, and what each is until the user changes it */
+const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false };
+export type Switch = keyof typeof SWITCH_DEFAULTS;
 
-export const getSwitch = async (key: Switch) => (await local(key))[key] !== false;
+export const getSwitch = async (key: Switch) => (await local(key))[key] ?? SWITCH_DEFAULTS[key];
 export const setSwitch = (key: Switch, on: boolean) => browser.storage.local.set({ [key]: on });
 
 export const getEnabledTypes = async (): Promise<ReadonlySet<string>> => {
@@ -104,7 +107,7 @@ export function watchSite(id: string): { readonly on: boolean } {
 }
 
 /** Settings that go back to their defaults with resetSettings. The words always masked are the user's own data and stay. */
-const SETTINGS: (keyof LocalData)[] = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'offSites', 'enabledTypes'];
+const SETTINGS: (keyof LocalData)[] = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'pastePreview', 'offSites', 'enabledTypes'];
 
 export const resetSettings = () => browser.storage.local.remove(SETTINGS);
 
@@ -129,13 +132,13 @@ export function onMappingChange(cb: (s: MaskSession) => void): void {
 /** Call back when a switch is turned on or off. */
 export function onSwitchChange(key: Switch, cb: (on: boolean) => void): void {
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[key]) cb(changes[key].newValue !== false);
+    if (area === 'local' && changes[key]) cb((changes[key].newValue as boolean | undefined) ?? SWITCH_DEFAULTS[key]);
   });
 }
 
 /** The current value of a switch, kept up to date */
 export function watchSwitch(key: Switch): { readonly on: boolean } {
-  const state = { on: true };
+  const state = { on: SWITCH_DEFAULTS[key] };
   void getSwitch(key).then((on) => (state.on = on));
   onSwitchChange(key, (on) => (state.on = on));
   return state;

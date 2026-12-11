@@ -7,6 +7,7 @@ import { defineBackground } from 'wxt/utils/define-background';
 import { mask, MaskSession, restore, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type Request, type Requests } from '../lib/messages';
+import { markRanges } from '../lib/marks';
 import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
 
@@ -98,13 +99,13 @@ function serial<T>(change: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Mask text with the stored mapping and store the placeholders it adds. */
-function commit(text: string, spans: readonly Span[]): Promise<string> {
+/** Mask text with the stored mapping and store the placeholders it adds. marks: where they are in the masked text. */
+function commit(text: string, spans: readonly Span[]): Promise<{ masked: string; marks: [number, number][] }> {
   return serial(async () => {
     const session = await store.getMapping();
-    const { masked } = mask(text, spans, session);
+    const r = mask(text, spans, session);
     await store.setMapping(session);
-    return masked;
+    return { masked: r.masked, marks: markRanges(r.spans) };
   });
 }
 
@@ -133,7 +134,7 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         waitForModel: true,
       });
       const spans = (found.spans ?? []).filter((s) => types.has(s.type));
-      return { masked: await commit(req.text, spans), count: spans.length, model: found.model };
+      return { ...(await commit(req.text, spans)), count: spans.length, model: found.model };
     }
     case 'restore': {
       const session = await store.getMapping();
@@ -142,7 +143,7 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
       return { text: r.text, html, restored: r.restored, unknown: r.unknown.length };
     }
     case 'commit':
-      return { masked: await commit(req.text, req.spans) };
+      return { masked: (await commit(req.text, req.spans)).masked };
     case 'reset':
       await serial(() => store.setMapping(new MaskSession(ko)));
       return {};
