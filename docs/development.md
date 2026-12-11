@@ -33,6 +33,9 @@ E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium(확장
   그래서 탐지 모델을 꺼 둔 사람은 새 모델이 나와도 받지 않는다. 스위치는 `localStorage`에 둔다.
 - 앱으로 설치할 때 쓰는 앱 정보(manifest)는 `vite.config.ts`에 있다.\
   아이콘은 `node scripts/app-icons.mjs`가 로고를 그려 `public/icons/`에 만든다.
+- 안드로이드 공유 메뉴로 받은 글은 POST로 오고, 서비스 워커만 이 요청에 답한다.\
+  GET으로 받으면 글이 주소와 방문 기록에 남기 때문이다.\
+  서비스 워커는 글을 저장하지 않고, 페이지를 `#shared`로 열어 요청이 오면 넘긴다(`src/share.ts`).
 - CSP는 GitHub Pages가 헤더를 바꿀 수 없어 `<meta>`로 넣고, 모델 워커는 blob URL로 띄워 이 CSP를 물려받게 한다.
 - 대응표는 탭의 메모리에만 둔다.\
   그래서 서비스 워커는 쓰던 탭을 바꾸지 않고, 탭을 모두 닫았다가 다시 열 때 새 버전이 들어온다.
