@@ -414,8 +414,7 @@ test('keeps no copy of the text once the page reloads', async ({ page }) => {
   for (const box of ['#source', '#masked', '#answer', '#restored']) await expect(page.locator(box)).toHaveValue('');
 });
 
-// The android and iphone projects emulate a phone's screen, touch and user agent. What only a real
-// phone shows (installing, sharing, switching apps) is in docs/device-checklist.md.
+// The android and iphone projects emulate a phone's screen, touch and user agent, not the phone itself.
 test.describe('on a phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'only the android and iphone projects emulate a phone');
 

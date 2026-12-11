@@ -23,8 +23,7 @@ E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium을 쓴
 Chromium은 확장과 흉내 낸 안드로이드 폰(Pixel 9)을, WebKit은 흉내 낸 iPhone(iPhone 15)도 돌린다.\
 처음 한 번 `npx playwright install firefox webkit`과 `npx playwright install --no-shell chromium`으로 받는다.\
 CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 WebKit과 iPhone을 돌린다.\
-확장의 붙여넣기는 세 AI 사이트 주소에 대신 띄운 시험 페이지(`e2e/extension/ai-site.html`)에서 실제 클립보드와 Ctrl+V로 시험한다.\
-실제 기기와 실제 AI 사이트에서만 보이는 것은 판을 내기 전에 [기기 점검표](device-checklist.md)로 확인한다.
+확장의 붙여넣기는 세 AI 사이트 주소에 대신 띄운 시험 페이지(`e2e/extension/ai-site.html`)에서 실제 클립보드와 Ctrl+V로 시험한다.
 
 ## 웹 페이지
 

@@ -27,8 +27,8 @@ export default defineConfig({
     { name: 'firefox', testIgnore: 'extension/**', use: { browserName: 'firefox' } },
     // Playwright's WebKit, the engine of Safari. It is not Safari itself, least of all on Windows.
     { name: 'webkit', testIgnore: 'extension/**', use: { browserName: 'webkit' } },
-    // A phone's screen size, touch and user agent, emulated: not the phone itself. What only a real phone
-    // shows (installing, sharing, switching apps) is in docs/device-checklist.md.
+    // A phone's screen size, touch and user agent, emulated: not the phone itself, so installing,
+    // sharing and switching apps are not covered.
     // Pixel 9 is the narrowest Android preset (360 px), so it is the first to show a layout that does not fit.
     { name: 'android', testIgnore: 'extension/**', use: { ...devices['Pixel 9'], channel: 'chromium' } },
     { name: 'iphone', testIgnore: 'extension/**', use: { ...devices['iPhone 15'] } },
