@@ -321,6 +321,13 @@ a {
   background: var(--rouge);
 }
 
+/* Turned off on purpose: an empty ring, neither working nor broken */
+.status[data-state='off']::before {
+  box-sizing: border-box;
+  background: none;
+  border: 1.5px solid var(--muted);
+}
+
 @keyframes status-turn {
   to {
     transform: rotate(1turn);
@@ -682,8 +689,9 @@ textarea,
   color: var(--ink);
 }
 
-/* What the closed options hold, so a changed setting is not hidden behind the fold */
+/* What the closed options hold, so a changed setting is not hidden behind the fold. It wraps as one piece. */
 .summary-meta {
+  display: inline-block;
   margin-left: 8px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -692,6 +700,33 @@ textarea,
 .options[open] {
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
+}
+
+/* The model switch heads the options: what is found decides what the kinds below can catch.
+   The note sits in the label's column, so it reads as that switch's note. */
+.model-switch {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.model-switch input {
+  margin: 0;
+}
+
+.model-switch label {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.model-switch .hint {
+  grid-column: 2;
+  margin-top: 0;
 }
 
 /* Boxes in columns, so the names line up and a missing tick stands out. The narrowest column still fits
