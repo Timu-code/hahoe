@@ -52,6 +52,11 @@ function hide() {
   if (box) box.style.display = 'none';
 }
 
+/** Hide the notice if it still says text, so a notice that waits for news does not stay when none comes */
+export function dismiss(text: string): void {
+  if (box && box.style.display !== 'none' && message.textContent === text) hide();
+}
+
 function ensureBox(): HTMLDivElement {
   if (box?.isConnected) return box;
   const host = document.createElement('hahoe-toast');
