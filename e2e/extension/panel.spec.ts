@@ -266,3 +266,9 @@ test('says what it handles and where it stays on a page opened once on install, 
     await close();
   }
 });
+
+test('asks the browser to keep no copy of the text in its boxes', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  await expect(page.locator('textarea')).toHaveCount(4);
+  await expect(page.locator('textarea:not([autocomplete="off"])')).toHaveCount(0);
+});
