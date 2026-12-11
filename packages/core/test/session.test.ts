@@ -80,6 +80,15 @@ describe('mask · restore', () => {
     expect(next.masked).toBe('[이름2]와 [이름1]');
   });
 
+  it('reads the numbers of saved placeholders in time that grows with their length only', () => {
+    // A broken one could be split into label and number in many ways, which took quadratic time
+    const broken = { tag: `[이름${'9'.repeat(100_000)}`, original: '김', type: 'NAME' };
+    const started = performance.now();
+    const rebuilt = MaskSession.fromEntries(pack, [broken, { tag: '[이름7]', original: '홍길동', type: 'NAME' }]);
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(mask('김철수', [span(0, 3, 'NAME', 'model')], rebuilt).masked).toBe('[이름8]');
+  });
+
   it('escapes the values it puts back when asked, for HTML', () => {
     const session = new MaskSession(pack);
     mask('<김&이>', [span(0, 5, 'NAME', 'model')], session);

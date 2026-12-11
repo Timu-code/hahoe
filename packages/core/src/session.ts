@@ -24,7 +24,8 @@ export class MaskSession {
     for (const e of entries) {
       session.byTag.set(e.tag, { ...e });
       session.byValue.set(`${e.type}\u0000${e.original}`, e.tag);
-      const m = /^\[(.+?)(\d+)\]$/u.exec(e.tag);
+      // The label ends at the last non-digit, so there is one way to split a tag: linear even on a broken one
+      const m = /^\[(.*\D)(\d+)\]$/u.exec(e.tag);
       if (m) session.counters.set(m[1]!, Math.max(session.counters.get(m[1]!) ?? 0, Number(m[2])));
     }
     return session;
