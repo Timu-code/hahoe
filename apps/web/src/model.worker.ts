@@ -5,7 +5,7 @@
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
 import type { Span } from '@hahoe/core';
-import { createModelDetector, type ModelDetector } from '@hahoe/ko/model';
+import { createModelDetector, wasmThreads, type ModelDetector } from '@hahoe/ko/model';
 
 export interface InitOptions {
   /** URL of the site root, where models/ and ort/ live */
@@ -40,7 +40,8 @@ const api = {
     }
     const wasm = env.backends.onnx.wasm!;
     wasm.wasmPaths = new URL('ort/', opts.base).href;
-    wasm.numThreads = 1;
+    // Several threads once the service worker serves the page with the isolation headers (src/sw.ts)
+    wasm.numThreads = wasmThreads();
     detector = await createModelDetector();
   },
 
