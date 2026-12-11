@@ -245,6 +245,28 @@ test('never downloads the model or the runtime while the model is off', async ({
   expect(fetched.filter((p) => p.startsWith('/models/') || p.startsWith('/ort/'))).toEqual([]);
 });
 
+test('describes the app to install, with icons that open offline', async ({ page, request }) => {
+  await page.goto('/');
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const url = new URL(href!, page.url()).href;
+  const manifest = await (await request.get(url)).json();
+  expect(manifest).toMatchObject({ name: 'Hahoe 하회', short_name: 'Hahoe', lang: 'ko', start_url: './', scope: './', display: 'standalone' });
+  expect(manifest.icons.map((i: { sizes: string; purpose?: string }) => `${i.sizes} ${i.purpose ?? 'any'}`)).toEqual([
+    '192x192 any',
+    '512x512 any',
+    '512x512 maskable',
+  ]);
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  for (const src of [...manifest.icons.map((i: { src: string }) => new URL(i.src, url).href), new URL(apple!, page.url()).href]) {
+    expect((await request.get(src)).headers()['content-type']).toBe('image/png');
+  }
+
+  // Saved with the page, so the installed app opens without a network
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await request.post('/__e2e/down');
+  expect(await page.evaluate((u) => fetch(u).then((r) => r.ok), url)).toBe(true);
+});
+
 test('runs the model in a cross-origin isolated page once the service worker serves it', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);
