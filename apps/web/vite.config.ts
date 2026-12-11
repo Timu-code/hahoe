@@ -38,8 +38,36 @@ export default defineConfig({
     VitePWA({
       // src/offline.ts registers the service worker itself, so it can wait for it before loading the model
       injectRegister: false,
-      // Offline caching only for now: no web app manifest or install prompt
-      manifest: false,
+      // The page installs as an app (src/install.ts offers it). Paths are relative to the manifest, so the
+      // app's start and scope are the page's own folder, also under a subpath such as /hahoe/.
+      // No id: it defaults to the start URL, which is unique to this page.
+      manifest: {
+        name: 'Hahoe 하회',
+        short_name: 'Hahoe',
+        description: 'AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
+        lang: 'ko',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        // Android lists the installed app in its share sheet. The text comes as a form post that only the
+        // service worker answers (src/sw.ts), so it stays out of the address and never reaches the server.
+        share_target: {
+          action: './share',
+          method: 'POST',
+          enctype: 'application/x-www-form-urlencoded',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
+        background_color: '#f3f4f7',
+        theme_color: '#1d2754',
+        // Drawn from the logo by scripts/app-icons.mjs
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      // The manifest and its icons are precached with the page; so is the icon Safari takes for the home screen
+      includeAssets: ['icons/apple-touch-icon.png'],
       // The service worker is src/sw.ts, written by hand so it can add the isolation headers.
       // A new version waits until every tab is closed: taking over a tab could break it mid-session
       // and reloading would lose the mapping, which lives only in memory.
