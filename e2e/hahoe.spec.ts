@@ -365,13 +365,16 @@ test('explains the detection status in a tooltip that Escape closes', async ({ p
   await expect(tip).toBeHidden();
 });
 
-test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page }) => {
+test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page, browserName }) => {
+  // Safari on macOS moves Tab between text boxes only, unless "Press Tab to highlight each item" is on;
+  // Option+Tab moves through every item
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   await page.goto('/');
   await waitUntilReady(page);
   await maskExample(page);
   const values = page.locator('#preview mark');
   await page.locator('.options summary').focus();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(values.first()).toBeFocused();
   await expect(page.locator('#preview-hint')).toContainText('화살표 키');
 
@@ -383,9 +386,9 @@ test('keeps the found values to one tab stop and moves between them with arrow k
   await expect(values.last()).toHaveAttribute('aria-pressed', 'false');
 
   // One Tab leaves the values, and coming back lands on the one used last
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(page.locator('#copy-masked')).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(`Shift+${tab}`);
   await expect(values.last()).toBeFocused();
 });
 
