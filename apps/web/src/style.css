@@ -716,7 +716,8 @@ textarea,
 
 /* The model switch heads the options: what is found decides what the kinds below can catch.
    The note sits in the label's column, so it reads as that switch's note. */
-.model-switch {
+.model-switch,
+.keep-mapping {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
@@ -725,18 +726,21 @@ textarea,
   font-size: 14px;
 }
 
-.model-switch input {
+.model-switch input,
+.keep-mapping input {
   margin: 0;
 }
 
-.model-switch label {
+.model-switch label,
+.keep-mapping label {
   min-height: 28px;
   display: flex;
   align-items: center;
   cursor: pointer;
 }
 
-.model-switch .hint {
+.model-switch .hint,
+.keep-mapping .hint {
   grid-column: 2;
   margin-top: 0;
 }
@@ -987,7 +991,8 @@ td:first-child {
   font-size: 14px;
 }
 
-.confirm[hidden] {
+.confirm[hidden],
+.keep-mapping[hidden] {
   display: none;
 }
 

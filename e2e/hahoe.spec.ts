@@ -447,3 +447,72 @@ test.describe('on a phone', () => {
     expect(small).toEqual([]);
   });
 });
+
+/** Opens the page as if from the installed app, with the model off: the rules find the phone number */
+async function openAsInstalledApp(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem('hahoe-model', 'off');
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => {
+      const list = real(query);
+      if (query.includes('display-mode: standalone')) Object.defineProperty(list, 'matches', { value: true });
+      return list;
+    };
+  });
+  await page.goto('/');
+}
+
+async function maskAndCopyPhone(page: Page) {
+  await page.fill('#source', '연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#masked')).toHaveValue('연락처는 [전화1]입니다.');
+  await page.click('#copy-masked');
+  await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+}
+
+const keptMapping = (page: Page) => page.evaluate(() => sessionStorage.getItem('hahoe-mapping'));
+
+test('keeps the mapping when the installed app opens again, only once asked to', async ({ page }) => {
+  await openAsInstalledApp(page);
+  const keep = page.locator('#keep-mapping');
+  await expect(keep).toBeVisible();
+  await expect(keep).not.toBeChecked();
+
+  // Off by default: opening again loses the mapping, as in a browser tab
+  await maskAndCopyPhone(page);
+  expect(await keptMapping(page)).toBeNull();
+  await page.reload();
+  await expect(page.locator('#mapping-table tbody tr')).toHaveCount(0);
+
+  // On: the mapping is there after the app opens again, and restores the answer
+  await keep.check();
+  await maskAndCopyPhone(page);
+  await page.reload();
+  await expect(keep).toBeChecked();
+  await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+  await page.fill('#answer', '[전화1]에 연락하세요.');
+  await expect(page.locator('#restored')).toHaveValue('010-1234-5678에 연락하세요.');
+
+  // Starting over and turning it off both remove what was kept
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  expect(await keptMapping(page)).toBeNull();
+  await maskAndCopyPhone(page);
+  expect(await keptMapping(page)).toContain('010-1234-5678');
+  await keep.uncheck();
+  expect(await keptMapping(page)).toBeNull();
+  await page.reload();
+  await expect(page.locator('#mapping-table tbody tr')).toHaveCount(0);
+});
+
+test('never keeps the mapping in a browser tab', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await expect(page.locator('#keep-mapping')).toBeHidden();
+  // Not even when the setting was turned on in the installed app
+  await page.evaluate(() => localStorage.setItem('hahoe-keep-mapping', 'on'));
+  await page.reload();
+  await maskAndCopyPhone(page);
+  expect(await keptMapping(page)).toBeNull();
+  await page.reload();
+  await expect(page.locator('#mapping-table tbody tr')).toHaveCount(0);
+});
