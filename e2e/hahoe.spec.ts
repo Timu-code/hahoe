@@ -410,3 +410,38 @@ test('keeps no copy of the text once the page reloads', async ({ page }) => {
   await page.reload();
   for (const box of ['#source', '#masked', '#answer', '#restored']) await expect(page.locator(box)).toHaveValue('');
 });
+
+// The android and iphone projects emulate a phone's screen, touch and user agent. What only a real
+// phone shows (installing, sharing, switching apps) is in docs/device-checklist.md.
+test.describe('on a phone', () => {
+  test.skip(({ isMobile }) => !isMobile, 'only the android and iphone projects emulate a phone');
+
+  test('masks and restores by tapping, and fits the screen without sideways scrolling', async ({ page }) => {
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    await page.goto('/');
+    await waitUntilReady(page);
+    expect(await fits()).toBe(true);
+
+    await page.tap('#example');
+    await expect(page.locator('#masked')).toHaveValue(/\[이름2\]/);
+    await page.tap('#copy-masked');
+    await expect(page.locator('#mapping-table tbody')).toContainText('홍길동');
+    await page.tap('#answer');
+    await page.keyboard.insertText('[이름2]님께 연락했습니다.');
+    await expect(page.locator('#restored')).toHaveValue('홍길동님께 연락했습니다.');
+    expect(await fits()).toBe(true);
+
+    await page.goto('privacy.html');
+    expect(await fits()).toBe(true);
+  });
+
+  test('keeps text boxes at 16px or more, so Safari on iPhone does not zoom in when one is tapped', async ({ page }) => {
+    await page.goto('/');
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll('textarea, input:not([type="checkbox"]), select')]
+        .map((e) => [e.id, parseFloat(getComputedStyle(e).fontSize)] as const)
+        .filter(([, size]) => size < 16),
+    );
+    expect(small).toEqual([]);
+  });
+});
