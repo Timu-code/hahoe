@@ -16,7 +16,7 @@
         "value": "홍길동",
         "start": 21,
         "end": 24,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "support-refund",
@@ -32,7 +32,7 @@
         "value": "홍길동",
         "start": 164,
         "end": 167,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "support-refund",

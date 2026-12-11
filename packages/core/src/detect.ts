@@ -23,8 +23,43 @@ export function mergeSpans(spans: readonly Span[]): Span[] {
   return kept.sort((a, b) => a.start - b.start);
 }
 
-/** Run every detector and resolve overlaps. */
+const before = /[\p{L}\p{N}]/u;
+// Hangul and other scripts run a word on into its particles (홍길동이), so only these need an edge after
+const after = /[\p{Script=Latin}\p{N}]/u;
+/** Whether a beats b as the find to copy: user > rule > model, then the higher score */
+const stronger = (a: Span, b: Span) => (PRIORITY[a.source] - PRIORITY[b.source] || a.score - b.score) > 0;
+
+/**
+ * Mask a found value wherever else it appears in the text, with the type of its strongest find:
+ * a name found once after a label or by the model would otherwise stay readable elsewhere.
+ * Copies fill only text no span covers, longer values first, and skip values of one character and
+ * places inside a longer word ('이상' in '괴이상', 'kim1' in 'kim12').
+ */
+export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
+  const covered = new Uint8Array(text.length);
+  const best = new Map<string, Span>();
+  for (const s of spans) {
+    covered.fill(1, s.start, s.end);
+    const value = text.slice(s.start, s.end);
+    const had = best.get(value);
+    if ([...value].length > 1 && (!had || stronger(s, had))) best.set(value, s);
+  }
+  const copies: Span[] = [];
+  for (const [value, from] of [...best].sort(([a], [b]) => b.length - a.length)) {
+    for (let i = text.indexOf(value); i !== -1; i = text.indexOf(value, i + 1)) {
+      const end = i + value.length;
+      if (covered.subarray(i, end).includes(1)) continue;
+      if (i > 0 && before.test(text[i - 1]!)) continue;
+      if (end < text.length && after.test(text[end]!) && after.test(value[value.length - 1]!)) continue;
+      covered.fill(1, i, end);
+      copies.push({ ...from, start: i, end });
+    }
+  }
+  return [...spans, ...copies].sort((a, b) => a.start - b.start);
+}
+
+/** Run every detector, resolve overlaps, then mask each found value everywhere it appears. */
 export async function detectAll(text: string, detectors: readonly Detector[]): Promise<Span[]> {
   const results = await Promise.all(detectors.map((d) => d.detect(text)));
-  return mergeSpans(results.flat());
+  return spreadSpans(text, mergeSpans(results.flat()));
 }
