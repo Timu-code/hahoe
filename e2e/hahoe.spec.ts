@@ -295,7 +295,8 @@ test('offers to install the app only when the browser can', async ({ page }) => 
   await expect(page.getByRole('link', { name: 'GitHub에서 소스 코드 보기' })).toBeFocused();
 });
 
-test('masks text shared from another app, which never reaches the server', async ({ page, request }) => {
+test('masks text shared from another app, which never reaches the server', async ({ page, request, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium browsers take shares (share_target); Safari and Firefox never post one');
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
