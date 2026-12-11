@@ -84,13 +84,20 @@ jobs:
         run: npm run build
       - name: Build the Chrome extension
         run: npm run build:extension
-      - name: Install Firefox, WebKit and Chromium for the end-to-end tests
-        # Linux only, to save minutes. Chrome is preinstalled on the runner; Playwright builds of
-        # Firefox and WebKit (the engine of Safari) are downloaded with the system libraries they need.
-        # The extension runs in Playwright's Chromium, since Chrome no longer loads unpacked extensions
-        # from the command line.
+      - name: Install Firefox and Chromium for the end-to-end tests
+        # Chrome is preinstalled on the runner; Playwright's Firefox is downloaded with the system
+        # libraries it needs. Playwright's Chromium runs the extension, since Chrome no longer loads
+        # unpacked extensions from the command line, and the emulated Android phone.
         if: runner.os == 'Linux'
-        run: npx playwright install --with-deps --no-shell firefox webkit chromium
-      - name: End-to-end test (Chrome, Firefox, WebKit, extension)
+        run: npx playwright install --with-deps --no-shell firefox chromium
+      - name: End-to-end test (Chrome, Firefox, Android, extension)
         if: runner.os == 'Linux'
-        run: npm run e2e
+        run: npx playwright test --project=chrome --project=firefox --project=android --project=extension
+      - name: Install WebKit for the end-to-end tests
+        # WebKit, the engine of Safari, runs on macOS, where Playwright's build is closest to Safari.
+        # Splitting the browsers this way also keeps the Linux job, the longest one, from growing.
+        if: runner.os == 'macOS'
+        run: npx playwright install webkit
+      - name: End-to-end test (WebKit, iPhone)
+        if: runner.os == 'macOS'
+        run: npx playwright test --project=webkit --project=iphone
