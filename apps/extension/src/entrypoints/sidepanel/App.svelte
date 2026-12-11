@@ -374,7 +374,8 @@
       <button type="button" class="ghost" onclick={() => setSource('')}>지우기</button>
     </div>
   </div>
-  <textarea class="source" bind:value={source} oninput={onEdit} aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
+  <!-- Every box with personal data has autocomplete="off", so the browser keeps no copy of the text -->
+  <textarea class="source" autocomplete="off" bind:value={source} oninput={onEdit} aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
   ></textarea>
   <p class="choices">
     {wordCount ? `${typesOn}종류와 항상 가릴 말 ${wordCount}개를 가립니다.` : `${typesOn}종류를 가립니다.`}
@@ -432,6 +433,7 @@
   </div>
   <textarea
     bind:this={maskedBox}
+    autocomplete="off"
     value={draft.masked}
     readonly
     aria-labelledby="h-masked"
@@ -454,7 +456,7 @@
   <div class="pane-head">
     <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
   </div>
-  <textarea bind:value={answer} aria-labelledby="h-answer" spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
+  <textarea bind:value={answer} autocomplete="off" aria-labelledby="h-answer" spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
 </section>
 
 <section class="pane mine" aria-labelledby="h-restored">
@@ -471,6 +473,7 @@
   </div>
   <textarea
     bind:this={restoredBox}
+    autocomplete="off"
     value={restored.text}
     readonly
     aria-labelledby="h-restored"

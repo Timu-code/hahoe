@@ -398,3 +398,15 @@ test('lets the masked text box be dragged taller where it sits beside the steps'
   await masked.evaluate((el, h) => (el.style.height = `${h}px`), before + 120);
   expect(Math.round((await masked.boundingBox())!.height)).toBe(Math.round(before + 120));
 });
+
+test('keeps no copy of the text once the page reloads', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.locator('#source').fill('연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#masked')).toHaveValue('연락처는 [전화1]입니다.');
+  await page.locator('#answer').fill('[전화1]로 연락드리겠습니다.');
+  await expect(page.locator('#restored')).toHaveValue('010-1234-5678로 연락드리겠습니다.');
+  // Without autocomplete="off", Firefox puts the text back after a reload
+  await page.reload();
+  for (const box of ['#source', '#masked', '#answer', '#restored']) await expect(page.locator(box)).toHaveValue('');
+});
