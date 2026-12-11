@@ -251,6 +251,12 @@ test('describes the app to install, with icons that open offline', async ({ page
   const url = new URL(href!, page.url()).href;
   const manifest = await (await request.get(url)).json();
   expect(manifest).toMatchObject({ name: 'Hahoe 하회', short_name: 'Hahoe', lang: 'ko', start_url: './', scope: './', display: 'standalone' });
+  expect(manifest.share_target).toEqual({
+    action: './share',
+    method: 'POST',
+    enctype: 'application/x-www-form-urlencoded',
+    params: { title: 'title', text: 'text', url: 'url' },
+  });
   expect(manifest.icons.map((i: { sizes: string; purpose?: string }) => `${i.sizes} ${i.purpose ?? 'any'}`)).toEqual([
     '192x192 any',
     '512x512 any',
@@ -287,6 +293,32 @@ test('offers to install the app only when the browser can', async ({ page }) => 
   // The browser's dialog opens once per prompt, so the button goes, and focus stays in the header
   await expect(install).toBeHidden();
   await expect(page.getByRole('link', { name: 'GitHub에서 소스 코드 보기' })).toBeFocused();
+});
+
+test('masks text shared from another app, which never reaches the server', async ({ page, request }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await request.post('/__e2e/reset');
+  // Android posts what is shared to the installed app from outside it, as this form on a blank page does.
+  // The app's own page allows no forms (form-action 'none').
+  const share = new URL('/share', page.url()).href;
+  await page.goto('about:blank');
+  await page.evaluate((action) => {
+    const form = Object.assign(document.createElement('form'), { method: 'post', action });
+    const fields = { title: '문의', text: '연락처는 010-1234-5678입니다.', url: '' };
+    for (const [name, value] of Object.entries(fields)) form.append(Object.assign(document.createElement('input'), { name, value }));
+    document.body.append(form);
+    form.submit();
+  }, share);
+  await expect(page.locator('#source')).toHaveValue('문의\n연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#masked')).toHaveValue('문의\n연락처는 [전화1]입니다.');
+  expect(new URL(page.url()).hash).toBe('');
+  expect(Object.keys(await hits(request))).not.toContain('/share');
+
+  // A reload does not wait for a share again
+  await page.reload();
+  await expect(page.locator('#source')).toHaveValue('');
 });
 
 test('runs the model in a cross-origin isolated page once the service worker serves it', async ({ page }) => {
