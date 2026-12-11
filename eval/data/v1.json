@@ -8,8 +8,8 @@
   {
     "id": "card-payment",
     "genre": "해외 결제 문의",
-    "text": "해외 사이트에서 결제가 계속 실패해요. 입력한 정보 좀 봐 주세요.\n카드번호: 4532 3335 2644 5246\n유효기간: 09/27 (MM/YY)\nCVC: 381\n카드 소유자: HONG SEOYEON\n청구지 주소: 서울특별시 송파구 가락로 998 2동 1101호\n결제 금액 USD 129.00, 주문번호 A-20261208-5531",
-    "pii": [["CARD_NUMBER","4532 3335 2644 5246"],["CARD_EXPIRY","09/27"],["CVC","381"],["NAME","HONG SEOYEON"],["ADDRESS","서울특별시 송파구 가락로 998 2동 1101호"]]
+    "text": "해외 사이트에서 결제가 계속 실패해요. 입력한 정보 좀 봐 주세요.\n카드번호: 5555 5555 5555 4444\n유효기간: 09/27 (MM/YY)\nCVC: 381\n카드 소유자: HONG SEOYEON\n청구지 주소: 서울특별시 송파구 가락로 998 2동 1101호\n결제 금액 USD 129.00, 주문번호 A-20261208-5531",
+    "pii": [["CARD_NUMBER","5555 5555 5555 4444"],["CARD_EXPIRY","09/27"],["CVC","381"],["NAME","HONG SEOYEON"],["ADDRESS","서울특별시 송파구 가락로 998 2동 1101호"]]
   },
   {
     "id": "member-list",
@@ -91,8 +91,8 @@
   {
     "id": "json-log",
     "genre": "API 로그",
-    "text": "이 JSON 로그에서 실패 원인을 찾아 줘.\n{\"ts\":\"2026-12-08T11:02:33+09:00\",\"level\":\"warn\",\"orderId\":\"ORD-20261208-7781\",\"traceId\":\"a1b2c3d4e5f60718\",\"user\":{\"loginId\":\"sunny_day07\",\"email\":\"sunny07@example.org\",\"phone\":\"01098765432\"},\"client\":\"198.51.100.23\",\"status\":402,\"msg\":\"card declined\",\"card\":\"5412-0822-4959-3210\"}",
-    "pii": [["USER_ID","sunny_day07"],["EMAIL","sunny07@example.org"],["PHONE","01098765432"],["IP_ADDRESS","198.51.100.23"],["CARD_NUMBER","5412-0822-4959-3210"]]
+    "text": "이 JSON 로그에서 실패 원인을 찾아 줘.\n{\"ts\":\"2026-12-08T11:02:33+09:00\",\"level\":\"warn\",\"orderId\":\"ORD-20261208-7781\",\"traceId\":\"a1b2c3d4e5f60718\",\"user\":{\"loginId\":\"sunny_day07\",\"email\":\"sunny07@example.org\",\"phone\":\"01098765432\"},\"client\":\"198.51.100.23\",\"status\":402,\"msg\":\"card declined\",\"card\":\"5105-1051-0510-5100\"}",
+    "pii": [["USER_ID","sunny_day07"],["EMAIL","sunny07@example.org"],["PHONE","01098765432"],["IP_ADDRESS","198.51.100.23"],["CARD_NUMBER","5105-1051-0510-5100"]]
   },
   {
     "id": "parent-consult",

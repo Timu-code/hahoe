@@ -2,6 +2,7 @@ Hahoe
 Copyright (c) 2026 Timu-code. MIT License (LICENSE).
 
 이 저장소의 코드는 MIT 라이선스를 따른다.
+하회탈 그림, 로고, 앱과 확장의 아이콘은 Timu-code가 직접 그렸다.
 
 탐지 모델 파일은 저장소에 들어 있지 않고, `npm run fetch-model`이 고정된 revision에서 받는다.
 같은 파일의 사본은 Apache License 2.0 전문과 함께
@@ -15,6 +16,8 @@ apps/extension/src/public/third-party-notices.txt에 있다.
   https://huggingface.co/Timu-code/hahoe-ko-pii-ner
   koelectra-ko-pii-ner (atonlee, Apache License 2.0)를 KDPII, townboy/korean-pii-dataset,
   BCCard/privacy-filter-openpii-masking(모두 CC BY 4.0)으로 더 학습했다.
+  BCCard 데이터는 Ai4Privacy / Ai Suisse SA의 ai4privacy/pii-masking-openpii-1.5m(CC BY 4.0)에서 나왔다.
+  https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1.5m
 - Transformers.js (Hugging Face): Apache License 2.0
   웹 빌드에 함께 든 것:
   - @huggingface/tokenizers: Apache License 2.0

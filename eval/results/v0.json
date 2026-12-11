@@ -397,7 +397,7 @@
       {
         "doc": "clinic-booking",
         "type": "CARD_NUMBER",
-        "value": "9410-1234-5678-9010",
+        "value": "4012-8888-8888-1881",
         "start": 90,
         "end": 109,
         "status": "caught"
@@ -565,7 +565,7 @@
       {
         "doc": "car-rental",
         "type": "CARD_NUMBER",
-        "value": "4518-4421-3355-7026",
+        "value": "4111-1111-1111-1111",
         "start": 55,
         "end": 74,
         "status": "caught"
@@ -1027,7 +1027,7 @@
       {
         "doc": "clinic-booking",
         "type": "CARD_NUMBER",
-        "value": "9410-1234-5678-9010",
+        "value": "4012-8888-8888-1881",
         "start": 90,
         "end": 109,
         "status": "caught"
@@ -1195,7 +1195,7 @@
       {
         "doc": "car-rental",
         "type": "CARD_NUMBER",
-        "value": "4518-4421-3355-7026",
+        "value": "4111-1111-1111-1111",
         "start": 55,
         "end": 74,
         "status": "caught"
@@ -1657,7 +1657,7 @@
       {
         "doc": "clinic-booking",
         "type": "CARD_NUMBER",
-        "value": "9410-1234-5678-9010",
+        "value": "4012-8888-8888-1881",
         "start": 90,
         "end": 109,
         "status": "caught"
@@ -1825,7 +1825,7 @@
       {
         "doc": "car-rental",
         "type": "CARD_NUMBER",
-        "value": "4518-4421-3355-7026",
+        "value": "4111-1111-1111-1111",
         "start": 55,
         "end": 74,
         "status": "caught"
