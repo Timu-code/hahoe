@@ -104,7 +104,9 @@ textarea,
   place-items: center;
   width: 32px;
   height: 32px;
+  padding: 0;
   border-radius: 8px;
+  background: none;
   color: var(--muted);
   transition:
     background-color 0.15s,
@@ -255,23 +257,7 @@ textarea,
   visibility: hidden;
 }
 
-
 /* On-off switches: still checkboxes to assistive tech and tests, drawn as switches */
-
-.switches {
-  display: grid;
-  gap: 8px;
-  padding: 12px 0;
-  border-block: 1px solid var(--line);
-}
-
-/* The sites both switches act on, named once above them so each switch fits on one line */
-.switches-label {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .switch {
   display: flex;
   align-items: flex-start;
@@ -569,36 +555,6 @@ input[type='text']:focus {
   outline-color: var(--ochre);
 }
 
-/* Options */
-
-.options {
-  margin-top: 12px;
-}
-
-.options summary {
-  width: fit-content;
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.options summary:hover {
-  color: var(--ink);
-}
-
-/* What the closed options hold, so a changed setting is not hidden behind the fold */
-.summary-meta {
-  margin-left: 6px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.options[open] {
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-}
-
 /* Boxes in columns, so the names line up and a missing tick stands out. The narrowest column still fits
    the longest name (카드유효기간), three to a row in the narrowest panel. */
 .types {
@@ -661,9 +617,6 @@ input[type='checkbox'] {
   font-size: 13px;
 }
 
-.switch.keep {
-  margin-top: 12px;
-}
 
 /* Found spans: each hidden value wears its mask, labelled with what it is */
 
@@ -895,4 +848,105 @@ footer strong {
 
 .preview:has(mark:focus-visible) + .hint .hint-keys {
   display: inline;
+}
+
+/* Settings: they take the place of the tabs, behind the gear button (and on the options page) */
+
+/* The gear and the source link sit together at the end of the row */
+.gear {
+  margin-left: auto;
+  margin-right: -4px;
+}
+
+.tabs[hidden] {
+  display: none;
+}
+
+.icon-button[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.settings-view {
+  display: grid;
+  gap: 0;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -8px;
+  padding-bottom: 8px;
+}
+
+.settings-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Each setting stands apart by a line, as the panes of the tabs do by their surface */
+.setting {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.setting-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.setting .hint {
+  margin-top: 0;
+}
+
+.site-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+
+.site {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  cursor: pointer;
+}
+
+.site input {
+  margin: 0;
+}
+
+.setting .types {
+  margin: 0;
+}
+
+.setting .types-default,
+.setting-action {
+  justify-self: start;
+  margin: -4px 0 0 -12px;
+}
+
+.setting-reset {
+  gap: 4px;
+}
+
+/* What the settings mask, under the source text, with the way to change it */
+.choices {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+button.link {
+  padding: 0 2px;
+  background: none;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
