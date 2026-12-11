@@ -43,6 +43,15 @@ E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium(확장
 - **저장:** 대응표는 `chrome.storage.session`(메모리)에 둔다.\
   확장이 업데이트되면 비워지지만, 원래 값을 디스크에 남기지 않으려고 옮겨 두지 않는다.\
   "항상 가릴 말"은 "이 기기에 저장"을 켰을 때만 `chrome.storage.local`에 둔다.
+- **설정:** `src/components/Settings.svelte` 하나를 사이드 패널(톱니바퀴)과 옵션 페이지가 함께 쓴다.\
+  값은 `chrome.storage.local`에 둔다.\
+  offscreen 문서는 저장소를 읽지 못해서, 모델을 쓸지는 문서 주소(`?model=off`)로 넘긴다.\
+  모델을 켜거나 끄면 쓰지 않는 문서를 닫고, 다음 요청 때 새 설정으로 연다.
+- **미리보기:** `lib/preview.ts`는 가린 글을 보여 주는 동안 포커스를 입력란에 둬서 넣을 자리를 지킨다.\
+  Enter와 Esc는 스크립트가 시작할 때 window의 capture 단계에 단 리스너가 먼저 받는다.\
+  그래서 사이트가 그 Enter를 보내기로 받지 않는다.
+- **설정 파일:** `lib/settings-file.ts`가 쓰고 읽는다.\
+  대응표는 넣지 않고, 읽을 때는 아는 설정과 사이트, 종류만 받는다.
 - **붙여넣기:** `ai.content.ts`가 사이트보다 먼저 받아 막고 가린 글만 넣는다.\
   가리지 못하면 아무것도 넣지 않는다. 페이지가 꾸민(`isTrusted`가 아닌) 붙여넣기는 가리지 않는다.\
   가려 주면 페이지가 추측한 값이 대응표에 있는지 알아낼 수 있어서다.

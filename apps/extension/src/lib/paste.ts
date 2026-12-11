@@ -77,6 +77,29 @@ export function caretAt(editor: HTMLElement, x: number, y: number): void {
 }
 
 /**
+ * Remember where the caret is in a text box or editor. The returned function focuses it again with
+ * the caret back in place, for when something else took focus meanwhile.
+ */
+export function saveCaret(editor: HTMLElement): () => void {
+  if (editor instanceof HTMLTextAreaElement || editor instanceof HTMLInputElement) {
+    const { selectionStart: start, selectionEnd: end } = editor;
+    return () => {
+      editor.focus();
+      if (start !== null) editor.setSelectionRange(start, end ?? start);
+    };
+  }
+  const selection = getSelection();
+  const range = selection?.rangeCount && editor.contains(selection.getRangeAt(0).startContainer) ? selection.getRangeAt(0).cloneRange() : null;
+  return () => {
+    editor.focus();
+    if (!range) return;
+    const now = getSelection();
+    now?.removeAllRanges();
+    now?.addRange(range);
+  };
+}
+
+/**
  * Put text where the paste would have gone.
  * Rich editors such as ProseMirror (Claude) and Quill (Gemini) read paste events themselves, so
  * they get a paste event that carries only the masked text and handle it like any paste.

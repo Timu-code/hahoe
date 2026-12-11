@@ -29,27 +29,31 @@ function stillNeeded() {
 stillNeeded();
 
 const rules = createKoRuleDetector();
+/** The background script opens this document with ?model=off when the user turned the model off */
+const useModel = new URLSearchParams(location.search).get('model') !== 'off';
 let model: Remote<ModelWorkerApi> | null = null;
-let state: ModelState = 'loading';
+let state: ModelState = useModel ? 'loading' : 'off';
 
 function setState(next: ModelState) {
   state = next;
   // No page may be listening, which is fine
   browser.runtime.sendMessage({ type: 'model-status', model: next } satisfies ModelStatus).catch(() => {});
 }
-// A side panel that saw the model ready in a document closed since then learns it is loading again
-setState('loading');
+// A side panel that saw the model ready in a document closed since then learns it is loading again, or off
+setState(state);
 
-const ready = startModel().then(
-  (m) => {
-    model = m;
-    setState('ready');
-  },
-  (err: unknown) => {
-    console.error(err);
-    setState('failed');
-  },
-);
+const ready = useModel
+  ? startModel().then(
+      (m) => {
+        model = m;
+        setState('ready');
+      },
+      (err: unknown) => {
+        console.error(err);
+        setState('failed');
+      },
+    )
+  : Promise.resolve();
 
 const dictionary = (words: string): Detector => createDictionaryDetector(words.split(/[,，\n]/).map((text) => ({ text })));
 

@@ -1,0 +1,9 @@
+// The options page (Chrome's extension menu, then Options): the side panel's settings in a tab of their own
+import 'pretendard/dist/web/variable/pretendardvariable.css';
+import '../../assets/tokens.css';
+import '../sidepanel/panel.css';
+import './options.css';
+import { mount } from 'svelte';
+import Settings from '../../components/Settings.svelte';
+
+mount(Settings, { target: document.getElementById('settings')!, props: { level: 2 } });
