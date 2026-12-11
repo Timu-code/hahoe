@@ -1,19 +1,18 @@
 /**
- * Offline support. The service worker built by vite-plugin-pwa (see vite.config.ts) precaches the page,
- * the NER model and the WASM runtime, so the page opens without a network after the first visit.
+ * Offline support. The service worker built by vite-plugin-pwa (see vite.config.ts and src/sw.ts) saves
+ * the page when it installs, and the NER model and the WASM runtime the first time the page loads them,
+ * so the page opens without a network after the first visit.
  */
-
-export type OfflineState = 'saving';
 
 /**
  * Register the service worker and resolve true once it controls this page.
  *
- * On the first visit this waits until the precache is filled, so the model is downloaded once
- * (by the service worker) instead of twice (once by the page, once by the precache).
+ * On the first visit this waits until the service worker has saved the page and taken over, so the
+ * model the page loads next goes through it and is saved.
  * Resolves false when no service worker will control the page: in dev, without browser support,
  * when the install fails, or after a hard reload that bypasses the service worker.
  */
-export async function offlineReady(onState?: (state: OfflineState) => void): Promise<boolean> {
+export async function offlineReady(): Promise<boolean> {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return false;
   const sw = navigator.serviceWorker;
   try {
@@ -22,7 +21,6 @@ export async function offlineReady(onState?: (state: OfflineState) => void): Pro
     const installing = reg.installing;
     // An update with an older version already active waits for every tab to close, so it will not take over now.
     if (!installing || reg.active) return false;
-    onState?.('saving');
     return await new Promise<boolean>((resolve) => {
       sw.addEventListener('controllerchange', () => resolve(true), { once: true });
       installing.addEventListener('statechange', () => {

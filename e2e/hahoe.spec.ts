@@ -207,6 +207,44 @@ test('downloads the model and runtime once, then opens and detects offline', asy
   await maskExample(page);
 });
 
+test('turns the model off and on again, and keeps the choice on this device', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await page.locator('.options summary').click();
+  const model = page.getByRole('checkbox', { name: '이름과 주소를 탐지 모델로 찾기' });
+  await model.uncheck();
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'off');
+  await expect(page.locator('#options-meta')).toHaveText('23종류 가림, 탐지 모델 끔');
+  // The worker is stopped, so the model's memory is freed
+  await expect.poll(() => page.workers().length).toBe(0);
+  await page.click('#example');
+  await expect(page.locator('#masked')).toHaveValue(/\[전화1\]/);
+  await expect(page.locator('#masked')).toHaveValue(/고객지원팀 이서연입니다/);
+  await expect(page.locator('#masked-note')).toContainText('탐지 모델을 꺼서');
+
+  await page.reload();
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'off');
+  await page.locator('.options summary').click();
+  await expect(model).not.toBeChecked();
+
+  await model.check();
+  await waitUntilReady(page);
+  await expect(page.locator('#options-meta')).toHaveText('23종류 가림');
+  await maskExample(page);
+});
+
+test('never downloads the model or the runtime while the model is off', async ({ page, request }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'off');
+  // Once the service worker controls the page, it has saved all it saves on install
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.click('#example');
+  await expect(page.locator('#masked')).toHaveValue(/\[전화1\]/);
+  const fetched = Object.keys(await hits(request));
+  expect(fetched.filter((p) => p.startsWith('/models/') || p.startsWith('/ort/'))).toEqual([]);
+});
+
 test('runs the model in a cross-origin isolated page once the service worker serves it', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);

@@ -23,6 +23,8 @@ const els = {
   types: byId('types'),
   typesDefault: byId<HTMLButtonElement>('types-default'),
   optionsMeta: byId('options-meta'),
+  useModel: byId<HTMLInputElement>('use-model'),
+  modelHint: byId('model-hint'),
   dictionary: byId<HTMLInputElement>('dictionary'),
   count: byId('found-count'),
   preview: byId('preview'),
@@ -53,8 +55,10 @@ const MASKED_NOTE = els.maskedNote.textContent;
 
 const rules = createKoRuleDetector();
 let model: Detector | null = null;
-/** Names, addresses and other free-form data are only found once the model is ready. */
-let modelState: 'loading' | 'ready' | 'failed' = 'loading';
+/** Names, addresses and other free-form data are only found while the model is on and ready. */
+let modelState: 'loading' | 'ready' | 'failed' | 'off' = 'loading';
+/** Stops the model that is loading or running */
+let modelStop: AbortController | null = null;
 let scanning = false;
 /** Mapping fixed when the masked text is copied */
 let committed = new MaskSession(ko);
@@ -75,7 +79,7 @@ const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
 
 /** The status at the top: what is going on in a few words, and in its tip what that means for finding */
-function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'error') {
+function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'error' | 'off') {
   els.statusTitle.textContent = title;
   els.statusTip.textContent = detail;
   els.status.dataset.state = state;
@@ -115,6 +119,8 @@ function updateMaskedNote() {
     els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else if (modelState === 'failed') {
     els.maskedNote.textContent = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.';
+  } else if (modelState === 'off') {
+    els.maskedNote.textContent = '탐지 모델을 꺼서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else els.maskedNote.textContent = MASKED_NOTE;
 }
 
@@ -139,6 +145,7 @@ async function findSpans(text: string): Promise<Span[]> {
     return await detectAll(text, [...base, model]);
   } catch (err) {
     console.error(err);
+    modelStop?.abort();
     model = null;
     modelState = 'failed';
     setStatus('탐지 모델이 멈춤', '규칙으로만 찾습니다. 이름과 주소는 놓칠 수 있으니 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
@@ -321,7 +328,8 @@ function buildTypeOptions() {
 function syncOptions() {
   const on = [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
   const words = dictionaryWords().length;
-  els.optionsMeta.textContent = words ? `${on}종류와 말 ${words}개 가림` : `${on}종류 가림`;
+  const masked = words ? `${on}종류와 말 ${words}개 가림` : `${on}종류 가림`;
+  els.optionsMeta.textContent = els.useModel.checked ? masked : `${masked}, 탐지 모델 끔`;
   els.typesDefault.hidden = [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
 }
 
@@ -346,26 +354,72 @@ function debounce(fn: () => void, ms: number) {
   };
 }
 
+/** The model switch, kept on this device. Only off is stored, since on is the default. */
+const MODEL_KEY = 'hahoe-model';
+
+function modelSwitchOn(): boolean {
+  try {
+    return localStorage.getItem(MODEL_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+function syncModelHint() {
+  els.modelHint.textContent = els.useModel.checked
+    ? '전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.'
+    : '규칙으로만 찾아서 탐지 모델(14.7MB)을 받지 않고 메모리도 덜 쓰지만, 이름과 주소는 대부분 놓칩니다. 보내기 전에 직접 확인하세요.';
+}
+
 /** The model runs in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. */
 async function loadModel() {
+  const stop = new AbortController();
+  modelStop = stop;
+  modelState = 'loading';
+  setStatus('탐지 모델 준비 중', '처음 한\u00a0번은 탐지 모델(14.7MB)을 받아 이\u00a0브라우저에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.', 'busy');
+  updateMaskedNote();
   try {
-    const offline = await offlineReady((state) => {
-      if (state === 'saving') setStatus('탐지 모델 받는 중', '처음 한\u00a0번만 탐지 모델(14.7MB)을 받아 이\u00a0브라우저에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 받기를 마치면 찾습니다.', 'busy');
-    });
+    // The service worker saves the model as the page loads it, so it must control the page first
+    const offline = await offlineReady();
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
-    // total, and without a service worker that downloads the model twice. The service worker does the
-    // real download anyway, before this call.
-    model = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline });
+    // total, and without a service worker that downloads the model twice.
+    const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline }, stop.signal);
+    model = loaded;
     modelState = 'ready';
     setStatus('준비됨', '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 이\u00a0브라우저 안에서 처리합니다.', 'ready');
     void runDetection();
   } catch (err) {
+    if (stop.signal.aborted) return; // turned off while loading
     console.error(err);
     modelState = 'failed';
     setStatus('탐지 모델을 불러오지 못함', '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
     updateMaskedNote();
   }
 }
+
+/** Stop the model and free its memory. The rules keep finding what has a fixed form. */
+function stopModel() {
+  modelStop?.abort();
+  modelStop = null;
+  model = null;
+  modelState = 'off';
+  setStatus('탐지 모델 꺼 둠', '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값을 규칙으로 가립니다. 이름과 주소는 대부분 놓치니 보내기 전에 직접 확인하세요.', 'off');
+  void runDetection();
+}
+
+els.useModel.addEventListener('change', () => {
+  const on = els.useModel.checked;
+  try {
+    if (on) localStorage.removeItem(MODEL_KEY);
+    else localStorage.setItem(MODEL_KEY, 'off');
+  } catch {
+    // Storage can be blocked; the choice then lasts until the page is closed
+  }
+  syncModelHint();
+  syncOptions();
+  if (on) void loadModel();
+  else stopModel();
+});
 
 const detectSoon = debounce(() => void runDetection(), 200);
 const onEdit = () => {
@@ -468,6 +522,8 @@ new MutationObserver(syncThemeButton).observe(root, { attributes: true, attribut
 syncThemeButton();
 
 buildTypeOptions();
+els.useModel.checked = modelSwitchOn();
+syncModelHint();
 syncOptions();
 
 // The status tip hides on Escape while pointed at or focused, and comes back the next time (WCAG 1.4.13)
@@ -479,5 +535,9 @@ for (const type of ['mouseleave', 'focusout']) statusWrap.addEventListener(type,
 renderMapping();
 updateMaskedNote();
 syncCopyButtons();
-setStatus('탐지 모델 준비 중', '지금 붙여넣어도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가립니다. 이름과 주소는 탐지 모델이 준비되면 찾습니다.', 'busy');
-void loadModel();
+if (els.useModel.checked) void loadModel();
+else {
+  // Still register the service worker, so the page opens offline
+  void offlineReady();
+  stopModel();
+}

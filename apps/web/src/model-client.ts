@@ -27,14 +27,26 @@ async function startModelWorker(): Promise<Worker> {
   return new Worker(URL.createObjectURL(blob), { type: 'module', name: 'hahoe-model' });
 }
 
-/** Load the NER model in a worker and return a detector that forwards to it. */
-export async function loadModelDetector(opts: InitOptions): Promise<Detector> {
+/**
+ * Load the NER model in a worker and return a detector that forwards to it.
+ * Aborting the signal stops the worker, whether it is still loading or already running, and frees its memory.
+ * A detection still running then never settles; main.ts has moved on to a newer one by then.
+ */
+export async function loadModelDetector(opts: InitOptions, signal: AbortSignal): Promise<Detector> {
   const worker = await startModelWorker();
   const failed = new Promise<never>((_, reject) => {
     worker.addEventListener('error', (e) => reject(new Error(e.message || 'The model worker failed to start')), {
       once: true,
     });
+    const stop = () => {
+      worker.terminate();
+      reject(signal.reason);
+    };
+    if (signal.aborted) stop();
+    else signal.addEventListener('abort', stop, { once: true });
   });
+  // Only the race below reads this; once the model has loaded, an abort just stops the worker
+  failed.catch(() => {});
   const api = wrap<ModelWorkerApi>(worker);
   await Promise.race([api.init(opts), failed]);
   return {
