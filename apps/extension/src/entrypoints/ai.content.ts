@@ -302,7 +302,7 @@ export default defineContentScript({
             ...(r.model === 'ready'
               ? { summary: r.count > 0 ? `개인정보 ${found}` : '가릴 개인정보를 찾지 못했습니다.' }
               : r.model === 'off'
-                ? { summary: `규칙으로 ${found} 탐지 모델을 꺼 두어 이름·주소 등은 찾지 않았습니다.` }
+                ? { summary: `규칙으로 ${found} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.` }
                 : { summary: `규칙으로 ${found}`, warn: '탐지 모델 없이 찾아서 이름·주소 등이 남아 있을 수 있습니다.' }),
           });
           // The user saw what was masked, so no notice follows
@@ -315,7 +315,7 @@ export default defineContentScript({
         if (r.model === 'off') {
           // The user turned the model off and knows what that means, so this is news, not a warning
           const what = r.count > 0 ? `규칙으로 ${r.count}곳을 가렸습니다.` : '규칙으로 가릴 곳을 찾지 못해 그대로 붙여넣었습니다.';
-          done(`${what} 탐지 모델을 꺼 두어 이름·주소 등은 찾지 않았습니다.`, editor);
+          done(`${what} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.`, editor);
         } else if (r.model !== 'ready') {
           notify('탐지 모델 없이 규칙으로만 가렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.', 'warn', 10_000, editor);
         } else if (r.count > 0) {

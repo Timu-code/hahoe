@@ -118,9 +118,9 @@ function updateMaskedNote() {
   if (scanning) els.maskedNote.textContent = '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.';
   else if (empty) els.maskedNote.textContent = MASKED_NOTE;
   else if (modelState === 'loading') {
-    els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.';
+    els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else if (modelState === 'failed') {
-    els.maskedNote.textContent = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.';
+    els.maskedNote.textContent = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else if (modelState === 'off') {
     els.maskedNote.textContent = '탐지 모델을 꺼서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
   } else els.maskedNote.textContent = MASKED_NOTE;
