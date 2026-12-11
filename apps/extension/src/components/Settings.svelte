@@ -4,7 +4,8 @@
   import { onMount, tick } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
-  import { DEFAULT_TYPES, label, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+  import { DEFAULT_TYPES, label, LABELS, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+  import { fromSettingsFile, MAX_FILE_BYTES, toSettingsFile } from '../lib/settings-file';
   import { SITES } from '../lib/sites';
   import * as store from '../lib/store';
 
@@ -18,6 +19,7 @@
   let autoMask = $state(true);
   let autoRestore = $state(true);
   let doneNotices = $state(true);
+  let pastePreview = $state(false);
   let useModel = $state(true);
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   let dictionary = $state('');
@@ -26,6 +28,10 @@
   let typeList = $state<HTMLElement>();
   /** What screen readers hear after a button that changes many settings at once */
   let announcement = $state('');
+  let fileWithWords = $state(false);
+  let fileInput = $state<HTMLInputElement>();
+  /** What came of the last import */
+  let fileNote = $state<{ text: string; warn: boolean }>();
 
   const typesAreDefault = $derived(SHOWN_TYPES.every((t) => enabled.has(t) === DEFAULT_TYPES.has(t)));
 
@@ -35,11 +41,12 @@
 
   async function load() {
     const id = ++loads;
-    const [off, mask, restore, notices, model, types, words, keep] = await Promise.all([
+    const [off, mask, restore, notices, preview, model, types, words, keep] = await Promise.all([
       store.getOffSites(),
       store.getSwitch('autoMask'),
       store.getSwitch('autoRestore'),
       store.getSwitch('doneNotices'),
+      store.getSwitch('pastePreview'),
       store.getSwitch('useModel'),
       store.getEnabledTypes(),
       store.getDictionary(),
@@ -52,6 +59,7 @@
     autoMask = mask;
     autoRestore = restore;
     doneNotices = notices;
+    pastePreview = preview;
     useModel = model;
     enabled.clear();
     for (const t of types) enabled.add(t);
@@ -96,6 +104,35 @@
     announce('설정을 기본값으로 되돌렸습니다');
   }
 
+  /** Save the settings to a file of the user's choosing, through the browser's own download */
+  async function exportFile() {
+    const text = toSettingsFile(await store.getSettings(fileWithWords));
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    // The local date, as YYYY-MM-DD
+    link.download = `hahoe-settings-${new Date().toLocaleDateString('sv-SE')}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
+  async function importFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    // Cleared, so choosing the same file again still counts as a change
+    input.value = '';
+    if (!file) return;
+    const known = { sites: SITES.map((s) => s.id), types: Object.keys(LABELS) };
+    const values = file.size <= MAX_FILE_BYTES ? fromSettingsFile(await file.text(), known) : null;
+    if (values) {
+      await save(store.applySettings(values));
+      const words = values.dictionary === undefined ? '' : ' 항상 가릴 말도 파일에 있던 것으로 바꿨습니다.';
+      fileNote = { text: `${file.name}에서 설정을 가져왔습니다.${words}`, warn: false };
+    } else {
+      fileNote = { text: `${file.name}은 Hahoe 설정 파일이 아니라서 가져오지 않았습니다.`, warn: true };
+    }
+    announce(fileNote.text);
+  }
+
   // Chrome lists every extension's shortcuts on one page of its own; Edge and Whale open theirs from this address too
   const openShortcuts = () => void browser.tabs.create({ url: 'chrome://extensions/shortcuts' });
 
@@ -128,14 +165,30 @@
     <span>붙여넣을 때 자동으로 가리기</span>
   </label>
   <label class="switch">
+    <input
+      type="checkbox"
+      aria-describedby="preview-hint"
+      disabled={!autoMask}
+      bind:checked={pastePreview}
+      onchange={() => void save(store.setSwitch('pastePreview', pastePreview))}
+    />
+    <span>입력란에 넣기 전에 가린 글 보기</span>
+  </label>
+  <p id="preview-hint" class="hint switch-hint">사이트가 글을 받기 전에 가린 결과를 보여 줍니다. 넣기나 Enter를 눌러야 들어갑니다.</p>
+  <label class="switch">
     <input type="checkbox" bind:checked={autoRestore} onchange={() => void save(store.setSwitch('autoRestore', autoRestore))} />
     <span>복사할 때 원래 값으로 되돌리기</span>
   </label>
   <label class="switch">
-    <input type="checkbox" bind:checked={doneNotices} onchange={() => void save(store.setSwitch('doneNotices', doneNotices))} />
+    <input
+      type="checkbox"
+      aria-describedby="notices-hint"
+      bind:checked={doneNotices}
+      onchange={() => void save(store.setSwitch('doneNotices', doneNotices))}
+    />
     <span>가리거나 되돌린 뒤 알림 보이기</span>
   </label>
-  <p class="hint">경고와 오류 알림은 꺼도 보입니다.</p>
+  <p id="notices-hint" class="hint switch-hint">경고와 오류 알림은 꺼도 보입니다.</p>
 </section>
 
 <section class="setting" aria-labelledby="settings-model">
@@ -202,6 +255,32 @@
   <svelte:element this={heading} id="settings-shortcut" class="setting-title" tabindex="-1">단축키</svelte:element>
   <p class="hint">Hahoe를 여는 단축키는 브라우저의 확장 프로그램 단축키 화면에서 정합니다.</p>
   <button type="button" class="ghost setting-action" onclick={openShortcuts}>단축키 정하기</button>
+</section>
+
+<section class="setting" aria-labelledby="settings-file">
+  <svelte:element this={heading} id="settings-file" class="setting-title" tabindex="-1">설정 옮기기</svelte:element>
+  <p class="hint">설정을 파일로 내보내 두면 다른 브라우저나 기기에서 가져올 수 있습니다. 가져오면 지금 설정을 바꿉니다.</p>
+  <label class="check">
+    <input type="checkbox" bind:checked={fileWithWords} />항상 가릴 말도 넣기
+  </label>
+  {#if fileWithWords}
+    <p class="hint">파일은 암호화하지 않으니 둘 곳을 조심해서 고르세요.</p>
+  {/if}
+  <div class="setting-actions">
+    <button type="button" class="ghost" onclick={exportFile}>내보내기</button>
+    <button type="button" class="ghost" onclick={() => fileInput?.click()}>가져오기</button>
+    <input
+      type="file"
+      accept=".json,application/json"
+      hidden
+      aria-label="가져올 설정 파일"
+      bind:this={fileInput}
+      onchange={(e) => void importFile(e.currentTarget)}
+    />
+  </div>
+  {#if fileNote}
+    <p class="hint" data-warn={fileNote.warn || undefined}>{fileNote.text}</p>
+  {/if}
 </section>
 
 <section class="setting setting-reset">

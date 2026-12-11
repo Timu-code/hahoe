@@ -9,6 +9,7 @@
 import { browser } from 'wxt/browser';
 import { MaskSession, type Entry } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
+import type { SettingsValues } from './settings-file';
 
 interface SessionData {
   mapping: Entry[];
@@ -110,6 +111,26 @@ export function watchSite(id: string): { readonly on: boolean } {
 const SETTINGS: (keyof LocalData)[] = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'pastePreview', 'offSites', 'enabledTypes'];
 
 export const resetSettings = () => browser.storage.local.remove(SETTINGS);
+
+/** The settings as they apply now, for a settings file. The words always masked go in only when asked. */
+export async function getSettings(withWords: boolean): Promise<SettingsValues> {
+  const switches = await Promise.all((Object.keys(SWITCH_DEFAULTS) as Switch[]).map(async (k) => [k, await getSwitch(k)] as const));
+  const [offSites, enabledTypes] = await Promise.all([getOffSites(), getEnabledTypes()]);
+  return {
+    ...Object.fromEntries(switches),
+    offSites: [...offSites],
+    enabledTypes: [...enabledTypes],
+    ...(withWords ? { dictionary: await getDictionary() } : {}),
+  };
+}
+
+/** Replace the settings with those from a file. Ones it lacks go back to their defaults; the words change only if it has them. */
+export async function applySettings(values: SettingsValues): Promise<void> {
+  const { dictionary, ...settings } = values;
+  await browser.storage.local.remove(SETTINGS.filter((k) => !(k in settings)));
+  await browser.storage.local.set(settings);
+  if (dictionary !== undefined) await setDictionary(dictionary);
+}
 
 /**
  * Call back when a setting stored on disk changes, from this page or another one (the side panel and

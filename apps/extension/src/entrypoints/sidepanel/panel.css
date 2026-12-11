@@ -727,7 +727,8 @@ mark:hover {
   color: var(--on-indigo-muted);
 }
 
-.note[data-warn='true'] {
+.note[data-warn='true'],
+.setting .hint[data-warn='true'] {
   color: var(--rouge);
   font-weight: 600;
 }
@@ -909,7 +910,8 @@ footer strong {
   font-size: 13px;
 }
 
-.site {
+.site,
+.check {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -917,8 +919,32 @@ footer strong {
   cursor: pointer;
 }
 
-.site input {
+.site input,
+.check input {
   margin: 0;
+}
+
+.check {
+  font-size: 13px;
+}
+
+/* A switch's note, lined up with its words rather than with the switch */
+.setting .switch-hint {
+  margin: -4px 0 4px 38px;
+  font-size: 12px;
+}
+
+.switch input:disabled,
+.switch input:disabled + span {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.setting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: -12px;
 }
 
 .setting .types {
