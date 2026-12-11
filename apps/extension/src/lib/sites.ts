@@ -18,3 +18,9 @@ export const SITES: readonly Site[] = [
   { id: 'claude', name: 'Claude', home: 'https://claude.ai/new', matches: ['https://claude.ai/*'] },
   { id: 'gemini', name: 'Gemini', home: 'https://gemini.google.com/app', matches: ['https://gemini.google.com/*'] },
 ];
+
+/** The AI site a page belongs to, from its address */
+export function siteOf(url: string): Site | undefined {
+  // Every match pattern is an origin followed by /*
+  return SITES.find((s) => s.matches.some((m) => url.startsWith(m.slice(0, -1))));
+}

@@ -178,6 +178,11 @@ textarea,
   background: var(--rouge);
 }
 
+/* Rules only, by the user's choice: not an error, but names are not found */
+.status[data-state='off']::before {
+  background: var(--ochre);
+}
+
 @keyframes status-turn {
   to {
     transform: rotate(1turn);

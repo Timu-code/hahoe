@@ -24,6 +24,12 @@ interface LocalData {
   autoMask: boolean;
   /** Put the original values back into text copied on AI sites */
   autoRestore: boolean;
+  /** Run the NER model next to the rules. Off: rules only, faster and about 150 MB lighter. */
+  useModel: boolean;
+  /** Say on AI sites what was masked or restored. Warnings and errors show either way. */
+  doneNotices: boolean;
+  /** AI sites (lib/sites.ts ids) the user turned Hahoe off on */
+  offSites: string[];
   /** Types masked by default, for the panel and for pastes alike */
   enabledTypes: string[];
 }
@@ -59,8 +65,8 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
   }
 }
 
-/** Switches for the AI sites. Each is on unless turned off. */
-export type Switch = 'autoMask' | 'autoRestore';
+/** On/off settings. Each is on unless turned off. */
+export type Switch = 'autoMask' | 'autoRestore' | 'useModel' | 'doneNotices';
 
 export const getSwitch = async (key: Switch) => (await local(key))[key] !== false;
 export const setSwitch = (key: Switch, on: boolean) => browser.storage.local.set({ [key]: on });
@@ -71,6 +77,47 @@ export const getEnabledTypes = async (): Promise<ReadonlySet<string>> => {
 };
 export const setEnabledTypes = (types: Iterable<string>) =>
   browser.storage.local.set({ enabledTypes: [...types] } satisfies Partial<LocalData>);
+
+/** The AI sites Hahoe is turned off on */
+export const getOffSites = async (): Promise<ReadonlySet<string>> => new Set((await local('offSites')).offSites ?? []);
+
+export async function setSiteOn(id: string, on: boolean): Promise<void> {
+  const off = new Set(await getOffSites());
+  if (on) off.delete(id);
+  else off.add(id);
+  await browser.storage.local.set({ offSites: [...off] } satisfies Partial<LocalData>);
+}
+
+/** Call back when an AI site is turned on or off. */
+export function onOffSitesChange(cb: (off: ReadonlySet<string>) => void): void {
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.offSites) cb(new Set((changes.offSites.newValue as string[] | undefined) ?? []));
+  });
+}
+
+/** Whether Hahoe works on one AI site, kept up to date */
+export function watchSite(id: string): { readonly on: boolean } {
+  const state = { on: true };
+  void getOffSites().then((off) => (state.on = !off.has(id)));
+  onOffSitesChange((off) => (state.on = !off.has(id)));
+  return state;
+}
+
+/** Settings that go back to their defaults with resetSettings. The words always masked are the user's own data and stay. */
+const SETTINGS: (keyof LocalData)[] = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'offSites', 'enabledTypes'];
+
+export const resetSettings = () => browser.storage.local.remove(SETTINGS);
+
+/**
+ * Call back when a setting stored on disk changes, from this page or another one (the side panel and
+ * the options page show the same settings). The words always masked may live in either storage area.
+ */
+export function onSettingsChange(cb: () => void): void {
+  browser.storage.onChanged.addListener((changes, area) => {
+    const keys = Object.keys(changes);
+    if (keys.includes('dictionary') || (area === 'local' && keys.some((k) => (SETTINGS as string[]).includes(k) || k === 'keepDictionary'))) cb();
+  });
+}
 
 /** Call back with the new mapping whenever it changes, from any part of the extension. */
 export function onMappingChange(cb: (s: MaskSession) => void): void {
