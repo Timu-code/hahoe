@@ -47,9 +47,9 @@
       };
       const answer = document.getElementById('answer');
       document.getElementById('copy-text').onclick = () => navigator.clipboard.writeText(answer.innerText);
-      // Like ChatGPT's copy button: Markdown, which escapes square brackets
+      // Like ChatGPT's copy button: Markdown, which escapes square brackets and backslashes
       document.getElementById('copy-markdown').onclick = () =>
-        navigator.clipboard.writeText(answer.innerText.replace(/[[\]]/g, '\\$&'));
+        navigator.clipboard.writeText(answer.innerText.replace(/[\\[\]]/g, '\\$&'));
       document.getElementById('copy-rich').onclick = () =>
         navigator.clipboard.write([
           new ClipboardItem({
@@ -61,7 +61,7 @@
       // Like ChatGPT's copy button since 2026-12: a copy command, whose copy event the page fills in
       // itself and stops there, so listeners further out never see it
       document.getElementById('copy-command').onclick = () => {
-        const markdown = answer.innerText.replace(/[[\]]/g, '\\$&');
+        const markdown = answer.innerText.replace(/[\\[\]]/g, '\\$&');
         const fill = (e) => {
           e.preventDefault();
           e.stopPropagation();
