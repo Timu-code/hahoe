@@ -73,7 +73,8 @@ jobs:
         shell: bash
         # The Markdown diff names the span that flipped; the JSON diff would only repeat it.
         run: |
-          cpu=$(powershell -NoProfile -Command "(Get-CimInstance Win32_Processor | Select-Object -First 1).Name" | tr -d '\r')
+          # Windows pads the CPU name with spaces, so trim it
+          cpu=$(powershell -NoProfile -Command "(Get-CimInstance Win32_Processor | Select-Object -First 1).Name.Trim()" | tr -d '\r')
           echo "Runner CPU: $cpu"
           if ! git diff --quiet eval/results; then
             git diff eval/results/*.md
