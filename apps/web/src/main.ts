@@ -9,8 +9,10 @@ import {
   type Span,
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+import { offerInstall } from './install';
 import { loadModelDetector } from './model-client';
 import { offlineReady } from './offline';
+import { sharedText } from './share';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -521,6 +523,7 @@ els.theme.addEventListener('click', () => {
 new MutationObserver(syncThemeButton).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 syncThemeButton();
 
+offerInstall(byId<HTMLButtonElement>('install'));
 buildTypeOptions();
 els.useModel.checked = modelSwitchOn();
 syncModelHint();
@@ -541,3 +544,9 @@ else {
   void offlineReady();
   stopModel();
 }
+// Opened by sharing text from another app: mask it right away
+void sharedText().then((text) => {
+  if (text === null) return;
+  els.source.value = text;
+  void runDetection();
+});

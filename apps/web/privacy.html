@@ -31,7 +31,7 @@
 
     <main>
       <h1>개인정보처리방침</h1>
-      <p class="meta">시행일 2026년 12월 11일</p>
+      <p class="meta">시행일 2026년 12월 12일</p>
 
       <p class="lead">
         Hahoe는 개인정보를 수집하지 않습니다.<br />
@@ -47,6 +47,7 @@
       <p>개인정보를 찾아 가리고 원래대로 되돌리기 위해 다음 글을 다룹니다.</p>
       <ul>
         <li>데모 페이지나 확장의 사이드 패널에 입력한 글</li>
+        <li>데모: 안드로이드에서 설치한 앱으로 공유한 글</li>
         <li>확장: ChatGPT, Claude, Gemini의 입력란에 붙여넣거나 끌어다 놓는 글</li>
         <li>확장: 이&nbsp;세 사이트에서 복사하는 글. 자리표시자를 원래 값으로 되돌리는 데 씁니다.</li>
         <li>항상 가릴 말로 적은 말</li>
@@ -70,6 +71,11 @@
             <th scope="row">입력한 글과 가린 글</th>
             <td data-label="어디에">페이지나 패널의 메모리</td>
             <td data-label="언제 지워지나">탭이나 패널을 닫을 때</td>
+          </tr>
+          <tr>
+            <th scope="row">공유한 글 (데모) <span class="row-note">페이지가 받기 전까지</span></th>
+            <td data-label="어디에">서비스 워커의 메모리</td>
+            <td data-label="언제 지워지나">페이지가 받아 갈 때. 받아 가지 않으면 1분&nbsp;뒤</td>
           </tr>
           <tr>
             <th scope="row">대응표 (데모)</th>

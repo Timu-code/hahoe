@@ -245,6 +245,83 @@ test('never downloads the model or the runtime while the model is off', async ({
   expect(fetched.filter((p) => p.startsWith('/models/') || p.startsWith('/ort/'))).toEqual([]);
 });
 
+test('describes the app to install, with icons that open offline', async ({ page, request }) => {
+  await page.goto('/');
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const url = new URL(href!, page.url()).href;
+  const manifest = await (await request.get(url)).json();
+  expect(manifest).toMatchObject({ name: 'Hahoe 하회', short_name: 'Hahoe', lang: 'ko', start_url: './', scope: './', display: 'standalone' });
+  expect(manifest.share_target).toEqual({
+    action: './share',
+    method: 'POST',
+    enctype: 'application/x-www-form-urlencoded',
+    params: { title: 'title', text: 'text', url: 'url' },
+  });
+  expect(manifest.icons.map((i: { sizes: string; purpose?: string }) => `${i.sizes} ${i.purpose ?? 'any'}`)).toEqual([
+    '192x192 any',
+    '512x512 any',
+    '512x512 maskable',
+  ]);
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  for (const src of [...manifest.icons.map((i: { src: string }) => new URL(i.src, url).href), new URL(apple!, page.url()).href]) {
+    expect((await request.get(src)).headers()['content-type']).toBe('image/png');
+  }
+
+  // Saved with the page, so the installed app opens without a network
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await request.post('/__e2e/down');
+  expect(await page.evaluate((u) => fetch(u).then((r) => r.ok), url)).toBe(true);
+});
+
+test('offers to install the app only when the browser can', async ({ page }) => {
+  await page.goto('/');
+  const install = page.getByRole('button', { name: '앱 설치' });
+  await expect(install).toBeHidden();
+  // Chrome and Edge fire this once the page can be installed; other browsers never do
+  await page.evaluate(() => {
+    const ready = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: async () => {
+        (window as unknown as { prompted: boolean }).prompted = true;
+      },
+      userChoice: Promise.resolve({ outcome: 'accepted' }),
+    });
+    window.dispatchEvent(ready);
+  });
+  await install.focus();
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => (window as unknown as { prompted?: boolean }).prompted)).toBe(true);
+  // The browser's dialog opens once per prompt, so the button goes, and focus stays in the header
+  await expect(install).toBeHidden();
+  await expect(page.getByRole('link', { name: 'GitHub에서 소스 코드 보기' })).toBeFocused();
+});
+
+test('masks text shared from another app, which never reaches the server', async ({ page, request, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium browsers take shares (share_target); Safari and Firefox never post one');
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await request.post('/__e2e/reset');
+  // Android posts what is shared to the installed app from outside it, as this form on a blank page does.
+  // The app's own page allows no forms (form-action 'none').
+  const share = new URL('/share', page.url()).href;
+  await page.goto('about:blank');
+  await page.evaluate((action) => {
+    const form = Object.assign(document.createElement('form'), { method: 'post', action });
+    const fields = { title: '문의', text: '연락처는 010-1234-5678입니다.', url: '' };
+    for (const [name, value] of Object.entries(fields)) form.append(Object.assign(document.createElement('input'), { name, value }));
+    document.body.append(form);
+    form.submit();
+  }, share);
+  await expect(page.locator('#source')).toHaveValue('문의\n연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#masked')).toHaveValue('문의\n연락처는 [전화1]입니다.');
+  expect(new URL(page.url()).hash).toBe('');
+  expect(Object.keys(await hits(request))).not.toContain('/share');
+
+  // A reload does not wait for a share again
+  await page.reload();
+  await expect(page.locator('#source')).toHaveValue('');
+});
+
 test('runs the model in a cross-origin isolated page once the service worker serves it', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);
