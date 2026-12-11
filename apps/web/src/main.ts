@@ -10,6 +10,7 @@ import {
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
 import { offerInstall } from './install';
+import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector } from './model-client';
 import { offlineReady } from './offline';
 import { sharedText } from './share';
@@ -40,6 +41,8 @@ const els = {
   mappingBody: document.querySelector<HTMLTableSectionElement>('#mapping-table tbody')!,
   mappingEmpty: byId('mapping-empty'),
   reset: byId<HTMLButtonElement>('reset'),
+  keepWrap: byId('keep-mapping-wrap'),
+  keep: byId<HTMLInputElement>('keep-mapping'),
   resetConfirm: byId('reset-confirm'),
   resetYes: byId<HTMLButtonElement>('reset-yes'),
   resetNo: byId<HTMLButtonElement>('reset-no'),
@@ -62,8 +65,8 @@ let modelState: 'loading' | 'ready' | 'failed' | 'off' = 'loading';
 /** Stops the model that is loading or running */
 let modelStop: AbortController | null = null;
 let scanning = false;
-/** Mapping fixed when the masked text is copied */
-let committed = new MaskSession(ko);
+/** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
+let committed = MaskSession.fromEntries(ko, savedMapping());
 /** Mapping behind the masked text on screen, not yet fixed */
 let pending = committed.clone();
 /**
@@ -261,6 +264,7 @@ function renderMapping() {
 function commitSession() {
   committed = pending;
   pending = committed.clone();
+  saveMapping(committed.entries);
   renderMapping();
   renderRestore();
 }
@@ -470,6 +474,7 @@ els.clearSource.addEventListener('click', () => {
 });
 function resetMapping() {
   committed = new MaskSession(ko);
+  saveMapping([]);
   overrides.clear();
   els.answer.value = '';
   render();
@@ -495,6 +500,11 @@ els.resetYes.addEventListener('click', () => {
   announce('대응표를 지웠습니다');
 });
 els.resetNo.addEventListener('click', closeResetConfirm);
+
+// Only the installed app offers to keep the mapping; a browser tab keeps it in memory only
+els.keepWrap.hidden = !installed();
+els.keep.checked = keepOn();
+els.keep.addEventListener('change', () => setKeep(els.keep.checked, committed.entries));
 els.resetConfirm.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeResetConfirm();
 });
