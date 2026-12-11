@@ -46,6 +46,12 @@ export const box = (page: Page, heading: string) => page.locator(`section[aria-l
 export const showTab = (page: Page, name: '가리기' | '되돌리기' | '대응표') =>
   page.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
 
+/** Open the settings behind the side panel's gear button */
+export async function openSettings(page: Page) {
+  await page.getByRole('button', { name: '설정', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeFocused();
+}
+
 /** The side panel page, opened in a tab: the toolbar button cannot be clicked from a test */
 export async function openPanel(page: Page, extensionId: string) {
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);
@@ -188,14 +194,15 @@ export async function drop(page: Page, selector: string, text: string, files: st
 export const seen = (page: Page) => page.evaluate(() => window.seen);
 
 /**
- * The text of the last notice Hahoe showed on the page. It lives in a closed shadow root, out of the
- * page's reach and so out of a locator's: the DevTools protocol can see inside it.
+ * The text of the notice Hahoe shows on the page, or '' while none shows. It lives in a closed shadow
+ * root, out of the page's reach and so out of a locator's: the DevTools protocol can see inside it.
  */
 export async function toastText(page: Page): Promise<string> {
   interface DomNode {
     nodeName: string;
     nodeType: number;
     nodeValue: string;
+    attributes?: string[];
     children?: DomNode[];
     shadowRoots?: DomNode[];
   }
@@ -207,7 +214,10 @@ export async function toastText(page: Page): Promise<string> {
     const find = (node: DomNode): DomNode | undefined =>
       node.nodeName === 'HAHOE-TOAST' ? node : [...(node.shadowRoots ?? []), ...(node.children ?? [])].map(find).find(Boolean);
     const toast = find(root);
-    return toast ? textIn(toast) : '';
+    // The notice's box is the shadow root's only child, and hidden it stays in place with display: none
+    const box = toast?.shadowRoots?.[0]?.children?.[0];
+    const style = box?.attributes?.[box.attributes.indexOf('style') + 1] ?? '';
+    return toast && !style.includes('display: none') ? textIn(toast) : '';
   } finally {
     await cdp.detach();
   }
