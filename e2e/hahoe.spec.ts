@@ -267,6 +267,28 @@ test('describes the app to install, with icons that open offline', async ({ page
   expect(await page.evaluate((u) => fetch(u).then((r) => r.ok), url)).toBe(true);
 });
 
+test('offers to install the app only when the browser can', async ({ page }) => {
+  await page.goto('/');
+  const install = page.getByRole('button', { name: '앱 설치' });
+  await expect(install).toBeHidden();
+  // Chrome and Edge fire this once the page can be installed; other browsers never do
+  await page.evaluate(() => {
+    const ready = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: async () => {
+        (window as unknown as { prompted: boolean }).prompted = true;
+      },
+      userChoice: Promise.resolve({ outcome: 'accepted' }),
+    });
+    window.dispatchEvent(ready);
+  });
+  await install.focus();
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => (window as unknown as { prompted?: boolean }).prompted)).toBe(true);
+  // The browser's dialog opens once per prompt, so the button goes, and focus stays in the header
+  await expect(install).toBeHidden();
+  await expect(page.getByRole('link', { name: 'GitHub에서 소스 코드 보기' })).toBeFocused();
+});
+
 test('runs the model in a cross-origin isolated page once the service worker serves it', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);

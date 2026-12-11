@@ -9,6 +9,7 @@ import {
   type Span,
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+import { offerInstall } from './install';
 import { loadModelDetector } from './model-client';
 import { offlineReady } from './offline';
 
@@ -521,6 +522,7 @@ els.theme.addEventListener('click', () => {
 new MutationObserver(syncThemeButton).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 syncThemeButton();
 
+offerInstall(byId<HTMLButtonElement>('install'));
 buildTypeOptions();
 els.useModel.checked = modelSwitchOn();
 syncModelHint();
