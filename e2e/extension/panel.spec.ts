@@ -1,5 +1,7 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import type { Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { box, expect, isWelcome, launchWithoutExtension, openPanel, showTab, test, welcomePage } from './fixtures';
+import { box, expect, isWelcome, launchWithoutExtension, openPanel, openSettings, showTab, test, welcomePage } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
 declare const chrome: {
@@ -9,6 +11,7 @@ declare const chrome: {
       host_permissions?: string[];
       content_scripts?: { matches: string[] }[];
       icons?: Record<string, string>;
+      options_ui?: { page: string; open_in_tab?: boolean };
     };
   };
   sidePanel: { getPanelBehavior(): Promise<{ openPanelOnActionClick?: boolean }> };
@@ -111,7 +114,7 @@ test('keeps the words always masked on this device only when asked', async ({ pa
       disk: (await chrome.storage.local.get('dictionary')).dictionary,
       memory: (await chrome.storage.session.get('dictionary')).dictionary,
     }));
-  await page.getByText('가릴 종류와 항상 가릴 말').click();
+  await openSettings(page);
   await words.fill('하회프로젝트');
   await expect.poll(stored).toEqual({ disk: undefined, memory: '하회프로젝트' });
 
@@ -121,13 +124,104 @@ test('keeps the words always masked on this device only when asked', async ({ pa
   await words.fill('하회프로젝트, 탈춤');
   await expect.poll(stored).toEqual({ disk: '하회프로젝트, 탈춤', memory: undefined });
   await page.reload();
-  await page.getByText('가릴 종류와 항상 가릴 말').click();
+  await openSettings(page);
   await expect(words).toHaveValue('하회프로젝트, 탈춤');
   await expect(keep).toBeChecked();
 
   // Turned off, nothing stays on disk
   await keep.uncheck();
   await expect.poll(stored).toEqual({ disk: undefined, memory: '하회프로젝트, 탈춤' });
+});
+
+test('swaps the tabs for the settings behind the gear button and gives focus back', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const gear = page.getByRole('button', { name: '설정', exact: true });
+  await expect(gear).toHaveAttribute('aria-expanded', 'false');
+  await openSettings(page);
+  await expect(gear).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('tablist')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: '설정', exact: true })).toHaveCount(0);
+  await expect(gear).toBeFocused();
+  await expect(page.getByRole('tablist')).toBeVisible();
+
+  // The line under the source text says what is masked, and opens the settings at the types
+  const choices = page.locator('.choices');
+  const types = Number((await choices.innerText()).match(/(\d+)종류/)![1]);
+  await page.getByRole('button', { name: '바꾸기' }).click();
+  await expect(page.getByRole('heading', { name: '가릴 종류', exact: true })).toBeFocused();
+  await page.getByRole('checkbox', { name: '이메일', exact: true }).uncheck();
+  await page.getByRole('button', { name: '돌아가기' }).click();
+  await expect(gear).toBeFocused();
+  await expect(choices).toContainText(`${types - 1}종류를 가립니다`);
+  await box(page, 'h-source').fill('메일 gildong.hong@example.com 전화 010-1234-5678');
+  await expect(box(page, 'h-masked')).toHaveValue('메일 gildong.hong@example.com 전화 [전화1]');
+});
+
+test('has the same settings on the options page, and a change there reaches an open panel', async ({ context, page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  expect(await options.evaluate(() => chrome.runtime.getManifest().options_ui)).toEqual({ page: 'options.html', open_in_tab: true });
+  const phone = options.getByRole('checkbox', { name: '전화', exact: true });
+  await phone.uncheck();
+  await options.getByRole('textbox', { name: '항상 가릴 말' }).fill('하회프로젝트');
+
+  await page.bringToFront();
+  await box(page, 'h-source').fill('하회프로젝트 담당 010-1234-5678');
+  await expect(box(page, 'h-masked')).toHaveValue('[비공개1] 담당 010-1234-5678');
+
+  // Back to the defaults, all but the words, which are the user's own
+  await options.getByRole('button', { name: '모든 설정을 기본값으로' }).click();
+  await expect(phone).toBeChecked();
+  await expect(options.getByRole('textbox', { name: '항상 가릴 말' })).toHaveValue('하회프로젝트');
+  await expect(box(page, 'h-masked')).toHaveValue('[비공개1] 담당 [전화1]');
+});
+
+test('moves the settings through a file, with the words always masked only when asked', async ({ page, extensionId }, testInfo) => {
+  await openPanel(page, extensionId);
+  await openSettings(page);
+  const claude = page.getByRole('checkbox', { name: 'Claude', exact: true });
+  const notices = page.getByRole('checkbox', { name: /알림 보이기/ });
+  const words = page.getByRole('textbox', { name: '항상 가릴 말' });
+  await claude.uncheck();
+  await notices.uncheck();
+  await words.fill('하회프로젝트');
+
+  const exported = async (page: Page) => {
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: '내보내기' }).click();
+    expect((await download).suggestedFilename()).toMatch(/^hahoe-settings-\d{4}-\d{2}-\d{2}\.json$/);
+    const path = testInfo.outputPath(`settings-${Date.now()}.json`);
+    await (await download).saveAs(path);
+    return { path, file: JSON.parse(await readFile(path, 'utf8')) as { settings: Record<string, unknown> } };
+  };
+  const plain = await exported(page);
+  expect(plain.file.settings).toMatchObject({ doneNotices: false, autoMask: true, offSites: ['claude'] });
+  expect(plain.file.settings).not.toHaveProperty('dictionary');
+  await page.getByRole('checkbox', { name: '항상 가릴 말도 넣기' }).check();
+  expect((await exported(page)).file.settings).toMatchObject({ dictionary: '하회프로젝트' });
+
+  const importFile = async (path: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: '가져오기' }).click();
+    await (await chooser).setFiles(path);
+  };
+  await page.getByRole('button', { name: '모든 설정을 기본값으로' }).click();
+  await expect(claude).toBeChecked();
+  await words.fill('탈춤');
+  await importFile(plain.path);
+  await expect(claude).not.toBeChecked();
+  await expect(notices).not.toBeChecked();
+  await expect(page.getByText(/에서 설정을 가져왔습니다\./)).toBeVisible();
+  // A file without the words leaves them alone
+  await expect(words).toHaveValue('탈춤');
+
+  const other = testInfo.outputPath('notes.json');
+  await writeFile(other, '{"hello": "world"}');
+  await importFile(other);
+  await expect(page.getByText('notes.json은 Hahoe 설정 파일이 아니라서 가져오지 않았습니다.')).toBeVisible();
+  await expect(claude).not.toBeChecked();
 });
 
 test('cannot send anything outside the extension', async ({ page, extensionId }) => {

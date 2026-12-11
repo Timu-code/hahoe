@@ -16,10 +16,11 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
-import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, textOf } from '../lib/paste';
-import { SITES } from '../lib/sites';
-import { watchSwitch } from '../lib/store';
-import { notify } from '../lib/toast';
+import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
+import { preview, previewKeys } from '../lib/preview';
+import { siteOf, SITES } from '../lib/sites';
+import { watchSite, watchSwitch } from '../lib/store';
+import { dismiss, notify } from '../lib/toast';
 
 /** How long after a click or key press a site's copy counts as one the user asked for */
 const GESTURE_MS = 2000;
@@ -30,6 +31,8 @@ const RELOAD = '이\u00a0탭에서는 글을 가릴 수 없어서 넣지 않았�
 const FILES = '파일 안의 글은 가리지 않습니다. 파일에 개인정보가 없는지 확인하세요.';
 const STRAY = '입력란 밖에서 붙여넣은 글은 넣지 않았습니다. 입력란을 누른 뒤 다시 붙여넣어 주세요.';
 const STRAY_DROP = '입력란 밖에 놓은 글은 넣지 않았습니다. 입력란 위에 놓아 주세요.';
+/** Shown while a paste waits for the model; the notice of what was masked replaces it */
+const MASKING = '개인정보를 가리는 중입니다…';
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -56,6 +59,20 @@ export default defineContentScript({
 
     const autoMask = watchSwitch('autoMask');
     const autoRestore = watchSwitch('autoRestore');
+    /** The user may turn Hahoe off on this site alone, in the settings */
+    const site = siteOf(location.href);
+    const siteOn = site ? watchSite(site.id) : { on: true };
+    const masking = { get on() { return autoMask.on && siteOn.on; } };
+    const restoring = { get on() { return autoRestore.on && siteOn.on; } };
+    /** Notices that only say what was done. Warnings and errors show whatever this says. */
+    const doneNotices = watchSwitch('doneNotices');
+    const done = (text: string, editor?: HTMLElement | null) => {
+      if (doneNotices.on) notify(text, 'info', 5000, editor);
+      else dismiss(MASKING);
+    };
+    /** Show masked pastes before they go in, if the user asked for it */
+    const previewing = watchSwitch('pastePreview');
+    window.addEventListener('keydown', previewKeys, true);
     /** Counts copies, so a slow restore of an earlier copy never overwrites a later one */
     let copies = 0;
 
@@ -131,7 +148,7 @@ export default defineContentScript({
       window.addEventListener(
         'keydown',
         (e) => {
-          if (!autoMask.on || !isPasteKey(e)) return;
+          if (!masking.on || !isPasteKey(e)) return;
           // Outside a text box too, since sites take such a paste into their chat box (see block)
           const at = realTarget(e);
           const editor = editableFrom(at);
@@ -150,7 +167,7 @@ export default defineContentScript({
         (e) => {
           const data = e.dataTransfer;
           const text = data?.types.includes('text/plain') || data?.types.includes('text/html');
-          if (!autoMask.on || !e.isTrusted || dragSource || !data || !text) return;
+          if (!masking.on || !e.isTrusted || dragSource || !data || !text) return;
           const editor = editableFrom(realTarget(e));
           if (!editor) return;
           e.preventDefault();
@@ -170,7 +187,7 @@ export default defineContentScript({
     // being unloaded as idle, so while the user works in the chat box it stays ready.
     let warmed = -Infinity;
     const warmup = (e: Event) => {
-      if (!e.isTrusted || performance.now() - warmed < WARMUP_EVERY_MS || !editableFrom(realTarget(e))) return;
+      if (!masking.on || !e.isTrusted || performance.now() - warmed < WARMUP_EVERY_MS || !editableFrom(realTarget(e))) return;
       warmed = performance.now();
       ask({ type: 'warmup' }).catch(() => {});
     };
@@ -185,7 +202,7 @@ export default defineContentScript({
      */
     function noteFiles() {
       const note = (e: Event, data: DataTransfer | null) => {
-        if (autoMask.on && e.isTrusted && data?.types.includes('Files')) notify(FILES, 'warn', 10_000, editableFrom(realTarget(e)));
+        if (masking.on && e.isTrusted && data?.types.includes('Files')) notify(FILES, 'warn', 10_000, editableFrom(realTarget(e)));
       };
       window.addEventListener('paste', (e) => note(e, e.clipboardData), true);
       window.addEventListener('drop', (e) => note(e, e.dataTransfer), true);
@@ -212,7 +229,7 @@ export default defineContentScript({
      * password, keeps its paste or drop.
      */
     function block(e: Event, text: string): HTMLElement | null {
-      if (!autoMask.on || !text.trim()) return null;
+      if (!masking.on || !text.trim()) return null;
       const at = realTarget(e);
       let editor = editableFrom(at);
       if (!editor) {
@@ -230,7 +247,7 @@ export default defineContentScript({
     }
 
     async function restoreCopy(id: number, copied: Copied) {
-      if (!autoRestore.on || placeholdersIn(copied.text).size === 0) return;
+      if (!restoring.on || placeholdersIn(copied.text).size === 0) return;
       if (orphaned()) {
         // The newer copy restores it
         if (!replaced) notify('Hahoe가 업데이트되어 이\u00a0탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
@@ -255,7 +272,7 @@ export default defineContentScript({
           return;
         }
         await writeClipboard({ text: r.text, html: r.html });
-        notify(`복사한 글에서 ${r.restored}곳을 원래 값으로 되돌렸습니다.`);
+        done(`복사한 글에서 ${r.restored}곳을 원래 값으로 되돌렸습니다.`);
       } catch (err) {
         console.error(err);
         notify('복사한 글을 원래 값으로 되돌리지 못했습니다. 사이드 패널에서 되돌려 주세요.', 'warn', 10_000);
@@ -270,18 +287,42 @@ export default defineContentScript({
       // A paste from outside the text box goes to the box itself
       const target = where instanceof Element && editableFrom(where) === editor ? where : editor;
       if (e instanceof DragEvent) caretAt(editor, e.clientX, e.clientY);
-      const slow = setTimeout(() => notify('개인정보를 가리는 중입니다…', 'info', 0, editor), 300);
+      const caret = saveCaret(editor);
+      const slow = setTimeout(() => notify(MASKING, 'info', 0, editor), 300);
       try {
         const r = await ask({ type: 'paste', text });
         clearTimeout(slow);
+        if (previewing.on) {
+          dismiss(MASKING);
+          const found = r.count > 0 ? `${r.count}곳을 가렸습니다.` : '가릴 곳을 찾지 못했습니다.';
+          const yes = await preview({
+            text: r.masked,
+            marks: r.marks,
+            anchor: editor,
+            ...(r.model === 'ready'
+              ? { summary: r.count > 0 ? `개인정보 ${found}` : '가릴 개인정보를 찾지 못했습니다.' }
+              : r.model === 'off'
+                ? { summary: `규칙으로 ${found} 탐지 모델을 꺼 두어 이름·주소 등은 찾지 않았습니다.` }
+                : { summary: `규칙으로 ${found}`, warn: '탐지 모델 없이 찾아서 이름·주소 등이 남아 있을 수 있습니다.' }),
+          });
+          // The user saw what was masked, so no notice follows
+          if (!yes) return;
+          if (!editor.contains(deepActiveElement())) caret();
+          insert(editor, target, r.masked);
+          return;
+        }
         insert(editor, target, r.masked);
-        if (r.model !== 'ready') {
+        if (r.model === 'off') {
+          // The user turned the model off and knows what that means, so this is news, not a warning
+          const what = r.count > 0 ? `규칙으로 ${r.count}곳을 가렸습니다.` : '규칙으로 가릴 곳을 찾지 못해 그대로 붙여넣었습니다.';
+          done(`${what} 탐지 모델을 꺼 두어 이름·주소 등은 찾지 않았습니다.`, editor);
+        } else if (r.model !== 'ready') {
           notify('탐지 모델 없이 규칙으로만 가렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.', 'warn', 10_000, editor);
         } else if (r.count > 0) {
-          const back = autoRestore.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
-          notify(`개인정보 ${r.count}곳을 가렸습니다. ${back}`, 'info', 5000, editor);
+          const back = restoring.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
+          done(`개인정보 ${r.count}곳을 가렸습니다. ${back}`, editor);
         } else {
-          notify('가릴 개인정보를 찾지 못해 그대로 붙여넣었습니다.', 'info', 5000, editor);
+          done('가릴 개인정보를 찾지 못해 그대로 붙여넣었습니다.', editor);
         }
       } catch (err) {
         clearTimeout(slow);

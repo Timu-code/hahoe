@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MaskSession, type Span } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
-import { keyOf, maskDraft, maskedNote, restoreAnswer, segments, spanTitle, type Choices } from '../src/lib/panel';
+import { keyOf, maskDraft, maskedNote, modelStatus, restoreAnswer, segments, spanTitle, type Choices } from '../src/lib/panel';
 
 const text = '김철수가 010-1234-5678로 연락했다. 김철수는 내일 온다.';
 const at = (value: string, type: string, from = 0): Span => {
@@ -104,6 +104,7 @@ describe('maskedNote', () => {
   it('warns until the model is ready', () => {
     expect(maskedNote(false, 'loading').warn).toBe(true);
     expect(maskedNote(false, 'failed').warn).toBe(true);
+    expect(maskedNote(false, 'off')).toEqual({ text: expect.stringContaining('탐지 모델을 꺼 두어'), warn: true });
     expect(maskedNote(false, 'ready').warn).toBe(false);
     expect(maskedNote(true, 'loading')).toEqual({ text: expect.stringContaining('다시 찾는 중'), warn: false });
   });
@@ -111,9 +112,18 @@ describe('maskedNote', () => {
   it('does not warn while there is no text to check', () => {
     expect(maskedNote(false, 'loading', false, true).warn).toBe(false);
     expect(maskedNote(false, 'failed', false, true).warn).toBe(false);
+    expect(maskedNote(false, 'off', false, true).warn).toBe(false);
   });
 
   it('warns when finding failed, even with the model ready', () => {
     expect(maskedNote(false, 'ready', true)).toEqual({ text: expect.stringContaining('문제가 생겼습니다'), warn: true });
+  });
+});
+
+describe('modelStatus', () => {
+  it('says when the model was turned off, apart from when it failed', () => {
+    expect(modelStatus('off')).toMatchObject({ title: '규칙만 사용', state: 'off' });
+    expect(modelStatus('off').detail).toContain('이름과 주소는 찾지 않습니다');
+    expect(modelStatus('failed').state).toBe('error');
   });
 });

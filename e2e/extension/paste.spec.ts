@@ -3,11 +3,14 @@ import type { BrowserContext } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import {
   box,
+  clickInPreview,
   drop,
   expect,
   launchWithoutExtension,
   openPanel,
+  openSettings,
   paste,
+  previewText,
   sayIdleFromOffscreen,
   seen,
   serveSites,
@@ -28,7 +31,7 @@ declare const chrome: {
     sendMessage(tabId: number, msg: unknown): Promise<unknown>;
   };
   runtime: {
-    getContexts(filter: { contextTypes: string[] }): Promise<unknown[]>;
+    getContexts(filter: { contextTypes: string[] }): Promise<{ documentUrl?: string }[]>;
     sendMessage(msg: unknown): Promise<unknown>;
   };
 };
@@ -245,11 +248,119 @@ test('frees the model when idle and loads it again for the next paste', async ({
 test('pastes the text unchanged when automatic masking is off', async ({ context, page, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
+  await openSettings(panel);
   await panel.getByRole('checkbox', { name: /자동으로 가리기/ }).uncheck();
   await page.goto(SITES[2]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');
   await expect(page.locator('#editor')).toHaveText('연락처 010-1234-5678');
   await expect(panel.locator('tbody')).toHaveCount(0);
+});
+
+test('leaves pastes alone on a site that is turned off', async ({ context, page, extensionId }) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel);
+  await panel.getByRole('checkbox', { name: SITES[1]!.name, exact: true }).uncheck();
+  await page.goto(SITES[1]!.home);
+  await paste(page, '#editor', '연락처 010-1234-5678');
+  await expect(page.locator('#editor')).toHaveText('연락처 010-1234-5678');
+  await expect(panel.locator('tbody')).toHaveCount(0);
+  // The other sites still mask
+  await page.goto(SITES[0]!.home);
+  await paste(page, '#editor', '연락처 010-1234-5678');
+  await expect(page.locator('#editor')).toHaveText('연락처 [전화1]');
+});
+
+test('masks with the rules only while the model is off, and with the model again once it is on', async ({ context, page, extensionId }) => {
+  /** The address of the offscreen document, which says whether it starts the model */
+  const offscreen = () =>
+    context
+      .serviceWorkers()[0]!
+      .evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] }))[0]?.documentUrl);
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel);
+  const model = panel.getByRole('checkbox', { name: '이름과 주소를 탐지 모델로 찾기' });
+  await model.uncheck();
+  await expect(panel.getByRole('status')).toContainText('규칙만 사용');
+
+  await page.goto(SITES[0]!.home);
+  await paste(page, '#editor', EXAMPLE);
+  const editor = page.locator('#editor');
+  await expect(editor).toContainText('[전화1]');
+  // Names in running text are the model's to find
+  await expect(editor).toContainText('이서연');
+  await expect.poll(() => toastText(page)).toContain('탐지 모델을 꺼 두어');
+  expect(await offscreen()).toMatch(/\/offscreen\.html\?model=off$/);
+
+  await panel.bringToFront();
+  await model.check();
+  await expect(panel.getByRole('status')).toContainText('준비됨');
+  expect(await offscreen()).toMatch(/\/offscreen\.html$/);
+  await page.bringToFront();
+  await editor.evaluate((e) => (e.textContent = ''));
+  await paste(page, '#editor', EXAMPLE);
+  await expect(editor).toContainText('[이름2]');
+  for (const value of ORIGINALS) await expect(editor).not.toContainText(value);
+});
+
+test('keeps quiet after masking when done notices are off, but still warns', async ({ context, page, extensionId }, testInfo) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel);
+  await panel.getByRole('checkbox', { name: /알림 보이기/ }).uncheck();
+  await page.goto(SITES[0]!.home);
+  await paste(page, '#editor', '연락처 010-1234-5678');
+  await expect(page.locator('#editor')).toHaveText('연락처 [전화1]');
+  await page.waitForTimeout(500);
+  expect(await toastText(page)).toBe('');
+
+  const file = testInfo.outputPath('customer.txt');
+  await writeFile(file, '홍길동 010-1234-5678');
+  await drop(page, '#editor', '', [file]);
+  await expect.poll(() => toastText(page)).toContain('파일 안의 글은 가리지 않습니다');
+});
+
+test('shows a masked paste first when previews are on, and puts it in only on a yes', async ({ context, page, extensionId }) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel);
+  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await page.goto(SITES[0]!.home);
+  const editor = page.locator('#editor');
+  await paste(page, '#editor', EXAMPLE);
+  await expect.poll(() => previewText(page)).toContain('[이름2]');
+  for (const value of ORIGINALS) expect(await previewText(page)).not.toContain(value);
+  // Nothing has reached the page yet
+  await expect(editor).toHaveText('');
+  expect(await seen(page)).toEqual([]);
+
+  await page.evaluate(() => {
+    window.keys = [];
+    document.addEventListener('keydown', (e) => window.keys!.push(e.key));
+  });
+  await page.keyboard.press('Enter');
+  await expect(editor).toContainText('[이름2]');
+  for (const value of ORIGINALS) expect(await editor.innerText()).not.toContain(value);
+  expect(await previewText(page)).toBe('');
+  // The site never heard that Enter, so it could not take it as "send"
+  expect(await page.evaluate(() => window.keys)).toEqual([]);
+
+  // Escape leaves the chat box as it was
+  await paste(page, '#editor', '연락처 010-9999-8888');
+  await expect.poll(() => previewText(page)).toContain('[전화2]');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => previewText(page)).toBe('');
+  await expect(editor).not.toContainText('[전화2]');
+
+  // The 넣기 button puts the text where the caret was, in a plain text box too
+  await page.locator('#plain').fill('전화: ');
+  await paste(page, '#plain', '010-1234-5678');
+  await expect.poll(() => previewText(page)).toContain('[전화1]');
+  await clickInPreview(page, '넣기');
+  await expect(page.locator('#plain')).toHaveValue('전화: [전화1]');
+  await expect(page.locator('#plain')).toBeFocused();
+  expect(await toastText(page)).toBe('');
 });
 
 test('blocks pastes in tabs open before an install or update until they are reloaded', async () => {

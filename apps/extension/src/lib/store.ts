@@ -9,6 +9,7 @@
 import { browser } from 'wxt/browser';
 import { MaskSession, type Entry } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
+import type { SettingsValues } from './settings-file';
 
 interface SessionData {
   mapping: Entry[];
@@ -24,6 +25,14 @@ interface LocalData {
   autoMask: boolean;
   /** Put the original values back into text copied on AI sites */
   autoRestore: boolean;
+  /** Run the NER model next to the rules. Off: rules only, faster and about 150 MB lighter. */
+  useModel: boolean;
+  /** Say on AI sites what was masked or restored. Warnings and errors show either way. */
+  doneNotices: boolean;
+  /** Show masked pastes on AI sites before they go into the chat box, which waits for the user's yes */
+  pastePreview: boolean;
+  /** AI sites (lib/sites.ts ids) the user turned Hahoe off on */
+  offSites: string[];
   /** Types masked by default, for the panel and for pastes alike */
   enabledTypes: string[];
 }
@@ -59,10 +68,11 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
   }
 }
 
-/** Switches for the AI sites. Each is on unless turned off. */
-export type Switch = 'autoMask' | 'autoRestore';
+/** On/off settings, and what each is until the user changes it */
+const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false };
+export type Switch = keyof typeof SWITCH_DEFAULTS;
 
-export const getSwitch = async (key: Switch) => (await local(key))[key] !== false;
+export const getSwitch = async (key: Switch) => (await local(key))[key] ?? SWITCH_DEFAULTS[key];
 export const setSwitch = (key: Switch, on: boolean) => browser.storage.local.set({ [key]: on });
 
 export const getEnabledTypes = async (): Promise<ReadonlySet<string>> => {
@@ -71,6 +81,67 @@ export const getEnabledTypes = async (): Promise<ReadonlySet<string>> => {
 };
 export const setEnabledTypes = (types: Iterable<string>) =>
   browser.storage.local.set({ enabledTypes: [...types] } satisfies Partial<LocalData>);
+
+/** The AI sites Hahoe is turned off on */
+export const getOffSites = async (): Promise<ReadonlySet<string>> => new Set((await local('offSites')).offSites ?? []);
+
+export async function setSiteOn(id: string, on: boolean): Promise<void> {
+  const off = new Set(await getOffSites());
+  if (on) off.delete(id);
+  else off.add(id);
+  await browser.storage.local.set({ offSites: [...off] } satisfies Partial<LocalData>);
+}
+
+/** Call back when an AI site is turned on or off. */
+export function onOffSitesChange(cb: (off: ReadonlySet<string>) => void): void {
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.offSites) cb(new Set((changes.offSites.newValue as string[] | undefined) ?? []));
+  });
+}
+
+/** Whether Hahoe works on one AI site, kept up to date */
+export function watchSite(id: string): { readonly on: boolean } {
+  const state = { on: true };
+  void getOffSites().then((off) => (state.on = !off.has(id)));
+  onOffSitesChange((off) => (state.on = !off.has(id)));
+  return state;
+}
+
+/** Settings that go back to their defaults with resetSettings. The words always masked are the user's own data and stay. */
+const SETTINGS: (keyof LocalData)[] = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'pastePreview', 'offSites', 'enabledTypes'];
+
+export const resetSettings = () => browser.storage.local.remove(SETTINGS);
+
+/** The settings as they apply now, for a settings file. The words always masked go in only when asked. */
+export async function getSettings(withWords: boolean): Promise<SettingsValues> {
+  const switches = await Promise.all((Object.keys(SWITCH_DEFAULTS) as Switch[]).map(async (k) => [k, await getSwitch(k)] as const));
+  const [offSites, enabledTypes] = await Promise.all([getOffSites(), getEnabledTypes()]);
+  return {
+    ...Object.fromEntries(switches),
+    offSites: [...offSites],
+    enabledTypes: [...enabledTypes],
+    ...(withWords ? { dictionary: await getDictionary() } : {}),
+  };
+}
+
+/** Replace the settings with those from a file. Ones it lacks go back to their defaults; the words change only if it has them. */
+export async function applySettings(values: SettingsValues): Promise<void> {
+  const { dictionary, ...settings } = values;
+  await browser.storage.local.remove(SETTINGS.filter((k) => !(k in settings)));
+  await browser.storage.local.set(settings);
+  if (dictionary !== undefined) await setDictionary(dictionary);
+}
+
+/**
+ * Call back when a setting stored on disk changes, from this page or another one (the side panel and
+ * the options page show the same settings). The words always masked may live in either storage area.
+ */
+export function onSettingsChange(cb: () => void): void {
+  browser.storage.onChanged.addListener((changes, area) => {
+    const keys = Object.keys(changes);
+    if (keys.includes('dictionary') || (area === 'local' && keys.some((k) => (SETTINGS as string[]).includes(k) || k === 'keepDictionary'))) cb();
+  });
+}
 
 /** Call back with the new mapping whenever it changes, from any part of the extension. */
 export function onMappingChange(cb: (s: MaskSession) => void): void {
@@ -82,13 +153,13 @@ export function onMappingChange(cb: (s: MaskSession) => void): void {
 /** Call back when a switch is turned on or off. */
 export function onSwitchChange(key: Switch, cb: (on: boolean) => void): void {
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[key]) cb(changes[key].newValue !== false);
+    if (area === 'local' && changes[key]) cb((changes[key].newValue as boolean | undefined) ?? SWITCH_DEFAULTS[key]);
   });
 }
 
 /** The current value of a switch, kept up to date */
 export function watchSwitch(key: Switch): { readonly on: boolean } {
-  const state = { on: true };
+  const state = { on: SWITCH_DEFAULTS[key] };
   void getSwitch(key).then((on) => (state.on = on));
   onSwitchChange(key, (on) => (state.on = on));
   return state;

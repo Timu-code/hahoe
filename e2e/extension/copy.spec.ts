@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { expect, launchWithoutExtension, openPanel, paste, readClipboard, serveSites, test } from './fixtures';
+import { expect, launchWithoutExtension, openPanel, openSettings, paste, readClipboard, serveSites, test } from './fixtures';
 
 /** The part of the extension API the update test calls inside the panel page */
 declare const chrome: {
@@ -119,6 +119,7 @@ test('does not write the clipboard when the page alone says it copied something'
 test('leaves copies alone when restoring is off', async ({ context, page, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
+  await openSettings(panel);
   await panel.getByRole('checkbox', { name: /원래 값으로 되돌리기/ }).uncheck();
   await chatWithAnswer(page);
   await page.click('#copy-text');

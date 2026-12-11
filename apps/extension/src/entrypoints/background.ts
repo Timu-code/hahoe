@@ -7,6 +7,7 @@ import { defineBackground } from 'wxt/utils/define-background';
 import { mask, MaskSession, restore, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type Request, type Requests } from '../lib/messages';
+import { markRanges } from '../lib/marks';
 import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
 
@@ -24,18 +25,27 @@ let closing: Promise<void> | null = null;
 /** Requests on their way to the offscreen document or waiting for its answer */
 let inFlight = 0;
 
-/** Create the offscreen document unless it is already open. */
+/**
+ * The offscreen document cannot read storage, so whether it starts the model is in its address.
+ * Off, it runs the rules only and never loads the model.
+ */
+const offscreenUrl = async () => ((await store.getSwitch('useModel')) ? OFFSCREEN : `${OFFSCREEN}?model=off`);
+
+/** Create the offscreen document unless one with the current model setting is open. */
 async function ensureOffscreen(): Promise<void> {
   // A document being closed cannot answer; open a new one once it is gone
   if (closing) await closing;
-  const open = await browser.runtime.getContexts({
-    contextTypes: ['OFFSCREEN_DOCUMENT'],
-    documentUrls: [browser.runtime.getURL(`/${OFFSCREEN}`)],
-  });
-  if (open.length > 0) return;
+  const url = await offscreenUrl();
+  // An extension has at most one offscreen document, whatever its address
+  const [open] = await browser.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
+  if (open) {
+    // Opened before the model was turned on or off: replace it, unless another request still uses it
+    if (open.documentUrl === browser.runtime.getURL(`/${url}`) || inFlight > 1 || creating) return;
+    await closeOffscreen();
+  }
   creating ??= browser.offscreen
     .createDocument({
-      url: OFFSCREEN,
+      url,
       reasons: ['WORKERS'],
       justification: 'Runs the personal data detection model in a worker for the side panel and for pasting on AI sites.',
     })
@@ -54,13 +64,29 @@ async function viaOffscreen<R>(req: OffscreenRequest): Promise<R> {
   }
 }
 
-/** Close the offscreen document after it said it was idle, unless something needs it meanwhile. */
-function closeIdleOffscreen(): void {
-  if (inFlight > 0 || creating || closing) return;
-  closing = browser.offscreen
+function closeOffscreen(): Promise<void> {
+  closing ??= browser.offscreen
     .closeDocument()
     .catch(() => {}) // already closed
     .finally(() => (closing = null));
+  return closing;
+}
+
+/**
+ * After the model is turned on or off, close a document opened with the old setting if nothing uses it.
+ * Turning the model off frees its memory this way; the next request opens a document with the new setting.
+ */
+async function closeIfStale(): Promise<void> {
+  const url = browser.runtime.getURL(`/${await offscreenUrl()}`);
+  const [open] = await browser.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
+  // Checked after the awaits: a request that came meanwhile replaces the document itself
+  if (open && open.documentUrl !== url && inFlight === 0 && !creating && !closing) await closeOffscreen();
+}
+
+/** Close the offscreen document after it said it was idle, unless something needs it meanwhile. */
+function closeIdleOffscreen(): void {
+  if (inFlight > 0 || creating || closing) return;
+  void closeOffscreen();
 }
 
 /** Each change to the mapping reads and writes storage, so changes run one at a time. */
@@ -73,13 +99,13 @@ function serial<T>(change: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Mask text with the stored mapping and store the placeholders it adds. */
-function commit(text: string, spans: readonly Span[]): Promise<string> {
+/** Mask text with the stored mapping and store the placeholders it adds. marks: where they are in the masked text. */
+function commit(text: string, spans: readonly Span[]): Promise<{ masked: string; marks: [number, number][] }> {
   return serial(async () => {
     const session = await store.getMapping();
-    const { masked } = mask(text, spans, session);
+    const r = mask(text, spans, session);
     await store.setMapping(session);
-    return masked;
+    return { masked: r.masked, marks: markRanges(r.spans) };
   });
 }
 
@@ -108,7 +134,7 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         waitForModel: true,
       });
       const spans = (found.spans ?? []).filter((s) => types.has(s.type));
-      return { masked: await commit(req.text, spans), count: spans.length, model: found.model };
+      return { ...(await commit(req.text, spans)), count: spans.length, model: found.model };
     }
     case 'restore': {
       const session = await store.getMapping();
@@ -117,7 +143,7 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
       return { text: r.text, html, restored: r.restored, unknown: r.unknown.length };
     }
     case 'commit':
-      return { masked: await commit(req.text, req.spans) };
+      return { masked: (await commit(req.text, req.spans)).masked };
     case 'reset':
       await serial(() => store.setMapping(new MaskSession(ko)));
       return {};
@@ -195,8 +221,10 @@ export default defineBackground(() => {
     if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/welcome.html') });
   });
   void coverOpenTabs();
+  store.onSwitchChange('useModel', () => void closeIfStale());
   browser.runtime.onMessage.addListener((msg: unknown, sender) => {
-    const fromOffscreen = sender.id === browser.runtime.id && sender.url === browser.runtime.getURL(`/${OFFSCREEN}`);
+    // Its address may end in ?model=off (offscreenUrl)
+    const fromOffscreen = sender.id === browser.runtime.id && sender.url?.split('?')[0] === browser.runtime.getURL(`/${OFFSCREEN}`);
     if (fromOffscreen && (msg as { type?: unknown } | null)?.type === OFFSCREEN_IDLE) closeIdleOffscreen();
     return false;
   });

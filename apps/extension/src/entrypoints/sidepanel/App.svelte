@@ -6,7 +6,8 @@
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
   import { MaskSession, type Span } from '@hahoe/core';
-  import { DEFAULT_TYPES, ko, label, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+  import { DEFAULT_TYPES, ko, TYPE_GROUPS } from '@hahoe/ko';
+  import Settings from '../../components/Settings.svelte';
   import { ask, type ModelStatus } from '../../lib/messages';
   import {
     COPY_CONFLICT,
@@ -31,7 +32,6 @@
 홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
   const SHOWN_TYPES = TYPE_GROUPS.flatMap(([, types]) => types);
-  const SITE_NAMES = SITES.map((s) => s.name).join(', ');
   /** The panel is narrow, so its three jobs each get a tab instead of one long page */
   const TABS = [
     { id: 'mask', label: '가리기' },
@@ -59,10 +59,11 @@
 
   let source = $state('');
   let dictionary = $state('');
-  let keepDictionary = $state(false);
   let answer = $state('');
-  let autoMask = $state(true);
   let autoRestore = $state(true);
+  const offSites = new SvelteSet<string>();
+  /** The sites where copies are restored by themselves, for the note above the answer box */
+  const restoringOn = $derived(autoRestore ? SITES.filter((s) => !offSites.has(s.id)).map((s) => s.name) : []);
   /** The text spans were found in. Drawing uses it, never the text box, so offsets cannot slip mid-scan. */
   let scanned = $state('');
   let spans = $state.raw<Span[]>([]);
@@ -194,24 +195,50 @@
     resetButton?.focus();
   }
 
-  function setType(t: string, on: boolean) {
-    if (on) enabled.add(t);
-    else enabled.delete(t);
-    void store.setEnabledTypes(enabled);
-  }
-
-  /** The closed options still say what they hold, and the way back to the defaults shows once they differ */
+  /** What the settings mask, said under the source text, so a changed setting is not out of sight */
   const typesOn = $derived(SHOWN_TYPES.filter((t) => enabled.has(t)).length);
   const wordCount = $derived(dictionary.split(/[,，\n]/).filter((w) => w.trim()).length);
-  const typesAreDefault = $derived(SHOWN_TYPES.every((t) => enabled.has(t) === DEFAULT_TYPES.has(t)));
-  let typeList = $state<HTMLElement>();
 
-  async function resetTypes() {
-    for (const t of SHOWN_TYPES) setType(t, DEFAULT_TYPES.has(t));
-    announce('가릴 종류를 기본값으로 되돌렸습니다');
-    // The button hides itself, so focus goes back to the list it changed
+  /** The settings take the place of the tabs; the gear button opens and closes them */
+  let settingsOpen = $state(false);
+  let gearButton = $state<HTMLButtonElement>();
+
+  /** Open the settings at one section (by its id), or at their heading */
+  async function openSettings(at = 'h-settings') {
+    settingsOpen = true;
     await tick();
-    typeList?.querySelector('input')?.focus();
+    const target = document.getElementById(at);
+    target?.scrollIntoView({ block: 'start' });
+    target?.focus();
+  }
+
+  async function closeSettings() {
+    settingsOpen = false;
+    await tick();
+    gearButton?.focus();
+  }
+
+  /** The settings this panel uses, as stored: the settings view changes them, here or on the options page */
+  let choiceLoads = 0;
+  async function loadChoices() {
+    const id = ++choiceLoads;
+    const [words, types, restore, off] = await Promise.all([
+      store.getDictionary(),
+      store.getEnabledTypes(),
+      store.getSwitch('autoRestore'),
+      store.getOffSites(),
+    ]);
+    if (id !== choiceLoads) return; // a later load has started
+    autoRestore = restore;
+    offSites.clear();
+    for (const id of off) offSites.add(id);
+    const wordsChanged = words !== dictionary;
+    dictionary = words;
+    enabled.clear();
+    for (const t of types) enabled.add(t);
+    // No box for the words always masked any more, so a choice stored before cannot hide them
+    enabled.add('CUSTOM');
+    if (wordsChanged && source.trim()) onEdit();
   }
 
   onMount(() => {
@@ -221,26 +248,21 @@
       if (modelState === 'ready' && source.trim()) void runDetection();
     });
     store.onMappingChange((s) => (committed = s));
-    void Promise.all([
-      store.getMapping(),
-      store.getDictionary(),
-      store.getEnabledTypes(),
-      store.getSwitch('autoMask'),
-      store.getSwitch('autoRestore'),
-      store.getKeepDictionary(),
-    ]).then(
-      ([mapping, words, types, mask, restore, keep]) => {
-        keepDictionary = keep;
-        committed = mapping;
-        dictionary = words;
-        enabled.clear();
-        for (const t of types) enabled.add(t);
-        // No box for the words always masked any more, so a choice stored before cannot hide them
-        enabled.add('CUSTOM');
-        autoMask = mask;
-        autoRestore = restore;
-      },
-    );
+    void store.getMapping().then((mapping) => (committed = mapping));
+    void loadChoices();
+    store.onSettingsChange(() => void loadChoices());
+    // Turning the model on or off replaces the document that runs it (see the background script),
+    // and what was found before is found again with the new setting
+    store.onSwitchChange('useModel', (on) => {
+      modelState = on ? 'loading' : 'off';
+      ask({ type: 'warmup' }).then(
+        (r) => {
+          setModel(r.model);
+          if (source.trim()) void runDetection();
+        },
+        (err: unknown) => console.error(err),
+      );
+    });
     ask({ type: 'warmup' }).then(
       (r) => setModel(r.model),
       (err: unknown) => {
@@ -266,13 +288,32 @@
         Hahoe <span class="ko" lang="ko">하회</span>
       </h1>
       <a
-        class="icon-button"
+        class="icon-button source"
         href="https://github.com/Timu-code/hahoe"
         target="_blank"
         rel="noreferrer"
         aria-label="GitHub에서 소스 코드 보기"
         title="GitHub에서 소스 코드 보기"
         ><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg></a
+      >
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="설정"
+        title="설정"
+        aria-expanded={settingsOpen}
+        aria-controls="settings"
+        bind:this={gearButton}
+        onclick={() => (settingsOpen ? closeSettings() : openSettings())}
+        ><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"
+          ><path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+            d="M8.3 4.1L8.7 1.9L11.3 1.9L11.7 4.1L13.0 4.7L14.8 3.4L16.6 5.2L15.3 7.0L15.9 8.3L18.1 8.7L18.1 11.3L15.9 11.7L15.3 13.0L16.6 14.8L14.8 16.6L13.0 15.3L11.7 15.9L11.3 18.1L8.7 18.1L8.3 15.9L7.0 15.3L5.2 16.6L3.4 14.8L4.7 13.0L4.1 11.7L1.9 11.3L1.9 8.7L4.1 8.3L4.7 7.0L3.4 5.2L5.2 3.4L7.0 4.7z"
+          /><circle cx="10" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg
+        ></button
       >
     </div>
     <!-- The state in a few words; what it means for finding is in the tip, on hover, focus or a tap.
@@ -290,20 +331,24 @@
       <p class="status-tip" id="status-tip" role="tooltip">{status.detail}</p>
     </div>
   </div>
-  <div class="switches" role="group" aria-labelledby="h-sites">
-    <p class="switches-label" id="h-sites">{SITE_NAMES}에서</p>
-    <label class="switch">
-      <input type="checkbox" bind:checked={autoMask} onchange={() => void store.setSwitch('autoMask', autoMask)} />
-      <span>붙여넣을 때 자동으로 가리기</span>
-    </label>
-    <label class="switch">
-      <input type="checkbox" bind:checked={autoRestore} onchange={() => void store.setSwitch('autoRestore', autoRestore)} />
-      <span>복사할 때 원래 값으로 되돌리기</span>
-    </label>
-  </div>
 </header>
+{#if settingsOpen}
+  <!-- Escape goes back, as from any view laid over another. The keys come from the controls inside. -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <section id="settings" class="settings-view" aria-labelledby="h-settings" onkeydown={(e) => e.key === 'Escape' && closeSettings()}>
+    <div class="settings-head">
+      <button type="button" class="icon-button" aria-label="돌아가기" title="돌아가기" onclick={closeSettings}
+        ><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"
+          ><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg
+        ></button
+      >
+      <h2 id="h-settings" tabindex="-1">설정</h2>
+    </div>
+    <Settings level={3} />
+  </section>
+{/if}
 <!-- Out of the header, so the tabs stay at the top while the panel scrolls -->
-<div class="tabs" role="tablist" aria-label="패널 화면">
+<div class="tabs" role="tablist" aria-label="패널 화면" hidden={settingsOpen}>
   {#each TABS as t (t.id)}
     <button
       type="button"
@@ -319,7 +364,7 @@
   {/each}
 </div>
 
-<div class="tabpanel" role="tabpanel" id="panel-mask" aria-labelledby="tab-mask" hidden={tab !== 'mask'}>
+<div class="tabpanel" role="tabpanel" id="panel-mask" aria-labelledby="tab-mask" hidden={settingsOpen || tab !== 'mask'}>
 
 <section class="pane mine" aria-labelledby="h-source">
   <div class="pane-head">
@@ -331,63 +376,10 @@
   </div>
   <textarea class="source" bind:value={source} oninput={onEdit} aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
   ></textarea>
-  <details class="options">
-    <summary>
-      가릴 종류와 항상 가릴 말
-      <span class="summary-meta">{wordCount ? `${typesOn}종류와 말 ${wordCount}개 가림` : `${typesOn}종류 가림`}</span>
-    </summary>
-    <div class="types" bind:this={typeList}>
-      {#each TYPE_GROUPS as [title, types] (title)}
-        <!-- One set of boxes per group, so assistive tech reads the group's name with each box -->
-        <fieldset class="type-group">
-          <legend>{title}</legend>
-          <div class="type-grid">
-            {#each types as t (t)}
-              <label title={TYPE_HINTS[t]}>
-                <input
-                  type="checkbox"
-                  checked={enabled.has(t)}
-                  onchange={(e) => setType(t, e.currentTarget.checked)}
-                />{label(t)}
-              </label>
-            {/each}
-          </div>
-        </fieldset>
-      {/each}
-    </div>
-    {#if !typesAreDefault}
-      <button type="button" class="ghost types-default" onclick={resetTypes}>기본값으로 되돌리기</button>
-    {/if}
-    <label class="field">
-      <span>항상 가릴 말</span>
-      <input
-        type="text"
-        placeholder="예: 새벽 프로젝트, 한빛상사"
-        aria-describedby="dictionary-hint"
-        bind:value={dictionary}
-        oninput={() => {
-          void store.setDictionary(dictionary);
-          onEdit();
-        }}
-        spellcheck="false"
-        autocomplete="off"
-      />
-    </label>
-    <p id="dictionary-hint" class="hint">쉼표로 나눠 적으면 [비공개1]처럼 가립니다.</p>
-    <label class="switch keep">
-      <input
-        type="checkbox"
-        bind:checked={keepDictionary}
-        onchange={() => void store.setKeepDictionary(keepDictionary, dictionary)}
-      />
-      <span>이&nbsp;기기에 저장</span>
-    </label>
-    <p class="hint">
-      {keepDictionary
-        ? '브라우저를 닫아도 남습니다. 이\u00a0기기의 브라우저 프로필에 암호화하지 않은 채로 저장됩니다.'
-        : '브라우저를 닫으면 지워집니다.'}
-    </p>
-  </details>
+  <p class="choices">
+    {wordCount ? `${typesOn}종류와 항상 가릴 말 ${wordCount}개를 가립니다.` : `${typesOn}종류를 가립니다.`}
+    <button type="button" class="link" onclick={() => openSettings('settings-types')}>바꾸기</button>
+  </p>
   <h3 class="sub" id="h-found">찾은 곳 <span class="count" aria-live="polite">{spans.length ? `${spans.length}곳 중 ${draft.on}곳 가림` : ''}</span></h3>
   <!-- One line on purpose: the preview keeps white space, so template indentation would show -->
   <div class="preview" role="group" aria-labelledby="h-found" aria-describedby="preview-hint">{#if segs.length === 0}<span class="placeholder">원문을 넣으면 찾은 곳이 여기에 표시됩니다.</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
@@ -452,10 +444,10 @@
 
 </div>
 
-<div class="tabpanel" role="tabpanel" id="panel-restore" aria-labelledby="tab-restore" hidden={tab !== 'restore'}>
+<div class="tabpanel" role="tabpanel" id="panel-restore" aria-labelledby="tab-restore" hidden={settingsOpen || tab !== 'restore'}>
 <p class="hint lead">
-  {autoRestore
-    ? `${SITE_NAMES}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변은 여기에 붙여넣으세요.`
+  {restoringOn.length
+    ? `${restoringOn.join(', ')}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변은 여기에 붙여넣으세요.`
     : '복사할 때 되돌리기가 꺼져 있습니다. AI 답변을 여기에 붙여넣으세요.'}
 </p>
 <section class="pane ai" aria-labelledby="h-answer">
@@ -489,7 +481,7 @@
 
 </div>
 
-<div class="tabpanel" role="tabpanel" id="panel-mapping" aria-labelledby="tab-mapping" hidden={tab !== 'mapping'}>
+<div class="tabpanel" role="tabpanel" id="panel-mapping" aria-labelledby="tab-mapping" hidden={settingsOpen || tab !== 'mapping'}>
 <section class="pane mine" aria-labelledby="h-mapping">
   <div class="pane-head">
     <h2 id="h-mapping">대응표</h2>
