@@ -123,7 +123,7 @@ describe('maskedNote', () => {
 describe('modelStatus', () => {
   it('says when the model was turned off, apart from when it failed', () => {
     expect(modelStatus('off')).toMatchObject({ title: '규칙만 사용', state: 'off' });
-    expect(modelStatus('off').detail).toContain('이름과 주소는 찾지 않습니다');
+    expect(modelStatus('off').detail).toContain('이름과 주소는 대부분 놓칩니다');
     expect(modelStatus('failed').state).toBe('error');
   });
 });

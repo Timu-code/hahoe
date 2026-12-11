@@ -95,7 +95,7 @@ export function spanTitle(kind: string, source: Source, score: number, on: boole
 
 /** The status at the top of the panel: what is going on in a few words, and in its tip what that means for finding */
 export function modelStatus(model: ModelState): { title: string; detail: string; state: 'busy' | 'ready' | 'off' | 'error' } {
-  if (model === 'off') return { title: '규칙만 사용', detail: '설정에서 탐지 모델을 껐습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값만 규칙으로 찾고, 이름과 주소는 찾지 않습니다.', state: 'off' };
+  if (model === 'off') return { title: '규칙만 사용', detail: '설정에서 탐지 모델을 껐습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값을 규칙으로 찾고, 이름과 주소는 대부분 놓칩니다.', state: 'off' };
   if (model === 'ready') return { title: '준비됨', detail: '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 이\u00a0브라우저 안에서 처리합니다.', state: 'ready' };
   if (model === 'failed') return { title: '탐지 모델을 불러오지 못함', detail: '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요.', state: 'error' };
   return { title: '탐지 모델 준비 중', detail: '지금 붙여넣어도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가립니다. 이름과 주소는 탐지 모델이 준비되면 찾습니다.', state: 'busy' };
@@ -115,13 +115,13 @@ export function maskedNote(
   if (failed) return { text: '찾는 중에 문제가 생겼습니다. 글을 다시 고치거나 패널을 다시 열어 주세요.', warn: true };
   if (scanning) return { text: '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.', warn: false };
   if (!empty && model === 'loading') {
-    return { text: '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
+    return { text: '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
   }
   if (!empty && model === 'off') {
-    return { text: '탐지 모델을 꺼 두어 규칙으로만 찾았습니다. 이름·주소 등은 찾지 않으니 보내기 전에 꼭\u00a0확인하세요.', warn: true };
+    return { text: '탐지 모델을 꺼 두어 규칙으로만 찾았습니다. 이름·주소 등은 대부분 놓치니 보내기 전에 꼭\u00a0확인하세요.', warn: true };
   }
   if (!empty && model === 'failed') {
-    return { text: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 찾지 못합니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
+    return { text: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
   }
   return { text: '이\u00a0글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.', warn: false };
 }
