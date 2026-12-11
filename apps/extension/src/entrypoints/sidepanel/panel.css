@@ -852,8 +852,8 @@ footer strong {
 
 /* Settings: they take the place of the tabs, behind the gear button (and on the options page) */
 
-/* The gear and the source link sit together at the end of the row */
-.gear {
+/* The source link and the gear sit together at the end of the row, the gear last */
+.source {
   margin-left: auto;
   margin-right: -4px;
 }
