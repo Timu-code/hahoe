@@ -1167,6 +1167,13 @@ footer {
   }
 }
 
+/* Safari on iPhone zooms in on a text box whose text is under 16px once it is tapped */
+@media (max-width: 600px), (pointer: coarse) {
+  input[type='text'] {
+    font-size: 16px;
+  }
+}
+
 /* Without motion the page shows how things end: the values masked, the jaw at rest */
 @media (prefers-reduced-motion: reduce) {
   *,
