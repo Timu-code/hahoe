@@ -63,15 +63,21 @@ jobs:
           npm run eval
           npm run eval -- v1
       - name: Compare evaluation results with the committed ones
-        # The committed results come from Windows. Linux and macOS builds of ONNX Runtime give slightly
-        # different scores that flip a borderline span or two, so compare on Windows only, and only warn.
+        # The committed results come from the Windows development machine. Linux and macOS builds of
+        # ONNX Runtime give slightly different scores that flip a borderline span or two, so compare on
+        # Windows only, and only warn. Windows runners differ too: about half the runs flip the same span
+        # or two, and the same commit can warn on one run and not on the next. The thread count does not
+        # change the results (1 to 8 threads give the same), so the runner's CPU is the likely cause, and
+        # the step prints it. A span or two in the model-only rows is this noise; more means a real change.
         if: runner.os == 'Windows'
         shell: bash
         # The Markdown diff names the span that flipped; the JSON diff would only repeat it.
         run: |
+          cpu=$(powershell -NoProfile -Command "(Get-CimInstance Win32_Processor | Select-Object -First 1).Name" | tr -d '\r')
+          echo "Runner CPU: $cpu"
           if ! git diff --quiet eval/results; then
             git diff eval/results/*.md
-            echo "::warning::eval/results differ from the committed results"
+            echo "::warning::eval/results differ from the committed results (runner CPU: $cpu)"
           fi
       - name: Build the page
         run: npm run build
