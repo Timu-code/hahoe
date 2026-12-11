@@ -182,7 +182,7 @@ test.describe('without a service worker', () => {
     await expect(page.locator('#status')).toHaveAttribute('data-state', 'error');
     await page.click('#example');
     await expect(page.locator('#masked')).toHaveValue(/\[전화1\]/);
-    await expect(page.locator('#masked-note')).toContainText('이름·주소 등은 찾지 못합니다');
+    await expect(page.locator('#masked-note')).toContainText('이름·주소 등은 대부분 놓칩니다');
   });
 });
 
