@@ -23,19 +23,26 @@ let creating: Promise<void> | null = null;
 let closing: Promise<void> | null = null;
 /** Requests on their way to the offscreen document or waiting for its answer */
 let inFlight = 0;
+/** Set when the model is turned on or off in the settings: the open document still runs the old setting */
+let stale = false;
+
+/**
+ * The offscreen document cannot read storage, so whether it starts the model is in its address.
+ * Off, it runs the rules only and never loads the model.
+ */
+const offscreenUrl = async () => ((await store.getSwitch('useModel')) ? OFFSCREEN : `${OFFSCREEN}?model=off`);
 
 /** Create the offscreen document unless it is already open. */
 async function ensureOffscreen(): Promise<void> {
   // A document being closed cannot answer; open a new one once it is gone
   if (closing) await closing;
-  const open = await browser.runtime.getContexts({
-    contextTypes: ['OFFSCREEN_DOCUMENT'],
-    documentUrls: [browser.runtime.getURL(`/${OFFSCREEN}`)],
-  });
+  // An extension has at most one offscreen document, whatever its address
+  const open = await browser.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
   if (open.length > 0) return;
+  const url = await offscreenUrl();
   creating ??= browser.offscreen
     .createDocument({
-      url: OFFSCREEN,
+      url,
       reasons: ['WORKERS'],
       justification: 'Runs the personal data detection model in a worker for the side panel and for pasting on AI sites.',
     })
@@ -45,13 +52,29 @@ async function ensureOffscreen(): Promise<void> {
 
 /** Ask the offscreen document, opening it first if needed. It is not closed while a request is out. */
 async function viaOffscreen<R>(req: OffscreenRequest): Promise<R> {
+  // Before this request counts, so it does not go to a document with the old model setting when nothing else waits for it
+  replaceStale();
   inFlight++;
   try {
     await ensureOffscreen();
     return await askOffscreen<R>(req);
   } finally {
     inFlight--;
+    replaceStale();
   }
+}
+
+/**
+ * Close a document started with the old model setting once nothing waits for it. Turning the model off
+ * frees its memory this way, and the next request opens a document with the new setting.
+ */
+function replaceStale(): void {
+  if (!stale || inFlight > 0 || creating || closing) return;
+  stale = false;
+  closing = browser.offscreen
+    .closeDocument()
+    .catch(() => {}) // not open
+    .finally(() => (closing = null));
 }
 
 /** Close the offscreen document after it said it was idle, unless something needs it meanwhile. */
@@ -195,8 +218,13 @@ export default defineBackground(() => {
     if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/welcome.html') });
   });
   void coverOpenTabs();
+  store.onSwitchChange('useModel', () => {
+    stale = true;
+    replaceStale();
+  });
   browser.runtime.onMessage.addListener((msg: unknown, sender) => {
-    const fromOffscreen = sender.id === browser.runtime.id && sender.url === browser.runtime.getURL(`/${OFFSCREEN}`);
+    // Its address may end in ?model=off (offscreenUrl)
+    const fromOffscreen = sender.id === browser.runtime.id && sender.url?.split('?')[0] === browser.runtime.getURL(`/${OFFSCREEN}`);
     if (fromOffscreen && (msg as { type?: unknown } | null)?.type === OFFSCREEN_IDLE) closeIdleOffscreen();
     return false;
   });
