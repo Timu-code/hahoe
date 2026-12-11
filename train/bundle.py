@@ -24,6 +24,8 @@ with their labels mapped onto the model's types or, for BC Card, given by the mo
   https://huggingface.co/datasets/townboy/korean-pii-dataset
 - BCCard/privacy-filter-openpii-masking @ 737666e (validation split), BC Card, CC BY 4.0,
   https://huggingface.co/datasets/BCCard/privacy-filter-openpii-masking
+  derived from ai4privacy/pii-masking-openpii-1.5m, Ai4Privacy / Ai Suisse SA, CC BY 4.0,
+  https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1.5m
 
 init/: atonlee/koelectra-ko-pii-ner @ 1e75c01, Apache-2.0, https://huggingface.co/atonlee/koelectra-ko-pii-ner
 """

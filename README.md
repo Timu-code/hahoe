@@ -136,3 +136,5 @@ npm run dev           # http://localhost:5173
 - 코드: [MIT](LICENSE)
 - 함께 담은 탐지 모델(Apache-2.0)과 라이브러리: [NOTICE](NOTICE)
 - 라이선스 전문: 제3자 고지 [데모](apps/web/public/third-party-notices.txt) · [확장](apps/extension/src/public/third-party-notices.txt)
+
+ChatGPT, Claude, Gemini는 각 회사의 상표이며, Hahoe는 이 회사들과 관계없는 개인 프로젝트다.

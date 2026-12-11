@@ -1,0 +1,12 @@
+# The workflows pin each action to a commit, so nothing updates them on its own.
+# Dependabot proposes the new commits once a month, all actions in one pull request.
+# npm packages are left to Dependabot security updates, turned on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
