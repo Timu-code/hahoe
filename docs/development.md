@@ -31,6 +31,8 @@ E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium(확장
   서비스 워커가 페이지를 맡기 전인 첫 방문에는 스레드 1개로 돈다.
 - 서비스 워커는 설치할 때 페이지를 저장하고, 탐지 모델과 WASM 실행 파일은 페이지가 처음 불러올 때 저장한다.\
   그래서 탐지 모델을 꺼 둔 사람은 새 모델이 나와도 받지 않는다. 스위치는 `localStorage`에 둔다.
+- 앱으로 설치할 때 쓰는 앱 정보(manifest)는 `vite.config.ts`에 있다.\
+  아이콘은 `node scripts/app-icons.mjs`가 로고를 그려 `public/icons/`에 만든다.
 - CSP는 GitHub Pages가 헤더를 바꿀 수 없어 `<meta>`로 넣고, 모델 워커는 blob URL로 띄워 이 CSP를 물려받게 한다.
 - 대응표는 탭의 메모리에만 둔다.\
   그래서 서비스 워커는 쓰던 탭을 바꾸지 않고, 탭을 모두 닫았다가 다시 열 때 새 버전이 들어온다.
