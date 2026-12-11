@@ -79,7 +79,12 @@
         </div>
         <textarea id="source" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."></textarea>
         <details class="options">
-          <summary>가릴 종류와 항상 가릴 말 <span id="options-meta" class="summary-meta"></span></summary>
+          <summary>탐지 모델, 가릴 종류, 항상 가릴 말 <span id="options-meta" class="summary-meta"></span></summary>
+          <div class="model-switch">
+            <input id="use-model" type="checkbox" checked aria-describedby="model-hint" />
+            <label for="use-model">이름과 주소를 탐지 모델로 찾기</label>
+            <p id="model-hint" class="hint">전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.</p>
+          </div>
           <div id="types" class="types"></div>
           <button type="button" id="types-default" class="ghost types-default" hidden>기본값으로 되돌리기</button>
           <label class="field">
