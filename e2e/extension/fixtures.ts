@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, expect, test as base, type BrowserContext, type Page } from '@playwright/test';
+import { chromium, expect, test as base, type BrowserContext, type CDPSession, type Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 
 /**
@@ -125,6 +125,8 @@ declare global {
     seen: string[];
     /** Everything the stand-in page's own JavaScript world wrote to the clipboard (ai-site.html) */
     written: string[];
+    /** Keys the page heard, where a test listens for them */
+    keys?: string[];
   }
 }
 
@@ -193,34 +195,55 @@ export async function drop(page: Page, selector: string, text: string, files: st
 
 export const seen = (page: Page) => page.evaluate(() => window.seen);
 
+interface DomNode {
+  nodeId: number;
+  nodeName: string;
+  nodeType: number;
+  nodeValue: string;
+  attributes?: string[];
+  children?: DomNode[];
+  shadowRoots?: DomNode[];
+}
+
+const inside = (node: DomNode) => [...(node.shadowRoots ?? []), ...(node.children ?? [])];
+const textIn = (node: DomNode): string => (node.nodeType === 3 ? node.nodeValue : inside(node).map(textIn).join(''));
+const findNode = (node: DomNode, test: (n: DomNode) => boolean): DomNode | undefined =>
+  test(node) ? node : inside(node).map((n) => findNode(n, test)).find(Boolean);
+
 /**
- * The text of the notice Hahoe shows on the page, or '' while none shows. It lives in a closed shadow
- * root, out of the page's reach and so out of a locator's: the DevTools protocol can see inside it.
+ * Hahoe's own element on the page (HAHOE-TOAST or HAHOE-PREVIEW), if it shows. It lives in a closed
+ * shadow root, out of the page's reach and so out of a locator's: the DevTools protocol can see inside it.
  */
-export async function toastText(page: Page): Promise<string> {
-  interface DomNode {
-    nodeName: string;
-    nodeType: number;
-    nodeValue: string;
-    attributes?: string[];
-    children?: DomNode[];
-    shadowRoots?: DomNode[];
-  }
+async function shown<T>(page: Page, tag: string, use: (el: DomNode | undefined, cdp: CDPSession) => Promise<T>): Promise<T> {
   const cdp = await page.context().newCDPSession(page);
   try {
     const { root } = (await cdp.send('DOM.getDocument', { depth: -1, pierce: true })) as { root: DomNode };
-    const textIn = (node: DomNode): string =>
-      node.nodeType === 3 ? node.nodeValue : [...(node.shadowRoots ?? []), ...(node.children ?? [])].map(textIn).join('');
-    const find = (node: DomNode): DomNode | undefined =>
-      node.nodeName === 'HAHOE-TOAST' ? node : [...(node.shadowRoots ?? []), ...(node.children ?? [])].map(find).find(Boolean);
-    const toast = find(root);
-    // The notice's box is the shadow root's only child, and hidden it stays in place with display: none
-    const box = toast?.shadowRoots?.[0]?.children?.[0];
+    const host = findNode(root, (n) => n.nodeName === tag);
+    // Its box is the shadow root's only child, and hidden it stays in place with display: none
+    const box = host?.shadowRoots?.[0]?.children?.[0];
     const style = box?.attributes?.[box.attributes.indexOf('style') + 1] ?? '';
-    return toast && !style.includes('display: none') ? textIn(toast) : '';
+    return await use(host && !style.includes('display: none') ? host : undefined, cdp);
   } finally {
     await cdp.detach();
   }
+}
+
+/** The text of the notice Hahoe shows on the page, or '' while none shows */
+export const toastText = (page: Page) => shown(page, 'HAHOE-TOAST', async (el) => (el ? textIn(el) : ''));
+
+/** The text of the paste preview, or '' while none shows */
+export const previewText = (page: Page) => shown(page, 'HAHOE-PREVIEW', async (el) => (el ? textIn(el) : ''));
+
+/** Click one of the paste preview's buttons with the mouse, as a user would */
+export async function clickInPreview(page: Page, label: string) {
+  const at = await shown(page, 'HAHOE-PREVIEW', async (el, cdp) => {
+    const button = el && findNode(el, (n) => n.nodeName === 'BUTTON' && textIn(n) === label);
+    if (!button) throw new Error(`The preview shows no ${label} button`);
+    const { model } = (await cdp.send('DOM.getBoxModel', { nodeId: button.nodeId })) as { model: { content: number[] } };
+    const [x1, y1, , , x2, y2] = model.content as [number, number, number, number, number, number];
+    return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+  });
+  await page.mouse.click(at.x, at.y);
 }
 
 /**

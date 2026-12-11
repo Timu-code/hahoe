@@ -3,12 +3,14 @@ import type { BrowserContext } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import {
   box,
+  clickInPreview,
   drop,
   expect,
   launchWithoutExtension,
   openPanel,
   openSettings,
   paste,
+  previewText,
   sayIdleFromOffscreen,
   seen,
   serveSites,
@@ -317,6 +319,48 @@ test('keeps quiet after masking when done notices are off, but still warns', asy
   await writeFile(file, '홍길동 010-1234-5678');
   await drop(page, '#editor', '', [file]);
   await expect.poll(() => toastText(page)).toContain('파일 안의 글은 가리지 않습니다');
+});
+
+test('shows a masked paste first when previews are on, and puts it in only on a yes', async ({ context, page, extensionId }) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel);
+  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await page.goto(SITES[0]!.home);
+  const editor = page.locator('#editor');
+  await paste(page, '#editor', EXAMPLE);
+  await expect.poll(() => previewText(page)).toContain('[이름2]');
+  for (const value of ORIGINALS) expect(await previewText(page)).not.toContain(value);
+  // Nothing has reached the page yet
+  await expect(editor).toHaveText('');
+  expect(await seen(page)).toEqual([]);
+
+  await page.evaluate(() => {
+    window.keys = [];
+    document.addEventListener('keydown', (e) => window.keys!.push(e.key));
+  });
+  await page.keyboard.press('Enter');
+  await expect(editor).toContainText('[이름2]');
+  for (const value of ORIGINALS) expect(await editor.innerText()).not.toContain(value);
+  expect(await previewText(page)).toBe('');
+  // The site never heard that Enter, so it could not take it as "send"
+  expect(await page.evaluate(() => window.keys)).toEqual([]);
+
+  // Escape leaves the chat box as it was
+  await paste(page, '#editor', '연락처 010-9999-8888');
+  await expect.poll(() => previewText(page)).toContain('[전화2]');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => previewText(page)).toBe('');
+  await expect(editor).not.toContainText('[전화2]');
+
+  // The 넣기 button puts the text where the caret was, in a plain text box too
+  await page.locator('#plain').fill('전화: ');
+  await paste(page, '#plain', '010-1234-5678');
+  await expect.poll(() => previewText(page)).toContain('[전화1]');
+  await clickInPreview(page, '넣기');
+  await expect(page.locator('#plain')).toHaveValue('전화: [전화1]');
+  await expect(page.locator('#plain')).toBeFocused();
+  expect(await toastText(page)).toBe('');
 });
 
 test('blocks pastes in tabs open before an install or update until they are reloaded', async () => {

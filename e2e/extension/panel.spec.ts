@@ -1,3 +1,5 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import type { Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { box, expect, isWelcome, launchWithoutExtension, openPanel, openSettings, showTab, test, welcomePage } from './fixtures';
 
@@ -174,6 +176,52 @@ test('has the same settings on the options page, and a change there reaches an o
   await expect(phone).toBeChecked();
   await expect(options.getByRole('textbox', { name: '항상 가릴 말' })).toHaveValue('하회프로젝트');
   await expect(box(page, 'h-masked')).toHaveValue('[비공개1] 담당 [전화1]');
+});
+
+test('moves the settings through a file, with the words always masked only when asked', async ({ page, extensionId }, testInfo) => {
+  await openPanel(page, extensionId);
+  await openSettings(page);
+  const claude = page.getByRole('checkbox', { name: 'Claude', exact: true });
+  const notices = page.getByRole('checkbox', { name: /알림 보이기/ });
+  const words = page.getByRole('textbox', { name: '항상 가릴 말' });
+  await claude.uncheck();
+  await notices.uncheck();
+  await words.fill('하회프로젝트');
+
+  const exported = async (page: Page) => {
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: '내보내기' }).click();
+    expect((await download).suggestedFilename()).toMatch(/^hahoe-settings-\d{4}-\d{2}-\d{2}\.json$/);
+    const path = testInfo.outputPath(`settings-${Date.now()}.json`);
+    await (await download).saveAs(path);
+    return { path, file: JSON.parse(await readFile(path, 'utf8')) as { settings: Record<string, unknown> } };
+  };
+  const plain = await exported(page);
+  expect(plain.file.settings).toMatchObject({ doneNotices: false, autoMask: true, offSites: ['claude'] });
+  expect(plain.file.settings).not.toHaveProperty('dictionary');
+  await page.getByRole('checkbox', { name: '항상 가릴 말도 넣기' }).check();
+  expect((await exported(page)).file.settings).toMatchObject({ dictionary: '하회프로젝트' });
+
+  const importFile = async (path: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: '가져오기' }).click();
+    await (await chooser).setFiles(path);
+  };
+  await page.getByRole('button', { name: '모든 설정을 기본값으로' }).click();
+  await expect(claude).toBeChecked();
+  await words.fill('탈춤');
+  await importFile(plain.path);
+  await expect(claude).not.toBeChecked();
+  await expect(notices).not.toBeChecked();
+  await expect(page.getByText(/에서 설정을 가져왔습니다\./)).toBeVisible();
+  // A file without the words leaves them alone
+  await expect(words).toHaveValue('탈춤');
+
+  const other = testInfo.outputPath('notes.json');
+  await writeFile(other, '{"hello": "world"}');
+  await importFile(other);
+  await expect(page.getByText('notes.json은 Hahoe 설정 파일이 아니라서 가져오지 않았습니다.')).toBeVisible();
+  await expect(claude).not.toBeChecked();
 });
 
 test('cannot send anything outside the extension', async ({ page, extensionId }) => {
