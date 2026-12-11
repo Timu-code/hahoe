@@ -365,13 +365,16 @@ test('explains the detection status in a tooltip that Escape closes', async ({ p
   await expect(tip).toBeHidden();
 });
 
-test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page }) => {
+test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page, browserName }) => {
+  // Safari on macOS moves Tab between text boxes only, unless "Press Tab to highlight each item" is on;
+  // Option+Tab moves through every item
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   await page.goto('/');
   await waitUntilReady(page);
   await maskExample(page);
   const values = page.locator('#preview mark');
   await page.locator('.options summary').focus();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(values.first()).toBeFocused();
   await expect(page.locator('#preview-hint')).toContainText('화살표 키');
 
@@ -383,9 +386,9 @@ test('keeps the found values to one tab stop and moves between them with arrow k
   await expect(values.last()).toHaveAttribute('aria-pressed', 'false');
 
   // One Tab leaves the values, and coming back lands on the one used last
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(page.locator('#copy-masked')).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(`Shift+${tab}`);
   await expect(values.last()).toBeFocused();
 });
 
@@ -409,4 +412,38 @@ test('keeps no copy of the text once the page reloads', async ({ page }) => {
   // Without autocomplete="off", Firefox puts the text back after a reload
   await page.reload();
   for (const box of ['#source', '#masked', '#answer', '#restored']) await expect(page.locator(box)).toHaveValue('');
+});
+
+// The android and iphone projects emulate a phone's screen, touch and user agent, not the phone itself.
+test.describe('on a phone', () => {
+  test.skip(({ isMobile }) => !isMobile, 'only the android and iphone projects emulate a phone');
+
+  test('masks and restores by tapping, and fits the screen without sideways scrolling', async ({ page }) => {
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    await page.goto('/');
+    await waitUntilReady(page);
+    expect(await fits()).toBe(true);
+
+    await page.tap('#example');
+    await expect(page.locator('#masked')).toHaveValue(/\[이름2\]/);
+    await page.tap('#copy-masked');
+    await expect(page.locator('#mapping-table tbody')).toContainText('홍길동');
+    await page.tap('#answer');
+    await page.keyboard.insertText('[이름2]님께 연락했습니다.');
+    await expect(page.locator('#restored')).toHaveValue('홍길동님께 연락했습니다.');
+    expect(await fits()).toBe(true);
+
+    await page.goto('privacy.html');
+    expect(await fits()).toBe(true);
+  });
+
+  test('keeps text boxes at 16px or more, so Safari on iPhone does not zoom in when one is tapped', async ({ page }) => {
+    await page.goto('/');
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll('textarea, input:not([type="checkbox"]), select')]
+        .map((e) => [e.id, parseFloat(getComputedStyle(e).fontSize)] as const)
+        .filter(([, size]) => size < 16),
+    );
+    expect(small).toEqual([]);
+  });
 });

@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.E2E_PORT ?? 4180);
 
@@ -6,8 +6,8 @@ const port = Number(process.env.E2E_PORT ?? 4180);
  * End-to-end tests of the built page (run `npm run build` first) and of the built extension
  * (run `npm run build:extension` first).
  * The chrome project uses the installed Google Chrome, so it needs no Playwright browser download.
- * firefox and webkit need `npx playwright install firefox webkit` first, and the extension project
- * `npx playwright install --no-shell chromium`.
+ * firefox, webkit and iphone need `npx playwright install firefox webkit` first, and the extension and
+ * android projects `npx playwright install --no-shell chromium`.
  * Tests share one server whose request counts they read, so they run one at a time.
  */
 export default defineConfig({
@@ -27,6 +27,11 @@ export default defineConfig({
     { name: 'firefox', testIgnore: 'extension/**', use: { browserName: 'firefox' } },
     // Playwright's WebKit, the engine of Safari. It is not Safari itself, least of all on Windows.
     { name: 'webkit', testIgnore: 'extension/**', use: { browserName: 'webkit' } },
+    // A phone's screen size, touch and user agent, emulated: not the phone itself, so installing,
+    // sharing and switching apps are not covered.
+    // Pixel 9 is the narrowest Android preset (360 px), so it is the first to show a layout that does not fit.
+    { name: 'android', testIgnore: 'extension/**', use: { ...devices['Pixel 9'], channel: 'chromium' } },
+    { name: 'iphone', testIgnore: 'extension/**', use: { ...devices['iPhone 15'] } },
     // Playwright's Chromium: Chrome and Edge no longer load unpacked extensions from the command line
     { name: 'extension', testMatch: 'extension/**/*.spec.ts', use: { browserName: 'chromium', channel: 'chromium' } },
   ],

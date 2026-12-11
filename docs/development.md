@@ -16,11 +16,13 @@ npm run build       # 배포본 만들기: apps/web/dist, CSP는 배포본에만
 npm run build:extension   # 크롬 확장 만들기: apps/extension/.output/chrome-mv3
 npm run zip:extension     # 웹 스토어에 올릴 zip: apps/extension/.output/hahoe-<버전>-chrome.zip
 npm run preview     # 배포본 열기
-npm run e2e         # 배포본을 세 브라우저로, 확장을 Chromium으로 시험 (먼저 build, build:extension)
+npm run e2e         # 배포본을 브라우저 셋과 휴대폰 화면 둘로, 확장을 Chromium으로 시험 (먼저 build, build:extension)
 ```
 
-E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium(확장용)을 쓴다.\
+E2E는 설치된 Google Chrome과 Playwright의 Firefox, WebKit, Chromium을 쓴다.\
+Chromium은 확장과 흉내 낸 안드로이드 폰(Pixel 9)을, WebKit은 흉내 낸 iPhone(iPhone 15)도 돌린다.\
 처음 한 번 `npx playwright install firefox webkit`과 `npx playwright install --no-shell chromium`으로 받는다.\
+CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 WebKit과 iPhone을 돌린다.\
 확장의 붙여넣기는 세 AI 사이트 주소에 대신 띄운 시험 페이지(`e2e/extension/ai-site.html`)에서 실제 클립보드와 Ctrl+V로 시험한다.
 
 ## 웹 페이지
