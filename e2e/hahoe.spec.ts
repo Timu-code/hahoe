@@ -591,15 +591,36 @@ test('says why a shared AI answer is not restored once the mapping is gone', asy
   await expect(page.locator('#restore-note')).toHaveAttribute('data-warn', 'true');
 });
 
-// The installed app on a phone (src/app-screen.ts)
+// The installed app on a phone (src/app-screen.ts). Its clipboard and share sheet are stood in for, so the
+// test sees what the page reads and hands over.
 test.describe('the installed app on a phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'the app screen is for touch screens: only the android and iphone projects emulate one');
 
   test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { clipboardText: string[]; shared: ShareData[] };
+      w.clipboardText = [];
+      w.shared = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          readText: async () => {
+            const next = w.clipboardText.shift();
+            if (next === undefined) throw new DOMException('Not allowed', 'NotAllowedError');
+            return next;
+          },
+          writeText: async () => {},
+        },
+      });
+      Object.defineProperty(navigator, 'share', { value: async (data: ShareData) => void w.shared.push(data) });
+      Object.defineProperty(navigator, 'canShare', { value: () => true });
+    });
     await openAsInstalledApp(page);
     // A phone's browser reports a touch screen; an emulated one may not, and then the page keeps its layout
     test.skip(!(await onAppScreen(page)), 'this browser emulates the phone without a coarse pointer');
   });
+
+  const clipboardHas = (page: Page, text: string) =>
+    page.evaluate((t) => (window as unknown as { clipboardText: string[] }).clipboardText.push(t), text);
 
   test('shows the two steps of each tab, with the notes and settings on sheets', async ({ page }) => {
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -608,7 +629,7 @@ test.describe('the installed app on a phone', () => {
     await expect(page.locator('#tab-mask')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#source')).toBeVisible();
     await expect(page.locator('#answer')).toBeHidden();
-    await expect(page.locator('#masked-note')).toHaveText('이\u00a0글을 AI 앱에 붙여넣으세요. 복사하면 대응표에 들어갑니다.');
+    await expect(page.locator('#masked-note')).toHaveText('이\u00a0글을 AI 앱에 붙여넣으세요. 복사하거나 공유하면 대응표에 들어갑니다.');
     expect(await fits()).toBe(true);
 
     await page.tap('#tab-restore');
@@ -619,7 +640,7 @@ test.describe('the installed app on a phone', () => {
     // The mapping, the settings and the notes come up from the bottom, and Escape puts them away
     await page.tap('#open-mapping');
     await expect(page.locator('#mapping-sheet')).toBeVisible();
-    await expect(page.locator('#mapping-empty')).toHaveText('아직 없습니다. 가린 글을 복사하면 여기에 쌓입니다. 앱을 닫으면 사라집니다.');
+    await expect(page.locator('#mapping-empty')).toHaveText('아직 없습니다. 가린 글을 복사하거나 공유하면 여기에 쌓입니다. 앱을 닫으면 사라집니다.');
     await expect(page.locator('#keep-mapping')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#mapping-sheet')).toBeHidden();
@@ -640,5 +661,39 @@ test.describe('the installed app on a phone', () => {
     await page.locator('#settings-sheet .sheet-close').tap();
     await expect(page.locator('#settings-sheet')).toBeHidden();
     expect(await fits()).toBe(true);
+  });
+
+  test('pastes, copies and shares from the buttons at the bottom', async ({ page }) => {
+    // Empty: paste first
+    await expect(page.locator('#paste-source')).toBeInViewport();
+    await expect(page.locator('#copy-masked')).toBeHidden();
+    await clipboardHas(page, '연락처는 010-1234-5678입니다.');
+    await page.tap('#paste-source');
+    await expect(page.locator('#source')).toHaveValue('연락처는 010-1234-5678입니다.');
+    await expect(page.locator('#masked')).toHaveValue('연락처는 [전화1]입니다.');
+
+    // Then copy or share what came out; sharing fixes the mapping, as copying does
+    await expect(page.locator('#paste-source')).toBeHidden();
+    await expect(page.locator('#copy-masked')).toBeInViewport();
+    await page.tap('#share-masked');
+    expect(await page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared)).toEqual([{ text: '연락처는 [전화1]입니다.' }]);
+    await expect(page.locator('#mapping-count')).toHaveText('1');
+    await expect(page.locator('#open-mapping')).toHaveAttribute('aria-label', '대응표, 1개');
+
+    // On the restoring tab: paste the answer, then copy what was restored
+    await page.tap('#tab-restore');
+    await expect(page.locator('#paste-answer')).toBeInViewport();
+    await clipboardHas(page, '[전화1]에 연락하세요.');
+    await page.tap('#paste-answer');
+    await expect(page.locator('#restored')).toHaveValue('010-1234-5678에 연락하세요.');
+    await expect(page.locator('#copy-restored')).toBeInViewport();
+    await expect(page.locator('#paste-answer')).toBeHidden();
+  });
+
+  test('asks for a paste by hand where the clipboard cannot be read', async ({ page }) => {
+    // Nothing queued: reading fails, as where the browser does not allow it
+    await page.tap('#paste-source');
+    await expect(page.locator('#app-hint')).toHaveText('글 상자를 길게 눌러 붙여넣으세요.');
+    await expect(page.locator('#source')).toBeFocused();
   });
 });

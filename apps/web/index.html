@@ -141,7 +141,7 @@
           <button type="button" id="copy-masked" class="primary" aria-describedby="h-masked">복사</button>
         </div>
         <textarea id="masked" autocomplete="off" aria-labelledby="h-masked" readonly placeholder="원문을 넣으면 이렇게 가린 글이 나옵니다.&#10;&#10;[이름1] 고객님([전화1])께서 환불을 요청하셨습니다."></textarea>
-        <p id="masked-note" class="note" data-app-text="이&nbsp;글을 AI 앱에 붙여넣으세요. 복사하면 대응표에 들어갑니다.">이&nbsp;글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.</p>
+        <p id="masked-note" class="note" data-app-text="이&nbsp;글을 AI 앱에 붙여넣으세요. 복사하거나 공유하면 대응표에 들어갑니다.">이&nbsp;글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.</p>
       </section>
       </div>
 
@@ -183,7 +183,7 @@
         </thead>
         <tbody></tbody>
       </table>
-      <p class="note" id="mapping-empty" data-app-text="아직 없습니다. 가린 글을 복사하면 여기에 쌓입니다. 앱을 닫으면 사라집니다.">아직 없습니다. 가린 글을 복사하면 여기에 쌓입니다. 이&nbsp;탭을 닫으면 사라집니다.</p>
+      <p class="note" id="mapping-empty" data-app-text="아직 없습니다. 가린 글을 복사하거나 공유하면 여기에 쌓입니다. 앱을 닫으면 사라집니다.">아직 없습니다. 가린 글을 복사하면 여기에 쌓입니다. 이&nbsp;탭을 닫으면 사라집니다.</p>
       <!-- Installed app only (src/keep.ts): a phone may close the app while the user is in an AI app -->
       <div class="keep-mapping" id="keep-mapping-wrap" hidden>
         <input id="keep-mapping" type="checkbox" aria-describedby="keep-mapping-hint" />
@@ -229,8 +229,14 @@
       </div>
     </footer>
 
-    <!-- The installed app on a phone (src/app-screen.ts): its two tabs, within the thumb's reach -->
+    <!-- The installed app on a phone (src/app-screen.ts): what to do now, within the thumb's reach, over the two tabs -->
     <div class="app-bottom app-only">
+      <div class="app-actions" id="app-actions">
+        <p class="app-hint" id="app-hint" role="status"></p>
+        <button type="button" id="paste-source" class="primary" hidden>붙여넣기</button>
+        <button type="button" id="share-masked" class="ghost" hidden>공유</button>
+        <button type="button" id="paste-answer" class="primary" hidden>답변 붙여넣기</button>
+      </div>
       <div class="app-tabs" role="tablist" aria-label="화면">
         <button type="button" role="tab" id="tab-mask" aria-controls="panel-mask" aria-selected="true">
           <svg viewBox="12 4 40 54" width="20" height="26" aria-hidden="true"><path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" /><path d="M21 26q4-4 8 0M35 26q4-4 8 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>

@@ -53,7 +53,7 @@ const els = {
 };
 
 /** The installed app on a phone lays the page out as a phone app (src/app-screen.ts) */
-const app = isAppScreen() ? setUpAppScreen() : null;
+const app = isAppScreen() ? setUpAppScreen({ commit: () => commitSession() }) : null;
 /** Where the data stays, in the words of a page or of an app */
 const here = app ? '이\u00a0기기' : '이\u00a0브라우저';
 
