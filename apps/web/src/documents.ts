@@ -236,9 +236,13 @@ function decodeEntities(s: string): string {
   });
 }
 
-/** Paragraphs on their own lines, table cells split by tabs, and no runs of blank lines */
+/** No spaces or tabs at the ends of lines (empty table cells leave them) and no runs of blank lines */
 function tidy(text: string): string {
-  return text.replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '').trimEnd();
+  return text
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\n+/, '')
+    .trimEnd();
 }
 
 /** Builds the text: a paragraph ends a line, and a table cell ends with a tab instead */

@@ -30,9 +30,9 @@ describe('textFromFile on Word files', () => {
     expect((await read('a.docx', makeDocx(body))).text).toBe('이름\t김철수\n주소');
   });
 
-  it('puts a table row on one line with its cells split by tabs', async () => {
+  it('puts a table row on one line with its cells split by tabs, and drops rows of empty cells', async () => {
     const row = (...cells: string[]) => `<w:tr>${cells.map((c) => `<w:tc>${wordParagraph(c)}</w:tc>`).join('')}</w:tr>`;
-    const body = `<w:tbl>${row('이름', '김철수')}${row('전화', '010-1234-5678')}</w:tbl>${wordParagraph('끝')}`;
+    const body = `<w:tbl>${row('', '')}${row('이름', '김철수')}${row('전화', '010-1234-5678')}</w:tbl>${wordParagraph('끝')}`;
     expect((await read('a.docx', makeDocx(body))).text).toBe('이름\t김철수\n전화\t010-1234-5678\n끝');
   });
 
