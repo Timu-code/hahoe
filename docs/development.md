@@ -43,6 +43,9 @@ CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 W
   `public/theme.js`가 첫 화면을 그리기 전에 설치한 앱이면서 터치 화면인지 보고 `data-app`을 붙인다.\
   그러면 단계를 탭 두 개로 나누고, 대응표·설정·정보는 아래에서 올라오는 `<dialog>`로 옮긴다.\
   브라우저 탭과 PC에 설치한 앱의 화면은 그대로다.
+- 원문 칸에서 연 파일의 글은 `src/documents.ts`가 브라우저 안에서 꺼낸다.\
+  DOCX와 HWPX는 XML을 담은 zip이라, `DecompressionStream`으로 풀고 작은 XML 읽기로 글만 모은다.\
+  HWP, PDF, 예전 DOC는 알아보기만 하고 여는 방법을 안내한다.
 - CSP는 GitHub Pages가 헤더를 바꿀 수 없어 `<meta>`로 넣고, 모델 워커는 blob URL로 띄워 이 CSP를 물려받게 한다.
 - 대응표는 탭의 메모리에만 둔다. 설치한 앱에서 사용자가 켤 때만 sessionStorage에도 둔다(`src/keep.ts`).\
   그래서 서비스 워커는 쓰던 탭을 바꾸지 않고, 탭을 모두 닫았다가 다시 열 때 새 버전이 들어온다.
