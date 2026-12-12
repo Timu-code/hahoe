@@ -3,12 +3,13 @@ import {
   detectAll,
   mask,
   MaskSession,
+  placeholdersIn,
   restore,
   type Detector,
   type Source,
   type Span,
 } from '@hahoe/core';
-import { createKoRuleDetector, DEFAULT_TYPES, ko, label, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+import { createKoRuleDetector, DEFAULT_TYPES, ko, label, LABELS, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector } from './model-client';
@@ -226,6 +227,12 @@ function render() {
   renderRestore();
 }
 
+/** Labels Hahoe writes in placeholders ([이름1], [비공개1]) */
+const ourLabels = new Set([...Object.values(LABELS), label('CUSTOM')]);
+/** Whether text holds Hahoe's placeholders, as an AI answer to masked text does */
+const holdsPlaceholders = (text: string) =>
+  [...placeholdersIn(text)].some((p) => ourLabels.has(p.replace(/\d+$/, '')));
+
 function renderRestore() {
   const answer = els.answer.value;
   // Before the first copy, restore with the mapping shown on screen
@@ -235,11 +242,18 @@ function renderRestore() {
   // How many were restored, and the placeholders left as they were
   const unknown = [...new Set(r.unknown)];
   const done = r.restored > 0 ? `${r.restored}곳을 되돌렸습니다.` : '되돌릴 자리표시자가 없습니다.';
+  let warn = unknown.length > 0;
   if (!answer) els.restoreNote.textContent = '';
-  else if (unknown.length) {
+  else if (session.size === 0 && holdsPlaceholders(answer)) {
+    // The mapping is gone: the page was opened again, by a share or after the phone closed it
+    warn = true;
+    els.restoreNote.textContent =
+      '대응표가 비어 있어 되돌리지 못했습니다.' +
+      (installed() && !keepOn() ? ' 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.' : '');
+  } else if (unknown.length) {
     els.restoreNote.textContent = `${r.restored > 0 ? `${done} ` : ''}대응표에 없는 자리표시자는 그대로 두었습니다: ${unknown.join(' ')}`;
   } else els.restoreNote.textContent = done;
-  els.restoreNote.dataset.warn = String(unknown.length > 0);
+  els.restoreNote.dataset.warn = String(warn);
   syncCopyButtons();
 }
 
@@ -554,9 +568,17 @@ else {
   void offlineReady();
   stopModel();
 }
-// Opened by sharing text from another app: mask it right away
+// Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
+// text is masked, and the page scrolls to the result and its copy button.
 void sharedText().then((text) => {
   if (text === null) return;
-  els.source.value = text;
-  void runDetection();
+  if (holdsPlaceholders(text)) {
+    els.answer.value = text;
+    renderRestore();
+    els.restored.closest('section')!.scrollIntoView({ block: 'start' });
+  } else {
+    els.source.value = text;
+    void runDetection();
+    els.masked.closest('section')!.scrollIntoView({ block: 'start' });
+  }
 });

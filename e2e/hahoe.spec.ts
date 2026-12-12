@@ -295,25 +295,40 @@ test('offers to install the app only when the browser can', async ({ page }) => 
   await expect(page.getByRole('link', { name: 'GitHub에서 소스 코드 보기' })).toBeFocused();
 });
 
+/**
+ * Share text to the app as Android does: it posts what is shared to the installed app from outside it,
+ * as this form on a blank page does. The app's own page allows no forms (form-action 'none').
+ * The page must have been opened once, so its service worker takes the post.
+ */
+async function shareFromAnotherApp(page: Page, fields: { title?: string; text: string }) {
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const share = new URL('/share', page.url()).href;
+  await page.goto('about:blank');
+  await page.evaluate(
+    ({ action, fields }) => {
+      const form = Object.assign(document.createElement('form'), { method: 'post', action });
+      for (const [name, value] of Object.entries({ title: '', url: '', ...fields })) {
+        form.append(Object.assign(document.createElement('input'), { name, value }));
+      }
+      document.body.append(form);
+      form.submit();
+    },
+    { action: share, fields },
+  );
+}
+
 test('masks text shared from another app, which never reaches the server', async ({ page, request, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium browsers take shares (share_target); Safari and Firefox never post one');
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await request.post('/__e2e/reset');
-  // Android posts what is shared to the installed app from outside it, as this form on a blank page does.
-  // The app's own page allows no forms (form-action 'none').
-  const share = new URL('/share', page.url()).href;
-  await page.goto('about:blank');
-  await page.evaluate((action) => {
-    const form = Object.assign(document.createElement('form'), { method: 'post', action });
-    const fields = { title: '문의', text: '연락처는 010-1234-5678입니다.', url: '' };
-    for (const [name, value] of Object.entries(fields)) form.append(Object.assign(document.createElement('input'), { name, value }));
-    document.body.append(form);
-    form.submit();
-  }, share);
+  await shareFromAnotherApp(page, { title: '문의', text: '연락처는 010-1234-5678입니다.' });
   await expect(page.locator('#source')).toHaveValue('문의\n연락처는 010-1234-5678입니다.');
   await expect(page.locator('#masked')).toHaveValue('문의\n연락처는 [전화1]입니다.');
+  // The result and its copy button come first, not the text that was shared
+  await expect(page.locator('#copy-masked')).toBeInViewport();
+  await expect(page.locator('#masked')).toBeInViewport();
   expect(new URL(page.url()).hash).toBe('');
   expect(Object.keys(await hits(request))).not.toContain('/share');
 
@@ -515,4 +530,33 @@ test('never keeps the mapping in a browser tab', async ({ page }) => {
   expect(await keptMapping(page)).toBeNull();
   await page.reload();
   await expect(page.locator('#mapping-table tbody tr')).toHaveCount(0);
+});
+
+test('restores an AI answer shared from another app, with the mapping kept across the share', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium browsers take shares (share_target)');
+  await openAsInstalledApp(page);
+  await page.locator('#keep-mapping').check();
+  await maskAndCopyPhone(page);
+
+  await shareFromAnotherApp(page, { text: '[전화1]에 연락하세요.' });
+  await expect(page.locator('#answer')).toHaveValue('[전화1]에 연락하세요.');
+  await expect(page.locator('#restored')).toHaveValue('010-1234-5678에 연락하세요.');
+  await expect(page.locator('#source')).toHaveValue('');
+  await expect(page.locator('#copy-restored')).toBeInViewport();
+  await expect(page.locator('#restored')).toBeInViewport();
+});
+
+test('says why a shared AI answer is not restored once the mapping is gone', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium browsers take shares (share_target)');
+  await openAsInstalledApp(page);
+  await maskAndCopyPhone(page);
+
+  // Not kept: the share opens the page again, without the mapping
+  await shareFromAnotherApp(page, { text: '[전화1]에 연락하세요.' });
+  await expect(page.locator('#answer')).toHaveValue('[전화1]에 연락하세요.');
+  await expect(page.locator('#restored')).toHaveValue('[전화1]에 연락하세요.');
+  await expect(page.locator('#restore-note')).toHaveText(
+    '대응표가 비어 있어 되돌리지 못했습니다. 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.',
+  );
+  await expect(page.locator('#restore-note')).toHaveAttribute('data-warn', 'true');
 });

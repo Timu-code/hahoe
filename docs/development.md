@@ -37,7 +37,8 @@ CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 W
   아이콘은 `node scripts/app-icons.mjs`가 로고를 그려 `public/icons/`에 만든다.
 - 안드로이드 공유 메뉴로 받은 글은 POST로 오고, 서비스 워커만 이 요청에 답한다.\
   GET으로 받으면 글이 주소와 방문 기록에 남기 때문이다.\
-  서비스 워커는 글을 저장하지 않고, 페이지를 `#shared`로 열어 요청이 오면 넘긴다(`src/share.ts`).
+  서비스 워커는 글을 저장하지 않고, 페이지를 `#shared`로 열어 요청이 오면 넘긴다(`src/share.ts`).\
+  받은 글에 Hahoe의 자리표시자가 있으면 AI 답변으로 보고 되돌리고, 없으면 가린다.
 - CSP는 GitHub Pages가 헤더를 바꿀 수 없어 `<meta>`로 넣고, 모델 워커는 blob URL로 띄워 이 CSP를 물려받게 한다.
 - 대응표는 탭의 메모리에만 둔다. 설치한 앱에서 사용자가 켤 때만 sessionStorage에도 둔다(`src/keep.ts`).\
   그래서 서비스 워커는 쓰던 탭을 바꾸지 않고, 탭을 모두 닫았다가 다시 열 때 새 버전이 들어온다.
