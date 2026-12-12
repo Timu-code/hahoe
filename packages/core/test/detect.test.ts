@@ -9,6 +9,74 @@ const span = (start: number, end: number, type: string, source: Span['source'], 
   score,
 });
 
+const PRIORITY = { user: 3, rule: 2, model: 1 };
+
+/** How mergeSpans compares spans below its size limit: each span against every kept one */
+function mergeByPairs(spans: readonly Span[]): Span[] {
+  const sorted = spans
+    .filter((s) => s.end > s.start)
+    .sort(
+      (a, b) =>
+        PRIORITY[b.source] - PRIORITY[a.source] ||
+        b.score - a.score ||
+        b.end - b.start - (a.end - a.start) ||
+        a.start - b.start,
+    );
+  const kept: Span[] = [];
+  for (const s of sorted) if (kept.every((k) => s.end <= k.start || s.start >= k.end)) kept.push(s);
+  return kept.sort((a, b) => a.start - b.start);
+}
+
+/** How spreadSpans searches below its size limit: once per value with indexOf */
+function spreadByIndexOf(text: string, spans: readonly Span[]): Span[] {
+  const covered = new Uint8Array(text.length);
+  const best = new Map<string, Span>();
+  for (const s of spans) {
+    covered.fill(1, s.start, s.end);
+    const value = text.slice(s.start, s.end);
+    const had = best.get(value);
+    const stronger = had && (PRIORITY[s.source] - PRIORITY[had.source] || s.score - had.score) > 0;
+    if ([...value].length > 1 && (!had || stronger)) best.set(value, s);
+  }
+  const copies: Span[] = [];
+  for (const [value, from] of [...best].sort(([a], [b]) => b.length - a.length)) {
+    for (let i = text.indexOf(value); i !== -1; i = text.indexOf(value, i + 1)) {
+      const end = i + value.length;
+      if (covered.subarray(i, end).includes(1)) continue;
+      if (i > 0 && /[\p{L}\p{N}]/u.test(text[i - 1]!)) continue;
+      const latin = /[\p{Script=Latin}\p{N}]/u;
+      if (end < text.length && latin.test(text[end]!) && latin.test(value[value.length - 1]!)) continue;
+      covered.fill(1, i, end);
+      copies.push({ ...from, start: i, end });
+    }
+  }
+  return [...spans, ...copies].sort((a, b) => a.start - b.start);
+}
+
+/** Small seeded generator, so a failing case can be run again */
+function random(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A long text with many values: random words, with random spans that mostly overlap one another */
+function longText(seed: number) {
+  const next = random(seed);
+  const pick = (n: number, from: string) => Array.from({ length: n }, () => from[Math.floor(next() * from.length)]).join('');
+  const text = pick(40_000, '가나다ab12 ');
+  const sources: Span['source'][] = ['user', 'rule', 'model'];
+  const spans = Array.from({ length: 3000 }, () => {
+    const start = Math.floor(next() * (text.length - 8));
+    const end = start + 1 + Math.floor(next() * 6);
+    return span(start, end, 'NAME', sources[Math.floor(next() * 3)]!, Math.round(next() * 10) / 10);
+  });
+  return { text, spans };
+}
+
 describe('mergeSpans', () => {
   it('keeps user > rule > model when spans overlap', () => {
     const merged = mergeSpans([span(0, 5, 'NAME', 'model', 0.99), span(2, 8, 'PHONE', 'rule'), span(10, 12, 'X', 'user')]);
@@ -22,6 +90,10 @@ describe('mergeSpans', () => {
 
   it('drops empty spans', () => {
     expect(mergeSpans([span(3, 3, 'A', 'rule')])).toEqual([]);
+  });
+  it('keeps the same spans when there are too many to compare pairwise', () => {
+    const { spans } = longText(2);
+    expect(mergeSpans(spans)).toEqual(mergeByPairs(spans));
   });
 });
 
@@ -80,6 +152,13 @@ describe('spreadSpans', () => {
     const text = '김민, 김민지. 다시 김민지';
     const spread = spreadSpans(text, [span(0, 2, 'NAME', 'model'), span(4, 7, 'NAME', 'model')]);
     expect(masked(text, spread)).toEqual(['김민', '김민지', '김민지']);
+  });
+  it('finds the same copies in one pass when a long text has many values', () => {
+    for (const seed of [3, 4]) {
+      const { text, spans } = longText(seed);
+      const merged = mergeSpans(spans);
+      expect(spreadSpans(text, merged)).toEqual(spreadByIndexOf(text, merged));
+    }
   });
 });
 
