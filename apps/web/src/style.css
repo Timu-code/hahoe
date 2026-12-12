@@ -1198,3 +1198,218 @@ footer {
 .preview:has(mark:focus-visible) + .hint .hint-keys {
   display: inline;
 }
+
+/*
+ * The installed app on a phone (src/app-screen.ts). public/theme.js sets data-app before the first paint.
+ * The page in a browser tab never shows these parts, and the app leaves out what only the page needs.
+ */
+
+/* The steps take no box on the page, so all four share its grid; in the app each tab holds two */
+.steps {
+  display: contents;
+}
+
+:root:not([data-app]) .app-only,
+:root[data-app] .web-only {
+  display: none;
+}
+
+:root[data-app] body {
+  max-width: 640px;
+  /* Clear of the tabs at the bottom, which run under the home indicator */
+  padding: env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom));
+}
+
+:root[data-app] .top {
+  padding-top: 12px;
+}
+
+:root[data-app] .wordmark {
+  font-size: 19px;
+}
+
+:root[data-app] .wordmark .logo {
+  width: 28px;
+  height: 28px;
+}
+
+/* How many values the mapping holds, on the button that opens it */
+.badge {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--ochre);
+  color: var(--ochre-ink);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge[hidden] {
+  display: none;
+}
+
+/* One tab's two steps, one under the other at any width */
+:root[data-app] .grid,
+:root[data-app] .steps {
+  display: block;
+}
+
+:root[data-app] .steps[hidden] {
+  display: none;
+}
+
+:root[data-app] .pane.mine {
+  padding: 20px 0 28px;
+}
+
+:root[data-app] .pane.ai {
+  margin-inline: -16px;
+  padding: 20px 16px 28px;
+  border-radius: 0;
+}
+
+/* The tabs at the bottom */
+:root[data-app] .app-bottom {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.app-tabs {
+  display: flex;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.app-tabs [role='tab'] {
+  flex: 1 1 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px 0 6px;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* The chosen tab: its icon on a soft pill, as on the phone's own tab bars */
+.app-tabs svg {
+  box-sizing: content-box;
+  width: auto;
+  height: 22px;
+  padding: 3px 18px;
+  border-radius: 14px;
+}
+
+.app-tabs [aria-selected='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.app-tabs [aria-selected='true'] svg {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.app-tabs [role='tab']:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Sheets that come up from the bottom, over a dimmed page */
+.sheet {
+  width: 100%;
+  max-width: 640px;
+  max-height: min(88dvh, 100% - 48px);
+  margin: auto auto 0;
+  padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.sheet[open] {
+  animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(32px);
+    opacity: 0.4;
+  }
+}
+
+.sheet::backdrop {
+  background: rgb(10 12 24 / 0.55);
+}
+
+/* The page under an open sheet stays put */
+:root:has(.sheet[open]) {
+  overflow: hidden;
+}
+
+/* The sheet's title and its close button stay in view while it scrolls */
+.sheet .pane-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -16px 4px;
+  padding: 12px 8px 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.sheet .mapping {
+  margin-top: 0;
+}
+
+.sheet .hero {
+  padding: 16px 0 8px;
+}
+
+.sheet footer {
+  margin-top: 24px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sheet .colophon {
+  margin-top: 24px;
+}
+
+/* A row in the settings: a name and its control, or a way to another sheet */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+}
+
+#settings-options {
+  padding-bottom: 16px;
+}
+
+#settings-options .model-switch {
+  margin-top: 8px;
+}

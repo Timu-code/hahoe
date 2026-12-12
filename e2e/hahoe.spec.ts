@@ -477,6 +477,23 @@ async function openAsInstalledApp(page: Page) {
   await page.goto('/');
 }
 
+/** The installed app on a phone lays the page out as a phone app (src/app-screen.ts) */
+const onAppScreen = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute('data-app'));
+
+/** The mapping and its settings: under the steps on the page, on a sheet in the app on a phone */
+async function openMapping(page: Page) {
+  if (await onAppScreen(page)) await page.click('#open-mapping');
+}
+
+async function closeMapping(page: Page) {
+  if (await onAppScreen(page)) await page.click('#mapping-sheet .sheet-close');
+}
+
+/** The steps to mask or to restore: one page, or one tab each in the app on a phone */
+async function showSteps(page: Page, tab: 'mask' | 'restore') {
+  if (await onAppScreen(page)) await page.click(`#tab-${tab}`);
+}
+
 async function maskAndCopyPhone(page: Page) {
   await page.fill('#source', '연락처는 010-1234-5678입니다.');
   await expect(page.locator('#masked')).toHaveValue('연락처는 [전화1]입니다.');
@@ -489,8 +506,10 @@ const keptMapping = (page: Page) => page.evaluate(() => sessionStorage.getItem('
 test('keeps the mapping when the installed app opens again, only once asked to', async ({ page }) => {
   await openAsInstalledApp(page);
   const keep = page.locator('#keep-mapping');
+  await openMapping(page);
   await expect(keep).toBeVisible();
   await expect(keep).not.toBeChecked();
+  await closeMapping(page);
 
   // Off by default: opening again loses the mapping, as in a browser tab
   await maskAndCopyPhone(page);
@@ -499,20 +518,29 @@ test('keeps the mapping when the installed app opens again, only once asked to',
   await expect(page.locator('#mapping-table tbody tr')).toHaveCount(0);
 
   // On: the mapping is there after the app opens again, and restores the answer
+  await openMapping(page);
   await keep.check();
+  await closeMapping(page);
   await maskAndCopyPhone(page);
   await page.reload();
+  await openMapping(page);
   await expect(keep).toBeChecked();
   await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+  await closeMapping(page);
+  await showSteps(page, 'restore');
   await page.fill('#answer', '[전화1]에 연락하세요.');
   await expect(page.locator('#restored')).toHaveValue('010-1234-5678에 연락하세요.');
 
   // Starting over and turning it off both remove what was kept
+  await openMapping(page);
   await page.click('#reset');
   await page.click('#reset-yes');
   expect(await keptMapping(page)).toBeNull();
+  await closeMapping(page);
+  await showSteps(page, 'mask');
   await maskAndCopyPhone(page);
   expect(await keptMapping(page)).toContain('010-1234-5678');
+  await openMapping(page);
   await keep.uncheck();
   expect(await keptMapping(page)).toBeNull();
   await page.reload();
@@ -535,7 +563,9 @@ test('never keeps the mapping in a browser tab', async ({ page }) => {
 test('restores an AI answer shared from another app, with the mapping kept across the share', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium browsers take shares (share_target)');
   await openAsInstalledApp(page);
+  await openMapping(page);
   await page.locator('#keep-mapping').check();
+  await closeMapping(page);
   await maskAndCopyPhone(page);
 
   await shareFromAnotherApp(page, { text: '[전화1]에 연락하세요.' });
@@ -559,4 +589,56 @@ test('says why a shared AI answer is not restored once the mapping is gone', asy
     '대응표가 비어 있어 되돌리지 못했습니다. 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.',
   );
   await expect(page.locator('#restore-note')).toHaveAttribute('data-warn', 'true');
+});
+
+// The installed app on a phone (src/app-screen.ts)
+test.describe('the installed app on a phone', () => {
+  test.skip(({ isMobile }) => !isMobile, 'the app screen is for touch screens: only the android and iphone projects emulate one');
+
+  test.beforeEach(async ({ page }) => {
+    await openAsInstalledApp(page);
+    // A phone's browser reports a touch screen; an emulated one may not, and then the page keeps its layout
+    test.skip(!(await onAppScreen(page)), 'this browser emulates the phone without a coarse pointer');
+  });
+
+  test('shows the two steps of each tab, with the notes and settings on sheets', async ({ page }) => {
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    await expect(page.locator('.hero')).toBeHidden();
+    await expect(page.locator('footer')).toBeHidden();
+    await expect(page.locator('#tab-mask')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#source')).toBeVisible();
+    await expect(page.locator('#answer')).toBeHidden();
+    await expect(page.locator('#masked-note')).toHaveText('이\u00a0글을 AI 앱에 붙여넣으세요. 복사하면 대응표에 들어갑니다.');
+    expect(await fits()).toBe(true);
+
+    await page.tap('#tab-restore');
+    await expect(page.locator('#tab-restore')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#answer')).toBeVisible();
+    await expect(page.locator('#source')).toBeHidden();
+
+    // The mapping, the settings and the notes come up from the bottom, and Escape puts them away
+    await page.tap('#open-mapping');
+    await expect(page.locator('#mapping-sheet')).toBeVisible();
+    await expect(page.locator('#mapping-empty')).toHaveText('아직 없습니다. 가린 글을 복사하면 여기에 쌓입니다. 앱을 닫으면 사라집니다.');
+    await expect(page.locator('#keep-mapping')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mapping-sheet')).toBeHidden();
+
+    await page.tap('#open-settings');
+    await expect(page.locator('#use-model')).toBeVisible();
+    await expect(page.locator('#dictionary')).toBeVisible();
+    await page.tap('#theme');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.tap('#open-info');
+    await expect(page.locator('#hero-title')).toBeVisible();
+    // Links leave the app in a new window, so the mapping in memory stays
+    await expect(page.locator('#info-sheet a[href="privacy.html"]')).toHaveAttribute('target', '_blank');
+    await expect(page.locator('#info-sheet a[href="https://github.com/Timu-code/hahoe"]')).toBeVisible();
+    await page.locator('#info-sheet .sheet-close').tap();
+    await expect(page.locator('#info-sheet')).toBeHidden();
+    await expect(page.locator('#settings-sheet')).toBeVisible();
+    await page.locator('#settings-sheet .sheet-close').tap();
+    await expect(page.locator('#settings-sheet')).toBeHidden();
+    expect(await fits()).toBe(true);
+  });
 });
