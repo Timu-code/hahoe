@@ -600,6 +600,12 @@ textarea[aria-busy='true'] {
   transition: opacity 0.15s 0.3s;
 }
 
+/* A file held over the source box */
+textarea[data-drop] {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
 /* Buttons */
 
 button {

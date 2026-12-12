@@ -11,6 +11,7 @@ import {
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, LABELS, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
 import { isAppScreen, setUpAppScreen } from './app-screen';
+import { MAX_FILE_BYTES, textFromFile, UnreadableFile, type Unreadable } from './documents';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector } from './model-client';
@@ -25,6 +26,9 @@ const els = {
   source: byId<HTMLTextAreaElement>('source'),
   example: byId<HTMLButtonElement>('example'),
   clearSource: byId<HTMLButtonElement>('clear-source'),
+  openFile: byId<HTMLButtonElement>('open-file'),
+  fileInput: byId<HTMLInputElement>('file-input'),
+  sourceNote: byId('source-note'),
   types: byId('types'),
   typesDefault: byId<HTMLButtonElement>('types-default'),
   optionsMeta: byId('options-meta'),
@@ -488,11 +492,73 @@ els.masked.addEventListener('copy', commitSession);
 els.copyRestored.addEventListener('click', () => void copy(els.restored, els.copyRestored, '되돌린 답변을 복사했습니다'));
 els.example.addEventListener('click', () => {
   els.source.value = EXAMPLE;
+  noteSource('');
   void runDetection();
 });
 els.clearSource.addEventListener('click', () => {
   els.source.value = '';
+  noteSource('');
   void runDetection();
+});
+
+/** What the note under the source box says when a file gives no text */
+const UNREADABLE: Record<Unreadable, string> = {
+  hwp: 'HWP 파일은 아직 읽지 못합니다. 한글에서 HWPX로 저장해 열거나, 글을 복사해 붙여넣으세요.',
+  pdf: 'PDF 파일은 아직 읽지 못합니다. 글을 복사해 붙여넣으세요.',
+  doc: '예전 Word 파일(DOC)은 읽지 못합니다. Word에서 DOCX로 저장해 여세요.',
+  broken: '파일을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일일 수 있습니다.',
+  'too-big': `파일이 너무 큽니다. ${MAX_FILE_BYTES / 1024 / 1024}MB까지 열 수 있습니다.`,
+  unknown: 'DOCX, HWPX, 텍스트 파일만 열 수 있습니다.',
+};
+/** Long texts take the model a while; above this many characters the note says so */
+const LONG_TEXT = 20_000;
+
+/** The note under the source box about the file opened last, also read out. Editing the text clears it. */
+function noteSource(message: string, warn = false) {
+  els.sourceNote.textContent = message;
+  els.sourceNote.dataset.warn = String(warn);
+  els.sourceNote.hidden = !message;
+  if (message) announce(message);
+}
+
+/** Reads the text out of a document in this browser and masks it like pasted text */
+async function openFile(file: File) {
+  try {
+    if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const { text } = await textFromFile({ name: file.name, type: file.type, bytes });
+    if (!text.trim()) return noteSource('꺼낼 글이 없습니다. 글자 대신 그림으로 된 문서일 수 있습니다.', true);
+    els.source.value = text;
+    app?.show('mask');
+    void runDetection();
+    const long = text.length > LONG_TEXT ? ' 글이 길어 찾는 데 시간이 걸립니다.' : '';
+    noteSource(`${file.name}에서 글 ${text.length.toLocaleString('ko-KR')}자를 꺼냈습니다.${long}`);
+  } catch (err) {
+    if (!(err instanceof UnreadableFile)) console.error(err);
+    noteSource(UNREADABLE[err instanceof UnreadableFile ? err.reason : 'broken'], true);
+  }
+}
+
+els.openFile.addEventListener('click', () => els.fileInput.click());
+els.fileInput.addEventListener('change', () => {
+  const file = els.fileInput.files?.[0];
+  els.fileInput.value = ''; // so the same file can be opened again
+  if (file) void openFile(file);
+});
+els.source.addEventListener('input', () => noteSource(''));
+// A file dropped on the source box opens like one picked with the button
+els.source.addEventListener('dragover', (e) => {
+  if (!e.dataTransfer?.types.includes('Files')) return;
+  e.preventDefault();
+  els.source.dataset.drop = '';
+});
+for (const type of ['dragleave', 'dragend']) els.source.addEventListener(type, () => delete els.source.dataset.drop);
+els.source.addEventListener('drop', (e) => {
+  delete els.source.dataset.drop;
+  const file = e.dataTransfer?.files[0];
+  if (!file) return;
+  e.preventDefault();
+  void openFile(file);
 });
 function resetMapping() {
   committed = new MaskSession(ko);

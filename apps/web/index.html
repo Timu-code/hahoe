@@ -91,6 +91,9 @@
         <div class="pane-head">
           <h2 id="h-source"><span class="step">1</span>원문</h2>
           <div class="actions">
+            <button type="button" id="open-file" class="ghost" title="DOCX, HWPX, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.">파일 열기</button>
+            <!-- No accept list, so an HWP or PDF file can still be picked and the page can say how to open it -->
+            <input type="file" id="file-input" hidden />
             <button type="button" id="example" class="ghost">예시</button>
             <button type="button" id="clear-source" class="ghost">지우기</button>
           </div>
@@ -98,6 +101,7 @@
         <!-- Every box with personal data has autocomplete="off": without it Firefox keeps the text across a
              reload, and browsers may keep it to restore a closed tab -->
         <textarea id="source" autocomplete="off" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."></textarea>
+        <p id="source-note" class="note" hidden></p>
         <details class="options">
           <summary>탐지 모델, 가릴 종류, 항상 가릴 말 <span id="options-meta" class="summary-meta"></span></summary>
           <div class="model-switch">
