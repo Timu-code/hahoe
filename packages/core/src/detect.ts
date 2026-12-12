@@ -1,6 +1,12 @@
+import { occurrences } from './occurrences';
 import type { Detector, Source, Span } from './types';
 
 const PRIORITY: Record<Source, number> = { user: 3, rule: 2, model: 1 };
+
+/** Above this many spans, marking covered characters beats comparing each span with every kept one */
+const MARK_COVERED = 256;
+/** Above this many values × characters, one pass over the text beats one search per value */
+const ONE_PASS = 10_000_000;
 
 /**
  * Keep one span wherever spans overlap.
@@ -17,8 +23,18 @@ export function mergeSpans(spans: readonly Span[]): Span[] {
         a.start - b.start,
     );
   const kept: Span[] = [];
-  for (const s of sorted) {
-    if (kept.every((k) => s.end <= k.start || s.start >= k.end)) kept.push(s);
+  if (sorted.length <= MARK_COVERED) {
+    for (const s of sorted) {
+      if (kept.every((k) => s.end <= k.start || s.start >= k.end)) kept.push(s);
+    }
+  } else {
+    // A long text with many finds: comparing every pair would grow with the square of the finds
+    const covered = new Uint8Array(sorted.reduce((max, s) => Math.max(max, s.end), 0));
+    for (const s of sorted) {
+      if (covered.subarray(s.start, s.end).includes(1)) continue;
+      covered.fill(1, s.start, s.end);
+      kept.push(s);
+    }
   }
   return kept.sort((a, b) => a.start - b.start);
 }
@@ -45,16 +61,21 @@ export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
     if ([...value].length > 1 && (!had || stronger(s, had))) best.set(value, s);
   }
   const copies: Span[] = [];
-  for (const [value, from] of [...best].sort(([a], [b]) => b.length - a.length)) {
-    for (let i = text.indexOf(value); i !== -1; i = text.indexOf(value, i + 1)) {
-      const end = i + value.length;
-      if (covered.subarray(i, end).includes(1)) continue;
-      if (i > 0 && before.test(text[i - 1]!)) continue;
-      if (end < text.length && after.test(text[end]!) && after.test(value[value.length - 1]!)) continue;
-      covered.fill(1, i, end);
-      copies.push({ ...from, start: i, end });
-    }
-  }
+  const copy = (value: string, from: Span, i: number) => {
+    const end = i + value.length;
+    if (covered.subarray(i, end).includes(1)) return;
+    if (i > 0 && before.test(text[i - 1]!)) return;
+    if (end < text.length && after.test(text[end]!) && after.test(value[value.length - 1]!)) return;
+    covered.fill(1, i, end);
+    copies.push({ ...from, start: i, end });
+  };
+  const order = [...best].sort(([a], [b]) => b.length - a.length);
+  // A long text with many values: searching it once per value would grow with the square of its length
+  const found = order.length * text.length > ONE_PASS ? occurrences(text, order.map(([value]) => value)) : undefined;
+  order.forEach(([value, from], vi) => {
+    if (found) for (const i of found[vi]!) copy(value, from, i);
+    else for (let i = text.indexOf(value); i !== -1; i = text.indexOf(value, i + 1)) copy(value, from, i);
+  });
   return [...spans, ...copies].sort((a, b) => a.start - b.start);
 }
 
