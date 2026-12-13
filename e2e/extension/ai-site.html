@@ -13,7 +13,7 @@
       - gemini.google.com: the editor leaves the paste to the browser, as a plain contenteditable does
       Every page also has a plain textarea, one inside a web component, and an answer with two copy buttons like the sites have:
       one writes plain text with the Clipboard API, the other text and HTML.
-      Files come in by paste, drop or a file input.
+      Files come in by paste, drop, a file input in the page, or one the page opens its picker from without putting it in the page.
     -->
     <div id="editor" contenteditable="true" aria-label="chat box"></div>
     <textarea id="plain" aria-label="plain text box"></textarea>
@@ -24,6 +24,7 @@
     <button id="copy-markdown" type="button">copy Markdown</button>
     <button id="copy-command" type="button">copy with a command</button>
     <input id="upload" type="file" multiple aria-label="upload" />
+    <button id="attach" type="button">attach</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -100,6 +101,13 @@
       window.addEventListener('paste', (e) => keep(e.clipboardData?.files), true);
       window.addEventListener('drop', (e) => keep(e.dataTransfer?.files), true);
       document.getElementById('upload').addEventListener('change', (e) => keep(e.target.files));
+      // Like sites that open their file picker from an input made for it and never put in the page
+      document.getElementById('attach').onclick = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.onchange = () => keep(input.files);
+        input.click();
+      };
 
       const editor = document.getElementById('editor');
       const insertAtCaret = (text) => {

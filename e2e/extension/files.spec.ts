@@ -50,6 +50,16 @@ test('masks files picked with the site file picker, and lets those it cannot rea
   await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: 점.png');
   // The input holds the masked copy, so the page never reads the original from it
   expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => [...i.files!].map((f) => f.name))).toEqual(['고객 (가림).txt', '점.png']);
+
+  // A picker opened from an input the page never put in it
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#attach');
+  await (await chooser).setFiles(await onDisk(testInfo, { '메모.txt': '새 번호 010-9999-8888' }));
+  const [, , memo] = await received(page, 3);
+  expect(memo!.name).toBe('메모 (가림).txt');
+  expect(new TextDecoder().decode(memo!.bytes)).toBe('새 번호 [전화2]');
+  // Hahoe put that input into the page for the pick, and took it out again
+  await expect.poll(() => page.locator('[data-hahoe-picker]').count()).toBe(0);
 });
 
 test('uploads none of the files when one it should mask cannot be read', async ({ page }, testInfo) => {

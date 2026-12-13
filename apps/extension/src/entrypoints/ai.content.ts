@@ -18,6 +18,7 @@ import { placeholdersIn } from '@hahoe/core';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
 import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
+import { disconnectPicker, PICKER } from '../lib/picker';
 import { preview, previewKeys } from '../lib/preview';
 import { siteOf, SITES } from '../lib/sites';
 import { watchSite, watchSwitch } from '../lib/store';
@@ -269,6 +270,18 @@ export default defineContentScript({
         true,
       );
 
+      // A file input put into the page only for its picker goes once the pick is over (lib/picker.ts).
+      // Before the listener below, which may stop the change event.
+      for (const type of ['change', 'cancel']) {
+        window.addEventListener(
+          type,
+          (e) => {
+            const input = realTarget(e);
+            if (e.isTrusted && input instanceof HTMLInputElement && input.hasAttribute(PICKER)) setTimeout(() => disconnectPicker(input));
+          },
+          true,
+        );
+      }
       // A pick fires input, then change. The first one the page would hear is stopped, and the input
       // emptied at once, so the page cannot read the originals from it; the other is stopped too.
       const held = new Set<HTMLInputElement>();
