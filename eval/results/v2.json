@@ -1,0 +1,688 @@
+[
+  {
+    "mode": "규칙만",
+    "occurrences": [
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "Qv8#nT3wLp",
+        "start": 95,
+        "end": 105,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "IP_ADDRESS",
+        "value": "10.20.3.14",
+        "start": 106,
+        "end": 116,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "sk-proj-…",
+        "start": 142,
+        "end": 198,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "AKIAK3MS…",
+        "start": 217,
+        "end": 237,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "gIOVjo6m…",
+        "start": 260,
+        "end": 300,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "SECRET",
+        "value": "9cc50594…",
+        "start": 111,
+        "end": 151,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "NAME",
+        "value": "윤하은",
+        "start": 211,
+        "end": 214,
+        "status": "missed"
+      },
+      {
+        "doc": "curl-request",
+        "type": "PHONE",
+        "value": "010-3381-2274",
+        "start": 225,
+        "end": 238,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "EMAIL",
+        "value": "haeun.yo…",
+        "start": 249,
+        "end": 271,
+        "status": "caught"
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "SECRET",
+        "value": "ghp_w3ta…",
+        "start": 295,
+        "end": 335,
+        "status": "caught"
+      },
+      {
+        "doc": "service-account",
+        "type": "SECRET",
+        "value": "-----BEG…",
+        "start": 182,
+        "end": 414,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "EMAIL",
+        "value": "kim.dohy…",
+        "start": 63,
+        "end": 85,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "IP_ADDRESS",
+        "value": "211.36.142.77",
+        "start": 100,
+        "end": 113,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "SECRET",
+        "value": "eyJhbGci…",
+        "start": 156,
+        "end": 279,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "SECRET",
+        "value": "sEUv7GEs…",
+        "start": 322,
+        "end": 354,
+        "status": "caught"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "NAME",
+        "value": "박서진",
+        "start": 21,
+        "end": 24,
+        "status": "missed"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "SECRET",
+        "value": "xoxb-730…",
+        "start": 99,
+        "end": 150,
+        "status": "caught"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "SECRET",
+        "value": "sk_live_…",
+        "start": 167,
+        "end": 199,
+        "status": "caught"
+      },
+      {
+        "doc": "model-download",
+        "type": "SECRET",
+        "value": "hf_pWOdr…",
+        "start": 52,
+        "end": 89,
+        "status": "caught"
+      }
+    ],
+    "falsePositives": []
+  },
+  {
+    "mode": "모델만",
+    "occurrences": [
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "Qv8#nT3wLp",
+        "start": 95,
+        "end": 105,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "IP_ADDRESS",
+        "value": "10.20.3.14",
+        "start": 106,
+        "end": 116,
+        "status": "partial"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "sk-proj-…",
+        "start": 142,
+        "end": 198,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "AKIAK3MS…",
+        "start": 217,
+        "end": 237,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "gIOVjo6m…",
+        "start": 260,
+        "end": 300,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "SECRET",
+        "value": "9cc50594…",
+        "start": 111,
+        "end": 151,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "NAME",
+        "value": "윤하은",
+        "start": 211,
+        "end": 214,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "PHONE",
+        "value": "010-3381-2274",
+        "start": 225,
+        "end": 238,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "EMAIL",
+        "value": "haeun.yo…",
+        "start": 249,
+        "end": 271,
+        "status": "caught"
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "SECRET",
+        "value": "ghp_w3ta…",
+        "start": 295,
+        "end": 335,
+        "status": "caught"
+      },
+      {
+        "doc": "service-account",
+        "type": "SECRET",
+        "value": "-----BEG…",
+        "start": 182,
+        "end": 414,
+        "status": "partial"
+      },
+      {
+        "doc": "session-log",
+        "type": "EMAIL",
+        "value": "kim.dohy…",
+        "start": 63,
+        "end": 85,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "IP_ADDRESS",
+        "value": "211.36.142.77",
+        "start": 100,
+        "end": 113,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "SECRET",
+        "value": "eyJhbGci…",
+        "start": 156,
+        "end": 279,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "SECRET",
+        "value": "sEUv7GEs…",
+        "start": 322,
+        "end": 354,
+        "status": "caught"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "NAME",
+        "value": "박서진",
+        "start": 21,
+        "end": 24,
+        "status": "caught"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "SECRET",
+        "value": "xoxb-730…",
+        "start": 99,
+        "end": 150,
+        "status": "partial"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "SECRET",
+        "value": "sk_live_…",
+        "start": 167,
+        "end": 199,
+        "status": "caught"
+      },
+      {
+        "doc": "model-download",
+        "type": "SECRET",
+        "value": "hf_pWOdr…",
+        "start": 52,
+        "end": 89,
+        "status": "partial"
+      }
+    ],
+    "falsePositives": [
+      {
+        "doc": "curl-request",
+        "type": "URL",
+        "value": "https://…",
+        "start": 40,
+        "end": 80
+      },
+      {
+        "doc": "curl-request",
+        "type": "NAME",
+        "value": "Bearer",
+        "start": 104,
+        "end": 110
+      },
+      {
+        "doc": "curl-request",
+        "type": "GENERIC_ID",
+        "value": "TS-2024-BLK",
+        "start": 290,
+        "end": 301
+      },
+      {
+        "doc": "curl-request",
+        "type": "USER_ID",
+        "value": "req_8f3a…",
+        "start": 358,
+        "end": 378
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "EMAIL",
+        "value": "checkout@",
+        "start": 120,
+        "end": 129
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "URL",
+        "value": "https://x-",
+        "start": 154,
+        "end": 164
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "EMAIL",
+        "value": "@github.com",
+        "start": 204,
+        "end": 215
+      },
+      {
+        "doc": "service-account",
+        "type": "CARD_NUMBER",
+        "value": "e4e732e8…",
+        "start": 121,
+        "end": 161
+      },
+      {
+        "doc": "service-account",
+        "type": "USER_ID",
+        "value": "token_uri",
+        "start": 494,
+        "end": 503
+      },
+      {
+        "doc": "service-account",
+        "type": "URL",
+        "value": "https://…",
+        "start": 507,
+        "end": 542
+      },
+      {
+        "doc": "tutorial-stand-ins",
+        "type": "GENERIC_ID",
+        "value": "AKIAIOSF…",
+        "start": 120,
+        "end": 140
+      },
+      {
+        "doc": "tutorial-stand-ins",
+        "type": "EMAIL",
+        "value": "password…",
+        "start": 180,
+        "end": 198
+      },
+      {
+        "doc": "tutorial-stand-ins",
+        "type": "USER_ID",
+        "value": "sha256",
+        "start": 322,
+        "end": 328
+      },
+      {
+        "doc": "tutorial-stand-ins",
+        "type": "SECRET",
+        "value": "3f9c2a7e…",
+        "start": 329,
+        "end": 393
+      },
+      {
+        "doc": "model-download",
+        "type": "SECRET",
+        "value": "hf",
+        "start": 118,
+        "end": 120
+      },
+      {
+        "doc": "model-download",
+        "type": "SECRET",
+        "value": "hf",
+        "start": 141,
+        "end": 143
+      }
+    ]
+  },
+  {
+    "mode": "규칙+모델",
+    "occurrences": [
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "Qv8#nT3wLp",
+        "start": 95,
+        "end": 105,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "IP_ADDRESS",
+        "value": "10.20.3.14",
+        "start": 106,
+        "end": 116,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "sk-proj-…",
+        "start": 142,
+        "end": 198,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "AKIAK3MS…",
+        "start": 217,
+        "end": 237,
+        "status": "caught"
+      },
+      {
+        "doc": "env-file",
+        "type": "SECRET",
+        "value": "gIOVjo6m…",
+        "start": 260,
+        "end": 300,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "SECRET",
+        "value": "9cc50594…",
+        "start": 111,
+        "end": 151,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "NAME",
+        "value": "윤하은",
+        "start": 211,
+        "end": 214,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "PHONE",
+        "value": "010-3381-2274",
+        "start": 225,
+        "end": 238,
+        "status": "caught"
+      },
+      {
+        "doc": "curl-request",
+        "type": "EMAIL",
+        "value": "haeun.yo…",
+        "start": 249,
+        "end": 271,
+        "status": "caught"
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "SECRET",
+        "value": "ghp_w3ta…",
+        "start": 295,
+        "end": 335,
+        "status": "caught"
+      },
+      {
+        "doc": "service-account",
+        "type": "SECRET",
+        "value": "-----BEG…",
+        "start": 182,
+        "end": 414,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "EMAIL",
+        "value": "kim.dohy…",
+        "start": 63,
+        "end": 85,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "IP_ADDRESS",
+        "value": "211.36.142.77",
+        "start": 100,
+        "end": 113,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "SECRET",
+        "value": "eyJhbGci…",
+        "start": 156,
+        "end": 279,
+        "status": "caught"
+      },
+      {
+        "doc": "session-log",
+        "type": "SECRET",
+        "value": "sEUv7GEs…",
+        "start": 322,
+        "end": 354,
+        "status": "caught"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "NAME",
+        "value": "박서진",
+        "start": 21,
+        "end": 24,
+        "status": "caught"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "SECRET",
+        "value": "xoxb-730…",
+        "start": 99,
+        "end": 150,
+        "status": "caught"
+      },
+      {
+        "doc": "slack-bot",
+        "type": "SECRET",
+        "value": "sk_live_…",
+        "start": 167,
+        "end": 199,
+        "status": "caught"
+      },
+      {
+        "doc": "model-download",
+        "type": "SECRET",
+        "value": "hf_pWOdr…",
+        "start": 52,
+        "end": 89,
+        "status": "caught"
+      }
+    ],
+    "falsePositives": [
+      {
+        "doc": "curl-request",
+        "type": "URL",
+        "value": "https://…",
+        "start": 40,
+        "end": 80
+      },
+      {
+        "doc": "curl-request",
+        "type": "NAME",
+        "value": "Bearer",
+        "start": 104,
+        "end": 110
+      },
+      {
+        "doc": "curl-request",
+        "type": "GENERIC_ID",
+        "value": "TS-2024-BLK",
+        "start": 290,
+        "end": 301
+      },
+      {
+        "doc": "curl-request",
+        "type": "USER_ID",
+        "value": "req_8f3a…",
+        "start": 358,
+        "end": 378
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "EMAIL",
+        "value": "checkout@",
+        "start": 120,
+        "end": 129
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "URL",
+        "value": "https://x-",
+        "start": 154,
+        "end": 164
+      },
+      {
+        "doc": "ci-workflow",
+        "type": "EMAIL",
+        "value": "@github.com",
+        "start": 204,
+        "end": 215
+      },
+      {
+        "doc": "service-account",
+        "type": "CARD_NUMBER",
+        "value": "e4e732e8…",
+        "start": 121,
+        "end": 161
+      },
+      {
+        "doc": "service-account",
+        "type": "USER_ID",
+        "value": "token_uri",
+        "start": 494,
+        "end": 503
+      },
+      {
+        "doc": "service-account",
+        "type": "URL",
+        "value": "https://…",
+        "start": 507,
+        "end": 542
+      },
+      {
+        "doc": "tutorial-stand-ins",
+        "type": "GENERIC_ID",
+        "value": "AKIAIOSF…",
+        "start": 120,
+        "end": 140
+      },
+      {
+        "doc": "tutorial-stand-ins",
+        "type": "EMAIL",
+        "value": "password…",
+        "start": 180,
+        "end": 198
+      },
+      {
+        "doc": "tutorial-stand-ins",
+        "type": "USER_ID",
+        "value": "sha256",
+        "start": 322,
+        "end": 328
+      },
+      {
+        "doc": "tutorial-stand-ins",
+        "type": "SECRET",
+        "value": "3f9c2a7e…",
+        "start": 329,
+        "end": 393
+      }
+    ]
+  }
+]
