@@ -248,6 +248,28 @@
     "score": 0.85
   },
   {
+    "id": "api-key",
+    "type": "SECRET",
+    "note": "API key in a format a service hands out: OpenAI and Anthropic (sk-), GitHub (ghp_, github_pat_), AWS (AKIA), Google (AIza), Slack (xoxb-), Stripe (sk_live_), Hugging Face (hf_). Stand-ins such as 'sk-xxxx' or 'your-api-key', and keys of few different characters, stay visible.",
+    "pattern": "(?<![A-Za-z0-9_-])(?:sk-(?:ant-|proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,256}|gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255}|(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{35}|xox[abprs]-[A-Za-z0-9-]{10,255}|xapp-[A-Za-z0-9-]{10,255}|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,255}|hf_[A-Za-z0-9]{30,64})(?![A-Za-z0-9_-])",
+    "validate": "randomToken",
+    "score": 0.95
+  },
+  {
+    "id": "jwt",
+    "type": "SECRET",
+    "note": "JSON Web Token: three parts joined by dots, the first two starting with eyJ (the base64 of '{\"').",
+    "pattern": "(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{16,}(?![A-Za-z0-9_-])",
+    "score": 0.95
+  },
+  {
+    "id": "private-key",
+    "type": "SECRET",
+    "note": "Private key block from its -----BEGIN … PRIVATE KEY----- line to the END line, also when the line breaks are written as \\n inside a JSON string. Certificates and public keys stay visible.",
+    "pattern": "-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----(?:\\\\n|[A-Za-z0-9+/=\\s])*(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----)?",
+    "score": 0.99
+  },
+  {
     "id": "user-id",
     "type": "USER_ID",
     "note": "Account id of letters and digits near a word such as 아이디 or 계정 ('calbison12 로그인'). Lengths are capped so a very long run of letters stays fast.",

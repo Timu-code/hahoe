@@ -1,6 +1,15 @@
 import type { Span } from '@hahoe/core';
 import { describe, expect, it } from 'vitest';
-import { brnChecksum, createKoRuleDetector, ipv4, luhn, notFuture, rrnChecksum } from '../src/index';
+import {
+  brnChecksum,
+  createKoRuleDetector,
+  ipv4,
+  luhn,
+  notFuture,
+  notPlaceholder,
+  randomToken,
+  rrnChecksum,
+} from '../src/index';
 
 // Test numbers: fake values that only pass the checksum.
 const RRN = '900101-1234568';
@@ -27,6 +36,14 @@ describe('validators', () => {
     expect(notFuture('98년 4월 22일')).toBe(true);
     expect(notFuture('2099년 1월 5일')).toBe(false);
     expect(notFuture('2099-01-05')).toBe(false);
+  });
+
+  it('stand-ins and generated keys', () => {
+    expect(notPlaceholder('s3cr3t-Pa55')).toBe(true);
+    expect(notPlaceholder('password')).toBe(false);
+    expect(notPlaceholder('<your-password>')).toBe(false);
+    expect(randomToken('Q7W2E9R4T6Y1U3I8')).toBe(true);
+    expect(randomToken('abababababababab')).toBe(false);
   });
 
   it('IPv4', () => {
@@ -147,6 +164,61 @@ describe('Korean rules', () => {
   });
 });
 
+// Keys are joined from pieces at run time, so secret scanners do not take this file for leaked keys.
+// Every value is made up.
+const k = (...parts: string[]) => parts.join('');
+const BODY = 'R4nd0mT3stV4lu3Qz8Lm2Xc7Vb1Nk6Hj9Gf5Ds';
+const KEYS = {
+  openai: k('sk-', 'proj-', BODY),
+  anthropic: k('sk-', 'ant-api03-', BODY),
+  github: k('gh', 'p_', BODY.slice(0, 36)),
+  githubFine: k('github', '_pat_', '11AB2CD3EF4', BODY),
+  aws: k('AK', 'IA', 'Q7W2E9R4T6Y1U3I8'),
+  google: k('AI', 'za', BODY.slice(0, 35)),
+  slack: k('xo', 'xb-', '1234567890-', BODY),
+  stripe: k('sk', '_live_', BODY),
+  huggingface: k('h', 'f_', BODY.slice(0, 34)),
+};
+const JWT = k('eyJhbGciOiJIUzI1NiJ9', '.', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', '.', 'dBjftJeZ4CVPmB92K27uhbUJU1p1rwW1gFWFOEjXk');
+const PEM_BODY = 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASC\nBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj\n';
+const PRIVATE_KEY = k('-----BEGIN ', 'PRIVATE KEY-----\n', PEM_BODY, '-----END ', 'PRIVATE KEY-----');
+
+describe('keys and tokens', () => {
+  it.each(Object.entries(KEYS))('finds a %s key', (_, key) => {
+    expect(found(`OPENAI_API_KEY=${key}\n`)).toContainEqual(expect.objectContaining({ type: 'SECRET', value: key }));
+  });
+
+  it.each([
+    ['a JWT in a header', `Authorization: ${JWT}`, JWT],
+    ['a private key block', `키가 안 맞아요\n${PRIVATE_KEY}\n어디가 틀렸죠?`, PRIVATE_KEY],
+    [
+      'a private key inside a JSON string',
+      `"private_key": "${PRIVATE_KEY.replaceAll('\n', '\\n')}\\n",`,
+      PRIVATE_KEY.replaceAll('\n', '\\n'),
+    ],
+    ['an OpenSSH key', k('-----BEGIN OPENSSH ', 'PRIVATE KEY-----\n', PEM_BODY, '-----END OPENSSH ', 'PRIVATE KEY-----')],
+  ])('finds %s', (_, text, value = text) => {
+    expect(found(text)).toContainEqual(expect.objectContaining({ type: 'SECRET', value }));
+  });
+
+  it.each([
+    ['a stand-in key', 'OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxx'],
+    ['a key named in words', 'api_key = "sk-your-api-key-here-1234567890"'],
+    ['the AWS example key', k('aws_access_key_id = AK', 'IAIOSFODNN7EXAMPLE')],
+    ['a key of one letter repeated', k('token: gh', 'p_', 'a'.repeat(36))],
+    ['a word ending in sk-', 'task-1234567890abcdefghijklmn'],
+    ['a git commit', 'commit 9e1f4c2a7b3d5e6f8091a2b3c4d5e6f708192a3b'],
+    ['a SHA-256 hash', 'sha256: 3f9c2a7e81d44b6a9e0f2c5d7a1b8e443f9c2a7e81d44b6a9e0f2c5d7a1b8e44'],
+    ['a package integrity hash', '"integrity": "sha512-Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4=="'],
+    ['a certificate', '-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBa\n-----END CERTIFICATE-----'],
+    ['a public key', '-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU\n-----END PUBLIC KEY-----'],
+    ['the start of a JWT alone', 'header는 eyJhbGciOiJIUzI1NiJ9 이렇게 시작해요'],
+    ['a Hugging Face function', 'hf_hub_download(repo_id="Timu-code/hahoe-ko-pii-ner")'],
+  ])('does not match: %s', (_, text) => {
+    expect(found(text).filter((f) => f.type === 'SECRET')).toEqual([]);
+  });
+});
+
 describe('long input', () => {
   // A pasted hash, token or minified file is one long run of characters. Every rule has to stay
   // close to linear on it, or the page freezes.
@@ -156,6 +228,9 @@ describe('long input', () => {
     ['digits', '1'.repeat(100_000)],
     ['dotted digits', '1.'.repeat(50_000)],
     ['an id label and letters', '아이디 ' + 'a'.repeat(100_000) + '1@'],
+    ['a key prefix and letters', 'sk-' + 'a1'.repeat(50_000)],
+    ['JWT-like parts', 'eyJ' + 'a.eyJ'.repeat(25_000)],
+    ['a private key line and letters', '-----BEGIN PRIVATE KEY-----' + 'A'.repeat(100_000)],
   ])('stays fast on %s', (_, text) => {
     const started = performance.now();
     createKoRuleDetector().detect(text);
