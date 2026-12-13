@@ -553,6 +553,15 @@ a {
   color: var(--ochre);
 }
 
+.ai button.ghost {
+  color: var(--on-indigo-muted);
+}
+
+.ai button.ghost:hover:enabled {
+  background: var(--indigo-raised);
+  color: var(--on-indigo);
+}
+
 .actions {
   display: flex;
   gap: 4px;

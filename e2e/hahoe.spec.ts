@@ -1,4 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { textFromFile } from '../apps/web/src/documents';
 import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../apps/web/test/make-documents';
 
 const MODEL = '/models/Timu-code/hahoe-ko-pii-ner/onnx/model_quantized.onnx';
@@ -465,6 +467,35 @@ test('reads the text out of a Word, Hangul or text file, and says how to open wh
   await expect(page.locator('#masked')).toHaveValue('메모 [전화1]');
   await source.press('End');
   await source.pressSequentially('!');
+  await expect(note).toBeHidden();
+});
+
+test('saves the opened file masked, and puts its placeholders in the mapping', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const save = page.locator('#save-masked');
+  const note = page.locator('#file-note');
+  await page.click('#example');
+  await expect(save).toBeHidden();
+
+  const docx = makeDocx(wordParagraph('담당자 연락처는 010-1234-5678입니다.'), { extra: { 'word/media/image1.png': new Uint8Array([1]) } });
+  const name = '회의록 010-1234-5678.docx';
+  await page.locator('#file-input').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(docx) });
+  await expect(page.locator('#masked')).toHaveValue('담당자 연락처는 [전화1]입니다.');
+  const download = page.waitForEvent('download');
+  await save.click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('회의록 [전화1] (가림).docx');
+  const bytes = new Uint8Array(await readFile(await file.path()));
+  expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('담당자 연락처는 [전화1]입니다.');
+  await expect(note).toHaveText(/^가린 파일을 저장했습니다\. 그림 1개는 그대로 들어 있어/);
+  await expect(note).toHaveAttribute('data-warn', 'true');
+  await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+
+  // Edited, the text is no longer the file's
+  await page.locator('#source').press('End');
+  await page.locator('#source').pressSequentially('!');
+  await expect(save).toBeHidden();
   await expect(note).toBeHidden();
 });
 
