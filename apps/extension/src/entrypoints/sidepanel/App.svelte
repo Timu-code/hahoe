@@ -16,7 +16,9 @@
     maskDraft,
     maskedNote,
     modelStatus,
+    restoreAiFile,
     restoreAnswer,
+    saveFile,
     segments,
     spanTitle,
     stepMark,
@@ -81,6 +83,11 @@
 
   let maskedBox = $state<HTMLTextAreaElement>();
   let restoredBox = $state<HTMLTextAreaElement>();
+  /** The note about the file restored last, under the AI answer. Editing the answer clears it. */
+  let fileNote = $state<{ note: string; warn: boolean } | null>(null);
+  let restoreInput = $state<HTMLInputElement>();
+  /** Whether a file is being dragged over the answer box */
+  let dropping = $state(false);
   let copied = $state('');
   /** What screen readers hear after an action that only changes a button for a moment */
   let announcement = $state('');
@@ -163,6 +170,14 @@
     copied = which;
     setTimeout(() => (copied = ''), 1200);
     announce(which === 'masked' ? '가린 글을 복사했습니다' : '되돌린 답변을 복사했습니다');
+  }
+
+  /** Save a copy of a file the AI made with the original values back, and say how that went */
+  async function restoreFile(file: File) {
+    const r = await restoreAiFile(file, committed, draft.session);
+    if (r.file) saveFile(r.file);
+    fileNote = { note: r.note, warn: r.warn };
+    announce(r.note);
   }
 
   /** Cleared first, so the same message is read again */
@@ -455,8 +470,48 @@
 <section class="pane ai" aria-labelledby="h-answer">
   <div class="pane-head">
     <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
+    <button
+      type="button"
+      class="ghost"
+      title="AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다."
+      onclick={() => restoreInput?.click()}>파일 되돌리기</button
+    >
+    <input
+      type="file"
+      hidden
+      bind:this={restoreInput}
+      onchange={(e) => {
+        const file = e.currentTarget.files?.[0];
+        // So the same file can be restored again
+        e.currentTarget.value = '';
+        if (file) void restoreFile(file);
+      }}
+    />
   </div>
-  <textarea bind:value={answer} autocomplete="off" aria-labelledby="h-answer" spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
+  <!-- A file dropped on the answer box is restored like one picked with the button -->
+  <textarea
+    bind:value={answer}
+    autocomplete="off"
+    aria-labelledby="h-answer"
+    spellcheck="false"
+    placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."
+    data-drop={dropping ? '' : undefined}
+    oninput={() => (fileNote = null)}
+    ondragover={(e) => {
+      if (!e.dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+      dropping = true;
+    }}
+    ondragleave={() => (dropping = false)}
+    ondrop={(e) => {
+      dropping = false;
+      const file = e.dataTransfer?.files[0];
+      if (!file) return;
+      e.preventDefault();
+      void restoreFile(file);
+    }}
+  ></textarea>
+  {#if fileNote}<p class="note" data-warn={fileNote.warn}>{fileNote.note}</p>{/if}
 </section>
 
 <section class="pane mine" aria-labelledby="h-restored">
