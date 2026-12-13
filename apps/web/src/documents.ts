@@ -36,26 +36,33 @@ export async function textFromFile(
   file: DocumentFile,
   limits = { xmlBytes: MAX_XML_BYTES },
 ): Promise<{ kind: DocumentKind; text: string }> {
-  const { bytes } = file;
-  const extension = extensionOf(file.name);
-  if (bytes.length > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
-  if (isZip(bytes)) {
-    const { kind, text } = await readZipDocument(bytes, limits);
+  const kind = sniff(file);
+  if (kind === 'zip') {
+    const { kind, text } = await readZipDocument(file.bytes, limits);
     return { kind, text };
   }
-  // HWP 5.0 and DOC are both compound files, told apart only by the name
-  if (startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) {
-    throw new UnreadableFile(extension === 'hwp' ? 'hwp' : extension === 'doc' ? 'doc' : 'unknown');
-  }
-  if (startsWith(bytes, [...'%PDF'].map((c) => c.charCodeAt(0)))) throw new UnreadableFile('pdf');
-  if (startsWith(bytes, [...'HWP Document File'].map((c) => c.charCodeAt(0)))) throw new UnreadableFile('hwp');
-  if (isTextFile(file)) return { kind: 'text', text: normalizeLines(decodeText(bytes)) };
-  throw new UnreadableFile('unknown');
+  if (kind === 'text') return { kind: 'text', text: normalizeLines(decodeText(file.bytes)) };
+  throw new UnreadableFile(kind);
 }
 
 export const isZip = (bytes: Uint8Array) => startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]);
 export const isTextFile = (file: { name: string; type?: string }) =>
   TEXT_TYPES.has(extensionOf(file.name)) || !!file.type?.startsWith('text/');
+
+/** What a file is, from its first bytes and its name: a zip, text, or why it cannot be read */
+export function sniff(file: DocumentFile, isText = isTextFile): 'zip' | 'text' | Unreadable {
+  const { bytes } = file;
+  const extension = extensionOf(file.name);
+  if (bytes.length > MAX_FILE_BYTES) return 'too-big';
+  if (isZip(bytes)) return 'zip';
+  // HWP 5.0 and DOC are both compound files, told apart only by the name
+  if (startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) {
+    return extension === 'hwp' ? 'hwp' : extension === 'doc' ? 'doc' : 'unknown';
+  }
+  if (startsWith(bytes, [...'%PDF'].map((c) => c.charCodeAt(0)))) return 'pdf';
+  if (startsWith(bytes, [...'HWP Document File'].map((c) => c.charCodeAt(0)))) return 'hwp';
+  return isText(file) ? 'text' : 'unknown';
+}
 
 function startsWith(bytes: Uint8Array, signature: number[]): boolean {
   return bytes.length >= signature.length && signature.every((b, i) => bytes[i] === b);
@@ -154,6 +161,39 @@ async function zipDocument(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Prom
   }
   const { text, map } = tidy(doc.pieces.map((p) => p.text).join(''));
   return { kind, text, pieces: doc.pieces, map, entries, parts };
+}
+
+export const join = (...parts: ArrayLike<number>[]) => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+};
+
+const UTF8_BOM = [0xef, 0xbb, 0xbf];
+const hasBom = (bytes: Uint8Array) =>
+  (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) ||
+  (bytes[0] === 0xff && bytes[1] === 0xfe) ||
+  (bytes[0] === 0xfe && bytes[1] === 0xff);
+
+/**
+ * Text written back in the encoding of `like`: UTF-16 if it was, else UTF-8. It keeps a byte order mark
+ * `like` had, and gets one if `bom` asks.
+ */
+export function encodeLike(like: Uint8Array, text: string, bom = false): Uint8Array<ArrayBuffer> {
+  const little = like[0] === 0xff && like[1] === 0xfe;
+  if (little || (like[0] === 0xfe && like[1] === 0xff)) {
+    const out = new Uint8Array(2 + text.length * 2);
+    const view = new DataView(out.buffer);
+    view.setUint16(0, 0xfeff, little);
+    for (let i = 0; i < text.length; i++) view.setUint16(2 + i * 2, text.charCodeAt(i), little);
+    return out;
+  }
+  const body = new TextEncoder().encode(text);
+  return bom || hasBom(like) ? join(UTF8_BOM, body) : body;
 }
 
 export function decodeXml(bytes: Uint8Array<ArrayBuffer>): string {

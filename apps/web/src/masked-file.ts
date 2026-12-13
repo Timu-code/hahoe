@@ -11,6 +11,7 @@ import {
   COMPATIBILITY,
   decodeText,
   decodeXml,
+  encodeLike,
   extensionOf,
   isTextFile,
   isZip,
@@ -22,7 +23,7 @@ import {
   type Piece,
   type ZipDocument,
 } from './documents';
-import { applyEdits, escapeXml, walkXml, type Attribute, type Edit, type Tag } from './xml';
+import { applyEdits, escapeXml, visit, type Attribute, type Edit, type Tag } from './xml';
 import { rewriteZip, unpack, ZipTooBig, type ZipEntry } from './zip';
 
 export type MaskedFile = {
@@ -110,27 +111,11 @@ function replaceSpans(text: string, spans: readonly MaskedSpan[]): string {
   return out + text.slice(pos);
 }
 
-const join = (...parts: ArrayLike<number>[]) => {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-};
-
-const UTF8_BOM = [0xef, 0xbb, 0xbf];
-const hasBom = (bytes: Uint8Array) =>
-  (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) ||
-  (bytes[0] === 0xff && bytes[1] === 0xfe) ||
-  (bytes[0] === 0xfe && bytes[1] === 0xff);
-
 const TEXT_TYPES: Record<string, string> = { csv: 'text/csv', tsv: 'text/tab-separated-values', md: 'text/markdown' };
 
 /**
- * A text file, written back in UTF-8 with its own line ends. A CSV or TSV file gets a byte order mark,
- * so Excel reads its Korean right.
+ * A text file, written back with its own line ends, in UTF-8 unless it was UTF-16. A CSV or TSV file gets
+ * a byte order mark, so Excel reads its Korean right.
  */
 function maskText(file: DocumentFile, text: string, spans: readonly MaskedSpan[]) {
   const original = decodeText(file.bytes);
@@ -138,23 +123,7 @@ function maskText(file: DocumentFile, text: string, spans: readonly MaskedSpan[]
   let out = replaceSpans(text, spans);
   if (original.includes('\r\n')) out = out.replace(/\n/g, '\r\n');
   const extension = extensionOf(file.name);
-  const body = new TextEncoder().encode(out);
-  const bom = hasBom(file.bytes) || extension === 'csv' || extension === 'tsv';
-  return { type: TEXT_TYPES[extension] ?? 'text/plain', bytes: bom ? join(UTF8_BOM, body) : body };
-}
-
-/** A part written back in the encoding it came in */
-function encodeLike(raw: Uint8Array, text: string): Uint8Array<ArrayBuffer> {
-  const little = raw[0] === 0xff && raw[1] === 0xfe;
-  if (little || (raw[0] === 0xfe && raw[1] === 0xff)) {
-    const out = new Uint8Array(2 + text.length * 2);
-    const view = new DataView(out.buffer);
-    view.setUint16(0, 0xfeff, little);
-    for (let i = 0; i < text.length; i++) view.setUint16(2 + i * 2, text.charCodeAt(i), little);
-    return out;
-  }
-  const body = new TextEncoder().encode(text);
-  return raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf ? join(UTF8_BOM, body) : body;
+  return { type: TEXT_TYPES[extension] ?? 'text/plain', bytes: encodeLike(file.bytes, out, extension === 'csv' || extension === 'tsv') };
 }
 
 /** One white pixel, in place of the picture of the first page that an HWPX keeps */
@@ -352,29 +321,6 @@ function maskPieces(doc: ZipDocument, spans: readonly MaskedSpan[]): Map<string,
     }
   }
   return edits;
-}
-
-/** Walks a part with the open elements around each node */
-function visit(
-  xml: string,
-  on: {
-    open?(tag: Tag, around: Tag[]): void;
-    close?(tag: Tag, inner: number, end: number): void;
-    text?(value: string, start: number, end: number, around: Tag[]): void;
-  },
-) {
-  const around: Tag[] = [];
-  walkXml(xml, {
-    open(tag) {
-      on.open?.(tag, around);
-      around.push(tag);
-    },
-    close(tag, inner, end) {
-      around.pop();
-      on.close?.(tag, inner, end);
-    },
-    text: (value, start, end) => on.text?.(value, start, end, around),
-  });
 }
 
 const blank = (a: Attribute): Edit => ({ start: a.start, end: a.end, text: '' });

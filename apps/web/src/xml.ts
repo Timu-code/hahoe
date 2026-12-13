@@ -60,6 +60,29 @@ export function walkXml(xml: string, on: XmlHandler) {
   if (last < xml.length) on.text(decodeEntities(xml.slice(last)), last, xml.length);
 }
 
+/** Walks a part with the open elements around each node */
+export function visit(
+  xml: string,
+  on: {
+    open?(tag: Tag, around: Tag[]): void;
+    close?(tag: Tag, inner: number, end: number): void;
+    text?(value: string, start: number, end: number, around: Tag[]): void;
+  },
+) {
+  const around: Tag[] = [];
+  walkXml(xml, {
+    open(tag) {
+      on.open?.(tag, around);
+      around.push(tag);
+    },
+    close(tag, inner, end) {
+      around.pop();
+      on.close?.(tag, inner, end);
+    },
+    text: (value, start, end) => on.text?.(value, start, end, around),
+  });
+}
+
 const ENTITY = /&(?:#(\d+)|#x([0-9a-fA-F]+)|(lt|gt|amp|quot|apos));/g;
 const NAMED: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 
