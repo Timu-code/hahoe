@@ -248,7 +248,7 @@
         "value": "Tr0ub4dor&3",
         "start": 165,
         "end": 176,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "server-log",
