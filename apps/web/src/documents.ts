@@ -4,6 +4,9 @@
  * small XML reader are enough. HWP, PDF and old Word files are recognised, so the page can say what to do.
  */
 
+import { walkXml, type Tag } from './xml';
+import { readZip, unpack, ZipTooBig, type Budget, type ZipEntry } from './zip';
+
 export type DocumentKind = 'docx' | 'hwpx' | 'text';
 export type Unreadable = 'hwp' | 'pdf' | 'doc' | 'broken' | 'too-big' | 'unknown';
 
@@ -18,24 +21,24 @@ export class UnreadableFile extends Error {
 /** A bigger file is refused before it is read */
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 /** What the XML of one document may unpack to, so a small zip cannot fill the memory */
-const MAX_XML_BYTES = 64 * 1024 * 1024;
+export const MAX_XML_BYTES = 64 * 1024 * 1024;
 
 const TEXT_TYPES = new Set(['txt', 'md', 'csv', 'tsv']);
 
+export type DocumentFile = { name: string; type?: string; bytes: Uint8Array<ArrayBuffer> };
+
+export const extensionOf = (name: string) => (name.includes('.') ? name.toLowerCase().split('.').pop()! : '');
+
 export async function textFromFile(
-  file: { name: string; type?: string; bytes: Uint8Array<ArrayBuffer> },
+  file: DocumentFile,
   limits = { xmlBytes: MAX_XML_BYTES },
 ): Promise<{ kind: DocumentKind; text: string }> {
   const { bytes } = file;
-  const extension = file.name.toLowerCase().split('.').pop() ?? '';
+  const extension = extensionOf(file.name);
   if (bytes.length > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
-  if (startsWith(bytes, [0x50, 0x4b, 0x03, 0x04])) {
-    const budget = { left: limits.xmlBytes };
-    try {
-      return await zipText(bytes, budget);
-    } catch (err) {
-      throw err instanceof UnreadableFile ? err : new UnreadableFile('broken');
-    }
+  if (isZip(bytes)) {
+    const { kind, text } = await readZipDocument(bytes, limits);
+    return { kind, text };
   }
   // HWP 5.0 and DOC are both compound files, told apart only by the name
   if (startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) {
@@ -43,16 +46,20 @@ export async function textFromFile(
   }
   if (startsWith(bytes, [...'%PDF'].map((c) => c.charCodeAt(0)))) throw new UnreadableFile('pdf');
   if (startsWith(bytes, [...'HWP Document File'].map((c) => c.charCodeAt(0)))) throw new UnreadableFile('hwp');
-  if (TEXT_TYPES.has(extension) || file.type?.startsWith('text/')) return { kind: 'text', text: decodeText(bytes) };
+  if (isTextFile(file)) return { kind: 'text', text: decodeText(bytes) };
   throw new UnreadableFile('unknown');
 }
+
+export const isZip = (bytes: Uint8Array) => startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]);
+export const isTextFile = (file: { name: string; type?: string }) =>
+  TEXT_TYPES.has(extensionOf(file.name)) || !!file.type?.startsWith('text/');
 
 function startsWith(bytes: Uint8Array, signature: number[]): boolean {
   return bytes.length >= signature.length && signature.every((b, i) => bytes[i] === b);
 }
 
 /** UTF-8 or UTF-16 with a byte order mark, else the older Korean encoding (EUC-KR, CP949) */
-function decodeText(bytes: Uint8Array<ArrayBuffer>): string {
+export function decodeText(bytes: Uint8Array<ArrayBuffer>): string {
   if (startsWith(bytes, [0xff, 0xfe])) return new TextDecoder('utf-16le').decode(bytes);
   if (startsWith(bytes, [0xfe, 0xff])) return new TextDecoder('utf-16be').decode(bytes);
   try {
@@ -62,111 +69,83 @@ function decodeText(bytes: Uint8Array<ArrayBuffer>): string {
   }
 }
 
-async function zipText(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Promise<{ kind: DocumentKind; text: string }> {
-  const zip = readZip(bytes);
-  const xml = async (name: string) => decodeXml(await unpack(bytes, zip.get(name)!, budget));
-  if (zip.has('word/document.xml')) return { kind: 'docx', text: docxText(await xml('word/document.xml')) };
-  const sections = [...zip.keys()]
-    .map((name) => ({ name, n: /^Contents\/section(\d+)\.xml$/i.exec(name)?.[1] }))
-    .filter((s) => s.n !== undefined)
-    .sort((a, b) => Number(a.n) - Number(b.n));
-  if (sections.length) {
+/** Where a piece of the text sits in the XML of a part */
+export type Source = {
+  part: string;
+  start: number;
+  end: number;
+  /** An element that stands for a character, as a tab or a line break does, rather than text */
+  element: boolean;
+  /** The element the text is in (w:t, hp:t) */
+  holder?: Tag;
+};
+/** A piece of the text, and where it came from. Paragraph and cell ends come from no one place. */
+export type Piece = { text: string; from?: Source };
+
+export type ZipDocument = {
+  kind: 'docx' | 'hwpx';
+  text: string;
+  pieces: Piece[];
+  /** Where each character of `text` is in the pieces joined, plus one entry for the end */
+  map: Uint32Array;
+  entries: Map<string, ZipEntry>;
+  /** The XML of each part the text was read from */
+  parts: Map<string, string>;
+};
+
+/** The text of a DOCX or HWPX, and where each piece of it came from */
+export async function readZipDocument(bytes: Uint8Array<ArrayBuffer>, limits = { xmlBytes: MAX_XML_BYTES }): Promise<ZipDocument> {
+  try {
+    return await zipDocument(bytes, { left: limits.xmlBytes });
+  } catch (err) {
+    if (err instanceof UnreadableFile) throw err;
+    throw new UnreadableFile(err instanceof ZipTooBig ? 'too-big' : 'broken');
+  }
+}
+
+/** Parts in their number order, as header1.xml, header2.xml, header10.xml */
+function numbered(names: Iterable<string>, pattern: RegExp): string[] {
+  return [...names]
+    .map((name) => ({ name, n: pattern.exec(name)?.[1] }))
+    .filter((p) => p.n !== undefined)
+    .sort((a, b) => Number(a.n) - Number(b.n))
+    .map((p) => p.name);
+}
+
+async function zipDocument(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Promise<ZipDocument> {
+  const entries = readZip(bytes);
+  const parts = new Map<string, string>();
+  const xml = async (name: string) => decodeXml(await unpack(bytes, entries.get(name)!, budget));
+  const doc = textBuilder();
+  let kind: ZipDocument['kind'];
+  if (entries.has('word/document.xml')) {
+    kind = 'docx';
+    for (const name of ['word/document.xml']) {
+      const part = await xml(name);
+      parts.set(name, part);
+      docxText(name, part, doc);
+      doc.endPart(2);
+    }
+  } else {
+    const sections = numbered(entries.keys(), /^Contents\/section(\d+)\.xml$/i);
+    if (!sections.length) throw new UnreadableFile('unknown');
     // An HWPX with a password keeps its sections encrypted, and its manifest says so
-    if (zip.has('META-INF/manifest.xml') && (await xml('META-INF/manifest.xml')).includes('encryption-data')) {
+    if (entries.has('META-INF/manifest.xml') && (await xml('META-INF/manifest.xml')).includes('encryption-data')) {
       throw new UnreadableFile('broken');
     }
-    const texts: string[] = [];
-    for (const s of sections) texts.push(hwpxText(await xml(s.name)));
-    return { kind: 'hwpx', text: tidy(texts.join('\n')) };
-  }
-  throw new UnreadableFile('unknown');
-}
-
-// Zip archives
-
-type Budget = { left: number };
-type ZipEntry = { flags: number; method: number; compressed: number; offset: number };
-
-/** The files in a zip, from its central directory at the end */
-function readZip(bytes: Uint8Array<ArrayBuffer>): Map<string, ZipEntry> {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let end = -1;
-  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 0xffff); i--) {
-    if (view.getUint32(i, true) === 0x06054b50) {
-      end = i;
-      break;
+    kind = 'hwpx';
+    for (const name of sections) {
+      const part = await xml(name);
+      parts.set(name, part);
+      hwpxText(name, part, doc);
+      doc.endPart(1);
     }
   }
-  if (end < 0) throw new UnreadableFile('broken');
-  const count = view.getUint16(end + 10, true);
-  let at = view.getUint32(end + 16, true);
-  const names = new TextDecoder();
-  const entries = new Map<string, ZipEntry>();
-  for (let n = 0; n < count; n++) {
-    if (view.getUint32(at, true) !== 0x02014b50) throw new UnreadableFile('broken');
-    const nameLength = view.getUint16(at + 28, true);
-    entries.set(names.decode(bytes.subarray(at + 46, at + 46 + nameLength)), {
-      flags: view.getUint16(at + 8, true),
-      method: view.getUint16(at + 10, true),
-      compressed: view.getUint32(at + 20, true),
-      offset: view.getUint32(at + 42, true),
-    });
-    at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
-  }
-  return entries;
+  const { text, map } = tidy(doc.pieces.map((p) => p.text).join(''));
+  return { kind, text, pieces: doc.pieces, map, entries, parts };
 }
 
-async function unpack(bytes: Uint8Array<ArrayBuffer>, entry: ZipEntry, budget: Budget): Promise<Uint8Array<ArrayBuffer>> {
-  if (entry.flags & 1) throw new UnreadableFile('broken'); // encrypted
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const at = entry.offset;
-  if (view.getUint32(at, true) !== 0x04034b50) throw new UnreadableFile('broken');
-  const start = at + 30 + view.getUint16(at + 26, true) + view.getUint16(at + 28, true);
-  const data = bytes.subarray(start, start + entry.compressed);
-  if (data.length !== entry.compressed) throw new UnreadableFile('broken');
-  if (entry.method === 0) {
-    spend(budget, data.length);
-    return data;
-  }
-  if (entry.method === 8) return inflate(data, budget);
-  throw new UnreadableFile('broken');
-}
-
-function spend(budget: Budget, size: number) {
-  if (size > budget.left) throw new UnreadableFile('too-big');
-  budget.left -= size;
-}
-
-/** Inflates a deflated entry, stopping as soon as it grows past the budget */
-async function inflate(data: Uint8Array<ArrayBuffer>, budget: Budget): Promise<Uint8Array<ArrayBuffer>> {
-  const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-  const parts: Uint8Array[] = [];
-  let size = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > budget.left) throw new UnreadableFile('too-big');
-      parts.push(value);
-    }
-  } catch (err) {
-    reader.cancel().catch(() => {});
-    throw err instanceof UnreadableFile ? err : new UnreadableFile('broken');
-  }
-  budget.left -= size;
-  const out = new Uint8Array(size);
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-}
-
-// XML
-
-function decodeXml(bytes: Uint8Array<ArrayBuffer>): string {
+export function decodeXml(bytes: Uint8Array<ArrayBuffer>): string {
   const encoding = startsWith(bytes, [0xff, 0xfe]) ? 'utf-16le' : startsWith(bytes, [0xfe, 0xff]) ? 'utf-16be' : 'utf-8';
   const xml = new TextDecoder(encoding).decode(bytes);
   // An encrypted or damaged part is not XML
@@ -174,167 +153,164 @@ function decodeXml(bytes: Uint8Array<ArrayBuffer>): string {
   return xml;
 }
 
-type Tag = { uri: string; local: string };
-type XmlHandler = {
-  open(tag: Tag, parent: Tag | undefined): void;
-  close(tag: Tag): void;
-  text(value: string): void;
-};
-
-const TOKEN =
-  /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<!DOCTYPE[^>]*>|<\/([^\s>]+)\s*>|<([^\s/>!?]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/g;
-const ATTRIBUTE = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-
 /**
- * Walks well-formed XML, resolving each element's namespace. Enough for the parts of a document, and
- * unlike DOMParser it also runs in workers and in Node for the tests.
+ * Drops spaces and tabs at the ends of lines (empty table cells leave them), runs of blank lines, and
+ * blank lines at the start and end. Only drops, so each character left can be traced back.
  */
-function walkXml(xml: string, on: XmlHandler) {
-  const tags: Tag[] = [];
-  const scopes: Map<string, string>[] = [new Map()];
-  let last = 0;
-  for (const m of xml.matchAll(TOKEN)) {
-    if (m.index > last) on.text(decodeEntities(xml.slice(last, m.index)));
-    last = m.index + m[0].length;
-    if (m[1] !== undefined) on.text(m[1]);
-    else if (m[2] !== undefined) {
-      const tag = tags.pop();
-      scopes.pop();
-      if (tag) on.close(tag);
-    } else if (m[3] !== undefined) {
-      let scope = scopes[scopes.length - 1]!;
-      for (const [, key = '', double, single] of (m[4] ?? '').matchAll(ATTRIBUTE)) {
-        if (key !== 'xmlns' && !key.startsWith('xmlns:')) continue;
-        if (scope === scopes[scopes.length - 1]) scope = new Map(scope);
-        scope.set(key.slice(6), decodeEntities(double ?? single ?? ''));
-      }
-      const colon = m[3].indexOf(':');
-      const tag = { uri: scope.get(colon < 0 ? '' : m[3].slice(0, colon)) ?? '', local: m[3].slice(colon + 1) };
-      on.open(tag, tags[tags.length - 1]);
-      if (m[5] === '/') on.close(tag);
-      else {
-        tags.push(tag);
-        scopes.push(scope);
-      }
-    }
+export function tidy(raw: string): { text: string; map: Uint32Array } {
+  const keep = new Uint8Array(raw.length).fill(1);
+  const lineEnd = (c: string) => c === '\n' || c === '\r' || c === ' ' || c === ' ';
+  for (let i = raw.length - 1, atEnd = true; i >= 0; i--) {
+    const c = raw[i]!;
+    if (lineEnd(c)) atEnd = true;
+    else if (atEnd && (c === ' ' || c === '\t')) keep[i] = 0;
+    else atEnd = false;
   }
-  if (last < xml.length) on.text(decodeEntities(xml.slice(last)));
-}
+  for (let i = 0, newlines = 0; i < raw.length; i++) {
+    if (!keep[i]) continue;
+    if (raw[i] !== '\n') newlines = 0;
+    else if (++newlines > 2) keep[i] = 0;
+  }
+  for (let i = 0; i < raw.length && (!keep[i] || raw[i] === '\n'); i++) keep[i] = 0;
+  for (let i = raw.length - 1; i >= 0 && (!keep[i] || /\s/.test(raw[i]!)); i--) keep[i] = 0;
 
-const ENTITY = /&(?:#(\d+)|#x([0-9a-fA-F]+)|(lt|gt|amp|quot|apos));/g;
-const NAMED: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
-
-function decodeEntities(s: string): string {
-  if (!s.includes('&')) return s;
-  return s.replace(ENTITY, (all, dec?: string, hex?: string, name?: string) => {
-    if (name) return NAMED[name] ?? all;
-    try {
-      return String.fromCodePoint(dec ? Number(dec) : parseInt(hex!, 16));
-    } catch {
-      return '';
+  const map: number[] = [];
+  let text = '';
+  for (let i = 0; i < raw.length; ) {
+    if (!keep[i]) {
+      i++;
+      continue;
     }
-  });
-}
-
-/** No spaces or tabs at the ends of lines (empty table cells leave them) and no runs of blank lines */
-function tidy(text: string): string {
-  return text
-    .replace(/[ \t]+$/gm, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/^\n+/, '')
-    .trimEnd();
+    const start = i;
+    while (i < raw.length && keep[i]) map.push(i++);
+    text += raw.slice(start, i);
+  }
+  map.push(raw.length);
+  return { text, map: Uint32Array.from(map) };
 }
 
 /** Builds the text: a paragraph ends a line, and a table cell ends with a tab instead */
 function textBuilder() {
-  const out: string[] = [];
+  const pieces: Piece[] = [];
+  /** A separator to change into another, never text from the file */
+  const last = (text: string) => {
+    const piece = pieces[pieces.length - 1];
+    return piece && piece.text === text && !piece.from?.holder ? piece : undefined;
+  };
   return {
-    out,
-    push: (s: string) => out.push(s),
-    endParagraph: () => out.push('\n'),
+    pieces,
+    push: (text: string, from?: Source) => pieces.push({ text, from }),
+    endParagraph: () => pieces.push({ text: '\n' }),
     endCell: () => {
-      if (out[out.length - 1] === '\n') out[out.length - 1] = '\t';
+      const piece = last('\n');
+      if (piece) piece.text = '\t';
     },
     endRow: () => {
-      if (out[out.length - 1] === '\t') out[out.length - 1] = '\n';
+      const piece = last('\t');
+      if (piece) piece.text = '\n';
     },
-    text: () => tidy(out.join('')),
+    /** Ends a part with this many line ends, so the next part starts on a line of its own */
+    endPart: (lines: number) => {
+      let have = 0;
+      for (let i = pieces.length - 1; i >= 0 && have < lines && /^\n+$/.test(pieces[i]!.text); i--) {
+        have += pieces[i]!.text.length;
+      }
+      for (; have < lines; have++) pieces.push({ text: '\n' });
+    },
   };
 }
 
-const WORD = new Set([
+type Builder = ReturnType<typeof textBuilder>;
+
+/** How a format keeps its text */
+type Format = {
+  /** Elements whose content is not part of the text */
+  skips(tag: Tag, parent: Tag | undefined): boolean;
+  /** Elements of the format's text namespace, where paragraphs, cells and rows end */
+  owns(tag: Tag): boolean;
+  /** The element that holds text */
+  holds(tag: Tag, parent: Tag | undefined): boolean;
+  /** The character an element stands for, as a tab or a line break */
+  character(tag: Tag, parent: Tag | undefined, holder: Tag | undefined): string | undefined;
+};
+
+/** Reads one part into the text, noting where each piece came from */
+function readPart(part: string, xml: string, doc: Builder, format: Format) {
+  let holder: Tag | undefined;
+  let skip = 0;
+  let element: { tag: Tag; from: Source } | undefined;
+  walkXml(xml, {
+    open(tag, parent) {
+      if (skip) return void skip++;
+      if (format.skips(tag, parent)) return void (skip = 1);
+      if (!format.owns(tag)) return;
+      if (format.holds(tag, parent)) return void (holder = tag);
+      const character = format.character(tag, parent, holder);
+      if (character === undefined) return;
+      const from: Source = { part, start: tag.start, end: tag.end, element: true };
+      doc.push(character, from);
+      element = { tag, from };
+    },
+    close(tag, _inner, end) {
+      if (skip) return void skip--;
+      if (element?.tag === tag) {
+        element.from.end = end;
+        element = undefined;
+      }
+      if (!format.owns(tag)) return;
+      if (tag === holder) holder = undefined;
+      else if (tag.local === 'p') doc.endParagraph();
+      else if (tag.local === 'tc') doc.endCell();
+      else if (tag.local === 'tr') doc.endRow();
+    },
+    text(value, start, end) {
+      if (holder && !skip) doc.push(value, { part, start, end, element: false, holder });
+    },
+  });
+}
+
+export const WORD = new Set([
   'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
   'http://purl.oclc.org/ooxml/wordprocessingml/main',
 ]);
-const COMPATIBILITY = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+export const COMPATIBILITY = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+const WORD_CHARACTERS = new Map([
+  ['tab', '\t'],
+  ['br', '\n'],
+  ['cr', '\n'],
+  ['noBreakHyphen', '-'],
+]);
+const inRun = (parent: Tag | undefined) => parent !== undefined && WORD.has(parent.uri) && parent.local === 'r';
 
 /**
- * The text of word/document.xml. Text sits in w:t inside runs; tabs and breaks inside a run are
- * characters too. Deleted text (w:delText) and field codes (w:instrText) are left out, and so is the
- * fallback copy of a text box that newer Word also writes.
+ * A Word part. Text sits in w:t inside runs; tabs and breaks inside a run are characters too. Deleted
+ * text (w:delText) and field codes (w:instrText) are left out, and so is the fallback copy of a text box
+ * that newer Word also writes.
  */
-function docxText(xml: string): string {
-  const doc = textBuilder();
-  let inText = false;
-  let skip = 0;
-  const inRun = (parent: Tag | undefined) => parent !== undefined && WORD.has(parent.uri) && parent.local === 'r';
-  walkXml(xml, {
-    open(tag, parent) {
-      if (skip) return void skip++;
-      if (tag.uri === COMPATIBILITY && tag.local === 'Fallback') return void (skip = 1);
-      if (!WORD.has(tag.uri) || !inRun(parent)) return;
-      if (tag.local === 't') inText = true;
-      else if (tag.local === 'tab') doc.push('\t');
-      else if (tag.local === 'br' || tag.local === 'cr') doc.push('\n');
-      else if (tag.local === 'noBreakHyphen') doc.push('-');
-    },
-    close(tag) {
-      if (skip) return void skip--;
-      if (!WORD.has(tag.uri)) return;
-      if (tag.local === 't') inText = false;
-      else if (tag.local === 'p') doc.endParagraph();
-      else if (tag.local === 'tc') doc.endCell();
-      else if (tag.local === 'tr') doc.endRow();
-    },
-    text(value) {
-      if (inText && !skip) doc.push(value);
-    },
-  });
-  return doc.text();
-}
+const DOCX: Format = {
+  skips: (tag) => tag.uri === COMPATIBILITY && tag.local === 'Fallback',
+  owns: (tag) => WORD.has(tag.uri),
+  holds: (tag, parent) => tag.local === 't' && inRun(parent),
+  character: (tag, parent) => (inRun(parent) ? WORD_CHARACTERS.get(tag.local) : undefined),
+};
+const docxText = (part: string, xml: string, doc: Builder) => readPart(part, xml, doc, DOCX);
+
+const HWPX_CHARACTERS = new Map([
+  ['tab', '\t'],
+  ['lineBreak', '\n'],
+  ['nbSpace', ' '],
+  ['fwSpace', ' '],
+  ['hyphen', '-'],
+]);
 
 /**
- * The text of one HWPX section. Text sits in hp:t, which also holds tabs, line breaks and special
- * spaces as elements. Where hp:switch offers a case and a default, only the case is read.
+ * An HWPX section. Text sits in hp:t, which also holds tabs, line breaks and special spaces as elements.
+ * Where hp:switch offers a case and a default, only the case is read.
  */
-function hwpxText(xml: string): string {
-  const doc = textBuilder();
-  let inText = false;
-  let skip = 0;
-  const paragraph = (tag: Tag) => tag.uri.endsWith('/paragraph');
-  walkXml(xml, {
-    open(tag, parent) {
-      if (skip) return void skip++;
-      if (tag.local === 'default' && parent?.local === 'switch') return void (skip = 1);
-      if (!paragraph(tag)) return;
-      if (tag.local === 't') inText = true;
-      else if (parent?.local !== 't') return;
-      else if (tag.local === 'tab') doc.push('\t');
-      else if (tag.local === 'lineBreak') doc.push('\n');
-      else if (tag.local === 'nbSpace' || tag.local === 'fwSpace') doc.push(' ');
-      else if (tag.local === 'hyphen') doc.push('-');
-    },
-    close(tag) {
-      if (skip) return void skip--;
-      if (!paragraph(tag)) return;
-      if (tag.local === 't') inText = false;
-      else if (tag.local === 'p') doc.endParagraph();
-      else if (tag.local === 'tc') doc.endCell();
-      else if (tag.local === 'tr') doc.endRow();
-    },
-    text(value) {
-      if (inText && !skip) doc.push(value);
-    },
-  });
-  return doc.text();
-}
+const HWPX: Format = {
+  skips: (tag, parent) => tag.local === 'default' && parent?.local === 'switch',
+  owns: (tag) => tag.uri.endsWith('/paragraph'),
+  holds: (tag) => tag.local === 't',
+  character: (tag, parent, holder) => (parent !== undefined && parent === holder ? HWPX_CHARACTERS.get(tag.local) : undefined),
+};
+const hwpxText = (part: string, xml: string, doc: Builder) => readPart(part, xml, doc, HWPX);

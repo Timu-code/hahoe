@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_FILE_BYTES, textFromFile, UnreadableFile } from '../src/documents';
+import { MAX_FILE_BYTES, textFromFile, tidy, UnreadableFile } from '../src/documents';
 import { hwpxParagraph, makeDocx, makeHwpx, makeZip, wordParagraph } from './make-documents';
 
 const read = (name: string, bytes: Uint8Array<ArrayBuffer>, type = '') => textFromFile({ name, type, bytes });
@@ -122,5 +122,27 @@ describe('textFromFile on other files', () => {
     expect(await reason('a.docx', makeZip({ 'word/document.xml': 'not xml' }))).toBe('broken');
     expect(await reason('a.docx', makeDocx(wordParagraph('가'.repeat(2000))), { xmlBytes: 1000 })).toBe('too-big');
     expect(await reason('a.docx', new Uint8Array(MAX_FILE_BYTES + 1))).toBe('too-big');
+  });
+});
+
+describe('tidy', () => {
+  const regexTidy = (text: string) =>
+    text
+      .replace(/[ \t]+$/gm, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/^\n+/, '')
+      .trimEnd();
+
+  it('drops what the plain replacements would, and maps each character left to where it was', () => {
+    const alphabet = [' ', '\t', '\n', '\n', '\r', '가', 'a', '\u00a0', '\u2028'];
+    let seed = 7;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31);
+    for (let n = 0; n < 2000; n++) {
+      const raw = Array.from({ length: next() % 24 }, () => alphabet[next() % alphabet.length]).join('');
+      const { text, map } = tidy(raw);
+      expect(text, JSON.stringify(raw)).toBe(regexTidy(raw));
+      expect([...text].every((c, i) => raw[map[i]!] === c)).toBe(true);
+      expect(map[text.length]).toBe(raw.length);
+    }
   });
 });
