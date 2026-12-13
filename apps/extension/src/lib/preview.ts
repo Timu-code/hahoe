@@ -1,6 +1,6 @@
 /**
  * The paste preview on an AI site: the masked text, shown before it goes into the chat box, which it
- * enters only on the user's yes. Like the notices it lives in a closed shadow root and is styled
+ * enters only on the user's yes. Uploaded files get the same preview of their masked text. Like the notices it lives in a closed shadow root and is styled
  * through element.style. It shows only the masked text, which is what the site gets on a yes,
  * never the original values.
  *
@@ -18,9 +18,17 @@ export interface PreviewOptions {
   summary: string;
   /** What to check before saying yes, for a scan that could miss things */
   warn?: string;
-  /** The chat box the text goes into */
-  anchor: Element;
+  /** The chat box the text goes into, if there is one */
+  anchor: Element | null;
+  /** Whether the text is that of uploaded files, which go to the site on a yes */
+  files?: boolean;
 }
+
+/** What the preview says, for text and for files */
+const WORDS = {
+  text: { title: '가린 글 미리보기', yes: '넣기', hint: 'Enter 넣기, Esc 취소', keys: 'Enter를 누르면 넣고, Esc를 누르면 넣지 않습니다.' },
+  files: { title: '가린 파일 미리보기', yes: '올리기', hint: 'Enter 올리기, Esc 취소', keys: 'Enter를 누르면 올리고, Esc를 누르면 올리지 않습니다.' },
+};
 
 /** The side panel's colours for what the AI sees: indigo, with the masks' ochre */
 const C = {
@@ -37,6 +45,10 @@ const C = {
 };
 
 let box: HTMLDivElement | null = null;
+let title: HTMLElement;
+let keys: HTMLSpanElement;
+let hint: HTMLSpanElement;
+let yesButton: HTMLButtonElement;
 let summary: HTMLSpanElement;
 let warning: HTMLSpanElement;
 let body: HTMLDivElement;
@@ -104,15 +116,13 @@ function ensureBox(): HTMLDivElement {
   const region = document.createElement('div');
   region.setAttribute('role', 'status');
   style(region, { display: 'grid', gap: '2px', minWidth: '0' });
-  const title = document.createElement('strong');
-  title.textContent = '가린 글 미리보기';
+  title = document.createElement('strong');
   style(title, { fontWeight: '600' });
   summary = document.createElement('span');
   style(summary, { color: C.muted, fontSize: '13px' });
   warning = document.createElement('span');
   style(warning, { color: C.warn, fontSize: '13px', fontWeight: '600' });
-  const keys = document.createElement('span');
-  keys.textContent = 'Enter를 누르면 넣고, Esc를 누르면 넣지 않습니다.';
+  keys = document.createElement('span');
   style(keys, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' });
   region.append(title, summary, warning, keys);
   head.append(logo(), region);
@@ -132,11 +142,11 @@ function ensureBox(): HTMLDivElement {
 
   const foot = document.createElement('div');
   style(foot, { display: 'flex', alignItems: 'center', gap: '8px' });
-  const hint = document.createElement('span');
-  hint.textContent = 'Enter 넣기, Esc 취소';
+  hint = document.createElement('span');
   hint.setAttribute('aria-hidden', 'true');
   style(hint, { marginRight: 'auto', color: C.muted, fontSize: '12px' });
-  foot.append(hint, button('취소', false), button('넣기', true));
+  yesButton = button('', true);
+  foot.append(hint, button('취소', false), yesButton);
 
   box.append(head, body, foot);
   root.append(box);
@@ -156,6 +166,12 @@ export function preview(o: PreviewOptions): Promise<boolean> {
   // A preview still open gives way to the newer paste
   close(false);
   const el = ensureBox();
+  const words = WORDS[o.files ? 'files' : 'text'];
+  title.textContent = words.title;
+  keys.textContent = words.keys;
+  hint.textContent = words.hint;
+  yesButton.textContent = words.yes;
+  el.setAttribute('aria-label', words.title);
   body.replaceChildren();
   let pos = 0;
   for (const [start, end] of o.marks) {
