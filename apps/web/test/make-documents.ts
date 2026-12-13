@@ -64,15 +64,26 @@ export function makeZip(
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 export const WORD_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
-/** A DOCX holding the given body XML, with the w: and mc: prefixes declared as Word does */
-export function makeDocx(body: string, { ns = WORD_NS, deflate = true } = {}) {
+const WORD_PREFIXES =
+  ` xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"` +
+  ` xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:v="urn:schemas-microsoft-com:vml"` +
+  ` xmlns:o="urn:schemas-microsoft-com:office:office"` +
+  ` xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"` +
+  ` xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"` +
+  ` xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"` +
+  ` xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"`;
+
+/** A Word part, as w:document, w:hdr or w:footnotes, with the prefixes declared as Word does */
+export const wordPart = (root: string, content: string, ns = WORD_NS) =>
+  `${XML}<w:${root} xmlns:w="${ns}"${WORD_PREFIXES}>${content}</w:${root}>`;
+
+/** A DOCX holding the given body XML, plus any other parts */
+export function makeDocx(body: string, { ns = WORD_NS, deflate = true, extra = {} as Record<string, string | Uint8Array> } = {}) {
   return makeZip(
     {
       '[Content_Types].xml': `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`,
-      'word/document.xml':
-        `${XML}<w:document xmlns:w="${ns}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"` +
-        ` xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:v="urn:schemas-microsoft-com:vml">` +
-        `<w:body>${body}</w:body></w:document>`,
+      'word/document.xml': wordPart('document', `<w:body>${body}</w:body>`, ns),
+      ...extra,
     },
     { deflate },
   );

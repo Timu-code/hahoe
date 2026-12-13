@@ -29,6 +29,9 @@ export type DocumentFile = { name: string; type?: string; bytes: Uint8Array<Arra
 
 export const extensionOf = (name: string) => (name.includes('.') ? name.toLowerCase().split('.').pop()! : '');
 
+/** Line ends as a text box keeps them, so the text read here is the text the page masks */
+const normalizeLines = (s: string) => s.replace(/\r\n?/g, '\n');
+
 export async function textFromFile(
   file: DocumentFile,
   limits = { xmlBytes: MAX_XML_BYTES },
@@ -46,7 +49,7 @@ export async function textFromFile(
   }
   if (startsWith(bytes, [...'%PDF'].map((c) => c.charCodeAt(0)))) throw new UnreadableFile('pdf');
   if (startsWith(bytes, [...'HWP Document File'].map((c) => c.charCodeAt(0)))) throw new UnreadableFile('hwp');
-  if (isTextFile(file)) return { kind: 'text', text: decodeText(bytes) };
+  if (isTextFile(file)) return { kind: 'text', text: normalizeLines(decodeText(bytes)) };
   throw new UnreadableFile('unknown');
 }
 
@@ -120,7 +123,14 @@ async function zipDocument(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Prom
   let kind: ZipDocument['kind'];
   if (entries.has('word/document.xml')) {
     kind = 'docx';
-    for (const name of ['word/document.xml']) {
+    // In the order a page shows them: header, body, notes, footer
+    const names = [
+      ...numbered(entries.keys(), /^word\/header(\d+)\.xml$/),
+      'word/document.xml',
+      ...['word/footnotes.xml', 'word/endnotes.xml'].filter((name) => entries.has(name)),
+      ...numbered(entries.keys(), /^word\/footer(\d+)\.xml$/),
+    ];
+    for (const name of names) {
       const part = await xml(name);
       parts.set(name, part);
       docxText(name, part, doc);
@@ -134,7 +144,8 @@ async function zipDocument(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Prom
       throw new UnreadableFile('broken');
     }
     kind = 'hwpx';
-    for (const name of sections) {
+    // Master pages print their text on every page, as a Word header does
+    for (const name of [...sections, ...numbered(entries.keys(), /^Contents\/masterpage(\d+)\.xml$/i)]) {
       const part = await xml(name);
       parts.set(name, part);
       hwpxText(name, part, doc);
@@ -199,7 +210,7 @@ function textBuilder() {
   };
   return {
     pieces,
-    push: (text: string, from?: Source) => pieces.push({ text, from }),
+    push: (text: string, from?: Source) => pieces.push({ text: normalizeLines(text), from }),
     endParagraph: () => pieces.push({ text: '\n' }),
     endCell: () => {
       const piece = last('\n');
@@ -284,11 +295,13 @@ const inRun = (parent: Tag | undefined) => parent !== undefined && WORD.has(pare
 
 /**
  * A Word part. Text sits in w:t inside runs; tabs and breaks inside a run are characters too. Deleted
- * text (w:delText) and field codes (w:instrText) are left out, and so is the fallback copy of a text box
- * that newer Word also writes.
+ * and moved-away text and field codes are left out (deleted text is w:delText, field codes w:instrText),
+ * and so is the fallback copy of a text box that newer Word also writes.
  */
 const DOCX: Format = {
-  skips: (tag) => tag.uri === COMPATIBILITY && tag.local === 'Fallback',
+  skips: (tag) =>
+    (tag.uri === COMPATIBILITY && tag.local === 'Fallback') ||
+    (WORD.has(tag.uri) && (tag.local === 'del' || tag.local === 'moveFrom')),
   owns: (tag) => WORD.has(tag.uri),
   holds: (tag, parent) => tag.local === 't' && inRun(parent),
   character: (tag, parent) => (inRun(parent) ? WORD_CHARACTERS.get(tag.local) : undefined),

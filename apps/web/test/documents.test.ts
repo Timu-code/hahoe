@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_FILE_BYTES, textFromFile, tidy, UnreadableFile } from '../src/documents';
-import { hwpxParagraph, makeDocx, makeHwpx, makeZip, wordParagraph } from './make-documents';
+import { hwpxParagraph, makeDocx, makeHwpx, makeZip, wordParagraph, wordPart } from './make-documents';
 
 const read = (name: string, bytes: Uint8Array<ArrayBuffer>, type = '') => textFromFile({ name, type, bytes });
 
@@ -50,6 +50,28 @@ describe('textFromFile on Word files', () => {
     expect(text.split('상자 속 글')).toHaveLength(2);
   });
 
+  it('reads moved text once, where it was moved to', async () => {
+    const body =
+      `<w:moveFrom w:id="1" w:author="a">${wordParagraph('옮긴 글')}</w:moveFrom>` +
+      wordParagraph('중간') +
+      `<w:moveTo w:id="2" w:author="a">${wordParagraph('옮긴 글')}</w:moveTo>`;
+    expect((await read('a.docx', makeDocx(body))).text).toBe('중간\n옮긴 글');
+  });
+
+  it('reads the headers, notes and footers in the order a page shows them', async () => {
+    const file = makeDocx(wordParagraph('본문'), {
+      extra: {
+        'word/footer1.xml': wordPart('ftr', wordParagraph('꼬리말')),
+        'word/endnotes.xml': wordPart('endnotes', `<w:endnote w:id="1">${wordParagraph('미주')}</w:endnote>`),
+        'word/footnotes.xml': wordPart('footnotes', `<w:footnote w:id="1">${wordParagraph('각주')}</w:footnote>`),
+        'word/header2.xml': wordPart('hdr', wordParagraph('둘째 머리말')),
+        'word/header1.xml': wordPart('hdr', wordParagraph('첫째 머리말')),
+        'word/header3.xml': wordPart('hdr', ''),
+      },
+    });
+    expect((await read('a.docx', file)).text).toBe('첫째 머리말\n\n둘째 머리말\n\n본문\n\n각주\n\n미주\n\n꼬리말');
+  });
+
   it('decodes character references', async () => {
     const file = makeDocx(wordParagraph('A &amp; B &lt;고객&gt; &#54861;&#xAE38;동 &quot;님&quot;'));
     expect((await read('a.docx', file)).text).toBe('A & B <고객> 홍길동 "님"');
@@ -71,6 +93,15 @@ describe('textFromFile on Hangul files', () => {
       section2: hwpxParagraph('셋째'),
     });
     expect(await read('공문.hwpx', file)).toEqual({ kind: 'hwpx', text: '첫째\n둘째\n셋째\n열한째' });
+  });
+
+  it('reads the master pages after the sections', async () => {
+    const master =
+      '<masterPage xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph"><hp:subList>' +
+      hwpxParagraph('바탕쪽 글') +
+      '</hp:subList></masterPage>';
+    const file = makeHwpx({ section0: hwpxParagraph('본문') }, { 'Contents/masterpage0.xml': master });
+    expect((await read('a.hwpx', file)).text).toBe('본문\n바탕쪽 글');
   });
 
   it('reads tabs, line breaks and special spaces inside the text', async () => {
@@ -102,6 +133,11 @@ describe('textFromFile on other files', () => {
     expect((await read('a.txt', bytesOf([0xff, 0xfe, 0x4d, 0xd6, 0x38, 0xae])))).toEqual({ kind: 'text', text: '홍길' });
     expect((await read('a.txt', bytesOf([0xc8, 0xab, 0xb1, 0xe6, 0xb5, 0xbf]))).text).toBe('홍길동');
     expect((await read('notes', bytesOf('plain'), 'text/plain')).text).toBe('plain');
+  });
+
+  it('ends lines as a text box does, in text files and documents alike', async () => {
+    expect((await read('a.txt', bytesOf('가\r\n나\r다\n'))).text).toBe('가\n나\n다\n');
+    expect((await read('a.docx', makeDocx(wordParagraph('가&#13;&#10;나'))))).toMatchObject({ text: '가\n나' });
   });
 
   it('names the formats it cannot read yet', async () => {
