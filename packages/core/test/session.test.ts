@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mask, MaskSession, placeholdersIn, restorations, restore, type LanguagePack, type Span } from '../src/index';
+import { findPlaceholders, mask, MaskSession, placeholdersIn, restorations, restore, type LanguagePack, type Span } from '../src/index';
 
 const pack: LanguagePack = {
   id: 'test',
@@ -43,6 +43,15 @@ describe('mask · restore', () => {
     const r = restore(answer, session);
     expect(r.text).toBe('홍길동님께 010-1234-5678로 연락');
     expect(r.restored).toBe(2);
+  });
+
+  it('says where each placeholder is, in every form restore reads', () => {
+    const answer = '[이름1]님, 【전화 2】와 ［이메일3］ 확인. arr[0]은 아님';
+    expect(findPlaceholders(answer)).toEqual([
+      { start: 0, end: 5, key: '이름1' },
+      { start: 8, end: 14, key: '전화2' },
+      { start: 16, end: 22, key: '이메일3' },
+    ]);
   });
 
   it('skips placeholder numbers that the text already holds', () => {
