@@ -16,6 +16,7 @@ import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { maskFile, TextChanged, type MaskedFile } from './masked-file';
 import { loadModelDetector } from './model-client';
+import { restoreFile } from './restored-file';
 import { offlineReady } from './offline';
 import { sharedText } from './share';
 
@@ -47,6 +48,9 @@ const els = {
   restored: byId<HTMLTextAreaElement>('restored'),
   copyRestored: byId<HTMLButtonElement>('copy-restored'),
   restoreNote: byId('restore-note'),
+  restoreFile: byId<HTMLButtonElement>('restore-file'),
+  restoreInput: byId<HTMLInputElement>('restore-input'),
+  answerNote: byId('answer-note'),
   mappingBody: document.querySelector<HTMLTableSectionElement>('#mapping-table tbody')!,
   mappingEmpty: byId('mapping-empty'),
   reset: byId<HTMLButtonElement>('reset'),
@@ -578,7 +582,7 @@ function keptAsIs(file: MaskedFile): string {
   return kept.filter(Boolean).join('와 ');
 }
 
-function download(file: MaskedFile) {
+function download(file: { name: string; type: string; bytes: Uint8Array<ArrayBuffer> }) {
   const url = URL.createObjectURL(new Blob([file.bytes], { type: file.type }));
   const link = document.createElement('a');
   link.href = url;
@@ -617,6 +621,68 @@ async function saveMaskedFile() {
   }
 }
 els.saveMasked.addEventListener('click', () => void saveMaskedFile());
+
+/** What the note under the AI answer says when a file cannot be restored */
+const UNRESTORABLE: Record<Unreadable, string> = {
+  pdf: 'PDF 파일은 되돌리지 못합니다. AI에게 DOCX 파일로 만들어 달라고 하세요.',
+  hwp: 'HWP 파일은 되돌리지 못합니다. 한글에서 HWPX로 저장해 여세요.',
+  doc: '예전 Word 파일(DOC)은 되돌리지 못합니다. Word에서 DOCX로 저장해 여세요.',
+  broken: UNREADABLE.broken,
+  'too-big': UNREADABLE['too-big'],
+  unknown: 'DOCX, XLSX, PPTX, HWPX, 텍스트 파일만 되돌릴 수 있습니다.',
+};
+
+/** The note under the AI answer about the file restored last. Editing the answer clears it. */
+function noteAnswer(message: string, warn = false) {
+  els.answerNote.textContent = message;
+  els.answerNote.dataset.warn = String(warn);
+  els.answerNote.hidden = !message;
+  if (message) announce(message);
+}
+
+/** Saves a copy of a file the AI made, with its placeholders back to the original values */
+async function restoreAiFile(file: File) {
+  // The mapping the restore pane uses
+  const session = committed.size > 0 ? committed : pending;
+  try {
+    if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
+    if (session.size === 0) {
+      const keep = installed() && !keepOn() ? ' 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.' : '';
+      return noteAnswer(`대응표가 비어 있어 되돌리지 못했습니다.${keep}`, true);
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const restored = await restoreFile({ name: file.name, type: file.type, bytes }, session);
+    const unknown = restored.unknown.length ? ` 대응표에 없는 자리표시자는 그대로 두었습니다: ${restored.unknown.join(' ')}` : '';
+    if (!restored.restored) return noteAnswer(`${file.name}에 되돌릴 자리표시자가 없습니다.${unknown}`, true);
+    download(restored);
+    noteAnswer(`${file.name}의 자리표시자 ${restored.restored}곳을 되돌려 저장했습니다.${unknown}`, unknown !== '');
+  } catch (err) {
+    if (!(err instanceof UnreadableFile)) console.error(err);
+    noteAnswer(UNRESTORABLE[err instanceof UnreadableFile ? err.reason : 'broken'], true);
+  }
+}
+
+els.restoreFile.addEventListener('click', () => els.restoreInput.click());
+els.restoreInput.addEventListener('change', () => {
+  const file = els.restoreInput.files?.[0];
+  els.restoreInput.value = ''; // so the same file can be restored again
+  if (file) void restoreAiFile(file);
+});
+els.answer.addEventListener('input', () => noteAnswer(''));
+// A file dropped on the answer box is restored like one picked with the button
+els.answer.addEventListener('dragover', (e) => {
+  if (!e.dataTransfer?.types.includes('Files')) return;
+  e.preventDefault();
+  els.answer.dataset.drop = '';
+});
+for (const type of ['dragleave', 'dragend']) els.answer.addEventListener(type, () => delete els.answer.dataset.drop);
+els.answer.addEventListener('drop', (e) => {
+  delete els.answer.dataset.drop;
+  const file = e.dataTransfer?.files[0];
+  if (!file) return;
+  e.preventDefault();
+  void restoreAiFile(file);
+});
 // A file dropped on the source box opens like one picked with the button
 els.source.addEventListener('dragover', (e) => {
   if (!e.dataTransfer?.types.includes('Files')) return;
@@ -636,6 +702,7 @@ function resetMapping() {
   saveMapping([]);
   overrides.clear();
   els.answer.value = '';
+  noteAnswer('');
   render();
   renderMapping();
 }
