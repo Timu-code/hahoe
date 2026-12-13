@@ -279,6 +279,25 @@
     "score": 0.995
   },
   {
+    "id": "labeled-token",
+    "type": "SECRET",
+    "note": "Token or key after its label: 'access_token: …', '\"client_secret\": \"…\"', 'OPENAI_API_KEY=…', '토큰: …'. The value is 16 characters or more with a digit and a letter, so 'token: string', 'max_tokens: 4096' and 'secret: process.env.SECRET' stay visible.",
+    "pattern": "(?<![A-Za-z0-9])(?:api[_-]?key|apikey|api[_-]?token|access[_-]?token|refresh[_-]?token|auth[_-]?token|id[_-]?token|private[_-]?token|client[_-]?secret|(?:secret[_-]?)?access[_-]?key|secret[_-]?key|token|secret|토큰|API ?키|액세스 ?키|시크릿 ?키)(?:\\s?(?:는|은|이|가))?['\"]?\\s*[:：=]\\s*['\"]?((?=[A-Za-z0-9._~+/=-]*\\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])[A-Za-z0-9._~+/=-]{16,512})(?![A-Za-z0-9._~+/=-])",
+    "flags": "i",
+    "group": 1,
+    "validate": "randomToken",
+    "score": 0.9
+  },
+  {
+    "id": "auth-header",
+    "type": "SECRET",
+    "note": "Token in an Authorization header: 'Bearer …', 'Authorization: Basic …'. The value needs a digit, so 'Bearer authentication' stays visible.",
+    "pattern": "(?<![A-Za-z0-9])(?:[Aa]uthorization\\s*[:=]\\s*['\"]?(?:Basic|Token)\\s+|[Bb]earer\\s+)((?=[A-Za-z0-9._~+/=-]*\\d)[A-Za-z0-9._~+/=-]{12,1024})(?![A-Za-z0-9._~+/=-])",
+    "group": 1,
+    "validate": "randomToken",
+    "score": 0.9
+  },
+  {
     "id": "user-id",
     "type": "USER_ID",
     "note": "Account id of letters and digits near a word such as 아이디 or 계정 ('calbison12 로그인'). Lengths are capped so a very long run of letters stays fast.",

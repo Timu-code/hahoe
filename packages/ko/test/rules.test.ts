@@ -199,6 +199,15 @@ describe('keys and tokens', () => {
     ['a password in a database address', 'DATABASE_URL=postgres://app_user:Xk9#mQ2vL7@db.internal:5432/shop', 'Xk9#mQ2vL7'],
     ['a password with no user', 'REDIS_URL=redis://:r3d1sPa55@10.0.0.7:6379/0', 'r3d1sPa55'],
     ['a password in a MongoDB address', 'mongodb+srv://admin:Mng0-Pw88@cluster0.ab1cd.mongodb.net/', 'Mng0-Pw88'],
+    ['an OAuth token in JSON', '"access_token": "ya29.a0AfBbyC7Qm2Xn5Lp8Rt4Vw6Yz1"', 'ya29.a0AfBbyC7Qm2Xn5Lp8Rt4Vw6Yz1'],
+    ['a client secret in YAML', 'client_secret: 8f2kq9Zt3LmX7vB1nC4h', '8f2kq9Zt3LmX7vB1nC4h'],
+    ['a token after a Korean label', '토큰: 7Gh2kLp9QzX4mN8vB3cR 넣었는데 401이 나요', '7Gh2kLp9QzX4mN8vB3cR'],
+    [
+      'a bearer token in curl',
+      'curl -H "Authorization: Bearer 9f8e7d6c5b4a39281706f5e4d3c2b1a0" https://api.example.com',
+      '9f8e7d6c5b4a39281706f5e4d3c2b1a0',
+    ],
+    ['basic auth', 'Authorization: Basic dXNlcjpwYXNzd29yZDEyMw==', 'dXNlcjpwYXNzd29yZDEyMw=='],
     ['an OpenSSH key', k('-----BEGIN OPENSSH ', 'PRIVATE KEY-----\n', PEM_BODY, '-----END OPENSSH ', 'PRIVATE KEY-----')],
   ])('finds %s', (_, text, value = text) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type: 'SECRET', value }));
@@ -219,6 +228,12 @@ describe('keys and tokens', () => {
     ['a stand-in password in an address', 'postgres://user:password@localhost:5432/db'],
     ['a password placeholder in an address', 'mysql://root:<password>@127.0.0.1/app'],
     ['an address with no password', 'https://github.com/Timu-code/hahoe'],
+    ['a secret from the environment', 'secret: process.env.CLIENT_SECRET'],
+    ['a secret from CI', 'token: ${{ secrets.GITHUB_TOKEN }}'],
+    ['a token limit', 'max_tokens: 4096, max_token=4096'],
+    ['a token type', '"token_type": "Bearer", "expires_in": 3599'],
+    ['bearer in a sentence', 'Bearer authentication is described in RFC 6750'],
+    ['a named stand-in token', 'Authorization: Bearer YOUR_ACCESS_TOKEN_123'],
     ['a Hugging Face function', 'hf_hub_download(repo_id="Timu-code/hahoe-ko-pii-ner")'],
   ])('does not match: %s', (_, text) => {
     expect(found(text).filter((f) => f.type === 'SECRET')).toEqual([]);
@@ -236,6 +251,8 @@ describe('long input', () => {
     ['an id label and letters', '아이디 ' + 'a'.repeat(100_000) + '1@'],
     ['a key prefix and letters', 'sk-' + 'a1'.repeat(50_000)],
     ['JWT-like parts', 'eyJ' + 'a.eyJ'.repeat(25_000)],
+    ['a token label and letters', 'token=' + 'a1'.repeat(50_000)],
+    ['bearer and letters', 'Bearer ' + 'a1'.repeat(50_000)],
     ['a scheme and letters', 'postgres://' + 'a'.repeat(100_000)],
     ['a private key line and letters', '-----BEGIN PRIVATE KEY-----' + 'A'.repeat(100_000)],
   ])('stays fast on %s', (_, text) => {
