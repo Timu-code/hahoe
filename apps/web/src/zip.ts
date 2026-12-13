@@ -1,4 +1,7 @@
-/** Zip archives, as DOCX and HWPX files are: reading their entries */
+/**
+ * Zip archives, as DOCX and HWPX files are: reading their entries, and writing a copy with some entries
+ * changed or left out. Entries that stay are copied as they are, without unpacking them.
+ */
 
 export type ZipEntry = {
   name: string;
@@ -118,4 +121,95 @@ function join(parts: Uint8Array[], size = parts.reduce((n, p) => n + p.length, 0
     at += part.length;
   }
   return out;
+}
+
+async function deflate(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
+  const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+export function crc32(data: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]!) & 0xff]! ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/**
+ * A copy of the zip in `bytes`, in the same order (so an HWPX keeps its mimetype first). An entry in
+ * `changed` gets those contents, an entry in `removed` is left out, and the rest are copied as stored.
+ */
+export async function rewriteZip(
+  bytes: Uint8Array<ArrayBuffer>,
+  entries: Map<string, ZipEntry>,
+  changed: Map<string, Uint8Array<ArrayBuffer>>,
+  removed: ReadonlySet<string> = new Set(),
+): Promise<Uint8Array<ArrayBuffer>> {
+  const parts: Uint8Array[] = [];
+  const directory: Uint8Array[] = [];
+  let offset = 0;
+  const kept = [...entries.values()].filter((e) => !removed.has(e.name)).sort((a, b) => a.offset - b.offset);
+  for (const entry of kept) {
+    const contents = changed.get(entry.name);
+    let { method, crc, size, flags } = entry;
+    let data: Uint8Array<ArrayBuffer>;
+    if (contents) {
+      // A stored entry stays stored: the mimetype of an HWPX has to be
+      data = method === 0 ? contents : await deflate(contents);
+      if (method !== 0) method = 8;
+      crc = crc32(contents);
+      size = contents.length;
+      flags &= ~0x0009; // neither encrypted nor followed by a data descriptor
+    } else {
+      data = stored(bytes, entry);
+      flags &= ~0x0008; // the sizes are in the header now
+    }
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, entry.versionNeeded, true);
+    local.setUint16(6, flags, true);
+    local.setUint16(8, method, true);
+    local.setUint16(10, entry.time, true);
+    local.setUint16(12, entry.date, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, size, true);
+    local.setUint16(26, entry.rawName.length, true);
+    parts.push(new Uint8Array(local.buffer), entry.rawName, data);
+
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, entry.versionMadeBy, true);
+    central.setUint16(6, entry.versionNeeded, true);
+    central.setUint16(8, flags, true);
+    central.setUint16(10, method, true);
+    central.setUint16(12, entry.time, true);
+    central.setUint16(14, entry.date, true);
+    central.setUint32(16, crc, true);
+    central.setUint32(20, data.length, true);
+    central.setUint32(24, size, true);
+    central.setUint16(28, entry.rawName.length, true);
+    central.setUint16(36, entry.internal, true);
+    central.setUint32(38, entry.external, true);
+    central.setUint32(42, offset, true);
+    directory.push(new Uint8Array(central.buffer), entry.rawName);
+    offset += 30 + entry.rawName.length + data.length;
+  }
+  const directorySize = directory.reduce((n, p) => n + p.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, kept.length, true);
+  end.setUint16(10, kept.length, true);
+  end.setUint32(12, directorySize, true);
+  end.setUint32(16, offset, true);
+  return join([...parts, ...directory, new Uint8Array(end.buffer)]);
 }

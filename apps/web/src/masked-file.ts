@@ -1,0 +1,556 @@
+/**
+ * A masked copy of a DOCX, HWPX or text file, made in the browser. The text the page read from the file
+ * gets the placeholders of the masked text in place, so the layout stays. The places a file keeps text
+ * out of sight are emptied or dropped: document properties, comments, tracked changes, page previews,
+ * alt text, and any copy of a masked value in field codes or links. Images and embedded objects stay as
+ * they are, and are counted so the page can say so.
+ */
+
+import type { MaskedSpan } from '@hahoe/core';
+import {
+  COMPATIBILITY,
+  decodeText,
+  decodeXml,
+  extensionOf,
+  isTextFile,
+  isZip,
+  MAX_XML_BYTES,
+  readZipDocument,
+  UnreadableFile,
+  WORD,
+  type DocumentFile,
+  type Piece,
+  type ZipDocument,
+} from './documents';
+import { applyEdits, escapeXml, walkXml, type Attribute, type Edit, type Tag } from './xml';
+import { rewriteZip, unpack, ZipTooBig, type ZipEntry } from './zip';
+
+export type MaskedFile = {
+  name: string;
+  type: string;
+  bytes: Uint8Array<ArrayBuffer>;
+  /** Pictures left in the file as they are */
+  images: number;
+  /** Embedded objects and diagrams left in the file as they are */
+  objects: number;
+};
+
+/** The text is not the text of this file any more, so the file cannot be masked like it */
+export class TextChanged extends Error {
+  constructor() {
+    super('The text is not the text of this file');
+    this.name = 'TextChanged';
+  }
+}
+
+export const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+export const HWPX_TYPE = 'application/hwp+zip';
+
+/**
+ * The file masked like `text`, which must be the text read from it. `spans` are the masked values with
+ * their placeholders, as mask() returns them.
+ */
+export async function maskFile(file: DocumentFile, text: string, spans: readonly MaskedSpan[]): Promise<MaskedFile> {
+  const values = maskedValues(text, spans);
+  const name = maskedName(file.name, scrubber(values));
+  if (!isZip(file.bytes)) {
+    if (!isTextFile(file)) throw new UnreadableFile('unknown');
+    return { name, ...maskText(file, text, spans), images: 0, objects: 0 };
+  }
+  const doc = await readZipDocument(file.bytes);
+  if (doc.text !== text) throw new TextChanged();
+  try {
+    return { name, ...(await maskZip(file.bytes, doc, spans, values)) };
+  } catch (err) {
+    if (err instanceof UnreadableFile) throw err;
+    throw new UnreadableFile(err instanceof ZipTooBig ? 'too-big' : 'broken');
+  }
+}
+
+/** Each masked value with its placeholder, to find copies of it where the text was not read from */
+function maskedValues(text: string, spans: readonly MaskedSpan[]): Map<string, string> {
+  const values = new Map<string, string>();
+  for (const s of spans) {
+    const value = text.slice(s.start, s.end);
+    if (value.trim() && !values.has(value)) values.set(value, s.tag);
+  }
+  return values;
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Puts placeholders in place of the masked values, longest first, so a value inside another stays whole */
+function scrubber(values: Map<string, string>): (s: string) => string {
+  if (!values.size) return (s) => s;
+  const pattern = new RegExp(
+    [...values.keys()]
+      .sort((a, b) => b.length - a.length)
+      .map(escapeRe)
+      .join('|'),
+    'g',
+  );
+  return (s) => s.replace(pattern, (v) => values.get(v)!);
+}
+
+/** The file name, with any masked value in it masked too */
+function maskedName(name: string, scrub: (s: string) => string): string {
+  const dot = name.lastIndexOf('.');
+  const [base, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+  return `${scrub(base)} (가림)${extension}`;
+}
+
+function replaceSpans(text: string, spans: readonly MaskedSpan[]): string {
+  let out = '';
+  let pos = 0;
+  for (const s of [...spans].sort((a, b) => a.start - b.start)) {
+    if (s.start < pos) continue;
+    out += text.slice(pos, s.start) + s.tag;
+    pos = s.end;
+  }
+  return out + text.slice(pos);
+}
+
+const join = (...parts: ArrayLike<number>[]) => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+};
+
+const UTF8_BOM = [0xef, 0xbb, 0xbf];
+const hasBom = (bytes: Uint8Array) =>
+  (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) ||
+  (bytes[0] === 0xff && bytes[1] === 0xfe) ||
+  (bytes[0] === 0xfe && bytes[1] === 0xff);
+
+const TEXT_TYPES: Record<string, string> = { csv: 'text/csv', tsv: 'text/tab-separated-values', md: 'text/markdown' };
+
+/**
+ * A text file, written back in UTF-8 with its own line ends. A CSV or TSV file gets a byte order mark,
+ * so Excel reads its Korean right.
+ */
+function maskText(file: DocumentFile, text: string, spans: readonly MaskedSpan[]) {
+  const original = decodeText(file.bytes);
+  if (original.replace(/\r\n?/g, '\n') !== text) throw new TextChanged();
+  let out = replaceSpans(text, spans);
+  if (original.includes('\r\n')) out = out.replace(/\n/g, '\r\n');
+  const extension = extensionOf(file.name);
+  const body = new TextEncoder().encode(out);
+  const bom = hasBom(file.bytes) || extension === 'csv' || extension === 'tsv';
+  return { type: TEXT_TYPES[extension] ?? 'text/plain', bytes: bom ? join(UTF8_BOM, body) : body };
+}
+
+/** A part written back in the encoding it came in */
+function encodeLike(raw: Uint8Array, text: string): Uint8Array<ArrayBuffer> {
+  const little = raw[0] === 0xff && raw[1] === 0xfe;
+  if (little || (raw[0] === 0xfe && raw[1] === 0xff)) {
+    const out = new Uint8Array(2 + text.length * 2);
+    const view = new DataView(out.buffer);
+    view.setUint16(0, 0xfeff, little);
+    for (let i = 0; i < text.length; i++) view.setUint16(2 + i * 2, text.charCodeAt(i), little);
+    return out;
+  }
+  const body = new TextEncoder().encode(text);
+  return raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf ? join(UTF8_BOM, body) : body;
+}
+
+/** One white pixel, in place of the picture of the first page that an HWPX keeps */
+const BLANK_PNG = Uint8Array.from(
+  atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC'),
+  (c) => c.charCodeAt(0),
+);
+
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n';
+const VT = 'http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes';
+/** Document properties, emptied: author, last editor, company, title, template and the like */
+const DOCX_PROPERTIES = new Map([
+  [
+    'docProps/core.xml',
+    `${XML_HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"` +
+      ` xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"` +
+      ` xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>`,
+  ],
+  [
+    'docProps/app.xml',
+    `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="${VT}"/>`,
+  ],
+  [
+    'docProps/custom.xml',
+    `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="${VT}"/>`,
+  ],
+]);
+
+/** Parts of a DOCX left out: comments and their authors, the picture of the first page, custom data, building blocks */
+const DOCX_DROPPED = [
+  /^word\/comments[^/]*\.xml$/i,
+  /^word\/people\.xml$/i,
+  /^docProps\/thumbnail\.[^/]+$/i,
+  /^customXml\//i,
+  /^word\/glossary\//i,
+];
+
+/** The relationships file of a part: word/_rels/document.xml.rels for word/document.xml */
+const relsOf = (name: string) => name.replace(/([^/]*)$/, '_rels/$1.rels');
+
+function droppedDocxParts(entries: Map<string, ZipEntry>): Set<string> {
+  const dropped = new Set<string>();
+  for (const name of entries.keys()) {
+    if (!DOCX_DROPPED.some((p) => p.test(name))) continue;
+    dropped.add(name);
+    if (entries.has(relsOf(name))) dropped.add(relsOf(name));
+  }
+  return dropped;
+}
+
+/** A relationship target as a part name, from the folder of the part it belongs to */
+function resolveTarget(folder: string, target: string): string {
+  let path = target;
+  try {
+    path = decodeURIComponent(target);
+  } catch {
+    // left as written
+  }
+  const out: string[] = [];
+  for (const step of (path.startsWith('/') ? path.slice(1) : folder + path).split('/')) {
+    if (step === '..') out.pop();
+    else if (step !== '.' && step !== '') out.push(step);
+  }
+  return out.join('/');
+}
+
+type Context = {
+  scrub: (s: string) => string;
+  /** Dropped parts, by their lower case names, since part names ignore case */
+  dropped: ReadonlySet<string>;
+  /** Where the text nodes masked through the pieces start */
+  masked: ReadonlySet<number>;
+};
+
+async function maskZip(bytes: Uint8Array<ArrayBuffer>, doc: ZipDocument, spans: readonly MaskedSpan[], values: Map<string, string>) {
+  const docx = doc.kind === 'docx';
+  const scrub = scrubber(values);
+  const edits = maskPieces(doc, spans);
+  const masked = new Map<string, Set<number>>();
+  for (const piece of doc.pieces) {
+    if (!piece.from || piece.from.element) continue;
+    let starts = masked.get(piece.from.part);
+    if (!starts) masked.set(piece.from.part, (starts = new Set()));
+    starts.add(piece.from.start);
+  }
+  const dropped = docx ? droppedDocxParts(doc.entries) : new Set<string>();
+  const droppedLower = new Set([...dropped].map((n) => n.toLowerCase()));
+  const changed = new Map<string, Uint8Array<ArrayBuffer>>();
+  const budget = { left: MAX_XML_BYTES };
+  for (const entry of doc.entries.values()) {
+    const { name } = entry;
+    if (dropped.has(name)) continue;
+    const properties = docx ? DOCX_PROPERTIES.get(name) : undefined;
+    if (properties) {
+      changed.set(name, new TextEncoder().encode(properties));
+      continue;
+    }
+    if (!docx && /^Preview\/PrvText\./i.test(name)) {
+      changed.set(name, new Uint8Array(0));
+      continue;
+    }
+    if (!docx && /^Preview\/PrvImage\./i.test(name)) {
+      changed.set(name, BLANK_PNG.slice());
+      continue;
+    }
+    if (!/\.(xml|rels|hpf)$/i.test(name)) continue;
+    const raw = await unpack(bytes, entry, budget);
+    let xml: string;
+    try {
+      xml = decodeXml(raw);
+    } catch {
+      continue; // not XML, so nothing reads text out of it
+    }
+    if (doc.parts.has(name) && doc.parts.get(name) !== xml) throw new UnreadableFile('broken');
+    const partEdits = edits.get(name) ?? [];
+    const context: Context = { scrub, dropped: droppedLower, masked: masked.get(name) ?? new Set() };
+    if (docx) cleanDocxPart(name, xml, partEdits, context);
+    else cleanHwpxPart(name, xml, partEdits, context);
+    const out = applyEdits(xml, partEdits);
+    if (out !== xml) changed.set(name, encodeLike(raw, out));
+  }
+  return {
+    type: docx ? DOCX_TYPE : HWPX_TYPE,
+    bytes: await rewriteZip(bytes, doc.entries, changed, dropped),
+    ...leftAsIs(doc.entries, docx, dropped),
+  };
+}
+
+/**
+ * The edits that put the placeholders in the text nodes. A value split over several runs gets its
+ * placeholder in the first and leaves the rest empty; a tab or break inside it goes.
+ */
+function maskPieces(doc: ZipDocument, spans: readonly MaskedSpan[]): Map<string, Edit[]> {
+  const { pieces, map } = doc;
+  const starts = new Uint32Array(pieces.length + 1);
+  for (let i = 0; i < pieces.length; i++) starts[i + 1] = starts[i]! + pieces[i]!.text.length;
+  /** The last piece that starts at or before a position */
+  const pieceAt = (pos: number) => {
+    let lo = 0;
+    let hi = pieces.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (starts[mid + 1]! <= pos) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+  const edits = new Map<string, Edit[]>();
+  const add = (part: string, edit: Edit) => {
+    let list = edits.get(part);
+    if (!list) edits.set(part, (list = []));
+    list.push(edit);
+  };
+  const changes = new Map<Piece, { a: number; b: number; text: string }[]>();
+  for (const s of [...spans].sort((a, b) => a.start - b.start)) {
+    if (s.end <= s.start || s.end > doc.text.length) continue;
+    const from = map[s.start]!;
+    const to = map[s.end - 1]! + 1;
+    let placed = false;
+    for (let i = pieceAt(from); i < pieces.length && starts[i]! < to; i++) {
+      const piece = pieces[i]!;
+      const source = piece.from;
+      const a = Math.max(from, starts[i]!) - starts[i]!;
+      const b = Math.min(to, starts[i + 1]!) - starts[i]!;
+      if (!source || a >= b) continue;
+      if (source.element) {
+        add(source.part, { start: source.start, end: source.end, text: '' });
+        continue;
+      }
+      let list = changes.get(piece);
+      if (!list) changes.set(piece, (list = []));
+      list.push({ a, b, text: placed ? '' : s.tag });
+      placed = true;
+    }
+  }
+  const preserved = new Set<Tag>();
+  for (const [piece, list] of changes) {
+    const source = piece.from!;
+    let value = '';
+    let pos = 0;
+    for (const c of list.sort((x, y) => x.a - y.a)) {
+      value += piece.text.slice(pos, c.a) + c.text;
+      pos = c.b;
+    }
+    value += piece.text.slice(pos);
+    add(source.part, { start: source.start, end: source.end, text: escapeXml(value) });
+    // Word drops spaces at the ends of w:t unless told to keep them
+    const holder = source.holder;
+    if (holder && WORD.has(holder.uri) && /^\s|\s$/.test(value) && !preserved.has(holder)) {
+      preserved.add(holder);
+      if (!holder.attributes.some((a) => a.name === 'xml:space')) {
+        const at = holder.start + 1 + holder.name.length;
+        add(source.part, { start: at, end: at, text: ' xml:space="preserve"' });
+      }
+    }
+  }
+  return edits;
+}
+
+/** Walks a part with the open elements around each node */
+function visit(
+  xml: string,
+  on: {
+    open?(tag: Tag, around: Tag[]): void;
+    close?(tag: Tag, inner: number, end: number): void;
+    text?(value: string, start: number, end: number, around: Tag[]): void;
+  },
+) {
+  const around: Tag[] = [];
+  walkXml(xml, {
+    open(tag) {
+      on.open?.(tag, around);
+      around.push(tag);
+    },
+    close(tag, inner, end) {
+      around.pop();
+      on.close?.(tag, inner, end);
+    },
+    text: (value, start, end) => on.text?.(value, start, end, around),
+  });
+}
+
+const blank = (a: Attribute): Edit => ({ start: a.start, end: a.end, text: '' });
+
+/** The edit that masks the values in a text node or attribute, if any are in it */
+function scrubbed(value: string, start: number, end: number, scrub: Context['scrub'], inAttribute = false): Edit | undefined {
+  const text = value.replace(/\r\n?/g, '\n');
+  const out = scrub(text);
+  return out === text ? undefined : { start, end, text: escapeXml(out, inAttribute) };
+}
+
+/** Tracked changes, accepted: what was deleted or moved away goes, with the old formatting */
+const WORD_DROPPED = new Set([
+  'del',
+  'moveFrom',
+  'moveFromRangeStart',
+  'moveFromRangeEnd',
+  'moveToRangeStart',
+  'moveToRangeEnd',
+  'rPrChange',
+  'pPrChange',
+  'sectPrChange',
+  'tblPrChange',
+  'tblPrExChange',
+  'tblGridChange',
+  'trPrChange',
+  'tcPrChange',
+  'numberingChange',
+  'cellIns',
+  'cellDel',
+  'cellMerge',
+  'customXmlInsRangeStart',
+  'customXmlInsRangeEnd',
+  'customXmlDelRangeStart',
+  'customXmlDelRangeEnd',
+  'customXmlMoveFromRangeStart',
+  'customXmlMoveFromRangeEnd',
+  'customXmlMoveToRangeStart',
+  'customXmlMoveToRangeEnd',
+  // Marks of the comments, which are left out
+  'commentRangeStart',
+  'commentRangeEnd',
+  'commentReference',
+  // Links to the custom data, which is left out
+  'dataBinding',
+  // Settings that name a template path, document variables and a mail merge source
+  'attachedTemplate',
+  'docVars',
+  'mailMerge',
+]);
+/** Inserted and moved text stays, without the marks of who did it */
+const WORD_UNWRAPPED = new Set(['ins', 'moveTo']);
+/** Alt text and picture titles, which often hold the picture's file name */
+const ALT_TEXT = new Set(['descr', 'title', 'alt']);
+
+function cleanDocxPart(name: string, xml: string, edits: Edit[], context: Context) {
+  if (name === '[Content_Types].xml') return cleanContentTypes(xml, edits, context);
+  if (name.endsWith('.rels')) return cleanRels(name, xml, edits, context);
+  const dropping = new Set<Tag>();
+  visit(xml, {
+    open(tag) {
+      if ((WORD.has(tag.uri) && WORD_DROPPED.has(tag.local)) || (tag.uri === COMPATIBILITY && tag.local === 'Fallback')) {
+        dropping.add(tag);
+      }
+      for (const a of tag.attributes) {
+        if (a.name === 'xmlns' || a.name.startsWith('xmlns:')) continue;
+        if (ALT_TEXT.has(a.local) && a.value) edits.push(blank(a));
+        else if (a.local === 'instr' || a.local === 'tooltip' || (a.local === 'name' && (tag.local === 'docPr' || tag.local === 'cNvPr'))) {
+          const edit = scrubbed(a.value, a.start, a.end, context.scrub, true);
+          if (edit) edits.push(edit);
+        }
+      }
+    },
+    close(tag, inner, end) {
+      if (dropping.delete(tag)) edits.push({ start: tag.start, end, text: '' });
+      else if (WORD.has(tag.uri) && WORD_UNWRAPPED.has(tag.local)) {
+        edits.push({ start: tag.start, end: tag.end, text: '' });
+        if (inner < end) edits.push({ start: inner, end, text: '' });
+      }
+    },
+    text(value, start, end) {
+      if (context.masked.has(start)) return;
+      const edit = scrubbed(value, start, end, context.scrub);
+      if (edit) edits.push(edit);
+    },
+  });
+}
+
+/** Drops the relationships to dropped parts, and masks the values in links to outside the file */
+function cleanRels(name: string, xml: string, edits: Edit[], context: Context) {
+  const folder = name.replace(/_rels\/[^/]*$/, '');
+  // The settings link to outside only for a template path or a mail merge source, both dropped
+  const settings = name.toLowerCase() === 'word/_rels/settings.xml.rels';
+  const dropping = new Set<Tag>();
+  visit(xml, {
+    open(tag) {
+      if (tag.local !== 'Relationship') return;
+      const target = tag.attributes.find((a) => a.local === 'Target');
+      if (!target) return;
+      const external = tag.attributes.some((a) => a.local === 'TargetMode' && a.value === 'External');
+      if (external && settings) dropping.add(tag);
+      else if (external) {
+        const edit = scrubbed(target.value, target.start, target.end, context.scrub, true);
+        if (edit) edits.push(edit);
+      } else if (context.dropped.has(resolveTarget(folder, target.value).toLowerCase())) dropping.add(tag);
+    },
+    close(tag, _inner, end) {
+      if (dropping.delete(tag)) edits.push({ start: tag.start, end, text: '' });
+    },
+  });
+}
+
+function cleanContentTypes(xml: string, edits: Edit[], context: Context) {
+  const dropping = new Set<Tag>();
+  visit(xml, {
+    open(tag) {
+      const part = tag.local === 'Override' && tag.attributes.find((a) => a.local === 'PartName');
+      if (part && context.dropped.has(resolveTarget('', part.value).toLowerCase())) dropping.add(tag);
+    },
+    close(tag, _inner, end) {
+      if (dropping.delete(tag)) edits.push({ start: tag.start, end, text: '' });
+    },
+  });
+}
+
+function cleanHwpxPart(name: string, xml: string, edits: Edit[], context: Context) {
+  // The line layout Hangul saved no longer fits text that changed, so Hangul lays it out again
+  const relayout = edits.length > 0 && /^Contents\/(section|masterpage)\d+\.xml$/i.test(name);
+  const hpf = /\.hpf$/i.test(name);
+  const dropping = new Set<Tag>();
+  visit(xml, {
+    open(tag) {
+      if (relayout && tag.local === 'linesegarray') dropping.add(tag);
+      // Who made each tracked change, and the path of a linked document
+      const attribute = tag.local === 'trackChangeAuthor' ? 'name' : tag.local === 'linkinfo' ? 'path' : undefined;
+      const a = attribute && tag.attributes.find((x) => x.local === attribute);
+      if (a && a.value) edits.push(blank(a));
+    },
+    close(tag, _inner, end) {
+      if (dropping.delete(tag)) edits.push({ start: tag.start, end, text: '' });
+    },
+    text(value, start, end, around) {
+      if (context.masked.has(start)) return;
+      const holder = around[around.length - 1];
+      const hidden =
+        // Alt text, which Hangul fills with the picture's file name
+        around.some((t) => t.local === 'shapeComment') ||
+        // Title, author, last editor, dates and keywords of the document
+        (hpf && around.some((t) => t.local === 'metadata') && holder?.local !== 'language') ||
+        // The author of a memo
+        (holder?.local === 'stringParam' && holder.attributes.some((a) => a.local === 'name' && /author/i.test(a.value)));
+      if (hidden) {
+        if (value.trim()) edits.push({ start, end, text: '' });
+        return;
+      }
+      const edit = scrubbed(value, start, end, context.scrub);
+      if (edit) edits.push(edit);
+    },
+  });
+}
+
+const IMAGE = /\.(png|jpe?g|gif|bmp|tiff?|wmf|emf|svg|webp|wdp)$/i;
+
+/** Pictures and embedded objects, which are kept as they are */
+function leftAsIs(entries: Map<string, ZipEntry>, docx: boolean, dropped: ReadonlySet<string>) {
+  let images = 0;
+  let objects = 0;
+  for (const name of entries.keys()) {
+    if (dropped.has(name) || name.endsWith('/')) continue;
+    if (docx) {
+      if (/^word\/media\//i.test(name)) images++;
+      else if (/^word\/embeddings\//i.test(name) || /^word\/diagrams\/data\d*\.xml$/i.test(name)) objects++;
+    } else if (/^BinData\//i.test(name)) {
+      if (IMAGE.test(name)) images++;
+      else objects++;
+    } else if (/^Chart\/[^/]+\.xml$/i.test(name)) objects++;
+  }
+  return { images, objects };
+}

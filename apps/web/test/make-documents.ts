@@ -3,7 +3,7 @@ import { crc32, deflateRawSync } from 'node:zlib';
 /** A zip file for tests, laid out like any archiver writes it: local headers, then the central directory */
 export function makeZip(
   files: Record<string, string | Uint8Array>,
-  { deflate = true, encrypted = false } = {},
+  { deflate = true, encrypted = false, stored = [] as string[] } = {},
 ): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder();
   const locals: Uint8Array[] = [];
@@ -11,10 +11,11 @@ export function makeZip(
   let offset = 0;
   for (const [name, content] of Object.entries(files)) {
     const raw = typeof content === 'string' ? encoder.encode(content) : content;
-    const data = deflate ? new Uint8Array(deflateRawSync(raw)) : raw;
+    const packed = deflate && !stored.includes(name);
+    const data = packed ? new Uint8Array(deflateRawSync(raw)) : raw;
     const nameBytes = encoder.encode(name);
     const flags = 0x800 | (encrypted ? 1 : 0); // UTF-8 names
-    const method = deflate ? 8 : 0;
+    const method = packed ? 8 : 0;
     const local = new Uint8Array(30 + nameBytes.length + data.length);
     const l = new DataView(local.buffer);
     l.setUint32(0, 0x04034b50, true);
@@ -93,15 +94,15 @@ export function makeDocx(body: string, { ns = WORD_NS, deflate = true, extra = {
 export const wordParagraph = (...texts: string[]) =>
   `<w:p>${texts.map((t) => `<w:r><w:t xml:space="preserve">${t}</w:t></w:r>`).join('')}</w:p>`;
 
-/** An HWPX whose sections hold the given XML, plus any other parts */
-export function makeHwpx(sections: Record<string, string>, extra: Record<string, string> = {}) {
-  const files: Record<string, string> = { mimetype: 'application/hwp+zip', ...extra };
+/** An HWPX whose sections hold the given XML, plus any other parts. The mimetype comes first, stored, as Hangul writes it. */
+export function makeHwpx(sections: Record<string, string>, extra: Record<string, string | Uint8Array> = {}) {
+  const files: Record<string, string | Uint8Array> = { mimetype: 'application/hwp+zip' };
   for (const [name, body] of Object.entries(sections)) {
     files[`Contents/${name}.xml`] =
       `${XML}<hs:sec xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section"` +
       ` xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph">${body}</hs:sec>`;
   }
-  return makeZip(files);
+  return makeZip({ ...files, ...extra }, { stored: ['mimetype'] });
 }
 
 /** An HWPX paragraph whose one run holds the given hp:t content */

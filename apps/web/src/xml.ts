@@ -1,6 +1,7 @@
 /**
  * A small XML reader for the parts of a document, with the position of every tag, attribute value and
- * text. Unlike DOMParser it runs in workers and in Node for the tests.
+ * text, so a part can be edited in place. Unlike DOMParser it runs in workers and in Node for the tests,
+ * and leaves everything it does not edit byte for byte as it was.
  */
 
 export type Attribute = { name: string; local: string; value: string; start: number; end: number };
@@ -72,4 +73,26 @@ export function decodeEntities(s: string): string {
       return '';
     }
   });
+}
+
+/** Text as XML writes it, in an element or in a double-quoted attribute */
+export function escapeXml(s: string, inAttribute = false): string {
+  let out = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '&#xD;');
+  if (inAttribute) out = out.replace(/"/g, '&quot;').replace(/\t/g, '&#x9;').replace(/\n/g, '&#xA;');
+  return out;
+}
+
+export type Edit = { start: number; end: number; text: string };
+
+/** Applies edits that do not overlap; an edit inside a removed range (empty text) is dropped */
+export function applyEdits(xml: string, edits: Edit[]): string {
+  const sorted = [...edits].sort((a, b) => a.start - b.start || b.end - a.end);
+  let out = '';
+  let pos = 0;
+  for (const e of sorted) {
+    if (e.start < pos) continue;
+    out += xml.slice(pos, e.start) + e.text;
+    pos = e.end;
+  }
+  return out + xml.slice(pos);
 }
