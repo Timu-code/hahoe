@@ -2,6 +2,14 @@
 
 판마다 바뀐 것을 짧게 적는다. 자세한 내용과 평가 숫자는 판마다 이어 둔 릴리스 노트에 있다.
 
+## 다음 판
+
+- **API 키와 토큰:** 코드나 설정을 붙여넣을 때 섞인 키를 비밀정보로 가린다.\
+  OpenAI, Anthropic, GitHub, AWS, Google, Slack, Stripe, Hugging Face 키와 JWT, 개인 키 블록을 찾는다.\
+  `postgres://아이디:비밀번호@…` 같은 접속 주소의 비밀번호도 가린다.\
+  `access_token: …`, `Bearer …`처럼 이름이 붙은 토큰도 가린다.\
+  `sk-xxxx`, `your-api-key` 같은 예제용 가짜 키와 해시값은 그대로 둔다.
+
 ## [0.5.3](https://github.com/Timu-code/hahoe/releases/tag/v0.5.3) <sub>2026-12-13</sub>
 
 - **문서 파일 열기:** 원문 칸의 파일 열기 버튼이나 끌어다 놓기로 DOCX, HWPX, 텍스트 파일의 글을 꺼내 가린다.\
