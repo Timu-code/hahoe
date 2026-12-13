@@ -43,15 +43,16 @@ CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 W
   `public/theme.js`가 첫 화면을 그리기 전에 설치한 앱이면서 터치 화면인지 보고 `data-app`을 붙인다.\
   그러면 단계를 탭 두 개로 나누고, 대응표·설정·정보는 아래에서 올라오는 `<dialog>`로 옮긴다.\
   브라우저 탭과 PC에 설치한 앱의 화면은 그대로다.
-- 원문 칸에서 연 파일의 글은 `src/documents.ts`가 브라우저 안에서 꺼낸다.\
+- 원문 칸에서 연 파일의 글은 `packages/files/src/documents.ts`가 브라우저 안에서 꺼낸다.\
   DOCX와 HWPX는 XML을 담은 zip이라, `DecompressionStream`으로 풀고 작은 XML 읽기로 글만 모은다.\
   꺼낸 글의 글자마다 XML의 어느 곳에서 왔는지도 적어 둔다.\
   HWP, PDF, 예전 DOC는 알아보기만 하고 여는 방법을 안내한다.
-- 파일로 저장은 `src/masked-file.ts`가 그 기록을 따라 XML의 글만 자리표시자로 바꾼다.\
-  zip은 `src/zip.ts`가 다시 묶고, 바꾸지 않은 항목은 압축된 그대로 옮긴다.\
+- 파일로 저장은 `packages/files/src/masked-file.ts`가 맡는다.\
+  그 기록을 따라 XML의 글만 자리표시자로 바꾼다.\
+  zip은 `zip.ts`가 다시 묶고, 바꾸지 않은 항목은 압축된 그대로 옮긴다.\
   문서 속성, 메모, 변경 추적, 첫 쪽 미리 보기, 대체 텍스트는 비우거나 뺀다.\
   필드 코드와 링크에 가린 값이 있으면 그것도 가린다. 그림과 삽입한 개체는 그대로 두고 개수를 알린다.
-- 파일 되돌리기는 `src/restored-file.ts`가 맡는다.\
+- 파일 되돌리기는 `packages/files/src/restored-file.ts`가 맡는다.\
   AI가 만든 파일에는 읽은 기록이 없어 zip 속 XML을 모두 훑는다.\
   문단마다 글 조각을 이어 자리표시자를 찾고(`restorations`), 원래 값은 첫 조각에 넣는다.\
   여러 조각에 걸친 자리표시자의 나머지는 지운다. 링크 주소와 대체 텍스트 같은 속성 값도 되돌린다.\
@@ -130,6 +131,7 @@ CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 W
 ```
 packages/core/   엔진: 겹침 정리, 규칙·사전 탐지기, 가리기·되돌리기 (언어를 모른다)
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
+packages/files/  문서 파일: DOCX·HWPX·텍스트 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
 train/           탐지 모델 미세조정: 데이터 준비, 학습, ONNX 변환 (train/README.md)

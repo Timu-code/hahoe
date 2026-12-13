@@ -9,14 +9,22 @@ import {
   type Source,
   type Span,
 } from '@hahoe/core';
+import {
+  maskFile,
+  MAX_FILE_BYTES,
+  restoreFile,
+  TextChanged,
+  textFromFile,
+  UnreadableFile,
+  type DocumentFile,
+  type MaskedFile,
+  type Unreadable,
+} from '@hahoe/files';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, LABELS, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
 import { isAppScreen, setUpAppScreen } from './app-screen';
-import { MAX_FILE_BYTES, textFromFile, UnreadableFile, type DocumentFile, type Unreadable } from './documents';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
-import { maskFile, TextChanged, type MaskedFile } from './masked-file';
 import { loadModelDetector } from './model-client';
-import { restoreFile } from './restored-file';
 import { offlineReady } from './offline';
 import { sharedText } from './share';
 

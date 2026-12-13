@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { textFromFile } from '../apps/web/src/documents';
-import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../apps/web/test/make-documents';
+import { textFromFile } from '@hahoe/files';
+import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../packages/files/test/make-documents';
 
 const MODEL = '/models/Timu-code/hahoe-ko-pii-ner/onnx/model_quantized.onnx';
 const RUNTIME = '/ort/ort-wasm-simd-threaded.wasm';
