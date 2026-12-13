@@ -196,6 +196,9 @@ describe('keys and tokens', () => {
       `"private_key": "${PRIVATE_KEY.replaceAll('\n', '\\n')}\\n",`,
       PRIVATE_KEY.replaceAll('\n', '\\n'),
     ],
+    ['a password in a database address', 'DATABASE_URL=postgres://app_user:Xk9#mQ2vL7@db.internal:5432/shop', 'Xk9#mQ2vL7'],
+    ['a password with no user', 'REDIS_URL=redis://:r3d1sPa55@10.0.0.7:6379/0', 'r3d1sPa55'],
+    ['a password in a MongoDB address', 'mongodb+srv://admin:Mng0-Pw88@cluster0.ab1cd.mongodb.net/', 'Mng0-Pw88'],
     ['an OpenSSH key', k('-----BEGIN OPENSSH ', 'PRIVATE KEY-----\n', PEM_BODY, '-----END OPENSSH ', 'PRIVATE KEY-----')],
   ])('finds %s', (_, text, value = text) => {
     expect(found(text)).toContainEqual(expect.objectContaining({ type: 'SECRET', value }));
@@ -213,6 +216,9 @@ describe('keys and tokens', () => {
     ['a certificate', '-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBa\n-----END CERTIFICATE-----'],
     ['a public key', '-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU\n-----END PUBLIC KEY-----'],
     ['the start of a JWT alone', 'header는 eyJhbGciOiJIUzI1NiJ9 이렇게 시작해요'],
+    ['a stand-in password in an address', 'postgres://user:password@localhost:5432/db'],
+    ['a password placeholder in an address', 'mysql://root:<password>@127.0.0.1/app'],
+    ['an address with no password', 'https://github.com/Timu-code/hahoe'],
     ['a Hugging Face function', 'hf_hub_download(repo_id="Timu-code/hahoe-ko-pii-ner")'],
   ])('does not match: %s', (_, text) => {
     expect(found(text).filter((f) => f.type === 'SECRET')).toEqual([]);
@@ -230,6 +236,7 @@ describe('long input', () => {
     ['an id label and letters', '아이디 ' + 'a'.repeat(100_000) + '1@'],
     ['a key prefix and letters', 'sk-' + 'a1'.repeat(50_000)],
     ['JWT-like parts', 'eyJ' + 'a.eyJ'.repeat(25_000)],
+    ['a scheme and letters', 'postgres://' + 'a'.repeat(100_000)],
     ['a private key line and letters', '-----BEGIN PRIVATE KEY-----' + 'A'.repeat(100_000)],
   ])('stays fast on %s', (_, text) => {
     const started = performance.now();
