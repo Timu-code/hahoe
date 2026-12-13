@@ -14,6 +14,7 @@
       Every page also has a plain textarea, one inside a web component, and an answer with two copy buttons like the sites have:
       one writes plain text with the Clipboard API, the other text and HTML.
       Files come in by paste, drop, a file input in the page, or one the page opens its picker from without putting it in the page.
+      Enter in a chat box sends what is in it, and so does the send button, which each site marks in its own way.
     -->
     <div id="editor" contenteditable="true" aria-label="chat box"></div>
     <textarea id="plain" aria-label="plain text box"></textarea>
@@ -25,6 +26,7 @@
     <button id="copy-command" type="button">copy with a command</button>
     <input id="upload" type="file" multiple aria-label="upload" />
     <button id="attach" type="button">attach</button>
+    <button id="send" type="button">send</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -159,6 +161,33 @@
         editor.innerHTML = '<p><br></p>';
         editor.addEventListener('paste', handlesPaste);
       }
+
+      /** Every message the page sent */
+      window.sent = [];
+      const plain = document.getElementById('plain');
+      const empty = editor.innerHTML;
+      let composer = editor;
+      const sendFrom = (box) => {
+        const text = (box === plain ? plain.value : box.innerText).trim();
+        if (!text) return;
+        window.sent.push(text);
+        if (box === plain) plain.value = '';
+        else editor.innerHTML = empty;
+      };
+      for (const box of [editor, plain]) {
+        box.addEventListener('focus', () => (composer = box));
+        box.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+          e.preventDefault();
+          sendFrom(box);
+        });
+      }
+      // Marked the way lib/sites.ts finds it on each site
+      const send = document.getElementById('send');
+      if (location.hostname === 'chatgpt.com') send.dataset.testid = 'send-button';
+      else if (location.hostname === 'claude.ai') send.setAttribute('aria-label', 'Send message');
+      else send.className = 'send-button';
+      send.onclick = () => sendFrom(composer);
     </script>
   </body>
 </html>

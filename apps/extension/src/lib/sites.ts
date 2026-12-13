@@ -1,8 +1,8 @@
 /**
  * AI chat sites where pasted text is masked and copied text restored. Both work the same on every
- * site, so a site needs only its addresses here: the manifest (content scripts and host permissions),
- * the side panel, the open-tab check and the end-to-end tests all read this list.
- * Code for one site only (reading its latest answer, for example) goes in its entry if it is ever needed.
+ * site, so a site needs little more than its addresses here: the manifest (content scripts and host
+ * permissions), the side panel, the open-tab check and the end-to-end tests all read this list.
+ * Code for one site only goes in its entry.
  */
 export interface Site {
   id: string;
@@ -11,12 +11,32 @@ export interface Site {
   home: string;
   /** Match patterns for the content scripts */
   matches: string[];
+  /** The chat's send button, for sending a message again once it has been checked (lib/send-check.ts) */
+  send: string;
 }
 
 export const SITES: readonly Site[] = [
-  { id: 'chatgpt', name: 'ChatGPT', home: 'https://chatgpt.com/', matches: ['https://chatgpt.com/*'] },
-  { id: 'claude', name: 'Claude', home: 'https://claude.ai/new', matches: ['https://claude.ai/*'] },
-  { id: 'gemini', name: 'Gemini', home: 'https://gemini.google.com/app', matches: ['https://gemini.google.com/*'] },
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    home: 'https://chatgpt.com/',
+    matches: ['https://chatgpt.com/*'],
+    send: 'button[data-testid="send-button"], #composer-submit-button',
+  },
+  {
+    id: 'claude',
+    name: 'Claude',
+    home: 'https://claude.ai/new',
+    matches: ['https://claude.ai/*'],
+    send: 'button[aria-label="Send message"], button[aria-label="메시지 보내기"]',
+  },
+  {
+    id: 'gemini',
+    name: 'Gemini',
+    home: 'https://gemini.google.com/app',
+    matches: ['https://gemini.google.com/*'],
+    send: 'button.send-button, button[aria-label="Send message"], button[aria-label="메시지 보내기"]',
+  },
 ];
 
 /** The AI site a page belongs to, from its address */
