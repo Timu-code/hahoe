@@ -104,13 +104,28 @@
       window.addEventListener(
         'drop',
         (e) => {
-          // Like Claude: files dropped by a script are not taken, though files put into its upload input are
-          if (location.hostname === 'claude.ai' && !e.isTrusted) return;
+          // Like Claude: files dropped by a script are not taken, though files put into its upload input
+          // are, and so are files dropped into its upload dialog (window.openUploadBox), which then closes
+          const box = document.getElementById('upload-box');
+          if (location.hostname === 'claude.ai' && !e.isTrusted && !box?.contains(e.target)) return;
           keep(e.dataTransfer?.files);
+          box?.remove();
         },
         true,
       );
       document.getElementById('upload').addEventListener('change', (e) => keep(e.target.files));
+      /** Open an upload dialog like Claude's, which is in the page only while it is open */
+      window.openUploadBox = () => {
+        const box = Object.assign(document.createElement('div'), { id: 'upload-box', textContent: 'drop files here' });
+        box.setAttribute('role', 'dialog');
+        box.style.padding = '24px';
+        // A drop target, as the browser drops only where the page asked for it
+        box.addEventListener('dragover', (e) => e.preventDefault());
+        document.body.append(box);
+      };
+      /** Every drag the page heard end, as a drop or a drag leaving, with the number of files in it */
+      window.drags = [];
+      for (const type of ['dragleave', 'drop']) document.addEventListener(type, (e) => window.drags.push(`${type} ${e.dataTransfer?.files.length ?? 0}`));
       // Like sites that open their file picker from an input made for it and never put in the page
       document.getElementById('attach').onclick = () => {
         const input = document.createElement('input');

@@ -124,6 +124,17 @@ export function dropFiles(target: EventTarget, at: DragEvent, files: readonly Fi
   target.dispatchEvent(new DragEvent('drop', init));
 }
 
+/**
+ * Tell the page a drag of files is over, when the drop that ended it was stopped and no drop goes
+ * back. Sites show a "drop here" layer while files are dragged over them, and it stays until the page
+ * hears the drag end: ChatGPT takes it down when the drag leaves, Gemini at a drop with nothing in it.
+ */
+export function endDrag(target: EventTarget): void {
+  const init = { bubbles: true, cancelable: true, composed: true, dataTransfer: new DataTransfer() };
+  target.dispatchEvent(new DragEvent('dragleave', init));
+  target.dispatchEvent(new DragEvent('drop', init));
+}
+
 /** Put masked files into the file input the user picked the originals with, and say it changed */
 export function pickFiles(input: HTMLInputElement, files: readonly File[]): void {
   input.files = fileList(files).files;

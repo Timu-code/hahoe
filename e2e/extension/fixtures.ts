@@ -131,6 +131,10 @@ declare global {
     files: { name: string; type: string; bytes: number[] | null }[];
     /** Every message the stand-in page sent (ai-site.html) */
     sent: string[];
+    /** Open an upload dialog like Claude's (ai-site.html) */
+    openUploadBox: () => void;
+    /** Every drag the stand-in page heard end, as "drop 1" or "dragleave 0" with the number of files (ai-site.html) */
+    drags: string[];
   }
 }
 
