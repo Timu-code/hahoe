@@ -25,6 +25,7 @@ import { watchSite, watchSwitch } from '../lib/store';
 import { dismiss, notify } from '../lib/toast';
 import {
   dropFiles,
+  endDrag,
   failedNotice,
   keptNotice,
   maskable,
@@ -262,12 +263,24 @@ export default defineContentScript({
           // Files dragged from the page itself, such as an image in an answer, are on it already
           if (!e.isTrusted || pageDrag) return;
           const at = realTarget(e);
-          const files = filesIn(e.dataTransfer);
-          void putFiles(e, files, editableFrom(at), (masked) => {
-            const input = site?.dropInput ? document.querySelector<HTMLInputElement>(site.dropInput) : null;
-            if (input) pickFiles(input, masked);
-            else dropFiles(still(at, () => document.elementFromPoint(e.clientX, e.clientY)), e, masked);
-          });
+          const spot = () => still(at, () => document.elementFromPoint(e.clientX, e.clientY));
+          let handed = false;
+          void putFiles(
+            e,
+            filesIn(e.dataTransfer),
+            editableFrom(at),
+            (masked) => {
+              handed = true;
+              // Back as the drop the page did not get, which also takes down its "drop here" layer
+              dropFiles(spot(), e, masked);
+              const input = site?.dropInput ? document.querySelector<HTMLInputElement>(site.dropInput) : null;
+              if (input) pickFiles(input, masked);
+            },
+            undefined,
+            () => {
+              if (!handed) endDrag(spot());
+            },
+          );
         },
         true,
       );

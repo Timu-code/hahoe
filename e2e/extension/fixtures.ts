@@ -129,6 +129,8 @@ declare global {
     keys?: string[];
     /** Every file the stand-in page's own listeners got, with its bytes once read (ai-site.html) */
     files: { name: string; type: string; bytes: number[] | null }[];
+    /** Every drag the stand-in page heard end, as "drop 1" or "dragleave 0" with the number of files (ai-site.html) */
+    drags: string[];
   }
 }
 

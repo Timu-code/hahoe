@@ -8,6 +8,7 @@ import { clickInPreview, drop, expect, openPanel, openSettings, previewText, rec
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC', 'base64');
 const text = (file: { name: string; bytes: Uint8Array<ArrayBuffer> }) => textFromFile(file).then((r) => r.text);
 const filesGot = (page: import('@playwright/test').Page) => page.evaluate(() => window.files.length);
+const drags = (page: import('@playwright/test').Page) => page.evaluate(() => window.drags);
 
 /**
  * Files on disk to pick. Given as paths, Playwright has the browser itself put them into the input, as a
@@ -39,7 +40,7 @@ test('masks a Word file dropped on the chat box before the page gets it', async 
   expect(await seen(page)).toHaveLength(1);
 });
 
-test('puts masked files dropped on Claude into its upload input, as it takes no drop made by a script', async ({ page }, testInfo) => {
+test('puts masked files dropped on Claude into its upload input, as it takes no drop made by a script, and still drops them', async ({ page }, testInfo) => {
   await page.goto(SITES[1]!.home);
   const [path] = await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' });
   await drop(page, '#editor', '', [path!]);
@@ -49,6 +50,8 @@ test('puts masked files dropped on Claude into its upload input, as it takes no 
   expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => [...i.files!].map((f) => f.name))).toEqual(['고객 (가림).txt']);
   await page.waitForTimeout(300);
   expect(await filesGot(page)).toBe(1);
+  // The drop goes back too, as Claude takes down its "drop here" layer only at a drop with files in it
+  expect(await drags(page)).toEqual(['drop 1']);
 });
 
 test('masks files picked with the site file picker, and lets those it cannot read through with a warning', async ({ page }, testInfo) => {
@@ -100,6 +103,8 @@ test('shows uploaded files masked first when previews are on, and uploads them o
   await clickInPreview(page, '취소');
   await expect.poll(() => previewText(page)).toBe('');
   expect(await filesGot(page)).toBe(0);
+  // The page hears the drag end, so it takes down its "drop here" layer
+  expect(await drags(page)).toEqual(['dragleave 0', 'drop 0']);
 
   await drop(page, '#editor', '', [path]);
   await expect.poll(() => previewText(page)).toContain('고객 (가림).txt');

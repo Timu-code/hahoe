@@ -109,6 +109,9 @@
         true,
       );
       document.getElementById('upload').addEventListener('change', (e) => keep(e.target.files));
+      /** Every drag the page heard end, as a drop or a drag leaving, with the number of files in it */
+      window.drags = [];
+      for (const type of ['dragleave', 'drop']) document.addEventListener(type, (e) => window.drags.push(`${type} ${e.dataTransfer?.files.length ?? 0}`));
       // Like sites that open their file picker from an input made for it and never put in the page
       document.getElementById('attach').onclick = () => {
         const input = document.createElement('input');
