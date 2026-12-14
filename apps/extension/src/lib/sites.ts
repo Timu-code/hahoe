@@ -11,11 +11,23 @@ export interface Site {
   home: string;
   /** Match patterns for the content scripts */
   matches: string[];
+  /**
+   * The upload input that masked files go into when the user dropped the originals, on a site that
+   * takes no drop of files made by a script. Without it they go back as a drop where the originals went.
+   */
+  dropInput?: string;
 }
 
 export const SITES: readonly Site[] = [
   { id: 'chatgpt', name: 'ChatGPT', home: 'https://chatgpt.com/', matches: ['https://chatgpt.com/*'] },
-  { id: 'claude', name: 'Claude', home: 'https://claude.ai/new', matches: ['https://claude.ai/*'] },
+  {
+    id: 'claude',
+    name: 'Claude',
+    home: 'https://claude.ai/new',
+    matches: ['https://claude.ai/*'],
+    // Claude takes files from a drop only if the browser made it, but takes them from its upload input
+    dropInput: 'input[data-testid="file-upload"]',
+  },
   { id: 'gemini', name: 'Gemini', home: 'https://gemini.google.com/app', matches: ['https://gemini.google.com/*'] },
 ];
 

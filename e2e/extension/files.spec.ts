@@ -39,6 +39,18 @@ test('masks a Word file dropped on the chat box before the page gets it', async 
   expect(await seen(page)).toHaveLength(1);
 });
 
+test('puts masked files dropped on Claude into its upload input, as it takes no drop made by a script', async ({ page }, testInfo) => {
+  await page.goto(SITES[1]!.home);
+  const [path] = await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' });
+  await drop(page, '#editor', '', [path!]);
+  const [file] = await received(page, 1);
+  expect(file!.name).toBe('고객 (가림).txt');
+  expect(new TextDecoder().decode(file!.bytes)).toBe('연락처 [전화1]');
+  expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => [...i.files!].map((f) => f.name))).toEqual(['고객 (가림).txt']);
+  await page.waitForTimeout(300);
+  expect(await filesGot(page)).toBe(1);
+});
+
 test('masks files picked with the site file picker, and lets those it cannot read through with a warning', async ({ page }, testInfo) => {
   await page.goto(SITES[1]!.home);
   await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678', '점.png': PNG }));

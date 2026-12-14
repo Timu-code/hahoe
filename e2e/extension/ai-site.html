@@ -99,7 +99,15 @@
         }
       };
       window.addEventListener('paste', (e) => keep(e.clipboardData?.files), true);
-      window.addEventListener('drop', (e) => keep(e.dataTransfer?.files), true);
+      window.addEventListener(
+        'drop',
+        (e) => {
+          // Like Claude: files dropped by a script are not taken, though files put into its upload input are
+          if (location.hostname === 'claude.ai' && !e.isTrusted) return;
+          keep(e.dataTransfer?.files);
+        },
+        true,
+      );
       document.getElementById('upload').addEventListener('change', (e) => keep(e.target.files));
       // Like sites that open their file picker from an input made for it and never put in the page
       document.getElementById('attach').onclick = () => {
@@ -157,6 +165,7 @@
       } else if (location.hostname === 'claude.ai') {
         editor.className = 'tiptap ProseMirror';
         editor.innerHTML = '<p><br></p>';
+        document.getElementById('upload').dataset.testid = 'file-upload';
         editor.addEventListener('paste', handlesPaste);
       }
     </script>
