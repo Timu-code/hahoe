@@ -113,22 +113,13 @@
         true,
       );
       document.getElementById('upload').addEventListener('change', (e) => keep(e.target.files));
-      /**
-       * Open an upload dialog like Claude's, which is in the page only while it is open. Its picker is
-       * opened from an input in it, which takes files like the drop does.
-       */
+      /** Open an upload dialog like Claude's, which is in the page only while it is open */
       window.openUploadBox = () => {
         const box = Object.assign(document.createElement('div'), { id: 'upload-box', textContent: 'drop files here' });
         box.setAttribute('role', 'dialog');
         box.style.padding = '24px';
         // A drop target, as the browser drops only where the page asked for it
         box.addEventListener('dragover', (e) => e.preventDefault());
-        const input = Object.assign(document.createElement('input'), { type: 'file', multiple: true });
-        input.addEventListener('change', () => {
-          keep(input.files);
-          box.remove();
-        });
-        box.append(input);
         document.body.append(box);
       };
       /** Every drag the page heard end, as a drop or a drag leaving, with the number of files in it */
