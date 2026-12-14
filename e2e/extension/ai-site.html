@@ -25,6 +25,8 @@
     <button id="copy-command" type="button">copy with a command</button>
     <input id="upload" type="file" multiple aria-label="upload" />
     <button id="attach" type="button">attach</button>
+    <input id="picked-back" type="file" aria-label="picked back" />
+    <button id="attach-back" type="button">attach and put back</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -132,6 +134,16 @@
         input.onchange = () => keep(input.files);
         input.click();
       };
+      // Like Claude: it takes an input of its own out of the page to open its picker, and puts it back at
+      // once. It hears the input's change where it hears all events, not on the input.
+      document.getElementById('attach-back').onclick = () => {
+        const input = document.getElementById('picked-back');
+        const [parent, next] = [input.parentNode, input.nextSibling];
+        input.remove();
+        input.showPicker();
+        parent.insertBefore(input, next);
+      };
+      document.addEventListener('change', (e) => e.target.id === 'picked-back' && keep(e.target.files));
 
       const editor = document.getElementById('editor');
       const insertAtCaret = (text) => {

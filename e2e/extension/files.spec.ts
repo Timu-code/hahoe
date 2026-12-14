@@ -103,6 +103,20 @@ test('masks files picked with the site file picker, and lets those it cannot rea
   await expect.poll(() => page.locator('[data-hahoe-picker]').count()).toBe(0);
 });
 
+test('leaves a file input the page took back as its picker opened where the page put it, and puts the masked files into it', async ({ page }, testInfo) => {
+  await page.goto(SITES[1]!.home);
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#attach-back');
+  await (await chooser).setFiles(await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' }));
+  const [file, ...more] = await received(page, 1);
+  expect(more).toEqual([]);
+  expect(file!.name).toBe('고객 (가림).txt');
+  expect(new TextDecoder().decode(file!.bytes)).toBe('연락처 [전화1]');
+  // Where the page put it back, as it was
+  const input = page.locator('#picked-back');
+  expect(await input.evaluate((i: HTMLInputElement) => [i.parentElement!.tagName, i.hidden, i.hasAttribute('data-hahoe-picker')])).toEqual(['BODY', false, false]);
+});
+
 test('uploads none of the files when one it should mask cannot be read', async ({ page }, testInfo) => {
   await page.goto(SITES[2]!.home);
   await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '깨진.docx': 'PK\x03\x04 not a zip', '점.png': PNG }));
