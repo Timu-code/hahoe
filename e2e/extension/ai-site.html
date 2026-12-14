@@ -124,8 +124,21 @@
         sel.removeAllRanges();
         sel.addRange(range);
       };
+      // Like ProseMirror: the editor keeps its own copy of the selection, taken on selectionchange, which
+      // comes a moment after the selection moves. A paste goes where that copy says.
+      let editorSelection = null;
+      document.addEventListener('selectionchange', () => {
+        const sel = getSelection();
+        if (sel.rangeCount && editor.contains(sel.anchorNode)) editorSelection = sel.getRangeAt(0).cloneRange();
+      });
       const handlesPaste = (e) => {
         e.preventDefault();
+        // Like an editor that drops a paste it cannot read (on when a test sets window.dropPastes)
+        if (window.dropPastes) return;
+        if (editorSelection) {
+          getSelection().removeAllRanges();
+          getSelection().addRange(editorSelection);
+        }
         insertAtCaret(e.clipboardData.getData('text/plain'));
       };
 

@@ -31,6 +31,7 @@ const CHECKING = '보내기 전에 개인정보를 확인하는 중입니다…'
 const MASKING = '개인정보를 가리는 중입니다…';
 const RULES_ONLY = '탐지 모델이 준비되기 전이라 규칙으로만 확인하고 보냈습니다. 이름·주소 등은 확인하지 못했습니다.';
 const FAILED = '보내기 전에 확인하지 못해서 보내지 않았습니다. 한 번 더 보내면 확인하지 않고 보냅니다.';
+const NOT_MASKED = '입력창의 글을 가린 글로 바꾸지 못해서 보내지 않았습니다. 글을 확인해 주세요.';
 
 export interface SendCheckOptions {
   /** Whether to check now: the setting, Hahoe being on for this site, and this copy still running */
@@ -196,9 +197,16 @@ export function checkSends(options: SendCheckOptions): void {
         clearTimeout(masking);
         dismiss(MASKING);
       });
-      replaceText(box, masked.masked);
+      await replaceText(box, masked.masked);
       await nextFrame();
-      cleared = textIn(box);
+      // Never send a value the user chose to mask: an editor may have left it beside the masked text
+      const now = textIn(box);
+      if (found.spans.some((s) => now.includes(text.slice(s.start, s.end)))) {
+        notify(NOT_MASKED, 'error', 10_000, box);
+        box.focus();
+        return;
+      }
+      cleared = now;
       await sendAgain(box);
       if (masked.model !== 'ready' && masked.model !== 'off') {
         notify('탐지 모델 없이 규칙으로만 가려서 보냈습니다. 이름·주소 등이 남아 있을 수 있습니다.', 'warn', 10_000, box);
@@ -231,9 +239,12 @@ export function checkSends(options: SendCheckOptions): void {
 }
 
 /** Replace everything in the chat box with `text`, as a paste over all of it would */
-function replaceText(box: HTMLElement, text: string) {
+async function replaceText(box: HTMLElement, text: string) {
   box.focus();
   if (box instanceof HTMLTextAreaElement || box instanceof HTMLInputElement) box.select();
   else getSelection()?.selectAllChildren(box);
+  // ProseMirror (ChatGPT, Claude) takes the selection on selectionchange, a moment later. A paste before
+  // then goes where the caret was, beside the text it should replace.
+  await nextFrame();
   insert(box, box, text);
 }
