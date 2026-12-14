@@ -386,20 +386,6 @@
       },
       {
         "doc": "tutorial-stand-ins",
-        "type": "GENERIC_ID",
-        "value": "AKIAIOSF…",
-        "start": 120,
-        "end": 140
-      },
-      {
-        "doc": "tutorial-stand-ins",
-        "type": "EMAIL",
-        "value": "password…",
-        "start": 180,
-        "end": 198
-      },
-      {
-        "doc": "tutorial-stand-ins",
         "type": "USER_ID",
         "value": "sha256",
         "start": 322,
@@ -654,20 +640,6 @@
         "value": "https://…",
         "start": 507,
         "end": 542
-      },
-      {
-        "doc": "tutorial-stand-ins",
-        "type": "GENERIC_ID",
-        "value": "AKIAIOSF…",
-        "start": 120,
-        "end": 140
-      },
-      {
-        "doc": "tutorial-stand-ins",
-        "type": "EMAIL",
-        "value": "password…",
-        "start": 180,
-        "end": 198
       },
       {
         "doc": "tutorial-stand-ins",
