@@ -73,6 +73,12 @@ describe('refineModelSpans', () => {
     ['a service named next to a contact', 'LinkedIn: linkedin.com/in/x', 'LinkedIn', 'NAME'],
     ['an attribute with digits', '메트포르민 500mg', 'm', 'ATTRIBUTE'],
     ['punctuation only', '주소 - 없음', '-', 'ADDRESS'],
+    ['a stand-in key in an example', 'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE', 'AKIAIOSFODNN7EXAMPLE', 'GENERIC_ID'],
+    ['a stand-in user name', 'ssh your_username@host', 'your_username', 'USER_ID'],
+    ['a stand-in secret', 'api_key = "sk-xxxxxxxxxxxxxxxxxxxxxxxx"', 'sk-xxxxxxxxxxxxxxxxxxxxxxxx', 'SECRET'],
+    ['a word as an email', 'postgres://user:<password>@localhost', 'password', 'EMAIL'],
+    ['a stand-in before an @', 'postgres://user:<password>@localhost', '>@localhost', 'EMAIL'],
+    ['a stand-in word before an @', 'postgres://user:password@localhost', 'password@localhost', 'EMAIL'],
   ])('drops %s', (_, text, part, type) => {
     expect(refined(text, span(text, part, type))).toEqual([]);
   });
@@ -90,6 +96,11 @@ describe('refineModelSpans', () => {
     ['a blood type', '저 AB형이에요', 'AB형', 'ATTRIBUTE'],
     ['a religion', '저는 기독교라서', '기독교', 'ATTRIBUTE'],
     ['a church', '주말엔 교회에 있어', '교회', 'ATTRIBUTE'],
+    ['an email address', '메일은 minsu.kim@gmail.com 으로', 'minsu.kim@gmail.com', 'EMAIL'],
+    ['an email address written out', '메일은 minsu 골뱅이 gmail.com 으로', 'minsu 골뱅이 gmail.com', 'EMAIL'],
+    ['an email address at example.com', 'email=jiho.seo@example.com', 'jiho.seo@example.com', 'EMAIL'],
+    ['a password the model calls an email', 'postgres://app:Tr0ub4dor&3@db', 'Tr0ub4dor&3@', 'EMAIL'],
+    ['an id that is not a stand-in', '사번 HR-2024-0815', 'HR-2024-0815', 'GENERIC_ID'],
   ])('keeps %s', (_, text, part, type) => {
     expect(refined(text, span(text, part, type))).toEqual([{ type, value: part }]);
   });
