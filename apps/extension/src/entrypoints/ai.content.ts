@@ -324,10 +324,6 @@ export default defineContentScript({
           true,
         );
       }
-      /** An upload input in the page: one in an open dialog, or the site's own (Site.dropInput) */
-      const uploadInput = () =>
-        document.querySelector<HTMLInputElement>('[role="dialog"] input[type="file"]') ??
-        (site?.dropInput ? document.querySelector<HTMLInputElement>(site.dropInput) : null);
       // A pick fires input, then change. The first one the page would hear is stopped, and the input
       // emptied at once, so the page cannot read the originals from it; the other is stopped too.
       const held = new Set<HTMLInputElement>();
@@ -342,16 +338,11 @@ export default defineContentScript({
         const root = input.getRootNode();
         const stopChange = (c: Event) => c.isTrusted && c.target === input && c.stopImmediatePropagation();
         const files = [...(input.files ?? [])];
-        // Put into the page for its picker alone, and taken out again once the pick is over (lib/picker.ts)
-        const ours = input.hasAttribute(PICKER);
         void putFiles(
           e,
           files,
           editableFrom(deepActiveElement()),
-          // The page may take away the input while the preview is open, as it heard no files from it:
-          // Claude does so with the input its upload dialog opens the picker from. The files then go to
-          // an upload input still in the page.
-          (masked) => pickFiles(ours || input.isConnected ? input : (uploadInput() ?? input), masked),
+          (masked) => pickFiles(input, masked),
           () => {
             held.add(input);
             input.files = new DataTransfer().files;
