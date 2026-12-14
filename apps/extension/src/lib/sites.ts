@@ -13,6 +13,11 @@ export interface Site {
   matches: string[];
   /** The chat's send button, for sending a message again once it has been checked (lib/send-check.ts) */
   send: string;
+  /**
+   * The upload input that masked files go into when the user dropped the originals, on a site that
+   * takes no drop of files made by a script. Without it they go back as a drop where the originals went.
+   */
+  dropInput?: string;
 }
 
 export const SITES: readonly Site[] = [
@@ -29,6 +34,8 @@ export const SITES: readonly Site[] = [
     home: 'https://claude.ai/new',
     matches: ['https://claude.ai/*'],
     send: 'button[data-testid="chat-input-send"], button[aria-label="Send message"], button[aria-label="메시지 보내기"]',
+    // Claude takes files from a drop only if the browser made it, but takes them from its upload input
+    dropInput: 'input[data-testid="file-upload"]',
   },
   {
     id: 'gemini',
