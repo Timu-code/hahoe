@@ -56,6 +56,29 @@ test('shows the original value while the pointer rests on a placeholder', async 
   expect(await peekText(page)).toBe('');
 });
 
+test('shows the original value of a placeholder in a draft the user can edit', async ({ page }) => {
+  await chatWithAnswer(page);
+  // Like Claude's email drafts: a text box in the answer, scrolled down a little
+  const spot = await page.evaluate(() => {
+    const draft = document.createElement('textarea');
+    draft.style.cssText = 'box-sizing: content-box; border: 0; padding: 8px; width: 360px; height: 72px; font: 16px/24px sans-serif;';
+    draft.value = `${'안내 문장입니다.\n'.repeat(4)}[이름1] 고객님, 안녕하세요.\n[전화1]로 연락드리겠습니다.`;
+    document.getElementById('answer')!.append(draft);
+    // Three of the six lines show: the last three
+    draft.scrollTop = 72;
+    // [전화1] starts the sixth line: its top, less how far the box is scrolled
+    const r = draft.getBoundingClientRect();
+    return { x: r.left + 8 + 12, y: r.top + 8 + 5 * 24 - 72 + 12 };
+  });
+  await page.mouse.move(spot.x, spot.y);
+  await expect.poll(() => peekText(page)).toBe('010-1234-5678');
+  await pageNeverSawOriginals(page);
+
+  // Past the end of the line there is no placeholder
+  await page.mouse.move(spot.x + 300, spot.y);
+  await expect.poll(() => peekText(page)).toBe('');
+});
+
 test('shows nothing for pointer moves the page makes up', async ({ page }) => {
   await chatWithAnswer(page);
   const name = await centerOf(page, '[이름1]');
