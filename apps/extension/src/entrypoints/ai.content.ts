@@ -263,9 +263,11 @@ export default defineContentScript({
           if (!e.isTrusted || pageDrag) return;
           const at = realTarget(e);
           const files = filesIn(e.dataTransfer);
-          void putFiles(e, files, editableFrom(at), (masked) =>
-            dropFiles(still(at, () => document.elementFromPoint(e.clientX, e.clientY)), e, masked),
-          );
+          void putFiles(e, files, editableFrom(at), (masked) => {
+            const input = site?.dropInput ? document.querySelector<HTMLInputElement>(site.dropInput) : null;
+            if (input) pickFiles(input, masked);
+            else dropFiles(still(at, () => document.elementFromPoint(e.clientX, e.clientY)), e, masked);
+          });
         },
         true,
       );
