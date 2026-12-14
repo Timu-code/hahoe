@@ -31,6 +31,20 @@ test('a message with personal data in it is masked before it is sent', async ({ 
   expect(await previewText(page)).toBe('');
 });
 
+test('a message is not sent when the chat box would not take the masked text', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(SITES[0]!.home);
+  await typeInto(page, '#editor', MESSAGE);
+  await page.evaluate(() => ((window as { dropPastes?: boolean }).dropPastes = true));
+  await page.keyboard.press('Enter');
+  await expect.poll(() => previewText(page)).toContain('보내기 전에 확인');
+
+  await page.keyboard.press('Enter');
+  await expect.poll(() => toastText(page)).toContain('보내지 않았습니다');
+  expect(await sent(page)).toEqual([]);
+  await expect(page.locator('#editor')).toContainText('010-1234-5678');
+});
+
 test('a message without personal data goes out at once', async ({ context }) => {
   const page = await context.newPage();
   await page.goto(SITES[1]!.home);
