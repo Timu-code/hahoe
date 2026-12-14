@@ -104,10 +104,11 @@
       window.addEventListener(
         'drop',
         (e) => {
-          // Like Claude: files dropped by a script are not taken, though files put into its upload input
-          // are, and so are files dropped into its upload dialog (window.openUploadBox), which then closes
+          // Like Claude and Gemini: files dropped by a script are not taken, though files put into their
+          // upload input are, and so are files dropped into Claude's upload dialog (window.openUploadBox),
+          // which then closes
           const box = document.getElementById('upload-box');
-          if (location.hostname === 'claude.ai' && !e.isTrusted && !box?.contains(e.target)) return;
+          if (location.hostname !== 'chatgpt.com' && !e.isTrusted && !box?.contains(e.target)) return;
           keep(e.dataTransfer?.files);
           box?.remove();
         },
@@ -189,6 +190,7 @@
         });
       }
 
+      if (location.hostname === 'gemini.google.com') document.getElementById('upload').className = 'hidden-file-input';
       if (location.hostname === 'chatgpt.com') {
         editor.className = 'ProseMirror';
         editor.addEventListener('paste', handlesPaste);
