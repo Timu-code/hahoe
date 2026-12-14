@@ -124,17 +124,91 @@ function placeholderAt(x: number, y: number): { text: string; rect: DOMRect } | 
   return null;
 }
 
+type Field = HTMLTextAreaElement | HTMLInputElement;
+
+/** Input types that hold a line of text */
+const TEXT_INPUTS = new Set(['text', 'search', 'url', 'email', 'tel']);
+
+const isField = (el: Element | null): el is Field =>
+  el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && TEXT_INPUTS.has(el.type));
+
+/** What decides where the text in a text box wraps and sits, copied to the copy laid out below */
+const LAYOUT = [
+  'boxSizing', 'width', 'height', 'overflowY',
+  'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+  'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+  'borderTopStyle', 'borderRightStyle', 'borderBottomStyle', 'borderLeftStyle',
+  'fontFamily', 'fontSize', 'fontStyle', 'fontVariant', 'fontWeight', 'fontStretch', 'fontFeatureSettings',
+  'lineHeight', 'letterSpacing', 'wordSpacing', 'textTransform', 'textIndent', 'tabSize', 'direction',
+  'whiteSpace', 'overflowWrap', 'wordBreak',
+] as const;
+
+/**
+ * The placeholders in a text box and where they are on screen. A text box does not say where its
+ * characters are, so its text is laid out once more in a hidden copy with the same box, font and
+ * wrapping, put where the box is and moved by as much as the box is scrolled. The copy holds only
+ * text the page already has, and is gone before anything else runs.
+ */
+function fieldSpots(field: Field): { text: string; rect: DOMRect }[] {
+  const found = findPlaceholders(field.value).slice(0, MAX_NODES);
+  if (found.length === 0) return [];
+  const box = field.getBoundingClientRect();
+  const css = getComputedStyle(field);
+  const copy = document.createElement('div');
+  for (const p of LAYOUT) copy.style[p] = css[p];
+  Object.assign(copy.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, margin: '0', visibility: 'hidden', pointerEvents: 'none' });
+  // A line in an input box never wraps and sits in the middle of the box
+  if (field instanceof HTMLInputElement) Object.assign(copy.style, { whiteSpace: 'pre', display: 'flex', alignItems: 'center', overflowY: 'hidden' });
+  // The copy shows a scroll bar when the box does, so its lines wrap at the same width
+  else if (field.scrollHeight > field.clientHeight) copy.style.overflowY = 'scroll';
+  const text = document.createTextNode(field.value);
+  copy.append(text);
+  document.documentElement.append(copy);
+  try {
+    const range = document.createRange();
+    return found.flatMap((p) => {
+      range.setStart(text, p.start);
+      range.setEnd(text, p.end);
+      const at = field.value.slice(p.start, p.end);
+      return [...range.getClientRects()].map((r) => ({ text: at, rect: new DOMRect(r.left - field.scrollLeft, r.top - field.scrollTop, r.width, r.height) }));
+    });
+  } finally {
+    copy.remove();
+  }
+}
+
+/** The last text box laid out, kept while it, its text and its place stay the same, as the pointer moves over it */
+let laidOut: { field: Field; key: string; spots: { text: string; rect: DOMRect }[] } | null = null;
+
+function spotsIn(field: Field): { text: string; rect: DOMRect }[] {
+  const box = field.getBoundingClientRect();
+  const key = [field.value, box.left, box.top, box.width, box.height, field.scrollLeft, field.scrollTop].join('\n');
+  if (laidOut?.field !== field || laidOut.key !== key) laidOut = { field, key, spots: fieldSpots(field) };
+  return laidOut.spots;
+}
+
+/** The placeholder under the point in a text box, as in a draft the AI wrote for the user to edit */
+function placeholderInField(x: number, y: number): { text: string; rect: DOMRect } | null {
+  let el = document.elementFromPoint(x, y);
+  for (let inner = el?.shadowRoot?.elementFromPoint(x, y); inner && inner !== el; inner = el?.shadowRoot?.elementFromPoint(x, y)) el = inner;
+  if (!isField(el) || !el.value.includes('[')) return null;
+  return spotsIn(el).find(({ rect: r }) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) ?? null;
+}
+
 /** The placeholders a selection touches, in order, without repeats, and where they are */
 function selectedPlaceholders(): { texts: string[]; rect: DOMRect } | null {
   const active = document.activeElement;
   // The selection inside a text box is not part of the page's text
-  if (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement) {
+  if (isField(active)) {
     const { selectionStart: from, selectionEnd: to, value } = active;
     if (from === null || to === null || from === to) return null;
-    const texts = findPlaceholders(value)
-      .filter((p) => p.start < to && p.end > from)
-      .map((p) => value.slice(p.start, p.end));
-    return { texts: [...new Set(texts)], rect: active.getBoundingClientRect() };
+    const touched = findPlaceholders(value).filter((p) => p.start < to && p.end > from);
+    const texts = touched.map((p) => value.slice(p.start, p.end));
+    // The bubble goes by the first placeholder selected, or by the box when that is scrolled out of sight
+    const first = touched[0] && spotsIn(active).find((s) => s.text === texts[0]);
+    const box = active.getBoundingClientRect();
+    const near = first && first.rect.top >= box.top && first.rect.bottom <= box.bottom ? first.rect : box;
+    return { texts: [...new Set(texts)], rect: near };
   }
   const selection = getSelection();
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null;
@@ -177,7 +251,7 @@ export function watchPlaceholders(options: PeekOptions): void {
 
   const point = (x: number, y: number) => {
     if (!options.on) return leave();
-    const hit = placeholderAt(x, y);
+    const hit = placeholderAt(x, y) ?? placeholderInField(x, y);
     const id = hit && `${hit.text}@${Math.round(hit.rect.left)},${Math.round(hit.rect.top)}`;
     if (id === under) return;
     leave();
