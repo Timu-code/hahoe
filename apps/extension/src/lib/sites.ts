@@ -21,14 +21,14 @@ export const SITES: readonly Site[] = [
     name: 'ChatGPT',
     home: 'https://chatgpt.com/',
     matches: ['https://chatgpt.com/*'],
-    send: 'button[data-testid="send-button"], #composer-submit-button',
+    send: '[data-chatgpt-composer] button[type="submit"], button[data-testid="send-button"], #composer-submit-button',
   },
   {
     id: 'claude',
     name: 'Claude',
     home: 'https://claude.ai/new',
     matches: ['https://claude.ai/*'],
-    send: 'button[aria-label="Send message"], button[aria-label="메시지 보내기"]',
+    send: 'button[data-testid="chat-input-send"], button[aria-label="Send message"], button[aria-label="메시지 보내기"]',
   },
   {
     id: 'gemini',

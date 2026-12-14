@@ -182,11 +182,13 @@
           sendFrom(box);
         });
       }
-      // Marked the way lib/sites.ts finds it on each site
+      // Marked the way each site marks it now, which lib/sites.ts looks for
       const send = document.getElementById('send');
-      if (location.hostname === 'chatgpt.com') send.dataset.testid = 'send-button';
-      else if (location.hostname === 'claude.ai') send.setAttribute('aria-label', 'Send message');
-      else send.className = 'send-button';
+      if (location.hostname === 'chatgpt.com') {
+        document.body.dataset.chatgptComposer = '';
+        send.type = 'submit';
+      } else if (location.hostname === 'claude.ai') send.dataset.testid = 'chat-input-send';
+      else send.setAttribute('aria-label', '메시지 보내기');
       send.onclick = () => sendFrom(composer);
     </script>
   </body>
