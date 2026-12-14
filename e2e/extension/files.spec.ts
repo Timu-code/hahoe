@@ -112,6 +112,28 @@ test('uploads none of the files when one it should mask cannot be read', async (
   expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => i.files!.length)).toBe(0);
 });
 
+test('puts files picked in the Claude upload dialog into its input when the page took away the one they were picked with', async ({ context, page, extensionId }, testInfo) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel);
+  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await page.goto(SITES[1]!.home);
+  await page.evaluate(() => window.openUploadBox());
+  // Like Claude: its upload dialog opens the picker from another input too, which it takes away when
+  // it hears no files from it
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement('input'), { type: 'file', id: 'page-pick' })));
+  await page.locator('#page-pick').setInputFiles(await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' }));
+  await expect.poll(() => previewText(page)).toContain('고객 (가림).txt');
+  await page.evaluate(() => document.getElementById('page-pick')!.remove());
+  await clickInPreview(page, '올리기');
+  const [file] = await received(page, 1);
+  expect(file!.name).toBe('고객 (가림).txt');
+  expect(new TextDecoder().decode(file!.bytes)).toBe('연락처 [전화1]');
+  // Into the dialog's input, which closes it, and not the chat box's as well
+  await expect(page.locator('#upload-box')).toHaveCount(0);
+  expect(await filesGot(page)).toBe(1);
+});
+
 test('shows uploaded files masked first when previews are on, and uploads them only on a yes', async ({ context, page, extensionId }, testInfo) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
