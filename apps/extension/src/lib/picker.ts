@@ -15,11 +15,15 @@ export function connectPicker(input: HTMLInputElement): void {
   document.documentElement.append(input);
 }
 
-/** Take a file input put into the page by connectPicker out again, as it was */
+/**
+ * Take a file input put into the page by connectPicker out again, as it was. One the page took back
+ * meanwhile is left where the page put it: Claude takes an input of its own out of the page to open
+ * its picker, and puts it back at once, so it is out of the page only as the picker opens.
+ */
 export function disconnectPicker(input: HTMLInputElement): void {
   const was = input.getAttribute(PICKER);
   if (was === null) return;
   input.removeAttribute(PICKER);
   input.hidden = was === 'hidden';
-  input.remove();
+  if (input.parentNode === document.documentElement) input.remove();
 }
