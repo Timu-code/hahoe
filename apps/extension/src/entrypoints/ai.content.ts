@@ -271,9 +271,10 @@ export default defineContentScript({
             editableFrom(at),
             (masked) => {
               handed = true;
+              // Looked for first, as the drop can close a dialog that the input is left alone for
+              const input = site?.dropInput ? document.querySelector<HTMLInputElement>(site.dropInput) : null;
               // Back as the drop the page did not get, which also takes down its "drop here" layer
               dropFiles(spot(), e, masked);
-              const input = site?.dropInput ? document.querySelector<HTMLInputElement>(site.dropInput) : null;
               if (input) pickFiles(input, masked);
             },
             undefined,

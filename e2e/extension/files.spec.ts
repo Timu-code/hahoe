@@ -54,6 +54,19 @@ test('puts masked files dropped on Claude into its upload input, as it takes no 
   expect(await drags(page)).toEqual(['drop 1']);
 });
 
+test('drops masked files dropped into the Claude upload dialog back into it, as it takes a drop made by a script', async ({ page }, testInfo) => {
+  await page.goto(SITES[1]!.home);
+  await page.evaluate(() => window.openUploadBox());
+  await drop(page, '#upload-box', '', await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' }));
+  const [file] = await received(page, 1);
+  expect(file!.name).toBe('고객 (가림).txt');
+  expect(new TextDecoder().decode(file!.bytes)).toBe('연락처 [전화1]');
+  await page.waitForTimeout(300);
+  // Not into the upload input as well, which would put them in twice
+  expect(await filesGot(page)).toBe(1);
+  expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => i.files!.length)).toBe(0);
+});
+
 test('masks files picked with the site file picker, and lets those it cannot read through with a warning', async ({ page }, testInfo) => {
   await page.goto(SITES[1]!.home);
   await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678', '점.png': PNG }));

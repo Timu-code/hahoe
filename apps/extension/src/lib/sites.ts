@@ -27,8 +27,9 @@ export const SITES: readonly Site[] = [
     home: 'https://claude.ai/new',
     matches: ['https://claude.ai/*'],
     // Claude takes files from a drop only if the browser made it, but takes them from its upload input,
-    // and takes down its "drop here" layer only at a drop with files in it
-    dropInput: 'input[data-testid="file-upload"]',
+    // and takes down its "drop here" layer only at a drop with files in it. Its upload dialog does take
+    // a drop made by a script, so while a dialog is open the files go back only as a drop.
+    dropInput: 'body:not(:has([role="dialog"])) input[data-testid="file-upload"]',
   },
   { id: 'gemini', name: 'Gemini', home: 'https://gemini.google.com/app', matches: ['https://gemini.google.com/*'] },
 ];
