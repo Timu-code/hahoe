@@ -54,6 +54,19 @@ test('puts masked files dropped on Claude into its upload input, as it takes no 
   expect(await drags(page)).toEqual(['drop 1']);
 });
 
+test('puts masked files dropped on Gemini into its upload input, as it takes no drop made by a script', async ({ page }, testInfo) => {
+  await page.goto(SITES[2]!.home);
+  await drop(page, '#editor', '', await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' }));
+  const [file] = await received(page, 1);
+  expect(file!.name).toBe('고객 (가림).txt');
+  expect(new TextDecoder().decode(file!.bytes)).toBe('연락처 [전화1]');
+  expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => [...i.files!].map((f) => f.name))).toEqual(['고객 (가림).txt']);
+  await page.waitForTimeout(300);
+  expect(await filesGot(page)).toBe(1);
+  // Gemini takes down its "drop here" layer at an empty drop, so the files are not dropped as well
+  expect(await drags(page)).toEqual(['dragleave 0', 'drop 0']);
+});
+
 test('drops masked files dropped into the Claude upload dialog back into it, as it takes a drop made by a script', async ({ page }, testInfo) => {
   await page.goto(SITES[1]!.home);
   await page.evaluate(() => window.openUploadBox());

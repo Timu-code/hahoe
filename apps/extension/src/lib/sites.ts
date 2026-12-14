@@ -13,10 +13,15 @@ export interface Site {
   matches: string[];
   /**
    * The upload input that masked files go into when the user dropped the originals, on a site that
-   * takes no drop of files made by a script. They go back as a drop where the originals went all the
-   * same, as the site only takes down its "drop here" layer at a drop.
+   * takes no drop of files made by a script. Without it they go back as a drop where the originals went.
    */
   dropInput?: string;
+  /**
+   * Whether masked files that go into dropInput are also dropped where the originals went, on a site
+   * that takes down its "drop here" layer only at a drop with files in it (it takes none from that
+   * drop). Otherwise the site hears the drag end as after a cancel (lib/upload.ts endDrag).
+   */
+  dropAgain?: boolean;
 }
 
 export const SITES: readonly Site[] = [
@@ -30,8 +35,16 @@ export const SITES: readonly Site[] = [
     // and takes down its "drop here" layer only at a drop with files in it. Its upload dialog does take
     // a drop made by a script, so while a dialog is open the files go back only as a drop.
     dropInput: 'body:not(:has([role="dialog"])) input[data-testid="file-upload"]',
+    dropAgain: true,
   },
-  { id: 'gemini', name: 'Gemini', home: 'https://gemini.google.com/app', matches: ['https://gemini.google.com/*'] },
+  {
+    id: 'gemini',
+    name: 'Gemini',
+    home: 'https://gemini.google.com/app',
+    matches: ['https://gemini.google.com/*'],
+    // Gemini takes files from a drop only if the browser made it, but takes them from its upload inputs
+    dropInput: 'input.hidden-file-input',
+  },
 ];
 
 /** The AI site a page belongs to, from its address */
