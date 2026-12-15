@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mask, MaskSession, placeholdersIn, restore, type LanguagePack, type Span } from '../src/index';
+import { findPlaceholders, mask, MaskSession, placeholdersIn, restorations, restore, type LanguagePack, type Span } from '../src/index';
 
 const pack: LanguagePack = {
   id: 'test',
@@ -45,6 +45,15 @@ describe('mask · restore', () => {
     expect(r.restored).toBe(2);
   });
 
+  it('says where each placeholder is, in every form restore reads', () => {
+    const answer = '[이름1]님, 【전화 2】와 ［이메일3］ 확인. arr[0]은 아님';
+    expect(findPlaceholders(answer)).toEqual([
+      { start: 0, end: 5, key: '이름1' },
+      { start: 8, end: 14, key: '전화2' },
+      { start: 16, end: 22, key: '이메일3' },
+    ]);
+  });
+
   it('skips placeholder numbers that the text already holds', () => {
     const session = new MaskSession(pack);
     const source = '안내문 [이름1]와 【이름 2】 자리에 넣을 고객: 홍길동';
@@ -68,6 +77,19 @@ describe('mask · restore', () => {
     const session = new MaskSession(withFix);
     mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
     expect(restore('[이름1]가 왔다', session).text).toBe('홍길동이 왔다');
+  });
+
+  it('says where each value goes back, the fixed text after it included', () => {
+    const withFix: LanguagePack = { ...pack, adjustFollowing: (_v, f) => (f.startsWith('가') ? { length: 1, text: '이' } : null) };
+    const session = new MaskSession(withFix);
+    mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
+    expect(restorations('[이름1]가 \\[이름 1\\]와 [이름9]', session)).toEqual({
+      found: [
+        { start: 0, end: 6, text: '홍길동이' },
+        { start: 7, end: 15, text: '홍길동' },
+      ],
+      unknown: ['[이름9]'],
+    });
   });
 
   it('rebuilds a mapping from its entries and keeps numbering after them', () => {

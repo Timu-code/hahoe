@@ -31,6 +31,10 @@ interface LocalData {
   doneNotices: boolean;
   /** Show masked pastes on AI sites before they go into the chat box, which waits for the user's yes */
   pastePreview: boolean;
+  /** Show the original value of a placeholder on AI sites when the pointer rests on it or it is selected */
+  placeholderPeek: boolean;
+  /** Check a message typed on an AI site for personal data before it is sent */
+  sendCheck: boolean;
   /** AI sites (lib/sites.ts ids) the user turned Hahoe off on */
   offSites: string[];
   /** Types masked by default, for the panel and for pastes alike */
@@ -69,7 +73,7 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
 }
 
 /** On/off settings, and what each is until the user changes it */
-const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false };
+const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false, placeholderPeek: true, sendCheck: true };
 export type Switch = keyof typeof SWITCH_DEFAULTS;
 
 export const getSwitch = async (key: Switch) => (await local(key))[key] ?? SWITCH_DEFAULTS[key];
@@ -108,7 +112,17 @@ export function watchSite(id: string): { readonly on: boolean } {
 }
 
 /** Settings that go back to their defaults with resetSettings. The words always masked are the user's own data and stay. */
-const SETTINGS: (keyof LocalData)[] = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'pastePreview', 'offSites', 'enabledTypes'];
+const SETTINGS: (keyof LocalData)[] = [
+  'autoMask',
+  'autoRestore',
+  'useModel',
+  'doneNotices',
+  'pastePreview',
+  'placeholderPeek',
+  'sendCheck',
+  'offSites',
+  'enabledTypes',
+];
 
 export const resetSettings = () => browser.storage.local.remove(SETTINGS);
 

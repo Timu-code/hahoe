@@ -16,9 +16,13 @@ body:
       label: 어디서 일어났나요?
       options:
         - 데모 페이지
+        - 설치한 앱 (휴대폰, PC)
         - 크롬 확장의 사이드 패널
         - 크롬 확장, AI 사이트에서 붙여넣기
+        - 크롬 확장, AI 사이트에 파일 올리기
+        - 크롬 확장, AI 사이트에서 보내기 전 확인
         - 크롬 확장, AI 사이트에서 복사
+        - 크롬 확장, AI 사이트에서 원래 값 보기
     validations:
       required: true
 
@@ -49,7 +53,7 @@ body:
     id: browser
     attributes:
       label: 브라우저와 운영체제 (확장이면 Hahoe 버전도)
-      placeholder: 예) Firefox 150, macOS 16 / Chrome 147, Windows 11, Hahoe 0.2.1
+      placeholder: 예) Firefox 150, macOS 16 / Chrome 147, Windows 11, Hahoe 0.5.4
     validations:
       required: true
 

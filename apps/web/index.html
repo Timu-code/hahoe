@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ko">
+<!-- data-app-screen: the installed app on a phone gets its own screen here (public/theme.js) -->
+<html lang="ko" data-app-screen>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -36,7 +37,7 @@
         <p class="status" id="status" role="status" data-state="busy" tabindex="0" aria-describedby="status-tip">
           <strong id="status-title">탐지 모델 준비 중</strong><svg class="status-info" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 7.25v3.5M8 5.1v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
         </p>
-        <p class="status-tip" id="status-tip" role="tooltip">처음 한&nbsp;번은 탐지 모델(14.7MB)을 받아 이&nbsp;브라우저에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.</p>
+        <p class="status-tip" id="status-tip" role="tooltip">처음 한&nbsp;번은 탐지 모델(14.7MB)을 받아 <span data-app-text="이&nbsp;기기에">이&nbsp;브라우저에</span> 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.</p>
       </div>
       <div class="top-actions">
         <!-- Shown only where the browser can install the page (src/install.ts) -->
@@ -49,9 +50,12 @@
           </svg>
           <span class="install-label">앱 설치</span>
         </button>
-        <a class="icon-button" href="https://github.com/Timu-code/hahoe" aria-label="GitHub에서 소스 코드 보기" title="GitHub에서 소스 코드 보기">
+        <a class="icon-button web-only" href="https://github.com/Timu-code/hahoe" aria-label="GitHub에서 소스 코드 보기" title="GitHub에서 소스 코드 보기">
           <svg class="gh" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>
         </a>
+        <!-- The installed app on a phone (src/app-screen.ts): the mapping and the settings come up from the bottom -->
+        <button type="button" id="open-mapping" class="ghost app-only" aria-haspopup="dialog" aria-controls="mapping-sheet">대응표<span id="mapping-count" class="badge" hidden></span></button>
+        <button type="button" id="open-settings" class="icon-button app-only" aria-haspopup="dialog" aria-controls="settings-sheet" aria-label="설정" title="설정"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M8.3 4.1L8.7 1.9L11.3 1.9L11.7 4.1L13.0 4.7L14.8 3.4L16.6 5.2L15.3 7.0L15.9 8.3L18.1 8.7L18.1 11.3L15.9 11.7L15.3 13.0L16.6 14.8L14.8 16.6L13.0 15.3L11.7 15.9L11.3 18.1L8.7 18.1L8.3 15.9L7.0 15.3L5.2 16.6L3.4 14.8L4.7 13.0L4.1 11.7L1.9 11.3L1.9 8.7L4.1 8.3L4.7 7.0L3.4 5.2L5.2 3.4L7.0 4.7z" /><circle cx="10" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></button>
         <button type="button" id="theme" class="icon-button" aria-pressed="false" aria-label="어두운 화면" title="어두운 화면으로 바꾸기">
           <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
@@ -81,10 +85,15 @@
     </section>
 
     <main class="grid">
+      <!-- The steps on each tab of the installed app. Elsewhere they take no box, so the four steps share one grid. -->
+      <div class="steps" id="panel-mask">
       <section class="pane mine source" aria-labelledby="h-source">
         <div class="pane-head">
           <h2 id="h-source"><span class="step">1</span>원문</h2>
           <div class="actions">
+            <button type="button" id="open-file" class="ghost" title="DOCX, HWPX, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.">파일 열기</button>
+            <!-- No accept list, so an HWP or PDF file can still be picked and the page can say how to open it -->
+            <input type="file" id="file-input" hidden />
             <button type="button" id="example" class="ghost">예시</button>
             <button type="button" id="clear-source" class="ghost">지우기</button>
           </div>
@@ -92,6 +101,7 @@
         <!-- Every box with personal data has autocomplete="off": without it Firefox keeps the text across a
              reload, and browsers may keep it to restore a closed tab -->
         <textarea id="source" autocomplete="off" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."></textarea>
+        <p id="source-note" class="note" hidden></p>
         <details class="options">
           <summary>탐지 모델, 가릴 종류, 항상 가릴 말 <span id="options-meta" class="summary-meta"></span></summary>
           <div class="model-switch">
@@ -128,21 +138,34 @@
             <path d="M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z" fill="#1d2754" />
             <path d="M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z" fill="#d9a13b" />
           </svg>
-          <strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이&nbsp;브라우저에 남습니다</span>
+          <strong>AI가 보는 글</strong><span data-app-text="자리표시자만 오가고, 원래 값은 이&nbsp;기기에 남습니다">자리표시자만 오가고, 원래 값은 이&nbsp;브라우저에 남습니다</span>
         </p>
         <div class="pane-head">
           <h2 id="h-masked"><span class="step">2</span>가린 글</h2>
-          <button type="button" id="copy-masked" class="primary" aria-describedby="h-masked">복사</button>
+          <div class="actions">
+            <!-- Shown while the source box holds the text of the file opened last -->
+            <button type="button" id="save-masked" class="ghost" title="연 파일과 같은 형식으로 가린 사본을 저장합니다. 이&nbsp;기기 안에서 만듭니다." hidden>파일로 저장</button>
+            <button type="button" id="copy-masked" class="primary" aria-describedby="h-masked">복사</button>
+          </div>
         </div>
         <textarea id="masked" autocomplete="off" aria-labelledby="h-masked" readonly placeholder="원문을 넣으면 이렇게 가린 글이 나옵니다.&#10;&#10;[이름1] 고객님([전화1])께서 환불을 요청하셨습니다."></textarea>
-        <p id="masked-note" class="note">이&nbsp;글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.</p>
+        <p id="masked-note" class="note" data-app-text="이&nbsp;글을 AI 앱에 붙여넣으세요. 복사하거나 공유하면 대응표에 들어갑니다.">이&nbsp;글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.</p>
+        <p id="file-note" class="note" hidden></p>
       </section>
+      </div>
+
+      <div class="steps" id="panel-restore">
 
       <section class="pane ai answer" aria-labelledby="h-answer">
         <div class="pane-head">
           <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
+          <div class="actions">
+            <button type="button" id="restore-file" class="ghost" title="AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다.">파일 되돌리기</button>
+            <input type="file" id="restore-input" hidden />
+          </div>
         </div>
         <textarea id="answer" autocomplete="off" aria-labelledby="h-answer" spellcheck="false" placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."></textarea>
+        <p id="answer-note" class="note" hidden></p>
       </section>
 
       <section class="pane mine restored" aria-labelledby="h-restored">
@@ -153,6 +176,7 @@
         <textarea id="restored" autocomplete="off" aria-labelledby="h-restored" readonly placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."></textarea>
         <p id="restore-note" class="note" aria-live="polite"></p>
       </section>
+      </div>
     </main>
 
     <section class="mapping" aria-labelledby="h-mapping">
@@ -173,7 +197,7 @@
         </thead>
         <tbody></tbody>
       </table>
-      <p class="note" id="mapping-empty">아직 없습니다. 가린 글을 복사하면 여기에 쌓입니다. 이&nbsp;탭을 닫으면 사라집니다.</p>
+      <p class="note" id="mapping-empty" data-app-text="아직 없습니다. 가린 글을 복사하거나 공유하면 여기에 쌓입니다. 앱을 닫으면 사라집니다.">아직 없습니다. 가린 글을 복사하면 여기에 쌓입니다. 이&nbsp;탭을 닫으면 사라집니다.</p>
       <!-- Installed app only (src/keep.ts): a phone may close the app while the user is in an AI app -->
       <div class="keep-mapping" id="keep-mapping-wrap" hidden>
         <input id="keep-mapping" type="checkbox" aria-describedby="keep-mapping-hint" />
@@ -186,11 +210,11 @@
       <div class="promises">
         <p>
           <strong>입력한 글은 어디에도 보내지 않습니다</strong>
-          모든 처리는 이&nbsp;브라우저 안에서 합니다. 개발자&nbsp;도구의 네트워크&nbsp;탭에서 직접 확인할&nbsp;수&nbsp;있습니다.
+          <span data-app-text="모든 처리는 이&nbsp;기기 안에서 합니다.">모든 처리는 이&nbsp;브라우저 안에서 합니다. 개발자&nbsp;도구의 네트워크&nbsp;탭에서 직접 확인할&nbsp;수&nbsp;있습니다.</span>
         </p>
         <p>
           <strong>처음 한&nbsp;번만 내려받습니다</strong>
-          탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 이&nbsp;사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.
+          <span data-app-text="탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 받아 이&nbsp;기기에 저장합니다. 다음부터는 인터넷 없이도 열립니다.">탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 이&nbsp;사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.</span>
         </p>
         <p>
           <strong>모든 개인정보를 찾는다고 보장하지 않습니다</strong>
@@ -213,10 +237,55 @@
           <a href="https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg">크롬 확장</a>
           <a href="privacy.html">개인정보처리방침</a>
           <a href="third-party-notices.txt">제3자 라이선스</a>
+          <a class="app-only" href="https://github.com/Timu-code/hahoe">GitHub</a>
           <span>탐지 모델 <a href="https://huggingface.co/Timu-code/hahoe-ko-pii-ner">hahoe-ko-pii-ner</a> (Apache-2.0)</span>
         </p>
       </div>
     </footer>
+
+    <!-- The installed app on a phone (src/app-screen.ts): what to do now, within the thumb's reach, over the two tabs -->
+    <div class="app-bottom app-only">
+      <div class="app-actions" id="app-actions">
+        <p class="app-hint" id="app-hint" role="status"></p>
+        <button type="button" id="paste-source" class="primary" hidden>붙여넣기</button>
+        <button type="button" id="share-masked" class="ghost" hidden>공유</button>
+        <button type="button" id="paste-answer" class="primary" hidden>답변 붙여넣기</button>
+      </div>
+      <div class="app-tabs" role="tablist" aria-label="화면">
+        <button type="button" role="tab" id="tab-mask" aria-controls="panel-mask" aria-selected="true">
+          <svg viewBox="12 4 40 54" width="20" height="26" aria-hidden="true"><path d="M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" /><path d="M21 26q4-4 8 0M35 26q4-4 8 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
+          가리기
+        </button>
+        <button type="button" role="tab" id="tab-restore" aria-controls="panel-restore" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          되돌리기
+        </button>
+      </div>
+    </div>
+
+    <!-- Sheets that come up from the bottom in the installed app on a phone. The page moves the mapping, the
+         options and its notes into them (src/app-screen.ts). -->
+    <dialog id="mapping-sheet" class="sheet" aria-labelledby="h-mapping"></dialog>
+    <dialog id="settings-sheet" class="sheet" aria-labelledby="h-settings">
+      <div class="pane-head">
+        <h2 id="h-settings">설정</h2>
+        <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
+      </div>
+      <div id="settings-options"></div>
+      <div class="setting-row">
+        <span id="theme-label">어두운 화면</span>
+      </div>
+      <button type="button" id="open-info" class="setting-row link-row" aria-haspopup="dialog" aria-controls="info-sheet">
+        Hahoe 정보와 개인정보처리방침
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </dialog>
+    <dialog id="info-sheet" class="sheet" aria-labelledby="h-info">
+      <div class="pane-head">
+        <h2 id="h-info">정보</h2>
+        <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
+      </div>
+    </dialog>
 
     <p id="announce" class="sr-only" aria-live="polite"></p>
 

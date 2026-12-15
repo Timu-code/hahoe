@@ -20,6 +20,8 @@
   let autoRestore = $state(true);
   let doneNotices = $state(true);
   let pastePreview = $state(false);
+  let placeholderPeek = $state(true);
+  let sendCheck = $state(true);
   let useModel = $state(true);
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   let dictionary = $state('');
@@ -41,12 +43,14 @@
 
   async function load() {
     const id = ++loads;
-    const [off, mask, restore, notices, preview, model, types, words, keep] = await Promise.all([
+    const [off, mask, restore, notices, preview, peek, check, model, types, words, keep] = await Promise.all([
       store.getOffSites(),
       store.getSwitch('autoMask'),
       store.getSwitch('autoRestore'),
       store.getSwitch('doneNotices'),
       store.getSwitch('pastePreview'),
+      store.getSwitch('placeholderPeek'),
+      store.getSwitch('sendCheck'),
       store.getSwitch('useModel'),
       store.getEnabledTypes(),
       store.getDictionary(),
@@ -60,6 +64,8 @@
     autoRestore = restore;
     doneNotices = notices;
     pastePreview = preview;
+    placeholderPeek = peek;
+    sendCheck = check;
     useModel = model;
     enabled.clear();
     for (const t of types) enabled.add(t);
@@ -155,14 +161,14 @@
       </label>
     {/each}
   </div>
-  <p class="hint">끈 사이트에서는 붙여넣은 글을 가리지 않고, 복사한 글도 되돌리지 않습니다.</p>
+  <p class="hint">끈 사이트에서는 붙여넣은 글과 올린 파일을 가리지 않고, 복사한 글도 되돌리지 않습니다.</p>
 </section>
 
 <section class="setting" aria-labelledby="settings-ai">
   <svelte:element this={heading} id="settings-ai" class="setting-title" tabindex="-1">AI 사이트에서</svelte:element>
   <label class="switch">
     <input type="checkbox" bind:checked={autoMask} onchange={() => void save(store.setSwitch('autoMask', autoMask))} />
-    <span>붙여넣을 때 자동으로 가리기</span>
+    <span>붙여넣거나 파일을 올릴 때 자동으로 가리기</span>
   </label>
   <label class="switch">
     <input
@@ -172,13 +178,33 @@
       bind:checked={pastePreview}
       onchange={() => void save(store.setSwitch('pastePreview', pastePreview))}
     />
-    <span>입력란에 넣기 전에 가린 글 보기</span>
+    <span>넣거나 올리기 전에 가린 글 보기</span>
   </label>
-  <p id="preview-hint" class="hint switch-hint">사이트가 글을 받기 전에 가린 결과를 보여 줍니다. 넣기나 Enter를 눌러야 들어갑니다.</p>
+  <p id="preview-hint" class="hint switch-hint">사이트가 글이나 파일을 받기 전에 가린 결과를 보여 줍니다. 넣기, 올리기나 Enter를 눌러야 들어갑니다.</p>
+  <label class="switch">
+    <input
+      type="checkbox"
+      aria-describedby="send-check-hint"
+      bind:checked={sendCheck}
+      onchange={() => void save(store.setSwitch('sendCheck', sendCheck))}
+    />
+    <span>보내기 전에 직접 친 글 확인하기</span>
+  </label>
+  <p id="send-check-hint" class="hint switch-hint">가리지 않은 개인정보가 있으면 보내기 전에 가려서 보낼지 묻습니다.</p>
   <label class="switch">
     <input type="checkbox" bind:checked={autoRestore} onchange={() => void save(store.setSwitch('autoRestore', autoRestore))} />
     <span>복사할 때 원래 값으로 되돌리기</span>
   </label>
+  <label class="switch">
+    <input
+      type="checkbox"
+      aria-describedby="peek-hint"
+      bind:checked={placeholderPeek}
+      onchange={() => void save(store.setSwitch('placeholderPeek', placeholderPeek))}
+    />
+    <span>자리표시자에 마우스를 올리면 원래 값 보기</span>
+  </label>
+  <p id="peek-hint" class="hint switch-hint">자리표시자를 선택해도 보입니다. 화면을 공유할 때는 꺼 두세요.</p>
   <label class="switch">
     <input
       type="checkbox"

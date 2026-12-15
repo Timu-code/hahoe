@@ -4,7 +4,7 @@
  */
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { mask, MaskSession, restore, type Span } from '@hahoe/core';
+import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type Request, type Requests } from '../lib/messages';
 import { markRanges } from '../lib/marks';
@@ -15,7 +15,7 @@ const OFFSCREEN = 'offscreen.html';
 /** Where WXT puts src/entrypoints/ai.content.ts and ai-clipboard.content.ts. PublicPath fails the type check if they move. */
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
 const CLIPBOARD_SCRIPT = '/content-scripts/ai-clipboard.js' satisfies PublicPath;
-const KINDS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'detect', 'paste', 'restore', 'commit', 'reset']);
+const KINDS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'detect', 'paste', 'check', 'restore', 'commit', 'reset']);
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -99,13 +99,16 @@ function serial<T>(change: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Mask text with the stored mapping and store the placeholders it adds. marks: where they are in the masked text. */
-function commit(text: string, spans: readonly Span[]): Promise<{ masked: string; marks: [number, number][] }> {
+/**
+ * Mask text with the stored mapping and store the placeholders it adds. marks: where they are in the
+ * masked text. spans: the values masked, with their placeholders.
+ */
+function commit(text: string, spans: readonly Span[]): Promise<{ masked: string; marks: [number, number][]; spans: MaskedSpan[] }> {
   return serial(async () => {
     const session = await store.getMapping();
     const r = mask(text, spans, session);
     await store.setMapping(session);
-    return { masked: r.masked, marks: markRanges(r.spans) };
+    return { masked: r.masked, marks: markRanges(r.spans), spans: r.spans };
   });
 }
 
@@ -135,6 +138,22 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
       });
       const spans = (found.spans ?? []).filter((s) => types.has(s.type));
       return { ...(await commit(req.text, spans)), count: spans.length, model: found.model };
+    }
+    case 'check': {
+      const [dictionary, types] = await Promise.all([store.getDictionary(), store.getEnabledTypes()]);
+      const found = await viaOffscreen<Requests['detect']['res']>({
+        target: 'offscreen',
+        type: 'detect',
+        text: req.text,
+        dictionary,
+        channel: `check:${req.channel ?? crypto.randomUUID()}`,
+        waitForModel: false,
+      });
+      if (!found.spans) return found;
+      // What was masked before is in the text as placeholders, which are not personal data
+      const held = findPlaceholders(req.text);
+      const spans = found.spans.filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
+      return { spans, model: found.model };
     }
     case 'restore': {
       const session = await store.getMapping();

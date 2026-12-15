@@ -127,6 +127,14 @@ declare global {
     written: string[];
     /** Keys the page heard, where a test listens for them */
     keys?: string[];
+    /** Every file the stand-in page's own listeners got, with its bytes once read (ai-site.html) */
+    files: { name: string; type: string; bytes: number[] | null }[];
+    /** Every message the stand-in page sent (ai-site.html) */
+    sent: string[];
+    /** Open an upload dialog like Claude's (ai-site.html) */
+    openUploadBox: () => void;
+    /** Every drag the stand-in page heard end, as "drop 1" or "dragleave 0" with the number of files (ai-site.html) */
+    drags: string[];
   }
 }
 
@@ -195,6 +203,13 @@ export async function drop(page: Page, selector: string, text: string, files: st
 
 export const seen = (page: Page) => page.evaluate(() => window.seen);
 
+/** The files the stand-in page got, once it has got `count` of them and read them all */
+export async function received(page: Page, count: number): Promise<{ name: string; type: string; bytes: Uint8Array<ArrayBuffer> }[]> {
+  await page.waitForFunction((n) => window.files.length >= n && window.files.every((f) => f.bytes !== null), count);
+  const files = await page.evaluate(() => window.files);
+  return files.map((f) => ({ ...f, bytes: new Uint8Array(f.bytes!) }));
+}
+
 interface DomNode {
   nodeId: number;
   nodeName: string;
@@ -211,7 +226,7 @@ const findNode = (node: DomNode, test: (n: DomNode) => boolean): DomNode | undef
   test(node) ? node : inside(node).map((n) => findNode(n, test)).find(Boolean);
 
 /**
- * Hahoe's own element on the page (HAHOE-TOAST or HAHOE-PREVIEW), if it shows. It lives in a closed
+ * Hahoe's own element on the page (HAHOE-TOAST, HAHOE-PREVIEW or HAHOE-PEEK), if it shows. It lives in a closed
  * shadow root, out of the page's reach and so out of a locator's: the DevTools protocol can see inside it.
  */
 async function shown<T>(page: Page, tag: string, use: (el: DomNode | undefined, cdp: CDPSession) => Promise<T>): Promise<T> {
@@ -233,6 +248,12 @@ export const toastText = (page: Page) => shown(page, 'HAHOE-TOAST', async (el) =
 
 /** The text of the paste preview, or '' while none shows */
 export const previewText = (page: Page) => shown(page, 'HAHOE-PREVIEW', async (el) => (el ? textIn(el) : ''));
+
+/** The text of the bubble with original values, or '' while none shows */
+export const peekText = (page: Page) => shown(page, 'HAHOE-PEEK', async (el) => (el ? textIn(el) : ''));
+
+/** Every message the stand-in page sent */
+export const sent = (page: Page) => page.evaluate(() => window.sent);
 
 /** Click one of the paste preview's buttons with the mouse, as a user would */
 export async function clickInPreview(page: Page, label: string) {

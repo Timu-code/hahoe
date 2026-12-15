@@ -13,6 +13,8 @@
       - gemini.google.com: the editor leaves the paste to the browser, as a plain contenteditable does
       Every page also has a plain textarea, one inside a web component, and an answer with two copy buttons like the sites have:
       one writes plain text with the Clipboard API, the other text and HTML.
+      Files come in by paste, drop, a file input in the page, or one the page opens its picker from without putting it in the page.
+      Enter in a chat box sends what is in it, and so does the send button, which each site marks in its own way.
     -->
     <div id="editor" contenteditable="true" aria-label="chat box"></div>
     <textarea id="plain" aria-label="plain text box"></textarea>
@@ -22,6 +24,11 @@
     <button id="copy-rich" type="button">copy rich</button>
     <button id="copy-markdown" type="button">copy Markdown</button>
     <button id="copy-command" type="button">copy with a command</button>
+    <input id="upload" type="file" multiple aria-label="upload" />
+    <button id="attach" type="button">attach</button>
+    <input id="picked-back" type="file" aria-label="picked back" />
+    <button id="attach-back" type="button">attach and put back</button>
+    <button id="send" type="button">send</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -85,6 +92,61 @@
       window.addEventListener('paste', (e) => window.seen.push(textIn(e.clipboardData)), true);
       window.addEventListener('drop', (e) => window.seen.push(textIn(e.dataTransfer)), true);
 
+      /** Every file the page's own listeners got, read as bytes */
+      window.files = [];
+      const keep = (list) => {
+        // Read now: the files are gone from a paste or drop once it is over
+        for (const file of [...(list ?? [])]) {
+          const entry = { name: file.name, type: file.type, bytes: null };
+          window.files.push(entry);
+          file.arrayBuffer().then((b) => (entry.bytes = [...new Uint8Array(b)]));
+        }
+      };
+      window.addEventListener('paste', (e) => keep(e.clipboardData?.files), true);
+      window.addEventListener(
+        'drop',
+        (e) => {
+          // Like Claude and Gemini: files dropped by a script are not taken, though files put into their
+          // upload input are, and so are files dropped into Claude's upload dialog (window.openUploadBox),
+          // which then closes
+          const box = document.getElementById('upload-box');
+          if (location.hostname !== 'chatgpt.com' && !e.isTrusted && !box?.contains(e.target)) return;
+          keep(e.dataTransfer?.files);
+          box?.remove();
+        },
+        true,
+      );
+      document.getElementById('upload').addEventListener('change', (e) => keep(e.target.files));
+      /** Open an upload dialog like Claude's, which is in the page only while it is open */
+      window.openUploadBox = () => {
+        const box = Object.assign(document.createElement('div'), { id: 'upload-box', textContent: 'drop files here' });
+        box.setAttribute('role', 'dialog');
+        box.style.padding = '24px';
+        // A drop target, as the browser drops only where the page asked for it
+        box.addEventListener('dragover', (e) => e.preventDefault());
+        document.body.append(box);
+      };
+      /** Every drag the page heard end, as a drop or a drag leaving, with the number of files in it */
+      window.drags = [];
+      for (const type of ['dragleave', 'drop']) document.addEventListener(type, (e) => window.drags.push(`${type} ${e.dataTransfer?.files.length ?? 0}`));
+      // Like sites that open their file picker from an input made for it and never put in the page
+      document.getElementById('attach').onclick = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.onchange = () => keep(input.files);
+        input.click();
+      };
+      // Like Claude: it takes an input of its own out of the page to open its picker, and puts it back at
+      // once. It hears the input's change where it hears all events, not on the input.
+      document.getElementById('attach-back').onclick = () => {
+        const input = document.getElementById('picked-back');
+        const [parent, next] = [input.parentNode, input.nextSibling];
+        input.remove();
+        input.showPicker();
+        parent.insertBefore(input, next);
+      };
+      document.addEventListener('change', (e) => e.target.id === 'picked-back' && keep(e.target.files));
+
       const editor = document.getElementById('editor');
       const insertAtCaret = (text) => {
         const sel = getSelection();
@@ -98,8 +160,21 @@
         sel.removeAllRanges();
         sel.addRange(range);
       };
+      // Like ProseMirror: the editor keeps its own copy of the selection, taken on selectionchange, which
+      // comes a moment after the selection moves. A paste goes where that copy says.
+      let editorSelection = null;
+      document.addEventListener('selectionchange', () => {
+        const sel = getSelection();
+        if (sel.rangeCount && editor.contains(sel.anchorNode)) editorSelection = sel.getRangeAt(0).cloneRange();
+      });
       const handlesPaste = (e) => {
         e.preventDefault();
+        // Like an editor that drops a paste it cannot read (on when a test sets window.dropPastes)
+        if (window.dropPastes) return;
+        if (editorSelection) {
+          getSelection().removeAllRanges();
+          getSelection().addRange(editorSelection);
+        }
         insertAtCaret(e.clipboardData.getData('text/plain'));
       };
 
@@ -127,14 +202,52 @@
         });
       }
 
+      if (location.hostname === 'gemini.google.com') document.getElementById('upload').className = 'hidden-file-input';
       if (location.hostname === 'chatgpt.com') {
         editor.className = 'ProseMirror';
         editor.addEventListener('paste', handlesPaste);
       } else if (location.hostname === 'claude.ai') {
         editor.className = 'tiptap ProseMirror';
         editor.innerHTML = '<p><br></p>';
+        document.getElementById('upload').dataset.testid = 'file-upload';
         editor.addEventListener('paste', handlesPaste);
+        // Its "drop here" layer, shown while files are dragged over the page. It goes at a drop with
+        // files in it, or when a drag leaves with files in it.
+        const layer = Object.assign(document.createElement('div'), { id: 'drop-layer', textContent: 'drop files here', hidden: true });
+        document.body.append(layer);
+        document.addEventListener('dragenter', (e) => e.dataTransfer?.types.includes('Files') && (layer.hidden = false));
+        document.addEventListener('dragleave', (e) => e.dataTransfer?.types.includes('Files') && (layer.hidden = true));
+        document.addEventListener('drop', (e) => e.dataTransfer?.files.length && (layer.hidden = true));
       }
+
+      /** Every message the page sent */
+      window.sent = [];
+      const plain = document.getElementById('plain');
+      const empty = editor.innerHTML;
+      let composer = editor;
+      const sendFrom = (box) => {
+        const text = (box === plain ? plain.value : box.innerText).trim();
+        if (!text) return;
+        window.sent.push(text);
+        if (box === plain) plain.value = '';
+        else editor.innerHTML = empty;
+      };
+      for (const box of [editor, plain]) {
+        box.addEventListener('focus', () => (composer = box));
+        box.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+          e.preventDefault();
+          sendFrom(box);
+        });
+      }
+      // Marked the way each site marks it now, which lib/sites.ts looks for
+      const send = document.getElementById('send');
+      if (location.hostname === 'chatgpt.com') {
+        document.body.dataset.chatgptComposer = '';
+        send.type = 'submit';
+      } else if (location.hostname === 'claude.ai') send.dataset.testid = 'chat-input-send';
+      else send.setAttribute('aria-label', '메시지 보내기');
+      send.onclick = () => sendFrom(composer);
     </script>
   </body>
 </html>

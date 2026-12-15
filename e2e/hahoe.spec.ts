@@ -1,4 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { textFromFile } from '@hahoe/files';
+import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../packages/files/test/make-documents';
 
 const MODEL = '/models/Timu-code/hahoe-ko-pii-ner/onnx/model_quantized.onnx';
 const RUNTIME = '/ort/ort-wasm-simd-threaded.wasm';
@@ -429,6 +432,104 @@ test('keeps no copy of the text once the page reloads', async ({ page }) => {
   for (const box of ['#source', '#masked', '#answer', '#restored']) await expect(page.locator(box)).toHaveValue('');
 });
 
+test('reads the text out of a Word, Hangul or text file, and says how to open what it cannot read', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const source = page.locator('#source');
+  const note = page.locator('#source-note');
+
+  const word = '담당자 연락처는 010-1234-5678입니다.';
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#open-file');
+  await (await chooser).setFiles({ name: '회의록.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(wordParagraph(word))) });
+  await expect(source).toHaveValue(word);
+  await expect(page.locator('#masked')).toHaveValue('담당자 연락처는 [전화1]입니다.');
+  await expect(note).toHaveText(`회의록.docx에서 글 ${word.length}자를 꺼냈습니다.`);
+  await expect(note).toHaveAttribute('data-warn', 'false');
+
+  const hangul = makeHwpx({ section0: hwpxParagraph('회신은 010-2222-3333으로') });
+  await page.locator('#file-input').setInputFiles({ name: '공문.hwpx', mimeType: 'application/octet-stream', buffer: Buffer.from(hangul) });
+  await expect(page.locator('#masked')).toHaveValue('회신은 [전화1]으로');
+
+  // An HWP file is named and explained, and the text in the box stays
+  const compound = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]);
+  await page.locator('#file-input').setInputFiles({ name: '보고서.hwp', mimeType: 'application/octet-stream', buffer: compound });
+  await expect(note).toHaveText(/^HWP 파일은 아직 읽지 못합니다\./);
+  await expect(note).toHaveAttribute('data-warn', 'true');
+  await expect(source).toHaveValue('회신은 010-2222-3333으로');
+
+  // A file dropped on the box opens the same way, and editing the text clears the note
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['메모 010-9876-5432'], '메모.txt', { type: 'text/plain' }));
+    document.querySelector('#source')!.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator('#masked')).toHaveValue('메모 [전화1]');
+  await source.press('End');
+  await source.pressSequentially('!');
+  await expect(note).toBeHidden();
+});
+
+test('saves the opened file masked, and puts its placeholders in the mapping', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const save = page.locator('#save-masked');
+  const note = page.locator('#file-note');
+  await page.click('#example');
+  await expect(save).toBeHidden();
+
+  const docx = makeDocx(wordParagraph('담당자 연락처는 010-1234-5678입니다.'), { extra: { 'word/media/image1.png': new Uint8Array([1]) } });
+  const name = '회의록 010-1234-5678.docx';
+  await page.locator('#file-input').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(docx) });
+  await expect(page.locator('#masked')).toHaveValue('담당자 연락처는 [전화1]입니다.');
+  const download = page.waitForEvent('download');
+  await save.click();
+  const file = await download;
+  // WebKit on macOS gives the name with its Hangul broken into letters (NFD)
+  expect(file.suggestedFilename().normalize('NFC')).toBe('회의록 [전화1] (가림).docx');
+  const bytes = new Uint8Array(await readFile(await file.path()));
+  expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('담당자 연락처는 [전화1]입니다.');
+  await expect(note).toHaveText(/^가린 파일을 저장했습니다\. 그림 1개는 그대로 들어 있어/);
+  await expect(note).toHaveAttribute('data-warn', 'true');
+  await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+
+  // Edited, the text is no longer the file's
+  await page.locator('#source').press('End');
+  await page.locator('#source').pressSequentially('!');
+  await expect(save).toBeHidden();
+  await expect(note).toBeHidden();
+});
+
+test('saves a file the AI made with its placeholders back, and says what it cannot restore', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const input = page.locator('#restore-input');
+  const note = page.locator('#answer-note');
+  const docx = (body: string) => ({ name: '답변.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(body)) });
+
+  // Nothing is masked yet, so there is nothing to restore with
+  await input.setInputFiles(docx(wordParagraph('[전화1]')));
+  await expect(note).toHaveText(/^대응표가 비어 있어 되돌리지 못했습니다\./);
+
+  await page.locator('#source').fill('연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#masked')).toHaveValue('연락처는 [전화1]입니다.');
+  await page.click('#copy-masked');
+  const download = page.waitForEvent('download');
+  await input.setInputFiles(docx('<w:p><w:r><w:t>회신 번호: [전</w:t></w:r><w:r><w:t>화1], [전화7]</w:t></w:r></w:p>'));
+  const file = await download;
+  // WebKit on macOS gives the name with its Hangul broken into letters (NFD)
+  expect(file.suggestedFilename().normalize('NFC')).toBe('답변 (되돌림).docx');
+  const bytes = new Uint8Array(await readFile(await file.path()));
+  expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('회신 번호: 010-1234-5678, [전화7]');
+  await expect(note).toHaveText('답변.docx의 자리표시자 1곳을 되돌려 저장했습니다. 대응표에 없는 자리표시자는 그대로 두었습니다: [전화7]');
+  await expect(note).toHaveAttribute('data-warn', 'true');
+
+  await input.setInputFiles({ name: '답변.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7') });
+  await expect(note).toHaveText(/^PDF 파일은 되돌리지 못합니다\./);
+  await page.locator('#answer').fill('[전화1]');
+  await expect(note).toBeHidden();
+});
+
 // The android and iphone projects emulate a phone's screen, touch and user agent, not the phone itself.
 test.describe('on a phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'only the android and iphone projects emulate a phone');
@@ -455,7 +556,8 @@ test.describe('on a phone', () => {
   test('keeps text boxes at 16px or more, so Safari on iPhone does not zoom in when one is tapped', async ({ page }) => {
     await page.goto('/');
     const small = await page.evaluate(() =>
-      [...document.querySelectorAll('textarea, input:not([type="checkbox"]), select')]
+      // A file input takes no typing, so it never zooms the page
+      [...document.querySelectorAll('textarea, input:not([type="checkbox"], [type="file"]), select')]
         .map((e) => [e.id, parseFloat(getComputedStyle(e).fontSize)] as const)
         .filter(([, size]) => size < 16),
     );
@@ -477,6 +579,23 @@ async function openAsInstalledApp(page: Page) {
   await page.goto('/');
 }
 
+/** The installed app on a phone lays the page out as a phone app (src/app-screen.ts) */
+const onAppScreen = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute('data-app'));
+
+/** The mapping and its settings: under the steps on the page, on a sheet in the app on a phone */
+async function openMapping(page: Page) {
+  if (await onAppScreen(page)) await page.click('#open-mapping');
+}
+
+async function closeMapping(page: Page) {
+  if (await onAppScreen(page)) await page.click('#mapping-sheet .sheet-close');
+}
+
+/** The steps to mask or to restore: one page, or one tab each in the app on a phone */
+async function showSteps(page: Page, tab: 'mask' | 'restore') {
+  if (await onAppScreen(page)) await page.click(`#tab-${tab}`);
+}
+
 async function maskAndCopyPhone(page: Page) {
   await page.fill('#source', '연락처는 010-1234-5678입니다.');
   await expect(page.locator('#masked')).toHaveValue('연락처는 [전화1]입니다.');
@@ -489,8 +608,10 @@ const keptMapping = (page: Page) => page.evaluate(() => sessionStorage.getItem('
 test('keeps the mapping when the installed app opens again, only once asked to', async ({ page }) => {
   await openAsInstalledApp(page);
   const keep = page.locator('#keep-mapping');
+  await openMapping(page);
   await expect(keep).toBeVisible();
   await expect(keep).not.toBeChecked();
+  await closeMapping(page);
 
   // Off by default: opening again loses the mapping, as in a browser tab
   await maskAndCopyPhone(page);
@@ -499,20 +620,29 @@ test('keeps the mapping when the installed app opens again, only once asked to',
   await expect(page.locator('#mapping-table tbody tr')).toHaveCount(0);
 
   // On: the mapping is there after the app opens again, and restores the answer
+  await openMapping(page);
   await keep.check();
+  await closeMapping(page);
   await maskAndCopyPhone(page);
   await page.reload();
+  await openMapping(page);
   await expect(keep).toBeChecked();
   await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+  await closeMapping(page);
+  await showSteps(page, 'restore');
   await page.fill('#answer', '[전화1]에 연락하세요.');
   await expect(page.locator('#restored')).toHaveValue('010-1234-5678에 연락하세요.');
 
   // Starting over and turning it off both remove what was kept
+  await openMapping(page);
   await page.click('#reset');
   await page.click('#reset-yes');
   expect(await keptMapping(page)).toBeNull();
+  await closeMapping(page);
+  await showSteps(page, 'mask');
   await maskAndCopyPhone(page);
   expect(await keptMapping(page)).toContain('010-1234-5678');
+  await openMapping(page);
   await keep.uncheck();
   expect(await keptMapping(page)).toBeNull();
   await page.reload();
@@ -535,7 +665,9 @@ test('never keeps the mapping in a browser tab', async ({ page }) => {
 test('restores an AI answer shared from another app, with the mapping kept across the share', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium browsers take shares (share_target)');
   await openAsInstalledApp(page);
+  await openMapping(page);
   await page.locator('#keep-mapping').check();
+  await closeMapping(page);
   await maskAndCopyPhone(page);
 
   await shareFromAnotherApp(page, { text: '[전화1]에 연락하세요.' });
@@ -559,4 +691,111 @@ test('says why a shared AI answer is not restored once the mapping is gone', asy
     '대응표가 비어 있어 되돌리지 못했습니다. 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.',
   );
   await expect(page.locator('#restore-note')).toHaveAttribute('data-warn', 'true');
+});
+
+// The installed app on a phone (src/app-screen.ts). Its clipboard and share sheet are stood in for, so the
+// test sees what the page reads and hands over.
+test.describe('the installed app on a phone', () => {
+  test.skip(({ isMobile }) => !isMobile, 'the app screen is for touch screens: only the android and iphone projects emulate one');
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { clipboardText: string[]; shared: ShareData[] };
+      w.clipboardText = [];
+      w.shared = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          readText: async () => {
+            const next = w.clipboardText.shift();
+            if (next === undefined) throw new DOMException('Not allowed', 'NotAllowedError');
+            return next;
+          },
+          writeText: async () => {},
+        },
+      });
+      Object.defineProperty(navigator, 'share', { value: async (data: ShareData) => void w.shared.push(data) });
+      Object.defineProperty(navigator, 'canShare', { value: () => true });
+    });
+    await openAsInstalledApp(page);
+    // A phone's browser reports a touch screen; an emulated one may not, and then the page keeps its layout
+    test.skip(!(await onAppScreen(page)), 'this browser emulates the phone without a coarse pointer');
+  });
+
+  const clipboardHas = (page: Page, text: string) =>
+    page.evaluate((t) => (window as unknown as { clipboardText: string[] }).clipboardText.push(t), text);
+
+  test('shows the two steps of each tab, with the notes and settings on sheets', async ({ page }) => {
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    await expect(page.locator('.hero')).toBeHidden();
+    await expect(page.locator('footer')).toBeHidden();
+    await expect(page.locator('#tab-mask')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#source')).toBeVisible();
+    await expect(page.locator('#answer')).toBeHidden();
+    await expect(page.locator('#masked-note')).toHaveText('이\u00a0글을 AI 앱에 붙여넣으세요. 복사하거나 공유하면 대응표에 들어갑니다.');
+    expect(await fits()).toBe(true);
+
+    await page.tap('#tab-restore');
+    await expect(page.locator('#tab-restore')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#answer')).toBeVisible();
+    await expect(page.locator('#source')).toBeHidden();
+
+    // The mapping, the settings and the notes come up from the bottom, and Escape puts them away
+    await page.tap('#open-mapping');
+    await expect(page.locator('#mapping-sheet')).toBeVisible();
+    await expect(page.locator('#mapping-empty')).toHaveText('아직 없습니다. 가린 글을 복사하거나 공유하면 여기에 쌓입니다. 앱을 닫으면 사라집니다.');
+    await expect(page.locator('#keep-mapping')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mapping-sheet')).toBeHidden();
+
+    await page.tap('#open-settings');
+    await expect(page.locator('#use-model')).toBeVisible();
+    await expect(page.locator('#dictionary')).toBeVisible();
+    await page.tap('#theme');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.tap('#open-info');
+    await expect(page.locator('#hero-title')).toBeVisible();
+    // Links leave the app in a new window, so the mapping in memory stays
+    await expect(page.locator('#info-sheet a[href="privacy.html"]')).toHaveAttribute('target', '_blank');
+    await expect(page.locator('#info-sheet a[href="https://github.com/Timu-code/hahoe"]')).toBeVisible();
+    await page.locator('#info-sheet .sheet-close').tap();
+    await expect(page.locator('#info-sheet')).toBeHidden();
+    await expect(page.locator('#settings-sheet')).toBeVisible();
+    await page.locator('#settings-sheet .sheet-close').tap();
+    await expect(page.locator('#settings-sheet')).toBeHidden();
+    expect(await fits()).toBe(true);
+  });
+
+  test('pastes, copies and shares from the buttons at the bottom', async ({ page }) => {
+    // Empty: paste first
+    await expect(page.locator('#paste-source')).toBeInViewport();
+    await expect(page.locator('#copy-masked')).toBeHidden();
+    await clipboardHas(page, '연락처는 010-1234-5678입니다.');
+    await page.tap('#paste-source');
+    await expect(page.locator('#source')).toHaveValue('연락처는 010-1234-5678입니다.');
+    await expect(page.locator('#masked')).toHaveValue('연락처는 [전화1]입니다.');
+
+    // Then copy or share what came out; sharing fixes the mapping, as copying does
+    await expect(page.locator('#paste-source')).toBeHidden();
+    await expect(page.locator('#copy-masked')).toBeInViewport();
+    await page.tap('#share-masked');
+    expect(await page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared)).toEqual([{ text: '연락처는 [전화1]입니다.' }]);
+    await expect(page.locator('#mapping-count')).toHaveText('1');
+    await expect(page.locator('#open-mapping')).toHaveAttribute('aria-label', '대응표, 1개');
+
+    // On the restoring tab: paste the answer, then copy what was restored
+    await page.tap('#tab-restore');
+    await expect(page.locator('#paste-answer')).toBeInViewport();
+    await clipboardHas(page, '[전화1]에 연락하세요.');
+    await page.tap('#paste-answer');
+    await expect(page.locator('#restored')).toHaveValue('010-1234-5678에 연락하세요.');
+    await expect(page.locator('#copy-restored')).toBeInViewport();
+    await expect(page.locator('#paste-answer')).toBeHidden();
+  });
+
+  test('asks for a paste by hand where the clipboard cannot be read', async ({ page }) => {
+    // Nothing queued: reading fails, as where the browser does not allow it
+    await page.tap('#paste-source');
+    await expect(page.locator('#app-hint')).toHaveText('글 상자를 길게 눌러 붙여넣으세요.');
+    await expect(page.locator('#source')).toBeFocused();
+  });
 });

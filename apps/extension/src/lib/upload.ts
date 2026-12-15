@@ -1,0 +1,146 @@
+/**
+ * Files uploaded on AI sites, by paste, drop or the site's file picker. Word, Hangul and text files are
+ * masked like a paste before the page gets them: the content script reads each file itself, sends only
+ * its text to the extension, and builds the masked copy from what comes back. Other files, such as
+ * images and PDFs, go to the site as they are, since Hahoe cannot read them.
+ */
+import { extensionOf, isTextFile, maskFile, MAX_FILE_BYTES, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
+import type { Requests } from './messages';
+import type { ModelState } from './panel';
+
+type Masked = Requests['paste']['res'];
+
+/** Whether Hahoe masks a file, told by its name and type before it is read */
+export const maskable = (file: File) => ['docx', 'hwpx'].includes(extensionOf(file.name)) || isTextFile(file);
+
+/** A file Hahoe should have masked and could not, so the upload is stopped */
+export class UploadFailed extends Error {
+  constructor(
+    readonly file: string,
+    readonly reason: Unreadable | 'failed',
+  ) {
+    super(`Could not mask ${file}`);
+  }
+}
+
+export interface Upload {
+  /** The files to hand to the page, in the order they came: masked where Hahoe could */
+  files: File[];
+  /** The masked text of each masked file, for the preview */
+  shown: { name: string; text: string; marks: [number, number][] }[];
+  /** Values masked over all the files */
+  count: number;
+  /** 'ready', or how the model was when a file was masked without it */
+  model: ModelState;
+  /** Names of the files that go as they are */
+  kept: string[];
+  /** Images and embedded objects left as they are inside the masked files */
+  images: number;
+  objects: number;
+}
+
+/** Mask the files Hahoe can read. Throws UploadFailed if one of them cannot be masked. */
+export async function maskUpload(files: readonly File[], mask: (text: string) => Promise<Masked>): Promise<Upload> {
+  const out: Upload = { files: [], shown: [], count: 0, model: 'ready', kept: [], images: 0, objects: 0 };
+  for (const file of files) {
+    if (!maskable(file)) {
+      out.files.push(file);
+      out.kept.push(file.name);
+      continue;
+    }
+    try {
+      if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
+      const doc = { name: file.name, type: file.type, bytes: new Uint8Array(await file.arrayBuffer()) };
+      const { text } = await textFromFile(doc);
+      // A file with no text is still cleaned: comments, tracked changes and properties go
+      const r = text.trim() ? await mask(text) : null;
+      const masked = await maskFile(doc, text, r?.spans ?? []);
+      out.files.push(new File([masked.bytes], masked.name, { type: file.type || masked.type, lastModified: file.lastModified }));
+      out.shown.push({ name: masked.name, text: r?.masked ?? text, marks: r?.marks ?? [] });
+      out.count += r?.count ?? 0;
+      if (r && r.model !== 'ready' && out.model === 'ready') out.model = r.model;
+      out.images += masked.images;
+      out.objects += masked.objects;
+    } catch (err) {
+      if (!(err instanceof UnreadableFile)) console.error(err);
+      throw new UploadFailed(file.name, err instanceof UnreadableFile ? err.reason : 'failed');
+    }
+  }
+  return out;
+}
+
+/** The masked text of the files as one, each under its name, with where the placeholders are */
+export function shownText(upload: Upload): { text: string; marks: [number, number][] } {
+  let text = '';
+  const marks: [number, number][] = [];
+  for (const file of upload.shown) {
+    if (text) text += '\n\n';
+    text += `${file.name}\n`;
+    for (const [start, end] of file.marks) marks.push([text.length + start, text.length + end]);
+    text += file.text;
+  }
+  return { text, marks };
+}
+
+/** Why a file was not uploaded, to follow its name */
+const WHY: Record<UploadFailed['reason'], string> = {
+  'too-big': '50MB보다 커서 읽지 못했습니다.',
+  broken: '파일이 손상되었거나 암호가 걸려 있어 읽지 못했습니다.',
+  hwp: 'HWP 파일은 읽지 못합니다. 한글에서 HWPX로 저장해 올려 주세요.',
+  doc: '예전 Word 파일(DOC)은 읽지 못합니다. Word에서 DOCX로 저장해 올려 주세요.',
+  pdf: '이름과 달리 PDF 파일이라 읽지 못했습니다.',
+  unknown: '이름과 달리 읽을 수 없는 파일입니다.',
+  failed: '가리는 중에 문제가 생겼습니다.',
+};
+
+export const failedNotice = (err: UploadFailed) => `파일을 가리지 못해서 올리지 않았습니다. ${WHY[err.reason]} (${err.file})`;
+
+/** What went as it was: whole files Hahoe cannot read, and images and objects inside masked ones */
+export function keptNotice(upload: Pick<Upload, 'kept' | 'images' | 'objects'>): string {
+  const parts: string[] = [];
+  if (upload.kept.length) parts.push(`가리지 못하는 파일은 그대로 올렸습니다: ${upload.kept.join(', ')}.`);
+  const inside = [upload.images && `그림 ${upload.images}개`, upload.objects && `삽입한 개체 ${upload.objects}개`].filter(Boolean);
+  if (inside.length) parts.push(`파일 속 ${inside.join('와 ')}는 가리지 못하고 그대로 올렸습니다.`);
+  if (parts.length) parts.push('그 안에 개인정보가 없는지 확인하세요.');
+  return parts.join(' ');
+}
+
+/** The files of an upload, as a paste, drop or file picker hands them over */
+export function fileList(files: readonly File[]): DataTransfer {
+  const data = new DataTransfer();
+  for (const file of files) data.items.add(file);
+  return data;
+}
+
+/** Hand masked files to the page as a paste where the original went */
+export function pasteFiles(target: EventTarget, files: readonly File[]): void {
+  target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: fileList(files), bubbles: true, cancelable: true, composed: true }));
+}
+
+/** Hand masked files to the page as the drop that brought the originals, at the same place */
+export function dropFiles(target: EventTarget, at: DragEvent, files: readonly File[]): void {
+  const { clientX, clientY, screenX, screenY } = at;
+  const init = { bubbles: true, cancelable: true, composed: true, clientX, clientY, screenX, screenY, dataTransfer: fileList(files) };
+  target.dispatchEvent(new DragEvent('drop', init));
+}
+
+/**
+ * Tell the page a drag of files is over, when the drop that ended it was stopped and no drop goes
+ * back. Sites show a "drop here" layer while files are dragged over them, and it stays until the page
+ * hears the drag end: ChatGPT and Claude take it down when a drag of files leaves, Gemini at a drop
+ * with nothing in it. The drag that leaves holds one empty file, as Claude heeds it only then.
+ */
+export function endDrag(target: EventTarget): void {
+  const leaving = new DataTransfer();
+  leaving.items.add(new File([], ''));
+  const init = { bubbles: true, cancelable: true, composed: true };
+  target.dispatchEvent(new DragEvent('dragleave', { ...init, dataTransfer: leaving }));
+  target.dispatchEvent(new DragEvent('drop', { ...init, dataTransfer: new DataTransfer() }));
+}
+
+/** Put masked files into the file input the user picked the originals with, and say it changed */
+export function pickFiles(input: HTMLInputElement, files: readonly File[]): void {
+  input.files = fileList(files).files;
+  input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}

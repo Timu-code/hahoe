@@ -21,7 +21,17 @@ export function createKoRuleDetector(): Detector {
 export { DEFAULT_TYPES, LABELS, label, TIERS, TYPE_GROUPS, TYPE_HINTS } from './labels';
 export { adjustFollowing, finalSound } from './particles';
 export type { FinalSound } from './particles';
-export { accountDigits, brnChecksum, ipv4, luhn, notFuture, rrnChecksum, validators } from './validators';
+export {
+  accountDigits,
+  brnChecksum,
+  ipv4,
+  luhn,
+  notFuture,
+  notPlaceholder,
+  randomToken,
+  rrnChecksum,
+  validators,
+} from './validators';
 export { alignTokens, chunkText, groupEntities } from './align';
 export { refineModelSpans } from './refine';
 export type { Chunk, Entity, Offset, TokenPrediction } from './align';

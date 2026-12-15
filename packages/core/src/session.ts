@@ -80,11 +80,25 @@ export interface MaskResult {
   spans: MaskedSpan[];
 }
 
+/** A bracketed placeholder in a text: where it is, and its label + number ('이름1' for [이름 1]) */
+export interface PlaceholderAt {
+  start: number;
+  end: number;
+  key: string;
+}
+
+/** Bracketed text in the forms restore() reads back, wherever it is in the text */
+export function findPlaceholders(text: string): PlaceholderAt[] {
+  return [...text.matchAll(/[[［【]\s*([^\s\d[\]［］【】\\]+)\s*(\d+)\s*\\?[\]］】]/gu)].map((m) => ({
+    start: m.index,
+    end: m.index + m[0].length,
+    key: `${m[1]}${Number(m[2])}`,
+  }));
+}
+
 /** Bracketed text in the forms restore() reads back, as label + number ('이름1' for [이름 1]). */
 export function placeholdersIn(text: string): Set<string> {
-  const out = new Set<string>();
-  for (const m of text.matchAll(/[[［【]\s*([^\s\d[\]［］【】\\]+)\s*(\d+)\s*\\?[\]］】]/gu)) out.add(`${m[1]}${Number(m[2])}`);
-  return out;
+  return new Set(findPlaceholders(text).map((p) => p.key));
 }
 
 /**
@@ -121,37 +135,54 @@ export interface RestoreOptions {
   escape?: (value: string) => string;
 }
 
+/** A placeholder to put a value back for, with any particle after it fixed to suit the value */
+export interface Restoration {
+  start: number;
+  /** Past the placeholder, and past the particle when that changes */
+  end: number;
+  /** The original value, and the fixed particle */
+  text: string;
+}
+
 /**
- * Turn placeholders in an AI answer back into the original values.
- * Also matches forms the AI rewrote ([이름 1], 【이름1】, ［이름1］), and Markdown that escapes the
- * brackets (\[이름1\]), which is what ChatGPT's copy button writes.
+ * Where restore() puts values back. Also matches forms the AI rewrote ([이름 1], 【이름1】, ［이름1］),
+ * and Markdown that escapes the brackets (\[이름1\]), which is what ChatGPT's copy button writes.
  */
-export function restore(text: string, session: MaskSession, options: RestoreOptions = {}): RestoreResult {
-  const escape = options.escape ?? ((v: string) => v);
+export function restorations(text: string, session: MaskSession): { found: Restoration[]; unknown: string[] } {
+  const found: Restoration[] = [];
+  const unknown: string[] = [];
   const labels = [...new Set(session.entries.map((e) => session.pack.label(e.type)))];
-  if (labels.length === 0) return { text, restored: 0, unknown: [] };
+  if (labels.length === 0) return { found, unknown };
   labels.sort((a, b) => b.length - a.length);
   const re = new RegExp(`\\\\?[\\[［【]\\s*(${labels.map(escapeRe).join('|')})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'gu');
-
-  let out = '';
-  let pos = 0;
-  let restored = 0;
-  const unknown: string[] = [];
   for (let m = re.exec(text); m; m = re.exec(text)) {
     const entry = session.lookup(m[1]!, Number(m[2]));
     if (!entry) {
       unknown.push(m[0]);
       continue;
     }
-    out += text.slice(pos, m.index) + escape(entry.original);
-    pos = m.index + m[0].length;
-    restored++;
-    const fix = session.pack.adjustFollowing?.(entry.original, text.slice(pos));
+    let end = m.index + m[0].length;
+    let value = entry.original;
+    const fix = session.pack.adjustFollowing?.(entry.original, text.slice(end));
     if (fix) {
-      out += escape(fix.text);
-      pos += fix.length;
-      re.lastIndex = pos;
+      value += fix.text;
+      end += fix.length;
+      re.lastIndex = end;
     }
+    found.push({ start: m.index, end, text: value });
   }
-  return { text: out + text.slice(pos), restored, unknown };
+  return { found, unknown };
+}
+
+/** Turn placeholders in an AI answer back into the original values, as restorations() finds them. */
+export function restore(text: string, session: MaskSession, options: RestoreOptions = {}): RestoreResult {
+  const escape = options.escape ?? ((v: string) => v);
+  const { found, unknown } = restorations(text, session);
+  let out = '';
+  let pos = 0;
+  for (const r of found) {
+    out += text.slice(pos, r.start) + escape(r.text);
+    pos = r.end;
+  }
+  return { text: out + text.slice(pos), restored: found.length, unknown };
 }

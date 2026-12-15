@@ -59,6 +59,16 @@ export const notFuture: Validator = (value) => {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime() <= Date.now();
 };
 
+/** Marks of a stand-in in an example ('sk-xxxx', 'your-api-key', '<password>', 'AKIA…EXAMPLE'), not a real key */
+const PLACEHOLDER = /x{4,}|\*{3,}|\.{3}|…|[<>{}]|your|example|sample|dummy|fake|placeholder|redacted/i;
+const PLACEHOLDER_WORD = /^(?:password|passwd|pass|pwd|pw|secret|token|key)$/i;
+
+/** A password or key that is not a stand-in written in an example */
+export const notPlaceholder: Validator = (value) => !PLACEHOLDER.test(value) && !PLACEHOLDER_WORD.test(value);
+
+/** A generated key: not a stand-in, and made of at least 10 different characters ('sk-aaaa…' is not) */
+export const randomToken: Validator = (value) => notPlaceholder(value) && new Set(value).size >= 10;
+
 export const validators: Readonly<Record<string, Validator>> = {
   rrn: rrnChecksum,
   brn: brnChecksum,
@@ -66,4 +76,6 @@ export const validators: Readonly<Record<string, Validator>> = {
   ipv4,
   accountDigits,
   notFuture,
+  notPlaceholder,
+  randomToken,
 };
