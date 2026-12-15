@@ -21,6 +21,7 @@
   let doneNotices = $state(true);
   let pastePreview = $state(false);
   let placeholderPeek = $state(true);
+  let sendCheck = $state(true);
   let useModel = $state(true);
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   let dictionary = $state('');
@@ -42,13 +43,14 @@
 
   async function load() {
     const id = ++loads;
-    const [off, mask, restore, notices, preview, peek, model, types, words, keep] = await Promise.all([
+    const [off, mask, restore, notices, preview, peek, check, model, types, words, keep] = await Promise.all([
       store.getOffSites(),
       store.getSwitch('autoMask'),
       store.getSwitch('autoRestore'),
       store.getSwitch('doneNotices'),
       store.getSwitch('pastePreview'),
       store.getSwitch('placeholderPeek'),
+      store.getSwitch('sendCheck'),
       store.getSwitch('useModel'),
       store.getEnabledTypes(),
       store.getDictionary(),
@@ -63,6 +65,7 @@
     doneNotices = notices;
     pastePreview = preview;
     placeholderPeek = peek;
+    sendCheck = check;
     useModel = model;
     enabled.clear();
     for (const t of types) enabled.add(t);
@@ -178,6 +181,16 @@
     <span>넣거나 올리기 전에 가린 글 보기</span>
   </label>
   <p id="preview-hint" class="hint switch-hint">사이트가 글이나 파일을 받기 전에 가린 결과를 보여 줍니다. 넣기, 올리기나 Enter를 눌러야 들어갑니다.</p>
+  <label class="switch">
+    <input
+      type="checkbox"
+      aria-describedby="send-check-hint"
+      bind:checked={sendCheck}
+      onchange={() => void save(store.setSwitch('sendCheck', sendCheck))}
+    />
+    <span>보내기 전에 직접 친 글 확인하기</span>
+  </label>
+  <p id="send-check-hint" class="hint switch-hint">가리지 않은 개인정보가 있으면 보내기 전에 가려서 보낼지 묻습니다.</p>
   <label class="switch">
     <input type="checkbox" bind:checked={autoRestore} onchange={() => void save(store.setSwitch('autoRestore', autoRestore))} />
     <span>복사할 때 원래 값으로 되돌리기</span>

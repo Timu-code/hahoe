@@ -33,6 +33,8 @@ interface LocalData {
   pastePreview: boolean;
   /** Show the original value of a placeholder on AI sites when the pointer rests on it or it is selected */
   placeholderPeek: boolean;
+  /** Check a message typed on an AI site for personal data before it is sent */
+  sendCheck: boolean;
   /** AI sites (lib/sites.ts ids) the user turned Hahoe off on */
   offSites: string[];
   /** Types masked by default, for the panel and for pastes alike */
@@ -71,7 +73,7 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
 }
 
 /** On/off settings, and what each is until the user changes it */
-const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false, placeholderPeek: true };
+const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false, placeholderPeek: true, sendCheck: true };
 export type Switch = keyof typeof SWITCH_DEFAULTS;
 
 export const getSwitch = async (key: Switch) => (await local(key))[key] ?? SWITCH_DEFAULTS[key];
@@ -117,6 +119,7 @@ const SETTINGS: (keyof LocalData)[] = [
   'doneNotices',
   'pastePreview',
   'placeholderPeek',
+  'sendCheck',
   'offSites',
   'enabledTypes',
 ];
