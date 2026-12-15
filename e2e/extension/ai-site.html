@@ -211,6 +211,13 @@
         editor.innerHTML = '<p><br></p>';
         document.getElementById('upload').dataset.testid = 'file-upload';
         editor.addEventListener('paste', handlesPaste);
+        // Its "drop here" layer, shown while files are dragged over the page. It goes at a drop with
+        // files in it, or when a drag leaves with files in it.
+        const layer = Object.assign(document.createElement('div'), { id: 'drop-layer', textContent: 'drop files here', hidden: true });
+        document.body.append(layer);
+        document.addEventListener('dragenter', (e) => e.dataTransfer?.types.includes('Files') && (layer.hidden = false));
+        document.addEventListener('dragleave', (e) => e.dataTransfer?.types.includes('Files') && (layer.hidden = true));
+        document.addEventListener('drop', (e) => e.dataTransfer?.files.length && (layer.hidden = true));
       }
 
       /** Every message the page sent */
