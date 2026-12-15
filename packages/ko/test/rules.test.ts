@@ -198,7 +198,7 @@ describe('keys and tokens', () => {
     ],
     ['a password in a database address', 'DATABASE_URL=postgres://app_user:Xk9#mQ2vL7@db.internal:5432/shop', 'Xk9#mQ2vL7'],
     ['a password with no user', 'REDIS_URL=redis://:r3d1sPa55@10.0.0.7:6379/0', 'r3d1sPa55'],
-    ['a password in a MongoDB address', 'mongodb+srv://admin:Mng0-Pw88@cluster0.ab1cd.mongodb.net/', 'Mng0-Pw88'],
+    ['a password in a MongoDB address', k('mongodb+srv://admin:Mng0-Pw88', '@cluster0.ab1cd.mongodb.net/'), 'Mng0-Pw88'],
     ['an OAuth token in JSON', '"access_token": "ya29.a0AfBbyC7Qm2Xn5Lp8Rt4Vw6Yz1"', 'ya29.a0AfBbyC7Qm2Xn5Lp8Rt4Vw6Yz1'],
     ['a client secret in YAML', 'client_secret: 8f2kq9Zt3LmX7vB1nC4h', '8f2kq9Zt3LmX7vB1nC4h'],
     ['a token after a Korean label', '토큰: 7Gh2kLp9QzX4mN8vB3cR 넣었는데 401이 나요', '7Gh2kLp9QzX4mN8vB3cR'],
