@@ -64,7 +64,7 @@ test('puts masked files dropped on Gemini into its upload input, as it takes no 
   await page.waitForTimeout(300);
   expect(await filesGot(page)).toBe(1);
   // Gemini takes down its "drop here" layer at an empty drop, so the files are not dropped as well
-  expect(await drags(page)).toEqual(['dragleave 0', 'drop 0']);
+  expect(await drags(page)).toEqual(['dragleave 1', 'drop 0']);
 });
 
 test('drops masked files dropped into the Claude upload dialog back into it, as it takes a drop made by a script', async ({ page }, testInfo) => {
@@ -126,6 +126,20 @@ test('uploads none of the files when one it should mask cannot be read', async (
   expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => i.files!.length)).toBe(0);
 });
 
+test('takes down the Claude "drop here" layer when masked files dropped on it are not put in', async ({ context, page, extensionId }, testInfo) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel);
+  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await page.goto(SITES[1]!.home);
+  await drop(page, '#editor', '', await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' }));
+  await expect.poll(() => previewText(page)).toContain('고객 (가림).txt');
+  await expect(page.locator('#drop-layer')).toBeVisible();
+  await clickInPreview(page, '취소');
+  await expect(page.locator('#drop-layer')).toBeHidden();
+  expect(await filesGot(page)).toBe(0);
+});
+
 test('shows uploaded files masked first when previews are on, and uploads them only on a yes', async ({ context, page, extensionId }, testInfo) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
@@ -144,7 +158,7 @@ test('shows uploaded files masked first when previews are on, and uploads them o
   await expect.poll(() => previewText(page)).toBe('');
   expect(await filesGot(page)).toBe(0);
   // The page hears the drag end, so it takes down its "drop here" layer
-  expect(await drags(page)).toEqual(['dragleave 0', 'drop 0']);
+  expect(await drags(page)).toEqual(['dragleave 1', 'drop 0']);
 
   await drop(page, '#editor', '', [path]);
   await expect.poll(() => previewText(page)).toContain('고객 (가림).txt');
