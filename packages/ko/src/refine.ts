@@ -1,4 +1,5 @@
 import type { Span } from '@hahoe/core';
+import { notPlaceholder } from './validators';
 
 /**
  * Clean up the NER model's spans before they are merged with the rules.
@@ -100,6 +101,9 @@ const NOT_PERSONAL_NUMBER =
 /** Types the model gives numbers that a label before them can show to be about something else */
 const LABELLED_NUMBERS = new Set([...NUMBERS, 'PASSPORT', 'IP_ADDRESS', 'SECRET']);
 
+/** Types the model gives keys and ids, which examples write as stand-ins (AKIAIOSFODNN7EXAMPLE, your_username) */
+const STAND_IN_TYPES = new Set(['GENERIC_ID', 'USER_ID', 'SECRET']);
+
 /** Blood types (A형, AB형, Rh- O형) and religions are what the model's ATTRIBUTE should hold */
 const BLOOD_TYPE = /^(?:rh\s?[+-]?\s?)?(?:a|b|ab|o)\s?형$/i;
 
@@ -118,6 +122,8 @@ function keep(text: string, s: Span): boolean {
     const line = text.slice(text.lastIndexOf('\n', s.start - 1) + 1, s.start);
     if (NOT_PERSONAL_NUMBER.test(line.slice(-30))) return false;
   }
+  // The rules leave stand-ins in examples alone (lib/validators.ts), and so does the model
+  if (STAND_IN_TYPES.has(s.type) && !notPlaceholder(value)) return false;
   switch (s.type) {
     case 'NAME':
       // A name does not start in the middle of a word (지갑 → 갑, 자존심 → 존심).
@@ -131,6 +137,15 @@ function keep(text: string, s: Span): boolean {
       return /[\d_]/.test(value) && !/^[0-9a-f]{8,}$/i.test(value);
     case 'GENERIC_ID':
       return /\d/.test(value) && !/\s/.test(value);
+    case 'EMAIL': {
+      // The model also calls a password before the @ of a connection address an email (Tr0ub4dor&3@),
+      // which is worth masking, but not a stand-in there (<password>@localhost, password@localhost).
+      // Only the part before the @ is looked at, as examples and tests write addresses at example.com.
+      // Without an @ the span may be the host of a link (see URL), but a word alone is no address.
+      const at = value.indexOf('@');
+      if (at === -1) return value.includes('.');
+      return notPlaceholder(value.slice(0, at));
+    }
     case 'ZIPCODE':
       // Five digits since 2015, 123-456 before
       return /^\d{5}$|^\d{3}-\d{3}$/.test(value);
