@@ -16,7 +16,7 @@
     "@huggingface/transformers": "^4.3.2",
     "comlink": "^4.4.2",
     "pretendard": "^1.3.9",
-    "svelte": "^5.60.2"
+    "svelte": "^5.61.1"
   },
   "devDependencies": {
     "@wxt-dev/module-svelte": "^2.0.5",
