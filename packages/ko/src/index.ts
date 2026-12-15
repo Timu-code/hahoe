@@ -22,7 +22,7 @@ export function createKoRuleDetector(): Detector {
 }
 
 export { DEFAULT_TYPES, englishLabel, LABELS, label, labels, TIERS, TYPE_GROUPS, TYPE_HINTS } from './labels';
-export { addressVisible, birthDateVisible, PARTIAL_TYPES, visiblePart } from './partial';
+export { addressVisible, birthDateVisible, PARTIAL_HINT, PARTIAL_LABELS, PARTIAL_TYPES, visiblePart } from './partial';
 export { adjustFollowing, finalSound } from './particles';
 export type { FinalSound } from './particles';
 export {

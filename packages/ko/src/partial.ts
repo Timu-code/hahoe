@@ -23,8 +23,8 @@ export function addressVisible(value: string): number {
   return end;
 }
 
-/** A year at the start of a birth date: 1990년, 90년, 1990. 1990- 1990/ */
-const YEAR = /^(?:(?:19|20)?\d{2}년\s*|(?:19|20)\d{2}[.\-/]\s?)(?=\d)/u;
+/** A year at the start of a birth date: 1990년, 1990 년, 90년, 1990. 1990- 1990/ */
+const YEAR = /^(?:(?:19|20)?\d{2}\s?년\s*|(?:19|20)\d{2}[.\-/]\s?)(?=\d)/u;
 
 /** The year at the start of a birth date, when the month or day follows it */
 export function birthDateVisible(value: string): number {
@@ -37,5 +37,13 @@ export function visiblePart(type: string, value: string): number {
   return 0;
 }
 
-/** Types that can be masked in part */
-export const PARTIAL_TYPES: readonly string[] = ['ADDRESS', 'BIRTHDATE'];
+/** Types that can be masked in part, with what their box in the options says */
+export const PARTIAL_LABELS: Readonly<Record<string, string>> = {
+  ADDRESS: '주소는 시·군·구까지 남기기',
+  BIRTHDATE: '생년월일은 태어난 해 남기기',
+};
+
+export const PARTIAL_TYPES: readonly string[] = Object.keys(PARTIAL_LABELS);
+
+/** Under the boxes: what the AI then sees */
+export const PARTIAL_HINT = '남긴 부분은 AI에게 그대로 보입니다. 예: 서울\u00a0마포구\u00a0[주소1], 1990년\u00a0[생년월일1]';
