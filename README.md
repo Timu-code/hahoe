@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [평가](docs/evaluation.md) · [개발](docs/development.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones)
+**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [평가](docs/evaluation.md) · [개발](docs/development.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
 
 </div>
 
@@ -26,12 +26,25 @@ Hahoe도 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻게 하
 
 ## 특징
 
-- **브라우저 안에서 처리한다.** 원문은 기기 밖으로 나가지 않고, 한 번 연 뒤에는 인터넷 없이도 쓸 수 있다.
+- **서버가 없다.** 찾기, 가리기, 되돌리기를 모두 브라우저 안에서 한다.\
+  원문과 대응표를 받는 서버도, 이용 통계도 없다. 한 번 연 뒤에는 인터넷 없이도 쓸 수 있다.
 - **규칙과 작은 모델을 함께 쓴다.** 번호는 규칙이 찾고, 이름·주소는 14.7MB짜리 [한국어 NER 모델](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)이 찾는다.
 - **찾은 값은 글 전체에서 가린다.** 한 곳에서만 찾은 이름도 글의 다른 곳에서 같은 자리표시자로 바뀐다.
 - **조사도 고친다.** 원래 값으로 되돌리면서 뒤에 붙은 조사를 받침에 맞춘다(`[이름1]이` → 김철수**가**).
 - **AI가 바꿔 쓴 자리표시자도 알아본다.** `[이름 1]`처럼 띄어 쓰거나 `\[이름1\]`처럼 `\`를 붙인 것도 되돌린다.
 - **다른 언어를 붙일 수 있다.** 엔진은 언어를 모르고, 한국어 규칙과 조사 처리는 언어 팩에 따로 있다.
+
+## AI 서비스의 설정과 다른 점
+
+학습에 쓰지 않기, 임시 채팅, 대화 삭제 같은 AI 서비스의 설정과 Hahoe는 맡는 때가 다르다.
+
+| | AI 서비스의 설정 | Hahoe |
+|---|---|---|
+| 맡는 때 | 글이 서버에 닿은 뒤 | 글이 서버에 닿기 전 |
+| 서버로 가는 글 | 개인정보가 그대로 | `[이름1]` 같은 자리표시자로 |
+
+어떤 설정을 골라도 보낸 글은 서버로 가고, 안전 점검이나 법적 보존을 위해 남을 수 있다.\
+Hahoe로 가린 대화는 오래 남거나 유출돼도 개인정보가 드러나지 않는다. 둘은 함께 쓰면 된다.
 
 ## 사용법
 
@@ -74,8 +87,7 @@ AI 앱의 답변을 공유하면 원래 값으로 되돌린다.\
 
 확장이 다루는 글과 두는 곳은 [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html)에 적었다.
 
-[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 116 이상).\
-Edge와 네이버 웨일에서도 같은 페이지에서 설치할 수 있다.\
+[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 116 이상). Edge와 네이버 웨일에서도 같은 페이지에서 설치할 수 있다.\
 Edge는 처음 한 번 다른 스토어의 확장을 허용할지 묻는다.
 
 직접 만들어 불러올 수도 있다.
@@ -122,6 +134,7 @@ Edge는 처음 한 번 다른 스토어의 확장을 허용할지 묻는다.
 - 가린 파일에도 그림과 삽입한 개체는 그대로 남는다. 그 안의 개인정보는 가리지 못한다.
 - 되돌린 글을 복사하면 원래 개인정보가 클립보드에 들어간다.\
   Windows 클립보드 기록(Win+V)이나 동기화를 켜 두었다면 운영체제가 따로 보관하거나 다른 기기로 보낸다.
+- 대응표는 암호화하지 않는다. 열려 있는 동안에는 같은 기기의 브라우저를 쓰는 사람이 볼 수 있다.
 
 ## 직접 실행
 
