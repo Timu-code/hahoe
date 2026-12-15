@@ -9,7 +9,7 @@
 - **보내기 전 확인:** AI 사이트에 직접 친 글에 개인정보가 있으면, 보내기 전에 가려서 보낼지 묻는다.
 - **개인정보처리방침:** 데모와 확장으로 나눠 다시 정리하고, 가리지 않고 사이트로 가는 글을 적었다.
 
-## [0.5.3](https://github.com/Timu-code/hahoe/releases/tag/v0.5.3) <sub>2026-12-13</sub>
+## [0.5.3](https://github.com/Timu-code/hahoe/releases/tag/v0.5.3) <sub>2026-12-15</sub>
 
 - **문서 파일:** DOCX, HWPX, 텍스트 파일의 글을 꺼내 가리고, 같은 형식의 가린 사본으로 저장한다.
 - **AI가 만든 파일 되돌리기:** DOCX, XLSX, PPTX, HWPX, 텍스트 파일의 자리표시자를 원래 값으로 바꾼다.
