@@ -27,8 +27,15 @@ export interface Replacement {
 /** Everything that differs by language. The engine itself knows no language. */
 export interface LanguagePack {
   readonly id: string;
-  /** Name used in placeholders, e.g. NAME → 이름 → [이름1] */
+  /** Name used in new placeholders, e.g. NAME → 이름 → [이름1] */
   label(type: string): string;
+  /** Every name restore() reads for a type, one per language placeholders are written in. Default: label(type) */
+  labels?(type: string): readonly string[];
+  /**
+   * For partial masking: how many characters at the start of a value stay visible, e.g. 7 for the
+   * 서울 마포구 of an address. 0 masks all of it.
+   */
+  visiblePart?(type: string, value: string): number;
   /** Types masked by default */
   readonly defaultTypes: ReadonlySet<string>;
   /** Fix the text after a restored value so it stays grammatical (Korean particles, for example). null if nothing changes. */
