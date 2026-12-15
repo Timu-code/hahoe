@@ -10,6 +10,7 @@ import {
   type Span,
 } from '@hahoe/core';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, LABELS, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+import { isAppScreen, setUpAppScreen } from './app-screen';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector } from './model-client';
@@ -50,6 +51,11 @@ const els = {
   theme: byId<HTMLButtonElement>('theme'),
   announce: byId('announce'),
 };
+
+/** The installed app on a phone lays the page out as a phone app (src/app-screen.ts) */
+const app = isAppScreen() ? setUpAppScreen({ commit: () => commitSession() }) : null;
+/** Where the data stays, in the words of a page or of an app */
+const here = app ? '이\u00a0기기' : '이\u00a0브라우저';
 
 const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
@@ -112,6 +118,7 @@ function setScanning(on: boolean) {
 function syncCopyButtons() {
   els.copyMasked.disabled = scanning || !els.masked.value;
   els.copyRestored.disabled = !els.restored.value;
+  app?.sync();
 }
 
 /** The note under the masked text also warns while only the rules are running, once there is text to check */
@@ -273,6 +280,7 @@ function renderMapping() {
     }),
   );
   els.mappingEmpty.hidden = committed.size > 0;
+  app?.sync();
 }
 
 function commitSession() {
@@ -396,7 +404,7 @@ async function loadModel() {
   const stop = new AbortController();
   modelStop = stop;
   modelState = 'loading';
-  setStatus('탐지 모델 준비 중', '처음 한\u00a0번은 탐지 모델(14.7MB)을 받아 이\u00a0브라우저에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.', 'busy');
+  setStatus('탐지 모델 준비 중', `처음 한\u00a0번은 탐지 모델(14.7MB)을 받아 ${here}에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.`, 'busy');
   updateMaskedNote();
   try {
     // The service worker saves the model as the page loads it, so it must control the page first
@@ -406,7 +414,7 @@ async function loadModel() {
     const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline }, stop.signal);
     model = loaded;
     modelState = 'ready';
-    setStatus('준비됨', '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 이\u00a0브라우저 안에서 처리합니다.', 'ready');
+    setStatus('준비됨', `전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 ${here} 안에서 처리합니다.`, 'ready');
     void runDetection();
   } catch (err) {
     if (stop.signal.aborted) return; // turned off while loading
@@ -569,15 +577,17 @@ else {
   stopModel();
 }
 // Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
-// text is masked, and the page scrolls to the result and its copy button.
+// text is masked, and the page shows the result and its copy button.
 void sharedText().then((text) => {
   if (text === null) return;
   if (holdsPlaceholders(text)) {
     els.answer.value = text;
+    app?.show('restore');
     renderRestore();
     els.restored.closest('section')!.scrollIntoView({ block: 'start' });
   } else {
     els.source.value = text;
+    app?.show('mask');
     void runDetection();
     els.masked.closest('section')!.scrollIntoView({ block: 'start' });
   }
