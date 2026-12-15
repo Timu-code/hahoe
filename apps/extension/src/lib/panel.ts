@@ -18,6 +18,8 @@ export interface Choices {
   enabled: ReadonlySet<string>;
   /** Per-value on/off choices the user clicked, by keyOf */
   overrides: ReadonlyMap<string, boolean>;
+  /** Types masked in part only */
+  partial?: ReadonlySet<string>;
 }
 
 export const isOn = (text: string, s: Span, c: Choices) => c.overrides.get(keyOf(text, s)) ?? c.enabled.has(s.type);
@@ -59,7 +61,7 @@ export interface Draft {
 export function maskDraft(text: string, spans: readonly Span[], c: Choices, committed: MaskSession): Draft {
   const session = committed.clone();
   const chosen = spans.filter((s) => isOn(text, s, c));
-  return { masked: mask(text, chosen, session).masked, session, on: chosen.length };
+  return { masked: mask(text, chosen, session, { partial: c.partial }).masked, session, on: chosen.length };
 }
 
 export interface Restored {

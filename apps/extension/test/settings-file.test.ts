@@ -5,7 +5,14 @@ const known = { sites: ['chatgpt', 'claude', 'gemini'], types: ['NAME', 'PHONE',
 
 describe('settings file', () => {
   it('reads back what it wrote', () => {
-    const settings = { autoMask: false, doneNotices: true, offSites: ['claude'], enabledTypes: ['NAME', 'CUSTOM'], dictionary: '하회, 탈춤' };
+    const settings = {
+      autoMask: false,
+      doneNotices: true,
+      offSites: ['claude'],
+      enabledTypes: ['NAME', 'CUSTOM'],
+      partialTypes: ['ADDRESS'],
+      dictionary: '하회, 탈춤',
+    };
     expect(fromSettingsFile(toSettingsFile(settings), known)).toEqual(settings);
   });
 
@@ -28,9 +35,15 @@ describe('settings file', () => {
         mapping: [['[이름1]', '홍길동']],
         offSites: ['claude', 'example', 3, 'claude'],
         enabledTypes: ['PHONE', 'MADE_UP'],
+        partialTypes: ['BIRTHDATE', 'NAME'],
         dictionary: 42,
       },
     });
-    expect(fromSettingsFile(file, known)).toEqual({ useModel: false, offSites: ['claude'], enabledTypes: ['PHONE', 'CUSTOM'] });
+    expect(fromSettingsFile(file, known)).toEqual({
+      useModel: false,
+      offSites: ['claude'],
+      enabledTypes: ['PHONE', 'CUSTOM'],
+      partialTypes: ['BIRTHDATE'],
+    });
   });
 });

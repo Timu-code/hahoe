@@ -4,7 +4,7 @@
   import { onMount, tick } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
-  import { DEFAULT_TYPES, label, LABELS, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+  import { DEFAULT_TYPES, label, LABELS, PARTIAL_HINT, PARTIAL_LABELS, PARTIAL_TYPES, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
   import { fromSettingsFile, MAX_FILE_BYTES, toSettingsFile } from '../lib/settings-file';
   import { SITES } from '../lib/sites';
   import * as store from '../lib/store';
@@ -24,6 +24,8 @@
   let sendCheck = $state(true);
   let useModel = $state(true);
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
+  /** Types masked in part only */
+  const partial = new SvelteSet<string>();
   let dictionary = $state('');
   let keepDictionary = $state(false);
   let wordsBox = $state<HTMLInputElement>();
@@ -35,7 +37,7 @@
   /** What came of the last import */
   let fileNote = $state<{ text: string; warn: boolean }>();
 
-  const typesAreDefault = $derived(SHOWN_TYPES.every((t) => enabled.has(t) === DEFAULT_TYPES.has(t)));
+  const typesAreDefault = $derived(partial.size === 0 && SHOWN_TYPES.every((t) => enabled.has(t) === DEFAULT_TYPES.has(t)));
 
   /** Writes started here and not finished. Storage passes through in-between states meanwhile. */
   let writing = 0;
@@ -43,7 +45,7 @@
 
   async function load() {
     const id = ++loads;
-    const [off, mask, restore, notices, preview, peek, check, model, types, words, keep] = await Promise.all([
+    const [off, mask, restore, notices, preview, peek, check, model, types, partly, words, keep] = await Promise.all([
       store.getOffSites(),
       store.getSwitch('autoMask'),
       store.getSwitch('autoRestore'),
@@ -53,6 +55,7 @@
       store.getSwitch('sendCheck'),
       store.getSwitch('useModel'),
       store.getEnabledTypes(),
+      store.getPartialTypes(),
       store.getDictionary(),
       store.getKeepDictionary(),
     ]);
@@ -69,6 +72,8 @@
     useModel = model;
     enabled.clear();
     for (const t of types) enabled.add(t);
+    partial.clear();
+    for (const t of partly) partial.add(t);
     // While the words are typed, each stored keystroke comes back here; an older one must not undo a newer one
     if (document.activeElement !== wordsBox) dictionary = words;
     keepDictionary = keep;
@@ -91,6 +96,12 @@
     void save(store.setEnabledTypes(enabled));
   }
 
+  function setPartial(t: string, on: boolean) {
+    if (on) partial.add(t);
+    else partial.delete(t);
+    void save(store.setPartialTypes(partial));
+  }
+
   /** Cleared first, so the same message is read again */
   function announce(message: string) {
     announcement = '';
@@ -99,6 +110,7 @@
 
   async function resetTypes() {
     for (const t of SHOWN_TYPES) setType(t, DEFAULT_TYPES.has(t));
+    for (const t of PARTIAL_TYPES) setPartial(t, false);
     announce('가릴 종류를 기본값으로 되돌렸습니다');
     // The button hides itself, so focus goes back to the list it changed
     await tick();
@@ -246,6 +258,18 @@
         </div>
       </fieldset>
     {/each}
+    <fieldset class="type-group">
+      <legend>일부만 가리기</legend>
+      <div class="type-grid wide">
+        {#each PARTIAL_TYPES as t (t)}
+          <!-- Masking a type in part means nothing while it is not masked -->
+          <label>
+            <input type="checkbox" checked={partial.has(t)} disabled={!enabled.has(t)} onchange={(e) => setPartial(t, e.currentTarget.checked)} />{PARTIAL_LABELS[t]}
+          </label>
+        {/each}
+      </div>
+      <p class="hint">{PARTIAL_HINT}</p>
+    </fieldset>
   </div>
   {#if !typesAreDefault}
     <button type="button" class="ghost types-default" onclick={resetTypes}>기본값으로 되돌리기</button>
