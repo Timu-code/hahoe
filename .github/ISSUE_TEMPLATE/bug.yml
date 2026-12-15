@@ -1,5 +1,5 @@
 name: 버그 알리기
-description: 데모 페이지나 크롬 확장이 멈추거나, 가리기·되돌리기·복사 등이 제대로 동작하지 않을 때
+description: 데모 페이지, 설치한 앱, 크롬 확장이 멈추거나 가리기·되돌리기·복사 등이 제대로 되지 않을 때
 labels: [bug]
 body:
   - type: markdown
@@ -10,10 +10,13 @@ body:
         >
         > 원문이 브라우저 밖으로 나가는 등 보안 문제라면 이슈 대신 [보안 정책](https://github.com/Timu-code/hahoe/security/policy)을 따라 알려 주세요.
 
+        모르는 칸은 비워 두거나 "모름"이라고 적어도 됩니다.
+
   - type: dropdown
     id: where
     attributes:
       label: 어디서 일어났나요?
+      description: 가장 가까운 것을 골라 주세요. 사이드 패널은 툴바의 Hahoe 아이콘을 누르면 열리는 창입니다.
       options:
         - 데모 페이지
         - 설치한 앱 (휴대폰, PC)
@@ -23,6 +26,7 @@ body:
         - 크롬 확장, AI 사이트에서 보내기 전 확인
         - 크롬 확장, AI 사이트에서 복사
         - 크롬 확장, AI 사이트에서 원래 값 보기
+        - 그 밖에, 잘 모르겠음
     validations:
       required: true
 
@@ -30,38 +34,42 @@ body:
     id: what
     attributes:
       label: 무엇이 잘못됐나요?
+      description: 본 그대로 적어 주세요. 화면을 찍어 붙여도 됩니다(가짜 값으로).
+      placeholder: 예) ChatGPT에 붙여넣었는데 가린 글 대신 원래 글이 들어갔습니다.
     validations:
       required: true
 
   - type: textarea
     id: steps
     attributes:
-      label: 다시 해 보는 방법
+      label: 그 전에 무엇을 했나요?
+      description: 문제가 생기기까지 한 일을 순서대로 적어 주세요. 그대로 따라 해서 같은 문제를 볼 수 있으면 빨리 고칠 수 있습니다.
       placeholder: |
-        1. 예시 버튼을 누른다
-        2. 가린 글을 복사한다
-        3. ...
+        1. 메모장에서 이름과 전화번호가 든 글을 복사했습니다.
+        2. ChatGPT 입력창을 누르고 Ctrl+V로 붙여넣었습니다.
     validations:
       required: true
 
   - type: textarea
     id: expected
     attributes:
-      label: 기대한 동작
+      label: 원래 어떻게 돼야 했나요?
+      placeholder: 예) 이름과 전화번호가 [이름1], [전화1]로 가려진 글이 들어가야 했습니다.
 
   - type: input
     id: browser
     attributes:
-      label: 브라우저와 운영체제 (확장이면 Hahoe 버전도)
-      placeholder: 예) Firefox 150, macOS 16 / Chrome 147, Windows 11, Hahoe 0.5.4
+      label: 브라우저와 운영체제
+      description: 확장이라면 Hahoe 버전도 적어 주세요. chrome://extensions 에서 Hahoe의 "세부정보"를 누르면 보입니다. 버전을 모르면 이름만 적어도 됩니다.
+      placeholder: 예) Chrome, Windows 11, Hahoe 0.5.4
     validations:
       required: true
 
   - type: textarea
     id: console
     attributes:
-      label: 콘솔 오류 (있으면)
-      description: 개발자 도구 콘솔에 뜬 빨간 오류를 붙여넣어 주세요.
+      label: 오류 메시지 (몰라도 됩니다)
+      description: 개발자라면 개발자 도구(F12)의 Console 탭에 뜬 빨간 오류를 붙여넣어 주세요.
       render: text
 
   - type: checkboxes
