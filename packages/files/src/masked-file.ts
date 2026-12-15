@@ -219,6 +219,8 @@ type Context = {
   dropped: ReadonlySet<string>;
   /** Where the text nodes masked through the pieces start */
   masked: ReadonlySet<number>;
+  /** The parts charts take their data from, by their lower case names, filled in from the charts' relationships */
+  chartData: Set<string>;
 };
 
 async function maskZip(bytes: Uint8Array<ArrayBuffer>, doc: ZipDocument, spans: readonly MaskedSpan[], values: Map<string, string>) {
@@ -235,6 +237,7 @@ async function maskZip(bytes: Uint8Array<ArrayBuffer>, doc: ZipDocument, spans: 
   const dropped = docx ? droppedDocxParts(doc.entries) : new Set<string>();
   const droppedLower = new Set([...dropped].map((n) => n.toLowerCase()));
   const changed = new Map<string, Uint8Array<ArrayBuffer>>();
+  const chartData = new Set<string>();
   const budget = { left: MAX_XML_BYTES };
   for (const entry of doc.entries.values()) {
     const { name } = entry;
@@ -262,7 +265,7 @@ async function maskZip(bytes: Uint8Array<ArrayBuffer>, doc: ZipDocument, spans: 
     }
     if (doc.parts.has(name) && doc.parts.get(name) !== xml) throw new UnreadableFile('broken');
     const partEdits = edits.get(name) ?? [];
-    const context: Context = { scrub, dropped: droppedLower, masked: masked.get(name) ?? new Set() };
+    const context: Context = { scrub, dropped: droppedLower, masked: masked.get(name) ?? new Set(), chartData };
     if (docx) cleanDocxPart(name, xml, partEdits, context);
     else cleanHwpxPart(name, xml, partEdits, context);
     const out = applyEdits(xml, partEdits);
@@ -271,7 +274,7 @@ async function maskZip(bytes: Uint8Array<ArrayBuffer>, doc: ZipDocument, spans: 
   return {
     type: docx ? DOCX_TYPE : HWPX_TYPE,
     bytes: await rewriteZip(bytes, doc.entries, changed, dropped),
-    ...leftAsIs(doc.entries, docx, dropped),
+    ...leftAsIs(doc.entries, docx, dropped, chartData),
   };
 }
 
@@ -437,6 +440,7 @@ function cleanRels(name: string, xml: string, edits: Edit[], context: Context) {
   const folder = name.replace(/_rels\/[^/]*$/, '');
   // The settings link to outside only for a template path or a mail merge source, both dropped
   const settings = name.toLowerCase() === 'word/_rels/settings.xml.rels';
+  const chart = /^word\/charts\/_rels\//i.test(name);
   const dropping = new Set<Tag>();
   visit(xml, {
     open(tag) {
@@ -444,6 +448,7 @@ function cleanRels(name: string, xml: string, edits: Edit[], context: Context) {
       const target = tag.attributes.find((a) => a.local === 'Target');
       if (!target) return;
       const external = tag.attributes.some((a) => a.local === 'TargetMode' && a.value === 'External');
+      if (!external && chart) context.chartData.add(resolveTarget(folder, target.value).toLowerCase());
       if (external && settings) dropping.add(tag);
       else if (external) {
         const edit = scrubbed(target.value, target.start, target.end, context.scrub, true);
@@ -507,15 +512,20 @@ function cleanHwpxPart(name: string, xml: string, edits: Edit[], context: Contex
 
 const IMAGE = /\.(png|jpe?g|gif|bmp|tiff?|wmf|emf|svg|webp|wdp)$/i;
 
-/** Pictures and embedded objects, which are kept as they are */
-function leftAsIs(entries: Map<string, ZipEntry>, docx: boolean, dropped: ReadonlySet<string>) {
+/**
+ * Pictures and embedded objects, which are kept as they are. A chart counts once: its text is not read,
+ * and the workbook it takes its data from is part of it.
+ */
+function leftAsIs(entries: Map<string, ZipEntry>, docx: boolean, dropped: ReadonlySet<string>, chartData: ReadonlySet<string>) {
   let images = 0;
   let objects = 0;
   for (const name of entries.keys()) {
     if (dropped.has(name) || name.endsWith('/')) continue;
     if (docx) {
       if (/^word\/media\//i.test(name)) images++;
-      else if (/^word\/embeddings\//i.test(name) || /^word\/diagrams\/data\d*\.xml$/i.test(name)) objects++;
+      else if (/^word\/charts\/chart(ex)?\d*\.xml$/i.test(name)) objects++;
+      else if (/^word\/embeddings\//i.test(name) && !chartData.has(name.toLowerCase())) objects++;
+      else if (/^word\/diagrams\/data\d*\.xml$/i.test(name)) objects++;
     } else if (/^BinData\//i.test(name)) {
       if (IMAGE.test(name)) images++;
       else objects++;

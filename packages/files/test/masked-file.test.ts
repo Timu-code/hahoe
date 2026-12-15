@@ -227,6 +227,28 @@ describe('maskFile on Word files', () => {
     expect(textOf(file.bytes, 'word/document.xml')).toContain('w:instr=" HYPERLINK &quot;tel:&quot; "');
   });
 
+  it('masks the values in charts, and counts each chart as one object, with its workbook or without', async () => {
+    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const original = makeDocx(wordParagraph('담당 홍길동'), {
+      extra: {
+        'word/charts/chart1.xml':
+          '<?xml version="1.0"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart">' +
+          '<c:pt idx="0"><c:v>홍길동</c:v></c:pt><c:pt idx="1"><c:v>김철수</c:v></c:pt></c:chartSpace>',
+        'word/charts/_rels/chart1.xml.rels':
+          '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          `<Relationship Id="rId1" Type="${R}/package" Target="../embeddings/Microsoft_Excel_Worksheet.xlsx"/></Relationships>`,
+        'word/charts/colors1.xml': '<?xml version="1.0"?><cs:colorStyle xmlns:cs="cs"/>',
+        'word/embeddings/Microsoft_Excel_Worksheet.xlsx': new Uint8Array([7]),
+        // Its data is in a workbook outside the file
+        'word/charts/chart2.xml':
+          '<?xml version="1.0"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:v>박영희</c:v></c:chartSpace>',
+      },
+    });
+    const { file } = await maskValues('보고서.docx', original, [NAME]);
+    expect(textOf(file.bytes, 'word/charts/chart1.xml')).toContain('<c:v>[이름1]</c:v>');
+    expect(file).toMatchObject({ images: 0, objects: 2 });
+  });
+
   it('masks the values in the file name too', async () => {
     const { file } = await maskValues('홍길동 이력서.docx', makeDocx(wordParagraph('홍길동')), [NAME]);
     expect(file.name).toBe('[이름1] 이력서 (가림).docx');
