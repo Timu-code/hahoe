@@ -599,6 +599,7 @@
   <p class="colophon">
     <a href="https://timu-code.github.io/hahoe/privacy.html" target="_blank" rel="noreferrer">개인정보처리방침</a>
     <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
+    <a href="https://github.com/Timu-code/hahoe/issues/new/choose" target="_blank" rel="noreferrer">문제 알리기</a>
   </p>
 </footer>
 </div>
