@@ -55,6 +55,18 @@ eval/            평가 세트, 채점, 결과
 scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기
 ```
 
+## 자리표시자와 대응표
+
+- **모양:** `[이름1]`처럼 쓴다. 이름은 언어 팩의 `label()`이 준다.\
+  번호는 종류마다 나온 차례로 매기고, 글에 이미 있는 번호는 건너뛴다.
+- **되돌리기:** 언어 팩의 `labels()`가 주는 이름을 대소문자를 가리지 않고 모두 읽는다.\
+  한국어 팩은 `[이름1]`과 `[NAME1]`을 함께 받는다.
+- **대응표 형식:** 자리표시자 대신 종류와 번호를 둬서, 다른 언어로 쓴 자리표시자도 되돌린다.\
+  `{ format: "hahoe-mapping", version: 1, entries: [{ type, n, original }] }`\
+  `MaskSession.fromMapping()`은 0.6 전까지 저장하던 `{ tag, original, type }` 배열도 읽는다.
+- **일부만 가리기:** `mask()`의 `partial`에 든 종류는 언어 팩의 `visiblePart()`가 말한 앞부분을 남긴다.\
+  한국어 팩은 주소의 시·도와 시·군·구, 생년월일의 태어난 해를 남긴다(`packages/ko/src/partial.ts`).
+
 ## 웹 페이지
 
 데모 페이지와 휴대폰·PC에 설치한 앱은 모두 `apps/web/`의 같은 페이지다.
