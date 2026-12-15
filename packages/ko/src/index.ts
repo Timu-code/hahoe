@@ -1,5 +1,6 @@
 import { createRuleDetector, type Detector, type LanguagePack, type RuleSpec } from '@hahoe/core';
-import { DEFAULT_TYPES, label } from './labels';
+import { DEFAULT_TYPES, label, labels } from './labels';
+import { visiblePart } from './partial';
 import { adjustFollowing } from './particles';
 import rulesJson from './rules.json' with { type: 'json' };
 import { validators } from './validators';
@@ -10,6 +11,8 @@ export const rules: readonly RuleSpec[] = rulesJson as RuleSpec[];
 export const ko: LanguagePack = {
   id: 'ko',
   label,
+  labels,
+  visiblePart,
   defaultTypes: DEFAULT_TYPES,
   adjustFollowing,
 };
@@ -18,7 +21,8 @@ export function createKoRuleDetector(): Detector {
   return createRuleDetector(rules, validators, 'ko-rules');
 }
 
-export { DEFAULT_TYPES, LABELS, label, TIERS, TYPE_GROUPS, TYPE_HINTS } from './labels';
+export { DEFAULT_TYPES, englishLabel, LABELS, label, labels, TIERS, TYPE_GROUPS, TYPE_HINTS } from './labels';
+export { addressVisible, birthDateVisible, PARTIAL_TYPES, visiblePart } from './partial';
 export { adjustFollowing, finalSound } from './particles';
 export type { FinalSound } from './particles';
 export {
