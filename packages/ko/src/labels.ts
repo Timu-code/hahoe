@@ -65,7 +65,7 @@ export const TYPE_GROUPS: readonly (readonly [title: string, types: readonly str
 /** What a kind covers, for the names that do not say it on their own (from the model card's label table) */
 export const TYPE_HINTS: Readonly<Record<string, string>> = {
   IPIN: '아이핀 번호와 연계정보',
-  SECRET: '비밀번호 같은 인증 정보',
+  SECRET: '비밀번호, API 키, 토큰 같은 인증 정보',
   GENERIC_ID: '사번, 회원번호처럼 부여받은 번호',
   URL: '사람을 알아볼 수 있는 값이 든 링크',
   ADDRESS: '건물 번호나 호수까지 적힌 주소',

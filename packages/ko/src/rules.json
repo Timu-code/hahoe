@@ -243,9 +243,59 @@
     "id": "labeled-secret",
     "type": "SECRET",
     "note": "Password after its label: '비밀번호: sunflower!0915', 'password=…', '공동현관 비밀번호는 #7429*'. The value needs a digit or a symbol, so code such as 'password: string' or 'password_hash' stays visible.",
-    "pattern": "(?:(?<![A-Za-z])(?:password|Password|PASSWORD|passwd|pwd|PW|pw)(?![A-Za-z_])|비밀번호|비번|패스워드|암호(?!화))(?:\\s?(?:는|은|가))?\\s*[:：=]?\\s*['\"]?((?![:=])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[A-Za-z0-9])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[0-9!@#$%^&*+=?~|])[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]{4,64}(?<![.:;?]))",
+    "pattern": "(?:(?<![A-Za-z])(?:password|Password|PASSWORD|passwd|pwd|PW|pw)(?![A-Za-z_])|비밀번호|비번|패스워드|암호(?!화))(?:\\s?(?:는|은|가))?\\s*[:：=]?\\s*['\"]?((?![:=@])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[A-Za-z0-9])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[0-9!@#$%^&*+=?~|])[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]{4,64}(?<![.:;?]))",
     "group": 1,
     "score": 0.85
+  },
+  {
+    "id": "api-key",
+    "type": "SECRET",
+    "note": "API key in a format a service hands out: OpenAI and Anthropic (sk-), GitHub (ghp_, github_pat_), AWS (AKIA), Google (AIza), Slack (xoxb-), Stripe (sk_live_), Hugging Face (hf_). Stand-ins such as 'sk-xxxx' or 'your-api-key', and keys of few different characters, stay visible.",
+    "pattern": "(?<![A-Za-z0-9_-])(?:sk-(?:ant-|proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,256}|gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255}|(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[A-Za-z0-9_-]{35}|xox[abprs]-[A-Za-z0-9-]{10,255}|xapp-[A-Za-z0-9-]{10,255}|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,255}|hf_[A-Za-z0-9]{30,64})(?![A-Za-z0-9_-])",
+    "validate": "randomToken",
+    "score": 0.95
+  },
+  {
+    "id": "jwt",
+    "type": "SECRET",
+    "note": "JSON Web Token: three parts joined by dots, the first two starting with eyJ (the base64 of '{\"').",
+    "pattern": "(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{16,}(?![A-Za-z0-9_-])",
+    "score": 0.95
+  },
+  {
+    "id": "private-key",
+    "type": "SECRET",
+    "note": "Private key block from its -----BEGIN … PRIVATE KEY----- line to the END line, also when the line breaks are written as \\n inside a JSON string. Certificates and public keys stay visible.",
+    "pattern": "-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----(?:\\\\n|[A-Za-z0-9+/=\\s])*(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----)?",
+    "score": 0.99
+  },
+  {
+    "id": "url-password",
+    "type": "SECRET",
+    "note": "Password in a connection address such as postgres://user:password@host or redis://:password@host. Only the password is masked. Scored above an email address, so 'password@host' is not taken for one. Stand-ins such as ':password@' or ':<password>@' stay visible.",
+    "pattern": "(?<![A-Za-z0-9+.-])[A-Za-z][A-Za-z0-9+.-]{1,20}://[^\\s:/@]{0,64}:([^\\s/@]{1,128})@",
+    "group": 1,
+    "validate": "notPlaceholder",
+    "score": 0.995
+  },
+  {
+    "id": "labeled-token",
+    "type": "SECRET",
+    "note": "Token or key after its label: 'access_token: …', '\"client_secret\": \"…\"', 'OPENAI_API_KEY=…', '토큰: …'. The value is 16 characters or more with a digit and a letter, so 'token: string', 'max_tokens: 4096' and 'secret: process.env.SECRET' stay visible.",
+    "pattern": "(?<![A-Za-z0-9])(?:api[_-]?key|apikey|api[_-]?token|access[_-]?token|refresh[_-]?token|auth[_-]?token|id[_-]?token|private[_-]?token|client[_-]?secret|(?:secret[_-]?)?access[_-]?key|secret[_-]?key|token|secret|토큰|API ?키|액세스 ?키|시크릿 ?키)(?:\\s?(?:는|은|이|가))?['\"]?\\s*[:：=]\\s*['\"]?((?=[A-Za-z0-9._~+/=-]*\\d)(?=[A-Za-z0-9._~+/=-]*[A-Za-z])[A-Za-z0-9._~+/=-]{16,512})(?![A-Za-z0-9._~+/=-])",
+    "flags": "i",
+    "group": 1,
+    "validate": "randomToken",
+    "score": 0.9
+  },
+  {
+    "id": "auth-header",
+    "type": "SECRET",
+    "note": "Token in an Authorization header: 'Bearer …', 'Authorization: Basic …'. The value needs a digit, so 'Bearer authentication' stays visible.",
+    "pattern": "(?<![A-Za-z0-9])(?:[Aa]uthorization\\s*[:=]\\s*['\"]?(?:Basic|Token)\\s+|[Bb]earer\\s+)((?=[A-Za-z0-9._~+/=-]*\\d)[A-Za-z0-9._~+/=-]{12,1024})(?![A-Za-z0-9._~+/=-])",
+    "group": 1,
+    "validate": "randomToken",
+    "score": 0.9
   },
   {
     "id": "user-id",
