@@ -27,7 +27,8 @@ interface RequestEvent extends WaitingEvent {
 }
 interface PostedEvent extends WaitingEvent {
   data: unknown;
-  source: { postMessage(message: unknown): void } | null;
+  /** A page has its address; another service worker or a message port has none */
+  source: { url?: string; postMessage(message: unknown): void } | null;
 }
 
 /** The response with the isolation headers. Every file the page loads is its own, so require-corp blocks nothing. */
@@ -104,10 +105,11 @@ function receiveShare(event: RequestEvent) {
 }
 
 // The page opened with #shared asks for the text (src/share.ts). It gets an empty one if none is waiting.
+// Only a page of this app gets it: other projects on the same site can message this worker too.
 self.addEventListener('message', (e: Event) => {
   const event = e as PostedEvent;
   const source = event.source;
-  if (event.data !== 'share-ready' || !source) return;
+  if (event.data !== 'share-ready' || !source?.url?.startsWith(self.registration.scope)) return;
   const waiting = shareWaiting;
   shareWaiting = null;
   const text = waiting ? waiting.text : Promise.resolve('');
