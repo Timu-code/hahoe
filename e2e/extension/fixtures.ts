@@ -224,7 +224,7 @@ const findNode = (node: DomNode, test: (n: DomNode) => boolean): DomNode | undef
   test(node) ? node : inside(node).map((n) => findNode(n, test)).find(Boolean);
 
 /**
- * Hahoe's own element on the page (HAHOE-TOAST or HAHOE-PREVIEW), if it shows. It lives in a closed
+ * Hahoe's own element on the page (HAHOE-TOAST, HAHOE-PREVIEW or HAHOE-PEEK), if it shows. It lives in a closed
  * shadow root, out of the page's reach and so out of a locator's: the DevTools protocol can see inside it.
  */
 async function shown<T>(page: Page, tag: string, use: (el: DomNode | undefined, cdp: CDPSession) => Promise<T>): Promise<T> {
@@ -246,6 +246,9 @@ export const toastText = (page: Page) => shown(page, 'HAHOE-TOAST', async (el) =
 
 /** The text of the paste preview, or '' while none shows */
 export const previewText = (page: Page) => shown(page, 'HAHOE-PREVIEW', async (el) => (el ? textIn(el) : ''));
+
+/** The text of the bubble with original values, or '' while none shows */
+export const peekText = (page: Page) => shown(page, 'HAHOE-PEEK', async (el) => (el ? textIn(el) : ''));
 
 /** Click one of the paste preview's buttons with the mouse, as a user would */
 export async function clickInPreview(page: Page, label: string) {

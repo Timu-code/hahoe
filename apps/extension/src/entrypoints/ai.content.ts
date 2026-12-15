@@ -19,6 +19,7 @@ import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboar
 import { ask, PING } from '../lib/messages';
 import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
 import { disconnectPicker, PICKER } from '../lib/picker';
+import { watchPlaceholders } from '../lib/peek';
 import { preview, previewKeys } from '../lib/preview';
 import { siteOf, SITES } from '../lib/sites';
 import { watchSite, watchSwitch } from '../lib/store';
@@ -89,6 +90,18 @@ export default defineContentScript({
     /** Show masked pastes before they go in, if the user asked for it */
     const previewing = watchSwitch('pastePreview');
     window.addEventListener('keydown', previewKeys, true);
+    // Original values in a bubble over the page (lib/peek.ts). They come from the background script
+    // one placeholder at a time, as a copy of that placeholder alone would be restored.
+    const peeking = watchSwitch('placeholderPeek');
+    watchPlaceholders({
+      get on() {
+        return peeking.on && siteOn.on && !orphaned();
+      },
+      async lookup(placeholder) {
+        const r = await ask({ type: 'restore', text: placeholder });
+        return r.restored === 1 ? r.text : null;
+      },
+    });
     /** Counts copies, so a slow restore of an earlier copy never overwrites a later one */
     let copies = 0;
 

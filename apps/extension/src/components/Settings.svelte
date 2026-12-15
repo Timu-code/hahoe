@@ -20,6 +20,7 @@
   let autoRestore = $state(true);
   let doneNotices = $state(true);
   let pastePreview = $state(false);
+  let placeholderPeek = $state(true);
   let useModel = $state(true);
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   let dictionary = $state('');
@@ -41,12 +42,13 @@
 
   async function load() {
     const id = ++loads;
-    const [off, mask, restore, notices, preview, model, types, words, keep] = await Promise.all([
+    const [off, mask, restore, notices, preview, peek, model, types, words, keep] = await Promise.all([
       store.getOffSites(),
       store.getSwitch('autoMask'),
       store.getSwitch('autoRestore'),
       store.getSwitch('doneNotices'),
       store.getSwitch('pastePreview'),
+      store.getSwitch('placeholderPeek'),
       store.getSwitch('useModel'),
       store.getEnabledTypes(),
       store.getDictionary(),
@@ -60,6 +62,7 @@
     autoRestore = restore;
     doneNotices = notices;
     pastePreview = preview;
+    placeholderPeek = peek;
     useModel = model;
     enabled.clear();
     for (const t of types) enabled.add(t);
@@ -179,6 +182,16 @@
     <input type="checkbox" bind:checked={autoRestore} onchange={() => void save(store.setSwitch('autoRestore', autoRestore))} />
     <span>복사할 때 원래 값으로 되돌리기</span>
   </label>
+  <label class="switch">
+    <input
+      type="checkbox"
+      aria-describedby="peek-hint"
+      bind:checked={placeholderPeek}
+      onchange={() => void save(store.setSwitch('placeholderPeek', placeholderPeek))}
+    />
+    <span>자리표시자에 마우스를 올리면 원래 값 보기</span>
+  </label>
+  <p id="peek-hint" class="hint switch-hint">자리표시자를 선택해도 보입니다. 화면을 공유할 때는 꺼 두세요.</p>
   <label class="switch">
     <input
       type="checkbox"
