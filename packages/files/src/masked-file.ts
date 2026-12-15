@@ -93,6 +93,28 @@ function scrubber(values: Map<string, string>): (s: string) => string {
   return (s) => s.replace(pattern, (v) => values.get(v)!);
 }
 
+/** Mail and phone links, up to where a Hangul hyperlink command goes on */
+const CONTACT = /\b(mailto|tel|sms|callto):([^\s"'<>;]+)/gi;
+
+/**
+ * Masks the values where the text was not read from, and empties mail and phone links whose address
+ * is not in the text read: nothing looked for personal data in them, and a link that says 메일 보내기
+ * often hides the address itself. An address the text shows, masked or kept, is left to `scrub`.
+ */
+function hiding(scrub: (s: string) => string, read: string): (s: string) => string {
+  return (s) =>
+    scrub(s).replace(CONTACT, (link, scheme: string, address: string) => {
+      if (address.startsWith('[')) return link; // a placeholder
+      let shown = address.replace(/\?.*$/, '');
+      try {
+        shown = decodeURIComponent(shown);
+      } catch {
+        // left as written
+      }
+      return read.includes(shown) ? link : `${scheme}:`;
+    });
+}
+
 /** The file name, with any masked value in it masked too */
 function maskedName(name: string, scrub: (s: string) => string): string {
   const dot = name.lastIndexOf('.');
@@ -191,6 +213,7 @@ function resolveTarget(folder: string, target: string): string {
 }
 
 type Context = {
+  /** Masks the values in text that was not read, such as link targets and field codes (see `hiding`) */
   scrub: (s: string) => string;
   /** Dropped parts, by their lower case names, since part names ignore case */
   dropped: ReadonlySet<string>;
@@ -200,7 +223,7 @@ type Context = {
 
 async function maskZip(bytes: Uint8Array<ArrayBuffer>, doc: ZipDocument, spans: readonly MaskedSpan[], values: Map<string, string>) {
   const docx = doc.kind === 'docx';
-  const scrub = scrubber(values);
+  const scrub = hiding(scrubber(values), doc.text);
   const edits = maskPieces(doc, spans);
   const masked = new Map<string, Set<number>>();
   for (const piece of doc.pieces) {
