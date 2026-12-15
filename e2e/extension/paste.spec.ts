@@ -11,6 +11,7 @@ import {
   openSettings,
   paste,
   previewText,
+  received,
   sayIdleFromOffscreen,
   seen,
   serveSites,
@@ -108,7 +109,7 @@ test('masks a paste that carries only rich text', async ({ page }) => {
   for (const value of ['홍길동', '010-1234-5678']) expect(pasted).not.toContain(value);
 });
 
-test('says that files go to the site unmasked', async ({ page }, testInfo) => {
+test('says that files it cannot read go to the site as they are', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   // An image pasted from the clipboard
   await page.evaluate(async () => {
@@ -119,7 +120,7 @@ test('says that files go to the site unmasked', async ({ page }, testInfo) => {
   });
   await page.click('#editor');
   await page.keyboard.press('ControlOrMeta+V');
-  await expect.poll(() => toastText(page)).toContain('파일 안의 글은 가리지 않습니다');
+  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: image.png');
 
   // Text that comes with an image, as from a spreadsheet, is masked and put in alone
   await page.reload();
@@ -134,13 +135,6 @@ test('says that files go to the site unmasked', async ({ page }, testInfo) => {
   await page.keyboard.press('ControlOrMeta+V');
   await expect(page.locator('#editor')).toContainText('연락처 [전화1]');
   expect(await toastText(page)).toContain('가렸습니다');
-
-  // A document dropped from another window
-  await page.reload();
-  const file = testInfo.outputPath('customer.txt');
-  await writeFile(file, '홍길동 010-1234-5678');
-  await drop(page, '#editor', '', [file]);
-  await expect.poll(() => toastText(page)).toContain('파일 안의 글은 가리지 않습니다');
 });
 
 test('gives a value the same placeholder on every site', async ({ page }) => {
@@ -177,11 +171,13 @@ test('stops text dropped outside the chat box where the site takes drops', async
   expect(await seen(page)).toEqual([]);
   await expect(page.locator('#editor')).not.toContainText('010-1234-5678');
 
-  // Files still go to the site
+  // Files still go to the site, masked
   const file = testInfo.outputPath('customer.txt');
-  await writeFile(file, '홍길동 010-1234-5678');
+  await writeFile(file, '연락처 010-1234-5678');
   await drop(page, '#copy-text', '', [file]);
-  await expect.poll(() => seen(page)).toHaveLength(1);
+  const [got] = await received(page, 1);
+  expect(got!.name).toBe('customer (가림).txt');
+  expect(await seen(page)).toHaveLength(1);
 });
 
 test('masks a paste that the site moves into its chat box', async ({ page }) => {
@@ -315,10 +311,11 @@ test('keeps quiet after masking when done notices are off, but still warns', asy
   await page.waitForTimeout(500);
   expect(await toastText(page)).toBe('');
 
-  const file = testInfo.outputPath('customer.txt');
-  await writeFile(file, '홍길동 010-1234-5678');
+  // One white pixel, which Hahoe cannot read
+  const file = testInfo.outputPath('dot.png');
+  await writeFile(file, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC', 'base64'));
   await drop(page, '#editor', '', [file]);
-  await expect.poll(() => toastText(page)).toContain('파일 안의 글은 가리지 않습니다');
+  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: dot.png');
 });
 
 test('shows a masked paste first when previews are on, and puts it in only on a yes', async ({ context, page, extensionId }) => {

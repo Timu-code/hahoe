@@ -43,6 +43,20 @@ CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 W
   `public/theme.js`가 첫 화면을 그리기 전에 설치한 앱이면서 터치 화면인지 보고 `data-app`을 붙인다.\
   그러면 단계를 탭 두 개로 나누고, 대응표·설정·정보는 아래에서 올라오는 `<dialog>`로 옮긴다.\
   브라우저 탭과 PC에 설치한 앱의 화면은 그대로다.
+- 원문 칸에서 연 파일의 글은 `packages/files/src/documents.ts`가 브라우저 안에서 꺼낸다.\
+  DOCX와 HWPX는 XML을 담은 zip이라, `DecompressionStream`으로 풀고 작은 XML 읽기로 글만 모은다.\
+  꺼낸 글의 글자마다 XML의 어느 곳에서 왔는지도 적어 둔다.\
+  HWP, PDF, 예전 DOC는 알아보기만 하고 여는 방법을 안내한다.
+- 파일로 저장은 `packages/files/src/masked-file.ts`가 맡는다.\
+  그 기록을 따라 XML의 글만 자리표시자로 바꾼다.\
+  zip은 `zip.ts`가 다시 묶고, 바꾸지 않은 항목은 압축된 그대로 옮긴다.\
+  문서 속성, 메모, 변경 추적, 첫 쪽 미리 보기, 대체 텍스트는 비우거나 뺀다.\
+  필드 코드와 링크에 가린 값이 있으면 그것도 가린다. 그림과 삽입한 개체는 그대로 두고 개수를 알린다.
+- 파일 되돌리기는 `packages/files/src/restored-file.ts`가 맡는다.\
+  AI가 만든 파일에는 읽은 기록이 없어 zip 속 XML을 모두 훑는다.\
+  문단마다 글 조각을 이어 자리표시자를 찾고(`restorations`), 원래 값은 첫 조각에 넣는다.\
+  여러 조각에 걸친 자리표시자의 나머지는 지운다. 링크 주소와 대체 텍스트 같은 속성 값도 되돌린다.\
+  텍스트 파일은 HTML, XML, JSON, CSV에 맞게 값을 이스케이프한다.
 - CSP는 GitHub Pages가 헤더를 바꿀 수 없어 `<meta>`로 넣고, 모델 워커는 blob URL로 띄워 이 CSP를 물려받게 한다.
 - 대응표는 탭의 메모리에만 둔다. 설치한 앱에서 사용자가 켤 때만 sessionStorage에도 둔다(`src/keep.ts`).\
   그래서 서비스 워커는 쓰던 탭을 바꾸지 않고, 탭을 모두 닫았다가 다시 열 때 새 버전이 들어온다.
@@ -72,6 +86,11 @@ CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 W
 - **복사:** 사이트의 복사 버튼이 쓴 글은 페이지 쪽에서 도는 `ai-clipboard.content.ts`가 알려 준다.\
   이 스크립트는 원래 값을 보지 않는다.\
   실제 클릭이나 키 입력 뒤 2초 안의 복사만 되돌리고, 사이트에 클립보드 읽기가 허용돼 있으면 되돌리지 않는다.
+- **파일 올리기:** 붙여넣기, 끌어다 놓기, 파일 선택으로 올리는 파일은 `lib/upload.ts`가 맡는다.\
+  DOCX, HWPX, 텍스트 파일은 사이트보다 먼저 받아 막고, 글만 `paste` 요청으로 가려 사본을 넘긴다.\
+  파일 선택은 `input` 이벤트에서 입력란을 바로 비워, 페이지가 원본을 읽지 못하게 한다.\
+  페이지 밖의 입력란으로 여는 파일 선택 창도 있다.\
+  그 입력란은 `ai-files.content.ts`가 창을 열기 직전에 페이지에 넣는다.
 - **사이트 스크립트가 보낼 수 있는 요청:** `warmup`, `paste`, `restore`뿐이다. 대응표는 받지 못한다.
 - **먼저 열려 있던 탭:** `background`가 시작할 때 스크립트를 넣지만, 사이트의 리스너보다 늦어서 붙여넣기를 막고 새로고침하라고 알린다.\
   `ai-clipboard.content.ts`는 감싼 함수마다 표시를 남겨 옛 버전과 겹쳐 감싸지 않는다.\
@@ -117,6 +136,7 @@ CI는 Linux에서 Chrome, Firefox, 안드로이드 폰, 확장을, macOS에서 W
 ```
 packages/core/   엔진: 겹침 정리, 규칙·사전 탐지기, 가리기·되돌리기 (언어를 모른다)
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
+packages/files/  문서 파일: DOCX·HWPX·텍스트 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
 train/           탐지 모델 미세조정: 데이터 준비, 학습, ONNX 변환 (train/README.md)

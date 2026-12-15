@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@hahoe/core": "*",
+    "@hahoe/files": "*",
     "@hahoe/ko": "*",
     "@huggingface/transformers": "^4.3.2",
     "comlink": "^4.4.2",

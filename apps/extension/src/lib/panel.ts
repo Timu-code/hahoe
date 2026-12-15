@@ -4,6 +4,7 @@
  * component only wires these functions to the screen.
  */
 import { mask, MaskSession, restore, type Source, type Span } from '@hahoe/core';
+import { MAX_FILE_BYTES, restoreFile, UnreadableFile, type RestoredFile, type Unreadable } from '@hahoe/files';
 import { label } from '@hahoe/ko';
 
 /** off: the user turned the model off in the settings, so only the rules run */
@@ -80,6 +81,54 @@ export function restoreAnswer(answer: string, committed: MaskSession, draft: Mas
   if (unknown.length) note = `${r.restored > 0 ? `${done} ` : ''}대응표에 없는 자리표시자는 그대로 두었습니다: ${unknown.join(' ')}`;
   else if (answer) note = done;
   return { text: r.text, note, warn: unknown.length > 0 };
+}
+
+/** Why a file the AI made could not be restored */
+const UNRESTORABLE: Record<Unreadable, string> = {
+  pdf: 'PDF 파일은 되돌리지 못합니다. AI에게 DOCX 파일로 만들어 달라고 하세요.',
+  hwp: 'HWP 파일은 되돌리지 못합니다. 한글에서 HWPX로 저장해 여세요.',
+  doc: '예전 Word 파일(DOC)은 되돌리지 못합니다. Word에서 DOCX로 저장해 여세요.',
+  broken: '파일을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일일 수 있습니다.',
+  'too-big': `파일이 너무 큽니다. ${MAX_FILE_BYTES / 1024 / 1024}MB까지 열 수 있습니다.`,
+  unknown: 'DOCX, XLSX, PPTX, HWPX, 텍스트 파일만 되돌릴 수 있습니다.',
+};
+
+/**
+ * A copy of a file the AI made, with the values of the mapping back in place of its placeholders, and
+ * the note that says how that went. file is there only when something was restored. Like the answer
+ * box, it uses the draft mapping before the first copy.
+ */
+export async function restoreAiFile(
+  file: File,
+  committed: MaskSession,
+  draft: MaskSession,
+): Promise<{ note: string; warn: boolean; file?: RestoredFile }> {
+  const session = committed.size > 0 ? committed : draft;
+  try {
+    if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
+    if (session.size === 0) return { note: '대응표가 비어 있어 되돌리지 못했습니다.', warn: true };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const restored = await restoreFile({ name: file.name, type: file.type, bytes }, session);
+    const unknown = restored.unknown.length ? ` 대응표에 없는 자리표시자는 그대로 두었습니다: ${restored.unknown.join(' ')}` : '';
+    if (!restored.restored) return { note: `${file.name}에 되돌릴 자리표시자가 없습니다.${unknown}`, warn: true };
+    return { note: `${file.name}의 자리표시자 ${restored.restored}곳을 되돌려 저장했습니다.${unknown}`, warn: unknown !== '', file: restored };
+  } catch (err) {
+    if (!(err instanceof UnreadableFile)) console.error(err);
+    return { note: UNRESTORABLE[err instanceof UnreadableFile ? err.reason : 'broken'], warn: true };
+  }
+}
+
+/** Save a file to the downloads, as a link with the download attribute does */
+export function saveFile(file: { name: string; type: string; bytes: Uint8Array<ArrayBuffer> }): void {
+  const url = URL.createObjectURL(new Blob([file.bytes], { type: file.type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */

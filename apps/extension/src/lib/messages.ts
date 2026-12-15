@@ -8,7 +8,7 @@
  * - The side panel and the content scripts on AI sites talk to the background script.
  */
 import { browser, type Browser } from 'wxt/browser';
-import type { Span } from '@hahoe/core';
+import type { MaskedSpan, Span } from '@hahoe/core';
 import type { ModelState } from './panel';
 
 /** Requests to the background script, with what each one answers */
@@ -23,8 +23,14 @@ export interface Requests {
     req: { type: 'detect'; text: string; dictionary: string; channel: string };
     res: { spans: Span[] | null; model: ModelState };
   };
-  /** Mask pasted text with the stored mapping, waiting for the model first */
-  paste: { req: { type: 'paste'; text: string }; res: { masked: string; marks: [number, number][]; count: number; model: ModelState } };
+  /**
+   * Mask pasted text, or the text of an uploaded file, with the stored mapping, waiting for the model
+   * first. spans: the values masked, with their placeholders, for masking the file the text came from.
+   */
+  paste: {
+    req: { type: 'paste'; text: string };
+    res: { masked: string; marks: [number, number][]; spans: MaskedSpan[]; count: number; model: ModelState };
+  };
   /**
    * Put the original values back into text copied on an AI site. html, when given, is restored with
    * escaped values. The answer goes to the clipboard only, never into the page.

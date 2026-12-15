@@ -1,4 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { textFromFile } from '@hahoe/files';
+import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../packages/files/test/make-documents';
 
 const MODEL = '/models/Timu-code/hahoe-ko-pii-ner/onnx/model_quantized.onnx';
 const RUNTIME = '/ort/ort-wasm-simd-threaded.wasm';
@@ -429,6 +432,104 @@ test('keeps no copy of the text once the page reloads', async ({ page }) => {
   for (const box of ['#source', '#masked', '#answer', '#restored']) await expect(page.locator(box)).toHaveValue('');
 });
 
+test('reads the text out of a Word, Hangul or text file, and says how to open what it cannot read', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const source = page.locator('#source');
+  const note = page.locator('#source-note');
+
+  const word = '담당자 연락처는 010-1234-5678입니다.';
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#open-file');
+  await (await chooser).setFiles({ name: '회의록.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(wordParagraph(word))) });
+  await expect(source).toHaveValue(word);
+  await expect(page.locator('#masked')).toHaveValue('담당자 연락처는 [전화1]입니다.');
+  await expect(note).toHaveText(`회의록.docx에서 글 ${word.length}자를 꺼냈습니다.`);
+  await expect(note).toHaveAttribute('data-warn', 'false');
+
+  const hangul = makeHwpx({ section0: hwpxParagraph('회신은 010-2222-3333으로') });
+  await page.locator('#file-input').setInputFiles({ name: '공문.hwpx', mimeType: 'application/octet-stream', buffer: Buffer.from(hangul) });
+  await expect(page.locator('#masked')).toHaveValue('회신은 [전화1]으로');
+
+  // An HWP file is named and explained, and the text in the box stays
+  const compound = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]);
+  await page.locator('#file-input').setInputFiles({ name: '보고서.hwp', mimeType: 'application/octet-stream', buffer: compound });
+  await expect(note).toHaveText(/^HWP 파일은 아직 읽지 못합니다\./);
+  await expect(note).toHaveAttribute('data-warn', 'true');
+  await expect(source).toHaveValue('회신은 010-2222-3333으로');
+
+  // A file dropped on the box opens the same way, and editing the text clears the note
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['메모 010-9876-5432'], '메모.txt', { type: 'text/plain' }));
+    document.querySelector('#source')!.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator('#masked')).toHaveValue('메모 [전화1]');
+  await source.press('End');
+  await source.pressSequentially('!');
+  await expect(note).toBeHidden();
+});
+
+test('saves the opened file masked, and puts its placeholders in the mapping', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const save = page.locator('#save-masked');
+  const note = page.locator('#file-note');
+  await page.click('#example');
+  await expect(save).toBeHidden();
+
+  const docx = makeDocx(wordParagraph('담당자 연락처는 010-1234-5678입니다.'), { extra: { 'word/media/image1.png': new Uint8Array([1]) } });
+  const name = '회의록 010-1234-5678.docx';
+  await page.locator('#file-input').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(docx) });
+  await expect(page.locator('#masked')).toHaveValue('담당자 연락처는 [전화1]입니다.');
+  const download = page.waitForEvent('download');
+  await save.click();
+  const file = await download;
+  // WebKit on macOS gives the name with its Hangul broken into letters (NFD)
+  expect(file.suggestedFilename().normalize('NFC')).toBe('회의록 [전화1] (가림).docx');
+  const bytes = new Uint8Array(await readFile(await file.path()));
+  expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('담당자 연락처는 [전화1]입니다.');
+  await expect(note).toHaveText(/^가린 파일을 저장했습니다\. 그림 1개는 그대로 들어 있어/);
+  await expect(note).toHaveAttribute('data-warn', 'true');
+  await expect(page.locator('#mapping-table tbody')).toContainText('010-1234-5678');
+
+  // Edited, the text is no longer the file's
+  await page.locator('#source').press('End');
+  await page.locator('#source').pressSequentially('!');
+  await expect(save).toBeHidden();
+  await expect(note).toBeHidden();
+});
+
+test('saves a file the AI made with its placeholders back, and says what it cannot restore', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const input = page.locator('#restore-input');
+  const note = page.locator('#answer-note');
+  const docx = (body: string) => ({ name: '답변.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(body)) });
+
+  // Nothing is masked yet, so there is nothing to restore with
+  await input.setInputFiles(docx(wordParagraph('[전화1]')));
+  await expect(note).toHaveText(/^대응표가 비어 있어 되돌리지 못했습니다\./);
+
+  await page.locator('#source').fill('연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#masked')).toHaveValue('연락처는 [전화1]입니다.');
+  await page.click('#copy-masked');
+  const download = page.waitForEvent('download');
+  await input.setInputFiles(docx('<w:p><w:r><w:t>회신 번호: [전</w:t></w:r><w:r><w:t>화1], [전화7]</w:t></w:r></w:p>'));
+  const file = await download;
+  // WebKit on macOS gives the name with its Hangul broken into letters (NFD)
+  expect(file.suggestedFilename().normalize('NFC')).toBe('답변 (되돌림).docx');
+  const bytes = new Uint8Array(await readFile(await file.path()));
+  expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('회신 번호: 010-1234-5678, [전화7]');
+  await expect(note).toHaveText('답변.docx의 자리표시자 1곳을 되돌려 저장했습니다. 대응표에 없는 자리표시자는 그대로 두었습니다: [전화7]');
+  await expect(note).toHaveAttribute('data-warn', 'true');
+
+  await input.setInputFiles({ name: '답변.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7') });
+  await expect(note).toHaveText(/^PDF 파일은 되돌리지 못합니다\./);
+  await page.locator('#answer').fill('[전화1]');
+  await expect(note).toBeHidden();
+});
+
 // The android and iphone projects emulate a phone's screen, touch and user agent, not the phone itself.
 test.describe('on a phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'only the android and iphone projects emulate a phone');
@@ -455,7 +556,8 @@ test.describe('on a phone', () => {
   test('keeps text boxes at 16px or more, so Safari on iPhone does not zoom in when one is tapped', async ({ page }) => {
     await page.goto('/');
     const small = await page.evaluate(() =>
-      [...document.querySelectorAll('textarea, input:not([type="checkbox"]), select')]
+      // A file input takes no typing, so it never zooms the page
+      [...document.querySelectorAll('textarea, input:not([type="checkbox"], [type="file"]), select')]
         .map((e) => [e.id, parseFloat(getComputedStyle(e).fontSize)] as const)
         .filter(([, size]) => size < 16),
     );

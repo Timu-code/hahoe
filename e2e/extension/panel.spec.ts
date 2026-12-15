@@ -1,6 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
+import { textFromFile } from '@hahoe/files';
 import { SITES } from '../../apps/extension/src/lib/sites';
+import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
 import { box, expect, isWelcome, launchWithoutExtension, openPanel, openSettings, showTab, test, welcomePage } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
@@ -72,6 +74,38 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   await page.getByRole('button', { name: '지우기' }).click();
   await expect(page.locator('tbody')).toHaveCount(0);
   expect(external).toEqual([]);
+});
+
+test('restores a file the AI made with the mapping, and says what it cannot restore', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  await showTab(page, '되돌리기');
+  const input = page.locator('#panel-restore input[type="file"]');
+  const note = page.locator('section[aria-labelledby="h-answer"] .note');
+  const docx = (body: string) => ({ name: '답변.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(body)) });
+
+  // Nothing is masked yet, so there is nothing to restore with
+  await input.setInputFiles(docx(wordParagraph('[전화1]')));
+  await expect(note).toHaveText('대응표가 비어 있어 되돌리지 못했습니다.');
+
+  await showTab(page, '가리기');
+  await box(page, 'h-source').fill('연락처는 010-1234-5678입니다.');
+  await expect(box(page, 'h-masked')).toHaveValue('연락처는 [전화1]입니다.');
+  await page.getByRole('button', { name: '복사', exact: true }).first().click();
+  await showTab(page, '되돌리기');
+  const download = page.waitForEvent('download');
+  await input.setInputFiles(docx('<w:p><w:r><w:t>회신 번호: [전</w:t></w:r><w:r><w:t>화1], [전화7]</w:t></w:r></w:p>'));
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('답변 (되돌림).docx');
+  const bytes = new Uint8Array(await readFile(await file.path()));
+  expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('회신 번호: 010-1234-5678, [전화7]');
+  await expect(note).toHaveText('답변.docx의 자리표시자 1곳을 되돌려 저장했습니다. 대응표에 없는 자리표시자는 그대로 두었습니다: [전화7]');
+  await expect(note).toHaveAttribute('data-warn', 'true');
+
+  await input.setInputFiles({ name: '답변.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7') });
+  await expect(note).toHaveText(/^PDF 파일은 되돌리지 못합니다\./);
+  // Editing the answer clears the note
+  await box(page, 'h-answer').fill('[전화1]');
+  await expect(note).toHaveCount(0);
 });
 
 test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page, extensionId }) => {

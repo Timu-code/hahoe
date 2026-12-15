@@ -9,6 +9,17 @@ import {
   type Source,
   type Span,
 } from '@hahoe/core';
+import {
+  maskFile,
+  MAX_FILE_BYTES,
+  restoreFile,
+  TextChanged,
+  textFromFile,
+  UnreadableFile,
+  type DocumentFile,
+  type MaskedFile,
+  type Unreadable,
+} from '@hahoe/files';
 import { createKoRuleDetector, DEFAULT_TYPES, ko, label, LABELS, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
 import { isAppScreen, setUpAppScreen } from './app-screen';
 import { offerInstall } from './install';
@@ -25,6 +36,9 @@ const els = {
   source: byId<HTMLTextAreaElement>('source'),
   example: byId<HTMLButtonElement>('example'),
   clearSource: byId<HTMLButtonElement>('clear-source'),
+  openFile: byId<HTMLButtonElement>('open-file'),
+  fileInput: byId<HTMLInputElement>('file-input'),
+  sourceNote: byId('source-note'),
   types: byId('types'),
   typesDefault: byId<HTMLButtonElement>('types-default'),
   optionsMeta: byId('options-meta'),
@@ -36,10 +50,15 @@ const els = {
   masked: byId<HTMLTextAreaElement>('masked'),
   maskedNote: byId('masked-note'),
   copyMasked: byId<HTMLButtonElement>('copy-masked'),
+  saveMasked: byId<HTMLButtonElement>('save-masked'),
+  fileNote: byId('file-note'),
   answer: byId<HTMLTextAreaElement>('answer'),
   restored: byId<HTMLTextAreaElement>('restored'),
   copyRestored: byId<HTMLButtonElement>('copy-restored'),
   restoreNote: byId('restore-note'),
+  restoreFile: byId<HTMLButtonElement>('restore-file'),
+  restoreInput: byId<HTMLInputElement>('restore-input'),
+  answerNote: byId('answer-note'),
   mappingBody: document.querySelector<HTMLTableSectionElement>('#mapping-table tbody')!,
   mappingEmpty: byId('mapping-empty'),
   reset: byId<HTMLButtonElement>('reset'),
@@ -82,6 +101,10 @@ let pending = committed.clone();
  */
 let scanned = '';
 let spans: Span[] = [];
+/** The file opened last, with the text read from it, which the source box may still hold */
+let opened: (DocumentFile & { text: string }) | null = null;
+/** A masked copy of it is being made */
+let saving = false;
 const enabledTypes = new Set(DEFAULT_TYPES);
 /** Per-value on/off choices the user clicked. Key: type + value */
 const overrides = new Map<string, boolean>();
@@ -118,6 +141,9 @@ function setScanning(on: boolean) {
 function syncCopyButtons() {
   els.copyMasked.disabled = scanning || !els.masked.value;
   els.copyRestored.disabled = !els.restored.value;
+  // A file can be saved masked while the source box still holds its text, once that text is scanned
+  els.saveMasked.hidden = !opened || els.source.value !== opened.text;
+  els.saveMasked.disabled = scanning || saving || scanned !== opened?.text;
   app?.sync();
 }
 
@@ -488,17 +514,203 @@ els.masked.addEventListener('copy', commitSession);
 els.copyRestored.addEventListener('click', () => void copy(els.restored, els.copyRestored, '되돌린 답변을 복사했습니다'));
 els.example.addEventListener('click', () => {
   els.source.value = EXAMPLE;
+  noteSource('');
+  noteFile('');
   void runDetection();
 });
 els.clearSource.addEventListener('click', () => {
   els.source.value = '';
+  noteSource('');
+  noteFile('');
   void runDetection();
+});
+
+/** What the note under the source box says when a file gives no text */
+const UNREADABLE: Record<Unreadable, string> = {
+  hwp: 'HWP 파일은 아직 읽지 못합니다. 한글에서 HWPX로 저장해 열거나, 글을 복사해 붙여넣으세요.',
+  pdf: 'PDF 파일은 아직 읽지 못합니다. 글을 복사해 붙여넣으세요.',
+  doc: '예전 Word 파일(DOC)은 읽지 못합니다. Word에서 DOCX로 저장해 여세요.',
+  broken: '파일을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일일 수 있습니다.',
+  'too-big': `파일이 너무 큽니다. ${MAX_FILE_BYTES / 1024 / 1024}MB까지 열 수 있습니다.`,
+  unknown: 'DOCX, HWPX, 텍스트 파일만 열 수 있습니다.',
+};
+/** Long texts take the model a while; above this many characters the note says so */
+const LONG_TEXT = 20_000;
+
+/** The note under the source box about the file opened last, also read out. Editing the text clears it. */
+function noteSource(message: string, warn = false) {
+  els.sourceNote.textContent = message;
+  els.sourceNote.dataset.warn = String(warn);
+  els.sourceNote.hidden = !message;
+  if (message) announce(message);
+}
+
+/** Reads the text out of a document in this browser and masks it like pasted text */
+async function openFile(file: File) {
+  try {
+    if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const { text } = await textFromFile({ name: file.name, type: file.type, bytes });
+    if (!text.trim()) return noteSource('꺼낼 글이 없습니다. 글자 대신 그림으로 된 문서일 수 있습니다.', true);
+    els.source.value = text;
+    opened = { name: file.name, type: file.type, bytes, text: els.source.value };
+    noteFile('');
+    app?.show('mask');
+    void runDetection();
+    const long = text.length > LONG_TEXT ? ' 글이 길어 찾는 데 시간이 걸립니다.' : '';
+    noteSource(`${file.name}에서 글 ${text.length.toLocaleString('ko-KR')}자를 꺼냈습니다.${long}`);
+  } catch (err) {
+    if (!(err instanceof UnreadableFile)) console.error(err);
+    noteSource(UNREADABLE[err instanceof UnreadableFile ? err.reason : 'broken'], true);
+  }
+}
+
+els.openFile.addEventListener('click', () => els.fileInput.click());
+els.fileInput.addEventListener('change', () => {
+  const file = els.fileInput.files?.[0];
+  els.fileInput.value = ''; // so the same file can be opened again
+  if (file) void openFile(file);
+});
+els.source.addEventListener('input', () => {
+  noteSource('');
+  noteFile('');
+});
+
+/** The note under the masked text about the file saved last. Editing the text clears it. */
+function noteFile(message: string, warn = false) {
+  els.fileNote.textContent = message;
+  els.fileNote.dataset.warn = String(warn);
+  els.fileNote.hidden = !message;
+  if (message) announce(message);
+}
+
+/** What stayed in a saved file as it was, for the note: "그림 2개와 삽입한 개체 1개" */
+function keptAsIs(file: MaskedFile): string {
+  const kept = [file.images ? `그림 ${file.images}개` : '', file.objects ? `삽입한 개체 ${file.objects}개` : ''];
+  return kept.filter(Boolean).join('와 ');
+}
+
+function download(file: { name: string; type: string; bytes: Uint8Array<ArrayBuffer> }) {
+  const url = URL.createObjectURL(new Blob([file.bytes], { type: file.type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+/**
+ * Saves a copy of the opened file with the values masked as in the masked text. Like copying, it puts
+ * the placeholders in the mapping, so the AI's answer about the file can be restored.
+ */
+async function saveMaskedFile() {
+  if (!opened || scanning || saving || scanned !== opened.text) return;
+  const text = scanned;
+  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending);
+  saving = true;
+  syncCopyButtons();
+  try {
+    const file = await maskFile(opened, text, masked);
+    commitSession();
+    download(file);
+    const kept = keptAsIs(file);
+    if (kept) noteFile(`가린 파일을 저장했습니다. ${kept}는 그대로 들어 있어 그 안의 개인정보는 가리지 못했습니다. 보내기 전에 확인하세요.`, true);
+    else noteFile(`가린 파일을 저장했습니다. ${app ? 'AI 앱에' : 'AI 채팅에'} 이\u00a0파일을 올리세요.`);
+  } catch (err) {
+    if (!(err instanceof UnreadableFile || err instanceof TextChanged)) console.error(err);
+    if (err instanceof UnreadableFile) noteFile(UNREADABLE[err.reason], true);
+    else noteFile('파일을 저장하지 못했습니다. 가린 글을 복사해 쓰세요.', true);
+  } finally {
+    saving = false;
+    syncCopyButtons();
+  }
+}
+els.saveMasked.addEventListener('click', () => void saveMaskedFile());
+
+/** What the note under the AI answer says when a file cannot be restored */
+const UNRESTORABLE: Record<Unreadable, string> = {
+  pdf: 'PDF 파일은 되돌리지 못합니다. AI에게 DOCX 파일로 만들어 달라고 하세요.',
+  hwp: 'HWP 파일은 되돌리지 못합니다. 한글에서 HWPX로 저장해 여세요.',
+  doc: '예전 Word 파일(DOC)은 되돌리지 못합니다. Word에서 DOCX로 저장해 여세요.',
+  broken: UNREADABLE.broken,
+  'too-big': UNREADABLE['too-big'],
+  unknown: 'DOCX, XLSX, PPTX, HWPX, 텍스트 파일만 되돌릴 수 있습니다.',
+};
+
+/** The note under the AI answer about the file restored last. Editing the answer clears it. */
+function noteAnswer(message: string, warn = false) {
+  els.answerNote.textContent = message;
+  els.answerNote.dataset.warn = String(warn);
+  els.answerNote.hidden = !message;
+  if (message) announce(message);
+}
+
+/** Saves a copy of a file the AI made, with its placeholders back to the original values */
+async function restoreAiFile(file: File) {
+  // The mapping the restore pane uses
+  const session = committed.size > 0 ? committed : pending;
+  try {
+    if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
+    if (session.size === 0) {
+      const keep = installed() && !keepOn() ? ' 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.' : '';
+      return noteAnswer(`대응표가 비어 있어 되돌리지 못했습니다.${keep}`, true);
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const restored = await restoreFile({ name: file.name, type: file.type, bytes }, session);
+    const unknown = restored.unknown.length ? ` 대응표에 없는 자리표시자는 그대로 두었습니다: ${restored.unknown.join(' ')}` : '';
+    if (!restored.restored) return noteAnswer(`${file.name}에 되돌릴 자리표시자가 없습니다.${unknown}`, true);
+    download(restored);
+    noteAnswer(`${file.name}의 자리표시자 ${restored.restored}곳을 되돌려 저장했습니다.${unknown}`, unknown !== '');
+  } catch (err) {
+    if (!(err instanceof UnreadableFile)) console.error(err);
+    noteAnswer(UNRESTORABLE[err instanceof UnreadableFile ? err.reason : 'broken'], true);
+  }
+}
+
+els.restoreFile.addEventListener('click', () => els.restoreInput.click());
+els.restoreInput.addEventListener('change', () => {
+  const file = els.restoreInput.files?.[0];
+  els.restoreInput.value = ''; // so the same file can be restored again
+  if (file) void restoreAiFile(file);
+});
+els.answer.addEventListener('input', () => noteAnswer(''));
+// A file dropped on the answer box is restored like one picked with the button
+els.answer.addEventListener('dragover', (e) => {
+  if (!e.dataTransfer?.types.includes('Files')) return;
+  e.preventDefault();
+  els.answer.dataset.drop = '';
+});
+for (const type of ['dragleave', 'dragend']) els.answer.addEventListener(type, () => delete els.answer.dataset.drop);
+els.answer.addEventListener('drop', (e) => {
+  delete els.answer.dataset.drop;
+  const file = e.dataTransfer?.files[0];
+  if (!file) return;
+  e.preventDefault();
+  void restoreAiFile(file);
+});
+// A file dropped on the source box opens like one picked with the button
+els.source.addEventListener('dragover', (e) => {
+  if (!e.dataTransfer?.types.includes('Files')) return;
+  e.preventDefault();
+  els.source.dataset.drop = '';
+});
+for (const type of ['dragleave', 'dragend']) els.source.addEventListener(type, () => delete els.source.dataset.drop);
+els.source.addEventListener('drop', (e) => {
+  delete els.source.dataset.drop;
+  const file = e.dataTransfer?.files[0];
+  if (!file) return;
+  e.preventDefault();
+  void openFile(file);
 });
 function resetMapping() {
   committed = new MaskSession(ko);
   saveMapping([]);
   overrides.clear();
   els.answer.value = '';
+  noteAnswer('');
   render();
   renderMapping();
 }
