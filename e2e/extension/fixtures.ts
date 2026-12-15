@@ -129,6 +129,8 @@ declare global {
     keys?: string[];
     /** Every file the stand-in page's own listeners got, with its bytes once read (ai-site.html) */
     files: { name: string; type: string; bytes: number[] | null }[];
+    /** Every message the stand-in page sent (ai-site.html) */
+    sent: string[];
     /** Open an upload dialog like Claude's (ai-site.html) */
     openUploadBox: () => void;
     /** Every drag the stand-in page heard end, as "drop 1" or "dragleave 0" with the number of files (ai-site.html) */
@@ -249,6 +251,9 @@ export const previewText = (page: Page) => shown(page, 'HAHOE-PREVIEW', async (e
 
 /** The text of the bubble with original values, or '' while none shows */
 export const peekText = (page: Page) => shown(page, 'HAHOE-PEEK', async (el) => (el ? textIn(el) : ''));
+
+/** Every message the stand-in page sent */
+export const sent = (page: Page) => page.evaluate(() => window.sent);
 
 /** Click one of the paste preview's buttons with the mouse, as a user would */
 export async function clickInPreview(page: Page, label: string) {

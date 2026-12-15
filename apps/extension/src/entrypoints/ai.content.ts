@@ -21,6 +21,7 @@ import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarge
 import { disconnectPicker, PICKER } from '../lib/picker';
 import { watchPlaceholders } from '../lib/peek';
 import { preview, previewKeys } from '../lib/preview';
+import { checkSends } from '../lib/send-check';
 import { siteOf, SITES } from '../lib/sites';
 import { watchSite, watchSwitch } from '../lib/store';
 import { dismiss, notify } from '../lib/toast';
@@ -102,6 +103,17 @@ export default defineContentScript({
         return r.restored === 1 ? r.text : null;
       },
     });
+    // What the user typed is checked before it is sent (lib/send-check.ts). After previewKeys, so an
+    // Enter that answers the box is not taken for a send. A copy replaced by an update leaves it to the new one.
+    const sendChecking = watchSwitch('sendCheck');
+    if (site) {
+      checkSends({
+        get on() {
+          return sendChecking.on && siteOn.on && !replaced && !orphaned();
+        },
+        send: site.send,
+      });
+    }
     /** Counts copies, so a slow restore of an earlier copy never overwrites a later one */
     let copies = 0;
 

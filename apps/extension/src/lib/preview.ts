@@ -1,8 +1,11 @@
 /**
  * The paste preview on an AI site: the masked text, shown before it goes into the chat box, which it
- * enters only on the user's yes. Uploaded files get the same preview of their masked text. Like the notices it lives in a closed shadow root and is styled
- * through element.style. It shows only the masked text, which is what the site gets on a yes,
- * never the original values.
+ * enters only on the user's yes. Uploaded files get the same preview of their masked text. Like the
+ * notices it lives in a closed shadow root and is styled through element.style. It shows only the
+ * masked text, which is what the site gets on a yes, never the original values.
+ *
+ * The same box asks before a message goes out with personal data the user typed (confirmSend). That
+ * text is already in the chat box, so showing it, with what was found marked, tells the page nothing.
  *
  * Focus stays in the chat box, so the caret is still where the text will go: the buttons do not
  * take focus when clicked, and Enter and Escape are read from the whole window while it is open.
@@ -10,9 +13,9 @@
 import { FONT_FAMILY, logo, place } from './toast';
 
 export interface PreviewOptions {
-  /** The masked text */
+  /** The masked text, or before sending, the message */
   text: string;
-  /** Where its placeholders are */
+  /** Where its placeholders are, or what was found in the message */
   marks: readonly (readonly [start: number, end: number])[];
   /** What was found, in a sentence */
   summary: string;
@@ -24,11 +27,25 @@ export interface PreviewOptions {
   files?: boolean;
 }
 
-/** What the preview says, for text and for files */
+/** What the box says, for pasted text, uploaded files and a message about to be sent */
 const WORDS = {
-  text: { title: '가린 글 미리보기', yes: '넣기', hint: 'Enter 넣기, Esc 취소', keys: 'Enter를 누르면 넣고, Esc를 누르면 넣지 않습니다.' },
-  files: { title: '가린 파일 미리보기', yes: '올리기', hint: 'Enter 올리기, Esc 취소', keys: 'Enter를 누르면 올리고, Esc를 누르면 올리지 않습니다.' },
+  text: { title: '가린 글 미리보기', hint: 'Enter 넣기, Esc 취소', keys: 'Enter를 누르면 넣고, Esc를 누르면 넣지 않습니다.' },
+  files: { title: '가린 파일 미리보기', hint: 'Enter 올리기, Esc 취소', keys: 'Enter를 누르면 올리고, Esc를 누르면 올리지 않습니다.' },
+  send: {
+    title: '보내기 전에 확인',
+    hint: 'Enter 가려서 보내기, Esc 고치기',
+    keys: 'Enter를 누르면 가려서 보내고, Esc를 누르면 보내지 않습니다.',
+  },
 };
+
+/** A button in the box: the first one is what Escape picks, the last one what Enter picks */
+interface Choice<T> {
+  label: string;
+  value: T;
+}
+
+/** What the user picked when asked before sending */
+export type SendChoice = 'mask' | 'send' | 'edit';
 
 /** The side panel's colours for what the AI sees: indigo, with the masks' ochre */
 const C = {
@@ -48,15 +65,17 @@ let box: HTMLDivElement | null = null;
 let title: HTMLElement;
 let keys: HTMLSpanElement;
 let hint: HTMLSpanElement;
-let yesButton: HTMLButtonElement;
+let buttons: HTMLDivElement;
 let summary: HTMLSpanElement;
 let warning: HTMLSpanElement;
 let body: HTMLDivElement;
-let answer: ((yes: boolean) => void) | null = null;
+/** Answers the open box with the index of a choice: 0 for Escape, the last for Enter */
+let answer: ((index: number) => void) | null = null;
+let choices = 0;
 
 const style = (el: HTMLElement, s: Partial<CSSStyleDeclaration>) => Object.assign(el.style, s);
 
-function button(text: string, yes: boolean): HTMLButtonElement {
+function button(text: string, yes: boolean, index: number): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = text;
@@ -79,7 +98,7 @@ function button(text: string, yes: boolean): HTMLButtonElement {
   // A click leaves focus, and with it the caret, in the chat box
   b.addEventListener('mousedown', (e) => e.preventDefault());
   b.addEventListener('click', (e) => {
-    if (e.isTrusted) close(yes);
+    if (e.isTrusted) close(index);
   });
   return b;
 }
@@ -145,8 +164,9 @@ function ensureBox(): HTMLDivElement {
   hint = document.createElement('span');
   hint.setAttribute('aria-hidden', 'true');
   style(hint, { marginRight: 'auto', color: C.muted, fontSize: '12px' });
-  yesButton = button('', true);
-  foot.append(hint, button('취소', false), yesButton);
+  buttons = document.createElement('div');
+  style(buttons, { display: 'flex', gap: '8px' });
+  foot.append(hint, buttons);
 
   box.append(head, body, foot);
   root.append(box);
@@ -154,23 +174,24 @@ function ensureBox(): HTMLDivElement {
   return box;
 }
 
-function close(yes: boolean) {
+function close(index: number) {
   if (box) box.style.display = 'none';
   const a = answer;
   answer = null;
-  a?.(yes);
+  a?.(index);
 }
 
-/** Show the masked text, and say whether the user put it in (Enter or 넣기) or not (Escape or 취소). */
-export function preview(o: PreviewOptions): Promise<boolean> {
-  // A preview still open gives way to the newer paste
-  close(false);
+/** Show the box with text and buttons, and answer which button the user picked */
+function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>[]): Promise<T> {
+  // A box still open gives way to the newer one, as if Escape was pressed
+  close(0);
   const el = ensureBox();
-  const words = WORDS[o.files ? 'files' : 'text'];
+  const words = WORDS[kind];
   title.textContent = words.title;
   keys.textContent = words.keys;
   hint.textContent = words.hint;
-  yesButton.textContent = words.yes;
+  buttons.replaceChildren(...options.map((c, i) => button(c.label, i === options.length - 1, i)));
+  choices = options.length;
   el.setAttribute('aria-label', words.title);
   body.replaceChildren();
   let pos = 0;
@@ -194,11 +215,31 @@ export function preview(o: PreviewOptions): Promise<boolean> {
     summary.textContent = o.summary;
     warning.textContent = o.warn ?? '';
   });
-  return new Promise((resolve) => (answer = resolve));
+  return new Promise((resolve) => (answer = (i) => resolve(options[i]!.value)));
+}
+
+/** Show the masked text, and say whether the user put it in (Enter or 넣기) or not (Escape or 취소). */
+export function preview(o: PreviewOptions): Promise<boolean> {
+  return open(o, o.files ? 'files' : 'text', [
+    { label: '취소', value: false },
+    { label: o.files ? '올리기' : '넣기', value: true },
+  ]);
 }
 
 /**
- * Enter puts the text in and Escape drops it while a preview is open. Added to the window in the
+ * Show a message about to be sent, with the personal data found in it marked, and ask whether to
+ * mask it first (Enter), send it as it is, or go back and edit it (Escape).
+ */
+export function confirmSend(o: Omit<PreviewOptions, 'files'>): Promise<SendChoice> {
+  return open<SendChoice>(o, 'send', [
+    { label: '고치기', value: 'edit' },
+    { label: '그대로 보내기', value: 'send' },
+    { label: '가려서 보내기', value: 'mask' },
+  ]);
+}
+
+/**
+ * Enter picks the last button (넣기, 올리기, 가려서 보내기) and Escape the first while a box is open. Added to the window in the
  * capture phase as the script starts, so it runs before the site's own key handlers: the site must
  * not take that Enter as "send".
  */
@@ -208,5 +249,5 @@ export function previewKeys(e: KeyboardEvent): void {
   if (!yes && e.key !== 'Escape') return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  close(yes);
+  close(yes ? choices - 1 : 0);
 }

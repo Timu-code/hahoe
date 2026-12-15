@@ -14,6 +14,7 @@
       Every page also has a plain textarea, one inside a web component, and an answer with two copy buttons like the sites have:
       one writes plain text with the Clipboard API, the other text and HTML.
       Files come in by paste, drop, a file input in the page, or one the page opens its picker from without putting it in the page.
+      Enter in a chat box sends what is in it, and so does the send button, which each site marks in its own way.
     -->
     <div id="editor" contenteditable="true" aria-label="chat box"></div>
     <textarea id="plain" aria-label="plain text box"></textarea>
@@ -27,6 +28,7 @@
     <button id="attach" type="button">attach</button>
     <input id="picked-back" type="file" aria-label="picked back" />
     <button id="attach-back" type="button">attach and put back</button>
+    <button id="send" type="button">send</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -158,8 +160,21 @@
         sel.removeAllRanges();
         sel.addRange(range);
       };
+      // Like ProseMirror: the editor keeps its own copy of the selection, taken on selectionchange, which
+      // comes a moment after the selection moves. A paste goes where that copy says.
+      let editorSelection = null;
+      document.addEventListener('selectionchange', () => {
+        const sel = getSelection();
+        if (sel.rangeCount && editor.contains(sel.anchorNode)) editorSelection = sel.getRangeAt(0).cloneRange();
+      });
       const handlesPaste = (e) => {
         e.preventDefault();
+        // Like an editor that drops a paste it cannot read (on when a test sets window.dropPastes)
+        if (window.dropPastes) return;
+        if (editorSelection) {
+          getSelection().removeAllRanges();
+          getSelection().addRange(editorSelection);
+        }
         insertAtCaret(e.clipboardData.getData('text/plain'));
       };
 
@@ -204,6 +219,35 @@
         document.addEventListener('dragleave', (e) => e.dataTransfer?.types.includes('Files') && (layer.hidden = true));
         document.addEventListener('drop', (e) => e.dataTransfer?.files.length && (layer.hidden = true));
       }
+
+      /** Every message the page sent */
+      window.sent = [];
+      const plain = document.getElementById('plain');
+      const empty = editor.innerHTML;
+      let composer = editor;
+      const sendFrom = (box) => {
+        const text = (box === plain ? plain.value : box.innerText).trim();
+        if (!text) return;
+        window.sent.push(text);
+        if (box === plain) plain.value = '';
+        else editor.innerHTML = empty;
+      };
+      for (const box of [editor, plain]) {
+        box.addEventListener('focus', () => (composer = box));
+        box.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+          e.preventDefault();
+          sendFrom(box);
+        });
+      }
+      // Marked the way each site marks it now, which lib/sites.ts looks for
+      const send = document.getElementById('send');
+      if (location.hostname === 'chatgpt.com') {
+        document.body.dataset.chatgptComposer = '';
+        send.type = 'submit';
+      } else if (location.hostname === 'claude.ai') send.dataset.testid = 'chat-input-send';
+      else send.setAttribute('aria-label', '메시지 보내기');
+      send.onclick = () => sendFrom(composer);
     </script>
   </body>
 </html>
