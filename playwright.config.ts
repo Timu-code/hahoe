@@ -17,6 +17,9 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
+  // Browsers on the CI machines crash now and then (WebKit on macOS, loading the model). A failed test
+  // runs once more there, and the report still lists it as flaky.
+  retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${port}/`,
