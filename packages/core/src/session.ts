@@ -80,11 +80,25 @@ export interface MaskResult {
   spans: MaskedSpan[];
 }
 
+/** A bracketed placeholder in a text: where it is, and its label + number ('이름1' for [이름 1]) */
+export interface PlaceholderAt {
+  start: number;
+  end: number;
+  key: string;
+}
+
+/** Bracketed text in the forms restore() reads back, wherever it is in the text */
+export function findPlaceholders(text: string): PlaceholderAt[] {
+  return [...text.matchAll(/[[［【]\s*([^\s\d[\]［］【】\\]+)\s*(\d+)\s*\\?[\]］】]/gu)].map((m) => ({
+    start: m.index,
+    end: m.index + m[0].length,
+    key: `${m[1]}${Number(m[2])}`,
+  }));
+}
+
 /** Bracketed text in the forms restore() reads back, as label + number ('이름1' for [이름 1]). */
 export function placeholdersIn(text: string): Set<string> {
-  const out = new Set<string>();
-  for (const m of text.matchAll(/[[［【]\s*([^\s\d[\]［］【】\\]+)\s*(\d+)\s*\\?[\]］】]/gu)) out.add(`${m[1]}${Number(m[2])}`);
-  return out;
+  return new Set(findPlaceholders(text).map((p) => p.key));
 }
 
 /**
