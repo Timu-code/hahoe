@@ -10,7 +10,7 @@
   `access_token: …`, `Bearer …`처럼 이름이 붙은 토큰도 가린다.\
   `sk-xxxx`, `your-api-key` 같은 예제용 가짜 키와 해시값은 그대로 둔다.
 
-## [0.5.3](https://github.com/Timu-code/hahoe/releases/tag/v0.5.3) <sub>2026-12-13</sub>
+## [0.5.3](https://github.com/Timu-code/hahoe/releases/tag/v0.5.3) <sub>2026-12-15</sub>
 
 - **문서 파일 열기:** 원문 칸의 파일 열기 버튼이나 끌어다 놓기로 DOCX, HWPX, 텍스트 파일의 글을 꺼내 가린다.\
   Word의 머리글, 각주, 바닥글과 한글의 바탕쪽 글도 읽는다.\
