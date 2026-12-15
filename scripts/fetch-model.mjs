@@ -39,7 +39,7 @@ async function fromMirror(file) {
   const name = basename(file);
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   if (!token) return fetch(`https://github.com/${MIRROR.repo}/releases/download/${MIRROR.tag}/${name}`);
-  // While the repository is private, its release files can only be downloaded through the API (CI passes a token)
+  // With a token (CI passes one), download through the API, which also works for a private repository
   const headers = { authorization: `Bearer ${token}` };
   const release = await fetch(`https://api.github.com/repos/${MIRROR.repo}/releases/tags/${MIRROR.tag}`, { headers });
   if (!release.ok) return release;

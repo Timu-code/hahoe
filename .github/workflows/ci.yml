@@ -1,7 +1,6 @@
 # Test on Windows (the development machine), Linux and macOS on every push.
 # The NER model (14.7 MB) is fetched at a pinned revision and actually run, and the evaluation set is rerun.
-# Actions minutes count against the plan on a private repository (Windows 2x, macOS 10x),
-# so docs-only commits are skipped and a newer push to the same branch cancels the older run.
+# Docs-only commits are skipped, and a newer push to the same branch cancels the older run.
 # Actions are pinned to a commit, since a tag can be moved to other code. The comment names the release.
 name: CI
 
@@ -53,8 +52,8 @@ jobs:
       - name: Fetch the NER model and WASM runtime
         run: npm run fetch-model
         env:
-          # If Hugging Face fails, the script downloads the copy on this repository's releases,
-          # which needs a token while the repository is private
+          # If Hugging Face fails, the script downloads the copy on this repository's releases
+          # through the API, with this token
           GH_TOKEN: ${{ github.token }}
       - name: Test (including the real model)
         run: npm test

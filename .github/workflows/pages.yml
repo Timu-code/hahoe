@@ -1,5 +1,4 @@
 # Deploy the demo page to GitHub Pages on every push to main.
-# GitHub Pro allows Pages on private repositories. The deployed page is public even when the repository is private.
 # Once, before the first deploy: set Settings → Pages → Source to "GitHub Actions". Until then the deploy job fails.
 # Actions are pinned to a commit, as in ci.yml.
 name: Pages
