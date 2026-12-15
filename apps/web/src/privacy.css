@@ -35,7 +35,13 @@
   font-weight: 600;
 }
 
-.doc main > * + :not(h2) {
+.doc h3 {
+  margin-top: 28px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.doc main > * + :not(h2, h3) {
   margin-top: 12px;
 }
 
