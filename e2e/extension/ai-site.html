@@ -25,6 +25,8 @@
     <button id="copy-command" type="button">copy with a command</button>
     <input id="upload" type="file" multiple aria-label="upload" />
     <button id="attach" type="button">attach</button>
+    <input id="picked-back" type="file" aria-label="picked back" />
+    <button id="attach-back" type="button">attach and put back</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -99,8 +101,32 @@
         }
       };
       window.addEventListener('paste', (e) => keep(e.clipboardData?.files), true);
-      window.addEventListener('drop', (e) => keep(e.dataTransfer?.files), true);
+      window.addEventListener(
+        'drop',
+        (e) => {
+          // Like Claude and Gemini: files dropped by a script are not taken, though files put into their
+          // upload input are, and so are files dropped into Claude's upload dialog (window.openUploadBox),
+          // which then closes
+          const box = document.getElementById('upload-box');
+          if (location.hostname !== 'chatgpt.com' && !e.isTrusted && !box?.contains(e.target)) return;
+          keep(e.dataTransfer?.files);
+          box?.remove();
+        },
+        true,
+      );
       document.getElementById('upload').addEventListener('change', (e) => keep(e.target.files));
+      /** Open an upload dialog like Claude's, which is in the page only while it is open */
+      window.openUploadBox = () => {
+        const box = Object.assign(document.createElement('div'), { id: 'upload-box', textContent: 'drop files here' });
+        box.setAttribute('role', 'dialog');
+        box.style.padding = '24px';
+        // A drop target, as the browser drops only where the page asked for it
+        box.addEventListener('dragover', (e) => e.preventDefault());
+        document.body.append(box);
+      };
+      /** Every drag the page heard end, as a drop or a drag leaving, with the number of files in it */
+      window.drags = [];
+      for (const type of ['dragleave', 'drop']) document.addEventListener(type, (e) => window.drags.push(`${type} ${e.dataTransfer?.files.length ?? 0}`));
       // Like sites that open their file picker from an input made for it and never put in the page
       document.getElementById('attach').onclick = () => {
         const input = document.createElement('input');
@@ -108,6 +134,16 @@
         input.onchange = () => keep(input.files);
         input.click();
       };
+      // Like Claude: it takes an input of its own out of the page to open its picker, and puts it back at
+      // once. It hears the input's change where it hears all events, not on the input.
+      document.getElementById('attach-back').onclick = () => {
+        const input = document.getElementById('picked-back');
+        const [parent, next] = [input.parentNode, input.nextSibling];
+        input.remove();
+        input.showPicker();
+        parent.insertBefore(input, next);
+      };
+      document.addEventListener('change', (e) => e.target.id === 'picked-back' && keep(e.target.files));
 
       const editor = document.getElementById('editor');
       const insertAtCaret = (text) => {
@@ -151,13 +187,22 @@
         });
       }
 
+      if (location.hostname === 'gemini.google.com') document.getElementById('upload').className = 'hidden-file-input';
       if (location.hostname === 'chatgpt.com') {
         editor.className = 'ProseMirror';
         editor.addEventListener('paste', handlesPaste);
       } else if (location.hostname === 'claude.ai') {
         editor.className = 'tiptap ProseMirror';
         editor.innerHTML = '<p><br></p>';
+        document.getElementById('upload').dataset.testid = 'file-upload';
         editor.addEventListener('paste', handlesPaste);
+        // Its "drop here" layer, shown while files are dragged over the page. It goes at a drop with
+        // files in it, or when a drag leaves with files in it.
+        const layer = Object.assign(document.createElement('div'), { id: 'drop-layer', textContent: 'drop files here', hidden: true });
+        document.body.append(layer);
+        document.addEventListener('dragenter', (e) => e.dataTransfer?.types.includes('Files') && (layer.hidden = false));
+        document.addEventListener('dragleave', (e) => e.dataTransfer?.types.includes('Files') && (layer.hidden = true));
+        document.addEventListener('drop', (e) => e.dataTransfer?.files.length && (layer.hidden = true));
       }
     </script>
   </body>
