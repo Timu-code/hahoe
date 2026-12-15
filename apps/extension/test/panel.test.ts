@@ -47,6 +47,15 @@ describe('maskDraft', () => {
     expect(draft.session.entries.map((e) => e.type)).toEqual(['NAME']);
   });
 
+  it('masks the types chosen in part only after what stays visible', () => {
+    const address = '서울 마포구 월드컵북로 396로 와 주세요';
+    const s: Span = { start: 0, end: 16, type: 'ADDRESS', source: 'model', score: 0.9 };
+    expect(maskDraft(address, [s], { ...choices(), partial: new Set(['ADDRESS']) }, new MaskSession(ko)).masked).toBe(
+      '서울 마포구 [주소1]로 와 주세요',
+    );
+    expect(maskDraft(address, [s], choices(), new MaskSession(ko)).masked).toBe('[주소1]로 와 주세요');
+  });
+
   it('keeps placeholders from earlier copies', () => {
     const committed = maskDraft(text, spans, choices(), new MaskSession(ko)).session;
     const next = '박민준과 김철수';

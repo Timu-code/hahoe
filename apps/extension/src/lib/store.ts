@@ -7,12 +7,12 @@
  *   user chose to keep them on this device.
  */
 import { browser } from 'wxt/browser';
-import { MaskSession, type Entry } from '@hahoe/core';
+import { MaskSession, type Mapping } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
 import type { SettingsValues } from './settings-file';
 
 interface SessionData {
-  mapping: Entry[];
+  mapping: Mapping;
   dictionary: string;
 }
 
@@ -39,6 +39,8 @@ interface LocalData {
   offSites: string[];
   /** Types masked by default, for the panel and for pastes alike */
   enabledTypes: string[];
+  /** Types masked in part only (PARTIAL_TYPES): an address down to its district, a birth date but its year */
+  partialTypes: string[];
 }
 
 const session = <K extends keyof SessionData>(key: K) =>
@@ -46,8 +48,8 @@ const session = <K extends keyof SessionData>(key: K) =>
 const local = <K extends keyof LocalData>(key: K) =>
   browser.storage.local.get(key) as Promise<Partial<Pick<LocalData, K>>>;
 
-export const getMapping = async () => MaskSession.fromEntries(ko, (await session('mapping')).mapping ?? []);
-export const setMapping = (s: MaskSession) => browser.storage.session.set({ mapping: s.entries } satisfies Partial<SessionData>);
+export const getMapping = async () => MaskSession.fromMapping(ko, (await session('mapping')).mapping);
+export const setMapping = (s: MaskSession) => browser.storage.session.set({ mapping: s.toMapping() } satisfies Partial<SessionData>);
 
 export const getKeepDictionary = async () => (await local('keepDictionary')).keepDictionary === true;
 
@@ -86,6 +88,10 @@ export const getEnabledTypes = async (): Promise<ReadonlySet<string>> => {
 export const setEnabledTypes = (types: Iterable<string>) =>
   browser.storage.local.set({ enabledTypes: [...types] } satisfies Partial<LocalData>);
 
+export const getPartialTypes = async (): Promise<ReadonlySet<string>> => new Set((await local('partialTypes')).partialTypes ?? []);
+export const setPartialTypes = (types: Iterable<string>) =>
+  browser.storage.local.set({ partialTypes: [...types] } satisfies Partial<LocalData>);
+
 /** The AI sites Hahoe is turned off on */
 export const getOffSites = async (): Promise<ReadonlySet<string>> => new Set((await local('offSites')).offSites ?? []);
 
@@ -122,6 +128,7 @@ const SETTINGS: (keyof LocalData)[] = [
   'sendCheck',
   'offSites',
   'enabledTypes',
+  'partialTypes',
 ];
 
 export const resetSettings = () => browser.storage.local.remove(SETTINGS);
@@ -129,11 +136,12 @@ export const resetSettings = () => browser.storage.local.remove(SETTINGS);
 /** The settings as they apply now, for a settings file. The words always masked go in only when asked. */
 export async function getSettings(withWords: boolean): Promise<SettingsValues> {
   const switches = await Promise.all((Object.keys(SWITCH_DEFAULTS) as Switch[]).map(async (k) => [k, await getSwitch(k)] as const));
-  const [offSites, enabledTypes] = await Promise.all([getOffSites(), getEnabledTypes()]);
+  const [offSites, enabledTypes, partialTypes] = await Promise.all([getOffSites(), getEnabledTypes(), getPartialTypes()]);
   return {
     ...Object.fromEntries(switches),
     offSites: [...offSites],
     enabledTypes: [...enabledTypes],
+    partialTypes: [...partialTypes],
     ...(withWords ? { dictionary: await getDictionary() } : {}),
   };
 }
@@ -160,7 +168,7 @@ export function onSettingsChange(cb: () => void): void {
 /** Call back with the new mapping whenever it changes, from any part of the extension. */
 export function onMappingChange(cb: (s: MaskSession) => void): void {
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === 'session' && changes.mapping) cb(MaskSession.fromEntries(ko, (changes.mapping.newValue as Entry[]) ?? []));
+    if (area === 'session' && changes.mapping) cb(MaskSession.fromMapping(ko, changes.mapping.newValue));
   });
 }
 

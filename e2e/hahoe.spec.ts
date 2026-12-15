@@ -372,6 +372,28 @@ test('says what the closed options hold and goes back to the default kinds', asy
   await expect(page.getByRole('checkbox', { name: '주민번호' })).toBeFocused();
 });
 
+test('masks a birth date in part once asked, and restores an answer that names it in English', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await page.fill('#source', '생년월일: 1990년 3월 5일');
+  await expect(page.locator('#masked')).toHaveValue('생년월일: [생년월일1]');
+
+  await page.locator('.options summary').click();
+  const partial = page.getByRole('group', { name: '일부만 가리기' });
+  await partial.getByRole('checkbox', { name: '생년월일은 태어난 해 남기기' }).check();
+  await expect(page.locator('#masked')).toHaveValue('생년월일: 1990년 [생년월일1]');
+  // Masking in part means nothing for a kind that is not masked
+  await page.getByRole('checkbox', { name: '생년월일', exact: true }).uncheck();
+  await expect(partial.getByRole('checkbox', { name: '생년월일은 태어난 해 남기기' })).toBeDisabled();
+  await page.getByRole('checkbox', { name: '생년월일', exact: true }).check();
+
+  await page.click('#copy-masked');
+  await page.fill('#answer', 'Born on 1990년 [BIRTHDATE1], or [생년월일1]');
+  await expect(page.locator('#restored')).toHaveValue('Born on 1990년 3월 5일, or 3월 5일');
+  await page.getByRole('button', { name: '기본값으로 되돌리기' }).click();
+  await expect(partial.getByRole('checkbox', { name: '생년월일은 태어난 해 남기기' })).not.toBeChecked();
+});
+
 test('explains the detection status in a tooltip that Escape closes', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);

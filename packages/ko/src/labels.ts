@@ -84,5 +84,20 @@ export const DEFAULT_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 export function label(type: string): string {
-  return LABELS[type] ?? '비공개';
+  return (Object.hasOwn(LABELS, type) && LABELS[type]) || '비공개';
+}
+
+/**
+ * Name for placeholders written in English (#26): the type itself, [NAME1], [CARD_NUMBER1]. The words
+ * always masked, and any type without a name, are PRIVATE, as they are 비공개 in Korean.
+ */
+export function englishLabel(type: string): string {
+  return type !== 'CUSTOM' && Object.hasOwn(LABELS, type) ? type : 'PRIVATE';
+}
+
+/** Every name restore() reads for a type: Korean, then English */
+export function labels(type: string): readonly string[] {
+  const ko = label(type);
+  const en = englishLabel(type);
+  return ko === en ? [ko] : [ko, en];
 }

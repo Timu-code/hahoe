@@ -1,9 +1,48 @@
 import type { LanguagePack, Span } from './types';
 
+/** One value in the mapping: the n-th placeholder of its type */
 export interface Entry {
-  tag: string;
-  original: string;
   type: string;
+  /** Number in the placeholder, counted per type from 1 */
+  n: number;
+  original: string;
+}
+
+/** An entry with its placeholder as written in the text now, e.g. [이름1] */
+export interface TaggedEntry extends Entry {
+  tag: string;
+}
+
+/**
+ * The mapping as it is stored. It holds types and numbers, not placeholders, so a mapping made in one
+ * language still restores placeholders written in another.
+ */
+export interface Mapping {
+  format: 'hahoe-mapping';
+  version: 1;
+  entries: Entry[];
+}
+
+/** Label + number as placeholdersIn() returns them, lowercased so [NAME1] and [Name1] are the same */
+const keyOf = (label: string, n: number) => `${label.toLowerCase()}${n}`;
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+/** The entries of a stored mapping, or of the array of { tag, original, type } that versions up to 0.6 stored */
+function storedEntries(data: unknown): Entry[] {
+  if (isRecord(data) && data.format === 'hahoe-mapping' && data.version === 1 && Array.isArray(data.entries)) {
+    return data.entries.filter(
+      (e): e is Entry =>
+        isRecord(e) && typeof e.type === 'string' && typeof e.original === 'string' && Number.isSafeInteger(e.n) && (e.n as number) > 0,
+    );
+  }
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((e) => {
+    if (!isRecord(e) || typeof e.tag !== 'string' || typeof e.type !== 'string' || typeof e.original !== 'string') return [];
+    // The label ends at the last non-digit, so there is one way to split a tag: linear even on a broken one
+    const n = Number(/^\[.*\D(\d+)\]$/u.exec(e.tag)?.[1]);
+    return Number.isSafeInteger(n) && n > 0 ? [{ type: e.type, n, original: e.original }] : [];
+  });
 }
 
 /**
@@ -12,61 +51,80 @@ export interface Entry {
  * which also lives in memory and is cleared when the browser closes.
  */
 export class MaskSession {
-  private readonly byTag = new Map<string, Entry>();
-  private readonly byValue = new Map<string, string>();
+  private readonly list: TaggedEntry[] = [];
+  /** By every label + number restore() reads for an entry (keyOf) */
+  private readonly byKey = new Map<string, TaggedEntry>();
+  private readonly byValue = new Map<string, TaggedEntry>();
+  /** Highest number given to each type */
   private readonly counters = new Map<string, number>();
 
   constructor(readonly pack: LanguagePack) {}
 
-  /** Rebuild a mapping from its entries. New placeholders continue after the highest number of each label. */
-  static fromEntries(pack: LanguagePack, entries: readonly Entry[]): MaskSession {
+  /**
+   * Rebuild a mapping as toMapping() stored it, or as older versions did. Entries that are not well
+   * formed are left out, and anything else gives an empty mapping. New placeholders continue after the
+   * highest number of each type.
+   */
+  static fromMapping(pack: LanguagePack, data: unknown): MaskSession {
     const session = new MaskSession(pack);
-    for (const e of entries) {
-      session.byTag.set(e.tag, { ...e });
-      session.byValue.set(`${e.type}\u0000${e.original}`, e.tag);
-      // The label ends at the last non-digit, so there is one way to split a tag: linear even on a broken one
-      const m = /^\[(.*\D)(\d+)\]$/u.exec(e.tag);
-      if (m) session.counters.set(m[1]!, Math.max(session.counters.get(m[1]!) ?? 0, Number(m[2])));
+    for (const e of storedEntries(data)) {
+      const taken = session.labelsOf(e.type).some((l) => session.byKey.has(keyOf(l, e.n)));
+      if (!taken && !session.byValue.has(`${e.type}\u0000${e.original}`)) session.add(e.type, e.n, e.original);
     }
     return session;
   }
 
+  toMapping(): Mapping {
+    return { format: 'hahoe-mapping', version: 1, entries: this.list.map(({ type, n, original }) => ({ type, n, original })) };
+  }
+
+  /** Every name restore() reads for a type, in each language */
+  labelsOf(type: string): readonly string[] {
+    return this.pack.labels?.(type) ?? [this.pack.label(type)];
+  }
+
+  private add(type: string, n: number, original: string): TaggedEntry {
+    const entry = { type, n, original, tag: `[${this.pack.label(type)}${n}]` };
+    this.list.push(entry);
+    this.byValue.set(`${type}\u0000${original}`, entry);
+    for (const l of this.labelsOf(type)) if (!this.byKey.has(keyOf(l, n))) this.byKey.set(keyOf(l, n), entry);
+    this.counters.set(type, Math.max(this.counters.get(type) ?? 0, n));
+    return entry;
+  }
+
   /**
    * Placeholder for a value. A new placeholder skips the numbers in `taken` (label + number, as
-   * placeholdersIn returns them), so it never looks like one that is already in the text.
+   * placeholdersIn returns them) under any name of its type, so it never looks like one that is already
+   * in the text, in whatever language that one was written.
    */
   tagFor(original: string, type: string, taken: ReadonlySet<string> = new Set()): string {
-    const key = `${type}\u0000${original}`;
-    const found = this.byValue.get(key);
-    if (found) return found;
-    const label = this.pack.label(type);
-    let n = this.counters.get(label) ?? 0;
+    const found = this.byValue.get(`${type}\u0000${original}`);
+    if (found) return found.tag;
+    const labels = this.labelsOf(type);
+    // Two types can share a name (an unknown type falls back to that of the words always masked)
+    const current = this.pack.label(type);
+    let n = this.counters.get(type) ?? 0;
     do n++;
-    while (taken.has(`${label}${n}`));
-    this.counters.set(label, n);
-    const tag = `[${label}${n}]`;
-    this.byValue.set(key, tag);
-    this.byTag.set(tag, { tag, original, type });
-    return tag;
+    while (labels.some((l) => taken.has(keyOf(l, n))) || this.byKey.has(keyOf(current, n)));
+    return this.add(type, n, original).tag;
   }
 
-  lookup(label: string, n: number): Entry | undefined {
-    return this.byTag.get(`[${label}${n}]`);
+  /** The entry a placeholder stands for, by any name of its type and in any case */
+  lookup(label: string, n: number): TaggedEntry | undefined {
+    return this.byKey.get(keyOf(label, n));
   }
 
-  get entries(): Entry[] {
-    return [...this.byTag.values()];
+  get entries(): TaggedEntry[] {
+    return [...this.list];
   }
 
   get size(): number {
-    return this.byTag.size;
+    return this.list.length;
   }
 
   clone(): MaskSession {
     const copy = new MaskSession(this.pack);
-    for (const [k, v] of this.byTag) copy.byTag.set(k, { ...v });
-    for (const [k, v] of this.byValue) copy.byValue.set(k, v);
-    for (const [k, v] of this.counters) copy.counters.set(k, v);
+    for (const e of this.list) copy.add(e.type, e.n, e.original);
     return copy;
   }
 }
@@ -80,7 +138,7 @@ export interface MaskResult {
   spans: MaskedSpan[];
 }
 
-/** A bracketed placeholder in a text: where it is, and its label + number ('이름1' for [이름 1]) */
+/** A bracketed placeholder in a text: where it is, and its label + number, lowercased ('이름1' for [이름 1], 'name1' for [NAME1]) */
 export interface PlaceholderAt {
   start: number;
   end: number;
@@ -92,20 +150,28 @@ export function findPlaceholders(text: string): PlaceholderAt[] {
   return [...text.matchAll(/[[［【]\s*([^\s\d[\]［］【】\\]+)\s*(\d+)\s*\\?[\]］】]/gu)].map((m) => ({
     start: m.index,
     end: m.index + m[0].length,
-    key: `${m[1]}${Number(m[2])}`,
+    key: keyOf(m[1]!, Number(m[2])),
   }));
 }
 
-/** Bracketed text in the forms restore() reads back, as label + number ('이름1' for [이름 1]). */
+/** Bracketed text in the forms restore() reads back, as label + number, lowercased ('이름1' for [이름 1]). */
 export function placeholdersIn(text: string): Set<string> {
   return new Set(findPlaceholders(text).map((p) => p.key));
+}
+
+export interface MaskOptions {
+  /**
+   * Types masked in part only: the start of each value that the language pack's visiblePart() names
+   * stays as it is, e.g. 서울 마포구 [주소1]. The returned spans start after it.
+   */
+  partial?: ReadonlySet<string>;
 }
 
 /**
  * Replace each span with a placeholder. Numbers follow the order of appearance in the text and skip
  * placeholders the text already holds, so restoring cannot mix the two up.
  */
-export function mask(text: string, spans: readonly Span[], session: MaskSession): MaskResult {
+export function mask(text: string, spans: readonly Span[], session: MaskSession, options: MaskOptions = {}): MaskResult {
   const taken = placeholdersIn(text);
   const sorted = [...spans].sort((a, b) => a.start - b.start);
   let out = '';
@@ -113,10 +179,16 @@ export function mask(text: string, spans: readonly Span[], session: MaskSession)
   const used: MaskedSpan[] = [];
   for (const s of sorted) {
     if (s.start < pos) continue; // overlaps should already be resolved by mergeSpans
-    const tag = session.tagFor(text.slice(s.start, s.end), s.type, taken);
-    out += text.slice(pos, s.start) + tag;
+    let start = s.start;
+    if (options.partial?.has(s.type)) {
+      const keep = session.pack.visiblePart?.(s.type, text.slice(s.start, s.end)) ?? 0;
+      // All of the value staying visible would mask nothing: then it is masked whole
+      if (keep > 0 && keep < s.end - s.start) start += keep;
+    }
+    const tag = session.tagFor(text.slice(start, s.end), s.type, taken);
+    out += text.slice(pos, start) + tag;
     pos = s.end;
-    used.push({ ...s, tag });
+    used.push({ ...s, start, tag });
   }
   return { masked: out + text.slice(pos), spans: used };
 }
@@ -146,15 +218,17 @@ export interface Restoration {
 
 /**
  * Where restore() puts values back. Also matches forms the AI rewrote ([이름 1], 【이름1】, ［이름1］),
- * and Markdown that escapes the brackets (\[이름1\]), which is what ChatGPT's copy button writes.
+ * Markdown that escapes the brackets (\[이름1\]), which is what ChatGPT's copy button writes, and the
+ * names of other languages in any case ([NAME1], [Name 1]).
  */
 export function restorations(text: string, session: MaskSession): { found: Restoration[]; unknown: string[] } {
   const found: Restoration[] = [];
   const unknown: string[] = [];
-  const labels = [...new Set(session.entries.map((e) => session.pack.label(e.type)))];
+  const labels = [...new Set(session.entries.flatMap((e) => session.labelsOf(e.type)))];
   if (labels.length === 0) return { found, unknown };
   labels.sort((a, b) => b.length - a.length);
-  const re = new RegExp(`\\\\?[\\[［【]\\s*(${labels.map(escapeRe).join('|')})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'gu');
+  // Any case: an AI may write [Name1] for [NAME1]
+  const re = new RegExp(`\\\\?[\\[［【]\\s*(${labels.map(escapeRe).join('|')})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'giu');
   for (let m = re.exec(text); m; m = re.exec(text)) {
     const entry = session.lookup(m[1]!, Number(m[2]));
     if (!entry) {

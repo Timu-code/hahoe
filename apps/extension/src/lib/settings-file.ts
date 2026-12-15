@@ -2,6 +2,8 @@
  * The settings as a file, to move them to another browser or device. It holds settings only, and
  * the words always masked only when the user asks for them: never the mapping or any pasted text.
  */
+import { PARTIAL_TYPES } from '@hahoe/ko';
+
 export interface SettingsValues {
   autoMask?: boolean;
   autoRestore?: boolean;
@@ -12,6 +14,7 @@ export interface SettingsValues {
   sendCheck?: boolean;
   offSites?: string[];
   enabledTypes?: string[];
+  partialTypes?: string[];
   dictionary?: string;
 }
 
@@ -47,6 +50,8 @@ export function fromSettingsFile(text: string, known: { sites: readonly string[]
   const types = pick(s.enabledTypes, known.types);
   // The words always masked have no box of their own: they are off when the field is empty
   if (types) out.enabledTypes = [...new Set([...types, 'CUSTOM'])];
+  const partial = pick(s.partialTypes, PARTIAL_TYPES);
+  if (partial) out.partialTypes = partial;
   if (typeof s.dictionary === 'string') out.dictionary = s.dictionary;
   return out;
 }

@@ -105,8 +105,8 @@ function serial<T>(change: () => Promise<T>): Promise<T> {
  */
 function commit(text: string, spans: readonly Span[]): Promise<{ masked: string; marks: [number, number][]; spans: MaskedSpan[] }> {
   return serial(async () => {
-    const session = await store.getMapping();
-    const r = mask(text, spans, session);
+    const [session, partial] = await Promise.all([store.getMapping(), store.getPartialTypes()]);
+    const r = mask(text, spans, session, { partial });
     await store.setMapping(session);
     return { masked: r.masked, marks: markRanges(r.spans), spans: r.spans };
   });

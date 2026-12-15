@@ -7,6 +7,13 @@ const pack: LanguagePack = {
   defaultTypes: new Set(['NAME', 'PHONE']),
 };
 
+/** The same names, also in English, and the year of a birth date left visible when masked in part */
+const both: LanguagePack = {
+  ...pack,
+  labels: (t) => [pack.label(t), ({ NAME: 'NAME', PHONE: 'PHONE' })[t] ?? 'PRIVATE'],
+  visiblePart: (t, v) => (t === 'BIRTHDATE' ? (/^\d{4}년 /u.exec(v)?.[0].length ?? 0) : 0),
+};
+
 const span = (start: number, end: number, type: string, source: Span['source'], score = 0.9): Span => ({
   start,
   end,
@@ -92,23 +99,84 @@ describe('mask · restore', () => {
     });
   });
 
-  it('rebuilds a mapping from its entries and keeps numbering after them', () => {
+  it('rebuilds a mapping from what it stored and keeps numbering after it', () => {
     const first = new MaskSession(pack);
     mask(text, spans, first);
-    const rebuilt = MaskSession.fromEntries(pack, JSON.parse(JSON.stringify(first.entries)));
+    const stored = JSON.parse(JSON.stringify(first.toMapping()));
+    expect(stored).toEqual({
+      format: 'hahoe-mapping',
+      version: 1,
+      entries: [
+        { type: 'NAME', n: 1, original: '홍길동' },
+        { type: 'PHONE', n: 1, original: '010-1234-5678' },
+      ],
+    });
+    const rebuilt = MaskSession.fromMapping(pack, stored);
     expect(rebuilt.entries).toEqual(first.entries);
     expect(restore('[이름1]에게 [전화1]로', rebuilt).text).toBe('홍길동에게 010-1234-5678로');
     const next = mask('김철수와 홍길동', [span(0, 3, 'NAME', 'model'), span(5, 8, 'NAME', 'model')], rebuilt);
     expect(next.masked).toBe('[이름2]와 [이름1]');
   });
 
-  it('reads the numbers of saved placeholders in time that grows with their length only', () => {
-    // A broken one could be split into label and number in many ways, which took quadratic time
+  it('reads the mapping older versions stored, in time that grows with its length only', () => {
+    // A broken placeholder could be split into label and number in many ways, which took quadratic time
     const broken = { tag: `[이름${'9'.repeat(100_000)}`, original: '김', type: 'NAME' };
     const started = performance.now();
-    const rebuilt = MaskSession.fromEntries(pack, [broken, { tag: '[이름7]', original: '홍길동', type: 'NAME' }]);
+    const rebuilt = MaskSession.fromMapping(pack, [broken, { tag: '[이름7]', original: '홍길동', type: 'NAME' }]);
     expect(performance.now() - started).toBeLessThan(1000);
+    expect(rebuilt.toMapping().entries).toEqual([{ type: 'NAME', n: 7, original: '홍길동' }]);
     expect(mask('김철수', [span(0, 3, 'NAME', 'model')], rebuilt).masked).toBe('[이름8]');
+  });
+
+  it('leaves out stored entries that are not well formed, and reads anything else as empty', () => {
+    const entries = [
+      { type: 'NAME', n: 1, original: '홍길동' },
+      { type: 'NAME', n: 1, original: '김철수' },
+      { type: 'NAME', n: 0, original: '이영희' },
+      { type: 'NAME', n: '2', original: '박민준' },
+      { type: 'PHONE', n: 2, original: 3 },
+    ];
+    const rebuilt = MaskSession.fromMapping(pack, { format: 'hahoe-mapping', version: 1, entries });
+    expect(rebuilt.toMapping().entries).toEqual([{ type: 'NAME', n: 1, original: '홍길동' }]);
+    for (const data of [null, undefined, 'x', {}, { format: 'hahoe-mapping', version: 2, entries }]) {
+      expect(MaskSession.fromMapping(pack, data).size).toBe(0);
+    }
+  });
+
+  it('restores placeholders written in another language, in any case', () => {
+    const session = new MaskSession(both);
+    mask(text, spans, session);
+    expect(restore('[NAME1], [name 1], [Phone1]와 [이름1]', session).text).toBe('홍길동, 홍길동, 010-1234-5678와 홍길동');
+    expect(restore('[NAME2]', session)).toEqual({ text: '[NAME2]', restored: 0, unknown: ['[NAME2]'] });
+  });
+
+  it('skips numbers the text already holds in any language', () => {
+    const session = new MaskSession(both);
+    expect(mask('[NAME1]와 홍길동', [span(9, 12, 'NAME', 'model')], session).masked).toBe('[NAME1]와 [이름2]');
+    expect(placeholdersIn('[NAME1] [Name 2]')).toEqual(new Set(['name1', 'name2']));
+  });
+
+  it('numbers types that share a name apart, so each placeholder stands for one value', () => {
+    const session = new MaskSession(pack);
+    const r = mask('갑을', [span(0, 1, 'CUSTOM', 'user'), span(1, 2, 'UNKNOWN', 'model')], session);
+    expect(r.masked).toBe('[비공개1][비공개2]');
+    expect(restore('[비공개2] [비공개1]', MaskSession.fromMapping(pack, session.toMapping())).text).toBe('을 갑');
+  });
+
+  it('masks only the part after what the pack leaves visible, for the types asked', () => {
+    const birth = '1990년 3월 5일생 홍길동';
+    const spans = [span(0, 11, 'BIRTHDATE', 'model'), span(13, 16, 'NAME', 'model')];
+    const session = new MaskSession(both);
+    const r = mask(birth, spans, session, { partial: new Set(['BIRTHDATE', 'NAME']) });
+    expect(r.masked).toBe('1990년 [비공개1]생 [이름1]');
+    expect(r.spans.map((s) => [s.start, s.end, s.tag])).toEqual([
+      [6, 11, '[비공개1]'],
+      [13, 16, '[이름1]'],
+    ]);
+    expect(restore('1990년 [비공개1]', session).text).toBe('1990년 3월 5일');
+    // Without the option, or when the visible part would be all of it, the value is masked whole
+    expect(mask(birth, spans, new MaskSession(both)).masked).toBe('[비공개1]생 [이름1]');
+    expect(mask('1990년 ', [span(0, 6, 'BIRTHDATE', 'model')], new MaskSession(both), { partial: new Set(['BIRTHDATE']) }).masked).toBe('[비공개1]');
   });
 
   it('escapes the values it puts back when asked, for HTML', () => {

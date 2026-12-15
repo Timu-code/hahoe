@@ -73,10 +73,11 @@
   let failed = $state(false);
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   const overrides = new SvelteMap<string, boolean>();
+  const partial = new SvelteSet<string>();
   /** The stored mapping, shared with paste masking on AI sites */
   let committed = $state.raw(new MaskSession(ko));
 
-  const draft = $derived(maskDraft(scanned, spans, { enabled, overrides }, committed));
+  const draft = $derived(maskDraft(scanned, spans, { enabled, overrides, partial }, committed));
   const segs = $derived(segments(scanned, spans, { enabled, overrides }));
   const restored = $derived(restoreAnswer(answer, committed, draft.session));
   const note = $derived(maskedNote(scanning, modelState, failed, !source.trim()));
@@ -237,11 +238,12 @@
   let choiceLoads = 0;
   async function loadChoices() {
     const id = ++choiceLoads;
-    const [words, types, restore, off] = await Promise.all([
+    const [words, types, restore, off, partly] = await Promise.all([
       store.getDictionary(),
       store.getEnabledTypes(),
       store.getSwitch('autoRestore'),
       store.getOffSites(),
+      store.getPartialTypes(),
     ]);
     if (id !== choiceLoads) return; // a later load has started
     autoRestore = restore;
@@ -253,6 +255,8 @@
     for (const t of types) enabled.add(t);
     // No box for the words always masked any more, so a choice stored before cannot hide them
     enabled.add('CUSTOM');
+    partial.clear();
+    for (const t of partly) partial.add(t);
     if (wordsChanged && source.trim()) onEdit();
   }
 

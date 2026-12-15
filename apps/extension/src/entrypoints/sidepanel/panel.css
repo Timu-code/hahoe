@@ -618,6 +618,20 @@ input[type='text']:focus {
   margin: 0;
 }
 
+/* Choices that are sentences, one to a row */
+.type-grid.wide {
+  grid-template-columns: 1fr;
+}
+
+.type-grid label:has(input:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+
+.type-group .hint {
+  margin: 4px 0 0;
+}
+
 /* Lined up with the boxes above it; the padding is the ghost button's own */
 .types-default {
   margin: -4px 0 12px -12px;
