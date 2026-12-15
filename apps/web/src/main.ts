@@ -20,7 +20,19 @@ import {
   type MaskedFile,
   type Unreadable,
 } from '@hahoe/files';
-import { createKoRuleDetector, DEFAULT_TYPES, ko, label, LABELS, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+import {
+  createKoRuleDetector,
+  DEFAULT_TYPES,
+  ko,
+  label,
+  labels,
+  LABELS,
+  PARTIAL_HINT,
+  PARTIAL_LABELS,
+  PARTIAL_TYPES,
+  TYPE_GROUPS,
+  TYPE_HINTS,
+} from '@hahoe/ko';
 import { isAppScreen, setUpAppScreen } from './app-screen';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
@@ -92,7 +104,7 @@ let modelState: 'loading' | 'ready' | 'failed' | 'off' = 'loading';
 let modelStop: AbortController | null = null;
 let scanning = false;
 /** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
-let committed = MaskSession.fromEntries(ko, savedMapping());
+let committed = MaskSession.fromMapping(ko, savedMapping());
 /** Mapping behind the masked text on screen, not yet fixed */
 let pending = committed.clone();
 /**
@@ -106,6 +118,8 @@ let opened: (DocumentFile & { text: string }) | null = null;
 /** A masked copy of it is being made */
 let saving = false;
 const enabledTypes = new Set(DEFAULT_TYPES);
+/** Types masked in part only: none until the user picks them */
+const partialTypes = new Set<string>();
 /** Per-value on/off choices the user clicked. Key: type + value */
 const overrides = new Map<string, boolean>();
 let runId = 0;
@@ -256,12 +270,12 @@ function render() {
   els.count.textContent = spans.length ? `${spans.length}곳 중 ${on}곳 가림` : '';
 
   pending = committed.clone();
-  els.masked.value = mask(text, spans.filter((s) => isOn(text, s)), pending).masked;
+  els.masked.value = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes }).masked;
   renderRestore();
 }
 
-/** Labels Hahoe writes in placeholders ([이름1], [비공개1]) */
-const ourLabels = new Set([...Object.values(LABELS), label('CUSTOM')]);
+/** Names Hahoe writes in placeholders, in any language and lowercased as placeholdersIn() gives them ([이름1], [NAME1], [비공개1]) */
+const ourLabels = new Set([...Object.keys(LABELS), 'CUSTOM'].flatMap((t) => labels(t)).map((l) => l.toLowerCase()));
 /** Whether text holds Hahoe's placeholders, as an AI answer to masked text does */
 const holdsPlaceholders = (text: string) =>
   [...placeholdersIn(text)].some((p) => ourLabels.has(p.replace(/\d+$/, '')));
@@ -312,7 +326,7 @@ function renderMapping() {
 function commitSession() {
   committed = pending;
   pending = committed.clone();
-  saveMapping(committed.entries);
+  saveMapping(committed.toMapping());
   renderMapping();
   renderRestore();
 }
@@ -347,35 +361,49 @@ function toggleSpan(target: EventTarget | null) {
 }
 
 const typeBoxes = new Map<string, HTMLInputElement>();
+const partialBoxes = new Map<string, HTMLInputElement>();
+
+/** A box per type that adds it to the set or takes it out */
+function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>, text: string, hint?: string) {
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = set.has(t);
+  box.addEventListener('change', () => {
+    if (box.checked) set.add(t);
+    else set.delete(t);
+    syncOptions();
+    render();
+  });
+  boxes.set(t, box);
+  const lab = document.createElement('label');
+  lab.append(box, text);
+  if (hint) lab.title = hint;
+  return lab;
+}
 
 /** One set of boxes per group, so assistive tech reads the group's name with each box */
+function typeGroup(title: string, labels: HTMLElement[], wide = false) {
+  const group = document.createElement('fieldset');
+  group.className = 'type-group';
+  const legend = document.createElement('legend');
+  legend.textContent = title;
+  const grid = document.createElement('div');
+  grid.className = wide ? 'type-grid wide' : 'type-grid';
+  grid.append(...labels);
+  group.append(legend, grid);
+  return group;
+}
+
 function buildTypeOptions() {
   for (const [title, types] of TYPE_GROUPS) {
-    const group = document.createElement('fieldset');
-    group.className = 'type-group';
-    const legend = document.createElement('legend');
-    legend.textContent = title;
-    const grid = document.createElement('div');
-    grid.className = 'type-grid';
-    for (const t of types) {
-      const box = document.createElement('input');
-      box.type = 'checkbox';
-      box.checked = enabledTypes.has(t);
-      box.addEventListener('change', () => {
-        if (box.checked) enabledTypes.add(t);
-        else enabledTypes.delete(t);
-        syncOptions();
-        render();
-      });
-      typeBoxes.set(t, box);
-      const lab = document.createElement('label');
-      lab.append(box, label(t));
-      if (TYPE_HINTS[t]) lab.title = TYPE_HINTS[t];
-      grid.append(lab);
-    }
-    group.append(legend, grid);
-    els.types.append(group);
+    els.types.append(typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, label(t), TYPE_HINTS[t]))));
   }
+  const partial = typeGroup('일부만 가리기', PARTIAL_TYPES.map((t) => typeBox(t, partialTypes, partialBoxes, PARTIAL_LABELS[t]!)), true);
+  const hint = document.createElement('p');
+  hint.className = 'hint';
+  hint.textContent = PARTIAL_HINT;
+  partial.append(hint);
+  els.types.append(partial);
 }
 
 /** The closed options still say what they hold, and the way back to the defaults shows once they differ */
@@ -384,7 +412,9 @@ function syncOptions() {
   const words = dictionaryWords().length;
   const masked = words ? `${on}종류와 말 ${words}개 가림` : `${on}종류 가림`;
   els.optionsMeta.textContent = els.useModel.checked ? masked : `${masked}, 탐지 모델 끔`;
-  els.typesDefault.hidden = [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+  els.typesDefault.hidden = partialTypes.size === 0 && [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+  // Masking a type in part means nothing while it is not masked
+  for (const [t, box] of partialBoxes) box.disabled = !enabledTypes.has(t);
 }
 
 els.typesDefault.addEventListener('click', () => {
@@ -393,6 +423,8 @@ els.typesDefault.addEventListener('click', () => {
     if (box.checked) enabledTypes.add(t);
     else enabledTypes.delete(t);
   }
+  for (const box of partialBoxes.values()) box.checked = false;
+  partialTypes.clear();
   syncOptions();
   render();
   // The button hides itself, so focus goes back to the list it changed
@@ -609,7 +641,7 @@ function download(file: { name: string; type: string; bytes: Uint8Array<ArrayBuf
 async function saveMaskedFile() {
   if (!opened || scanning || saving || scanned !== opened.text) return;
   const text = scanned;
-  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending);
+  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes });
   saving = true;
   syncCopyButtons();
   try {
@@ -707,7 +739,7 @@ els.source.addEventListener('drop', (e) => {
 });
 function resetMapping() {
   committed = new MaskSession(ko);
-  saveMapping([]);
+  saveMapping(committed.toMapping());
   overrides.clear();
   els.answer.value = '';
   noteAnswer('');
@@ -738,7 +770,7 @@ els.resetNo.addEventListener('click', closeResetConfirm);
 // Only the installed app offers to keep the mapping; a browser tab keeps it in memory only
 els.keepWrap.hidden = !installed();
 els.keep.checked = keepOn();
-els.keep.addEventListener('change', () => setKeep(els.keep.checked, committed.entries));
+els.keep.addEventListener('change', () => setKeep(els.keep.checked, committed.toMapping()));
 els.resetConfirm.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeResetConfirm();
 });
