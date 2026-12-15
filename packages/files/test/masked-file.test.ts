@@ -197,6 +197,58 @@ describe('maskFile on Word files', () => {
     expect(file).toMatchObject({ images: 2, objects: 1 });
   });
 
+  it('empties mail and phone links whose address the text does not show', async () => {
+    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const link = (id: string, text: string) =>
+      `<w:p><w:hyperlink xmlns:r="${R}" r:id="${id}"><w:r><w:t>${text}</w:t></w:r></w:hyperlink></w:p>`;
+    const body =
+      link('rId1', '메일 보내기') +
+      '<w:p><w:fldSimple w:instr=" HYPERLINK &quot;tel:010-9876-5432&quot; "><w:r><w:t>전화 걸기</w:t></w:r></w:fldSimple></w:p>' +
+      link('rId2', '문의 help@example.com') +
+      link('rId3', '홈페이지');
+    const original = makeDocx(body, {
+      extra: {
+        'word/_rels/document.xml.rels':
+          '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          `<Relationship Id="rId1" Type="${R}/hyperlink" Target="mailto:hong@example.com?subject=%ED%9A%8C%EC%8B%A0" TargetMode="External"/>` +
+          `<Relationship Id="rId2" Type="${R}/hyperlink" Target="mailto:help@example.com" TargetMode="External"/>` +
+          `<Relationship Id="rId3" Type="${R}/hyperlink" Target="https://example.com/about" TargetMode="External"/></Relationships>`,
+      },
+    });
+    const { file, reread, text } = await maskValues('연락처.docx', original, []);
+    expect(reread).toBe(text);
+    const all = allText(file.bytes);
+    for (const leak of ['hong@example.com', '010-9876-5432']) expect(all, leak).not.toContain(leak);
+    const rels = textOf(file.bytes, 'word/_rels/document.xml.rels');
+    expect(rels).toContain('Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="mailto:"');
+    // The text shows these, so the user saw them and chose whether to mask them
+    expect(rels).toContain('Target="mailto:help@example.com"');
+    expect(rels).toContain('Target="https://example.com/about"');
+    expect(textOf(file.bytes, 'word/document.xml')).toContain('w:instr=" HYPERLINK &quot;tel:&quot; "');
+  });
+
+  it('masks the values in charts, and counts each chart as one object, with its workbook or without', async () => {
+    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const original = makeDocx(wordParagraph('담당 홍길동'), {
+      extra: {
+        'word/charts/chart1.xml':
+          '<?xml version="1.0"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart">' +
+          '<c:pt idx="0"><c:v>홍길동</c:v></c:pt><c:pt idx="1"><c:v>김철수</c:v></c:pt></c:chartSpace>',
+        'word/charts/_rels/chart1.xml.rels':
+          '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          `<Relationship Id="rId1" Type="${R}/package" Target="../embeddings/Microsoft_Excel_Worksheet.xlsx"/></Relationships>`,
+        'word/charts/colors1.xml': '<?xml version="1.0"?><cs:colorStyle xmlns:cs="cs"/>',
+        'word/embeddings/Microsoft_Excel_Worksheet.xlsx': new Uint8Array([7]),
+        // Its data is in a workbook outside the file
+        'word/charts/chart2.xml':
+          '<?xml version="1.0"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:v>박영희</c:v></c:chartSpace>',
+      },
+    });
+    const { file } = await maskValues('보고서.docx', original, [NAME]);
+    expect(textOf(file.bytes, 'word/charts/chart1.xml')).toContain('<c:v>[이름1]</c:v>');
+    expect(file).toMatchObject({ images: 0, objects: 2 });
+  });
+
   it('masks the values in the file name too', async () => {
     const { file } = await maskValues('홍길동 이력서.docx', makeDocx(wordParagraph('홍길동')), [NAME]);
     expect(file.name).toBe('[이름1] 이력서 (가림).docx');
@@ -275,6 +327,20 @@ describe('maskFile on Hangul files', () => {
     expect(textOf(file.bytes, 'Contents/content.hpf')).toContain('<opf:language>ko</opf:language>');
     expect(textOf(file.bytes, 'Contents/section0.xml')).toContain('mailto:[이메일1]');
     expect(file).toMatchObject({ images: 1, objects: 1 });
+  });
+
+  it('empties mail links whose address the text does not show', async () => {
+    const original = makeHwpx({
+      section0:
+        '<hp:p><hp:run><hp:ctrl><hp:fieldBegin type="HYPERLINK"><hp:parameters>' +
+        '<hp:stringParam name="Path">mailto:hong@example.com</hp:stringParam>' +
+        '<hp:stringParam name="Command">mailto:hong@example.com;1;0;0;</hp:stringParam>' +
+        '</hp:parameters></hp:fieldBegin></hp:ctrl><hp:t>메일 보내기</hp:t></hp:run></hp:p>',
+    });
+    const { file } = await maskValues('공문.hwpx', original, []);
+    const xml = textOf(file.bytes, 'Contents/section0.xml');
+    expect(xml).not.toContain('hong@example.com');
+    expect(xml).toContain('<hp:stringParam name="Command">mailto:;1;0;0;</hp:stringParam>');
   });
 });
 

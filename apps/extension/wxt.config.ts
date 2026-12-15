@@ -54,7 +54,7 @@ export default defineConfig({
   imports: false,
   manifest: {
     name: 'Hahoe',
-    description: 'AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
+    description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
     action: { default_title: 'Hahoe 열기' },
     // runtime.getContexts, which finds the offscreen document, came in Chrome 116
     // (the side panel in 114, scripts in the page's own world in 111)

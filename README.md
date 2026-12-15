@@ -4,7 +4,7 @@
 
 # Hahoe
 
-**AI 채팅에 붙여넣기 전에 한국어 개인정보를 브라우저 안에서 가리고,<br>답변은 원래대로 되돌린다.**
+**AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고,<br>답변은 원래대로 되돌린다.**
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
