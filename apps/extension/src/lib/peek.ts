@@ -312,6 +312,8 @@ export function watchPlaceholders(options: PeekOptions): void {
     (e) => {
       if (!e.isTrusted || e.key !== 'Escape' || !shownFor) return;
       if (shownFor === 'selection') closed = shownSelection;
+      // A selection still looked up, as from a key pressed just before, must not show it again
+      selections++;
       hide();
     },
     true,
