@@ -155,14 +155,14 @@
       </label>
     {/each}
   </div>
-  <p class="hint">끈 사이트에서는 붙여넣은 글을 가리지 않고, 복사한 글도 되돌리지 않습니다.</p>
+  <p class="hint">끈 사이트에서는 붙여넣은 글과 올린 파일을 가리지 않고, 복사한 글도 되돌리지 않습니다.</p>
 </section>
 
 <section class="setting" aria-labelledby="settings-ai">
   <svelte:element this={heading} id="settings-ai" class="setting-title" tabindex="-1">AI 사이트에서</svelte:element>
   <label class="switch">
     <input type="checkbox" bind:checked={autoMask} onchange={() => void save(store.setSwitch('autoMask', autoMask))} />
-    <span>붙여넣을 때 자동으로 가리기</span>
+    <span>붙여넣거나 파일을 올릴 때 자동으로 가리기</span>
   </label>
   <label class="switch">
     <input
@@ -172,9 +172,9 @@
       bind:checked={pastePreview}
       onchange={() => void save(store.setSwitch('pastePreview', pastePreview))}
     />
-    <span>입력란에 넣기 전에 가린 글 보기</span>
+    <span>넣거나 올리기 전에 가린 글 보기</span>
   </label>
-  <p id="preview-hint" class="hint switch-hint">사이트가 글을 받기 전에 가린 결과를 보여 줍니다. 넣기나 Enter를 눌러야 들어갑니다.</p>
+  <p id="preview-hint" class="hint switch-hint">사이트가 글이나 파일을 받기 전에 가린 결과를 보여 줍니다. 넣기, 올리기나 Enter를 눌러야 들어갑니다.</p>
   <label class="switch">
     <input type="checkbox" bind:checked={autoRestore} onchange={() => void save(store.setSwitch('autoRestore', autoRestore))} />
     <span>복사할 때 원래 값으로 되돌리기</span>

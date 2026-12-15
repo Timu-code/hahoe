@@ -553,6 +553,15 @@ a {
   color: var(--ochre);
 }
 
+.ai button.ghost {
+  color: var(--on-indigo-muted);
+}
+
+.ai button.ghost:hover:enabled {
+  background: var(--indigo-raised);
+  color: var(--on-indigo);
+}
+
 .actions {
   display: flex;
   gap: 4px;
@@ -598,6 +607,12 @@ input::placeholder {
 textarea[aria-busy='true'] {
   opacity: 0.5;
   transition: opacity 0.15s 0.3s;
+}
+
+/* A file held over the source box */
+textarea[data-drop] {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
 }
 
 /* Buttons */

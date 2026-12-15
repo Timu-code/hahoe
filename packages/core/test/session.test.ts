@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mask, MaskSession, placeholdersIn, restore, type LanguagePack, type Span } from '../src/index';
+import { mask, MaskSession, placeholdersIn, restorations, restore, type LanguagePack, type Span } from '../src/index';
 
 const pack: LanguagePack = {
   id: 'test',
@@ -68,6 +68,19 @@ describe('mask · restore', () => {
     const session = new MaskSession(withFix);
     mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
     expect(restore('[이름1]가 왔다', session).text).toBe('홍길동이 왔다');
+  });
+
+  it('says where each value goes back, the fixed text after it included', () => {
+    const withFix: LanguagePack = { ...pack, adjustFollowing: (_v, f) => (f.startsWith('가') ? { length: 1, text: '이' } : null) };
+    const session = new MaskSession(withFix);
+    mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
+    expect(restorations('[이름1]가 \\[이름 1\\]와 [이름9]', session)).toEqual({
+      found: [
+        { start: 0, end: 6, text: '홍길동이' },
+        { start: 7, end: 15, text: '홍길동' },
+      ],
+      unknown: ['[이름9]'],
+    });
   });
 
   it('rebuilds a mapping from its entries and keeps numbering after them', () => {

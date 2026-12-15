@@ -13,6 +13,7 @@
       - gemini.google.com: the editor leaves the paste to the browser, as a plain contenteditable does
       Every page also has a plain textarea, one inside a web component, and an answer with two copy buttons like the sites have:
       one writes plain text with the Clipboard API, the other text and HTML.
+      Files come in by paste, drop, a file input in the page, or one the page opens its picker from without putting it in the page.
     -->
     <div id="editor" contenteditable="true" aria-label="chat box"></div>
     <textarea id="plain" aria-label="plain text box"></textarea>
@@ -22,6 +23,8 @@
     <button id="copy-rich" type="button">copy rich</button>
     <button id="copy-markdown" type="button">copy Markdown</button>
     <button id="copy-command" type="button">copy with a command</button>
+    <input id="upload" type="file" multiple aria-label="upload" />
+    <button id="attach" type="button">attach</button>
     <script>
       // A text box inside a web component (open shadow root)
       customElements.define(
@@ -84,6 +87,27 @@
       const textIn = (data) => [data?.getData('text/plain'), data?.getData('text/html')].filter(Boolean).join('\n');
       window.addEventListener('paste', (e) => window.seen.push(textIn(e.clipboardData)), true);
       window.addEventListener('drop', (e) => window.seen.push(textIn(e.dataTransfer)), true);
+
+      /** Every file the page's own listeners got, read as bytes */
+      window.files = [];
+      const keep = (list) => {
+        // Read now: the files are gone from a paste or drop once it is over
+        for (const file of [...(list ?? [])]) {
+          const entry = { name: file.name, type: file.type, bytes: null };
+          window.files.push(entry);
+          file.arrayBuffer().then((b) => (entry.bytes = [...new Uint8Array(b)]));
+        }
+      };
+      window.addEventListener('paste', (e) => keep(e.clipboardData?.files), true);
+      window.addEventListener('drop', (e) => keep(e.dataTransfer?.files), true);
+      document.getElementById('upload').addEventListener('change', (e) => keep(e.target.files));
+      // Like sites that open their file picker from an input made for it and never put in the page
+      document.getElementById('attach').onclick = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.onchange = () => keep(input.files);
+        input.click();
+      };
 
       const editor = document.getElementById('editor');
       const insertAtCaret = (text) => {

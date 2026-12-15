@@ -445,6 +445,12 @@ textarea,
 
 /* Text boxes */
 
+/* A file dragged over a box that takes it */
+textarea[data-drop] {
+  outline: 2px dashed var(--ochre);
+  outline-offset: 2px;
+}
+
 textarea,
 input[type='text'] {
   display: block;
@@ -541,6 +547,16 @@ button.ghost {
 button.ghost:hover:enabled {
   background: var(--hover);
   color: var(--ink);
+}
+
+/* On indigo, ghost buttons take its own muted ink */
+.ai button.ghost {
+  color: var(--on-indigo-muted);
+}
+
+.ai button.ghost:hover:enabled {
+  background: var(--indigo-raised);
+  color: var(--on-indigo);
 }
 
 :focus-visible,

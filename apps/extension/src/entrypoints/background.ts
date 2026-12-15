@@ -4,7 +4,7 @@
  */
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { mask, MaskSession, restore, type Span } from '@hahoe/core';
+import { mask, MaskSession, restore, type MaskedSpan, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type Request, type Requests } from '../lib/messages';
 import { markRanges } from '../lib/marks';
@@ -99,13 +99,16 @@ function serial<T>(change: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Mask text with the stored mapping and store the placeholders it adds. marks: where they are in the masked text. */
-function commit(text: string, spans: readonly Span[]): Promise<{ masked: string; marks: [number, number][] }> {
+/**
+ * Mask text with the stored mapping and store the placeholders it adds. marks: where they are in the
+ * masked text. spans: the values masked, with their placeholders.
+ */
+function commit(text: string, spans: readonly Span[]): Promise<{ masked: string; marks: [number, number][]; spans: MaskedSpan[] }> {
   return serial(async () => {
     const session = await store.getMapping();
     const r = mask(text, spans, session);
     await store.setMapping(session);
-    return { masked: r.masked, marks: markRanges(r.spans) };
+    return { masked: r.masked, marks: markRanges(r.spans), spans: r.spans };
   });
 }
 

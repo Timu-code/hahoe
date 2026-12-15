@@ -127,6 +127,8 @@ declare global {
     written: string[];
     /** Keys the page heard, where a test listens for them */
     keys?: string[];
+    /** Every file the stand-in page's own listeners got, with its bytes once read (ai-site.html) */
+    files: { name: string; type: string; bytes: number[] | null }[];
   }
 }
 
@@ -194,6 +196,13 @@ export async function drop(page: Page, selector: string, text: string, files: st
 }
 
 export const seen = (page: Page) => page.evaluate(() => window.seen);
+
+/** The files the stand-in page got, once it has got `count` of them and read them all */
+export async function received(page: Page, count: number): Promise<{ name: string; type: string; bytes: Uint8Array<ArrayBuffer> }[]> {
+  await page.waitForFunction((n) => window.files.length >= n && window.files.every((f) => f.bytes !== null), count);
+  const files = await page.evaluate(() => window.files);
+  return files.map((f) => ({ ...f, bytes: new Uint8Array(f.bytes!) }));
+}
 
 interface DomNode {
   nodeId: number;
