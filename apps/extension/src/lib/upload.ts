@@ -127,12 +127,15 @@ export function dropFiles(target: EventTarget, at: DragEvent, files: readonly Fi
 /**
  * Tell the page a drag of files is over, when the drop that ended it was stopped and no drop goes
  * back. Sites show a "drop here" layer while files are dragged over them, and it stays until the page
- * hears the drag end: ChatGPT takes it down when the drag leaves, Gemini at a drop with nothing in it.
+ * hears the drag end: ChatGPT and Claude take it down when a drag of files leaves, Gemini at a drop
+ * with nothing in it. The drag that leaves holds one empty file, as Claude heeds it only then.
  */
 export function endDrag(target: EventTarget): void {
-  const init = { bubbles: true, cancelable: true, composed: true, dataTransfer: new DataTransfer() };
-  target.dispatchEvent(new DragEvent('dragleave', init));
-  target.dispatchEvent(new DragEvent('drop', init));
+  const leaving = new DataTransfer();
+  leaving.items.add(new File([], ''));
+  const init = { bubbles: true, cancelable: true, composed: true };
+  target.dispatchEvent(new DragEvent('dragleave', { ...init, dataTransfer: leaving }));
+  target.dispatchEvent(new DragEvent('drop', { ...init, dataTransfer: new DataTransfer() }));
 }
 
 /** Put masked files into the file input the user picked the originals with, and say it changed */
