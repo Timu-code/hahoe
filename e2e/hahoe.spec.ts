@@ -485,7 +485,8 @@ test('saves the opened file masked, and puts its placeholders in the mapping', a
   const download = page.waitForEvent('download');
   await save.click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('회의록 [전화1] (가림).docx');
+  // WebKit on macOS gives the name with its Hangul broken into letters (NFD)
+  expect(file.suggestedFilename().normalize('NFC')).toBe('회의록 [전화1] (가림).docx');
   const bytes = new Uint8Array(await readFile(await file.path()));
   expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('담당자 연락처는 [전화1]입니다.');
   await expect(note).toHaveText(/^가린 파일을 저장했습니다\. 그림 1개는 그대로 들어 있어/);
@@ -516,7 +517,8 @@ test('saves a file the AI made with its placeholders back, and says what it cann
   const download = page.waitForEvent('download');
   await input.setInputFiles(docx('<w:p><w:r><w:t>회신 번호: [전</w:t></w:r><w:r><w:t>화1], [전화7]</w:t></w:r></w:p>'));
   const file = await download;
-  expect(file.suggestedFilename()).toBe('답변 (되돌림).docx');
+  // WebKit on macOS gives the name with its Hangul broken into letters (NFD)
+  expect(file.suggestedFilename().normalize('NFC')).toBe('답변 (되돌림).docx');
   const bytes = new Uint8Array(await readFile(await file.path()));
   expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('회신 번호: 010-1234-5678, [전화7]');
   await expect(note).toHaveText('답변.docx의 자리표시자 1곳을 되돌려 저장했습니다. 대응표에 없는 자리표시자는 그대로 두었습니다: [전화7]');
