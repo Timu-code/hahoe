@@ -5,12 +5,14 @@ Hahoe는 원문과 대응표를 브라우저 밖으로 보내지 않도록 만�
 
 ## 알리는 방법
 
-저장소의 **Security** 탭에서 **Report a vulnerability**를 눌러 비공개로 알린다.\
+[비공개 신고 양식](https://github.com/Timu-code/hahoe/security/advisories/new)에 적는다. 저장소의 **Security** 탭에서 **Report a vulnerability**를 눌러도 열린다.\
 GitHub의 [비공개 취약점 신고](https://docs.github.com/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)를 쓰며, 알린 사람과 관리자만 볼 수 있다.
 
 알릴 때 실제 개인정보는 넣지 말고, 가짜 값으로 다시 해 볼 수 있는 방법을 적어 주기 바란다.
 
 ## 보안 문제로 보는 것
+
+원문과 대응표를 어디에 두는지는 [동작 원리](docs/how-it-works.md#대응표)에 있다.
 
 ### 데모 페이지와 설치한 앱
 

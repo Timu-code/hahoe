@@ -1,6 +1,7 @@
 # The workflows pin each action to a commit, so nothing updates them on its own.
 # Dependabot proposes the new commits once a month, all actions in one pull request.
 # npm packages are left to Dependabot security updates, turned on in the repository settings.
+# Commit messages follow CONTRIBUTING.md: chore(deps): ...
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,3 +11,14 @@ updates:
     groups:
       actions:
         patterns: ['*']
+    commit-message:
+      prefix: chore(deps)
+  # Security updates only: a limit of 0 turns version updates off, and the security updates
+  # still take the commit message format from here
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore(deps)

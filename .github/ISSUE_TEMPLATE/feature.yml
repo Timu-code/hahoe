@@ -1,0 +1,56 @@
+name: 기능 제안
+description: 있었으면 하는 기능이나, 바뀌었으면 하는 동작이 있을 때
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **실제 개인정보를 적지 마세요.** 이슈는 누구나 볼 수 있습니다. 예시 글도 가짜 값으로 바꿔 주세요.
+
+        놓친 개인정보나 잘못 가린 말은 [놓친 곳 / 잘못 가린 곳](https://github.com/Timu-code/hahoe/issues/new?template=detection.yml) 양식으로 알려 주세요.\
+        비슷한 제안이 있는지 [이슈](https://github.com/Timu-code/hahoe/issues?q=is%3Aissue)와 [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)을 먼저 찾아봐 주세요.
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: 어디에 필요한가요?
+      options:
+        - 데모 페이지
+        - 설치한 앱 (휴대폰, PC)
+        - 크롬 확장
+        - 가리는 종류나 규칙
+        - 문서 파일
+        - 그 밖에, 잘 모르겠음
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 무엇을 하려는데 막히나요?
+      description: 하려던 일과, 지금 Hahoe로는 왜 어려운지 적어 주세요.
+      placeholder: 예) 고객 명단이 든 엑셀 파일을 AI에 올려 정리하고 싶은데, Hahoe는 XLSX 파일을 가리지 못합니다.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: 어떻게 되면 좋을까요?
+      description: 떠오르는 모습이 있으면 적어 주세요. 없으면 비워 둬도 됩니다.
+      placeholder: 예) XLSX 파일도 DOCX처럼 가린 사본으로 저장하고 싶습니다.
+
+  - type: textarea
+    id: now
+    attributes:
+      label: 지금은 어떻게 하고 있나요? (몰라도 됩니다)
+      placeholder: 예) 엑셀에서 표를 복사해 데모에 붙여넣고, 가린 글을 다시 표로 만듭니다.
+
+  - type: checkboxes
+    id: fake
+    attributes:
+      label: 확인
+      options:
+        - label: 실제 개인정보가 들어 있지 않습니다.
+          required: true
