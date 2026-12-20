@@ -3,9 +3,10 @@ import {
   detectAll,
   mask,
   MaskSession,
-  placeholdersIn,
-  restore,
+  restorations,
   type Detector,
+  type MaskedSpan,
+  type Restoration,
   type Source,
   type Span,
 } from '@hahoe/core';
@@ -25,19 +26,19 @@ import {
   DEFAULT_TYPES,
   ko,
   label,
-  labels,
-  LABELS,
   PARTIAL_HINT,
   PARTIAL_LABELS,
   PARTIAL_TYPES,
   TYPE_GROUPS,
   TYPE_HINTS,
 } from '@hahoe/ko';
-import { isAppScreen, setUpAppScreen } from './app-screen';
+import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector } from './model-client';
+import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
 import { offlineReady } from './offline';
+import { setUpScenes } from './scenes';
 import { sharedText } from './share';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -45,34 +46,45 @@ const els = {
   status: byId('status'),
   statusTitle: byId('status-title'),
   statusTip: byId('status-tip'),
+  maskPanel: byId('panel-mask'),
   source: byId<HTMLTextAreaElement>('source'),
+  preview: byId('preview'),
+  count: byId('found-count'),
   example: byId<HTMLButtonElement>('example'),
   clearSource: byId<HTMLButtonElement>('clear-source'),
+  editSource: byId<HTMLButtonElement>('edit-source'),
+  addWord: byId<HTMLButtonElement>('add-word'),
   openFile: byId<HTMLButtonElement>('open-file'),
   fileInput: byId<HTMLInputElement>('file-input'),
   sourceNote: byId('source-note'),
+  maskedNote: byId('masked-note'),
+  fileNote: byId('file-note'),
+  showMasked: byId<HTMLButtonElement>('show-masked'),
+  copyMasked: byId<HTMLButtonElement>('copy-masked'),
+  saveMasked: byId<HTMLButtonElement>('save-masked'),
   types: byId('types'),
   typesDefault: byId<HTMLButtonElement>('types-default'),
   optionsMeta: byId('options-meta'),
   useModel: byId<HTMLInputElement>('use-model'),
   modelHint: byId('model-hint'),
   dictionary: byId<HTMLInputElement>('dictionary'),
-  count: byId('found-count'),
-  preview: byId('preview'),
-  masked: byId<HTMLTextAreaElement>('masked'),
-  maskedNote: byId('masked-note'),
-  copyMasked: byId<HTMLButtonElement>('copy-masked'),
-  saveMasked: byId<HTMLButtonElement>('save-masked'),
-  fileNote: byId('file-note'),
+  restorePanel: byId('panel-restore'),
+  answerTitle: byId('h-answer'),
   answer: byId<HTMLTextAreaElement>('answer'),
-  restored: byId<HTMLTextAreaElement>('restored'),
+  restored: byId('restored'),
+  restoredCount: byId('restored-count'),
+  exampleAnswer: byId<HTMLButtonElement>('example-answer'),
+  newAnswer: byId<HTMLButtonElement>('new-answer'),
+  rawAnswer: byId<HTMLButtonElement>('raw-answer'),
+  showRestored: byId<HTMLButtonElement>('show-restored'),
   copyRestored: byId<HTMLButtonElement>('copy-restored'),
   restoreNote: byId('restore-note'),
   restoreFile: byId<HTMLButtonElement>('restore-file'),
   restoreInput: byId<HTMLInputElement>('restore-input'),
   answerNote: byId('answer-note'),
-  mappingBody: document.querySelector<HTMLTableSectionElement>('#mapping-table tbody')!,
+  shelf: byId('shelf'),
   mappingEmpty: byId('mapping-empty'),
+  mappingHint: byId('mapping-hint'),
   reset: byId<HTMLButtonElement>('reset'),
   keepWrap: byId('keep-mapping-wrap'),
   keep: byId<HTMLInputElement>('keep-mapping'),
@@ -84,17 +96,25 @@ const els = {
 };
 
 /** The installed app on a phone lays the page out as a phone app (src/app-screen.ts) */
-const app = isAppScreen() ? setUpAppScreen({ commit: () => commitSession() }) : null;
+const app = isAppScreen()
+  ? setUpAppScreen({
+      commit: () => commitSession(),
+      masked: () => maskedText,
+      pasted: (tab) => (tab === 'mask' ? showMasked() : showRestored()),
+      refresh: () => syncButtons(),
+    })
+  : null;
 /** Where the data stays, in the words of a page or of an app */
 const here = app ? '이\u00a0기기' : '이\u00a0브라우저';
 
-const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
-홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
-환불 계좌: 국민은행 123456-78-901234 (예금주: 홍길동)
-배송지: 서울특별시 마포구 독막로 999 3층
-홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
-
-const MASKED_NOTE = els.maskedNote.textContent;
+const EXAMPLE = `김철수 고객님(010-1234-5678)께 보낼 환불 안내 메일을 써 줘.
+주문일은 3월 12일, 환불 계좌는 국민은행 123456-78-901234.
+보내는 사람은 고객지원팀 이서연.`;
+/** The names in it. A first visitor sees the example before the model has arrived, masked as the model masks it. */
+const exampleNames: Detector = {
+  ...createDictionaryDetector(['김철수', '이서연'].map((text) => ({ text, type: 'NAME' }))),
+  name: 'example',
+};
 
 const rules = createKoRuleDetector();
 let model: Detector | null = null;
@@ -102,17 +122,48 @@ let model: Detector | null = null;
 let modelState: 'loading' | 'ready' | 'failed' | 'off' = 'loading';
 /** Stops the model that is loading or running */
 let modelStop: AbortController | null = null;
+
+/** The text panel is a box to write in, or shows the text with its values masked */
+let editing = true;
 let scanning = false;
-/** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
-let committed = MaskSession.fromMapping(ko, savedMapping());
-/** Mapping behind the masked text on screen, not yet fixed */
-let pending = committed.clone();
+/** The text changed and its scan has not started yet */
+let scanDue = false;
 /**
  * The text that spans were found in. Drawing always uses this text, never the text box, so offsets
  * cannot slip when the text box has changed and its new scan has not finished yet.
  */
 let scanned = '';
 let spans: Span[] = [];
+/** What goes to the AI, with every value masked from the start, also while values still move on screen */
+let maskedText = '';
+/** The masked part of each span that is on, by the span's end */
+let masks = new Map<number, MaskedSpan>();
+/** The text drawn with its values in the panel, or null while it is being written or scanned */
+let drawn: string | null = null;
+/** Values on their way to the mapping: the text still shows them (keyOf) */
+let waiting = new Set<string>();
+let stopDropping = () => {};
+/** Text selected by the user that nothing found */
+let picked = '';
+/** The masked text on screen has been copied or shared */
+let sent = false;
+
+/** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
+let committed = MaskSession.fromMapping(ko, savedMapping());
+/** Mapping behind the masked text on screen: the fixed one and what this text adds */
+let pending = committed.clone();
+
+/** The answer panel is a box to paste in, or shows the answer restored */
+let answering = true;
+/** The answer is shown as it came from the AI */
+let raw = false;
+let restoredText = '';
+/** How many values are back in the answer; the others still show their placeholder */
+let landed = Infinity;
+/** What stands in the answer for each value not back yet, with what takes its place */
+let returning: { nodes: Node[]; value: Restoration }[] = [];
+let stopReturning = () => {};
+
 /** The file opened last, with the text read from it, which the source box may still hold */
 let opened: (DocumentFile & { text: string }) | null = null;
 /** A masked copy of it is being made */
@@ -126,8 +177,10 @@ let runId = 0;
 
 const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
+/** A text too long for its panel scrolls inside it, where a moving value would be cut off */
+const isLong = (text: string) => text.length > 600 || text.split('\n').length > 12;
 
-/** The status at the top: what is going on in a few words, and in its tip what that means for finding */
+/** The status line: what is going on in a few words, and in its tip what that means for finding */
 function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'error' | 'off') {
   els.statusTitle.textContent = title;
   els.statusTip.textContent = detail;
@@ -140,60 +193,95 @@ function dictionaryDetector(): Detector {
   return createDictionaryDetector(dictionaryWords().map((text) => ({ text })));
 }
 
-/**
- * While a newer text is being scanned, the masked text on screen belongs to the older one,
- * so hold copying until the scan ends.
- */
+/** While a text is being scanned, the masked text belongs to the older one, so hold copying until the scan ends */
 function setScanning(on: boolean) {
   scanning = on;
-  els.masked.setAttribute('aria-busy', String(on));
+  els.preview.setAttribute('aria-busy', String(on));
   updateMaskedNote();
-  syncCopyButtons();
+  syncButtons();
 }
 
-/** A copy button works only when its box has text, and the masked text waits for its scan */
-function syncCopyButtons() {
-  els.copyMasked.disabled = scanning || !els.masked.value;
-  els.copyRestored.disabled = !els.restored.value;
-  // A file can be saved masked while the source box still holds its text, once that text is scanned
-  els.saveMasked.hidden = !opened || els.source.value !== opened.text;
+/** Which buttons show, for the step each panel is at. The filled one is the next thing to do. */
+function syncButtons() {
+  const text = els.source.value;
+  const hasText = text.trim() !== '';
+  els.source.hidden = !editing;
+  els.preview.hidden = editing;
+  els.clearSource.hidden = !editing || !hasText;
+  els.example.hidden = !editing || hasText;
+  els.showMasked.hidden = !editing;
+  els.showMasked.disabled = !hasText;
+  els.editSource.hidden = editing;
+  // The example is not the visitor's own text: this button is where their own goes in
+  els.editSource.textContent = text === EXAMPLE ? '내 글 넣기' : '글 바꾸기';
+  els.copyMasked.hidden = editing;
+  els.copyMasked.disabled = scanning || !maskedText;
+  els.addWord.hidden = editing || !picked;
+  els.addWord.textContent = picked ? `‘${picked}’ 항상 가리기` : '';
+  // A file can be saved masked while the panel still holds its text, once that text is scanned
+  els.saveMasked.hidden = editing || !opened || text !== opened.text;
   els.saveMasked.disabled = scanning || saving || scanned !== opened?.text;
+
+  const hasAnswer = els.answer.value.trim() !== '';
+  els.answer.hidden = !answering;
+  els.restored.hidden = answering;
+  els.exampleAnswer.hidden = !answering || hasAnswer || !exampleAnswer();
+  els.newAnswer.hidden = answering;
+  els.rawAnswer.hidden = answering;
+  els.restoreFile.hidden = !answering;
+  els.showRestored.hidden = !answering;
+  els.showRestored.disabled = !hasAnswer;
+  els.copyRestored.hidden = answering;
+  els.copyMasked.classList.toggle('soft', sent || !answering);
+  els.restorePanel.classList.toggle('next', sent && answering && !hasAnswer);
+
+  els.reset.hidden = pending.size === 0 && answering && !hasAnswer;
   app?.sync();
 }
 
-/** The note under the masked text also warns while only the rules are running, once there is text to check */
+/** The note under the masked text warns while only the rules are running, and otherwise says what comes next */
 function updateMaskedNote() {
-  const empty = !els.source.value.trim();
-  const warn = !scanning && !empty && modelState !== 'ready';
+  // The example comes out the same before the model has arrived
+  const warn = !editing && !scanning && modelState !== 'ready' && !(modelState === 'loading' && els.source.value === EXAMPLE);
+  let note = '';
+  if (editing) note = '';
+  else if (scanning) note = '글에서 개인정보를 찾는 중입니다. 끝나면 복사할 수 있습니다.';
+  else if (warn && modelState === 'loading') note = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
+  else if (warn && modelState === 'failed') note = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
+  else if (warn) note = '탐지 모델을 꺼서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
+  else if (sent) note = app ? 'AI 앱에 붙여넣고, 답변을 받으면 되돌리기에 넣으세요.' : 'AI 채팅에 붙여넣고, 받은 답변을 답변 칸에 넣으세요.';
+  else note = '놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.';
+  els.maskedNote.textContent = note;
   els.maskedNote.dataset.warn = String(warn);
-  if (scanning) els.maskedNote.textContent = '고친 글에서 다시 찾는 중입니다. 끝나면 복사할 수 있습니다.';
-  else if (empty) els.maskedNote.textContent = MASKED_NOTE;
-  else if (modelState === 'loading') {
-    els.maskedNote.textContent = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
-  } else if (modelState === 'failed') {
-    els.maskedNote.textContent = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
-  } else if (modelState === 'off') {
-    els.maskedNote.textContent = '탐지 모델을 꺼서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
-  } else els.maskedNote.textContent = MASKED_NOTE;
+  els.maskedNote.hidden = !note;
 }
+
+const sameSpans = (a: readonly Span[], b: readonly Span[]) =>
+  a.length === b.length && a.every((s, i) => s.start === b[i]!.start && s.end === b[i]!.end && s.type === b[i]!.type);
 
 async function runDetection() {
   const id = ++runId;
+  scanDue = false;
   const text = els.source.value;
   setScanning(true);
+  if (!editing && text !== scanned) drawPreview();
   const found = await findSpans(text);
-  if (id !== runId) return; // a newer scan has started
+  if (id !== runId) return; // a newer scan has started, or the text has changed
+  const settled = drawn === text && sameSpans(spans, found);
+  // Values still on their way are not there yet, so they go on moving
+  const before = new Set(drawn === text ? [...masked()].filter((key) => !waiting.has(key)) : []);
   scanned = text;
   spans = found;
   setScanning(false);
-  render();
+  // Found the same again, as when the model arrives: what is on screen stays, with any value still moving
+  if (!settled) render(before);
 }
 
 /** If the model fails, carry on with the rules and say so. */
 async function findSpans(text: string): Promise<Span[]> {
   if (!text.trim()) return [];
   const base = [dictionaryDetector(), rules];
-  if (!model) return detectAll(text, base);
+  if (!model) return detectAll(text, modelState === 'loading' && text === EXAMPLE ? [...base, exampleNames] : base);
   try {
     return await detectAll(text, [...base, model]);
   } catch (err) {
@@ -207,14 +295,16 @@ async function findSpans(text: string): Promise<Span[]> {
 }
 
 /** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
-function spanTitle(kind: string, source: Source, score: number, on: boolean): string {
+function spanTitle(value: string, kind: string, source: Source, score: number, on: boolean): string {
   const how =
-    source === 'model'
-      ? `탐지 모델이 찾음 (확신도 ${Math.round(score * 100)}%)`
-      : source === 'rule'
-        ? '규칙으로 찾음'
-        : '항상 가릴 말에 넣은 말';
-  return `${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
+    scanned === EXAMPLE && source === 'user'
+      ? '예시'
+      : source === 'model'
+        ? `탐지 모델이 찾음 (확신도 ${Math.round(score * 100)}%)`
+        : source === 'rule'
+          ? '규칙으로 찾음'
+          : '항상 가릴 말에 넣은 말';
+  return `${value}\n${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
 }
 
 /**
@@ -237,98 +327,365 @@ function stepMark(root: Element, from: EventTarget | null, key: string): HTMLEle
   return to === undefined ? undefined : marks[Math.max(0, Math.min(to, marks.length - 1))];
 }
 
+/** A placeholder as it is written, so selecting and copying it gives [이름1]; its brackets are coloured apart */
+function placeholder(tag: string): Node[] {
+  const bracket = (text: string) => Object.assign(document.createElement('i'), { textContent: text });
+  return [bracket(tag.slice(0, 1)), document.createTextNode(tag.slice(1, -1)), bracket(tag.slice(-1))];
+}
+
 /** The found value that holds the preview's one stop in the tab order */
 let rove = 0;
 
-function render() {
-  const text = scanned;
+/** Draws the text with its values: a placeholder when masked, the value itself when not */
+function drawPreview() {
+  const focused = els.preview.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.i : undefined;
+  const text = els.source.value;
   els.preview.replaceChildren();
+  els.preview.classList.toggle('long', isLong(text));
+  drawn = null;
+  els.count.textContent = '';
+  if (editing) return;
+  if (text !== scanned) {
+    // Still being scanned: the text as it is, which cannot be copied yet
+    els.preview.textContent = text;
+    return;
+  }
+  drawn = text;
+  if (rove >= spans.length) rove = 0;
   let pos = 0;
-  let on = 0;
   spans.forEach((s, i) => {
-    if (s.start > pos) els.preview.append(text.slice(pos, s.start));
-    const active = isOn(text, s);
+    const on = masks.get(s.end);
+    const key = keyOf(text, s);
+    // A value masked in part keeps its start in the text
+    const start = on?.start ?? s.start;
+    if (start > pos) els.preview.append(text.slice(pos, start));
+    const value = text.slice(start, s.end);
     const m = document.createElement('mark');
-    m.className = active ? 'on' : 'off';
-    m.textContent = text.slice(s.start, s.end);
+    if (on && !waiting.has(key)) {
+      m.className = 'on';
+      m.append(...placeholder(on.tag));
+    } else {
+      m.className = on ? 'held' : 'off';
+      m.textContent = value;
+    }
     m.dataset.i = String(i);
-    m.dataset.label = label(s.type);
-    m.title = spanTitle(label(s.type), s.source, s.score, active);
+    m.title = spanTitle(value, label(s.type), s.source, s.score, !!on);
     m.tabIndex = i === rove ? 0 : -1;
     m.setAttribute('role', 'button');
-    m.setAttribute('aria-pressed', String(active));
+    m.setAttribute('aria-pressed', String(!!on));
     els.preview.append(m);
     pos = s.end;
-    if (active) on++;
   });
   if (pos < text.length) els.preview.append(text.slice(pos));
-  // A new text with fewer values: the first one takes the tab stop
-  if (rove >= spans.length && spans.length) {
-    rove = 0;
-    els.preview.querySelector<HTMLElement>('mark')!.tabIndex = 0;
+  els.count.textContent = spans.length ? `${spans.length}곳 중 ${masks.size}곳 가림` : '찾은 곳 없음';
+  if (focused !== undefined) els.preview.querySelector<HTMLElement>(`mark[data-i="${focused}"]`)?.focus();
+}
+
+/** The values masked in the text on screen (keyOf) */
+const masked = () => new Set(spans.filter((s) => masks.has(s.end)).map((s) => keyOf(scanned, s)));
+const markOf = (key: string) =>
+  [...els.preview.querySelectorAll<HTMLElement>('mark')].find((m) => keyOf(scanned, spans[Number(m.dataset.i)]!) === key);
+const tileOf = (key: string) => [...els.shelf.querySelectorAll<HTMLElement>('.tile')].find((t) => t.dataset.key === key);
+
+/** A value in the mapping: a button that unmasks it, or only kept there when the text on screen does not have it */
+function makeTile(tag: string, original: string, key: string | undefined): HTMLLIElement {
+  const tile = document.createElement(key === undefined ? 'span' : 'button');
+  tile.className = key === undefined ? 'tile kept' : 'tile';
+  tile.dataset.tag = tag;
+  const value = Object.assign(document.createElement('span'), { className: 'tile-value', textContent: original });
+  tile.append(value, ' ', Object.assign(document.createElement('small'), { textContent: tag }));
+  if (key === undefined) tile.title = `${original}\n앞에서 보낸 값입니다. 답변을 되돌릴 때 씁니다`;
+  else {
+    (tile as HTMLButtonElement).type = 'button';
+    tile.dataset.key = key;
+    tile.title = `${original}\n누르면 가리기를 끕니다`;
   }
-  els.count.textContent = spans.length ? `${spans.length}곳 중 ${on}곳 가림` : '';
+  const li = document.createElement('li');
+  li.append(tile);
+  return li;
+}
 
+/** More tiles than this take too long to measure, so they change places at once */
+const MOST_GLIDING = 60;
+
+/**
+ * Each value next to the placeholder the AI sees. Those of the text on screen are buttons that unmask them.
+ * A tile that stays is not made again, so it is never cut off on its way here. A value still on its way has
+ * its place ready, so nothing moves aside when it lands.
+ */
+function drawMapping() {
+  const current = new Map<string, string>();
+  if (drawn !== null) {
+    for (const s of spans) {
+      const m = masks.get(s.end);
+      if (m) current.set(m.tag, keyOf(drawn, s));
+    }
+  }
+  const kept = new Set(committed.entries.map((e) => e.tag));
+  const old = new Map([...els.shelf.children].map((li) => [(li as HTMLElement).dataset.is, li as HTMLLIElement]));
+  const items = pending.entries
+    .filter((e) => current.has(e.tag) || kept.has(e.tag))
+    .map((e) => {
+      const key = current.get(e.tag);
+      const coming = key !== undefined && waiting.has(key);
+      // One that was here before stays as it was until its value lands
+      const shown = coming && kept.has(e.tag) ? undefined : key;
+      const is = JSON.stringify([e.tag, e.original, shown]);
+      const li = old.get(is) ?? makeTile(e.tag, e.original, shown);
+      li.dataset.is = is;
+      li.inert = coming && shown !== undefined;
+      return li;
+    });
+  const stay = new Set(items);
+  const settle = old.size <= MOST_GLIDING && placeOf(els.shelf) ? glide(old.values()) : () => {};
+  for (const li of old.values()) if (!stay.has(li)) li.remove();
+  items.forEach((li, i) => {
+    if (els.shelf.children[i] !== li) els.shelf.insertBefore(li, els.shelf.children[i] ?? null);
+  });
+  settle();
+  els.mappingEmpty.hidden = els.shelf.childElementCount > 0;
+  els.mappingHint.hidden = !els.shelf.querySelector('button');
+}
+
+/**
+ * Masks the text with the choices made so far and draws everything that follows from it. With the values
+ * that were masked before, the new ones drop from the text into the mapping.
+ */
+function render(before?: ReadonlySet<string>) {
+  stopDropping();
+  // Values still on their way back belong to the mapping as it was: show the answer as it is now
+  stopReturning();
+  landed = Infinity;
+  waiting = new Set();
   pending = committed.clone();
-  els.masked.value = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes }).masked;
-  renderRestore();
+  const result = mask(scanned, spans.filter((s) => isOn(scanned, s)), pending, { partial: partialTypes });
+  maskedText = result.masked;
+  masks = new Map(result.spans.map((s) => [s.end, s]));
+  const fresh = before && !editing ? [...masked()].filter((key) => !before.has(key)) : [];
+  if (fresh.length > 0 && !calm() && !isLong(scanned) && placeOf(els.shelf.parentElement)) {
+    waiting = new Set(fresh);
+    stopDropping = oneByOne(fresh, 350, drop);
+  }
+  drawPreview();
+  drawMapping();
+  drawRestored();
+  syncButtons();
 }
 
-/** Names Hahoe writes in placeholders, in any language and lowercased as placeholdersIn() gives them ([이름1], [NAME1], [비공개1]) */
-const ourLabels = new Set([...Object.keys(LABELS), 'CUSTOM'].flatMap((t) => labels(t)).map((l) => l.toLowerCase()));
-/** Whether text holds Hahoe's placeholders, as an AI answer to masked text does */
-const holdsPlaceholders = (text: string) =>
-  [...placeholdersIn(text)].some((p) => ourLabels.has(p.replace(/\d+$/, '')));
-
-function renderRestore() {
-  const answer = els.answer.value;
-  // Before the first copy, restore with the mapping shown on screen
-  const session = committed.size > 0 ? committed : pending;
-  const r = restore(answer, session);
-  els.restored.value = r.text;
-  // How many were restored, and the placeholders left as they were
-  const unknown = [...new Set(r.unknown)];
-  const done = r.restored > 0 ? `${r.restored}곳을 되돌렸습니다.` : '되돌릴 자리표시자가 없습니다.';
-  let warn = unknown.length > 0;
-  if (!answer) els.restoreNote.textContent = '';
-  else if (session.size === 0 && holdsPlaceholders(answer)) {
-    // The mapping is gone: the page was opened again, by a share or after the phone closed it
-    warn = true;
-    els.restoreNote.textContent =
-      '대응표가 비어 있어 되돌리지 못했습니다.' +
-      (installed() && !keepOn() ? ' 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.' : '');
-  } else if (unknown.length) {
-    els.restoreNote.textContent = `${r.restored > 0 ? `${done} ` : ''}대응표에 없는 자리표시자는 그대로 두었습니다: ${unknown.join(' ')}`;
-  } else els.restoreNote.textContent = done;
-  els.restoreNote.dataset.warn = String(warn);
-  syncCopyButtons();
-}
-
-function renderMapping() {
-  els.mappingBody.replaceChildren(
-    ...committed.entries.map((e) => {
-      const tr = document.createElement('tr');
-      const tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.textContent = e.tag;
-      for (const v of [tag, e.original]) {
-        const td = document.createElement('td');
-        td.append(v);
-        tr.append(td);
-      }
-      return tr;
-    }),
-  );
-  els.mappingEmpty.hidden = committed.size > 0;
+/** Moves values from the text into the mapping */
+function drop(keys: readonly string[]) {
+  const from = keys.map((key) => placeOf(markOf(key)));
+  for (const key of keys) waiting.delete(key);
+  closeOn(new Set(keys));
+  drawMapping();
   app?.sync();
+  keys.forEach((key, i) => flyIn(tileOf(key), from[i]!, 3, Math.min(i * 30, 300)));
 }
 
+/** The brackets close on these values in the text. Only their marks change, so the others are not cut off. */
+function closeOn(keys: ReadonlySet<string>) {
+  for (const m of els.preview.querySelectorAll<HTMLElement>('mark')) {
+    const s = spans[Number(m.dataset.i)];
+    const on = s && masks.get(s.end);
+    if (!on || !keys.has(keyOf(scanned, s))) continue;
+    m.className = 'on fresh';
+    m.replaceChildren(...placeholder(on.tag));
+  }
+}
+
+/** Turns masking of a value on or off, for every copy of it in the text */
+function toggle(s: Span) {
+  const key = keyOf(scanned, s);
+  const on = isOn(scanned, s);
+  const from = placeOf(on ? tileOf(key) : markOf(key));
+  overrides.set(key, !on);
+  render();
+  if (!on) closeOn(new Set([key]));
+  flyIn(on ? markOf(key) : tileOf(key), from, on ? -3 : 3);
+}
+
+/** Shows the text with its values masked, in place of the box it was written in */
+function showMasked() {
+  if (!els.source.value.trim()) {
+    els.source.focus();
+    return;
+  }
+  editing = false;
+  sent = false;
+  updateMaskedNote();
+  if (scanDue || (!scanning && scanned !== els.source.value)) void runDetection();
+  else if (scanning) {
+    drawPreview(); // the scan under way draws the rest
+    syncButtons();
+  } else render(new Set());
+}
+
+/** Back to the box. The example is only there to look at, so the box starts empty after it. */
+function editSource() {
+  if (els.source.value === EXAMPLE) return clearSource();
+  editing = true;
+  setPicked('');
+  updateMaskedNote();
+  render();
+  els.source.focus();
+}
+
+/** Puts a text in the panel and shows it masked */
+function takeText(text: string) {
+  els.source.value = text;
+  scanDue = true;
+  showMasked();
+}
+
+function clearSource() {
+  els.source.value = '';
+  editing = true;
+  sent = false;
+  setPicked('');
+  noteSource('');
+  noteFile('');
+  void runDetection();
+  els.source.focus();
+}
+
+/** Whether text holds Hahoe's placeholders, in any language, as an AI answer to masked text does */
+const holdsPlaceholders = (text: string) => restorations(text, new MaskSession(ko)).unknown.length > 0;
+
+/**
+ * Whether shared text is an AI answer. A text of the user's own may hold the same forms, such as [URL1] for a source:
+ * with none of them in the mapping and personal data in the text, it is taken for one to mask.
+ */
+async function isAnswer(text: string): Promise<boolean> {
+  if (!holdsPlaceholders(text)) return false;
+  if (restorations(text, committed).found.length > 0) return true;
+  const found = await detectAll(text, [dictionaryDetector(), rules]);
+  return !found.some((s) => enabledTypes.has(s.type));
+}
+
+/** Draws the answer with the original values back in their places, and a particle that had to change marked */
+function drawRestored() {
+  const answer = els.answer.value;
+  els.restored.replaceChildren();
+  returning = [];
+  els.restoredCount.textContent = '';
+  els.restoreNote.textContent = '';
+  els.answerTitle.textContent = answering || raw ? 'AI 답변' : '되돌린 답변';
+  els.rawAnswer.textContent = raw ? '되돌린 답변 보기' : '받은 그대로 보기';
+  const { found, unknown } = restorations(answer, pending);
+  restoredText = '';
+  if (!answering) {
+    let pos = 0;
+    found.forEach((r, i) => {
+      const between = answer.slice(pos, r.start);
+      restoredText += between + r.text;
+      if (!raw) {
+        const nodes = i < landed ? restoredParts(r) : waitingParts(answer.slice(r.start, r.end));
+        els.restored.append(between, ...nodes);
+        if (i >= landed) returning.push({ nodes, value: r });
+      }
+      pos = r.end;
+    });
+    restoredText += answer.slice(pos);
+    els.restored.append(raw ? answer : answer.slice(pos));
+    els.restored.classList.toggle('long', isLong(answer));
+
+    const left = [...new Set(unknown)];
+    let warn = left.length > 0;
+    let note = '';
+    if (pending.size === 0 && holdsPlaceholders(answer)) {
+      // The mapping is gone: the page was opened again, by a share or after the phone closed it
+      warn = true;
+      note = '대응표가 비어 있어 되돌리지 못했습니다.' + keepTip();
+    } else if (left.length) note = `대응표에 없는 자리표시자는 그대로 두었습니다: ${left.join(' ')}`;
+    else if (!found.length) note = '되돌릴 자리표시자가 없습니다.';
+    els.restoreNote.textContent = note;
+    els.restoreNote.dataset.warn = String(warn);
+    if (found.length && landed >= found.length && !raw) sayRestored(found.length);
+  }
+  els.restoreNote.hidden = !els.restoreNote.textContent;
+}
+
+const sayRestored = (n: number) => (els.restoredCount.textContent = `${n}곳을 되돌렸습니다`);
+
+const keepTip = () =>
+  installed() && !keepOn() ? ' 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.' : '';
+
+function restoredParts(r: Restoration): Node[] {
+  const value = Object.assign(document.createElement('span'), { className: 'value', textContent: r.value });
+  const particle = r.text.slice(r.value.length);
+  return particle ? [value, Object.assign(document.createElement('u'), { textContent: particle })] : [value];
+}
+
+/** A placeholder whose value has not come back yet, with the particle the AI wrote after it */
+function waitingParts(text: string): Node[] {
+  const end = text.search(/[\]］】]/) + 1;
+  return [Object.assign(document.createElement('b'), { textContent: text.slice(0, end) }), document.createTextNode(text.slice(end))];
+}
+
+/** Shows the answer restored: each value rises from the mapping into its place */
+function showRestored() {
+  const answer = els.answer.value;
+  if (!answer.trim()) {
+    els.answer.focus();
+    return;
+  }
+  stopReturning();
+  answering = false;
+  raw = false;
+  const { found } = restorations(answer, pending);
+  const moves = found.length > 0 && !calm() && !isLong(answer) && placeOf(els.shelf);
+  landed = moves ? 0 : Infinity;
+  drawRestored();
+  syncButtons();
+  if (!moves) return;
+  stopReturning = oneByOne(found, 450, (some) => {
+    landed += some.length;
+    // Only these places change, so the values before them are not cut off. They are taken from the answer as
+    // it is now, which may have been drawn again since.
+    const values = returning.splice(0, some.length).map(({ nodes, value }) => {
+      const parts = restoredParts(value) as HTMLElement[];
+      parts[1]?.classList.add('turned');
+      (nodes[0] as Element).before(...parts);
+      for (const node of nodes) (node as ChildNode).remove();
+      return parts[0]!;
+    });
+    const tiles = new Map([...els.shelf.querySelectorAll('.tile')].map((t) => [t.firstChild!.textContent, t]));
+    values.forEach((el, i) => {
+      const tile = tiles.get(el.textContent);
+      flyIn(el, placeOf(tile), -3, Math.min(i * 30, 300));
+      hop(tile);
+    });
+    if (landed >= found.length) sayRestored(found.length);
+  });
+}
+
+function newAnswer() {
+  stopReturning();
+  els.answer.value = '';
+  answering = true;
+  noteAnswer('');
+  drawRestored();
+  syncButtons();
+  els.answer.focus();
+}
+
+/** An answer to try with the example, written with the placeholders its values have now, while all are masked */
+function exampleAnswer(): string | null {
+  if (editing || scanned !== EXAMPLE) return null;
+  const tags = ['김철수', '123456-78-901234', '이서연'].map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
+  if (tags.some((t) => !t)) return null;
+  const [customer, account, sender] = tags;
+  return `${customer} 고객님, 안녕하세요.\n${customer}이 요청한 환불이 끝났습니다. ${account} 계좌로 입금했으니 확인해 주세요.\n고객지원팀 ${sender} 드림`;
+}
+
+/** Fixes the mapping behind the masked text once it goes to the AI */
 function commitSession() {
-  committed = pending;
-  pending = committed.clone();
+  committed = pending.clone();
   saveMapping(committed.toMapping());
-  renderMapping();
-  renderRestore();
+  sent = true;
+  updateMaskedNote();
+  drawMapping();
+  syncButtons();
 }
 
 /** Tells screen readers what just happened. Cleared first, so the same message is read again. */
@@ -337,34 +694,76 @@ function announce(message: string) {
   setTimeout(() => (els.announce.textContent = message), 100);
 }
 
-async function copy(textarea: HTMLTextAreaElement, button: HTMLButtonElement, done: string) {
-  try {
-    await navigator.clipboard.writeText(textarea.value);
-  } catch {
-    textarea.select();
-    document.execCommand('copy');
-  }
-  const old = button.textContent;
-  button.textContent = '복사됨';
-  setTimeout(() => (button.textContent = old), 1200);
-  announce(done);
+const NOT_COPIED = '복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.';
+
+/** Says that nothing was copied, before any warning already in the note: what was copied earlier is still on the clipboard */
+function sayNotCopied(note: HTMLElement) {
+  note.textContent = note.dataset.warn === 'true' && note.textContent ? `${NOT_COPIED} ${note.textContent}` : NOT_COPIED;
+  note.dataset.warn = 'true';
+  note.hidden = false;
+  announce(NOT_COPIED);
 }
 
-function toggleSpan(target: EventTarget | null) {
-  const mark = (target as HTMLElement | null)?.closest('mark');
-  const s = mark ? spans[Number(mark.dataset.i)] : undefined;
-  if (!s) return;
-  const text = scanned;
-  overrides.set(keyOf(text, s), !isOn(text, s));
-  render();
-  els.preview.querySelector<HTMLElement>(`mark[data-i="${mark!.dataset.i}"]`)?.focus();
+/** Puts a text on the clipboard, and answers whether the browser let it */
+async function copy(text: string, button: HTMLButtonElement, done: string): Promise<boolean> {
+  let copied = true;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const box = Object.assign(document.createElement('textarea'), { className: 'sr-only', value: text });
+    document.body.append(box);
+    box.select();
+    copied = document.execCommand('copy');
+    box.remove();
+    button.focus();
+  }
+  if (!copied) return false;
+  announce(done);
+  const old = button.textContent;
+  if (old === '복사됨') return true;
+  // The button keeps its width, so the ones beside it stay put
+  button.style.minWidth = `${button.offsetWidth}px`;
+  button.textContent = '복사됨';
+  setTimeout(() => (button.textContent = old), 1200);
+  return true;
 }
+
+/** A piece of the text the user selected, offered as a word to mask from now on */
+function setPicked(word: string) {
+  if (word === picked) return;
+  picked = word;
+  syncButtons();
+}
+
+document.addEventListener('selectionchange', () => {
+  if (editing || scanning || waiting.size > 0) return setPicked('');
+  const s = getSelection();
+  const word = s?.rangeCount && els.preview.contains(s.anchorNode) && els.preview.contains(s.focusNode) ? s.toString().trim() : '';
+  // A comma separates the words in the settings. What is found already has its own switch.
+  const fits = word.length > 1 && word.length <= 30 && !/[,，\n]/.test(word) && scanned.includes(word);
+  const known = spans.some((f) => {
+    const value = scanned.slice(f.start, f.end);
+    return value.includes(word) || word.includes(value);
+  });
+  setPicked(fits && !known ? word : '');
+});
+// Pressing the button must not clear the selection before the click
+els.addWord.addEventListener('pointerdown', (e) => e.preventDefault());
+els.addWord.addEventListener('click', () => {
+  const word = picked;
+  els.dictionary.value = [...dictionaryWords().map((w) => w.trim()), word].join(', ');
+  getSelection()?.removeAllRanges();
+  setPicked('');
+  syncOptions();
+  void runDetection();
+  announce(`‘${word}’도 가립니다. 설정의 항상 가릴 말에 넣었습니다.`);
+});
 
 const typeBoxes = new Map<string, HTMLInputElement>();
 const partialBoxes = new Map<string, HTMLInputElement>();
 
 /** A box per type that adds it to the set or takes it out */
-function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>, text: string, hint?: string) {
+function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>, text: string) {
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = set.has(t);
@@ -377,7 +776,6 @@ function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElemen
   boxes.set(t, box);
   const lab = document.createElement('label');
   lab.append(box, text);
-  if (hint) lab.title = hint;
   return lab;
 }
 
@@ -396,7 +794,18 @@ function typeGroup(title: string, labels: HTMLElement[], wide = false) {
 
 function buildTypeOptions() {
   for (const [title, types] of TYPE_GROUPS) {
-    els.types.append(typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, label(t), TYPE_HINTS[t]))));
+    const group = typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, label(t))));
+    // In view rather than in a tooltip, which a phone never shows
+    const hints = document.createElement('ul');
+    hints.className = 'hint type-hints';
+    for (const t of types) {
+      if (!TYPE_HINTS[t]) continue;
+      const line = document.createElement('li');
+      line.textContent = `${label(t)}: ${TYPE_HINTS[t]}`;
+      hints.append(line);
+    }
+    group.append(hints);
+    els.types.append(group);
   }
   const partial = typeGroup('일부만 가리기', PARTIAL_TYPES.map((t) => typeBox(t, partialTypes, partialBoxes, PARTIAL_LABELS[t]!)), true);
   const hint = document.createElement('p');
@@ -472,7 +881,7 @@ async function loadModel() {
     const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline }, stop.signal);
     model = loaded;
     modelState = 'ready';
-    setStatus('준비됨', `전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 ${here} 안에서 처리합니다.`, 'ready');
+    setStatus('탐지 모델 준비됨', `전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 ${here} 안에서 처리합니다.`, 'ready');
     void runDetection();
   } catch (err) {
     if (stop.signal.aborted) return; // turned off while loading
@@ -507,8 +916,14 @@ els.useModel.addEventListener('change', () => {
   else stopModel();
 });
 
-const detectSoon = debounce(() => void runDetection(), 200);
+const detectSoon = debounce(() => {
+  if (scanDue) void runDetection();
+}, 200);
 const onEdit = () => {
+  // A scan under way is of the text before this edit, so its result no longer counts
+  runId++;
+  scanDue = true;
+  sent = false;
   setScanning(true);
   detectSoon();
 };
@@ -517,12 +932,39 @@ els.dictionary.addEventListener('input', () => {
   syncOptions();
   onEdit();
 });
-els.answer.addEventListener('input', renderRestore);
-els.preview.addEventListener('click', (e) => toggleSpan(e.target));
+// A text pasted into an empty box, or over all of it, is whole: show it masked at once
+for (const [box, show] of [
+  [els.source, showMasked],
+  [els.answer, showRestored],
+] as const) {
+  let whole = false;
+  box.addEventListener('paste', () => (whole = box.selectionStart === 0 && box.selectionEnd === box.value.length));
+  box.addEventListener('input', (e) => {
+    if (whole && (e as InputEvent).inputType === 'insertFromPaste') show();
+    whole = false;
+  });
+}
+els.showMasked.addEventListener('click', () => {
+  showMasked();
+  els.copyMasked.focus({ preventScroll: true });
+});
+els.editSource.addEventListener('click', editSource);
+els.clearSource.addEventListener('click', clearSource);
+els.example.addEventListener('click', () => {
+  noteSource('');
+  noteFile('');
+  takeText(EXAMPLE);
+});
+els.preview.addEventListener('click', (e) => {
+  const m = (e.target as HTMLElement).closest('mark');
+  // A click that ends a selection is not a press on the value under it
+  if (m && getSelection()?.isCollapsed !== false) toggle(spans[Number(m.dataset.i)]!);
+});
 els.preview.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') {
+  const m = (e.target as HTMLElement).closest('mark');
+  if (m && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault();
-    toggleSpan(e.target);
+    toggle(spans[Number(m.dataset.i)]!);
     return;
   }
   const next = stepMark(els.preview, e.target, e.key);
@@ -538,23 +980,65 @@ els.preview.addEventListener('focusin', (e) => {
   rove = Number(mark.dataset.i);
   for (const m of els.preview.querySelectorAll('mark')) m.tabIndex = m === mark ? 0 : -1;
 });
+// Copying by hand gives what is masked too: nothing until the scan is done, and never a value still on its way
+els.preview.addEventListener('copy', (e) => {
+  e.preventDefault();
+  if (scanning || drawn === null) return;
+  e.clipboardData?.setData('text/plain', waiting.size > 0 ? maskedText : getSelection()!.toString());
+  commitSession();
+});
 els.copyMasked.addEventListener('click', () => {
   commitSession();
-  void copy(els.masked, els.copyMasked, '가린 글을 복사했습니다');
+  void copy(maskedText, els.copyMasked, '가린 글을 복사했습니다').then((ok) => {
+    if (ok) return;
+    sent = false;
+    updateMaskedNote();
+    sayNotCopied(els.maskedNote);
+    syncButtons();
+  });
 });
-els.masked.addEventListener('copy', commitSession);
-els.copyRestored.addEventListener('click', () => void copy(els.restored, els.copyRestored, '되돌린 답변을 복사했습니다'));
-els.example.addEventListener('click', () => {
-  els.source.value = EXAMPLE;
-  noteSource('');
-  noteFile('');
-  void runDetection();
+els.shelf.addEventListener('click', (e) => {
+  const key = (e.target as HTMLElement).closest<HTMLElement>('button.tile')?.dataset.key;
+  const s = key && spans.find((f) => keyOf(scanned, f) === key);
+  if (!s) return;
+  toggle(s);
+  // The tile is gone: focus follows the value into the text, or stays in the app's sheet over it
+  markOf(key)?.focus({ preventScroll: true });
+  if (document.activeElement === document.body) (els.shelf.querySelector('button') ?? document.querySelector<HTMLElement>('dialog[open] .sheet-close'))?.focus();
 });
-els.clearSource.addEventListener('click', () => {
-  els.source.value = '';
-  noteSource('');
-  noteFile('');
-  void runDetection();
+
+els.showRestored.addEventListener('click', () => {
+  showRestored();
+  els.copyRestored.focus({ preventScroll: true });
+});
+els.newAnswer.addEventListener('click', newAnswer);
+els.rawAnswer.addEventListener('click', () => {
+  stopReturning();
+  landed = Infinity;
+  raw = !raw;
+  drawRestored();
+});
+els.exampleAnswer.addEventListener('click', () => {
+  els.answer.value = exampleAnswer() ?? '';
+  showRestored();
+});
+els.copyRestored.addEventListener('click', () => {
+  // What is copied is the whole answer, so the rest of it shows at once
+  if (returning.length > 0) {
+    stopReturning();
+    landed = Infinity;
+    drawRestored();
+  }
+  void copy(restoredText, els.copyRestored, '되돌린 답변을 복사했습니다').then((ok) => {
+    const failedBefore = els.restoreNote.textContent!.startsWith(NOT_COPIED);
+    if (ok && !failedBefore) return;
+    // Show the restored answer, which is what the user would select and copy by hand, with its own note
+    stopReturning();
+    landed = Infinity;
+    raw = false;
+    drawRestored();
+    if (!ok) sayNotCopied(els.restoreNote);
+  });
 });
 
 /** What the note under the source box says when a file gives no text */
@@ -588,7 +1072,7 @@ async function openFile(file: File) {
     opened = { name: file.name, type: file.type, bytes, text: els.source.value };
     noteFile('');
     app?.show('mask');
-    void runDetection();
+    takeText(text);
     const long = text.length > LONG_TEXT ? ' 글이 길어 찾는 데 시간이 걸립니다.' : '';
     noteSource(`${file.name}에서 글 ${text.length.toLocaleString('ko-KR')}자를 꺼냈습니다.${long}`);
   } catch (err) {
@@ -643,7 +1127,7 @@ async function saveMaskedFile() {
   const text = scanned;
   const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes });
   saving = true;
-  syncCopyButtons();
+  syncButtons();
   try {
     const file = await maskFile(opened, text, masked);
     commitSession();
@@ -657,7 +1141,7 @@ async function saveMaskedFile() {
     else noteFile('파일을 저장하지 못했습니다. 가린 글을 복사해 쓰세요.', true);
   } finally {
     saving = false;
-    syncCopyButtons();
+    syncButtons();
   }
 }
 els.saveMasked.addEventListener('click', () => void saveMaskedFile());
@@ -683,12 +1167,11 @@ function noteAnswer(message: string, warn = false) {
 /** Saves a copy of a file the AI made, with its placeholders back to the original values */
 async function restoreAiFile(file: File) {
   // The mapping the restore pane uses
-  const session = committed.size > 0 ? committed : pending;
+  const session = pending;
   try {
     if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
     if (session.size === 0) {
-      const keep = installed() && !keepOn() ? ' 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.' : '';
-      return noteAnswer(`대응표가 비어 있어 되돌리지 못했습니다.${keep}`, true);
+      return noteAnswer(`대응표가 비어 있어 되돌리지 못했습니다.${keepTip()}`, true);
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
     const restored = await restoreFile({ name: file.name, type: file.type, bytes }, session);
@@ -708,43 +1191,38 @@ els.restoreInput.addEventListener('change', () => {
   els.restoreInput.value = ''; // so the same file can be restored again
   if (file) void restoreAiFile(file);
 });
-els.answer.addEventListener('input', () => noteAnswer(''));
-// A file dropped on the answer box is restored like one picked with the button
-els.answer.addEventListener('dragover', (e) => {
-  if (!e.dataTransfer?.types.includes('Files')) return;
-  e.preventDefault();
-  els.answer.dataset.drop = '';
+els.answer.addEventListener('input', () => {
+  noteAnswer('');
+  syncButtons();
 });
-for (const type of ['dragleave', 'dragend']) els.answer.addEventListener(type, () => delete els.answer.dataset.drop);
-els.answer.addEventListener('drop', (e) => {
-  delete els.answer.dataset.drop;
-  const file = e.dataTransfer?.files[0];
-  if (!file) return;
-  e.preventDefault();
-  void restoreAiFile(file);
-});
-// A file dropped on the source box opens like one picked with the button
-els.source.addEventListener('dragover', (e) => {
-  if (!e.dataTransfer?.types.includes('Files')) return;
-  e.preventDefault();
-  els.source.dataset.drop = '';
-});
-for (const type of ['dragleave', 'dragend']) els.source.addEventListener(type, () => delete els.source.dataset.drop);
-els.source.addEventListener('drop', (e) => {
-  delete els.source.dataset.drop;
-  const file = e.dataTransfer?.files[0];
-  if (!file) return;
-  e.preventDefault();
-  void openFile(file);
-});
-function resetMapping() {
+/** A file dropped anywhere on a panel is taken like one picked with its button */
+function takeDrops(panel: HTMLElement, take: (file: File) => void) {
+  panel.addEventListener('dragover', (e) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault();
+    panel.dataset.drop = '';
+  });
+  for (const type of ['dragleave', 'dragend']) panel.addEventListener(type, () => delete panel.dataset.drop);
+  panel.addEventListener('drop', (e) => {
+    delete panel.dataset.drop;
+    const file = e.dataTransfer?.files[0];
+    if (!file) return;
+    e.preventDefault();
+    take(file);
+  });
+}
+takeDrops(els.maskPanel, (file) => void openFile(file));
+takeDrops(els.restorePanel, (file) => void restoreAiFile(file));
+
+/** Starts over: the text, the mapping and the answer all go */
+function resetAll() {
   committed = new MaskSession(ko);
   saveMapping(committed.toMapping());
   overrides.clear();
-  els.answer.value = '';
-  noteAnswer('');
-  render();
-  renderMapping();
+  scanned = '';
+  spans = [];
+  newAnswer();
+  clearSource();
 }
 
 function closeResetConfirm() {
@@ -755,15 +1233,18 @@ function closeResetConfirm() {
 
 // Asks first: answers that use the mapping could no longer be restored
 els.reset.addEventListener('click', () => {
-  if (committed.size === 0) return resetMapping();
+  if (committed.size === 0) return resetAll();
   els.resetConfirm.hidden = false;
   els.reset.disabled = true;
   els.resetNo.focus();
 });
 els.resetYes.addEventListener('click', () => {
-  resetMapping();
-  closeResetConfirm();
-  announce('대응표를 지웠습니다');
+  els.resetConfirm.hidden = true;
+  els.reset.disabled = false;
+  resetAll();
+  // In the app the box is behind the sheet
+  if (document.activeElement !== els.source) document.querySelector<HTMLElement>('dialog[open] .sheet-close')?.focus();
+  announce('글과 대응표를 지웠습니다');
 });
 els.resetNo.addEventListener('click', closeResetConfirm);
 
@@ -799,7 +1280,9 @@ els.theme.addEventListener('click', () => {
 new MutationObserver(syncThemeButton).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 syncThemeButton();
 
-offerInstall(byId<HTMLButtonElement>('install'));
+setUpSheet(byId<HTMLDialogElement>('settings-sheet'), byId('open-settings'));
+if (!app) setUpScenes();
+offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
 buildTypeOptions();
 els.useModel.checked = modelSwitchOn();
 syncModelHint();
@@ -811,28 +1294,40 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && statusWrap.matches(':hover, :focus-within')) statusWrap.dataset.dismissed = '';
 });
 for (const type of ['mouseleave', 'focusout']) statusWrap.addEventListener(type, () => delete statusWrap.dataset.dismissed);
-renderMapping();
-updateMaskedNote();
-syncCopyButtons();
+/** Whether this is the first visit on this device. Only that it happened is stored. */
+function firstVisit(): boolean {
+  const VISITED = 'hahoe-visited';
+  try {
+    if (localStorage.getItem(VISITED)) return false;
+    localStorage.setItem(VISITED, 'yes');
+    return true;
+  } catch {
+    return false; // Storage can be blocked; then the page never plays the example by itself
+  }
+}
+
+const fromShare = location.hash === '#shared';
+render();
 if (els.useModel.checked) void loadModel();
 else {
   // Still register the service worker, so the page opens offline
   void offlineReady();
   stopModel();
 }
+// A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
+if (!app && !fromShare && firstVisit()) takeText(EXAMPLE);
 // Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
 // text is masked, and the page shows the result and its copy button.
-void sharedText().then((text) => {
+void sharedText().then(async (text) => {
   if (text === null) return;
-  if (holdsPlaceholders(text)) {
+  if (await isAnswer(text)) {
     els.answer.value = text;
     app?.show('restore');
-    renderRestore();
-    els.restored.closest('section')!.scrollIntoView({ block: 'start' });
+    showRestored();
+    els.restorePanel.scrollIntoView({ block: 'nearest' });
   } else {
-    els.source.value = text;
     app?.show('mask');
-    void runDetection();
-    els.masked.closest('section')!.scrollIntoView({ block: 'start' });
+    takeText(text);
+    els.maskPanel.scrollIntoView({ block: 'nearest' });
   }
 });

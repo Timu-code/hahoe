@@ -57,8 +57,8 @@ export default defineConfig({
           enctype: 'application/x-www-form-urlencoded',
           params: { title: 'title', text: 'text', url: 'url' },
         },
-        background_color: '#f3f4f7',
-        theme_color: '#1d2754',
+        background_color: '#fcfcfe',
+        theme_color: '#fcfcfe',
         // Drawn from the logo by scripts/app-icons.mjs
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
