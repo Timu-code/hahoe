@@ -90,7 +90,7 @@ function restoreDelimited(text: string, delimiter: string, session: MaskSession)
   let out = '';
   let pos = 0;
   let restored = 0;
-  const unknown: string[] = [];
+  const unknown = new Set<string>();
   const needsQuotes = (v: string) => v.includes(delimiter) || /["\r\n]/.test(v);
   let i = 0;
   for (;;) {
@@ -119,7 +119,7 @@ function restoreDelimited(text: string, delimiter: string, session: MaskSession)
     while (end < text.length && text[end] !== delimiter && text[end] !== '\n' && text[end] !== '\r') end++;
     if (!quoted) value = text.slice(start, end);
     const r = restore(value, session);
-    unknown.push(...r.unknown);
+    for (const u of r.unknown) unknown.add(u);
     if (r.restored && (!quoted || end === i)) {
       restored += r.restored;
       out += text.slice(pos, start) + (quoted || needsQuotes(r.text) ? `"${r.text.replace(/"/g, '""')}"` : r.text);
@@ -167,7 +167,7 @@ type TextNode = { start: number; end: number; value: string; holder: Tag | undef
 function restoreXml(name: string, xml: string, session: MaskSession) {
   const edits: Edit[] = [];
   let restored = 0;
-  const unknown: string[] = [];
+  const unknown = new Set<string>();
   const paragraphs: TextNode[][] = [];
   const preserved = new Set<Tag>();
   // Hangul lays out a changed section again, without the line layout it saved
@@ -176,9 +176,9 @@ function restoreXml(name: string, xml: string, session: MaskSession) {
 
   const restoreNodes = (nodes: TextNode[]) => {
     const { found, unknown: missing } = restorations(nodes.map((n) => n.value).join(''), session);
-    unknown.push(...missing);
+    for (const u of missing) unknown.add(u);
     restored += found.length;
-    if (found.length) edits.push(...placeValues(nodes, found, preserved));
+    if (found.length) for (const e of placeValues(nodes, found, preserved)) edits.push(e);
   };
 
   visit(xml, {
@@ -186,7 +186,7 @@ function restoreXml(name: string, xml: string, session: MaskSession) {
       for (const a of tag.attributes) {
         if (a.name === 'xmlns' || a.name.startsWith('xmlns:') || !/[[［【]/.test(a.value)) continue;
         const r = restore(a.value, session);
-        unknown.push(...r.unknown);
+        for (const u of r.unknown) unknown.add(u);
         if (!r.restored) continue;
         restored += r.restored;
         edits.push({ start: a.start, end: a.end, text: escapeXml(r.text, true) });
@@ -207,7 +207,7 @@ function restoreXml(name: string, xml: string, session: MaskSession) {
       else restoreNodes([node]);
     },
   });
-  if (edits.length) edits.push(...lines);
+  if (edits.length) for (const l of lines) edits.push(l);
   return { edits, restored, unknown };
 }
 

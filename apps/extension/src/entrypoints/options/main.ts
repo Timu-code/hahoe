@@ -5,5 +5,7 @@ import '../sidepanel/panel.css';
 import './options.css';
 import { mount } from 'svelte';
 import Settings from '../../components/Settings.svelte';
+import ThemeButton from '../../components/ThemeButton.svelte';
 
 mount(Settings, { target: document.getElementById('settings')!, props: { level: 2 } });
+mount(ThemeButton, { target: document.getElementById('theme')! });

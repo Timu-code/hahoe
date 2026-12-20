@@ -51,6 +51,7 @@ describe('refineModelSpans', () => {
     ['a syllable that is not a surname with a title', '주님께 기도', '주', 'NAME'],
     ['an interjection', '에휴, 그만하자', '에휴', 'NAME'],
     ['a family word', '엄만 안 계셔', '엄만', 'NAME'],
+    ['a word from a request to an AI', '대괄호까지 그대로 출력해 줘', '대괄호', 'NAME'],
     ['an id without a digit or underscore', 'import java.sql.Connection', 'java.sql', 'USER_ID'],
     ['a hex session id', 'session=af31c9e2', 'af31c9e2', 'USER_ID'],
     ['an id without a digit', 'Wi-Fi 비밀번호', 'Wi-Fi', 'GENERIC_ID'],
@@ -85,6 +86,7 @@ describe('refineModelSpans', () => {
 
   it.each([
     ['a surname with a title', '영업부 차 대리가 왔어', '차', 'NAME'],
+    ['a name that is also a technical term', '담당자는 정규식입니다', '정규식', 'NAME'],
     ['a surname with a title and no space', '박팀장이 옆에', '박', 'NAME'],
     ['an id with digits', '아이디 quiet_owl22', 'quiet_owl22', 'USER_ID'],
     ['a five-digit postal code', '우편번호 06236', '06236', 'ZIPCODE'],

@@ -1,7 +1,7 @@
 /**
- * The installed app on a phone: a small app bar, the masking and the restoring steps on two tabs at the
- * bottom with what to do now just above them, and the mapping, the options and the page's notes on
- * sheets that come up from the bottom. The page in a browser tab keeps its one long layout.
+ * The installed app on a phone: a small app bar, masking and restoring on two tabs at the bottom with
+ * what to do now just above them, and the mapping, the settings and the page's notes on sheets that come
+ * up from the bottom. The page in a browser tab keeps its one long layout.
  *
  * public/theme.js decides which before the first paint. Both use the same markup: this moves the shared
  * parts into the app's places once, at start.
@@ -12,13 +12,19 @@ export type Tab = 'mask' | 'restore';
 export interface AppScreen {
   /** Shows the masking or the restoring tab */
   show(tab: Tab): void;
-  /** Brings the buttons at the bottom and the mapping count up to date */
+  /** Brings the buttons at the bottom and the mapping count up to date, once the page has set its own */
   sync(): void;
 }
 
 interface Hooks {
   /** Fixes the mapping behind the masked text, as copying it does */
   commit(): void;
+  /** The masked text, to hand to another app */
+  masked(): string;
+  /** A box was filled from the clipboard: show what comes out of it */
+  pasted(tab: Tab): void;
+  /** Sets which buttons show. It ends with sync(). */
+  refresh(): void;
 }
 
 /** Whether this page is the installed app on a phone (public/theme.js) */
@@ -34,7 +40,7 @@ function useAppWording() {
 }
 
 /** A sheet opens over a dimmed page. A tap on the dim part, Escape or the back gesture closes it. */
-function setUpSheet(sheet: HTMLDialogElement, opener: HTMLElement) {
+export function setUpSheet(sheet: HTMLDialogElement, opener: HTMLElement) {
   opener.addEventListener('click', () => sheet.showModal());
   // A tap on the backdrop lands on the dialog itself, as does one on its padding: only one outside its box closes it
   sheet.addEventListener('click', (e) => {
@@ -49,16 +55,17 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
   useAppWording();
 
   const source = byId<HTMLTextAreaElement>('source');
-  const masked = byId<HTMLTextAreaElement>('masked');
   const answer = byId<HTMLTextAreaElement>('answer');
+  const showMasked = byId<HTMLButtonElement>('show-masked');
   const copyMasked = byId<HTMLButtonElement>('copy-masked');
+  const showRestored = byId<HTMLButtonElement>('show-restored');
   const copyRestored = byId<HTMLButtonElement>('copy-restored');
   const pasteSource = byId<HTMLButtonElement>('paste-source');
   const pasteAnswer = byId<HTMLButtonElement>('paste-answer');
   const share = byId<HTMLButtonElement>('share-masked');
   const actions = byId('app-actions');
   const hint = byId('app-hint');
-  const mappingRows = document.querySelector('#mapping-table tbody')!;
+  const shelf = byId('shelf');
   const mappingCount = byId('mapping-count');
   const openMapping = byId<HTMLButtonElement>('open-mapping');
 
@@ -67,45 +74,23 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
   wordmark.setAttribute('role', 'heading');
   wordmark.setAttribute('aria-level', '1');
 
-  // The copy buttons go down to the thumb, with the paste and share buttons
-  copyMasked.textContent = '가린 글 복사';
-  copyRestored.textContent = '되돌린 답변 복사';
-  share.before(copyMasked);
-  pasteAnswer.after(copyRestored);
+  // The main buttons go down to the thumb, with the paste and share buttons
+  share.before(showMasked, copyMasked);
+  pasteAnswer.after(showRestored, copyRestored);
 
-  // The mapping sheet: the mapping section, with a way to close it beside "새로 시작"
   const mappingSheet = byId<HTMLDialogElement>('mapping-sheet');
-  const mapping = document.querySelector<HTMLElement>('section.mapping')!;
-  const mappingHead = mapping.querySelector('.pane-head')!;
-  const mappingButtons = document.createElement('div');
-  mappingButtons.className = 'actions';
-  const close = byId('settings-sheet').querySelector('.sheet-close')!.cloneNode(true) as HTMLButtonElement;
-  // The sheet opens on its close button, not on the one that clears the mapping
-  close.autofocus = true;
-  mappingButtons.append(byId('reset'), close);
-  mappingHead.append(mappingButtons);
-  mappingSheet.append(mapping);
+  mappingSheet.append(document.querySelector('section.mapping')!);
   setUpSheet(mappingSheet, openMapping);
 
-  // The settings sheet: the options that sat under the source text, the theme, and the way to the notes
-  const options = document.querySelector('details.options')!;
-  byId('settings-options').append(...[...options.children].filter((c) => c.tagName !== 'SUMMARY'));
-  options.remove();
+  // The settings open from the app bar, beside the mapping, and hold the theme
+  openMapping.after(byId('open-settings'));
   byId('theme-label').after(byId('theme'));
-  const settingsSheet = byId<HTMLDialogElement>('settings-sheet');
-  setUpSheet(settingsSheet, byId('open-settings'));
 
-  // The notes sheet, over the settings: what Hahoe does, what it promises, and the links. A link opens
-  // outside the app, so the mapping in memory stays.
+  // The notes sheet, over the settings: what Hahoe does, what it promises, and the links
   const infoSheet = byId<HTMLDialogElement>('info-sheet');
-  const hero = document.querySelector<HTMLElement>('.hero')!;
-  hero.querySelector('h1')!.setAttribute('aria-level', '3');
-  const footer = document.querySelector('footer')!;
-  infoSheet.append(hero, footer);
-  for (const a of footer.querySelectorAll('a')) {
-    a.target = '_blank';
-    a.rel = 'noopener';
-  }
+  const intro = document.querySelector<HTMLElement>('.intro')!;
+  intro.querySelector('h1')!.setAttribute('aria-level', '3');
+  infoSheet.append(intro, document.querySelector('footer')!);
   setUpSheet(infoSheet, byId('open-info'));
 
   // The two tabs
@@ -126,34 +111,41 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     });
   }
 
-  function show(tab: Tab) {
-    if (tab !== current) window.scrollTo(0, 0);
+  function select(tab: Tab) {
     current = tab;
     for (const t of ['mask', 'restore'] as const) {
       tabs[t].setAttribute('aria-selected', String(t === tab));
       tabs[t].tabIndex = t === tab ? 0 : -1;
       panels[t].hidden = t !== tab;
     }
+  }
+
+  function show(tab: Tab) {
+    if (tab !== current) window.scrollTo(0, 0);
+    select(tab);
     say('');
   }
 
-  // What to do now: paste while the box is empty, then copy (and share) what came out
+  // What to do now: paste while the box is empty, then mask and copy (or share), or restore and copy
   const canPaste = typeof navigator.clipboard?.readText === 'function';
   const canShare = typeof navigator.share === 'function' && (navigator.canShare?.({ text: '[이름1]' }) ?? true);
 
+  /** The page has already set its buttons for the step each panel is at; this keeps the current tab's */
   function sync() {
     const masking = current === 'mask';
-    const hasSource = source.value.trim() !== '';
-    const hasAnswer = answer.value.trim() !== '';
-    pasteSource.hidden = !masking || hasSource || !canPaste;
-    copyMasked.hidden = !masking || !hasSource;
-    share.hidden = !masking || !hasSource || !canShare;
+    const paste = (box: HTMLTextAreaElement) => canPaste && !box.hidden && box.value.trim() === '';
+    pasteSource.hidden = !masking || !paste(source);
+    pasteAnswer.hidden = masking || !paste(answer);
+    share.hidden = !masking || copyMasked.hidden || !canShare;
     share.disabled = copyMasked.disabled;
-    pasteAnswer.hidden = masking || hasAnswer || !canPaste;
-    copyRestored.hidden = masking || !hasAnswer;
-    actions.hidden = [pasteSource, copyMasked, share, pasteAnswer, copyRestored].every((b) => b.hidden) && !hint.textContent;
+    if (!masking || !pasteSource.hidden) showMasked.hidden = true;
+    if (!masking) copyMasked.hidden = true;
+    if (masking || !pasteAnswer.hidden) showRestored.hidden = true;
+    if (masking) copyRestored.hidden = true;
+    const buttons = [pasteSource, showMasked, copyMasked, share, pasteAnswer, showRestored, copyRestored];
+    actions.hidden = buttons.every((b) => b.hidden) && !hint.textContent;
 
-    const n = mappingRows.childElementCount;
+    const n = shelf.childElementCount;
     mappingCount.textContent = String(n);
     mappingCount.hidden = n === 0;
     openMapping.setAttribute('aria-label', n ? `대응표, ${n}개` : '대응표');
@@ -165,11 +157,11 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     clearTimeout(hintTimer);
     hint.textContent = message;
     if (message) hintTimer = setTimeout(() => say(''), 5000);
-    sync();
+    hooks.refresh();
   }
 
   /** Puts the clipboard's text in a box, as typing it would. Where reading is not allowed, the box takes a paste by hand. */
-  async function paste(box: HTMLTextAreaElement) {
+  async function paste(box: HTMLTextAreaElement, tab: Tab) {
     try {
       const text = await navigator.clipboard.readText();
       if (!text.trim()) {
@@ -179,24 +171,26 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
       box.value = text;
       box.dispatchEvent(new Event('input', { bubbles: true }));
       say('');
+      hooks.pasted(tab);
     } catch {
       box.focus();
       say('글 상자를 길게 눌러 붙여넣으세요.');
     }
   }
-  pasteSource.addEventListener('click', () => void paste(source));
-  pasteAnswer.addEventListener('click', () => void paste(answer));
+  pasteSource.addEventListener('click', () => void paste(source, 'mask'));
+  pasteAnswer.addEventListener('click', () => void paste(answer, 'restore'));
 
   // Sharing hands the masked text to the app picked in the share sheet, such as an AI app
   share.addEventListener('click', async () => {
+    const text = hooks.masked();
     hooks.commit();
     try {
-      await navigator.share({ text: masked.value });
+      await navigator.share({ text });
     } catch (err) {
       if ((err as DOMException).name !== 'AbortError') say('공유하지 못했습니다. 복사해서 붙여넣으세요.');
     }
   });
 
-  show('mask');
+  select('mask');
   return { show, sync };
 }

@@ -1,0 +1,125 @@
+/** The parts of the page under the tool that answer to the visitor: a name that gets masked, particles, and the jobs */
+import { MaskSession, restorations } from '@hahoe/core';
+import { ko } from '@hahoe/ko';
+import { calm } from './motion';
+
+const byId = (id: string) => document.getElementById(id)!;
+
+/** The name in the opening sentence becomes its placeholder once the sentence has been read */
+function maskOpening() {
+  const name = byId('flip');
+  const mask = () => {
+    const width = name.offsetWidth;
+    name.className = 'pill goes';
+    const bracket = (text: string) => Object.assign(document.createElement('i'), { textContent: text });
+    name.replaceChildren(bracket('['), '이름1', bracket(']'));
+    // The words around it make room rather than jump
+    if (!calm()) name.animate([{ width: `${width}px` }, { width: `${name.offsetWidth}px` }], { duration: 350, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+  };
+  if (calm()) return mask();
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      setTimeout(mask, 900);
+    },
+    { threshold: 1 },
+  );
+  seen.observe(name);
+}
+
+const NAMES = ['김철수', '이서연', '정민준', '최유나'];
+const ANSWER = '[이름1]이 서류를 보냈고, [이름1]은 내일 옵니다.';
+
+/** Puts a name back into one answer with the real engine, so the particles are the ones Hahoe writes */
+function setUpParticles() {
+  byId('particles-from').textContent = ANSWER;
+  const said = byId('particles-to');
+  const pick = (name: string) => {
+    if (said.dataset.name === name) return;
+    said.dataset.name = name;
+    for (const b of byId('names').children) b.setAttribute('aria-pressed', String(b.textContent === name));
+    const session = new MaskSession(ko);
+    session.tagFor(name, 'NAME');
+    const before = [...said.querySelectorAll('u')].map((u) => u.textContent);
+    said.replaceChildren();
+    let pos = 0;
+    restorations(ANSWER, session).found.forEach((r, i) => {
+      const who = Object.assign(document.createElement('b'), { textContent: r.value });
+      said.append(ANSWER.slice(pos, r.start), who);
+      // The particle, whether it had to change or already fitted
+      const fixed = r.text.slice(r.value.length);
+      const particle = document.createElement('u');
+      particle.textContent = fixed || ANSWER[r.end]!;
+      // The name comes in, and then the particle turns if the new name needs another one
+      if (before.length) {
+        who.className = 'comes';
+        if (before[i] !== particle.textContent) particle.className = 'turned';
+      }
+      said.append(particle);
+      pos = fixed ? r.end : r.end + 1;
+    });
+    said.append(ANSWER.slice(pos));
+  };
+  for (const name of NAMES) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.addEventListener('click', () => pick(name));
+    byId('names').append(button);
+  }
+  pick(NAMES[0]!);
+}
+
+/** One job is open at a time, with its drawing beside the list */
+function setUpJobs() {
+  const jobs = [...byId('jobs').children];
+  const drawings = [...byId('stage').children] as HTMLElement[];
+  jobs.forEach((job, i) => {
+    job.querySelector('button')!.addEventListener('click', () => {
+      jobs.forEach((other, j) => {
+        other.classList.toggle('open', i === j);
+        other.querySelector('button')!.setAttribute('aria-expanded', String(i === j));
+        drawings[j]!.hidden = i !== j;
+      });
+    });
+  });
+}
+
+/** As long as the brackets stay on a heading (.arrived in style.css) */
+const ARRIVED_MS = 1800;
+
+/** A link in the header leads down the page: once there, the heading shows for a moment that this is the place */
+function setUpLinks() {
+  let stop = () => {};
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.top-links a')) {
+    link.addEventListener('click', (e) => {
+      // Opened in another tab or window, this page stays where it is
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      stop();
+      const heading = document.querySelector(`${link.hash} h2`)!;
+      let timer: ReturnType<typeof setTimeout>;
+      const arrive = () => {
+        clearTimeout(timer);
+        removeEventListener('scrollend', arrive);
+        heading.classList.add('arrived');
+        timer = setTimeout(() => heading.classList.remove('arrived'), ARRIVED_MS);
+      };
+      stop = () => {
+        clearTimeout(timer);
+        removeEventListener('scrollend', arrive);
+        heading.classList.remove('arrived');
+      };
+      addEventListener('scrollend', arrive);
+      // Already there, or a browser that does not tell
+      timer = setTimeout(arrive, 1200);
+    });
+  }
+}
+
+export function setUpScenes() {
+  setUpLinks();
+  maskOpening();
+  setUpParticles();
+  setUpJobs();
+}

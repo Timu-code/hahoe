@@ -1,5 +1,5 @@
 import { createRuleDetector, type Detector, type LanguagePack, type RuleSpec } from '@hahoe/core';
-import { DEFAULT_TYPES, label, labels } from './labels';
+import { DEFAULT_TYPES, label, LABELS, labels } from './labels';
 import { visiblePart } from './partial';
 import { adjustFollowing } from './particles';
 import rulesJson from './rules.json' with { type: 'json' };
@@ -12,6 +12,7 @@ export const ko: LanguagePack = {
   id: 'ko',
   label,
   labels,
+  types: Object.keys(LABELS),
   visiblePart,
   defaultTypes: DEFAULT_TYPES,
   adjustFollowing,

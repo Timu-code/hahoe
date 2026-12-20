@@ -13,6 +13,8 @@ export interface Site {
   matches: string[];
   /** The chat's send button, for sending a message again once it has been checked (lib/send-check.ts) */
   send: string;
+  /** Where a message already sent is edited and sent again: a box with a send button of its own, away from the chat box */
+  edit: EditPlace;
   /**
    * The upload input that masked files go into when the user dropped the originals, on a site that
    * takes no drop of files made by a script. Without it they go back as a drop where the originals went.
@@ -26,6 +28,15 @@ export interface Site {
   dropAgain?: boolean;
 }
 
+export interface EditPlace {
+  /** What holds the text box and its buttons */
+  area: string;
+  /** The send button in it */
+  send: string;
+  /** Whether Enter starts a new line there, so that only the button and Ctrl+Enter send */
+  enterBreaks?: boolean;
+}
+
 export const SITES: readonly Site[] = [
   {
     id: 'chatgpt',
@@ -33,6 +44,7 @@ export const SITES: readonly Site[] = [
     home: 'https://chatgpt.com/',
     matches: ['https://chatgpt.com/*'],
     send: '[data-chatgpt-composer] button[type="submit"], button[data-testid="send-button"], #composer-submit-button',
+    edit: { area: 'form:not([data-chatgpt-composer]):has([data-composer-markdown])', send: 'button[type="submit"]', enterBreaks: true },
   },
   {
     id: 'claude',
@@ -40,6 +52,7 @@ export const SITES: readonly Site[] = [
     home: 'https://claude.ai/new',
     matches: ['https://claude.ai/*'],
     send: 'button[data-testid="chat-input-send"], button[aria-label="Send message"], button[aria-label="메시지 보내기"]',
+    edit: { area: '[data-testid="message-edit-box"]', send: 'button[data-cds-variant="primary"]' },
     // Claude takes files from a drop only if the browser made it, but takes them from its upload input,
     // and takes down its "drop here" layer only at a drop with files in it. Its upload dialog does take
     // a drop made by a script, so while a dialog is open the files go back only as a drop.
@@ -52,6 +65,7 @@ export const SITES: readonly Site[] = [
     home: 'https://gemini.google.com/app',
     matches: ['https://gemini.google.com/*'],
     send: 'button.send-button, button[aria-label="Send message"], button[aria-label="메시지 보내기"]',
+    edit: { area: '.user-query-container.edit-mode', send: 'button.mat-mdc-unelevated-button' },
     // Gemini takes files from a drop only if the browser made it, but takes them from its upload inputs
     dropInput: 'input.hidden-file-input',
   },

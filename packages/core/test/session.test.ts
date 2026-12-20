@@ -92,11 +92,19 @@ describe('mask · restore', () => {
     mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
     expect(restorations('[이름1]가 \\[이름 1\\]와 [이름9]', session)).toEqual({
       found: [
-        { start: 0, end: 6, text: '홍길동이' },
-        { start: 7, end: 15, text: '홍길동' },
+        { start: 0, end: 6, text: '홍길동이', value: '홍길동' },
+        { start: 7, end: 15, text: '홍길동', value: '홍길동' },
       ],
       unknown: ['[이름9]'],
     });
+  });
+
+  it('names the placeholders left of a type the mapping lacks, where the pack knows the type', () => {
+    const knowing: LanguagePack = { ...pack, types: ['NAME', 'PHONE'] };
+    const session = new MaskSession(knowing);
+    mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
+    expect(restore('[이름1], [전화3], [메모1]', session)).toEqual({ text: '홍길동, [전화3], [메모1]', restored: 1, unknown: ['[전화3]'] });
+    expect(restore('[이름1]', new MaskSession(knowing)).unknown).toEqual(['[이름1]']);
   });
 
   it('rebuilds a mapping from what it stored and keeps numbering after it', () => {

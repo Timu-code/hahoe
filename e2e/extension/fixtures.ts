@@ -39,12 +39,12 @@ export async function welcomePage(context: BrowserContext): Promise<Page> {
   return context.pages().find(isWelcome)!;
 }
 
-/** The textarea in the panel section with this heading id */
-export const box = (page: Page, heading: string) => page.locator(`section[aria-labelledby="${heading}"] textarea`);
+/** The text of the side panel's step with this heading id: a box to write in, or the view of the result */
+export const box = (page: Page, heading: string) => page.locator(`section[aria-labelledby="${heading}"] :is(textarea, .view)`);
 
-/** Switch the side panel to one of its tabs: 가리기, 되돌리기 or 대응표 */
-export const showTab = (page: Page, name: '가리기' | '되돌리기' | '대응표') =>
-  page.getByRole('tab', { name: new RegExp(`^${name}`) }).click();
+/** Open one of the side panel's steps. The others close. */
+export const openStep = (page: Page, name: '원문' | '가린 글' | '대응표' | 'AI 답변' | '되돌린 답변') =>
+  page.getByRole('heading', { name: new RegExp(`${name}$`) }).getByRole('button').click();
 
 /** Open the settings behind the side panel's gear button */
 export async function openSettings(page: Page) {

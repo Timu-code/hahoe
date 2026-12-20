@@ -15,7 +15,7 @@ import {
   sayIdleFromOffscreen,
   seen,
   serveSites,
-  showTab,
+  openStep,
   test,
   toastText,
 } from './fixtures';
@@ -57,11 +57,11 @@ for (const site of SITES) {
     // The side panel has the mapping and restores the AI's answer with it
     const panel = await context.newPage();
     await openPanel(panel, extensionId);
-    await showTab(panel, '대응표');
-    await expect(panel.locator('tbody')).toContainText('홍길동');
-    await showTab(panel, '되돌리기');
+    await openStep(panel, '대응표');
+    await expect(panel.locator('.shelf')).toContainText('홍길동');
+    await openStep(panel, 'AI 답변');
     await box(panel, 'h-answer').fill('[이름2] 고객님께 [전화1]로 연락드리겠습니다. - [이름1]');
-    await expect(box(panel, 'h-restored')).toHaveValue('홍길동 고객님께 010-1234-5678로 연락드리겠습니다. - 이서연');
+    await expect(box(panel, 'h-restored')).toHaveText('홍길동 고객님께 010-1234-5678로 연락드리겠습니다. - 이서연');
   });
 }
 
@@ -249,7 +249,7 @@ test('pastes the text unchanged when automatic masking is off', async ({ context
   await page.goto(SITES[2]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');
   await expect(page.locator('#editor')).toHaveText('연락처 010-1234-5678');
-  await expect(panel.locator('tbody')).toHaveCount(0);
+  await expect(panel.locator('.shelf')).toHaveCount(0);
 });
 
 test('leaves pastes alone on a site that is turned off', async ({ context, page, extensionId }) => {
@@ -260,7 +260,7 @@ test('leaves pastes alone on a site that is turned off', async ({ context, page,
   await page.goto(SITES[1]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');
   await expect(page.locator('#editor')).toHaveText('연락처 010-1234-5678');
-  await expect(panel.locator('tbody')).toHaveCount(0);
+  await expect(panel.locator('.shelf')).toHaveCount(0);
   // The other sites still mask
   await page.goto(SITES[0]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');

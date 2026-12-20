@@ -57,9 +57,10 @@ function ensureBubble(): HTMLDivElement {
     maxWidth: `min(360px, calc(100vw - ${EDGE * 2}px))`,
     padding: '5px 10px',
     borderRadius: '8px',
-    background: '#1d2754',
-    color: '#eef0f8',
-    boxShadow: '0 4px 16px rgba(23, 28, 51, 0.28)',
+    // Butter, as the side panel draws what stays in this browser
+    background: '#f6dfa7',
+    color: '#4a3508',
+    boxShadow: '0 4px 16px rgba(42, 49, 88, 0.28)',
     font: `500 13px/1.5 ${FONT_FAMILY}`,
     whiteSpace: 'pre-wrap',
     overflowWrap: 'anywhere',

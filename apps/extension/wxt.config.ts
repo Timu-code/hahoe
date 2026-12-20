@@ -7,11 +7,12 @@ import { MODEL_ID } from '@hahoe/ko/model-id';
 import { SITES } from './src/lib/sites';
 
 /**
- * The NER model and the WASM runtime fetched by `npm run fetch-model`, shared with the web page.
+ * The NER model and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
+ * theme before the first paint, shared with the web page.
  * Only the shipped model: models/ may also hold models being tried out (train/export.py).
  */
 const webPublic = fileURLToPath(new URL('../web/public/', import.meta.url));
-const SHARED = [`models/${MODEL_ID}`, 'ort', 'onnxruntime-third-party-notices.txt'];
+const SHARED = [`models/${MODEL_ID}`, 'ort', 'onnxruntime-third-party-notices.txt', 'theme.js'];
 
 /**
  * Extension pages may only load files from the extension itself: no request leaves the browser.

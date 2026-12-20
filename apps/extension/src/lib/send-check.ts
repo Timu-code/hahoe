@@ -7,9 +7,12 @@
  * Otherwise the send is stopped. If the check is not done yet it is waited for, and a clean message is
  * sent again with the site's send button; should that fail, the next Enter goes through unchecked.
  * When personal data is found, the user picks: mask it and send, send it as it is, or edit it.
+ * When the check itself fails or gives no answer in time, nothing goes out until the user has it tried again or
+ * picks to send it as it is.
  *
  * Only a chat box with the site's send button close by counts as a place to send from: Enter in other
- * text boxes on the site, a settings dialog for one, may only start a new line.
+ * text boxes on the site, a settings dialog for one, may only start a new line. A message sent before
+ * that is edited and sent again goes out from a place of its own, which is checked the same way.
  *
  * Only real key presses and clicks are checked. The page could make one up, but it already has the
  * text it would send; the ones this script makes to send again are left to the page that way too.
@@ -19,7 +22,9 @@ import type { Span } from '@hahoe/core';
 import { ask } from './messages';
 import type { ModelState } from './panel';
 import { editableFrom, insert, realTarget } from './paste';
-import { confirmSend } from './preview';
+import { closePreview, confirmSend, confirmUnchecked } from './preview';
+import type { EditPlace } from './sites';
+import { onSettingsChange } from './store';
 import { dismiss, notify } from './toast';
 
 /** How long after the last key press the text is checked */
@@ -28,9 +33,9 @@ const TYPING_PAUSE_MS = 400;
 const MAX_TYPING_CHECK = 4000;
 
 const CHECKING = '보내기 전에 개인정보를 확인하는 중입니다…';
+const CHECKING_AGAIN = '고친 글을 이어서 확인하고 있습니다…';
 const MASKING = '개인정보를 가리는 중입니다…';
-const RULES_ONLY = '탐지 모델이 준비되기 전이라 규칙으로만 확인하고 보냈습니다. 이름·주소 등은 확인하지 못했습니다.';
-const FAILED = '보내기 전에 확인하지 못해서 보내지 않았습니다. 한 번 더 보내면 확인하지 않고 보냅니다.';
+const RULES_ONLY = '탐지 모델 없이 규칙으로만 확인하고 보냈습니다. 이름·주소 등은 확인하지 못했습니다.';
 const NOT_MASKED = '입력창의 글을 가린 글로 바꾸지 못해서 보내지 않았습니다. 글을 확인해 주세요.';
 
 export interface SendCheckOptions {
@@ -38,6 +43,15 @@ export interface SendCheckOptions {
   readonly on: boolean;
   /** CSS selector of the site's send button (lib/sites.ts) */
   send: string;
+  /** Where the site edits a message already sent */
+  edit: EditPlace;
+}
+
+interface Send {
+  box: HTMLElement;
+  text: string;
+  /** The chat box the user was in then */
+  entered: HTMLElement | null;
 }
 
 interface Checked {
@@ -46,11 +60,33 @@ interface Checked {
   model: ModelState;
 }
 
+/** With every run of white space as one space: editors write line ends and spaces their own way */
+const spaced = (text: string) => text.trim().replace(/\s+/g, ' ');
+
+/** Whether the chat box is gone or no longer holds the text being sent, or the user went to another one */
+type MovedOn = (text?: string) => boolean;
+
 const textIn = (box: HTMLElement) =>
   (box instanceof HTMLTextAreaElement || box instanceof HTMLInputElement ? box.value : box.innerText).trim();
 
-/** Without the model a clean answer may still miss names and addresses, so it is checked again at sending */
-const settled = (model: ModelState) => model !== 'loading';
+/**
+ * Without the model a clean answer may still miss names and addresses, so it is checked again at sending,
+ * and the user is told. Not if they turned the model off themselves.
+ */
+const settled = (model: ModelState) => model === 'ready' || model === 'off';
+
+/** A check or masking with no answer by then counts as failed. One thread takes about 0.5 ms a character, so 2 ms leaves room. */
+const limit = (text: string, start: number) => start + text.length * 2;
+const CHECK_START = 10_000;
+/** Masking also waits for the model to load */
+const MASK_START = 30_000;
+
+/** The answer, or an error when it does not come in time. One that comes later is not used. */
+function within<T>(ms: number, answer: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error('No answer in time')), ms)));
+  return Promise.race([answer, late]).finally(() => clearTimeout(timer));
+}
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
@@ -61,18 +97,22 @@ const BOXES = 'textarea, [contenteditable="true"], [contenteditable=""], [conten
 /** The element around `el`, out of a shadow root to its host */
 const around = (el: Element): Element | null => el.parentElement ?? ((el.getRootNode() as ShadowRoot).host || null);
 
-/** The send button close to a chat box, if it is a chat box */
-function sendButtonNear(box: HTMLElement, selector: string): HTMLButtonElement | null {
+/** The send button of a box a message is written or edited in. Null for any other text box. */
+function sendButtonOf(box: HTMLElement, { send, edit }: SendCheckOptions): HTMLButtonElement | null {
+  const area = box.closest(edit.area);
+  if (area) return area.querySelector<HTMLButtonElement>(edit.send);
   let el: Element | null = box;
   for (let i = 0; el && i < NEAR; i++, el = around(el)) {
-    const button = el.querySelector<HTMLButtonElement>(selector);
+    const button = el.querySelector<HTMLButtonElement>(send);
     if (button) return button;
   }
   return null;
 }
 
-/** The chat box close to a send button */
-function boxNear(button: Element): HTMLElement | null {
+/** The box that goes with a send button */
+function boxOf(button: Element, { edit }: SendCheckOptions): HTMLElement | null {
+  const area = button.closest(edit.area);
+  if (area) return editableFrom(area.querySelector(BOXES));
   let el: Element | null = around(button);
   for (let i = 0; el && i < NEAR; i++, el = around(el)) {
     const box = editableFrom(el.querySelector(BOXES));
@@ -87,28 +127,57 @@ export function checkSends(options: SendCheckOptions): void {
   const channel = crypto.randomUUID();
   /** The chat box typed in last */
   let composer: HTMLElement | null = null;
+  /** The chat box the user went to last, with or without typing: the site may send from that one */
+  let entered: HTMLElement | null = null;
   /** The last text checked while typing, and what was found in it */
   let checked: Checked | null = null;
   let pause: ReturnType<typeof setTimeout> | undefined;
-  /** A text that goes out unchecked: the user chose to send it as it is, or it could not be sent again */
-  let cleared: string | null = null;
-  /** A send being checked or asked about; another one waits for it */
-  let busy = false;
+  /** Counts changes to the settings, after which a text checked before is checked anew */
+  let settings = 0;
+  /** A text that goes out of its box unchecked: the user chose to send it as it is, or it could not be sent again */
+  let cleared: { box: HTMLElement; text: string } | null = null;
+  /** The send being checked or asked about */
+  let busy: Send | null = null;
+  /** Whether the user is being asked about it */
+  let asking = false;
+  /** Another send meanwhile, which is checked next */
+  let next: Send | null = null;
+
+  const forget = () => {
+    settings++;
+    checked = null;
+  };
+  onSettingsChange(forget);
+  // The words always masked may be kept in memory only, where this script hears of no change. To change them the
+  // user leaves the page, so a text checked before that is checked again.
+  window.addEventListener('focus', (e) => e.target === window && forget(), true);
 
   async function checkTyped(box: HTMLElement) {
     const text = textIn(box);
     if (!text || text.length > MAX_TYPING_CHECK || checked?.text === text) return;
+    const then = settings;
     const r = await ask({ type: 'check', text, channel }).catch(() => null);
-    if (r?.spans && textIn(box) === text) checked = { text, spans: r.spans, model: r.model };
+    if (r?.spans && then === settings && textIn(box) === text) checked = { text, spans: r.spans, model: r.model };
   }
+
+  window.addEventListener(
+    'focusin',
+    (e) => {
+      const box = editableFrom(realTarget(e));
+      if (box && !(box instanceof HTMLInputElement) && sendButtonOf(box, options)) entered = box;
+    },
+    true,
+  );
 
   window.addEventListener(
     'input',
     (e) => {
       const box = editableFrom(realTarget(e));
       if (!box || box instanceof HTMLInputElement) return;
-      if (cleared !== null && textIn(box) !== cleared) cleared = null;
-      if (!options.on || !sendButtonNear(box, options.send)) return;
+      if (cleared && (box !== cleared.box || textIn(box) !== cleared.text)) cleared = null;
+      // The question is about a text that is no longer there, and the next Enter is meant for the new one
+      if (asking && box === busy?.box && textIn(box) !== busy.text) closePreview();
+      if (!options.on || !sendButtonOf(box, options)) return;
       composer = box;
       clearTimeout(pause);
       pause = setTimeout(() => void checkTyped(box), TYPING_PAUSE_MS);
@@ -121,7 +190,9 @@ export function checkSends(options: SendCheckOptions): void {
     (e) => {
       if (!e.isTrusted || e.key !== 'Enter' || e.shiftKey || e.altKey || e.isComposing || e.keyCode === 229) return;
       const box = editableFrom(realTarget(e));
-      if (box && !(box instanceof HTMLInputElement) && sendButtonNear(box, options.send)) stop(e, box);
+      if (!box || box instanceof HTMLInputElement || !sendButtonOf(box, options)) return;
+      if (options.edit.enterBreaks && !e.ctrlKey && !e.metaKey && box.closest(options.edit.area)) return;
+      stop(e, box);
     },
     true,
   );
@@ -130,10 +201,13 @@ export function checkSends(options: SendCheckOptions): void {
     'click',
     (e) => {
       const at = realTarget(e);
-      const button = e.isTrusted && at instanceof Element ? at.closest(options.send) : null;
+      if (!e.isTrusted || !(at instanceof Element)) return;
+      const button = at.closest(at.closest(options.edit.area) ? options.edit.send : options.send);
       if (!button || (button as HTMLButtonElement).disabled) return;
-      // The box typed in last, if this is its button, or else the one by the button
-      const box = composer?.isConnected && sendButtonNear(composer, options.send) === button ? composer : boxNear(button);
+      // The box the user was in or typed in last, if this is its button, or else the one by the button. An empty one
+      // is passed over: the site may still send what is in another.
+      const own = [entered, composer].filter((b) => b?.isConnected && sendButtonOf(b, options) === button);
+      const box = [...own, boxOf(button, options)].find((b) => b && textIn(b));
       if (box) stop(e, box);
     },
     true,
@@ -144,7 +218,7 @@ export function checkSends(options: SendCheckOptions): void {
     if (!options.on) return;
     const text = textIn(box);
     if (!text) return;
-    if (text === cleared) {
+    if (cleared && box === cleared.box && text === cleared.text) {
       cleared = null;
       return;
     }
@@ -152,89 +226,142 @@ export function checkSends(options: SendCheckOptions): void {
     if (known && known.spans.length === 0) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (!busy) void decide(box, text, known);
+    const send = { box, text, entered };
+    if (!busy) void decide(send, known);
+    else if (box !== busy.box || text !== busy.text) {
+      next = send;
+      notify(CHECKING_AGAIN, 'info', 0, box);
+    }
   }
 
-  async function decide(box: HTMLElement, text: string, known: Checked | null) {
-    busy = true;
-    const slow = setTimeout(() => notify(CHECKING, 'info', 0, box), 300);
+  async function decide(send: Send, known: Checked | null) {
+    busy = send;
+    const { box, text, entered: from } = send;
+    // The user changed the text meanwhile, or went on to another box, and will send it again
+    const movedOn: MovedOn = (now = text) => !box.isConnected || textIn(box) !== now || (entered !== from && entered !== box);
     try {
-      let found = known;
-      if (!found) {
-        const r = await ask({ type: 'check', text });
-        found = { text, spans: r.spans ?? [], model: r.model };
+      for (let found = known; ; found = null) {
+        try {
+          return await checkAndSend(box, text, found, movedOn);
+        } catch (err) {
+          console.error(err);
+        }
+        if (movedOn()) return;
+        const choice = await asked(confirmUnchecked(text, box));
+        if (choice === 'edit') next = null;
+        if (movedOn()) return;
+        if (choice === 'edit') {
+          box.focus();
+          return;
+        }
+        if (choice === 'send') {
+          await sendAgain(box, text, movedOn);
+          return;
+        }
       }
-      clearTimeout(slow);
-      dismiss(CHECKING);
-      // The user changed the text meanwhile and will send it again
-      if (textIn(box) !== text) return;
-      const rulesOnly = !settled(found.model);
-      if (found.spans.length === 0) {
-        cleared = text;
-        await sendAgain(box);
-        if (rulesOnly) notify(RULES_ONLY, 'warn', 10_000, box);
-        return;
-      }
-      const choice = await confirmSend({
-        text,
-        marks: found.spans.map((s) => [s.start, s.end] as const),
-        summary: `가리지 않은 개인정보 ${found.spans.length}곳이 있습니다.`,
-        ...(rulesOnly && { warn: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등이 더 있을 수 있습니다.' }),
-        anchor: box,
-      });
-      if (choice === 'edit' || textIn(box) !== text) {
-        box.focus();
-        return;
-      }
-      if (choice === 'send') {
-        cleared = text;
-        await sendAgain(box);
-        return;
-      }
-      // Masking waits for the model, as a paste does
-      const masking = setTimeout(() => notify(MASKING, 'info', 0, box), 300);
-      const masked = await ask({ type: 'paste', text }).finally(() => {
-        clearTimeout(masking);
-        dismiss(MASKING);
-      });
-      await replaceText(box, masked.masked);
-      await nextFrame();
-      // Never send a value the user chose to mask: an editor may have left it beside the masked text
-      const now = textIn(box);
-      if (found.spans.some((s) => now.includes(text.slice(s.start, s.end)))) {
-        notify(NOT_MASKED, 'error', 10_000, box);
-        box.focus();
-        return;
-      }
-      cleared = now;
-      await sendAgain(box);
-      if (masked.model !== 'ready' && masked.model !== 'off') {
-        notify('탐지 모델 없이 규칙으로만 가려서 보냈습니다. 이름·주소 등이 남아 있을 수 있습니다.', 'warn', 10_000, box);
-      }
-    } catch (err) {
-      clearTimeout(slow);
-      console.error(err);
-      cleared = text;
-      notify(FAILED, 'error', 10_000, box);
     } finally {
-      busy = false;
+      busy = null;
+      const then = next;
+      next = null;
+      dismiss(CHECKING_AGAIN);
+      // Unless the user typed on after it, went on to another box, or turned the check off
+      const stands = then && options.on && then.box.isConnected && textIn(then.box) === then.text && then.entered === entered;
+      if (stands) void decide(then, null);
+    }
+  }
+
+  async function asked<T>(question: Promise<T>): Promise<T> {
+    asking = true;
+    try {
+      return await question;
+    } finally {
+      asking = false;
+    }
+  }
+
+  /** Check a stopped message and do what the user picks. Throws if it could not be checked or masked. */
+  async function checkAndSend(box: HTMLElement, text: string, known: Checked | null, movedOn: MovedOn) {
+    let found = known;
+    if (!found) {
+      const slow = setTimeout(() => notify(CHECKING, 'info', 0, box), 300);
+      const r = await within(limit(text, CHECK_START), ask({ type: 'check', text })).finally(() => {
+        clearTimeout(slow);
+        dismiss(CHECKING);
+      });
+      found = { text, spans: r.spans ?? [], model: r.model };
+    }
+    if (movedOn()) return;
+    const rulesOnly = !settled(found.model);
+    if (found.spans.length === 0) {
+      const gone = await sendAgain(box, text, movedOn);
+      if (gone && rulesOnly) notify(RULES_ONLY, 'warn', 10_000, box);
+      return;
+    }
+    const question = confirmSend({
+      text,
+      marks: found.spans.map((s) => [s.start, s.end] as const),
+      summary: `가리지 않은 개인정보 ${found.spans.length}곳이 있습니다.`,
+      ...(rulesOnly && { warn: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등이 더 있을 수 있습니다.' }),
+      anchor: box,
+    });
+    const choice = await asked(question);
+    if (choice === 'edit') next = null;
+    if (movedOn()) return;
+    if (choice === 'edit') {
+      box.focus();
+      return;
+    }
+    if (choice === 'send') {
+      await sendAgain(box, text, movedOn);
+      return;
+    }
+    // Masking waits for the model, as a paste does
+    const masking = setTimeout(() => notify(MASKING, 'info', 0, box), 300);
+    const ms = limit(text, MASK_START);
+    const masked = await within(ms, ask({ type: 'paste', text, until: Date.now() + ms })).finally(() => {
+      clearTimeout(masking);
+      dismiss(MASKING);
+    });
+    if (movedOn()) return;
+    await replaceText(box, masked.masked);
+    await nextFrame();
+    // Never send a value the user chose to mask: an editor may have left it beside the masked text
+    const now = textIn(box);
+    if (movedOn(now)) return;
+    if (found.spans.some((s) => now.includes(text.slice(s.start, s.end)))) {
+      notify(NOT_MASKED, 'error', 10_000, box);
+      box.focus();
+      return;
+    }
+    // Typed while the text was being replaced: it has not been checked yet, so it is before it goes
+    if (spaced(now) !== spaced(masked.masked)) {
+      next = { box, text: now, entered };
+      return;
+    }
+    const gone = await sendAgain(box, now, movedOn);
+    if (gone && masked.model !== 'ready' && masked.model !== 'off') {
+      notify('탐지 모델 없이 규칙으로만 가려서 보냈습니다. 이름·주소 등이 남아 있을 수 있습니다.', 'warn', 10_000, box);
     }
   }
 
   /**
    * Send the message the way the user meant to, with the site's send button, or failing that with an
-   * Enter of our own. Neither is a real event, so this script lets both through.
+   * Enter of our own. Neither is a real event, so this script lets both through. Only `text` goes out:
+   * if something else would by now, nothing is sent and the answer is false.
    */
-  async function sendAgain(box: HTMLElement) {
+  async function sendAgain(box: HTMLElement, text: string, movedOn: MovedOn): Promise<boolean> {
     await nextFrame();
-    const button = sendButtonNear(box, options.send);
+    if (movedOn(text)) return false;
+    cleared = { box, text };
+    const button = sendButtonOf(box, options);
     if (button && !button.disabled) {
       button.click();
-      return;
+      return true;
     }
     box.focus();
     const enter = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
     box.dispatchEvent(new KeyboardEvent('keydown', enter));
+    return true;
   }
 }
 

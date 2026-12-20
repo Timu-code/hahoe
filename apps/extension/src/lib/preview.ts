@@ -6,11 +6,12 @@
  *
  * The same box asks before a message goes out with personal data the user typed (confirmSend). That
  * text is already in the chat box, so showing it, with what was found marked, tells the page nothing.
+ * It also asks what to do when that check failed (confirmUnchecked).
  *
  * Focus stays in the chat box, so the caret is still where the text will go: the buttons do not
  * take focus when clicked, and Enter and Escape are read from the whole window while it is open.
  */
-import { FONT_FAMILY, logo, place } from './toast';
+import { bringBack, FONT_FAMILY, logo, place, setAside } from './toast';
 
 export interface PreviewOptions {
   /** The masked text, or before sending, the message */
@@ -36,6 +37,11 @@ const WORDS = {
     hint: 'Enter 가려서 보내기, Esc 고치기',
     keys: 'Enter를 누르면 가려서 보내고, Esc를 누르면 보내지 않습니다.',
   },
+  unchecked: {
+    title: '확인하지 못했습니다',
+    hint: 'Enter 다시 확인, Esc 고치기',
+    keys: 'Enter를 누르면 다시 확인하고, Esc를 누르면 보내지 않습니다.',
+  },
 };
 
 /** A button in the box: the first one is what Escape picks, the last one what Enter picks */
@@ -47,24 +53,30 @@ interface Choice<T> {
 /** What the user picked when asked before sending */
 export type SendChoice = 'mask' | 'send' | 'edit';
 
-/** The side panel's colours for what the AI sees: indigo, with the masks' ochre */
+/** The side panel's colours: sky for what goes to the AI, butter for the original values */
 const C = {
-  ground: '#1d2754',
-  raised: '#26316a',
-  line: '#414c8a',
-  ink: '#eef0f8',
-  muted: '#aab2d6',
-  ochre: '#d9a13b',
-  ochreHover: '#e6b250',
-  ochreInk: '#3e2a05',
-  mark: '#f6e2b8',
-  warn: '#ffb3a7',
+  ground: '#e1e6fa',
+  raised: '#ffffff',
+  hover: '#cdd6f6',
+  ink: '#2a3158',
+  muted: '#586082',
+  primary: '#4f5d9f',
+  primaryHover: '#465391',
+  onPrimary: '#ffffff',
+  placeholder: '#4a5898',
+  value: '#f6dfa7',
+  valueInk: '#4a3508',
+  focus: '#6679cf',
+  warn: '#b4322a',
 };
 
 let box: HTMLDivElement | null = null;
+let root: ShadowRoot;
 let title: HTMLElement;
 let keys: HTMLSpanElement;
 let hint: HTMLSpanElement;
+/** What the hint says while focus is outside the buttons */
+let restingHint = '';
 let buttons: HTMLDivElement;
 let summary: HTMLSpanElement;
 let warning: HTMLSpanElement;
@@ -79,22 +91,29 @@ function button(text: string, yes: boolean, index: number): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = text;
-  const rest = yes ? C.ochre : 'transparent';
+  const rest = yes ? C.primary : C.raised;
   style(b, {
     margin: '0',
     padding: '6px 16px',
-    border: yes ? '0' : `1px solid ${C.line}`,
-    borderRadius: '7px',
+    border: '0',
+    borderRadius: '9px',
     background: rest,
-    color: yes ? C.ochreInk : C.ink,
+    color: yes ? C.onPrimary : C.ink,
     font: `600 13px/1.5 ${FONT_FAMILY}`,
     cursor: 'pointer',
   });
-  b.addEventListener('mouseenter', () => (b.style.background = yes ? C.ochreHover : C.raised));
+  b.addEventListener('mouseenter', () => (b.style.background = yes ? C.primaryHover : C.hover));
   b.addEventListener('mouseleave', () => (b.style.background = rest));
   // Reached with Tab, it shows where focus is; the page's CSS cannot reach in to do it
-  b.addEventListener('focus', () => (b.style.outline = `2px solid ${C.ochre}`));
-  b.addEventListener('blur', () => (b.style.outline = 'none'));
+  b.addEventListener('focus', () => {
+    b.style.outline = `2px solid ${C.focus}`;
+    // Enter now picks this button, so the hint must not promise another
+    hint.textContent = `Enter ${text}, Esc ${buttons.firstElementChild!.textContent}`;
+  });
+  b.addEventListener('blur', () => {
+    b.style.outline = 'none';
+    hint.textContent = restingHint;
+  });
   // A click leaves focus, and with it the caret, in the chat box
   b.addEventListener('mousedown', (e) => e.preventDefault());
   b.addEventListener('click', (e) => {
@@ -106,7 +125,7 @@ function button(text: string, yes: boolean, index: number): HTMLButtonElement {
 function ensureBox(): HTMLDivElement {
   if (box?.isConnected) return box;
   const host = document.createElement('hahoe-preview');
-  const root = host.attachShadow({ mode: 'closed' });
+  root = host.attachShadow({ mode: 'closed' });
   box = document.createElement('div');
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', '가린 글 미리보기');
@@ -122,7 +141,7 @@ function ensureBox(): HTMLDivElement {
     borderRadius: '14px',
     background: C.ground,
     color: C.ink,
-    boxShadow: '0 8px 28px rgba(23, 28, 51, 0.32)',
+    boxShadow: '0 8px 28px rgba(42, 49, 88, 0.32)',
     font: `400 14px/1.55 ${FONT_FAMILY}`,
     textAlign: 'left',
     wordBreak: 'keep-all',
@@ -151,8 +170,7 @@ function ensureBox(): HTMLDivElement {
     maxHeight: 'min(240px, 40vh)',
     overflow: 'auto',
     padding: '8px 10px',
-    border: `1px solid ${C.line}`,
-    borderRadius: '8px',
+    borderRadius: '10px',
     background: C.raised,
     lineHeight: '1.75',
     whiteSpace: 'pre-wrap',
@@ -178,18 +196,24 @@ function close(index: number) {
   if (box) box.style.display = 'none';
   const a = answer;
   answer = null;
+  if (a) bringBack();
   a?.(index);
 }
+
+/** Close the box as if Escape was pressed */
+export const closePreview = () => close(0);
 
 /** Show the box with text and buttons, and answer which button the user picked */
 function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>[]): Promise<T> {
   // A box still open gives way to the newer one, as if Escape was pressed
   close(0);
+  // It sits where the notice is, and the notice's edge would show under it
+  setAside();
   const el = ensureBox();
   const words = WORDS[kind];
   title.textContent = words.title;
   keys.textContent = words.keys;
-  hint.textContent = words.hint;
+  hint.textContent = restingHint = words.hint;
   buttons.replaceChildren(...options.map((c, i) => button(c.label, i === options.length - 1, i)));
   choices = options.length;
   el.setAttribute('aria-label', words.title);
@@ -198,7 +222,12 @@ function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>
   for (const [start, end] of o.marks) {
     const mark = document.createElement('span');
     mark.textContent = o.text.slice(start, end);
-    style(mark, { padding: '0 3px', borderRadius: '4px', background: C.mark, color: C.ochreInk, fontWeight: '500' });
+    style(
+      mark,
+      kind === 'send'
+        ? { padding: '0 4px', borderRadius: '5px', background: C.value, color: C.valueInk, fontWeight: '600' }
+        : { color: C.placeholder, fontWeight: '650' },
+    );
     body.append(o.text.slice(pos, start), mark);
     pos = end;
   }
@@ -238,8 +267,22 @@ export function confirmSend(o: Omit<PreviewOptions, 'files'>): Promise<SendChoic
   ]);
 }
 
+/** Say that a message could not be checked, and ask whether to try again (Enter), send it as it is, or edit it (Escape). */
+export function confirmUnchecked(text: string, anchor: Element): Promise<'again' | 'send' | 'edit'> {
+  return open<'again' | 'send' | 'edit'>(
+    { text, marks: [], summary: '개인정보 확인을 마치지 못해서 아직 보내지 않았습니다.', anchor },
+    'unchecked',
+    [
+      { label: '고치기', value: 'edit' },
+      { label: '그대로 보내기', value: 'send' },
+      { label: '다시 확인', value: 'again' },
+    ],
+  );
+}
+
 /**
- * Enter picks the last button (넣기, 올리기, 가려서 보내기) and Escape the first while a box is open. Added to the window in the
+ * Enter picks the last button (넣기, 올리기, 가려서 보내기, 다시 확인) and Escape the first while a box is open. On a
+ * button reached with Tab, Enter picks that one. Added to the window in the
  * capture phase as the script starts, so it runs before the site's own key handlers: the site must
  * not take that Enter as "send".
  */
@@ -247,7 +290,13 @@ export function previewKeys(e: KeyboardEvent): void {
   if (!answer || !e.isTrusted || e.isComposing) return;
   const yes = e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey;
   if (!yes && e.key !== 'Escape') return;
+  // The Enter that ends a composition may come once isComposing is over. It picks nothing, and the site must not send on it.
+  if (e.keyCode === 229) {
+    e.stopImmediatePropagation();
+    return;
+  }
   e.preventDefault();
   e.stopImmediatePropagation();
-  close(yes ? choices - 1 : 0);
+  const focused = [...buttons.children].indexOf(root.activeElement!);
+  close(!yes ? 0 : focused < 0 ? choices - 1 : focused);
 }

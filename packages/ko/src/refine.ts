@@ -78,11 +78,15 @@ function cutIp(text: string, s: Span): Span {
 const TITLE =
   /^\s?(?:씨|군|양|대리|과장|차장|부장|팀장|실장|사장|주임|계장|사원|상무|전무|이사|대표|회장|선생|교수|원장|소장|국장|반장|기자|작가|감독|코치|선배|후배|형사|순경|경장|경사|경위|경감|상사|중사|하사|원사|이병|일병|상병|병장|소위|중위|대위|소령|중령|대령|박사|변호사|판사|검사|의사|간호사|약사|기사|목사|신부|집사|권사|장로|여사)/;
 
-/** Words the model has called names that are interjections, family words or the word for name itself */
+/**
+ * Words the model has called names that are interjections, family words, the word for name itself, or words from
+ * requests to an AI (대괄호까지 그대로). A word that may also be a name (정규식, 제이슨) stays out of this list.
+ */
 const NOT_NAMES = new Set([
   '에휴', '어휴', '으휴', '후우', '크흠', '웅웅', '에헤이', '헤이', '하이', '오키', '오키요', '아멘', '짜식', '이자식',
   '임마', '우왓', '우왁', '참나', '크크크', '쏘리', '베이베', '아이고', '어머', '성함', '이름',
   '엄마', '엄만', '아빠', '아빤', '언니', '오빠', '누나', '동생', '이모', '삼촌', '고모',
+  '대괄호', '중괄호', '소괄호', '이모지', '두괄식', '서론', '파이썬',
 ]);
 
 /** Services named next to a contact (LinkedIn: linkedin.com/in/…) are not people */

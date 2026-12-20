@@ -11,7 +11,7 @@
 
 **[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [동작 원리](docs/how-it-works.md) · [평가](docs/evaluation.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
 
-<img src="docs/assets/demo.gif" alt="데모 페이지에 고객 문의를 붙여넣자 이름, 전화번호, 이메일이 [이름1], [전화1], [이메일1]로 가려지고, AI 답변을 붙여넣자 원래 값으로 되돌아오는 화면">
+<img src="docs/assets/demo.webp" alt="데모 페이지에 고객 문의를 붙여넣고 가리기를 누르자 이름, 전화번호, 이메일이 대응표로 내려가고, [이름1]로 온 AI 답변이 원래 값과 맞는 조사로 되돌아오는 화면" width="880">
 
 <sub>지어낸 값으로 해 본 데모</sub>
 
@@ -59,7 +59,7 @@ ChatGPT, Claude, Gemini에 평소처럼 붙여넣고 답변을 복사하면 된�
 
 [데모](https://timu-code.github.io/hahoe/)를 열면 설치 없이 쓸 수 있다. 첫 방문에 약 17MB를 받고, 그 뒤로는 인터넷 없이도 된다.
 
-1. 원문을 붙여넣거나 DOCX·HWPX 파일을 열고, 찾은 곳을 확인한다. 찾은 곳을 누르면 가리기를 끄고 켠다.
+1. 글을 붙여넣거나 DOCX·HWPX 파일을 열고 가린 글을 확인한다. 누르면 가리기를 끄고 켜고, 놓친 말은 선택해 더한다.
 2. 가린 글을 복사해 AI 채팅에 붙여넣는다. 파일은 가린 사본으로 저장해 올린다.
 3. AI 답변을 붙여넣고 되돌린 답변을 복사한다. AI가 만든 파일은 파일 되돌리기로 연다.
 

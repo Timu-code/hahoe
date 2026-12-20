@@ -15,6 +15,7 @@
       one writes plain text with the Clipboard API, the other text and HTML.
       Files come in by paste, drop, a file input in the page, or one the page opens its picker from without putting it in the page.
       Enter in a chat box sends what is in it, and so does the send button, which each site marks in its own way.
+      window.openEdit() opens the box a message already sent is edited in.
     -->
     <div id="editor" contenteditable="true" aria-label="chat box"></div>
     <textarea id="plain" aria-label="plain text box"></textarea>
@@ -243,11 +244,51 @@
       // Marked the way each site marks it now, which lib/sites.ts looks for
       const send = document.getElementById('send');
       if (location.hostname === 'chatgpt.com') {
-        document.body.dataset.chatgptComposer = '';
+        const around = document.createElement('div');
+        around.dataset.chatgptComposer = '';
+        send.before(around);
+        around.append(send);
         send.type = 'submit';
       } else if (location.hostname === 'claude.ai') send.dataset.testid = 'chat-input-send';
       else send.setAttribute('aria-label', '메시지 보내기');
       send.onclick = () => sendFrom(composer);
+
+      /**
+       * Open the box a message already sent is edited in, far from the chat box and marked the way each site marks
+       * it. Enter sends from it, except on ChatGPT, where it starts a new line and Ctrl+Enter sends.
+       */
+      window.openEdit = () => {
+        const chatgpt = location.hostname === 'chatgpt.com';
+        let parent = document.body;
+        for (let i = 0; i < 8; i++) parent = parent.appendChild(document.createElement('div'));
+        const area = parent.appendChild(document.createElement(chatgpt ? 'form' : 'div'));
+        const claude = location.hostname === 'claude.ai';
+        const box = document.createElement(claude ? 'textarea' : 'div');
+        if (!claude) box.contentEditable = 'true';
+        box.id = 'edit';
+        const cancel = Object.assign(document.createElement('button'), { type: 'button', textContent: 'cancel' });
+        const save = Object.assign(document.createElement('button'), { id: 'save', type: 'button', textContent: 'save' });
+        if (chatgpt) {
+          box.dataset.composerMarkdown = '';
+          save.type = 'submit';
+        } else if (claude) {
+          area.dataset.testid = 'message-edit-box';
+          save.dataset.cdsVariant = 'primary';
+        } else {
+          area.className = 'user-query-container edit-mode';
+          save.className = 'mat-mdc-unelevated-button';
+        }
+        const sendEdited = (e) => {
+          e.preventDefault();
+          window.sent.push((claude ? box.value : box.innerText).trim());
+          area.remove();
+        };
+        save.onclick = sendEdited;
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && (!chatgpt || e.ctrlKey)) sendEdited(e);
+        });
+        area.append(box, cancel, save);
+      };
     </script>
   </body>
 </html>

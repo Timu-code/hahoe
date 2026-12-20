@@ -112,6 +112,7 @@ export default defineContentScript({
           return sendChecking.on && siteOn.on && !replaced && !orphaned();
         },
         send: site.send,
+        edit: site.edit,
       });
     }
     /** Counts copies, so a slow restore of an earlier copy never overwrites a later one */
@@ -422,7 +423,9 @@ export default defineContentScript({
           return;
         }
         await writeClipboard({ text: r.text, html: r.html });
-        done(`복사한 글에서 ${r.restored}곳을 원래 값으로 되돌렸습니다.`);
+        const back = `복사한 글에서 ${r.restored}곳을 원래 값으로 되돌렸습니다.`;
+        if (r.unknown > 0) notify(`${back} 대응표에 없는 자리표시자 ${r.unknown}곳은 그대로 두었습니다.`, 'warn', 10_000);
+        else done(back);
       } catch (err) {
         console.error(err);
         notify('복사한 글을 원래 값으로 되돌리지 못했습니다. 사이드 패널에서 되돌려 주세요.', 'warn', 10_000);

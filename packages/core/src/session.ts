@@ -214,6 +214,8 @@ export interface Restoration {
   end: number;
   /** The original value, and the fixed particle */
   text: string;
+  /** The original value alone */
+  value: string;
 }
 
 /**
@@ -224,7 +226,8 @@ export interface Restoration {
 export function restorations(text: string, session: MaskSession): { found: Restoration[]; unknown: string[] } {
   const found: Restoration[] = [];
   const unknown: string[] = [];
-  const labels = [...new Set(session.entries.flatMap((e) => session.labelsOf(e.type)))];
+  const types = new Set([...(session.pack.types ?? []), ...session.entries.map((e) => e.type)]);
+  const labels = [...new Set([...types].flatMap((t) => session.labelsOf(t)))];
   if (labels.length === 0) return { found, unknown };
   labels.sort((a, b) => b.length - a.length);
   // Any case: an AI may write [Name1] for [NAME1]
@@ -236,14 +239,14 @@ export function restorations(text: string, session: MaskSession): { found: Resto
       continue;
     }
     let end = m.index + m[0].length;
-    let value = entry.original;
+    let put = entry.original;
     const fix = session.pack.adjustFollowing?.(entry.original, text.slice(end));
     if (fix) {
-      value += fix.text;
+      put += fix.text;
       end += fix.length;
       re.lastIndex = end;
     }
-    found.push({ start: m.index, end, text: value });
+    found.push({ start: m.index, end, text: put, value: entry.original });
   }
   return { found, unknown };
 }

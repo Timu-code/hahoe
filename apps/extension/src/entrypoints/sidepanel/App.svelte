@@ -8,7 +8,7 @@
   import { MaskSession, type Span } from '@hahoe/core';
   import { DEFAULT_TYPES, ko, TYPE_GROUPS } from '@hahoe/ko';
   import Settings from '../../components/Settings.svelte';
-  import { MARK_CREAM, MARK_INDIGO, MARK_LEFT, MARK_OCHRE, MARK_RIGHT, MARK_VIEWBOX } from '../../lib/mark';
+  import ThemeButton from '../../components/ThemeButton.svelte';
   import { ask, type ModelStatus } from '../../lib/messages';
   import {
     COPY_CONFLICT,
@@ -16,6 +16,7 @@
     keyOf,
     maskDraft,
     maskedNote,
+    missedWord,
     modelStatus,
     restoreAiFile,
     restoreAnswer,
@@ -23,8 +24,10 @@
     segments,
     spanTitle,
     stepMark,
+    withWord,
     type ModelState,
   } from '../../lib/panel';
+  import { glide } from '../../../../web/src/motion';
   import { SITES } from '../../lib/sites';
   import * as store from '../../lib/store';
 
@@ -35,23 +38,38 @@
 홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
   const SHOWN_TYPES = TYPE_GROUPS.flatMap(([, types]) => types);
-  /** The panel is narrow, so its three jobs each get a tab instead of one long page */
-  const TABS = [
-    { id: 'mask', label: '가리기' },
-    { id: 'restore', label: '되돌리기' },
-    { id: 'mapping', label: '대응표' },
-  ] as const;
-  type Tab = (typeof TABS)[number]['id'];
-  let tab = $state<Tab>('mask');
+  /**
+   * The four steps of a round trip, with the mapping between going out and coming back. The panel is narrow,
+   * so only the one at hand is open, and it takes the height the others leave: a long text scrolls inside
+   * it, and the copy buttons, which sit beside the step titles, stay in view.
+   */
+  type Step = 'source' | 'masked' | 'mapping' | 'answer' | 'restored';
+  let step = $state<Step>('source');
 
-  /** Arrow keys, Home and End move between tabs, as in other tab lists */
-  function onTabKey(e: KeyboardEvent) {
-    const i = TABS.findIndex((t) => t.id === tab);
-    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: TABS.length - 1 }[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    tab = TABS[(next + TABS.length) % TABS.length]!.id;
-    document.getElementById(`tab-${tab}`)?.focus();
+  /** The steps slide to their new places when another one opens */
+  let main = $state<HTMLElement>();
+  let settle = () => {};
+  $effect.pre(() => {
+    void step;
+    settle = main ? glide(main.children) : () => {};
+  });
+  $effect(() => {
+    void step;
+    settle();
+  });
+
+  /** Open a step and go to it, for a button or a paste whose own place is now closed */
+  async function go(to: Step) {
+    step = to;
+    await tick();
+    document.getElementById(`step-${to}`)?.focus();
+  }
+
+  /** Whether a paste replaces all there is, so the next step can open by itself */
+  let pastingAll = false;
+  function onBeforeInput(e: InputEvent & { currentTarget: HTMLTextAreaElement }) {
+    const box = e.currentTarget;
+    pastingAll = e.inputType === 'insertFromPaste' && box.selectionStart === 0 && box.selectionEnd === box.value.length;
   }
   /** This panel's scans replace each other, but never another panel's or a paste's */
   const channel = crypto.randomUUID();
@@ -77,14 +95,21 @@
   const partial = new SvelteSet<string>();
   /** The stored mapping, shared with paste masking on AI sites */
   let committed = $state.raw(new MaskSession(ko));
+  /** The last change added values to it */
+  let grew = $state(false);
 
   const draft = $derived(maskDraft(scanned, spans, { enabled, overrides, partial }, committed));
-  const segs = $derived(segments(scanned, spans, { enabled, overrides }));
+  /** Nothing is shown of a text that is still to be scanned, so it cannot be copied before it is masked */
+  const current = $derived(source === scanned);
+  const segs = $derived(current ? segments(scanned, spans, draft.spans) : []);
   const restored = $derived(restoreAnswer(answer, committed, draft.session));
   const note = $derived(maskedNote(scanning, modelState, failed, !source.trim()));
 
-  let maskedBox = $state<HTMLTextAreaElement>();
-  let restoredBox = $state<HTMLTextAreaElement>();
+  let maskedView = $state<HTMLElement>();
+  /** The masked text on screen was copied, so the AI's answer is what comes next */
+  let sent = $state(false);
+  /** A piece of the masked text the user selected, offered as a word to mask from now on */
+  let picked = $state('');
   /** The note about the file restored last, under the AI answer. Editing the answer clears it. */
   let fileNote = $state<{ note: string; warn: boolean } | null>(null);
   let restoreInput = $state<HTMLInputElement>();
@@ -106,6 +131,7 @@
     const id = ++runId;
     const text = source;
     scanning = true;
+    sent = false;
     try {
       const r = text.trim() ? await ask({ type: 'detect', text, dictionary, channel }) : { spans: [], model: modelState };
       if (id !== runId || r.spans === null) return; // a newer scan has started
@@ -123,23 +149,42 @@
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   function onEdit() {
+    // A scan under way is of the text before this edit, so its result no longer counts
+    runId++;
     scanning = true;
+    notCopied = '';
     clearTimeout(timer);
     timer = setTimeout(() => void runDetection(), 200);
   }
 
   function setSource(text: string) {
     source = text;
+    notCopied = '';
     void runDetection();
   }
 
-  /** The found value that holds the preview's one stop in the tab order */
+  function onSelect() {
+    const s = document.getSelection();
+    const inside = s?.rangeCount && maskedView?.contains(s.anchorNode) && maskedView.contains(s.focusNode);
+    picked = inside && current && !scanning ? missedWord(s.toString(), scanned, spans) : '';
+  }
+
+  async function addWord() {
+    const word = picked;
+    document.getSelection()?.removeAllRanges();
+    picked = '';
+    await store.setDictionary(withWord(dictionary, word)); // the change finds it in this text, too
+    announce(`‘${word}’도 가립니다. 설정의 항상 가릴 말에 넣었습니다.`);
+  }
+
+  /** The found value that holds the masked text's one stop in the tab order */
   let rove = $state(0);
   const roving = $derived(segs.some((s) => s.span === rove) ? rove : segs.find((s) => s.span !== undefined)?.span);
 
   function toggle(i: number) {
     const s = spans[i];
     if (s) overrides.set(keyOf(scanned, s), !isOn(scanned, s, { enabled, overrides }));
+    sent = false;
   }
 
   /** Store this text's placeholders. Answers the masked text as stored, which the copy must match. */
@@ -152,26 +197,47 @@
   async function copyMasked() {
     const masked = await commit();
     conflict = false;
-    await copy(masked, maskedBox!, 'masked');
+    sent = await copy(masked, 'masked');
   }
 
   /** Copied by hand: the text is already on the clipboard, so only say if it no longer matches */
   async function onManualCopy() {
     const shown = draft.masked;
+    notCopied = '';
     conflict = (await commit()) !== shown;
   }
 
-  async function copy(text: string, box: HTMLTextAreaElement, which: string) {
+  /** Closed, the step with the masked text still says that its note has a warning */
+  const toCheck = $derived(step !== 'masked' && (note.warn || conflict));
+
+  /** The step whose text the browser would not copy: what was copied before is still on the clipboard */
+  let notCopied = $state('');
+  const COPY_FAILED = '복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.';
+
+  async function copy(text: string, which: 'masked' | 'restored'): Promise<boolean> {
+    notCopied = '';
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      box.value = text;
+      const focused = document.activeElement as HTMLElement | null;
+      const box = Object.assign(document.createElement('textarea'), { className: 'sr-only', value: text });
+      document.body.append(box);
       box.select();
-      document.execCommand('copy');
+      const ok = document.execCommand('copy');
+      box.remove();
+      focused?.focus();
+      if (!ok) {
+        notCopied = which;
+        copied = '';
+        step = which; // where the note is
+        announce(COPY_FAILED);
+        return false;
+      }
     }
     copied = which;
     setTimeout(() => (copied = ''), 1200);
     announce(which === 'masked' ? '가린 글을 복사했습니다' : '되돌린 답변을 복사했습니다');
+    return true;
   }
 
   /** Save a copy of a file the AI made with the original values back, and say how that went */
@@ -179,6 +245,7 @@
     const r = await restoreAiFile(file, committed, draft.session);
     if (r.file) saveFile(r.file);
     fileNote = { note: r.note, warn: r.warn };
+    step = 'answer';
     announce(r.note);
   }
 
@@ -188,21 +255,24 @@
     setTimeout(() => (announcement = message), 100);
   }
 
-  /** Asking before the mapping is cleared: answers that use it could no longer be restored */
+  /** Asking before all is cleared: answers that use the mapping could no longer be restored */
   let confirmingReset = $state(false);
 
+  /** Starts over, as on the web page: the text, the mapping and the answer all go */
   async function reset() {
-    const asked = confirmingReset;
     confirmingReset = false;
-    await ask({ type: 'reset' });
+    // The text first, so nothing is left to copy, which would put its values in the mapping again
     overrides.clear();
+    setSource('');
+    scanned = '';
+    spans = [];
     answer = '';
+    fileNote = null;
     conflict = false;
-    if (asked) {
-      announce('대응표를 지웠습니다');
-      await tick();
-      resetButton?.focus();
-    }
+    sent = false;
+    await ask({ type: 'reset' });
+    announce('글과 대응표를 지웠습니다');
+    await go('source');
   }
 
   /** The question took focus, so it goes back to the button that asked it */
@@ -216,7 +286,7 @@
   const typesOn = $derived(SHOWN_TYPES.filter((t) => enabled.has(t)).length);
   const wordCount = $derived(dictionary.split(/[,，\n]/).filter((w) => w.trim()).length);
 
-  /** The settings take the place of the tabs; the gear button opens and closes them */
+  /** The settings take the place of the steps; the gear button opens and closes them */
   let settingsOpen = $state(false);
   let gearButton = $state<HTMLButtonElement>();
 
@@ -267,7 +337,10 @@
       modelState = (msg as ModelStatus).model;
       if (modelState === 'ready' && source.trim()) void runDetection();
     });
-    store.onMappingChange((s) => (committed = s));
+    store.onMappingChange((s) => {
+      grew = s.size > committed.size;
+      committed = s;
+    });
     void store.getMapping().then((mapping) => (committed = mapping));
     void loadChoices();
     store.onSettingsChange(() => void loadChoices());
@@ -293,62 +366,47 @@
   });
 </script>
 
-<header class="top">
-  <div class="brand">
-    <div class="brand-row">
-      <h1>
-        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill={MARK_INDIGO} />
-          <path d={MARK_LEFT} fill={MARK_OCHRE} />
-          <path d={MARK_RIGHT} fill={MARK_CREAM} />
-        </svg>
-        Hahoe <span class="ko" lang="ko">하회</span>
-      </h1>
-      <a
-        class="icon-button source"
-        href="https://github.com/Timu-code/hahoe"
-        target="_blank"
-        rel="noreferrer"
-        aria-label="GitHub에서 소스 코드 보기"
-        title="GitHub에서 소스 코드 보기"
-        ><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg></a
-      >
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="설정"
-        title="설정"
-        aria-expanded={settingsOpen}
-        aria-controls="settings"
-        bind:this={gearButton}
-        onclick={() => (settingsOpen ? closeSettings() : openSettings())}
-        ><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"
-          ><path
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linejoin="round"
-            d="M8.3 4.1L8.7 1.9L11.3 1.9L11.7 4.1L13.0 4.7L14.8 3.4L16.6 5.2L15.3 7.0L15.9 8.3L18.1 8.7L18.1 11.3L15.9 11.7L15.3 13.0L16.6 14.8L14.8 16.6L13.0 15.3L11.7 15.9L11.3 18.1L8.7 18.1L8.3 15.9L7.0 15.3L5.2 16.6L3.4 14.8L4.7 13.0L4.1 11.7L1.9 11.3L1.9 8.7L4.1 8.3L4.7 7.0L3.4 5.2L5.2 3.4L7.0 4.7z"
-          /><circle cx="10" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg
-        ></button
-      >
-    </div>
-    <!-- The state in a few words; what it means for finding is in the tip, on hover, focus or a tap.
-         Escape hides the tip until it is pointed at or focused again (WCAG 1.4.13). -->
-    <div
-      class="status-wrap"
-      data-dismissed={tipDismissed || undefined}
-      onmouseleave={() => (tipDismissed = false)}
-      onfocusout={() => (tipDismissed = false)}
+{#snippet title(id: Step, name: string, n?: number)}
+  <h2 id={`h-${id}`}>
+    <button type="button" class="step-title" aria-expanded={step === id} aria-controls={`step-${id}`} onclick={() => (step = id)}
+      >{#if n}<span class="step-n">{n}</span>{/if}{name}</button
     >
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <p class="status" role="status" data-state={status.state} tabindex="0" aria-describedby="status-tip">
-        <strong>{status.title}</strong><svg class="status-info" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 7.25v3.5M8 5.1v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
-      </p>
-      <p class="status-tip" id="status-tip" role="tooltip">{status.detail}</p>
-    </div>
-  </div>
+  </h2>
+{/snippet}
+
+<header class="top">
+  <h1 class="wordmark"><span class="bracket" aria-hidden="true">[</span><span lang="ko">하회</span><span class="bracket" aria-hidden="true">]</span> <span class="latin">Hahoe</span></h1>
+  <a
+    class="icon-button"
+    href="https://github.com/Timu-code/hahoe"
+    target="_blank"
+    rel="noreferrer"
+    aria-label="GitHub에서 소스 코드 보기"
+    title="GitHub에서 소스 코드 보기"
+    ><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg></a
+  >
+  <ThemeButton />
+  <button
+    type="button"
+    class="icon-button"
+    aria-label="설정"
+    title="설정"
+    aria-expanded={settingsOpen}
+    aria-controls="settings"
+    bind:this={gearButton}
+    onclick={() => (settingsOpen ? closeSettings() : openSettings())}
+    ><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"
+      ><path
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+        d="M8.3 4.1L8.7 1.9L11.3 1.9L11.7 4.1L13.0 4.7L14.8 3.4L16.6 5.2L15.3 7.0L15.9 8.3L18.1 8.7L18.1 11.3L15.9 11.7L15.3 13.0L16.6 14.8L14.8 16.6L13.0 15.3L11.7 15.9L11.3 18.1L8.7 18.1L8.3 15.9L7.0 15.3L5.2 16.6L3.4 14.8L4.7 13.0L4.1 11.7L1.9 11.3L1.9 8.7L4.1 8.3L4.7 7.0L3.4 5.2L5.2 3.4L7.0 4.7z"
+      /><circle cx="10" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg
+    ></button
+  >
 </header>
+
 {#if settingsOpen}
   <!-- Escape goes back, as from any view laid over another. The keys come from the controls inside. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -362,146 +420,172 @@
       <h2 id="h-settings" tabindex="-1">설정</h2>
     </div>
     <Settings level={3} />
+    <footer>
+      <p>
+        <strong>입력한 글은 어디에도 보내지 않습니다</strong>
+        모든 처리는 이&nbsp;브라우저 안에서 합니다.
+      </p>
+      <p>
+        <strong>따로 내려받는 것이 없습니다</strong>
+        탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일이 확장 안에 들어 있습니다.
+      </p>
+      <p>
+        <strong>그림과 PDF는 가리지 않습니다</strong>
+        AI 사이트에 올리는 DOCX, HWPX, 텍스트 파일은 가리지만, 그림이나 PDF 같은 파일은 그대로 올라갑니다.
+      </p>
+      <p>
+        <strong>모든 개인정보를 찾는다고 보장하지 않습니다</strong>
+        보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.
+      </p>
+      <p class="colophon">
+        <a href="https://timu-code.github.io/hahoe/privacy.html" target="_blank" rel="noreferrer">개인정보처리방침</a>
+        <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
+        <a href="https://github.com/Timu-code/hahoe/issues/new/choose" target="_blank" rel="noreferrer">문제 알리기</a>
+      </p>
+    </footer>
   </section>
 {/if}
-<!-- Out of the header, so the tabs stay at the top while the panel scrolls -->
-<div class="tabs" role="tablist" aria-label="패널 화면" hidden={settingsOpen}>
-  {#each TABS as t (t.id)}
-    <button
-      type="button"
-      role="tab"
-      id={`tab-${t.id}`}
-      aria-controls={`panel-${t.id}`}
-      aria-selected={tab === t.id}
-      tabindex={tab === t.id ? 0 : -1}
-      onclick={() => (tab = t.id)}
-      onkeydown={onTabKey}
-      >{t.label}{#if t.id === 'mapping' && committed.size > 0}{' '}<span class="count">{committed.size}</span>{/if}</button
-    >
-  {/each}
-</div>
 
-<div class="tabpanel" role="tabpanel" id="panel-mask" aria-labelledby="tab-mask" hidden={settingsOpen || tab !== 'mask'}>
-
-<section class="pane mine" aria-labelledby="h-source">
-  <div class="pane-head">
-    <h2 id="h-source"><span class="step">1</span>원문</h2>
-    <div class="actions">
-      <button type="button" class="ghost" onclick={() => setSource(EXAMPLE)}>예시</button>
-      <button type="button" class="ghost" onclick={() => setSource('')}>지우기</button>
+<main class="steps" hidden={settingsOpen} bind:this={main}>
+  <section class="step" data-open={step === 'source' || undefined} aria-labelledby="h-source">
+    <div class="step-head">
+      {@render title('source', '원문', 1)}
+      {#if step === 'source'}
+        <div class="actions">
+          <button type="button" class="ghost" onclick={() => setSource(EXAMPLE)}>예시</button>
+          <button type="button" class="ghost" disabled={!source} onclick={() => setSource('')}>지우기</button>
+        </div>
+      {/if}
     </div>
-  </div>
-  <!-- Every box with personal data has autocomplete="off", so the browser keeps no copy of the text -->
-  <textarea class="source" autocomplete="off" bind:value={source} oninput={onEdit} aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요."
-  ></textarea>
-  <p class="choices">
-    {wordCount ? `${typesOn}종류와 항상 가릴 말 ${wordCount}개를 가립니다.` : `${typesOn}종류를 가립니다.`}
-    <button type="button" class="link" onclick={() => openSettings('settings-types')}>바꾸기</button>
-  </p>
-  <h3 class="sub" id="h-found">찾은 곳 <span class="count" aria-live="polite">{spans.length ? `${spans.length}곳 중 ${draft.on}곳 가림` : ''}</span></h3>
-  <!-- One line on purpose: the preview keeps white space, so template indentation would show -->
-  <div class="preview" role="group" aria-labelledby="h-found" aria-describedby="preview-hint">{#if segs.length === 0}<span class="placeholder">원문을 넣으면 찾은 곳이 여기에 표시됩니다.</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
-          class={seg.on ? 'on' : 'off'}
-          data-label={seg.label}
-          role="button"
-          tabindex={seg.span === roving ? 0 : -1}
-          aria-pressed={seg.on}
-          title={spanTitle(seg.label, s.source, s.score, seg.on)}
-          onclick={() => toggle(seg.span!)}
-          onfocus={() => (rove = seg.span!)}
-          onkeydown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              toggle(seg.span!);
-              return;
-            }
-            const next = stepMark(e.currentTarget.parentElement!, e.currentTarget, e.key);
-            if (next) {
-              e.preventDefault();
-              next.focus();
-            }
-          }}>{seg.text}</mark
-        >{/if}{/each}</div>
-  {#if spans.length}
-    <p class="hint" id="preview-hint"><span class="hint-pointer">표시된 곳을 누르면 가리기를 끄거나 켭니다.</span><span class="hint-keys">Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</span> 같은 값은 모두 함께 바뀝니다.</p>
-  {/if}
-</section>
+    <div class="step-body" id="step-source" tabindex="-1" hidden={step !== 'source'}>
+      <!-- Every box with personal data has autocomplete="off", so the browser keeps no copy of the text -->
+      <textarea
+        autocomplete="off"
+        bind:value={source}
+        onbeforeinput={onBeforeInput}
+        oninput={() => {
+          onEdit();
+          if (pastingAll) void go('masked');
+          pastingAll = false;
+        }}
+        aria-labelledby="h-source"
+        spellcheck="false"
+        placeholder="AI에게 보낼 글을 붙여넣으세요"
+      ></textarea>
+      <div class="step-foot">
+        <p class="choices">
+          {wordCount ? `${typesOn}종류와 항상 가릴 말 ${wordCount}개를 가립니다.` : `${typesOn}종류를 가립니다.`}
+          <button type="button" class="link" onclick={() => openSettings('settings-types')}>바꾸기</button>
+        </p>
+        <button type="button" class="primary" disabled={!source.trim()} onclick={() => void go('masked')}>가리기</button>
+      </div>
+    </div>
+  </section>
 
-<section class="pane ai" aria-labelledby="h-masked">
-  <p class="side">
-    <svg class="side-mark" viewBox={MARK_VIEWBOX} aria-hidden="true">
-      <path d={MARK_LEFT} fill={MARK_OCHRE} />
-      <path d={MARK_RIGHT} fill={MARK_CREAM} />
-    </svg>
-    <strong>AI가 보는 글</strong><span>자리표시자만 오가고, 원래 값은 이&nbsp;브라우저에 남습니다</span>
-  </p>
-  <div class="pane-head">
-    <h2 id="h-masked"><span class="step">2</span>가린 글</h2>
-    <button
-      type="button"
-      class="primary"
-      aria-describedby="h-masked"
-      disabled={scanning || failed || !draft.masked}
-      onclick={() => void copyMasked()}>{copied === 'masked' ? '복사됨' : '복사'}</button
-    >
-  </div>
-  <textarea
-    bind:this={maskedBox}
-    autocomplete="off"
-    value={draft.masked}
-    readonly
-    aria-labelledby="h-masked"
-    aria-busy={scanning}
-    oncopy={() => void onManualCopy()}
-    placeholder={"원문을 넣으면 이렇게 가린 글이 나옵니다.\n\n[이름1] 고객님([전화1])께서 환불을 요청하셨습니다."}
-  ></textarea>
-  <p class="note" data-warn={note.warn || conflict}>{conflict ? COPY_CONFLICT : note.text}</p>
-</section>
+  <section class="step ai" data-open={step === 'masked' || undefined} aria-labelledby="h-masked">
+    <div class="step-head">
+      {@render title('masked', '가린 글', 2)}
+      <!-- Closed, the step still says that its note has a warning -->
+      <span class="count" id="count-masked" aria-live="polite" data-warn={toCheck || undefined}
+        >{toCheck ? '확인 필요' : segs.length && spans.length ? `${spans.length}곳 중 ${draft.spans.length}곳 가림` : ''}</span
+      >
+      <button
+        type="button"
+        class={step === 'masked' && !sent ? 'primary' : 'soft'}
+        aria-describedby="h-masked count-masked"
+        disabled={scanning || failed || !draft.masked}
+        onclick={() => void copyMasked()}>{copied === 'masked' ? '복사됨' : '복사'}</button
+      >
+    </div>
+    <div class="step-body" id="step-masked" tabindex="-1" hidden={step !== 'masked'}>
+      <!-- One line on purpose: the view keeps white space, so template indentation would show -->
+      <div class="view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={() => void onManualCopy()}>{#if segs.length === 0}<span class="placeholder">{source.trim() ? (failed ? '' : '찾는 중입니다') : '원문을 넣으면 가린 글이 여기에 나옵니다'}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
+            class={seg.on ? 'on' : 'off'}
+            role="button"
+            tabindex={seg.span === roving ? 0 : -1}
+            aria-pressed={seg.on}
+            title={spanTitle(seg.value!, seg.label!, s.source, s.score, seg.on!)}
+            onclick={() => toggle(seg.span!)}
+            onfocus={() => (rove = seg.span!)}
+            onkeydown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle(seg.span!);
+                return;
+              }
+              const next = stepMark(e.currentTarget.parentElement!, e.currentTarget, e.key);
+              if (next) {
+                e.preventDefault();
+                next.focus();
+              }
+            }}>{#if seg.on}<i>{seg.text.slice(0, 1)}</i>{seg.text.slice(1, -1)}<i>{seg.text.slice(-1)}</i>{:else}{seg.text}{/if}</mark
+          >{/if}{/each}</div>
+      <p class="note" data-warn={note.warn || conflict || notCopied === 'masked'}>{notCopied === 'masked' ? `${COPY_FAILED} ` : ''}{conflict ? COPY_CONFLICT : notCopied === 'masked' && !note.warn ? '' : note.text}</p>
+      {#if spans.length}
+        <p class="hint" id="preview-hint"><span class="hint-pointer">누르면 가리기를 끄거나 켭니다. 놓친 말은 선택해 더합니다.</span><span class="hint-keys">Enter로 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</span></p>
+      {/if}
+      <div class="step-foot">
+        <!-- Pressing the button must not clear the selection before the click -->
+        {#if picked}<button type="button" class="add" onpointerdown={(e) => e.preventDefault()} onclick={() => void addWord()}>‘{picked}’ 항상 가리기</button>{/if}
+        <button type="button" class={sent ? 'primary next' : 'ghost next'} onclick={() => void go('answer')}>AI 답변 넣기</button>
+      </div>
+    </div>
+  </section>
 
-</div>
+  <section class="step mapping" data-open={step === 'mapping' || undefined} aria-labelledby="h-mapping">
+    <div class="step-head">
+      {@render title('mapping', '대응표')}
+      {#if committed.size > 0}{#key committed.size}<span class="badge" class:more={grew}>{committed.size}<span class="sr-only">개</span></span>{/key}{/if}
+      {#if step === 'mapping'}
+        <button
+          type="button"
+          class="ghost"
+          bind:this={resetButton}
+          onclick={() => (confirmingReset = true)}
+          disabled={confirmingReset || !(committed.size > 0 || source || answer || fileNote)}>새로 시작</button
+        >
+      {/if}
+    </div>
+    <div class="step-body" id="step-mapping" tabindex="-1" hidden={step !== 'mapping'}>
+      {#if confirmingReset}
+        <div class="confirm" role="alert">
+          <p>글과 대응표를 지우고 새로 시작할까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
+          <div class="actions">
+            <button type="button" class="danger" onclick={() => void reset()}>지우기</button>
+            <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>취소</button>
+          </div>
+        </div>
+      {/if}
+      {#if committed.size > 0}
+        <ul class="shelf">
+          {#each committed.entries as e (e.tag)}
+            <li class="tile"><span>{e.original}</span> <small>{e.tag}</small></li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="note">아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다.</p>
+      {/if}
+      <p class="hint">
+        이&nbsp;브라우저의 메모리에만 있습니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지니, 받은 답변은 그&nbsp;전에
+        되돌려 두세요.
+      </p>
+    </div>
+  </section>
 
-<div class="tabpanel" role="tabpanel" id="panel-restore" aria-labelledby="tab-restore" hidden={settingsOpen || tab !== 'restore'}>
-<p class="hint lead">
-  {restoringOn.length
-    ? `${restoringOn.join(', ')}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변은 여기에 붙여넣으세요.`
-    : '복사할 때 되돌리기가 꺼져 있습니다. AI 답변을 여기에 붙여넣으세요.'}
-</p>
-<section class="pane ai" aria-labelledby="h-answer">
-  <div class="pane-head">
-    <h2 id="h-answer"><span class="step">3</span>AI 답변</h2>
-    <button
-      type="button"
-      class="ghost"
-      title="AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다."
-      onclick={() => restoreInput?.click()}>파일 되돌리기</button
-    >
-    <input
-      type="file"
-      hidden
-      bind:this={restoreInput}
-      onchange={(e) => {
-        const file = e.currentTarget.files?.[0];
-        // So the same file can be restored again
-        e.currentTarget.value = '';
-        if (file) void restoreFile(file);
-      }}
-    />
-  </div>
-  <!-- A file dropped on the answer box is restored like one picked with the button -->
-  <textarea
-    bind:value={answer}
-    autocomplete="off"
+  <!-- A file dropped on the answer is restored like one picked with the button -->
+  <section
+    class="step ai"
+    data-open={step === 'answer' || undefined}
+    data-drop={dropping || undefined}
     aria-labelledby="h-answer"
-    spellcheck="false"
-    placeholder="AI 답변을 붙여넣으면 원래 값으로 되돌립니다."
-    data-drop={dropping ? '' : undefined}
-    oninput={() => (fileNote = null)}
     ondragover={(e) => {
       if (!e.dataTransfer?.types.includes('Files')) return;
       e.preventDefault();
       dropping = true;
     }}
-    ondragleave={() => (dropping = false)}
+    ondragleave={(e) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) dropping = false;
+    }}
     ondrop={(e) => {
       dropping = false;
       const file = e.dataTransfer?.files[0];
@@ -509,101 +593,110 @@
       e.preventDefault();
       void restoreFile(file);
     }}
-  ></textarea>
-  {#if fileNote}<p class="note" data-warn={fileNote.warn}>{fileNote.note}</p>{/if}
-</section>
-
-<section class="pane mine" aria-labelledby="h-restored">
-  <div class="pane-head">
-    <h2 id="h-restored"><span class="step">4</span>되돌린 답변</h2>
-    <button
-      type="button"
-      class="primary"
-      aria-describedby="h-restored"
-      disabled={!restored.text}
-      onclick={() => void copy(restored.text, restoredBox!, 'restored')}
-      >{copied === 'restored' ? '복사됨' : '복사'}</button
-    >
-  </div>
-  <textarea
-    bind:this={restoredBox}
-    autocomplete="off"
-    value={restored.text}
-    readonly
-    aria-labelledby="h-restored"
-    placeholder="AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다."
-  ></textarea>
-  <p class="note" data-warn={restored.warn}>{restored.note}</p>
-</section>
-
-</div>
-
-<div class="tabpanel" role="tabpanel" id="panel-mapping" aria-labelledby="tab-mapping" hidden={settingsOpen || tab !== 'mapping'}>
-<section class="pane mine" aria-labelledby="h-mapping">
-  <div class="pane-head">
-    <h2 id="h-mapping">대응표</h2>
-    <button
-      type="button"
-      class="ghost"
-      bind:this={resetButton}
-      onclick={() => (committed.size > 0 ? (confirmingReset = true) : void reset())}
-      disabled={confirmingReset}>새로 시작</button
-    >
-  </div>
-  {#if confirmingReset}
-    <div class="confirm" role="alert">
-      <p>대응표를 지울까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
-      <div class="actions">
-        <button type="button" class="primary" onclick={() => void reset()}>지우기</button>
-        <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>취소</button>
+  >
+    <div class="step-head">
+      {@render title('answer', 'AI 답변', 3)}
+      {#if step === 'answer'}
+        <button
+          type="button"
+          class="ghost"
+          title="AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다."
+          onclick={() => restoreInput?.click()}>파일 되돌리기</button
+        >
+      {/if}
+      <input
+        type="file"
+        hidden
+        bind:this={restoreInput}
+        onchange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          // So the same file can be restored again
+          e.currentTarget.value = '';
+          if (file) void restoreFile(file);
+        }}
+      />
+    </div>
+    <div class="step-body" id="step-answer" tabindex="-1" hidden={step !== 'answer'}>
+      <textarea
+        bind:value={answer}
+        autocomplete="off"
+        aria-labelledby="h-answer"
+        spellcheck="false"
+        placeholder="AI 답변을 붙여넣으세요"
+        onbeforeinput={onBeforeInput}
+        oninput={() => {
+          fileNote = null;
+          notCopied = '';
+          if (pastingAll) void go('restored');
+          pastingAll = false;
+        }}
+      ></textarea>
+      {#if fileNote}<p class="note" data-warn={fileNote.warn}>{fileNote.note}</p>{/if}
+      <p class="hint">
+        {restoringOn.length
+          ? `${restoringOn.join(', ')}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변만 여기에 넣으세요.`
+          : '복사할 때 되돌리기가 꺼져 있습니다. AI 답변을 여기에 붙여넣으세요.'}
+      </p>
+      <div class="step-foot">
+        <button type="button" class="primary next" disabled={!answer.trim()} onclick={() => void go('restored')}>되돌리기</button>
       </div>
     </div>
-  {/if}
-  <p class="hint">
-    대응표는 이&nbsp;브라우저의 메모리에만 있습니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지니, 받은 답변은 그&nbsp;전에
-    되돌려 두세요.
-  </p>
-  {#if committed.size > 0}
-    <table>
-      <thead>
-        <tr><th>자리표시자</th><th>원래 값</th></tr>
-      </thead>
-      <tbody>
-        {#each committed.entries as e (e.tag)}
-          <tr><td><span class="tag">{e.tag}</span></td><td>{e.original}</td></tr>
-        {/each}
-      </tbody>
-    </table>
-  {:else}
-    <p class="note">아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다.</p>
-  {/if}
-</section>
-<footer>
-  <p>
-    <strong>입력한 글은 어디에도 보내지 않습니다</strong>
-    모든 처리는 이&nbsp;브라우저 안에서 합니다.
-  </p>
-  <p>
-    <strong>따로 내려받는 것이 없습니다</strong>
-    탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일이 확장 안에 들어 있습니다.
-  </p>
-  <p>
-    <strong>그림과 PDF는 가리지 않습니다</strong>
-    AI 사이트에 올리는 DOCX, HWPX, 텍스트 파일은 가리지만, 그림이나 PDF 같은 파일은 그대로 올라갑니다.
-  </p>
-  <p>
-    <strong>모든 개인정보를 찾는다고 보장하지 않습니다</strong>
-    보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.
-  </p>
-  <p class="colophon">
-    <a href="https://timu-code.github.io/hahoe/privacy.html" target="_blank" rel="noreferrer">개인정보처리방침</a>
-    <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
-    <a href="https://github.com/Timu-code/hahoe/issues/new/choose" target="_blank" rel="noreferrer">문제 알리기</a>
-  </p>
-</footer>
+  </section>
+
+  <section class="step" data-open={step === 'restored' || undefined} aria-labelledby="h-restored">
+    <div class="step-head">
+      {@render title('restored', '되돌린 답변', 4)}
+      <span class="count" id="count-restored" aria-live="polite" data-warn={restored.warn || undefined}
+        >{restored.count ? `${restored.warn ? '일부 남음, ' : ''}${restored.count}곳 되돌림` : restored.warn ? '되돌리지 못함' : ''}</span
+      >
+      <button
+        type="button"
+        class={step === 'restored' ? 'primary' : 'soft'}
+        aria-describedby="h-restored count-restored"
+        disabled={!restored.text}
+        onclick={() => void copy(restored.text, 'restored')}>{copied === 'restored' ? '복사됨' : '복사'}</button
+      >
+    </div>
+    <div class="step-body" id="step-restored" tabindex="-1" hidden={step !== 'restored'}>
+      <div class="view" role="group" aria-labelledby="h-restored">{#if !answer}<span class="placeholder">AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다</span>{/if}{#each restored.parts as part, i (i)}{#if part.value === undefined}{part.text}{:else}<span class="value">{part.value}</span>{#if part.text !== part.value}<u>{part.text.slice(part.value.length)}</u>{/if}{/if}{/each}</div>
+      <p class="note" data-warn={restored.warn || notCopied === 'restored'}>{notCopied === 'restored' ? `${COPY_FAILED} ` : ''}{restored.note}</p>
+      <div class="step-foot">
+        <button
+          type="button"
+          class="ghost next"
+          disabled={!answer}
+          onclick={() => {
+            answer = '';
+            fileNote = null;
+            notCopied = '';
+            void go('answer');
+          }}>새 답변</button
+        >
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- The state in a few words; what it means for finding is in the tip, on hover, focus or a tap.
+     Escape hides the tip until it is pointed at or focused again (WCAG 1.4.13). -->
+<div class="state">
+  <div
+    class="status-wrap"
+    data-dismissed={tipDismissed || undefined}
+    onmouseleave={() => (tipDismissed = false)}
+    onfocusout={() => (tipDismissed = false)}
+  >
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <p class="status" role="status" data-state={status.state} tabindex="0" aria-describedby="status-tip">
+      {status.title}<svg class="status-info" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 7.25v3.5M8 5.1v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+    </p>
+    <p class="status-tip" id="status-tip" role="tooltip">{status.detail}</p>
+  </div>
+  <p>글은 이&nbsp;브라우저에만 있습니다</p>
 </div>
 
 <svelte:document
+  onselectionchange={onSelect}
   onkeydown={(e) => {
     if (e.key === 'Escape' && document.querySelector('.status-wrap:hover, .status-wrap:focus-within')) tipDismissed = true;
   }}
