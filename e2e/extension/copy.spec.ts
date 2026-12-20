@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { expect, launchWithoutExtension, openPanel, openSettings, paste, readClipboard, serveSites, test } from './fixtures';
+import { expect, launchWithoutExtension, openPanel, openSettings, paste, readClipboard, serveSites, test, toastText } from './fixtures';
 
 /** The part of the extension API the update test calls inside the panel page */
 declare const chrome: {
@@ -38,6 +38,14 @@ async function pageNeverSawOriginals(page: Page) {
   for (const value of ORIGINALS) expect(seenByPage).not.toContain(value);
 }
 
+test('a placeholder the formatting splits is restored in plain text', async ({ page }) => {
+  await chatWithAnswer(page);
+  await page.evaluate(() => (document.getElementById('answer')!.innerHTML = '<p>[이<strong>름1</strong>] 고객님께 [전화1]로</p>'));
+  await page.locator('#copy-rich').click();
+  await expect.poll(() => toastText(page)).toContain('2곳을 원래 값으로');
+  expect(await readClipboard(page)).toEqual({ text: '홍길동 고객님께 010-1234-5678로', html: null });
+});
+
 test('restores the placeholders in an answer the user selects and copies', async ({ page }) => {
   await chatWithAnswer(page);
   await page.evaluate(() => getSelection()!.selectAllChildren(document.getElementById('answer')!));
@@ -47,6 +55,15 @@ test('restores the placeholders in an answer the user selects and copies', async
   // Formatting is kept: the HTML is restored too
   expect(await clipboardHtml(page)).toContain('<strong>홍길동</strong>');
   await pageNeverSawOriginals(page);
+});
+
+test('says so when some placeholders of a copy are not in the mapping', async ({ page }) => {
+  await chatWithAnswer(page);
+  // An address was never masked, so the mapping has none at all
+  await page.evaluate(() => (document.getElementById('answer')!.innerHTML = '<p>[이름1]은 [주소3]에 삽니다.</p>'));
+  await page.click('#copy-text');
+  await expect.poll(() => toastText(page)).toContain('1곳을 원래 값으로 되돌렸습니다. 대응표에 없는 자리표시자 1곳은 그대로 두었습니다.');
+  expect(await clipboardText(page)).toContain('홍길동은 [주소3]에 삽니다.');
 });
 
 test('does not restore copies on a site that may read the clipboard', async ({ context, page }) => {

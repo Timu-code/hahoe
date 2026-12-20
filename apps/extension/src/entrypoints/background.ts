@@ -103,10 +103,12 @@ function serial<T>(change: () => Promise<T>): Promise<T> {
  * Mask text with the stored mapping and store the placeholders it adds. marks: where they are in the
  * masked text. spans: the values masked, with their placeholders.
  */
-function commit(text: string, spans: readonly Span[]): Promise<{ masked: string; marks: [number, number][]; spans: MaskedSpan[] }> {
+function commit(text: string, spans: readonly Span[], until = Infinity): Promise<{ masked: string; marks: [number, number][]; spans: MaskedSpan[] }> {
   return serial(async () => {
     const [session, partial] = await Promise.all([store.getMapping(), store.getPartialTypes()]);
     const r = mask(text, spans, session, { partial });
+    // Whoever asked has stopped waiting and will not use the answer, so its values stay out of the mapping
+    if (Date.now() > until) throw new Error('No answer in time');
     await store.setMapping(session);
     return { masked: r.masked, marks: markRanges(r.spans), spans: r.spans };
   });
@@ -137,7 +139,7 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         waitForModel: true,
       });
       const spans = (found.spans ?? []).filter((s) => types.has(s.type));
-      return { ...(await commit(req.text, spans)), count: spans.length, model: found.model };
+      return { ...(await commit(req.text, spans, req.until)), count: spans.length, model: found.model };
     }
     case 'check': {
       const [dictionary, types] = await Promise.all([store.getDictionary(), store.getEnabledTypes()]);
@@ -158,7 +160,9 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
     case 'restore': {
       const session = await store.getMapping();
       const r = restore(req.text, session);
-      const html = req.html === undefined ? undefined : restore(req.html, session, { escape: escapeHtml }).text;
+      const rich = req.html === undefined ? undefined : restore(req.html, session, { escape: escapeHtml });
+      // A placeholder split over tags stays in the HTML. Then only the plain text goes out, with every value in it.
+      const html = rich && rich.restored >= r.restored ? rich.text : undefined;
       return { text: r.text, html, restored: r.restored, unknown: r.unknown.length };
     }
     case 'commit':

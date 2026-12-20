@@ -9,10 +9,10 @@ import { MARK_CREAM, MARK_INDIGO, MARK_LEFT, MARK_OCHRE, MARK_RIGHT } from './ma
 
 export type ToastKind = 'info' | 'warn' | 'error';
 
-/** The side panel's colors: indigo for news, the masks' ochre for warnings, rouge for what was stopped */
+/** The side panel's colors: sky for news, butter for warnings, red for what was stopped */
 const COLORS: Record<ToastKind, { bg: string; ink: string }> = {
-  info: { bg: '#1d2754', ink: '#eef0f8' },
-  warn: { bg: '#d9a13b', ink: '#3e2a05' },
+  info: { bg: '#e1e6fa', ink: '#2a3158' },
+  warn: { bg: '#f6dfa7', ink: '#4a3508' },
   error: { bg: '#b4322a', ink: '#ffffff' },
 };
 
@@ -28,6 +28,10 @@ let box: HTMLDivElement | null = null;
 let message: HTMLSpanElement;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let hideAfter = 0;
+/** The notice that shows, and when it goes (0: it stays) */
+let current: { text: string; kind: ToastKind; until: number; anchor?: Element | null } | null = null;
+/** A warning or error that waits for a box over it to close, with the time it had left */
+let aside: { text: string; kind: ToastKind; left: number; anchor?: Element | null } | null = null;
 
 function svg(viewBox: string, size: number, shapes: Record<string, string>[]): SVGSVGElement {
   const el = document.createElementNS(SVG, 'svg');
@@ -41,7 +45,7 @@ function svg(viewBox: string, size: number, shapes: Record<string, string>[]): S
   return el;
 }
 
-/** The panel's mask on its indigo tile, so the notice says whose it is on any of the three colors */
+/** The mark on its tile, so the notice says whose it is on any of the three colors */
 export const logo = () =>
   svg('0 0 64 64', 20, [
     { tag: 'rect', width: '64', height: '64', rx: '14', fill: MARK_INDIGO },
@@ -49,9 +53,26 @@ export const logo = () =>
     { tag: 'path', d: MARK_RIGHT, fill: MARK_CREAM },
   ]);
 
-function hide() {
+/** Take the notice away */
+export function hide(): void {
   clearTimeout(timer);
+  current = null;
   if (box) box.style.display = 'none';
+}
+
+/** Make room for a box where the notice is. News goes; a warning or an error comes back with bringBack(). */
+export function setAside(): void {
+  if (current && current.kind !== 'info') {
+    const { text, kind, until, anchor } = current;
+    aside = { text, kind, anchor, left: until && Math.max(1, until - Date.now()) };
+  }
+  hide();
+}
+
+export function bringBack(): void {
+  const a = aside;
+  aside = null;
+  if (a) notify(a.text, a.kind, a.left, a.anchor);
 }
 
 /** Hide the notice if it still says text, so a notice that waits for news does not stay when none comes */
@@ -75,7 +96,7 @@ function ensureBox(): HTMLDivElement {
     maxWidth: `min(480px, calc(100vw - ${EDGE * 2}px))`,
     padding: '10px 8px 10px 12px',
     borderRadius: '12px',
-    boxShadow: '0 6px 24px rgba(23, 28, 51, 0.28)',
+    boxShadow: '0 6px 24px rgba(42, 49, 88, 0.28)',
     font: `500 14px/1.55 ${FONT_FAMILY}`,
     wordBreak: 'keep-all',
     overflowWrap: 'break-word',
@@ -184,6 +205,8 @@ export function notify(text: string, kind: ToastKind = 'info', ms = 5000, anchor
   el.style.transform = 'translateX(-50%)';
   place(el, anchor);
   hideAfter = ms;
+  aside = null;
+  current = { text, kind, anchor, until: ms && Date.now() + ms };
   clearTimeout(timer);
   if (ms > 0) timer = setTimeout(hide, ms);
   // Placed again once the pasted text is in, so a chat box that grew is measured at its new size

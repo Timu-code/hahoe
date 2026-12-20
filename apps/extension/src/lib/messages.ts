@@ -26,9 +26,10 @@ export interface Requests {
   /**
    * Mask pasted text, or the text of an uploaded file, with the stored mapping, waiting for the model
    * first. spans: the values masked, with their placeholders, for masking the file the text came from.
+   * until: the time (Date.now) after which nobody waits for the answer, so nothing is added to the mapping.
    */
   paste: {
-    req: { type: 'paste'; text: string };
+    req: { type: 'paste'; text: string; until?: number };
     res: { masked: string; marks: [number, number][]; spans: MaskedSpan[]; count: number; model: ModelState };
   };
   /**
