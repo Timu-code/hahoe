@@ -144,6 +144,13 @@ describe('restoreFile on text files', () => {
     expect(restored).toBe(5);
   });
 
+  it('takes a field with very many placeholders it does not know', async () => {
+    const many = '[IP1]'.repeat(200_000);
+    const r = await restoreFile({ name: 'a.csv', bytes: encode(`${many},[이름1]\n`) }, mapping());
+    expect(r.restored).toBe(1);
+    expect(r.unknown).toEqual(['[IP1]']);
+  });
+
   it('splits a TSV file at tabs', async () => {
     expect((await restoreText('a.tsv', '[주소1]\t[이름1]\n')).text).toBe('﻿서울시 마포구, 3층\t홍길동\n');
   });
