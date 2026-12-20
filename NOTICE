@@ -2,7 +2,7 @@ Hahoe
 Copyright (c) 2026 Timu-code. MIT License (LICENSE).
 
 이 저장소의 코드는 MIT 라이선스를 따른다.
-하회탈 그림, 로고, 앱과 확장의 아이콘은 Timu-code가 직접 그렸다.
+하회탈 그림, 로고, 앱과 확장의 아이콘은 이 프로젝트의 것이다.
 
 탐지 모델 파일은 저장소에 들어 있지 않고, `npm run fetch-model`이 고정된 revision에서 받는다.
 같은 파일의 사본은 Apache License 2.0 전문과 함께

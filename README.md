@@ -1,53 +1,63 @@
 <div align="center">
 
-<img src="apps/web/src/assets/hahoe-mask.webp" alt="" width="120">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark.svg">
+  <img src="docs/assets/wordmark-on-light.svg" alt="하회 Hahoe" width="240">
+</picture>
 
-# Hahoe
+[![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![탐지 모델](https://img.shields.io/badge/%ED%83%90%EC%A7%80%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고,<br>답변은 원래대로 되돌린다.**
 
-[![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [동작 원리](docs/how-it-works.md) · [평가](docs/evaluation.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
 
-**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [평가](docs/evaluation.md) · [개발](docs/development.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
+<img src="docs/assets/demo.gif" alt="데모 페이지에 고객 문의를 붙여넣자 이름, 전화번호, 이메일이 [이름1], [전화1], [이메일1]로 가려지고, AI 답변을 붙여넣자 원래 값으로 되돌아오는 화면">
+
+<sub>지어낸 값으로 해 본 데모</sub>
 
 </div>
+
+| | 글 |
+|---|---|
+| 내가 쓴 글 | 김철수 고객님(010-1234-5678)께서 환불을 요청하셨습니다. |
+| AI가 받는 글 | **[이름1]** 고객님(**[전화1]**)께서 환불을 요청하셨습니다. |
+| AI의 답변 | [이름1]이 환불을 요청했습니다. 연락처는 [전화1]입니다. |
+| 되돌린 답변 | 김철수**가** 환불을 요청했습니다. 연락처는 010-1234-5678입니다. |
+
+`[이름1]`처럼 원래 값 대신 넣는 말을 자리표시자라고 부른다. 원래 값은 이 기기에만 남는다.
 
 Hahoe(하회)는 안동 하회탈에서 따온 이름이다.\
 글 속 개인정보에 탈을 씌워 AI에게 마음 놓고 묻고, 답이 오면 탈을 벗겨 원래 값으로 되돌린다.
 
-| 단계 | 글 |
-|---|---|
-| 원문 | 김철수 고객님(010-1234-5678)께서 환불을 요청하셨습니다. |
-| 가린 글 | [이름1] 고객님([전화1])께서 환불을 요청하셨습니다. |
-| AI 답변 | [이름1]이 환불을 요청했습니다. 연락처는 [전화1]입니다. |
-| 되돌린 답변 | 김철수**가** 환불을 요청했습니다. 연락처는 010-1234-5678입니다. |
-
 ## 특징
 
+- **조사까지 맞춰 되돌린다.** `[이름1]이`는 받침에 맞춰 김철수**가**로 돌아온다.\
+  AI가 `[이름 1]`이나 `[NAME1]`처럼 바꿔 써도 알아본다.
 - **서버가 없다.** 찾기, 가리기, 되돌리기를 모두 브라우저 안에서 하고, 이용 통계도 모으지 않는다.
-- **규칙과 작은 모델을 함께 쓴다.** 번호는 규칙이, 이름·주소는 14.7MB짜리 [한국어 NER 모델](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)이 찾는다.
-- **한 번 찾은 값은 글 전체에서 가린다.** 한 곳에서만 찾은 이름도 다른 곳에서 같은 자리표시자로 바뀐다.
-- **꼼꼼하게 되돌린다.** 조사를 받침에 맞추고(`[이름1]이` → 김철수**가**), AI가 `[이름 1]`처럼 바꿔 써도 알아본다.\
-  영어로 쓴 `[NAME1]`도 되돌린다.
-- **필요한 만큼만 가린다.** 주소는 시·군·구까지, 생년월일은 태어난 해까지 남기게 고를 수 있다.
-- **다른 언어를 붙일 수 있다.** 엔진은 언어를 모르고, 한국어 규칙과 조사 처리는 언어 팩에 따로 있다.
+- **이름과 주소도 찾는다.** 번호는 규칙이, 이름과 주소는 14.7MB짜리 [한국어 NER 모델](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)이 찾는다.
+- **파일도 된다.** DOCX, HWPX, 텍스트 파일은 가린 사본으로 바꾸고, AI가 만든 파일은 되돌린다.
+- **얼마나 놓치는지 공개한다.** 공개 데이터로 잰 [평가](#평가)와 틀린 곳을 함께 적는다.
 
-## AI 서비스의 설정과 다른 점
+## 크롬 확장
 
-학습에 쓰지 않기, 임시 채팅, 대화 삭제 같은 AI 서비스의 설정과 Hahoe는 맡는 때가 다르다.
+ChatGPT, Claude, Gemini에 평소처럼 붙여넣고 답변을 복사하면 된다. 가리고 되돌리는 일은 확장이 한다.\
+[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 116 이상). Edge와 네이버 웨일에서도 같은 페이지에서 설치할 수 있다.
 
-| | AI 서비스의 설정 | Hahoe |
-|---|---|---|
-| 맡는 때 | 글이 서버에 닿은 뒤 | 글이 서버에 닿기 전 |
-| 서버로 가는 글 | 개인정보가 그대로 | `[이름1]` 같은 자리표시자로 |
+| 기능 | 하는 일 |
+|---|---|
+| 가리기 | 붙여넣는 글과 올리는 DOCX, HWPX, 텍스트 파일을 사이트에 닿기 전에 가린다 |
+| 보내기 전 확인 | 직접 친 글에 개인정보가 있으면 보내기 전에 가려서 보낼지 묻는다 |
+| 복사 되돌리기 | 답변을 복사하면 자리표시자를 원래 값으로 바꿔 클립보드에 넣는다 |
+| 원래 값 보기 | 답변 속 자리표시자에 마우스를 올리거나 선택하면 원래 값을 말풍선으로 보여 준다 |
 
-어떤 설정을 골라도 보낸 글은 서버로 가고, 안전 점검이나 법적 보존을 위해 남을 수 있다.\
-Hahoe로 가린 대화는 오래 남거나 유출돼도 개인정보가 드러나지 않는다. 둘은 함께 쓰면 된다.
+- 툴바의 Hahoe 아이콘을 누르면 사이드 패널이 열린다.\
+  글을 직접 가리고, AI가 만든 파일을 되돌리고, 설정을 바꾸는 곳이다.
+- 설치나 업데이트 전부터 열려 있던 AI 사이트 탭은 새로고침해야 한다.\
+  그 전에는 붙여넣기를 막지만, 올리는 파일은 가리지 못한다.
 
 ## 데모와 앱
 
-[데모](https://timu-code.github.io/hahoe/)를 열면 설치 없이 쓸 수 있다. 첫 방문에 약 17MB를 받고, 그 뒤로는 인터넷 없이도 된다.\
-설정에서 탐지 모델을 끄면 모델을 받지 않고 규칙으로만 가린다.
+[데모](https://timu-code.github.io/hahoe/)를 열면 설치 없이 쓸 수 있다. 첫 방문에 약 17MB를 받고, 그 뒤로는 인터넷 없이도 된다.
 
 1. 원문을 붙여넣거나 DOCX·HWPX 파일을 열고, 찾은 곳을 확인한다. 찾은 곳을 누르면 가리기를 끄고 켠다.
 2. 가린 글을 복사해 AI 채팅에 붙여넣는다. 파일은 가린 사본으로 저장해 올린다.
@@ -59,106 +69,46 @@ PC와 휴대폰에 앱으로 설치할 수도 있다.
 - iPhone·iPad: Safari의 공유 메뉴에서 홈 화면에 추가를 누른다.
 - 안드로이드: 설치한 앱이 공유 메뉴에 나타나, 다른 앱의 글은 가리고 AI 앱의 답변은 되돌린다.
 
-## 크롬 확장
+## AI 서비스의 설정과 다른 점
 
-ChatGPT, Claude, Gemini에서 데모를 오가지 않고 바로 가리고 되돌린다.\
-[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 116 이상). Edge와 네이버 웨일에서도 같은 페이지에서 설치할 수 있다.
+학습에 쓰지 않기, 임시 채팅, 대화 삭제 같은 설정은 글이 서버에 닿은 뒤를 맡고, Hahoe는 닿기 전을 맡는다.\
+어떤 설정을 골라도 보낸 글은 서버로 가고, 안전 점검이나 법적 보존을 위해 남을 수 있다.\
+Hahoe로 가린 부분은 대화가 남거나 유출돼도 자리표시자뿐이다. 둘은 함께 쓰면 된다.
 
-| 기능 | 하는 일 |
-|---|---|
-| 붙여넣기 가리기 | 붙여넣거나 끌어다 놓는 글을 사이트에 닿기 전에 가린다 |
-| 파일 가리기 | 올리는 DOCX, HWPX, 텍스트 파일을 가린 사본으로 바꾼다 |
-| 보내기 전 확인 | 직접 친 글에 개인정보가 있으면 보내기 전에 가려서 보낼지 묻는다 |
-| 복사 되돌리기 | 답변을 복사하면 자리표시자를 원래 값으로 바꿔 클립보드에 넣는다 |
-| 원래 값 보기 | 답변 속 자리표시자에 마우스를 올리거나 선택하면 원래 값을 말풍선으로 보여 준다 |
-| 미리보기 | 켜 두면 가린 글과 파일을 넣기 전에 먼저 보여 준다 |
-| 사이드 패널 | 툴바의 Hahoe 아이콘으로 여는 데모와 같은 화면. AI가 만든 파일도 여기서 되돌린다 |
+## 평가
 
-- 사이트별 켜고 끄기, 가릴 종류, 항상 가릴 말 같은 설정은 사이드 패널의 톱니바퀴 버튼에서 바꾼다.
-- 설치나 업데이트 전부터 열려 있던 AI 사이트 탭은 새로고침해야 한다.\
-  그 전에는 붙여넣기를 막지만, 올리는 파일은 가리지 못한다.
-
-## 한계
-
-- **모든 개인정보를 찾는다고 보장하지 않는다.** 보내기 전에 가린 글을 직접 확인해야 한다.
-- 흔한 낱말을 이름으로 잘못 가리기도 한다.
-- 라벨 없이 쓴 영문 이름, 생일이라는 말 없이 쓴 생년월일은 놓치기 쉽다.
-- 탐지 모델을 불러오는 동안에는 규칙으로만 찾아서 이름·주소를 놓친다. 이때는 경고가 뜬다.
-- 파일은 DOCX, HWPX, 텍스트만 가린다. HWP, PDF, 그림 파일과 문서 속 그림은 가리지 못한다.
-- 되돌린 글을 복사하면 원래 개인정보가 클립보드에 들어간다.\
-  Windows 클립보드 기록(Win+V)이나 동기화를 켜 두었다면 운영체제가 따로 보관하거나 다른 기기로 보낸다.
-- 대응표는 암호화하지 않아서, 열려 있는 동안에는 같은 기기의 브라우저를 쓰는 사람이 볼 수 있다.
-
-## 더 알아보기
-
-<details>
-<summary><b>찾는 개인정보</b>: 이름, 연락처, 신분 번호, 금융 정보, 계정과 API 키</summary>
-
-| 분류 | 기본으로 가리는 것 |
-|---|---|
-| 사람 | 이름, 생년월일, 혈액형, 종교 |
-| 연락처 | 전화번호, 이메일, 주소, 우편번호, 개인 링크 |
-| 신분 번호 | 주민·외국인등록번호, 여권·운전면허·차량·사업자등록번호 |
-| 금융 | 카드번호·유효기간·CVC, 계좌번호 |
-| 계정 | 아이디, 비밀번호, API 키·토큰, 회원번호, IP |
-
-- "항상 가릴 말"에 적은 낱말(프로젝트 이름, 거래처 등)은 언제나 가린다.
-- 부서, 직책, 전공, 기관, 장소, 날짜, 시간, 수량은 기본으로 가리지 않는다. 필요하면 종류마다 켤 수 있다.
-- 번호마다 찾는 조건(체크섬, 곁에 있어야 하는 단서 낱말)은 [rules.json](packages/ko/src/rules.json)의 `note`에 있다.
-
-</details>
-
-<details>
-<summary><b>대응표를 두는 곳</b>: 이 기기의 메모리에만 두고, 닫으면 사라진다</summary>
-
-자리표시자와 원래 값을 잇는 표다. 이 기기 밖으로 보내지 않지만 암호화하지도 않는다.
-
-| 어디서 | 두는 곳 | 사라지는 때 |
-|---|---|---|
-| 데모 | 탭의 메모리 | 탭을 닫거나 새로 고칠 때 |
-| 설치한 앱 | 탭의 메모리, "대응표 유지"를 켜면 세션 저장소 | 앱 창을 닫을 때 |
-| 확장 | 브라우저의 메모리 | 브라우저를 닫거나 확장을 업데이트할 때 |
-
-사라지기 전에 답변을 되돌려 두어야 한다. 다루는 글과 두는 곳은 [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html)에 자세히 적었다.
-
-</details>
-
-<details>
-<summary><b>평가</b>: 공개 한국어 대화 데이터(KDPII)에서 개인정보의 97.8%를 가린다</summary>
-
-| 데이터 | 가릴 곳 | 다 가림 | 잘못 가림 |
+| 데이터 | 가릴 곳(개) | 다 가린 비율 | 잘못 가린 곳(개) |
 |---|---:|---:|---:|
 | [KDPII](https://zenodo.org/records/10968609) test: 공개 한국어 대화 458개 | 906 | **97.8%** | 44 |
 | 합성 문서 v1: 24개 | 105 | 95.2% | 2 |
 
 규칙과 모델을 함께 쓰는 기본 설정의 결과다.\
 탐지 모델은 KDPII train으로 더 학습해서, test는 모델이 배운 것과 같은 종류의 대화다.\
-틀린 곳 목록은 [평가 문서](docs/evaluation.md)에, 학습 방법은 [train/README.md](train/README.md)에 있다.
+세트별 결과와 틀린 곳은 [평가 문서](docs/evaluation.md)에, 학습 방법은 [train/README.md](train/README.md)에 있다.
 
-</details>
+## 한계
 
-<details>
-<summary><b>직접 실행</b>: Node.js 22.12 이상에서 데모와 확장을 만든다</summary>
+- **모든 개인정보를 찾는다고 보장하지 않는다.** 보내기 전에 가린 글을 직접 확인해야 한다.
+- 단서 없이 쓴 영문 이름과 생년월일은 놓치기 쉽고, 흔한 낱말을 이름으로 잘못 가리기도 한다.
+- HWP, PDF, 그림 파일과 문서 속 그림은 가리지 못한다.
+- 되돌린 글을 복사하면 원래 개인정보가 클립보드에 들어간다.\
+  Windows 클립보드 기록(Win+V)이나 동기화를 켜 두었다면 운영체제가 따로 보관하거나 다른 기기로 보낸다.
 
-```
-git clone https://github.com/Timu-code/hahoe.git
-cd hahoe
-npm install
-npm run fetch-model       # 탐지 모델과 WASM 실행 파일 받기 (처음 한 번)
-npm run dev               # 데모: http://localhost:5173
-npm run build:extension   # 확장: apps/extension/.output/chrome-mv3
-```
+## 문서
 
-만든 확장은 `chrome://extensions`의 개발자 모드에서 "압축해제된 확장 프로그램을 로드합니다"로 불러온다.\
-테스트, 평가, 빌드 명령과 폴더 구성은 [개발 문서](docs/development.md)에 있다.
+- [동작 원리](docs/how-it-works.md): 찾는 개인정보, 자리표시자, 대응표를 두는 곳
+- [평가](docs/evaluation.md): 세트, 숫자 읽는 법, 남은 약점
+- [개발](docs/development.md): 받아서 돌리기, 명령, 폴더 구성
+- [규칙 더하기](docs/rules.md): rules.json의 필드와 고친 뒤 할 일
+- [탐지 모델 학습](train/README.md)
+- [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html), [보안 정책](SECURITY.md), [변경 기록](CHANGELOG.md)
 
-</details>
-
-## 이슈
+## 이슈와 기여
 
 - 놓친 곳, 잘못 가린 곳, 버그는 [이슈](https://github.com/Timu-code/hahoe/issues/new/choose)로 알려 주면 된다.\
   **실제 개인정보 대신 같은 꼴의 가짜 값으로 적어 주기 바란다.**
 - 원문이 브라우저 밖으로 나가는 것 같은 보안 문제는 공개 이슈 대신 [보안 정책](SECURITY.md)에 적힌 대로 비공개로 알려 주기 바란다.
+- 코드나 규칙을 보내려면 [기여 안내](CONTRIBUTING.md)를 먼저 본다.
 
 ## 라이선스
 
