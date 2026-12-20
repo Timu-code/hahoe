@@ -1,6 +1,19 @@
 # 개발
 
-받아서 돌리는 방법은 [README](../README.md#더-알아보기)의 직접 실행에 있다.
+## 받아서 돌리기
+
+Node.js 22.12 이상이 필요하다.
+
+```
+git clone https://github.com/Timu-code/hahoe.git
+cd hahoe
+npm install
+npm run fetch-model       # 탐지 모델과 WASM 실행 파일 받기 (처음 한 번)
+npm run dev               # 데모: http://localhost:5173
+npm run build:extension   # 확장: apps/extension/.output/chrome-mv3
+```
+
+만든 확장은 `chrome://extensions`의 개발자 모드에서 "압축해제된 확장 프로그램을 로드합니다"로 불러온다.
 
 - `npm run fetch-model`은 Hugging Face의 고정된 revision에서 모델을 받아 SHA-256으로 확인한다.\
   받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-hahoe-ko-pii-ner-38ce904)에 올려 둔 같은 파일을 받는다.
@@ -52,20 +65,11 @@ apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델
 train/           탐지 모델 미세조정: 데이터 준비, 학습, ONNX 변환 (train/README.md)
 e2e/             Playwright 테스트
 eval/            평가 세트, 채점, 결과
-scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기
+scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기, app-icons.mjs: 아이콘 그리기
+docs/            문서, assets/에 로고와 README 그림
 ```
 
-## 자리표시자와 대응표
-
-- **모양:** `[이름1]`처럼 쓴다. 이름은 언어 팩의 `label()`이 준다.\
-  번호는 종류마다 나온 차례로 매기고, 글에 이미 있는 번호는 건너뛴다.
-- **되돌리기:** 언어 팩의 `labels()`가 주는 이름을 대소문자를 가리지 않고 모두 읽는다.\
-  한국어 팩은 `[이름1]`과 `[NAME1]`을 함께 받는다.
-- **대응표 형식:** 자리표시자 대신 종류와 번호를 둬서, 다른 언어로 쓴 자리표시자도 되돌린다.\
-  `{ format: "hahoe-mapping", version: 1, entries: [{ type, n, original }] }`\
-  `MaskSession.fromMapping()`은 0.6 전까지 저장하던 `{ tag, original, type }` 배열도 읽는다.
-- **일부만 가리기:** `mask()`의 `partial`에 든 종류는 언어 팩의 `visiblePart()`가 말한 앞부분을 남긴다.\
-  한국어 팩은 주소의 시·도와 시·군·구, 생년월일의 태어난 해를 남긴다(`packages/ko/src/partial.ts`).
+찾기, 가리기, 되돌리기가 어떻게 이어지는지와 대응표 형식은 [동작 원리](how-it-works.md)에 있다.
 
 ## 웹 페이지
 
@@ -163,35 +167,9 @@ AI 사이트에서 도는 스크립트는 `warmup`, `paste`, `check`, `restore` 
 
 </details>
 
-## 규칙 더하기
-
-규칙은 `packages/ko/src/rules.json`에 데이터로 적는다.\
-새 번호 꼴은 대부분 코드 없이 JSON만 고쳐서 더한다.
-
-```json
-{
-  "id": "brn",
-  "type": "BRN",
-  "pattern": "(?<!\\d)\\d{3}-\\d{2}-\\d{5}(?!\\d)",
-  "validate": "brn",
-  "score": 0.95
-}
-```
-
-| 필드 | 뜻 |
-|---|---|
-| `pattern` | 찾을 꼴(정규식, `u` 플래그로 컴파일) |
-| `group` | 이 캡처 그룹만 가린다(`성명: 홍길동`에서 이름만). |
-| `validate` | 검증 함수 이름(`packages/ko/src/validators.ts`). 체크섬 등 |
-| `context` | 앞(`before`)이나 뒤(`after`)에서 `window` 글자 안에 단서 낱말이 있을 때만 찾는다. |
-| `score` | 점수(기본 0.9). `invalidScore`를 주면 검증에 실패해도 그 점수로 남긴다. |
-| `note` | 사람이 읽는 설명 |
-
-고친 뒤에는 `packages/ko/test/rules.test.ts`에 맞는 예와 틀린 예를 더한다.\
-`npm run eval`로 놓치거나 잘못 가린 곳이 늘지 않았는지도 본다.
-
 ## 고칠 때 함께 볼 것
 
+- **규칙:** `packages/ko/src/rules.json`. 필드와 고친 뒤 할 일은 [규칙 문서](rules.md)에 있다.
 - **AI 사이트 더하기:** `apps/extension/src/lib/sites.ts`에 주소와 보내기 버튼 선택자를 더한다.\
   사이트 접근 권한이 늘어서, 웹 스토어 업데이트 때 Chrome이 확장을 멈추고 권한을 다시 묻는다.
 - **확장의 패널 로직:** TypeScript 7에서는 svelte-check가 돌지 않는다.\
