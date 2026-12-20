@@ -8,6 +8,7 @@
   import { fromSettingsFile, MAX_FILE_BYTES, toSettingsFile } from '../lib/settings-file';
   import { SITES } from '../lib/sites';
   import * as store from '../lib/store';
+  import { followChrome } from '../lib/theme';
 
   /** Heading level of each section: 3 under the side panel's settings heading, 2 on the options page */
   let { level = 3 }: { level?: 2 | 3 } = $props();
@@ -117,8 +118,19 @@
     typeList?.querySelector('input')?.focus();
   }
 
+  let confirmingReset = $state(false);
+  let resetButton = $state<HTMLButtonElement>();
+
+  async function closeReset() {
+    confirmingReset = false;
+    await tick();
+    resetButton?.focus();
+  }
+
   async function resetAll() {
+    void closeReset();
     await save(store.resetSettings());
+    followChrome();
     announce('설정을 기본값으로 되돌렸습니다');
   }
 
@@ -179,9 +191,15 @@
 <section class="setting" aria-labelledby="settings-ai">
   <svelte:element this={heading} id="settings-ai" class="setting-title" tabindex="-1">AI 사이트에서</svelte:element>
   <label class="switch">
-    <input type="checkbox" bind:checked={autoMask} onchange={() => void save(store.setSwitch('autoMask', autoMask))} />
+    <input
+      type="checkbox"
+      aria-describedby="auto-mask-hint"
+      bind:checked={autoMask}
+      onchange={() => void save(store.setSwitch('autoMask', autoMask))}
+    />
     <span>붙여넣거나 파일을 올릴 때 자동으로 가리기</span>
   </label>
+  <p id="auto-mask-hint" class="hint switch-hint">그림과 PDF는 가리지 않고 그대로 올라갑니다.</p>
   <label class="switch">
     <input
       type="checkbox"
@@ -251,11 +269,15 @@
         <legend>{title}</legend>
         <div class="type-grid">
           {#each types as t (t)}
-            <label title={TYPE_HINTS[t]}>
+            <label>
               <input type="checkbox" checked={enabled.has(t)} onchange={(e) => setType(t, e.currentTarget.checked)} />{label(t)}
             </label>
           {/each}
         </div>
+        <!-- In view rather than in a tooltip, which touch never shows -->
+        <ul class="hint type-hints">
+          {#each types.filter((t) => TYPE_HINTS[t]) as t (t)}<li>{label(t)}: {TYPE_HINTS[t]}</li>{/each}
+        </ul>
       </fieldset>
     {/each}
     <fieldset class="type-group">
@@ -309,7 +331,7 @@
 
 <section class="setting" aria-labelledby="settings-file">
   <svelte:element this={heading} id="settings-file" class="setting-title" tabindex="-1">설정 옮기기</svelte:element>
-  <p class="hint">설정을 파일로 내보내 두면 다른 브라우저나 기기에서 가져올 수 있습니다. 가져오면 지금 설정을 바꿉니다.</p>
+  <p class="hint">설정을 파일로 내보내 두면 다른 브라우저나 기기에서 가져올 수 있습니다. 가져오면 지금 설정을 바꿉니다. 어두운 화면은 기기마다 따로 정합니다.</p>
   <label class="check">
     <input type="checkbox" bind:checked={fileWithWords} />항상 가릴 말도 넣기
   </label>
@@ -334,7 +356,17 @@
 </section>
 
 <section class="setting setting-reset">
-  <button type="button" class="ghost setting-action" onclick={resetAll}>모든 설정을 기본값으로</button>
+  {#if confirmingReset}
+    <div class="confirm" role="alert">
+      <p>켜 둘 사이트, 가릴 종류, 어두운 화면까지 모든 설정을 기본값으로 되돌릴까요?</p>
+      <div class="actions">
+        <button type="button" class="danger" onclick={() => void resetAll()}>되돌리기</button>
+        <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void closeReset()}>취소</button>
+      </div>
+    </div>
+  {:else}
+    <button type="button" class="ghost setting-action" bind:this={resetButton} onclick={() => (confirmingReset = true)}>모든 설정을 기본값으로</button>
+  {/if}
   <p class="hint">항상 가릴 말은 지우지 않습니다.</p>
 </section>
 

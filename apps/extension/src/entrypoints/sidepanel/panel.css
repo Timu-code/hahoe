@@ -1,36 +1,39 @@
 /* The side panel: the tokens (assets/tokens.css) laid out for a narrow panel */
 :root {
   font-size: 14px;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+  scrollbar-width: thin;
 }
 
-@media (prefers-color-scheme: dark) {
-  /* Light text on a dark ground looks heavier, so it is set a little lighter */
-  textarea,
-  input[type='text'] {
-    font-weight: 360;
-  }
-}
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 /* Chrome gives extension pages its own body font (Segoe UI on Windows), so set it here, where it wins */
 html body {
   margin: 0;
-  padding: 0 16px 32px;
+  padding: 0;
   font: inherit;
 }
 
+/* As tall as the panel: the open step takes what the others leave, and scrolls inside */
 #app {
-  display: grid;
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
 }
 
 h1,
 h2,
 h3,
-p {
+p,
+ul {
   margin: 0;
 }
 
@@ -47,6 +50,15 @@ label {
   text-wrap: pretty;
 }
 
+i {
+  font-style: normal;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -59,105 +71,570 @@ label {
   border: 0;
 }
 
-a {
-  color: inherit;
-  text-underline-offset: 3px;
-}
-
-/* Scrollbars in the page's own colours: a muted thumb on no track, thin inside the boxes */
-:root {
-  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
-  scrollbar-width: thin;
-}
-
-textarea,
-.preview {
-  scrollbar-width: thin;
-}
-
-.ai {
-  scrollbar-color: color-mix(in srgb, var(--on-indigo-muted) 45%, transparent) transparent;
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* Header */
 
 .top {
-  display: grid;
-  gap: 12px;
-  padding-top: 16px;
-}
-
-.brand {
-  display: grid;
-  gap: 8px;
-}
-
-.brand-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex: none;
+  gap: 4px;
+  padding: 10px 12px 8px 20px;
+}
+
+.top .wordmark {
+  margin-right: auto;
+  font-size: 18px;
 }
 
 .icon-button {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 32px;
   height: 32px;
   padding: 0;
   border-radius: 8px;
-  background: none;
   color: var(--muted);
-  transition:
-    background-color 0.15s,
-    color 0.15s;
 }
 
-.icon-button:hover {
-  background: var(--hover);
+.icon-button:hover,
+.icon-button[aria-expanded='true'] {
+  background: var(--sky);
   color: var(--ink);
 }
 
-.top h1 {
+/* Buttons: one filled button says what comes next, the rest are words */
+
+button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+button.primary:hover:enabled {
+  background: var(--primary-hover);
+}
+
+button.soft {
+  background: var(--tile);
+}
+
+button.soft:hover:enabled {
+  background: var(--sky-deep);
+}
+
+.ai button.soft {
+  background: var(--panel);
+}
+
+button.ghost {
+  padding-inline: 12px;
+}
+
+button.ghost:hover:enabled {
+  background: var(--sky);
+}
+
+.ai button.ghost:hover:enabled {
+  background: var(--sky-deep);
+}
+
+.mapping button.ghost:hover:enabled {
+  background: var(--cream-hover);
+}
+
+button.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+button.danger:hover:enabled {
+  background: var(--danger-hover);
+}
+
+button.add {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--butter);
+  color: var(--butter-ink);
+}
+
+button.add:hover {
+  background: var(--butter-hover);
+}
+
+button.link {
+  padding: 0 2px;
+  color: var(--link);
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Steps: sky for what the AI sees, butter for the mapping between the way out and the way back */
+
+.steps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 0 8px;
+  overflow-y: auto;
+}
+
+.step {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.step.ai {
+  background: var(--sky);
+  box-shadow: none;
+}
+
+.step.mapping {
+  background: var(--cream);
+  box-shadow: none;
+}
+
+/* Short panels and large text scroll the steps rather than squeeze the open one */
+.step[data-open] {
+  flex: 1 0 240px;
+  min-height: 0;
+  height: 0;
+}
+
+.step[data-drop] {
+  outline: 2px dashed var(--primary);
+  outline-offset: -2px;
+}
+
+.step-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.logo {
-  width: 28px;
-  height: 28px;
   flex: none;
+  gap: 8px;
+  padding: 6px 8px 6px 0;
 }
 
-.top h1 .ko {
-  color: var(--muted);
+/* In a narrow panel the count gives way, not the title */
+.step-head h2 {
+  flex: 1 0 auto;
   font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
+  font-weight: 650;
 }
 
-/* The model's state: a mark for the state, what is going on, then what it means. While the model loads
-   the mark turns; once it is ready it settles into a dot. A wrapped line starts after the mark. */
+/* The whole row but its buttons opens the step */
+.step-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 0 4px 14px;
+  border-radius: 10px;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.step-title[aria-expanded='true'] {
+  cursor: default;
+}
+
+.step-n {
+  width: 1ch;
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+}
+
+.step-title[aria-expanded='false']:hover {
+  color: var(--link);
+}
+
+.count {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.count[data-warn='true'] {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.badge {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 12px;
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+}
+
+/* The count gives a small jump when a value is kept, also while the mapping is closed */
+.badge.more {
+  animation: more 0.32s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes more {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+.badge:last-child {
+  margin-right: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+.step-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 0 8px 8px;
+  /* In a low window what does not fit scrolls here, under the title and its copy button */
+  overflow-y: auto;
+  outline: none;
+  animation: show 0.2s ease-out;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The box a text is written in, and the view that shows it masked or restored */
+
+textarea,
+.view {
+  flex: 1;
+  min-height: 96px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  overflow: auto;
+  background: var(--tile);
+  color: inherit;
+  font: inherit;
+  line-height: 1.8;
+  resize: none;
+}
+
+.ai textarea,
+.ai .view {
+  background: var(--panel);
+}
+
+textarea:focus-visible {
+  outline-offset: -2px;
+}
+
+.view {
+  white-space: pre-wrap;
+}
+
+textarea::placeholder,
+input::placeholder,
+.placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Being scanned again. The delay keeps short scans from flickering. */
+.view[aria-busy='true'] {
+  opacity: 0.5;
+  transition: opacity 0.15s 0.3s;
+}
+
+input[type='text'] {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--field);
+  border-radius: 9px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+
+/* A value, and the placeholder it leaves behind. Either moves to the next line whole rather than
+   breaking at a hyphen; one longer than the line still wraps inside. */
+
+mark {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+mark.on {
+  color: var(--link);
+  font-weight: 650;
+}
+
+mark.on i {
+  display: inline-block;
+  color: var(--bracket);
+  font-weight: 750;
+}
+
+mark.off {
+  border-radius: 0;
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--bracket);
+}
+
+mark:hover {
+  background: var(--sky);
+}
+
+/* The brackets close on a value as it is masked, as in the mark */
+mark.on i:first-child {
+  animation: close-left 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+mark.on i:last-child {
+  animation: close-right 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes close-left {
+  from {
+    transform: translateX(-0.7em);
+    opacity: 0;
+  }
+}
+
+@keyframes close-right {
+  from {
+    transform: translateX(0.7em);
+    opacity: 0;
+  }
+}
+
+.value {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+/* A particle that had to change after its value */
+.view u {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: var(--turned);
+  color: var(--turned-ink);
+  font-weight: 650;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+/* With forced colors the fills are gone, so the two states are told apart by their outline */
+@media (forced-colors: active) {
+  mark.on {
+    border: 2px solid CanvasText;
+  }
+
+  mark.off {
+    border: 1px dashed GrayText;
+  }
+
+  .step {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Notes */
+
+.hint,
+.note,
+.choices {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.step-body > .hint,
+.step-body > .note {
+  padding: 0 6px;
+}
+
+.note:empty {
+  display: none;
+}
+
+.note[data-warn='true'],
+.setting .hint[data-warn='true'] {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* Both hints take the same place, so nothing below moves as a value gains or loses focus */
+#preview-hint {
+  display: grid;
+}
+
+#preview-hint > span {
+  grid-area: 1 / 1;
+}
+
+.hint-keys,
+.view:has(mark:focus-visible) ~ #preview-hint .hint-pointer {
+  visibility: hidden;
+}
+
+.view:has(mark:focus-visible) ~ #preview-hint .hint-keys {
+  visibility: visible;
+}
+
+.step-foot {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.step-foot .choices {
+  padding-left: 6px;
+}
+
+.step-foot > .primary,
+.step-foot .next {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Mapping: the values that stayed here, each with the placeholder the AI sees */
+
+.mapping .step-body {
+  gap: 10px;
+}
+
+.mapping .hint,
+.mapping .note {
+  color: var(--brown);
+}
+
+.shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px;
+  list-style: none;
+}
+
+.tile {
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-weight: 650;
+}
+
+.tile small {
+  margin-left: 2px;
+  color: var(--butter-muted);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.confirm {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+/* The model's state: a mark for the state, what is going on, and in the tip what it means for finding.
+   While the model loads the mark turns; once it is ready it settles into a dot. */
+
+.state {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 8px 16px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status-wrap {
+  position: relative;
+}
+
 .status {
   position: relative;
-  width: fit-content;
-  padding: 6px 12px 6px 28px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 20px;
+  padding-left: 18px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-weight: 550;
+  cursor: help;
 }
 
 .status::before {
   content: '';
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: calc(50% - 4px);
+  left: 4px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -165,24 +642,23 @@ textarea,
 }
 
 .status[data-state='busy']::before {
-  top: 10px;
-  left: 10px;
+  top: calc(50% - 6px);
+  left: 1px;
   width: 12px;
   height: 12px;
-  box-sizing: border-box;
   background: none;
-  border: 2px solid color-mix(in srgb, var(--ochre) 30%, transparent);
-  border-top-color: var(--ochre);
+  border: 2px solid var(--sky-deep);
+  border-top-color: var(--primary);
   animation: status-turn 0.9s linear infinite;
 }
 
 .status[data-state='error']::before {
-  background: var(--rouge);
+  background: var(--warn);
 }
 
 /* Rules only, by the user's choice: not an error, but names are not found */
 .status[data-state='off']::before {
-  background: var(--ochre);
+  background: var(--bracket);
 }
 
 @keyframes status-turn {
@@ -191,49 +667,30 @@ textarea,
   }
 }
 
-.status strong {
-  font-weight: 600;
-}
-
-/* What the state means for finding, below the status on hover, focus or a tap. It can be pointed at
-   without vanishing, and Escape hides it. */
-.status-wrap {
-  position: relative;
-}
-
-.status {
-  cursor: help;
-}
-
 .status-info {
-  margin-left: 6px;
+  margin-left: 5px;
   color: var(--muted);
   vertical-align: -2px;
 }
 
+/* Above the status on hover, focus or a tap. It can be pointed at without vanishing, and Escape hides it. */
 .status-tip {
   position: absolute;
   z-index: 10;
-  top: calc(100% + 8px);
-  left: 0;
+  bottom: calc(100% + 8px);
+  left: -8px;
   width: max-content;
-  max-width: min(320px, calc(100vw - 32px));
+  max-width: min(320px, calc(100vw - 16px));
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 8px 24px rgb(23 28 51 / 0.14);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px var(--shade);
   color: var(--ink);
   font-size: 13px;
-  font-weight: 400;
-  line-height: 1.6;
-  text-wrap: pretty;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-4px);
   transition:
     opacity 0.12s ease-out,
-    transform 0.12s ease-out,
     visibility 0.12s;
 }
 
@@ -241,7 +698,7 @@ textarea,
 .status-tip::before {
   content: '';
   position: absolute;
-  inset: -9px 0 auto;
+  inset: auto 0 -9px;
   height: 9px;
 }
 
@@ -249,13 +706,14 @@ textarea,
 .status:focus + .status-tip {
   opacity: 1;
   visibility: visible;
-  transform: none;
 }
 
 .status-wrap[data-dismissed] .status-tip {
   opacity: 0;
   visibility: hidden;
 }
+
+/* Settings: they take the place of the steps, behind the gear button (and on the options page) */
 
 /* On-off switches: still checkboxes to assistive tech and tests, drawn as switches */
 .switch {
@@ -289,7 +747,7 @@ textarea,
   height: 14px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(23 28 51 / 0.3);
+  box-shadow: 0 1px 2px rgb(42 49 88 / 0.3);
   transition: transform 0.15s;
 }
 
@@ -301,274 +759,16 @@ textarea,
   transform: translateX(12px);
 }
 
-/* Tabs stay in view while a tab scrolls */
+/* With forced colors the fills are gone, and a switch is all fill: the browser's own tick box stands in for it */
+@media (forced-colors: active) {
+  .switch input {
+    appearance: auto;
+    width: 18px;
+  }
 
-.tabs {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  margin-inline: -16px;
-  padding-inline: 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-}
-
-.tabs [role='tab'] {
-  flex: 1;
-  padding: 8px 4px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  margin-bottom: -1px;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.tabs [role='tab']:hover {
-  color: var(--ink);
-}
-
-.tabs [role='tab'][aria-selected='true'] {
-  border-bottom-color: var(--accent);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.tabs .count {
-  margin-left: 4px;
-  padding: 0 6px;
-  border-radius: 9px;
-  background: var(--tag);
-  color: var(--on-indigo);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.tabpanel {
-  display: grid;
-  gap: 0;
-}
-
-.tabpanel[hidden] {
-  display: none;
-}
-
-/* Steps. Those the AI sees sit on the indigo field. */
-
-.pane {
-  min-width: 0;
-  padding: 4px 0 20px;
-}
-
-.pane.ai {
-  margin-inline: -16px;
-  padding: 16px 16px 20px;
-  background: var(--indigo);
-  color: var(--on-indigo);
-}
-
-/* Last on the tab, the AI's side runs to the bottom of the panel instead of stopping above a strip of page */
-.tabpanel > .pane.ai:last-child {
-  margin-bottom: -32px;
-  padding-bottom: 52px;
-}
-
-.pane.ai + .pane.mine {
-  padding-top: 16px;
-}
-
-.side {
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--indigo-line);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.side {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 8px;
-}
-
-.side-mark {
-  grid-row: span 2;
-  width: 28px;
-  height: 28px;
-}
-
-.side strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.side span {
-  color: var(--on-indigo-muted);
-}
-
-.pane-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 36px;
-  margin-bottom: 8px;
-}
-
-.pane-head h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.step {
-  color: var(--accent);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.ai .step {
-  color: var(--ochre);
-}
-
-.actions {
-  display: flex;
-  gap: 2px;
-}
-
-/* Text boxes */
-
-/* A file dragged over a box that takes it */
-textarea[data-drop] {
-  outline: 2px dashed var(--ochre);
-  outline-offset: 2px;
-}
-
-textarea,
-input[type='text'] {
-  display: block;
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 12px;
-}
-
-/* The boxes grow with their text, so the masked text can be checked whole before it is sent, up to
-   about half the panel; past that they scroll. The handle still sets a height of its own. */
-textarea {
-  min-height: 128px;
-  max-height: 55vh;
-  field-sizing: content;
-  resize: vertical;
-}
-
-/* The found-places view below shows the whole text with its marks, so the box itself stays short */
-textarea.source {
-  /* Four whole lines, plus the padding and the border */
-  min-height: calc(4lh + 18px);
-  field-sizing: fixed;
-}
-
-textarea::placeholder,
-input::placeholder {
-  color: var(--muted);
-}
-
-/* Light text on the dark field looks heavier, so it is set a little lighter */
-.ai textarea {
-  background: var(--indigo-raised);
-  border-color: var(--indigo-line);
-  font-weight: 360;
-}
-
-.ai textarea::placeholder {
-  color: var(--on-indigo-muted);
-}
-
-/* Out of date while a newer text is being scanned. The delay keeps short scans from flickering. */
-textarea[aria-busy='true'] {
-  opacity: 0.5;
-  transition: opacity 0.15s 0.3s;
-}
-
-/* Buttons */
-
-button {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.5;
-  border-radius: 7px;
-  padding: 6px 16px;
-  cursor: pointer;
-  border: 0;
-}
-
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-button.primary {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-button.primary:hover:enabled {
-  background: var(--primary-hover);
-}
-
-.ai button.primary {
-  background: var(--ochre);
-  color: var(--ochre-ink);
-}
-
-.ai button.primary:hover:enabled {
-  background: var(--ochre-hover);
-}
-
-button.ghost {
-  padding-inline: 12px;
-  background: transparent;
-  color: var(--muted);
-  font-weight: 500;
-}
-
-button.ghost:hover:enabled {
-  background: var(--hover);
-  color: var(--ink);
-}
-
-/* On indigo, ghost buttons take its own muted ink */
-.ai button.ghost {
-  color: var(--on-indigo-muted);
-}
-
-.ai button.ghost:hover:enabled {
-  background: var(--indigo-raised);
-  color: var(--on-indigo);
-}
-
-:focus-visible,
-textarea:focus,
-input[type='text']:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.ai :focus-visible,
-.ai textarea:focus {
-  outline-color: var(--ochre);
+  .switch input::before {
+    content: none;
+  }
 }
 
 /* Boxes in columns, so the names line up and a missing tick stands out. The narrowest column still fits
@@ -618,6 +818,11 @@ input[type='text']:focus {
   margin: 0;
 }
 
+.type-hints {
+  padding: 0;
+  list-style: none;
+}
+
 /* Choices that are sentences, one to a row */
 .type-grid.wide {
   grid-template-columns: 1fr;
@@ -638,7 +843,25 @@ input[type='text']:focus {
 }
 
 input[type='checkbox'] {
-  accent-color: var(--accent);
+  accent-color: var(--primary);
+}
+
+/* An empty box in the page's own colours: the browser's is a warm grey that looks brown on the dark side.
+   The switches are drawn on their own. */
+:where(input[type='checkbox']:not(.switch *)) {
+  width: 14px;
+  height: 14px;
+}
+
+:where(input[type='checkbox']:not(:checked, .switch *)) {
+  appearance: none;
+  border: 1.5px solid var(--field);
+  border-radius: 3px;
+  background: var(--panel);
+}
+
+:where(input[type='checkbox']:not(:checked):disabled:not(.switch *)) {
+  border-color: var(--line);
 }
 
 .field {
@@ -647,192 +870,6 @@ input[type='checkbox'] {
   font-size: 13px;
 }
 
-
-/* Found spans: each hidden value wears its mask, labelled with what it is */
-
-.sub {
-  margin-top: 16px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.count {
-  margin-left: 8px;
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.preview {
-  margin-top: 8px;
-  min-height: 60px;
-  /* Tall enough for a whole message in most panels; the page scrolls past it */
-  max-height: min(360px, 55vh);
-  overflow: auto;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  line-height: 1.85;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* A found value moves to the next line whole rather than breaking at a hyphen; one longer than the
-   line still wraps inside. Its own line is 4px shorter, so its padding keeps the text's rhythm. */
-mark {
-  display: inline-block;
-  max-width: 100%;
-  line-height: calc(1.85em - 4px);
-  padding: 2px 4px;
-  border-radius: 4px;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition:
-    background-color 0.15s,
-    box-shadow 0.15s;
-}
-
-mark.on {
-  background: var(--mark-bg);
-  color: var(--mark-ink);
-  box-shadow: inset 0 -2px 0 var(--ochre);
-}
-
-mark.off {
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-mark::after {
-  content: attr(data-label);
-  margin-left: 4px;
-  line-height: 1;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--mark-label);
-}
-
-mark.off::after {
-  color: var(--muted);
-  font-weight: 500;
-}
-
-mark:hover {
-  box-shadow: inset 0 0 0 1px var(--ochre);
-}
-
-/* With forced colors the fills are gone, so the two states are told apart by their outline */
-@media (forced-colors: active) {
-  mark.on {
-    border: 2px solid CanvasText;
-  }
-
-  mark.off {
-    border: 1px dashed GrayText;
-  }
-}
-
-/* Notes */
-
-.hint,
-.note,
-.placeholder {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.hint {
-  margin-top: 8px;
-}
-
-.note {
-  margin-top: 8px;
-  min-height: 1.55em;
-}
-
-.ai .note {
-  color: var(--on-indigo-muted);
-}
-
-.note[data-warn='true'],
-.setting .hint[data-warn='true'] {
-  color: var(--rouge);
-  font-weight: 600;
-}
-
-.ai .note[data-warn='true'] {
-  color: var(--rouge-light);
-}
-
-.lead {
-  margin: 4px 0 16px;
-}
-
-/* Mapping: the placeholder the AI sees, next to the value that stayed here */
-
-.confirm {
-  display: grid;
-  gap: 12px;
-  margin: 4px 0 12px;
-  padding: 12px;
-  border-left: 3px solid var(--danger);
-  border-radius: 0 8px 8px 0;
-  background: var(--surface);
-}
-
-.confirm .actions {
-  gap: 8px;
-}
-
-.confirm button.primary {
-  background: var(--danger);
-  color: #fff;
-}
-
-.confirm button.primary:hover:enabled {
-  background: var(--danger-hover);
-}
-
-table {
-  width: 100%;
-  margin-top: 12px;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-th,
-td {
-  text-align: left;
-  padding: 8px 12px 8px 0;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-
-th {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  border-bottom-color: var(--ink);
-}
-
-td:first-child {
-  width: 1%;
-  white-space: nowrap;
-}
-
-.tag {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: 4px;
-  background: var(--tag);
-  color: var(--on-indigo);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Footer */
 
 /* What the extension promises: each opens on its own line, then says how it holds */
 footer {
@@ -863,44 +900,13 @@ footer strong {
   margin-top: 4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-/* While a value has keyboard focus, the hint names the keys */
-.hint-keys,
-.preview:has(mark:focus-visible) + .hint .hint-pointer {
-  display: none;
-}
-
-.preview:has(mark:focus-visible) + .hint .hint-keys {
-  display: inline;
-}
-
-/* Settings: they take the place of the tabs, behind the gear button (and on the options page) */
-
-/* The source link and the gear sit together at the end of the row, the gear last */
-.source {
-  margin-left: auto;
-  margin-right: -4px;
-}
-
-.tabs[hidden] {
-  display: none;
-}
-
-.icon-button[aria-expanded='true'] {
-  background: var(--hover);
-  color: var(--ink);
-}
-
 .settings-view {
-  display: grid;
-  gap: 0;
+  flex: 1;
+  min-height: 0;
+  padding: 0 20px 24px;
+  overflow-y: auto;
+  /* Holds the text for screen readers, which would lengthen the page from outside */
+  position: relative;
 }
 
 .settings-head {
@@ -991,18 +997,35 @@ footer strong {
   gap: 4px;
 }
 
-/* What the settings mask, under the source text, with the way to change it */
-.choices {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 13px;
+/* The narrowest panel at 200% zoom: the Latin half of the name makes room for the buttons,
+   and what does not fit next to a step's title goes below it */
+@media (max-width: 239px) {
+  .top {
+    padding: 10px 8px 8px 14px;
+  }
+
+  .top .latin {
+    display: none;
+  }
+
+  .step-head {
+    flex-wrap: wrap;
+  }
+
+  /* In line with the title above it */
+  .step-head .count {
+    padding-left: 14px;
+  }
+
+  .step-head > :last-child:not(h2) {
+    margin-left: auto;
+  }
 }
 
-button.link {
-  padding: 0 2px;
-  background: none;
-  color: var(--accent);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+    animation: none !important;
+  }
 }

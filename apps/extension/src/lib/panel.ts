@@ -3,7 +3,7 @@
  * TypeScript 7 cannot type-check .svelte files (svelte-check needs the TypeScript 5 API), so the
  * component only wires these functions to the screen.
  */
-import { mask, MaskSession, restore, type Source, type Span } from '@hahoe/core';
+import { mask, MaskSession, restorations, type MaskedSpan, type Source, type Span } from '@hahoe/core';
 import { MAX_FILE_BYTES, restoreFile, UnreadableFile, type RestoredFile, type Unreadable } from '@hahoe/files';
 import { label } from '@hahoe/ko';
 
@@ -25,21 +25,29 @@ export interface Choices {
 export const isOn = (text: string, s: Span, c: Choices) => c.overrides.get(keyOf(text, s)) ?? c.enabled.has(s.type);
 
 export interface Segment {
+  /** As shown: a placeholder for a value that is masked, the text itself for the rest */
   text: string;
   /** Index into spans, for a found value */
   span?: number;
   on?: boolean;
   label?: string;
+  /** The original of a found value, without the part left visible */
+  value?: string;
 }
 
-/** The text cut into plain runs and found values, for drawing the preview. */
-export function segments(text: string, spans: readonly Span[], c: Choices): Segment[] {
+/** The masked text cut into plain runs and found values, for drawing it. masked: the spans of a Draft. */
+export function segments(text: string, spans: readonly Span[], masked: readonly MaskedSpan[]): Segment[] {
+  const byEnd = new Map(masked.map((m) => [m.end, m]));
   const out: Segment[] = [];
   let pos = 0;
   spans.forEach((s, i) => {
     if (s.start < pos) return; // overlaps are resolved by detectAll already
-    if (s.start > pos) out.push({ text: text.slice(pos, s.start) });
-    out.push({ text: text.slice(s.start, s.end), span: i, on: isOn(text, s, c), label: label(s.type) });
+    const on = byEnd.get(s.end);
+    // A value masked in part keeps its start in the text
+    const start = on?.start ?? s.start;
+    const value = text.slice(start, s.end);
+    if (start > pos) out.push({ text: text.slice(pos, start) });
+    out.push({ text: on?.tag ?? value, span: i, on: !!on, label: label(s.type), value });
     pos = s.end;
   });
   if (pos < text.length) out.push({ text: text.slice(pos) });
@@ -50,8 +58,8 @@ export interface Draft {
   masked: string;
   /** Copy of the committed mapping with this text's placeholders added */
   session: MaskSession;
-  /** Values masked */
-  on: number;
+  /** The values masked, with their placeholders */
+  spans: MaskedSpan[];
 }
 
 /**
@@ -61,29 +69,63 @@ export interface Draft {
 export function maskDraft(text: string, spans: readonly Span[], c: Choices, committed: MaskSession): Draft {
   const session = committed.clone();
   const chosen = spans.filter((s) => isOn(text, s, c));
-  return { masked: mask(text, chosen, session, { partial: c.partial }).masked, session, on: chosen.length };
+  return { ...mask(text, chosen, session, { partial: c.partial }), session };
+}
+
+/** A run of the restored answer: plain text, or a value put back with the particle that had to change after it */
+export interface RestoredPart {
+  text: string;
+  value?: string;
 }
 
 export interface Restored {
   text: string;
+  parts: RestoredPart[];
+  /** Placeholders restored */
+  count: number;
   note: string;
   /** Some placeholders were not in the mapping, so the answer is not fully restored */
   warn: boolean;
 }
 
 /**
- * Before the first copy, restore with the draft mapping shown on screen. The note says how many were
- * restored, and names the placeholders left as they were.
+ * Before the first copy, restore with the draft mapping shown on screen. The note names the placeholders
+ * left as they were.
  */
 export function restoreAnswer(answer: string, committed: MaskSession, draft: MaskSession): Restored {
-  const r = restore(answer, committed.size > 0 ? committed : draft);
-  const unknown = [...new Set(r.unknown)];
-  const done = r.restored > 0 ? `${r.restored}곳을 되돌렸습니다.` : '되돌릴 자리표시자가 없습니다.';
+  const { found, unknown } = restorations(answer, committed.size > 0 ? committed : draft);
+  const parts: RestoredPart[] = [];
+  let pos = 0;
+  for (const r of found) {
+    if (r.start > pos) parts.push({ text: answer.slice(pos, r.start) });
+    parts.push({ text: r.text, value: r.value });
+    pos = r.end;
+  }
+  if (pos < answer.length) parts.push({ text: answer.slice(pos) });
+  const left = [...new Set(unknown)];
   let note = '';
-  if (unknown.length) note = `${r.restored > 0 ? `${done} ` : ''}대응표에 없는 자리표시자는 그대로 두었습니다: ${unknown.join(' ')}`;
-  else if (answer) note = done;
-  return { text: r.text, note, warn: unknown.length > 0 };
+  if (left.length) note = `대응표에 없는 자리표시자는 그대로 두었습니다: ${left.join(' ')}`;
+  else if (answer && !found.length) note = '되돌릴 자리표시자가 없습니다.';
+  return { text: parts.map((p) => p.text).join(''), parts, count: found.length, note, warn: left.length > 0 };
 }
+
+/**
+ * The word the user selected in the masked text, if it can be added to the words always masked: it is in
+ * the text, not part of a value already found, and has no comma, which separates those words.
+ */
+export function missedWord(selected: string, text: string, spans: readonly Span[]): string {
+  const word = selected.trim();
+  if (word.length < 2 || word.length > 30 || /[,，\n]/.test(word) || !text.includes(word)) return '';
+  const found = spans.some((s) => {
+    const value = text.slice(s.start, s.end);
+    return value.includes(word) || word.includes(value);
+  });
+  return found ? '' : word;
+}
+
+/** The words always masked, as the settings store them, with one more */
+export const withWord = (dictionary: string, word: string): string =>
+  [...dictionary.split(/[,，\n]/).map((w) => w.trim()).filter(Boolean), word].join(', ');
 
 /** Why a file the AI made could not be restored */
 const UNRESTORABLE: Record<Unreadable, string> = {
@@ -134,14 +176,14 @@ export function saveFile(file: { name: string; type: string; bytes: Uint8Array<A
 }
 
 /** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
-export function spanTitle(kind: string, source: Source, score: number, on: boolean): string {
+export function spanTitle(value: string, kind: string, source: Source, score: number, on: boolean): string {
   const how =
     source === 'model'
       ? `탐지 모델이 찾음 (확신도 ${Math.round(score * 100)}%)`
       : source === 'rule'
         ? '규칙으로 찾음'
         : '항상 가릴 말에 넣은 말';
-  return `${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
+  return `${value}\n${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
 }
 
 /** The status at the top of the panel: what is going on in a few words, and in its tip what that means for finding */
@@ -174,7 +216,7 @@ export function maskedNote(
   if (!empty && model === 'failed') {
     return { text: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.', warn: true };
   }
-  return { text: '이\u00a0글을 AI 채팅에 붙여넣으세요. 복사하면 대응표에 들어갑니다.', warn: false };
+  return { text: '모든 개인정보를 찾지는 못합니다. 확인한 뒤 복사해 AI 채팅에 붙여넣으세요.', warn: false };
 }
 
 /** Restoring needs the original value of every placeholder in the copied text. */

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { textFromFile } from '@hahoe/files';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
-import { box, expect, isWelcome, launchWithoutExtension, openPanel, openSettings, showTab, test, welcomePage } from './fixtures';
+import { box, expect, isWelcome, launchWithoutExtension, openPanel, openSettings, openStep, test, welcomePage } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
 declare const chrome: {
@@ -46,40 +46,148 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   await openPanel(page, extensionId);
   await page.getByRole('button', { name: '예시' }).click();
   // Names are found by the model only, so this also shows the model runs from the extension's own files
-  await expect(box(page, 'h-masked')).toHaveValue(/\[이름2\]/);
-  const masked = await box(page, 'h-masked').inputValue();
+  await expect(box(page, 'h-masked')).toHaveText(/\[이름2\]/);
+  const masked = await box(page, 'h-masked').textContent();
   for (const value of ['이서연', '홍길동', '010-1234-5678', 'gildong.hong@example.com', '123456-78-901234', '독막로 999']) {
     expect(masked).not.toContain(value);
   }
 
   await page.getByRole('button', { name: '복사', exact: true }).first().click();
-  await showTab(page, '대응표');
-  await expect(page.locator('tbody')).toContainText('홍길동');
-  await showTab(page, '되돌리기');
+  await openStep(page, '대응표');
+  await expect(page.locator('.shelf')).toContainText('홍길동');
+  await openStep(page, 'AI 답변');
 
   await box(page, 'h-answer').fill('[이름2]는 [전화1]로 안내 문자를 받으시게 됩니다. [이름1]가 담당합니다. [이름9]도 참고');
-  await expect(box(page, 'h-restored')).toHaveValue(
+  await expect(box(page, 'h-restored')).toHaveText(
     '홍길동은 010-1234-5678로 안내 문자를 받으시게 됩니다. 이서연이 담당합니다. [이름9]도 참고',
   );
 
+  // With the step closed, its title still says that something was left
+  await openStep(page, '대응표');
+  await expect(page.locator('section[aria-labelledby="h-restored"] .count')).toHaveText('일부 남음, 3곳 되돌림');
+
   // Clearing the mapping asks first, since answers that use it could no longer be restored
-  await showTab(page, '대응표');
+  await openStep(page, '대응표');
   // The question takes focus, and focus goes back to the button when it is turned down
   await page.getByRole('button', { name: '새로 시작' }).click();
   await expect(page.getByRole('button', { name: '취소' })).toBeFocused();
   await page.getByRole('button', { name: '취소' }).click();
   await expect(page.getByRole('button', { name: '새로 시작' })).toBeFocused();
-  await expect(page.locator('tbody')).toContainText('홍길동');
+  await expect(page.locator('.shelf')).toContainText('홍길동');
   await page.getByRole('button', { name: '새로 시작' }).click();
   await page.getByRole('button', { name: '지우기' }).click();
-  await expect(page.locator('tbody')).toHaveCount(0);
+  await expect(page.locator('.shelf')).toHaveCount(0);
+  // The text and the answer go with it, and the panel is back at the first step
+  await expect(box(page, 'h-source')).toBeVisible();
+  await expect(box(page, 'h-source')).toHaveValue('');
+  await openStep(page, 'AI 답변');
+  await expect(box(page, 'h-answer')).toHaveValue('');
+  await openStep(page, '대응표');
+  await expect(page.getByRole('button', { name: '새로 시작' })).toBeDisabled();
   expect(external).toEqual([]);
+});
+
+test('asks before starting over with only a text in the panel, and puts focus back at the first step', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  await box(page, 'h-source').fill('연락처는 010-1234-5678입니다.');
+  await openStep(page, '대응표');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '취소' }).click();
+  await openStep(page, '원문');
+  await expect(box(page, 'h-source')).toHaveValue('연락처는 010-1234-5678입니다.');
+  await openStep(page, '대응표');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '지우기' }).click();
+  await expect(box(page, 'h-source')).toHaveValue('');
+  await expect(page.locator('#step-source')).toBeFocused();
+});
+
+test('opens the next step on a paste, and keeps its copy button in view however long the text', async ({ page, extensionId }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await openPanel(page, extensionId);
+  /** What Ctrl+V does, without the clipboard that other tests share */
+  const paste = async (heading: string, text: string) => {
+    await box(page, heading).focus();
+    await box(page, heading).evaluate((el, data) => {
+      el.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertFromPaste', data, bubbles: true }));
+      (el as HTMLTextAreaElement).value = data;
+      el.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', data, bubbles: true }));
+    }, text);
+  };
+  await paste('h-source', `${'환불을 요청하셨습니다.\n'.repeat(80)}연락처는 010-1234-5678입니다.`);
+  await expect(box(page, 'h-source')).toBeHidden();
+  await expect(box(page, 'h-masked')).toContainText('연락처는 [전화1]입니다.');
+  const copy = page.locator('section[aria-labelledby="h-masked"]').getByRole('button', { name: '복사', exact: true });
+  await expect(copy).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  await copy.click();
+
+  await openStep(page, 'AI 답변');
+  await paste('h-answer', '[전화1]로 연락하세요');
+  await expect(box(page, 'h-restored')).toBeVisible();
+  await expect(box(page, 'h-restored')).toHaveText('010-1234-5678로 연락하세요');
+});
+
+// 360 px, the narrowest Chrome makes the panel, at 200% zoom
+test('keeps every button inside the narrowest panel at 200% zoom', async ({ page, extensionId }) => {
+  await page.setViewportSize({ width: 180, height: 380 });
+  await openPanel(page, extensionId);
+  const outside = () =>
+    page.locator('button:visible, a:visible').evaluateAll((all) =>
+      all
+        .filter((el) => el.getBoundingClientRect().left < 0 || el.getBoundingClientRect().right > document.documentElement.clientWidth)
+        .map((el) => el.getAttribute('aria-label') ?? el.textContent),
+    );
+  expect(await outside()).toEqual([]);
+  await box(page, 'h-source').fill('담당자는 강하늘(010-2222-3333)입니다.');
+  await page.getByRole('button', { name: '가리기', exact: true }).click();
+  await expect(box(page, 'h-masked')).toContainText('[전화1]');
+  expect(await outside()).toEqual([]);
+  await openStep(page, '대응표');
+  expect(await outside()).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(180);
+});
+
+test('says so when the browser would not copy, and does not go on', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  await box(page, 'h-source').fill('연락처는 010-1234-5678입니다.');
+  await openStep(page, '가린 글');
+  await expect(box(page, 'h-masked')).toContainText('[전화1]');
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('refused'));
+    document.execCommand = () => false;
+  });
+  const section = page.locator('section[aria-labelledby="h-masked"]');
+  await section.getByRole('button', { name: '복사', exact: true }).click();
+  await expect(section.locator('.note')).toHaveText('복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.');
+  await expect(section.getByRole('button', { name: '복사', exact: true })).toHaveClass('primary');
+});
+
+test('masks a word the detection missed once it is selected', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  await box(page, 'h-source').fill('회비는 010-1234-5678로 문의, 회비 안내');
+  await page.getByRole('button', { name: '가리기', exact: true }).click();
+  await expect(box(page, 'h-masked')).toContainText('[전화1]');
+  await box(page, 'h-masked').evaluate((view) => {
+    const text = [...view.childNodes].find((n) => n.textContent?.startsWith('회비'))!;
+    getSelection()!.setBaseAndExtent(text, 0, text, 2);
+  });
+  await page.getByRole('button', { name: '‘회비’ 항상 가리기' }).click();
+  await expect(box(page, 'h-masked')).toHaveText('[비공개1]는 [전화1]로 문의, [비공개1] 안내');
+  // Selected by hand, the text is the same as the copy button gives
+  const selected = await box(page, 'h-masked').evaluate((view) => {
+    getSelection()!.selectAllChildren(view);
+    return getSelection()!.toString();
+  });
+  expect(selected).toBe('[비공개1]는 [전화1]로 문의, [비공개1] 안내');
+  await openSettings(page);
+  await expect(page.getByRole('textbox', { name: /항상 가릴 말/ })).toHaveValue('회비');
 });
 
 test('restores a file the AI made with the mapping, and says what it cannot restore', async ({ page, extensionId }) => {
   await openPanel(page, extensionId);
-  await showTab(page, '되돌리기');
-  const input = page.locator('#panel-restore input[type="file"]');
+  await openStep(page, 'AI 답변');
+  const input = page.locator('section[aria-labelledby="h-answer"] input[type="file"]');
   const note = page.locator('section[aria-labelledby="h-answer"] .note');
   const docx = (body: string) => ({ name: '답변.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(body)) });
 
@@ -87,11 +195,11 @@ test('restores a file the AI made with the mapping, and says what it cannot rest
   await input.setInputFiles(docx(wordParagraph('[전화1]')));
   await expect(note).toHaveText('대응표가 비어 있어 되돌리지 못했습니다.');
 
-  await showTab(page, '가리기');
+  await openStep(page, '원문');
   await box(page, 'h-source').fill('연락처는 010-1234-5678입니다.');
-  await expect(box(page, 'h-masked')).toHaveValue('연락처는 [전화1]입니다.');
+  await expect(box(page, 'h-masked')).toHaveText('연락처는 [전화1]입니다.');
   await page.getByRole('button', { name: '복사', exact: true }).first().click();
-  await showTab(page, '되돌리기');
+  await openStep(page, 'AI 답변');
   const download = page.waitForEvent('download');
   await input.setInputFiles(docx('<w:p><w:r><w:t>회신 번호: [전</w:t></w:r><w:r><w:t>화1], [전화7]</w:t></w:r></w:p>'));
   const file = await download;
@@ -111,8 +219,9 @@ test('restores a file the AI made with the mapping, and says what it cannot rest
 test('keeps the found values to one tab stop and moves between them with arrow keys', async ({ page, extensionId }) => {
   await openPanel(page, extensionId);
   await page.getByRole('button', { name: '예시' }).click();
-  await expect(box(page, 'h-masked')).toHaveValue(/\[이름2\]/);
-  const values = page.locator('.preview mark');
+  await expect(box(page, 'h-masked')).toHaveText(/\[이름2\]/);
+  await openStep(page, '가린 글');
+  const values = page.locator('.view mark');
   await values.first().focus();
   await page.keyboard.press('ArrowRight');
   await expect(values.nth(1)).toBeFocused();
@@ -122,7 +231,7 @@ test('keeps the found values to one tab stop and moves between them with arrow k
   await page.keyboard.press('End');
   await page.keyboard.press(' ');
   await expect(values.last()).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('.preview mark[tabindex="0"]')).toHaveCount(1);
+  await expect(page.locator('.view mark[tabindex="0"]')).toHaveCount(1);
 
   await page.keyboard.press('Tab');
   await expect(values.last()).not.toBeFocused();
@@ -167,17 +276,17 @@ test('keeps the words always masked on this device only when asked', async ({ pa
   await expect.poll(stored).toEqual({ disk: undefined, memory: '하회프로젝트, 탈춤' });
 });
 
-test('swaps the tabs for the settings behind the gear button and gives focus back', async ({ page, extensionId }) => {
+test('swaps the steps for the settings behind the gear button and gives focus back', async ({ page, extensionId }) => {
   await openPanel(page, extensionId);
   const gear = page.getByRole('button', { name: '설정', exact: true });
   await expect(gear).toHaveAttribute('aria-expanded', 'false');
   await openSettings(page);
   await expect(gear).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('tablist')).toBeHidden();
+  await expect(page.getByRole('main')).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: '설정', exact: true })).toHaveCount(0);
   await expect(gear).toBeFocused();
-  await expect(page.getByRole('tablist')).toBeVisible();
+  await expect(page.getByRole('main')).toBeVisible();
 
   // The line under the source text says what is masked, and opens the settings at the types
   const choices = page.locator('.choices');
@@ -189,7 +298,7 @@ test('swaps the tabs for the settings behind the gear button and gives focus bac
   await expect(gear).toBeFocused();
   await expect(choices).toContainText(`${types - 1}종류를 가립니다`);
   await box(page, 'h-source').fill('메일 gildong.hong@example.com 전화 010-1234-5678');
-  await expect(box(page, 'h-masked')).toHaveValue('메일 gildong.hong@example.com 전화 [전화1]');
+  await expect(box(page, 'h-masked')).toHaveText('메일 gildong.hong@example.com 전화 [전화1]');
 });
 
 test('has the same settings on the options page, and a change there reaches an open panel', async ({ context, page, extensionId }) => {
@@ -203,13 +312,44 @@ test('has the same settings on the options page, and a change there reaches an o
 
   await page.bringToFront();
   await box(page, 'h-source').fill('하회프로젝트 담당 010-1234-5678');
-  await expect(box(page, 'h-masked')).toHaveValue('[비공개1] 담당 010-1234-5678');
+  await expect(box(page, 'h-masked')).toHaveText('[비공개1] 담당 010-1234-5678');
 
-  // Back to the defaults, all but the words, which are the user's own
+  // Back to the defaults once confirmed, all but the words, which are the user's own
   await options.getByRole('button', { name: '모든 설정을 기본값으로' }).click();
+  await options.getByRole('button', { name: '취소' }).click();
+  await expect(phone).not.toBeChecked();
+  await options.getByRole('button', { name: '모든 설정을 기본값으로' }).click();
+  await options.getByRole('button', { name: '되돌리기', exact: true }).click();
   await expect(phone).toBeChecked();
   await expect(options.getByRole('textbox', { name: '항상 가릴 말' })).toHaveValue('하회프로젝트');
-  await expect(box(page, 'h-masked')).toHaveValue('[비공개1] 담당 [전화1]');
+  await expect(box(page, 'h-masked')).toHaveText('[비공개1] 담당 [전화1]');
+});
+
+test('follows the dark mode of the browser until one is picked, on every page at once', async ({ context, page, extensionId }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await openPanel(page, extensionId);
+  const root = page.locator('html');
+  const button = page.getByRole('button', { name: '어두운 화면' });
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  const options = await context.newPage();
+  await options.emulateMedia({ colorScheme: 'light' });
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await page.bringToFront();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(options.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+
+  // With the other settings back to their defaults, the browser decides again
+  await options.getByRole('button', { name: '모든 설정을 기본값으로' }).click();
+  await options.getByRole('button', { name: '되돌리기', exact: true }).click();
+  await expect(options.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(root).toHaveAttribute('data-theme', 'light');
 });
 
 test('moves the settings through a file, with the words always masked only when asked', async ({ page, extensionId }, testInfo) => {
@@ -242,6 +382,7 @@ test('moves the settings through a file, with the words always masked only when 
     await (await chooser).setFiles(path);
   };
   await page.getByRole('button', { name: '모든 설정을 기본값으로' }).click();
+  await page.getByRole('button', { name: '되돌리기', exact: true }).click();
   await expect(claude).toBeChecked();
   await words.fill('탈춤');
   await importFile(plain.path);
@@ -256,6 +397,15 @@ test('moves the settings through a file, with the words always masked only when 
   await importFile(other);
   await expect(page.getByText('notes.json은 Hahoe 설정 파일이 아니라서 가져오지 않았습니다.')).toBeVisible();
   await expect(claude).not.toBeChecked();
+});
+
+test('switches show as tick boxes when the system sets the colors', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  await openSettings(page);
+  const look = () => page.getByRole('checkbox', { name: '보내기 전에 직접 친 글 확인하기' }).evaluate((el) => getComputedStyle(el).appearance);
+  expect(await look()).toBe('none');
+  await page.emulateMedia({ forcedColors: 'active' });
+  expect(await look()).toBe('auto');
 });
 
 test('cannot send anything outside the extension', async ({ page, extensionId }) => {
@@ -288,7 +438,7 @@ test('says what it handles and where it stays on a page opened once on install, 
       'https://timu-code.github.io/hahoe/privacy.html',
     );
     // The shared tokens and the font reach the page
-    expect(await welcome.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(243, 244, 247)');
+    expect(await welcome.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(252, 252, 254)');
     expect(await welcome.evaluate(() => document.fonts.check('16px "Pretendard Variable"', '가'))).toBe(true);
     await welcome.close();
 
@@ -303,6 +453,6 @@ test('says what it handles and where it stays on a page opened once on install, 
 
 test('asks the browser to keep no copy of the text in its boxes', async ({ page, extensionId }) => {
   await openPanel(page, extensionId);
-  await expect(page.locator('textarea')).toHaveCount(4);
+  await expect(page.locator('textarea')).toHaveCount(2);
   await expect(page.locator('textarea:not([autocomplete="off"])')).toHaveCount(0);
 });

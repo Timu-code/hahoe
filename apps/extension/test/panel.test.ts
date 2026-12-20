@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MaskSession, type Span } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
-import { keyOf, maskDraft, maskedNote, modelStatus, restoreAnswer, segments, spanTitle, type Choices } from '../src/lib/panel';
+import { keyOf, maskDraft, maskedNote, missedWord, modelStatus, restoreAnswer, segments, spanTitle, withWord, type Choices } from '../src/lib/panel';
 
 const text = '김철수가 010-1234-5678로 연락했다. 김철수는 내일 온다.';
 const at = (value: string, type: string, from = 0): Span => {
@@ -15,19 +15,29 @@ const choices = (overrides: [string, boolean][] = []): Choices => ({
 });
 
 describe('segments', () => {
-  it('cuts the text into plain runs and found values', () => {
-    const segs = segments(text, spans, choices());
-    expect(segs.map((s) => s.text).join('')).toBe(text);
-    expect(segs.filter((s) => s.span !== undefined).map((s) => [s.text, s.label, s.on])).toEqual([
-      ['김철수', '이름', true],
-      ['010-1234-5678', '전화', true],
-      ['김철수', '이름', true],
+  const draw = (t: string, found: Span[], c: Choices) => segments(t, found, maskDraft(t, found, c, new MaskSession(ko)).spans);
+
+  it('cuts the masked text into plain runs and found values', () => {
+    const segs = draw(text, spans, choices());
+    expect(segs.map((s) => s.text).join('')).toBe('[이름1]가 [전화1]로 연락했다. [이름1]는 내일 온다.');
+    expect(segs.filter((s) => s.span !== undefined).map((s) => [s.text, s.value, s.label, s.on])).toEqual([
+      ['[이름1]', '김철수', '이름', true],
+      ['[전화1]', '010-1234-5678', '전화', true],
+      ['[이름1]', '김철수', '이름', true],
     ]);
   });
 
-  it('turns off every occurrence of a value the user clicked', () => {
-    const segs = segments(text, spans, choices([[keyOf(text, spans[0]!), false]]));
+  it('shows every occurrence of a value the user turned off as it is', () => {
+    const segs = draw(text, spans, choices([[keyOf(text, spans[0]!), false]]));
     expect(segs.filter((s) => s.text === '김철수').map((s) => s.on)).toEqual([false, false]);
+  });
+
+  it('keeps the visible part of a value masked in part in the text', () => {
+    const address = '서울 마포구 월드컵북로 396로 와 주세요';
+    const s: Span = { start: 0, end: 16, type: 'ADDRESS', source: 'model', score: 0.9 };
+    const segs = draw(address, [s], { ...choices(), partial: new Set(['ADDRESS']) });
+    expect(segs.map((x) => x.text)).toEqual(['서울 마포구 ', '[주소1]', '로 와 주세요']);
+    expect(segs[1]!.value).toBe('월드컵북로 396');
   });
 });
 
@@ -36,7 +46,7 @@ describe('maskDraft', () => {
     const committed = new MaskSession(ko);
     const draft = maskDraft(text, spans, choices(), committed);
     expect(draft.masked).toBe('[이름1]가 [전화1]로 연락했다. [이름1]는 내일 온다.');
-    expect(draft.on).toBe(3);
+    expect(draft.spans.map((s) => s.tag)).toEqual(['[이름1]', '[전화1]', '[이름1]']);
     expect(draft.session.size).toBe(2);
     expect(committed.size).toBe(0);
   });
@@ -70,7 +80,7 @@ describe('restoreAnswer', () => {
   it('uses the draft mapping before anything is copied', () => {
     const r = restoreAnswer('[이름1]가 [전화1]로 다시 연락할 예정입니다.', new MaskSession(ko), draft);
     expect(r.text).toBe('김철수가 010-1234-5678로 다시 연락할 예정입니다.');
-    expect(r.note).toBe('2곳을 되돌렸습니다.');
+    expect(r).toMatchObject({ count: 2, note: '', warn: false });
   });
 
   it('uses the committed mapping once there is one', () => {
@@ -83,13 +93,19 @@ describe('restoreAnswer', () => {
     expect(restoreAnswer('[이름9]', new MaskSession(ko), draft).note).toBe('대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]');
   });
 
-  it('says how many were restored next to the ones left as they were', () => {
-    const r = restoreAnswer('[이름1]님, [이름9]님', new MaskSession(ko), draft);
-    expect(r).toEqual({
+  it('counts what was restored, apart from what was left as it was', () => {
+    expect(restoreAnswer('[이름1]님, [이름9]님', new MaskSession(ko), draft)).toMatchObject({
       text: '김철수님, [이름9]님',
-      note: '1곳을 되돌렸습니다. 대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]',
+      count: 1,
+      note: '대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]',
       warn: true,
     });
+  });
+
+  it('keeps each value apart from the particle that changed after it', () => {
+    const { parts, text } = restoreAnswer('오늘 [이름1]은 쉽니다', new MaskSession(ko), draft);
+    expect(parts).toEqual([{ text: '오늘 ' }, { text: '김철수는', value: '김철수' }, { text: ' 쉽니다' }]);
+    expect(text).toBe('오늘 김철수는 쉽니다');
   });
 
   it('says when an answer has no placeholders', () => {
@@ -97,15 +113,32 @@ describe('restoreAnswer', () => {
   });
 
   it('says nothing for an empty answer', () => {
-    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ text: '', note: '', warn: false });
+    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ text: '', parts: [], count: 0, note: '', warn: false });
+  });
+});
+
+describe('missedWord', () => {
+  it('takes a word of the text that was not found', () => {
+    expect(missedWord(' 내일 ', text, spans)).toBe('내일');
+  });
+
+  it('refuses found values, words outside the text, and what the settings could not store', () => {
+    for (const word of ['김철', '김철수가', '내', '[이름1]', '', '가 010-1234-5678로']) expect(missedWord(word, text, spans)).toBe('');
+    expect(missedWord('하나, 둘', '하나, 둘', [])).toBe('');
+    expect(missedWord('가'.repeat(31), '가'.repeat(31), [])).toBe('');
+  });
+
+  it('joins the words already there', () => {
+    expect(withWord('', '내일')).toBe('내일');
+    expect(withWord('탈춤,  한빛상사, ', '내일')).toBe('탈춤, 한빛상사, 내일');
   });
 });
 
 describe('spanTitle', () => {
   it('says how a value was found and what a click does', () => {
-    expect(spanTitle('이름', 'model', 0.934, true)).toBe('이름, 탐지 모델이 찾음 (확신도 93%)\n누르면 같은 값을 모두 가리지 않습니다');
-    expect(spanTitle('전화', 'rule', 1, false)).toBe('전화, 규칙으로 찾음\n누르면 같은 값을 모두 가립니다');
-    expect(spanTitle('비공개', 'user', 1, true)).toContain('항상 가릴 말에 넣은 말');
+    expect(spanTitle('김철수', '이름', 'model', 0.934, true)).toBe('김철수\n이름, 탐지 모델이 찾음 (확신도 93%)\n누르면 같은 값을 모두 가리지 않습니다');
+    expect(spanTitle('112', '전화', 'rule', 1, false)).toBe('112\n전화, 규칙으로 찾음\n누르면 같은 값을 모두 가립니다');
+    expect(spanTitle('탈춤', '비공개', 'user', 1, true)).toContain('항상 가릴 말에 넣은 말');
   });
 });
 
