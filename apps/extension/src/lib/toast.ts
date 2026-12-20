@@ -5,6 +5,8 @@
  * element.style because a page's CSP may block <style>.
  * It never shows the pasted text, only counts and advice.
  */
+import { MARK_CREAM, MARK_INDIGO, MARK_LEFT, MARK_OCHRE, MARK_RIGHT } from './mark';
+
 export type ToastKind = 'info' | 'warn' | 'error';
 
 /** The side panel's colors: indigo for news, the masks' ochre for warnings, rouge for what was stopped */
@@ -42,12 +44,9 @@ function svg(viewBox: string, size: number, shapes: Record<string, string>[]): S
 /** The panel's mask on its indigo tile, so the notice says whose it is on any of the three colors */
 export const logo = () =>
   svg('0 0 64 64', 20, [
-    { tag: 'rect', width: '64', height: '64', rx: '14', fill: '#1d2754' },
-    { tag: 'path', d: 'M32 6C43 6 50 13 50 24c0 7-2 12-4 16-3 4-8 5-14 5s-11-1-14-5c-2-4-4-9-4-16C14 13 21 6 32 6z', fill: '#d9a13b' },
-    { tag: 'path', d: 'M18 18.5q5-5 11-1M35 17.5q6-4 11 1', fill: 'none', stroke: '#1d2754', 'stroke-width': '3.4', 'stroke-linecap': 'round' },
-    { tag: 'path', d: 'M20 26q4-4 8 0M36 26q4-4 8 0', fill: 'none', stroke: '#1d2754', 'stroke-width': '2.6', 'stroke-linecap': 'round' },
-    { tag: 'path', d: 'M21.5 32.5h21q-2.5 8-10.5 8t-10.5-8z', fill: '#1d2754' },
-    { tag: 'path', d: 'M19.5 47.5q12.5 4 25 0-2.5 9-12.5 9t-12.5-9z', fill: '#d9a13b' },
+    { tag: 'rect', width: '64', height: '64', rx: '14', fill: MARK_INDIGO },
+    { tag: 'path', d: MARK_LEFT, fill: MARK_OCHRE },
+    { tag: 'path', d: MARK_RIGHT, fill: MARK_CREAM },
   ]);
 
 function hide() {
