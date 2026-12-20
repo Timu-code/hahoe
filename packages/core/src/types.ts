@@ -31,6 +31,8 @@ export interface LanguagePack {
   label(type: string): string;
   /** Every name restore() reads for a type, one per language placeholders are written in. Default: label(type) */
   labels?(type: string): readonly string[];
+  /** Every type the pack has a name for, so a placeholder of a type the mapping lacks is still known as one */
+  readonly types?: readonly string[];
   /**
    * For partial masking: how many characters at the start of a value stay visible, e.g. 7 for the
    * 서울 마포구 of an address. 0 masks all of it.
