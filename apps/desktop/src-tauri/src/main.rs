@@ -13,6 +13,8 @@ mod place;
 mod sign_in;
 
 use std::{
+    os::windows::process::CommandExt,
+    process::Command,
     sync::{
         atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
         mpsc, Mutex,
@@ -309,6 +311,23 @@ fn show_state(app: &AppHandle, on: bool, works: bool, tip: String) -> tauri::Res
     tray.set_tooltip(Some(tip))
 }
 
+/// Opens the menu of the installer in a terminal: it updates and removes the program. The program itself never asks
+/// GitHub for anything; this runs the command from the README, once the user presses the button.
+#[tauri::command(async)]
+fn open_installer() -> Result<(), String> {
+    const CREATE_NEW_CONSOLE: u32 = 0x10;
+    const MENU: &str = "try { irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex } \
+        catch { Write-Host '설치 메뉴를 열지 못했습니다. 인터넷 연결을 확인해 주세요.'; Write-Host $_.Exception.Message } \
+        $null = Read-Host 'Enter를 누르면 창을 닫습니다'";
+    let windows = std::env::var("SystemRoot").map_err(|e| e.to_string())?;
+    Command::new(format!(r"{windows}\System32\WindowsPowerShell\v1.0\powershell.exe"))
+        .args(["-NoProfile", "-Command", MENU])
+        .creation_flags(CREATE_NEW_CONSOLE)
+        .spawn()
+        .map(drop)
+        .map_err(|e| e.to_string())
+}
+
 /// Links of the page open in the user's browser: only web addresses, never a file or a program
 fn open_in_browser(url: &str) {
     if url.starts_with("https://") {
@@ -472,7 +491,7 @@ fn main() {
         .manage(Lending::default())
         .manage(Shortcuts::default())
         .manage(Asked::default())
-        .invoke_handler(tauri::generate_handler![heard, set_shortcuts, paste, copy, notice, starts_with_windows, quit])
+        .invoke_handler(tauri::generate_handler![heard, set_shortcuts, paste, copy, notice, starts_with_windows, open_installer, quit])
         .setup(|app| {
             // None was running
             if std::env::args().any(|a| a == QUIT) {

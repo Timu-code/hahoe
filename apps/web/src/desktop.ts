@@ -46,6 +46,9 @@ export interface Masked {
   current(): boolean;
 }
 
+/** The model is wanted but could not be loaded, so names and addresses would go out as they are */
+export class NoModel extends Error {}
+
 export interface ShortcutHooks {
   /** Masks a text and puts its values in the mapping. Throws when it could not be checked, and then nothing is pasted. */
   mask(text: string): Promise<Masked>;
@@ -106,6 +109,9 @@ export const notify = (kind: Kind, title: string, detail = '') =>
 export const appWindow = () => tauri().window.getCurrentWindow();
 export const version = () => tauri().app.getVersion();
 
+/** Opens the menu that updates and removes the program, in a terminal of its own */
+export const openInstaller = () => tauri().core.invoke<void>('open_installer');
+
 /** Whether the program starts with Windows. Given a value, sets it first. */
 export const startsWithWindows = (on?: boolean) => tauri().core.invoke<boolean>('starts_with_windows', { on });
 
@@ -159,7 +165,13 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
       result = await hooks.mask(text);
     } catch (err) {
       console.error(err);
-      return say('fail', '붙여넣지 않았습니다', '개인정보를 확인하지 못했습니다. 다시 눌러 보세요.');
+      return say(
+        'fail',
+        '붙여넣지 않았습니다',
+        err instanceof NoModel
+          ? '탐지 모델을 열지 못해 이름과 주소를 찾을 수 없습니다. 다시 눌러도 같으면 Hahoe를 끝냈다가 켜 보세요.'
+          : '개인정보를 확인하지 못했습니다. 다시 눌러 보세요.',
+      );
     } finally {
       clearTimeout(slow);
     }

@@ -5,7 +5,7 @@
  */
 import type { MaskedSpan } from '@hahoe/core';
 import { setUpSheet, useAppWording } from './app-screen';
-import { appWindow, copyText, hearShortcuts, notify, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
+import { appWindow, copyText, hearShortcuts, notify, openInstaller, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
 export interface ProgramScreen {
   /** The tab with the last paste is in front, where the mapping only shows what was sent */
@@ -35,7 +35,6 @@ const QUIET_KEY = 'hahoe-quiet';
 const OFF_KEY = 'hahoe-off';
 const CLOSED_KEY = 'hahoe-closed';
 const TOP_KEY = 'hahoe-on-top';
-const INSTALL = 'irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex';
 /** Made up, for a first try */
 const PRACTICE = '김하늘 고객님(010-1234-5678)께 보낼 배송 지연 안내 메일을 써 줘. 주소는 서울시 마포구 월드컵로 12이고, 회신은 haneul.kim@example.com으로 받을게.';
 const DEFAULT_KEYS: Shortcuts = { mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C' };
@@ -265,13 +264,13 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     }
   });
   void version().then((v) => (byId('program-version').textContent = `Hahoe ${v}`));
-  const install = byId<HTMLButtonElement>('copy-install');
-  install.addEventListener('click', async () => {
-    const copied = await copyText(INSTALL).then(() => true, () => false);
-    install.textContent = copied ? '복사됨' : '복사 못 함';
-    // What to do with it, once it is there to paste
-    if (copied) byId('install-note').textContent = '시작 메뉴에서 PowerShell을 열고 붙여넣은 뒤 Enter를 누르세요.';
-    setTimeout(() => (install.textContent = '업데이트 명령 복사'), 1500);
+  byId('open-installer').addEventListener('click', async () => {
+    try {
+      await openInstaller();
+    } catch (err) {
+      console.error(err);
+      byId('install-note').textContent = '터미널을 열지 못했습니다. GitHub의 Hahoe 저장소에 있는 설치 명령을 PowerShell에 붙여넣으세요.';
+    }
   });
 
   // Copied by hand, a restored answer or a value would be listed in the clipboard history of Windows

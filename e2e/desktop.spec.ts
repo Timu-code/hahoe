@@ -312,17 +312,15 @@ test('says once that a closed window goes on in the tray', async ({ page }) => {
   expect(await asked(page)).toEqual([]);
 });
 
-test('starts with Windows once asked to, and hands out the command of the installer', async ({ page }) => {
+test('starts with Windows once asked to, and opens the menu of the installer', async ({ page }) => {
   await page.click('#open-settings');
   await expect(page.locator('#program-version')).toHaveText('Hahoe 0.7.0');
   await asked(page);
   await page.check('#start-with-windows');
-  await page.click('#copy-install');
-  await expect(page.locator('#copy-install')).toHaveText('복사됨');
-  await expect(page.locator('#install-note')).toContainText('PowerShell');
+  await page.click('#open-installer');
   expect(await asked(page)).toEqual([
     ['starts_with_windows', { on: true }],
-    ['copy', { text: 'irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex' }],
+    ['open_installer', undefined],
   ]);
 });
 
@@ -531,4 +529,18 @@ test('a value left as it is stays masked when its copy was cut short', async ({ 
   });
   await page.waitForTimeout(500);
   expect((await press(page, 'mask', '강하늘 님'))[0]![1]!.text).not.toContain('강하늘');
+});
+
+test('pastes nothing while the model cannot be loaded, unless the user turned it off', async ({ page }) => {
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'ready');
+  await page.route('**/*.onnx', (route) => route.abort());
+  await page.reload();
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'error');
+  expect(await press(page, 'mask', '강하늘(010-2222-3333)')).toEqual([notice('fail', '붙여넣지 않았습니다', expect.stringContaining('탐지 모델'))]);
+  // The next press tries again
+  await page.unroute('**/*.onnx');
+  expect((await press(page, 'mask', '강하늘(010-2222-3333)'))[0]).toEqual(['paste', { id: 7, text: '[이름1]([전화1])' }]);
+  await page.click('#open-settings');
+  await page.uncheck('#use-model');
+  expect((await press(page, 'mask', '최민호(010-4444-5555)'))[1]).toEqual(notice('warn', '1곳을 가려 붙여넣었습니다', expect.stringContaining('탐지 모델 없이')));
 });

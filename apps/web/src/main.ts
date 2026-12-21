@@ -33,7 +33,7 @@ import {
   TYPE_HINTS,
 } from '@hahoe/ko';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
-import { copyText, desktop } from './desktop';
+import { copyText, desktop, NoModel } from './desktop';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector, type PageModel } from './model-client';
@@ -963,6 +963,9 @@ async function maskForShortcut(text: string) {
 async function maskNext(text: string, settle: () => void, current: () => boolean) {
   // Pressed right after the program opened: the names would be missed without the model
   await modelLoading;
+  // Failed before: once more, since the program cannot be refreshed. Without it nothing is pasted, unless the user turned it off.
+  if (modelState === 'failed') await (modelLoading = loadModel());
+  if (modelState === 'failed') throw new NoModel();
   const found = await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]);
   if (!current()) throw new Error('Started over while the text was checked');
   const before = committed;
