@@ -91,6 +91,7 @@ export const copyText = (text: string) => tauri().core.invoke<void>('copy', { te
 /** Why the program did not paste or copy (paste and copy in apps/desktop/src-tauri/src/main.rs) */
 const WHY: Record<string, string> = {
   moved: '창이나 입력란이 바뀌었습니다. 붙여넣을 곳을 누르고 다시 해 보세요.',
+  newer: '그사이 다른 글이 복사되어 그대로 두었습니다. 답변을 다시 복사하고 눌러 주세요.',
   keys: '키가 눌린 채로 있습니다. 단축키에서 손을 떼고 다시 해 보세요.',
   clipboard: '다른 프로그램이 클립보드를 쓰고 있습니다. 잠시 뒤 다시 해 보세요.',
 };
@@ -145,7 +146,11 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
   // Until the first paste says it, a plain Ctrl+V looks as if it pasted the masked text again
   let plain = '. Ctrl+V로는 원문이 붙습니다.';
 
+  /** Tells the program that the page is alive. Without this it says itself that nothing will come (ask_page in main.rs). */
+  const heard = (id: number) => void core.invoke('heard', { id });
+
   await event.listen<Job>('mask', async ({ payload: { id, text, busy } }) => {
+    heard(id);
     if (busy) return say('fail', '클립보드를 읽지 못했습니다', WHY.clipboard);
     if (!text.trim()) return say('fail', '클립보드에 가릴 글이 없습니다', '글을 먼저 복사하고 다시 눌러 주세요.');
     const slow = setTimeout(() => say('busy', '개인정보를 찾는 중입니다'), 700);
@@ -175,11 +180,12 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
   });
 
   await event.listen<Job>('restore', async ({ payload: { id, text, busy } }) => {
+    heard(id);
     if (busy) return say('fail', '클립보드를 읽지 못했습니다', WHY.clipboard);
     const { text: restored, found, left } = hooks.restore(text);
     if (found === 0) {
       return left > 0
-        ? say('fail', '되돌리지 못했습니다', '대응표에 없는 자리표시자입니다. 새로 시작하면 이전 값은 되돌릴 수 없습니다.')
+        ? say('fail', '되돌리지 못했습니다', '대응표에 없는 자리표시자입니다. 새로 시작하거나 프로그램을 끝내면 그 전 값은 되돌릴 수 없습니다.')
         : say('fail', '되돌릴 자리표시자가 없습니다', 'AI 답변을 먼저 복사하고 다시 눌러 주세요.');
     }
     if ((await give('copy', id, restored)) === 'not') return;

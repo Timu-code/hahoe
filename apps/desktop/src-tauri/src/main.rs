@@ -14,7 +14,7 @@ mod sign_in;
 
 use std::{
     sync::{
-        atomic::{AtomicBool, AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
         mpsc, Mutex,
     },
     thread,
@@ -33,7 +33,10 @@ use windows::{
     core::{w, HSTRING, PCWSTR},
     Win32::{
         Foundation::HWND,
-        UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
+        UI::{
+            Shell::ShellExecuteW,
+            WindowsAndMessaging::{MessageBoxW, IDYES, MB_ICONWARNING, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO, SW_SHOWNORMAL},
+        },
     },
 };
 
@@ -50,6 +53,10 @@ struct Job {
 struct Jobs {
     /// The number of the last one. The answer to an older one is dropped.
     last: AtomicU64,
+    /// The last one the page has said it heard
+    heard: AtomicU64,
+    /// The clipboard as the last one was read from it (clipboard::sequence)
+    read: AtomicU32,
     /// Where the user was when they asked
     target: Mutex<keys::Place>,
     notices: AtomicU64,
@@ -93,10 +100,47 @@ fn ask_page(app: &AppHandle, event: &'static str) {
         let lending = app.state::<Lending>();
         let text = {
             let _done = lending.0.lock().unwrap();
+            // Before the text: a copy made in between is then seen as newer, not as the one that was read
+            app.state::<Jobs>().read.store(clipboard::sequence(), Ordering::SeqCst);
             clipboard::read_text(owner(&app))
         };
         let _ = app.emit_to("main", event, Job { id, busy: text.is_err(), text: text.unwrap_or_default() });
+        thread::sleep(PATIENCE);
+        // A newer press looks after itself
+        let jobs = app.state::<Jobs>();
+        if jobs.heard.load(Ordering::SeqCst) < id && jobs.last.compare_exchange(id, id + 1, Ordering::SeqCst, Ordering::SeqCst).is_ok() {
+            offer_restart(&app);
+        }
     });
+}
+
+/// How long the page may take to say that it heard a shortcut. It says so before it starts to work.
+const PATIENCE: Duration = Duration::from_secs(5);
+
+#[tauri::command]
+fn heard(jobs: State<Jobs>, id: u64) {
+    jobs.heard.fetch_max(id, Ordering::SeqCst);
+}
+
+/// The page stands still or is gone, and with it every shortcut. A box of Windows says so: the notices are pages too.
+/// Without it a user who sees nothing happen may press Ctrl+V, which pastes the original.
+fn offer_restart(app: &AppHandle) {
+    static OPEN: AtomicBool = AtomicBool::new(false);
+    if OPEN.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let answer = unsafe {
+        MessageBoxW(
+            None,
+            w!("Hahoe가 응답하지 않아 아무것도 붙여넣거나 복사하지 않았습니다.\n지금 Ctrl+V를 누르면 원문이 그대로 붙습니다.\n\nHahoe를 다시 켤까요? 대응표는 지워집니다."),
+            w!("Hahoe"),
+            MB_YESNO | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST,
+        )
+    };
+    OPEN.store(false, Ordering::SeqCst);
+    if answer == IDYES {
+        app.restart();
+    }
 }
 
 /// Held while the clipboard has a masked text that will be taken back
@@ -135,10 +179,14 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     let owner = owner(app);
     let (before, ours, read) = clipboard::lend_text(owner, text).ok_or("clipboard")?;
     // The last look, right before the keys: they go to whatever window is in front
-    let pressed = check(target.is_here()).and_then(|()| if keys::press_paste() { Ok(()) } else { Err("keys") });
-    if pressed.is_err() {
+    if let Err(why) = check(target.is_here()) {
         clipboard::give_back(owner, &before, ours);
-        return pressed;
+        return Err(why);
+    }
+    // Windows keeps the keys from a program that runs as administrator, and does not always say so. Either way the
+    // text is not read, and the user can paste it.
+    if !keys::press_paste() {
+        return Err("unread");
     }
     // Not read: the program stands still, or has nowhere to put a text. The masked text stays on the clipboard, since
     // the original would be pasted if it reads it after all.
@@ -164,6 +212,10 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
 fn copy(app: AppHandle, jobs: State<Jobs>, id: Option<u64>, text: String) -> Result<(), &'static str> {
     if id.is_some_and(|id| jobs.last.load(Ordering::SeqCst) != id) {
         return Err("replaced");
+    }
+    // The user copied something else meanwhile: that is not taken from them
+    if id.is_some() && jobs.read.load(Ordering::SeqCst) != clipboard::sequence() {
+        return Err("newer");
     }
     clipboard::replace_text(owner(&app), &text).map(drop).ok_or("clipboard")
 }
@@ -272,6 +324,8 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .min_inner_size(360.0, 520.0)
         // The header of the page is the title bar (apps/web/src/program-screen.ts)
         .decorations(false)
+        // Files dropped on the panels are for the page
+        .disable_drag_drop_handler()
         // Shown below, once it is where it was
         .visible(false)
         // Only the first load: a refresh would clear the mapping, and then no answer could be restored
@@ -418,7 +472,7 @@ fn main() {
         .manage(Lending::default())
         .manage(Shortcuts::default())
         .manage(Asked::default())
-        .invoke_handler(tauri::generate_handler![set_shortcuts, paste, copy, notice, starts_with_windows, quit])
+        .invoke_handler(tauri::generate_handler![heard, set_shortcuts, paste, copy, notice, starts_with_windows, quit])
         .setup(|app| {
             // None was running
             if std::env::args().any(|a| a == QUIT) {

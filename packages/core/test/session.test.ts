@@ -26,6 +26,16 @@ describe('mask · restore', () => {
   const text = '홍길동(010-1234-5678)에게 홍길동 건을 전달';
   const spans = [span(0, 3, 'NAME', 'model'), span(4, 17, 'PHONE', 'rule'), span(21, 24, 'NAME', 'model')];
 
+  it('continues after the numbers of an earlier mapping, whose placeholders it does not know', () => {
+    const before = new MaskSession(pack);
+    mask(text, spans, before);
+    const session = new MaskSession({ ...pack, types: ['NAME', 'PHONE'] }, before.numbers).clone();
+    expect(session.size).toBe(0);
+    expect(restore('[이름1]', session).unknown).toEqual(['[이름1]']);
+    expect(session.tagFor('김하늘', 'NAME')).toBe('[이름2]');
+    expect(session.numbers).toEqual({ NAME: 2, PHONE: 1 });
+  });
+
   it('gives the same value the same placeholder, numbered in order of appearance', () => {
     const session = new MaskSession(pack);
     const { masked } = mask(text, spans, session);

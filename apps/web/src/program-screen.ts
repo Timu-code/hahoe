@@ -170,7 +170,10 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   on.addEventListener('change', () => void apply());
 
   const keyNote = byId('key-note');
-  const KEY_HINT = keyNote.textContent!;
+  const CHANGE = keyNote.textContent!;
+  /** What the first shortcut takes away while Hahoe runs: found out only in Excel otherwise */
+  const keyHint = () => (keys.mask === DEFAULT_KEYS.mask ? `${CHANGE} 지금 단축키는 Excel과 Word의 ‘선택하여 붙여넣기’와 같아, 켜져 있는 동안 Hahoe가 먼저 받습니다.` : CHANGE);
+  keyNote.textContent = keyHint();
   for (const which of ['mask', 'restore'] as const) {
     const button = byId<HTMLButtonElement>(`key-${which}`);
     const stop = () => {
@@ -186,7 +189,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       void setShortcuts(keys, false);
     });
     button.addEventListener('blur', () => {
-      if (button.dataset.waiting !== undefined) keyNote.textContent = KEY_HINT;
+      if (button.dataset.waiting !== undefined) keyNote.textContent = keyHint();
       stop();
     });
     button.addEventListener('keydown', async (e) => {
@@ -194,7 +197,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       e.preventDefault();
       e.stopPropagation();
       if (e.key === 'Escape') {
-        keyNote.textContent = KEY_HINT;
+        keyNote.textContent = keyHint();
         return stop();
       }
       const next = pressed(e);
@@ -270,6 +273,23 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     if (copied) byId('install-note').textContent = '시작 메뉴에서 PowerShell을 열고 붙여넣은 뒤 Enter를 누르세요.';
     setTimeout(() => (install.textContent = '업데이트 명령 복사'), 1500);
   });
+
+  // Copied by hand, a restored answer or a value would be listed in the clipboard history of Windows
+  for (const type of ['copy', 'cut'] as const) {
+    document.addEventListener(type, (e) => {
+      const box = document.activeElement;
+      const typed = box instanceof HTMLTextAreaElement || box instanceof HTMLInputElement;
+      const text = typed ? box.value.slice(box.selectionStart ?? 0, box.selectionEnd ?? 0) : (getSelection()?.toString() ?? '');
+      // The masked text has its own way (main.ts)
+      if (e.defaultPrevented || !text) return;
+      e.preventDefault();
+      void copyText(text).then(
+        // Only once it is on the clipboard, and so that Ctrl+Z brings it back
+        () => type === 'cut' && typed && box.value.slice(box.selectionStart ?? 0, box.selectionEnd ?? 0) === text && document.execCommand('delete'),
+        () => notify('fail', '복사하지 못했습니다', '다른 프로그램이 클립보드를 쓰고 있습니다. 잠시 뒤 다시 해 보세요.'),
+      );
+    });
+  }
 
   // The last paste, in memory only
   let last: (Masked & { at: number }) | null = null;
@@ -360,7 +380,10 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     try {
       const masked = await hooks.mask(paste.source);
       // Another text was pasted meanwhile, or the user started over
-      if (last !== paste) return masked.undo();
+      if (last !== paste) {
+        back?.();
+        return masked.undo();
+      }
       masked.keep();
       await copyText(masked.text);
       if (last !== paste) return;

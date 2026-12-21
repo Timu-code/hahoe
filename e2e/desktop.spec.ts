@@ -61,6 +61,8 @@ async function press(page: Page, name: 'mask' | 'restore', text: string, refuse:
     },
     [name, text, refuse, busy] as const,
   );
+  // It says at once that it heard the shortcut
+  expect(calls.shift()).toEqual(['heard', { id: 7 }]);
   return calls.filter(([, args]) => args?.note?.kind !== 'busy');
 }
 
@@ -466,4 +468,67 @@ test('hands out a made-up text for a first try', async ({ page }) => {
   await expect(page.locator('#practice-note')).toContainText('Ctrl + Alt + V');
   const text = (await calls(page)).at(-1)![1]!.text!;
   expect((await press(page, 'mask', text))[0]![1]!.text).toMatch(/^\[이름1\] 고객님\(\[전화1\]\).*\[주소1\].*\[이메일1\]/);
+});
+
+test('goes on counting after a restart, so an old answer never gets the value of someone else', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.reload();
+  expect((await press(page, 'restore', '[이름1]에게 보냈습니다.'))[0]).toEqual(notice('fail', '되돌리지 못했습니다', expect.stringContaining('프로그램을 끝내면')));
+  expect((await press(page, 'mask', '최민호 대리'))[0]).toEqual(['paste', { id: 7, text: '[이름2] 대리' }]);
+  // Only numbers are kept
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('최민호');
+  // Starting over is a new count
+  await page.click('#tab-manual');
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  expect((await press(page, 'mask', '김지훈 부장'))[0]).toEqual(['paste', { id: 7, text: '[이름1] 부장' }]);
+});
+
+test('text copied by hand also stays out of the clipboard history', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.click('#tab-manual');
+  await page.fill('#answer', '[이름1]이 확인했습니다.');
+  await page.click('#show-restored');
+  await expect(page.locator('#restored')).toContainText('강하늘');
+  await asked(page);
+  await page.locator('#restored').selectText();
+  await page.keyboard.press('Control+C');
+  expect(await asked(page)).toEqual([['copy', { text: expect.stringContaining('강하늘') }]]);
+  await page.fill('#source', '새벽 프로젝트');
+  await page.locator('#source').selectText();
+  await page.keyboard.press('Control+X');
+  await expect(page.locator('#source')).toHaveValue('');
+  expect(await asked(page)).toContainEqual(['copy', { text: '새벽 프로젝트' }]);
+});
+
+test('a file still being read when the user starts over does not come back', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.click('#tab-manual');
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = async function () {
+      await new Promise((done) => Object.assign(window, { letGo: done }));
+      return read.call(this);
+    };
+  });
+  await page.setInputFiles('#file-input', { name: 'memo.txt', mimeType: 'text/plain', buffer: Buffer.from('최민호 대리') });
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await page.evaluate(() => (window as unknown as { letGo(): void }).letGo());
+  await page.waitForTimeout(300);
+  await expect(page.locator('#source')).toHaveValue('');
+});
+
+test('a value left as it is stays masked when its copy was cut short', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.click('#recent-text mark');
+  // Another text is pasted while the first is masked again
+  await page.evaluate(async () => {
+    const { fake } = window as unknown as { fake: Fake };
+    const next = fake.hear.mask!({ payload: { id: 8, text: '최민호 대리' } });
+    document.getElementById('recent-add')!.click();
+    await next;
+  });
+  await page.waitForTimeout(500);
+  expect((await press(page, 'mask', '강하늘 님'))[0]![1]!.text).not.toContain('강하늘');
 });

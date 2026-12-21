@@ -56,9 +56,15 @@ export class MaskSession {
   private readonly byKey = new Map<string, TaggedEntry>();
   private readonly byValue = new Map<string, TaggedEntry>();
   /** Highest number given to each type */
-  private readonly counters = new Map<string, number>();
+  private readonly counters: Map<string, number>;
 
-  constructor(readonly pack: LanguagePack) {}
+  /** `after` holds the numbers of an earlier mapping (`numbers`): new placeholders continue after them, so an old answer never gets a new value */
+  constructor(
+    readonly pack: LanguagePack,
+    after: Readonly<Record<string, number>> = {},
+  ) {
+    this.counters = new Map(Object.entries(after));
+  }
 
   /**
    * Rebuild a mapping as toMapping() stored it, or as older versions did. Entries that are not well
@@ -118,12 +124,17 @@ export class MaskSession {
     return [...this.list];
   }
 
+  /** Highest number given to each type. Holds no value. */
+  get numbers(): Record<string, number> {
+    return Object.fromEntries(this.counters);
+  }
+
   get size(): number {
     return this.list.length;
   }
 
   clone(): MaskSession {
-    const copy = new MaskSession(this.pack);
+    const copy = new MaskSession(this.pack, this.numbers);
     for (const e of this.list) copy.add(e.type, e.n, e.original);
     return copy;
   }

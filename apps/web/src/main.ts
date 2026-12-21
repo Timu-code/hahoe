@@ -39,7 +39,7 @@ import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector, type PageModel } from './model-client';
 import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
 import { offlineReady } from './offline';
-import { keepOptions, savedOptions } from './options';
+import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
 import { setUpProgramScreen } from './program-screen';
 import { setUpScenes } from './scenes';
 import { sharedText } from './share';
@@ -168,7 +168,7 @@ let picked = '';
 let sent = false;
 
 /** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
-let committed = MaskSession.fromMapping(ko, savedMapping());
+let committed = desktop ? new MaskSession(ko, savedNumbers()) : MaskSession.fromMapping(ko, savedMapping());
 /** Mapping behind the masked text on screen: the fixed one and what this text adds */
 let pending = committed.clone();
 
@@ -698,10 +698,16 @@ function exampleAnswer(): string | null {
   return `${customer} 고객님, 안녕하세요.\n${customer}이 요청한 환불이 끝났습니다. ${account} 계좌로 입금했으니 확인해 주세요.\n고객지원팀 ${sender} 드림`;
 }
 
+/** Puts another mapping in the place of the fixed one, and keeps what outlasts the page */
+function setCommitted(session: MaskSession) {
+  committed = session;
+  if (desktop) keepNumbers(session.numbers);
+  else saveMapping(session.toMapping());
+}
+
 /** Fixes the mapping behind the masked text once it goes to the AI */
 function commitSession() {
-  committed = pending.clone();
-  saveMapping(committed.toMapping());
+  setCommitted(pending.clone());
   sent = true;
   updateMaskedNote();
   drawMapping();
@@ -962,14 +968,14 @@ async function maskNext(text: string, settle: () => void, current: () => boolean
   const before = committed;
   const session = committed.clone();
   const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
-  committed = session;
+  setCommitted(session);
   // The text in the panel may have given a number away that is now taken
   render();
   const undo = () => {
     settle();
     // Started over, or a text in the panel was copied since: that mapping stays
     if (committed !== session) return;
-    committed = before;
+    setCommitted(before);
     render();
   };
   const leave = ({ end }: MaskedSpan) => {
@@ -977,7 +983,10 @@ async function maskNext(text: string, settle: () => void, current: () => boolean
     const key = keyOf(text, found.find((s) => s.end === end)!);
     const before = overrides.get(key);
     overrides.set(key, false);
-    return () => void (before === undefined ? overrides.delete(key) : overrides.set(key, before));
+    return () => {
+      // Starting over took every choice back already
+      if (current()) void (before === undefined ? overrides.delete(key) : overrides.set(key, before));
+    };
   };
   return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model, keep: settle, undo, leave, current };
 }
@@ -1164,10 +1173,13 @@ function noteSource(message: string, warn = false) {
 
 /** Reads the text out of a document in this browser and masks it like pasted text */
 async function openFile(file: File) {
+  const begun = starts;
   try {
     if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
     const bytes = new Uint8Array(await file.arrayBuffer());
     const { text } = await textFromFile({ name: file.name, type: file.type, bytes });
+    // Started over meanwhile: nothing from before comes back
+    if (begun !== starts) return;
     if (!text.trim()) return noteSource('꺼낼 글이 없습니다. 글자 대신 그림으로 된 문서일 수 있습니다.', true);
     els.source.value = text;
     opened = { name: file.name, type: file.type, bytes, text: els.source.value };
@@ -1227,10 +1239,12 @@ async function saveMaskedFile() {
   if (!opened || scanning || saving || scanned !== opened.text) return;
   const text = scanned;
   const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes });
+  const begun = starts;
   saving = true;
   syncButtons();
   try {
     const file = await maskFile(opened, text, masked);
+    if (begun !== starts) return;
     commitSession();
     download(file);
     const kept = keptAsIs(file);
@@ -1269,6 +1283,7 @@ function noteAnswer(message: string, warn = false) {
 async function restoreAiFile(file: File) {
   // The mapping the restore pane uses
   const session = pending;
+  const begun = starts;
   try {
     if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
     if (session.size === 0) {
@@ -1276,6 +1291,7 @@ async function restoreAiFile(file: File) {
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
     const restored = await restoreFile({ name: file.name, type: file.type, bytes }, session);
+    if (begun !== starts) return;
     const unknown = restored.unknown.length ? ` 대응표에 없는 자리표시자는 그대로 두었습니다: ${restored.unknown.join(' ')}` : '';
     if (!restored.restored) return noteAnswer(`${file.name}에 되돌릴 자리표시자가 없습니다.${unknown}`, true);
     download(restored);
@@ -1321,8 +1337,7 @@ let starts = 0;
 /** Starts over: the text, the mapping and the answer all go */
 function resetAll() {
   starts++;
-  committed = new MaskSession(ko);
-  saveMapping(committed.toMapping());
+  setCommitted(new MaskSession(ko));
   overrides.clear();
   scanned = '';
   spans = [];

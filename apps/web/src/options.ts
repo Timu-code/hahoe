@@ -6,6 +6,7 @@
 import { DEFAULT_TYPES, PARTIAL_TYPES, TYPE_GROUPS } from '@hahoe/ko';
 
 const KEY = 'hahoe-options';
+const NUMBERS_KEY = 'hahoe-numbers';
 
 interface Saved {
   types?: Record<string, boolean>;
@@ -39,5 +40,26 @@ export function keepOptions(types: ReadonlySet<string>, partial: ReadonlySet<str
     localStorage.setItem(KEY, JSON.stringify(saved));
   } catch {
     // Storage can be blocked; the choices then last until the program ends
+  }
+}
+
+/**
+ * The highest number given to each kind before the program was ended. Going on after them, an answer from before
+ * finds nothing in the new mapping rather than the value of someone else. Only the numbers are kept, never a value.
+ */
+export function savedNumbers(): Record<string, number> {
+  try {
+    const saved = Object.entries((JSON.parse(localStorage.getItem(NUMBERS_KEY) ?? 'null') ?? {}) as Record<string, unknown>);
+    return Object.fromEntries(saved.filter((e): e is [string, number] => Number.isSafeInteger(e[1]) && (e[1] as number) > 0));
+  } catch {
+    return {}; // Broken or blocked storage: from 1
+  }
+}
+
+export function keepNumbers(numbers: Record<string, number>): void {
+  try {
+    localStorage.setItem(NUMBERS_KEY, JSON.stringify(numbers));
+  } catch {
+    // Storage can be blocked; the numbers then start again with the program
   }
 }
