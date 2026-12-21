@@ -4,7 +4,7 @@
  * Like the phone app (src/app-screen.ts), it moves the page's shared parts into its places once, at start.
  */
 import { setUpSheet, useAppWording } from './app-screen';
-import { copyText, hearShortcuts, notify, setShortcuts, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
+import { appWindow, copyText, hearShortcuts, notify, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
 export interface ProgramScreen {
   /** The tab with the last paste is in front, where the mapping only shows what was sent */
@@ -29,6 +29,9 @@ const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getEl
 /** Kept on this device: the shortcuts the user chose, and whether to say what was done. Never a value. */
 const KEYS_KEY = 'hahoe-shortcuts';
 const QUIET_KEY = 'hahoe-quiet';
+const OFF_KEY = 'hahoe-off';
+const CLOSED_KEY = 'hahoe-closed';
+const INSTALL = 'irm https://timu-code.github.io/hahoe/install.ps1 | iex';
 const DEFAULT_KEYS: Shortcuts = { mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C' };
 /** Two of the three with a letter, a digit or a function key. One alone, such as Ctrl+C, belongs to every program. */
 const VALID = /^(?:Ctrl\+Alt\+(?:Shift\+)?|Ctrl\+Shift\+|Alt\+Shift\+)(?:[A-Z]|\d|F\d{1,2})$/;
@@ -57,6 +60,27 @@ function pressed(e: KeyboardEvent): string | null {
   const key = /^(?:Key([A-Z])|Digit(\d)|(F\d{1,2}))$/.exec(e.code);
   if (!key) return null;
   return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key[1] ?? key[2] ?? key[3]].filter(Boolean).join('+');
+}
+
+/** The header is the title bar, with buttons for the window at its end */
+function setUpTitleBar() {
+  const bar = byId('window-bar');
+  const largest = byId<HTMLButtonElement>('window-largest');
+  byId('window-smallest').addEventListener('click', () => void appWindow().minimize());
+  largest.addEventListener('click', () => void appWindow().toggleMaximize());
+  byId('window-close').addEventListener('click', () => void appWindow().close());
+  const sync = async () => {
+    const full = await appWindow().isMaximized();
+    document.documentElement.toggleAttribute('data-maximized', full);
+    largest.title = full ? '이전 크기로' : '최대화';
+    largest.setAttribute('aria-label', largest.title);
+  };
+  addEventListener('resize', () => void sync());
+  void sync();
+  // Nothing outside an open sheet takes a press, so the bar goes into it
+  for (const sheet of document.querySelectorAll('dialog')) {
+    new MutationObserver(() => (sheet.open ? sheet : (document.querySelector('dialog[open]') ?? document.body)).append(bar)).observe(sheet, { attributeFilter: ['open'] });
+  }
 }
 
 function keycaps(shortcut: string): HTMLElement[] {
@@ -91,6 +115,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     if (link.host === location.host) link.href = new URL(link.getAttribute('href')!, 'https://timu-code.github.io/hahoe/').href;
   }
 
+  setUpTitleBar();
+
   // The two tabs
   const tabs = { recent: byId<HTMLButtonElement>('tab-recent'), manual: byId<HTMLButtonElement>('tab-manual') };
   type Tab = keyof typeof tabs;
@@ -111,16 +137,24 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   // The shortcuts: on or off here and in the tray, and changed in the settings
   let keys = savedKeys();
   const on = byId<HTMLInputElement>('shortcuts-on');
+  try {
+    on.checked = localStorage.getItem(OFF_KEY) !== 'yes';
+  } catch {
+    // Storage can be blocked; the shortcuts are then on
+  }
   const note = byId('shortcut-note');
   function drawKeys() {
-    byId('switch-label').textContent = on.checked ? '단축키 켜짐' : '단축키 꺼짐';
     for (const el of document.querySelectorAll<HTMLElement>('[data-keys]')) el.replaceChildren(...keycaps(keys[el.dataset.keys as keyof Shortcuts]));
   }
   const takenNote = (taken: string[]) => `다른 프로그램이 쓰는 단축키라 켜지 못했습니다: ${taken.join(', ')}`;
+  let listening = false;
   /** Hands the shortcuts to the program. Returns the ones that could not be had. */
   async function apply(): Promise<string[]> {
     drawKeys();
+    store(OFF_KEY, on.checked ? null : 'yes');
     const taken = await setShortcuts(keys, on.checked);
+    listening = on.checked && taken.length < 2;
+    byId('switch-state').textContent = !on.checked ? '꺼짐' : ['켜짐', '하나만 켜짐', '안 켜짐'][taken.length]!;
     note.hidden = taken.length === 0;
     note.textContent = taken.length ? `${takenNote(taken)}. 설정에서 바꿀 수 있습니다.` : '';
     return taken;
@@ -185,6 +219,31 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   }
   talk.addEventListener('change', () => store(QUIET_KEY, talk.checked ? null : 'yes'));
 
+  const start = byId<HTMLInputElement>('start-with-windows');
+  const startHint = byId('start-hint');
+  const START_HINT = startHint.textContent!;
+  // The installer and the Task Manager change it too
+  const readStart = () => void startsWithWindows().then((is) => (start.checked = is));
+  readStart();
+  addEventListener('focus', readStart);
+  start.addEventListener('change', async () => {
+    try {
+      start.checked = await startsWithWindows(start.checked);
+      startHint.textContent = START_HINT;
+    } catch (err) {
+      console.error(err);
+      start.checked = !start.checked;
+      startHint.textContent = '바꾸지 못했습니다. 윈도우 설정의 시작 앱에서 바꿀 수 있습니다.';
+    }
+  });
+  void version().then((v) => (byId('program-version').textContent = `Hahoe ${v}`));
+  const install = byId<HTMLButtonElement>('copy-install');
+  install.addEventListener('click', async () => {
+    const said = await copyText(INSTALL).then(() => '복사됨', () => '복사 못 함');
+    install.textContent = said;
+    setTimeout(() => (install.textContent = '명령 복사'), 1500);
+  });
+
   // The last paste, in memory only
   let last: (Masked & { at: number }) | null = null;
   let picked = '';
@@ -210,7 +269,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   function pick(word: string) {
     picked = word;
     add.hidden = !word;
-    add.textContent = word ? `‘${word}’ 가려서 다시 복사` : '';
+    add.textContent = word ? `‘${word}’ 항상 가리고 다시 복사` : '';
   }
 
   function draw() {
@@ -251,7 +310,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     try {
       const masked = await hooks.mask(paste.source);
       // Another text was pasted meanwhile, or the user started over
-      if (last !== paste) return;
+      if (last !== paste) return masked.undo();
+      masked.keep();
       await copyText(masked.text);
       if (last !== paste) return;
       last = { ...masked, at: paste.at };
@@ -278,11 +338,25 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       on.checked = next;
       void apply();
     },
+    showLast() {
+      show('recent');
+      hooks.turned();
+    },
+    // Said once: the first time, a closed window looks like a program that ended
+    hidden() {
+      try {
+        if (localStorage.getItem(CLOSED_KEY)) return;
+      } catch {
+        // Storage can be blocked; it is then said each time
+      }
+      store(CLOSED_KEY, 'yes');
+      notify('info', '창만 닫았습니다', `단축키는 ${listening ? '계속 듣습니다' : '꺼져 있습니다'}. 작업 표시줄 오른쪽 Hahoe 아이콘으로 다시 엽니다.`);
+    },
   })
     // The shortcuts work once the page listens
     .then(apply)
     .then((taken) => {
-      if (taken.length > 0) notify(takenNote(taken), true);
+      if (taken.length > 0) notify('fail', '단축키를 켜지 못했습니다', `다른 프로그램이 쓰고 있습니다: ${taken.join(', ')}. 설정에서 바꿀 수 있습니다.`);
     });
 
   return {

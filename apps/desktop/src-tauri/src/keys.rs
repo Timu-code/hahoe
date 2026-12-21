@@ -5,16 +5,26 @@ use std::{
     time::{Duration, Instant},
 };
 use windows::Win32::{
-    Foundation::HWND,
+    Foundation::{HWND, LPARAM, RECT, WPARAM},
     System::Threading::{AttachThreadInput, GetCurrentThreadId},
     UI::{
         Input::KeyboardAndMouse::{
             GetAsyncKeyState, SendInput, SetFocus, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP,
             VIRTUAL_KEY, VK_CONTROL, VK_F1, VK_F24, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_V,
         },
-        WindowsAndMessaging::{GetForegroundWindow, GetGUIThreadInfo, GetWindowThreadProcessId, GUITHREADINFO, GUI_INMENUMODE},
+        WindowsAndMessaging::{
+            GetForegroundWindow, GetGUIThreadInfo, GetWindowRect, GetWindowThreadProcessId, SendMessageTimeoutW, GUITHREADINFO, GUI_INMENUMODE, SMTO_NORMAL,
+            WM_NULL,
+        },
     },
 };
+
+/// The middle of the window in front, to say something on the screen the user looks at
+pub fn front_middle() -> Option<(f64, f64)> {
+    let mut r = RECT::default();
+    unsafe { GetWindowRect(GetForegroundWindow(), &mut r) }.ok()?;
+    Some(((r.left + r.right) as f64 / 2.0, (r.top + r.bottom) as f64 / 2.0))
+}
 
 /// Where the user is: the window in front and the part of it that takes the keys, 0 when that is not known.
 /// Numbers, which can go between threads.
@@ -40,9 +50,21 @@ impl Place {
         now.window == self.window && (self.focus == 0 || now.focus == self.focus)
     }
 
+    /// The process of the window in front
+    pub fn process(&self) -> u32 {
+        let mut id = 0;
+        unsafe { GetWindowThreadProcessId(HWND(self.window as _), Some(&mut id)) };
+        id
+    }
+
+    /// Waits until the program answers. False when it does not in a long while.
+    pub fn answers(&self) -> bool {
+        unsafe { SendMessageTimeoutW(HWND(self.window as _), WM_NULL, WPARAM(0), LPARAM(0), SMTO_NORMAL, 10_000, None) }.0 != 0
+    }
+
     /// Alt let go can move the focus to the menu of the window (Notepad), where a paste is lost without a word.
-    /// Puts it back in the text. False when the user is somewhere else.
-    pub fn return_to(&self) -> bool {
+    /// Puts it back in the text. Only right after the shortcut: later the user may have moved it.
+    pub fn return_to(&self) {
         // The menu answers a moment after the key
         thread::sleep(Duration::from_millis(50));
         if !self.is_here() && Place::now().window == self.window {
@@ -55,7 +77,6 @@ impl Place {
             }
             thread::sleep(Duration::from_millis(30));
         }
-        self.is_here()
     }
 }
 

@@ -6,13 +6,15 @@ import { expect, test, type Page } from '@playwright/test';
  * No real clipboard, and no shortcut of the system.
  */
 
-type Call = [command: string, args?: { id?: number; text?: string; warn?: boolean; mask?: string; restore?: string; on?: boolean }];
+type Call = [command: string, args?: { id?: number; text?: string; note?: { kind: string; title: string; detail: string }; mask?: string; restore?: string; on?: boolean }];
 interface Fake {
   calls: Call[];
   hear: Record<string, (e: { payload: unknown }) => Promise<void> | void>;
   refuse: Record<string, string>;
   /** Shortcuts another program has */
   taken: string[];
+  maximized: boolean;
+  startsWithWindows: boolean;
 }
 
 test.use({ viewport: { width: 404, height: 661 } });
@@ -21,15 +23,26 @@ test.beforeEach(async ({ page }, { project }) => {
   // The program runs on Chromium only, in a window on a computer
   test.skip(project.name !== 'chrome');
   await page.addInitScript(() => {
-    const fake: Fake = { calls: [], hear: {}, refuse: {}, taken: [] };
+    const fake: Fake = { calls: [], hear: {}, refuse: {}, taken: [], maximized: false, startsWithWindows: false };
     const invoke = async (command: string, args?: object) => {
       fake.calls.push([command, args]);
       if (fake.refuse[command]) throw fake.refuse[command];
+      if (command === 'starts_with_windows') return (fake.startsWithWindows = (args as { on?: boolean }).on ?? fake.startsWithWindows);
       const { mask, restore, on } = (args ?? {}) as { mask: string; restore: string; on: boolean };
       return command === 'set_shortcuts' ? [mask, restore].filter((key) => on && fake.taken.includes(key)) : undefined;
     };
     const listen = async (name: string, hear: Fake['hear'][string]) => void (fake.hear[name] = hear);
-    Object.assign(window, { fake, __TAURI_INTERNALS__: {}, __TAURI__: { core: { invoke }, event: { listen } } });
+    const did = (what: string) => async () => void fake.calls.push([what]);
+    const appWindow = {
+      minimize: did('minimize'),
+      close: did('close'),
+      isMaximized: async () => fake.maximized,
+      toggleMaximize: async () => {
+        fake.maximized = !fake.maximized;
+        dispatchEvent(new Event('resize'));
+      },
+    };
+    Object.assign(window, { fake, __TAURI_INTERNALS__: {}, __TAURI__: { core: { invoke }, event: { listen }, window: { getCurrentWindow: () => appWindow }, app: { getVersion: async () => '0.7.0' } } });
   });
   await page.goto('/');
   // The program turns the shortcuts on when the page says it listens
@@ -37,40 +50,67 @@ test.beforeEach(async ({ page }, { project }) => {
 });
 
 /** Presses a shortcut with this text on the clipboard. Returns what the page asked for, without the note that it is working. */
-async function press(page: Page, name: 'mask' | 'restore', text: string, refuse: Record<string, string> = {}): Promise<Call[]> {
+async function press(page: Page, name: 'mask' | 'restore', text: string, refuse: Record<string, string> = {}, busy = false): Promise<Call[]> {
   const calls = await page.evaluate(
-    async ([name, text, refuse]) => {
+    async ([name, text, refuse, busy]) => {
       const { fake } = window as unknown as { fake: Fake };
       Object.assign(fake, { calls: [], refuse });
-      await fake.hear[name]!({ payload: { id: 7, text } });
+      await fake.hear[name]!({ payload: { id: 7, text, busy } });
       return fake.calls;
     },
-    [name, text, refuse] as const,
+    [name, text, refuse, busy] as const,
   );
-  return calls.filter(([, args]) => args?.text !== '개인정보를 찾는 중입니다.');
+  return calls.filter(([, args]) => args?.note?.kind !== 'busy');
 }
+
+const notice = (kind: string, title: string, detail: unknown): [string, unknown] => ['notice', { note: expect.objectContaining({ kind, title, detail }) }];
 
 test('masks a paste and restores the answer with the same mapping', async ({ page }) => {
   // Right after opening: it waits for the model rather than miss the name
   expect(await press(page, 'mask', '담당자는 강하늘(010-2222-3333)입니다.')).toEqual([
     ['paste', { id: 7, text: '담당자는 [이름1]([전화1])입니다.' }],
-    ['notice', { text: '2곳을 가려 붙여넣었습니다.', warn: false }],
+    notice('mask', '2곳을 가려 붙여넣었습니다', '이름 1, 전화 1'),
   ]);
   await expect(page.locator('#shelf')).toContainText('강하늘');
   expect(await press(page, 'restore', '[이름1]이 확인했습니다. [전화1]로 연락하세요. [이름9]')).toEqual([
     ['copy', { id: 7, text: '강하늘이 확인했습니다. 010-2222-3333으로 연락하세요. [이름9]' }],
-    ['notice', { text: '2곳을 되돌려 복사했습니다. 1곳은 대응표에 없어 그대로입니다.', warn: true }],
+    notice('warn', '2곳을 되돌려 복사했습니다', '1곳은 대응표에 없어 그대로 두었습니다.'),
   ]);
 });
 
 test('says why nothing was pasted or copied', async ({ page }) => {
-  expect(await press(page, 'mask', ' ')).toEqual([['notice', { text: '클립보드에 가릴 글이 없습니다.', warn: true }]]);
-  expect(await press(page, 'restore', '안녕하세요')).toEqual([['notice', { text: '클립보드에 되돌릴 자리표시자가 없습니다.', warn: true }]]);
+  expect(await press(page, 'mask', ' ')).toEqual([notice('fail', '클립보드에 가릴 글이 없습니다', '글을 먼저 복사하고 다시 눌러 주세요.')]);
+  expect(await press(page, 'restore', '안녕하세요')).toEqual([notice('fail', '되돌릴 자리표시자가 없습니다', 'AI 답변을 먼저 복사하고 다시 눌러 주세요.')]);
+  // Another program held the clipboard: there may well be a text
+  expect(await press(page, 'mask', '', {}, true)).toEqual([notice('fail', '클립보드를 읽지 못했습니다', expect.stringContaining('다른 프로그램'))]);
   const moved = await press(page, 'mask', '010-2222-3333', { paste: 'moved' });
   expect(moved.map(([command]) => command)).toEqual(['paste', 'notice']);
-  expect(moved[1]![1]).toMatchObject({ warn: true, text: expect.stringContaining('창이 바뀌어') });
+  expect(moved[1]).toEqual(notice('fail', '붙여넣지 않았습니다', expect.stringContaining('입력란이 바뀌었습니다')));
+  await expect(page.locator('#shelf li')).toHaveCount(0);
+  await expect(page.locator('#recent-start')).toBeVisible();
   // A newer press speaks for itself
   expect(await press(page, 'mask', '010-2222-3333', { paste: 'replaced' })).toHaveLength(1);
+  // Nobody has read the clipboard yet: the masked text stays there, so its values stay in the mapping
+  expect((await press(page, 'mask', '최민호 대리', { paste: 'unread' }))[1]).toEqual(notice('fail', '아직 붙여넣어지지 않았습니다', expect.stringContaining('Ctrl+V')));
+  await expect(page.locator('#shelf li')).toHaveCount(1);
+  await expect(page.locator('#recent-text')).toHaveText('[이름1] 대리');
+});
+
+test('two pastes at once: the one that fails leaves nothing in the mapping of the other', async ({ page }) => {
+  const calls = await page.evaluate(async () => {
+    const { fake } = window as unknown as { fake: Fake };
+    fake.calls = [];
+    fake.refuse = { paste: 'moved' };
+    const first = fake.hear.mask!({ payload: { id: 1, text: '강하늘 님께 알려 주세요.' } });
+    const second = fake.hear.mask!({ payload: { id: 2, text: '최민호 대리가 검토합니다.' } });
+    await first;
+    fake.refuse = {};
+    await second;
+    return fake.calls;
+  });
+  expect(calls.filter(([what]) => what === 'paste').at(-1)).toEqual(['paste', { id: 2, text: '[이름1] 대리가 검토합니다.' }]);
+  await expect(page.locator('#shelf li')).toHaveCount(1);
+  await expect(page.locator('#shelf')).toContainText('최민호');
 });
 
 test('typing in the page does not cut a paste short', async ({ page }) => {
@@ -145,6 +185,33 @@ test('a copy that fails is not made in another way', async ({ page }) => {
   expect(await page.evaluate(() => 'copied' in window)).toBe(false);
 });
 
+test('starting over while a text is pasted leaves nothing of it', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.evaluate(() => {
+    const { fake } = window as unknown as { fake: Fake };
+    void fake.hear.mask!({ payload: { id: 8, text: Array.from({ length: 60 }, (_, i) => `${i}번 문서는 최민호 대리가 검토합니다.`).join(' ') } });
+  });
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await expect.poll(async () => (await page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls)).at(-1)![1]?.note?.title).toBe('붙여넣지 않았습니다');
+  await expect(page.locator('#recent-start')).toBeVisible();
+  await expect(page.locator('#shelf li')).toHaveCount(0);
+});
+
+test('starting over also stops a paste that waits for the one before it', async ({ page }) => {
+  const pasted = await page.evaluate(async () => {
+    const { fake } = window as unknown as { fake: Fake };
+    fake.calls = [];
+    const both = ['강하늘 님께 알려 주세요.', '최민호 대리가 검토합니다.'].map((text, id) => fake.hear.mask!({ payload: { id, text } }));
+    (document.querySelector('#reset') as HTMLElement).click();
+    (document.querySelector('#reset-yes') as HTMLElement).click();
+    await Promise.all(both);
+    return fake.calls.filter(([what]) => what === 'paste').length;
+  });
+  expect(pasted).toBe(0);
+  await expect(page.locator('#shelf li')).toHaveCount(0);
+});
+
 test('starting over forgets the last paste, even one with nothing masked', async ({ page }) => {
   await press(page, 'mask', '오늘 날씨가 좋네요');
   await page.click('#reset');
@@ -160,7 +227,7 @@ test('starting over forgets the last paste, even one with nothing masked', async
 test('turns the shortcuts off here or in the tray', async ({ page }) => {
   await asked(page);
   await page.uncheck('#shortcuts-on');
-  await expect(page.locator('#switch-label')).toHaveText('단축키 꺼짐');
+  await expect(page.locator('#switch-state')).toHaveText('꺼짐');
   expect(await asked(page)).toEqual([['set_shortcuts', { mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C', on: false }]]);
   await page.evaluate(() => (window as unknown as { fake: Fake }).fake.hear.switch!({ payload: true }));
   await expect(page.locator('#shortcuts-on')).toBeChecked();
@@ -205,4 +272,59 @@ test('only says what went wrong once the notices are off', async ({ page }) => {
   await page.keyboard.press('Escape');
   expect((await press(page, 'mask', '010-2222-3333')).map(([command]) => command)).toEqual(['paste']);
   expect((await press(page, 'mask', ' ')).map(([command]) => command)).toEqual(['notice']);
+});
+
+test('keeps the shortcuts off the next time, and says when only one can be had', async ({ page }) => {
+  await page.uncheck('#shortcuts-on');
+  await page.reload();
+  await expect(page.locator('#switch-state')).toHaveText('꺼짐');
+  await expect(page.locator('#shortcuts-on')).not.toBeChecked();
+  await page.evaluate(() => (window as unknown as { fake: Fake }).fake.taken.push('Ctrl+Alt+C'));
+  await page.check('#shortcuts-on');
+  await expect(page.locator('#switch-state')).toHaveText('하나만 켜짐');
+  await expect(page.locator('#shortcut-note')).toContainText('Ctrl+Alt+C');
+});
+
+test('the header is the title bar, also over an open sheet', async ({ page }) => {
+  await asked(page);
+  await page.click('#window-smallest');
+  await page.click('#window-largest');
+  await expect(page.getByRole('button', { name: '이전 크기로' })).toBeVisible();
+  await page.click('#open-settings');
+  // A sheet takes every press outside it, but not the ones on the window's own buttons
+  await page.click('#window-close');
+  expect((await asked(page)).map(([what]) => what)).toEqual(['minimize', 'close']);
+  await expect(page.locator('#settings-sheet')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.click('#window-largest');
+  await expect(page.getByRole('button', { name: '최대화' })).toBeVisible();
+});
+
+test('says once that a closed window goes on in the tray', async ({ page }) => {
+  const close = () => page.evaluate(() => (window as unknown as { fake: Fake }).fake.hear.hidden!({ payload: null }));
+  await asked(page);
+  await close();
+  expect(await asked(page)).toEqual([notice('info', '창만 닫았습니다', expect.stringContaining('단축키는 계속 듣습니다'))]);
+  await close();
+  expect(await asked(page)).toEqual([]);
+});
+
+test('starts with Windows once asked to, and hands out the command of the installer', async ({ page }) => {
+  await page.click('#open-settings');
+  await expect(page.locator('#program-version')).toHaveText('Hahoe 0.7.0');
+  await asked(page);
+  await page.check('#start-with-windows');
+  await page.click('#copy-install');
+  await expect(page.locator('#copy-install')).toHaveText('복사됨');
+  expect(await asked(page)).toEqual([
+    ['starts_with_windows', { on: true }],
+    ['copy', { text: 'irm https://timu-code.github.io/hahoe/install.ps1 | iex' }],
+  ]);
+});
+
+test('the tray and a notice open what was done last, whichever tab was open', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.click('#tab-manual');
+  await page.evaluate(() => (window as unknown as { fake: Fake }).fake.hear.recent!({ payload: null }));
+  await expect(page.locator('#recent-text')).toHaveText('[이름1] 님께 알려 주세요.');
 });

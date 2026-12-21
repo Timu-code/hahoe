@@ -21,7 +21,7 @@
   </head>
   <body>
     <a class="skip web-only" href="#panel-mask">본문으로 건너뛰기</a>
-    <header class="top">
+    <header class="top" data-tauri-drag-region="deep">
       <p class="wordmark"><span class="bracket" aria-hidden="true">[</span>하회<span class="bracket" aria-hidden="true">]</span> <span class="latin">Hahoe</span></p>
       <nav class="top-links web-only" aria-label="이 페이지">
         <a href="#how">쓰는 법</a>
@@ -33,7 +33,7 @@
         <button type="button" id="tab-manual" aria-pressed="false">직접 가리기</button>
       </div>
       <div class="top-actions">
-        <label class="program-switch program-only"><span id="switch-label">단축키 켜짐</span><input type="checkbox" role="switch" id="shortcuts-on" checked /></label>
+        <label class="program-switch program-only"><span id="switch-label"><span class="switch-name">단축키 </span><span id="switch-state">켜짐</span></span><input type="checkbox" role="switch" id="shortcuts-on" aria-label="단축키" checked /></label>
         <!-- The installed app on a phone (src/app-screen.ts): the mapping comes up from the bottom, and so do the settings -->
         <button type="button" id="open-mapping" class="ghost app-only" aria-haspopup="dialog" aria-controls="mapping-sheet">대응표<span id="mapping-count" class="badge" hidden></span></button>
         <!-- Icons first, then what can be installed, so words and icons do not mix -->
@@ -403,6 +403,11 @@
           <label for="notices">단축키를 쓸 때 알림 보기</label>
           <p id="notices-hint" class="hint">꺼도 붙여넣지 못했거나 놓친 것이 있을 때는 알립니다.</p>
         </div>
+        <div class="model-switch">
+          <input id="start-with-windows" type="checkbox" aria-describedby="start-hint" />
+          <label for="start-with-windows">윈도우를 켤 때 함께 켜기</label>
+          <p id="start-hint" class="hint">창은 열지 않고 작업 표시줄 오른쪽에서 기다립니다.</p>
+        </div>
       </div>
       <div class="model-switch">
         <input id="use-model" type="checkbox" checked aria-describedby="model-hint" />
@@ -426,6 +431,10 @@
       <div class="setting-row in-apps">
         <span id="theme-label">어두운 화면</span>
       </div>
+      <div class="setting-row program-only install-row">
+        <span><span id="program-version">Hahoe</span><small>PowerShell에 붙여넣어 실행하면 설치·업데이트·삭제 메뉴가 나옵니다.</small></span>
+        <button type="button" id="copy-install" class="ghost" aria-label="설치·업데이트·삭제 명령 복사">명령 복사</button>
+      </div>
       <button type="button" id="open-info" class="setting-row link-row in-apps" aria-haspopup="dialog" aria-controls="info-sheet">
         Hahoe 정보와 개인정보처리방침
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -446,6 +455,13 @@
         <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
       </div>
     </dialog>
+
+    <!-- The Windows program has no title bar of its own: these buttons and the header are it -->
+    <div id="window-bar" class="window-bar program-only" data-tauri-drag-region>
+      <button type="button" id="window-smallest" aria-label="최소화" title="최소화"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5h9" /></svg></button>
+      <button type="button" id="window-largest" aria-label="최대화" title="최대화"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect class="one" x="3.5" y="3.5" width="9" height="9" rx="2" /><path class="two" d="M6 3.5h4.5a2 2 0 0 1 2 2V10M5 5.5h4A1.5 1.5 0 0 1 10.5 7v4A1.5 1.5 0 0 1 9 12.5H5A1.5 1.5 0 0 1 3.5 11V7A1.5 1.5 0 0 1 5 5.5Z" /></svg></button>
+      <button type="button" id="window-close" aria-label="창 닫기" title="창 닫기 (작업 표시줄 오른쪽에 남습니다)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg></button>
+    </div>
 
     <svg id="settings-icon" class="program-only" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
 

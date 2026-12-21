@@ -921,17 +921,44 @@ async function loadModel() {
   }
 }
 
+/** Done once the last text masked for the program went out or was taken back */
+let settled = Promise.resolve();
+
 /** Masks a text for the program and fixes the mapping, apart from the text in the panel */
 async function maskForShortcut(text: string) {
+  const begun = starts;
+  const current = () => begun === starts;
+  const last = settled;
+  let settle!: () => void;
+  settled = new Promise((done) => (settle = done));
+  await last;
+  try {
+    return await maskNext(text, settle, current);
+  } catch (err) {
+    settle();
+    throw err;
+  }
+}
+
+async function maskNext(text: string, settle: () => void, current: () => boolean) {
   // Pressed right after the program opened: the names would be missed without the model
   await modelLoading;
   const found = await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]);
+  if (!current()) throw new Error('Started over while the text was checked');
+  const before = committed;
   const session = committed.clone();
   const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
   committed = session;
   // The text in the panel may have given a number away that is now taken
   render();
-  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model };
+  const undo = () => {
+    settle();
+    // Started over, or a text in the panel was copied since: that mapping stays
+    if (committed !== session) return;
+    committed = before;
+    render();
+  };
+  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model, keep: settle, undo, current };
 }
 
 function restoreForShortcut(text: string) {
@@ -1267,8 +1294,12 @@ function takeDrops(panel: HTMLElement, take: (file: File) => void) {
 takeDrops(els.maskPanel, (file) => void openFile(file));
 takeDrops(els.restorePanel, (file) => void restoreAiFile(file));
 
+/** How often the user started over */
+let starts = 0;
+
 /** Starts over: the text, the mapping and the answer all go */
 function resetAll() {
+  starts++;
   committed = new MaskSession(ko);
   saveMapping(committed.toMapping());
   overrides.clear();

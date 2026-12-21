@@ -1,17 +1,28 @@
 //! The clipboard: read its text, put text on it that Windows neither lists in its history nor syncs, and
 //! give back what was there before.
 
-use std::{thread, time::Duration};
+use std::{
+    sync::{
+        mpsc::{channel, Receiver, Sender},
+        Mutex,
+    },
+    thread,
+    time::Duration,
+};
 use windows::{
     core::{w, PCWSTR},
     Win32::{
-        Foundation::{GlobalFree, HANDLE, HGLOBAL, HWND},
+        Foundation::{GlobalFree, HANDLE, HGLOBAL, HWND, LPARAM, LRESULT, WPARAM},
         System::{
             DataExchange::{
                 CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, GetClipboardFormatNameW,
-                GetClipboardSequenceNumber, OpenClipboard, RegisterClipboardFormatW, SetClipboardData,
+                GetClipboardSequenceNumber, GetOpenClipboardWindow, IsClipboardFormatAvailable, OpenClipboard, RegisterClipboardFormatW, SetClipboardData,
             },
             Memory::{GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE},
+        },
+        UI::{
+            Shell::{DefSubclassProc, SetWindowSubclass},
+            WindowsAndMessaging::{GetWindowThreadProcessId, WM_RENDERFORMAT},
         },
     },
 };
@@ -50,20 +61,69 @@ pub fn sequence() -> u32 {
     unsafe { GetClipboardSequenceNumber() }
 }
 
-pub fn read_text(owner: HWND) -> Option<String> {
-    let _open = Open::new(owner)?;
-    let bytes = get(CF_UNICODETEXT)?;
+/// Another program holds the clipboard
+#[derive(Debug, PartialEq)]
+pub struct Busy;
+
+/// The text on the clipboard, empty when there is none
+pub fn read_text(owner: HWND) -> Result<String, Busy> {
+    let _open = Open::new(owner).ok_or(Busy)?;
+    let bytes = get(CF_UNICODETEXT).unwrap_or_default();
     let units: Vec<u16> = bytes.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).take_while(|&u| u != 0).collect();
-    Some(String::from_utf16_lossy(&units))
+    Ok(String::from_utf16_lossy(&units))
 }
 
 /// Puts text on the clipboard. Returns what was there and the new sequence number, or None when nothing changed hands.
 pub fn replace_text(owner: HWND, text: &str) -> Option<(Snapshot, u32)> {
+    replace(owner, || put(CF_UNICODETEXT, &units(text)))
+}
+
+/// Puts text on the clipboard that is only handed over once a program asks for it. The receiver tells the process
+/// that asked, 0 when that is not known.
+/// So it is known when a paste has been read, and the clipboard is not given back too early: the program would then
+/// paste the original. The owner is a window that `hand_over` looks after.
+pub fn lend_text(owner: HWND, text: &str) -> Option<(Snapshot, u32, Receiver<u32>)> {
+    let (tell, read) = channel();
+    let (before, ours) = replace(owner, || {
+        *LENT.lock().unwrap() = Some((units(text), tell));
+        // Without data: Windows asks the owner for it with WM_RENDERFORMAT. Its answer is no handle, which reads as an error
+        let _ = unsafe { SetClipboardData(CF_UNICODETEXT, None) };
+        unsafe { IsClipboardFormatAvailable(CF_UNICODETEXT) }.is_ok()
+    })?;
+    Some((before, ours, read))
+}
+
+static LENT: Mutex<Option<(Vec<u8>, Sender<u32>)>> = Mutex::new(None);
+
+/// Lets a window hand over the text that was lent. Call it on the thread of the window.
+pub fn hand_over(window: HWND) -> bool {
+    unsafe extern "system" fn answer(window: HWND, message: u32, format: WPARAM, l: LPARAM, _: usize, _: usize) -> LRESULT {
+        if message == WM_RENDERFORMAT && format.0 as u32 == CF_UNICODETEXT {
+            // The program that asks holds the clipboard open
+            if let Some((text, tell)) = LENT.lock().unwrap().take() {
+                put(CF_UNICODETEXT, &text);
+                let mut process = 0;
+                if let Ok(reader) = unsafe { GetOpenClipboardWindow() } {
+                    unsafe { GetWindowThreadProcessId(reader, Some(&mut process)) };
+                }
+                let _ = tell.send(process);
+            }
+            return LRESULT(0);
+        }
+        unsafe { DefSubclassProc(window, message, format, l) }
+    }
+    unsafe { SetWindowSubclass(window, Some(answer), 1, 0) }.as_bool()
+}
+
+fn units(text: &str) -> Vec<u8> {
+    text.encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect()
+}
+
+fn replace(owner: HWND, put_text: impl FnOnce() -> bool) -> Option<(Snapshot, u32)> {
     let open = Open::new(owner)?;
     let before = snapshot();
     unsafe { EmptyClipboard() }.ok()?;
-    let units: Vec<u8> = text.encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect();
-    if !put(CF_UNICODETEXT, &units) {
+    if !put_text() {
         fill(&before);
         return None;
     }
@@ -172,7 +232,10 @@ fn put(format: u32, bytes: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows::Win32::System::StationsAndDesktops::{CreateWindowStationW, SetProcessWindowStation};
+    use windows::Win32::{
+        System::StationsAndDesktops::{CreateDesktopW, CreateWindowStationW, SetProcessWindowStation, SetThreadDesktop, DESKTOP_CONTROL_FLAGS},
+        UI::WindowsAndMessaging::{CreateWindowExW, DispatchMessageW, GetMessageW, HWND_MESSAGE, MSG, WINDOW_STYLE},
+    };
 
     /// A window station has a clipboard of its own, so the test never touches the one in use. Windows may hand
     /// out the station of an earlier run, with what that run left on it.
@@ -195,7 +258,7 @@ mod tests {
     fn lends_the_clipboard_and_gives_it_back() {
         own_clipboard();
         let me = HWND::default();
-        assert_eq!(read_text(me), None);
+        assert_eq!(read_text(me).as_deref(), Ok(""));
 
         // A copy with a format of its own beside the text, as a browser makes
         let html = unsafe { RegisterClipboardFormatW(w!("HTML Format")) };
@@ -206,16 +269,16 @@ mod tests {
             assert!(put(CF_UNICODETEXT, &text));
             assert!(put(html, "<b>김하늘</b>".as_bytes()));
         }
-        assert_eq!(read_text(me).as_deref(), Some("김하늘 😀"));
+        assert_eq!(read_text(me).as_deref(), Ok("김하늘 😀"));
 
         let (before, ours) = replace_text(me, "[이름1] 😀").unwrap();
-        assert_eq!(read_text(me).as_deref(), Some("[이름1] 😀"));
+        assert_eq!(read_text(me).as_deref(), Ok("[이름1] 😀"));
         assert!(has(w!("ExcludeClipboardContentFromMonitorProcessing")));
         assert!(has(w!("CanIncludeInClipboardHistory")));
         assert!(!has(w!("HTML Format")), "the original must not stay beside the masked text");
 
         give_back(me, &before, ours);
-        assert_eq!(read_text(me).as_deref(), Some("김하늘 😀"));
+        assert_eq!(read_text(me).as_deref(), Ok("김하늘 😀"));
         {
             let _open = Open::new(me).unwrap();
             assert!(get(html).unwrap().starts_with("<b>김하늘</b>".as_bytes()));
@@ -225,6 +288,34 @@ mod tests {
         let (before, ours) = replace_text(me, "[이름1]").unwrap();
         replace_text(me, "새로 복사한 글").unwrap();
         give_back(me, &before, ours);
-        assert_eq!(read_text(me).as_deref(), Some("새로 복사한 글"));
+        assert_eq!(read_text(me).as_deref(), Ok("새로 복사한 글"));
+
+        // Lent text is handed over when it is read, and that is known
+        let owner = window_of_its_own();
+        let (before, ours, read) = lend_text(owner, "[이름2]").unwrap();
+        assert!(read.recv_timeout(Duration::from_millis(100)).is_err(), "nobody has read it yet");
+        assert_eq!(read_text(me).as_deref(), Ok("[이름2]"));
+        assert!(read.recv_timeout(Duration::from_secs(1)).is_ok());
+        assert_eq!(read_text(me).as_deref(), Ok("[이름2]"), "some programs read it twice");
+        give_back(owner, &before, ours);
+        assert_eq!(read_text(me).as_deref(), Ok("새로 복사한 글"));
+    }
+
+    /// A window on the station of the test, with a thread that answers for it
+    fn window_of_its_own() -> HWND {
+        let (tell, window) = channel();
+        thread::spawn(move || unsafe {
+            const ALL_ACCESS: u32 = 0x1FF;
+            let desktop = CreateDesktopW(w!("test"), None, None, DESKTOP_CONTROL_FLAGS(0), ALL_ACCESS, None).unwrap();
+            SetThreadDesktop(desktop).unwrap();
+            let window = CreateWindowExW(Default::default(), w!("STATIC"), None, WINDOW_STYLE(0), 0, 0, 0, 0, Some(HWND_MESSAGE), None, None, None).unwrap();
+            assert!(hand_over(window));
+            tell.send(window.0 as isize).unwrap();
+            let mut message = MSG::default();
+            while GetMessageW(&mut message, None, 0, 0).as_bool() {
+                DispatchMessageW(&message);
+            }
+        });
+        HWND(window.recv().unwrap() as _)
     }
 }

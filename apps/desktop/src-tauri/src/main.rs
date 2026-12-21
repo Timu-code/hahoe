@@ -9,11 +9,12 @@
 
 mod clipboard;
 mod keys;
+mod sign_in;
 
 use std::{
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering},
-        Mutex,
+        mpsc, Mutex,
     },
     thread,
     time::Duration,
@@ -24,7 +25,7 @@ use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     webview::NewWindowResponse,
-    AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
 };
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 use windows::{
@@ -40,6 +41,8 @@ use windows::{
 struct Job {
     id: u64,
     text: String,
+    /// Another program held the clipboard, so it could not be read
+    busy: bool,
 }
 
 #[derive(Default)]
@@ -66,22 +69,53 @@ fn show(app: &AppHandle) {
     let _ = window.set_focus();
 }
 
-/// Reads the clipboard and hands its text to the page. The text is empty when there is none.
+/// Shows the window with what was done last, whichever tab was open
+fn show_last(app: &AppHandle) {
+    show(app);
+    let _ = app.emit_to("main", "recent", ());
+}
+
+/// Reads the clipboard and hands its text to the page, once the user has let the shortcut go
 fn ask_page(app: &AppHandle, event: &'static str) {
     let jobs = app.state::<Jobs>();
     let id = jobs.last.fetch_add(1, Ordering::SeqCst) + 1;
-    *jobs.target.lock().unwrap() = keys::Place::now();
+    let target = keys::Place::now();
+    *jobs.target.lock().unwrap() = target;
     let app = app.clone();
     // The program that has the clipboard may be slow to give it
     thread::spawn(move || {
-        let text = clipboard::read_text(owner(&app)).unwrap_or_default();
-        let _ = app.emit_to("main", event, Job { id, text });
+        if keys::wait_until_released() {
+            target.return_to();
+        }
+        // Pressed twice in a row: the first paste gives the clipboard back before it is read again
+        let lending = app.state::<Lending>();
+        let text = {
+            let _done = lending.0.lock().unwrap();
+            clipboard::read_text(owner(&app))
+        };
+        let _ = app.emit_to("main", event, Job { id, busy: text.is_err(), text: text.unwrap_or_default() });
     });
 }
 
+/// Held while the clipboard has a masked text that will be taken back
+#[derive(Default)]
+struct Lending(Mutex<()>);
+
 /// Pastes the masked text where the user was, then gives the clipboard back. An error says why nothing was pasted.
 #[tauri::command(async)]
-fn paste(app: AppHandle, jobs: State<Jobs>, id: u64, text: String) -> Result<(), &'static str> {
+fn paste(app: AppHandle, id: u64, text: String) -> Result<(), &'static str> {
+    let (tell, told) = mpsc::channel();
+    // The answer comes once the text is read, while the clipboard is given back a moment later
+    thread::spawn(move || {
+        if let Err(why) = lend(&app, id, &text, &tell) {
+            let _ = tell.send(Err(why));
+        }
+    });
+    told.recv().unwrap_or(Err("clipboard"))
+}
+
+fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'static str>>) -> Result<(), &'static str> {
+    let jobs = app.state::<Jobs>();
     let target = *jobs.target.lock().unwrap();
     let check = |there: bool| {
         if jobs.last.load(Ordering::SeqCst) != id {
@@ -93,17 +127,29 @@ fn paste(app: AppHandle, jobs: State<Jobs>, id: u64, text: String) -> Result<(),
     if !keys::wait_until_released() {
         return Err("keys");
     }
-    check(target.return_to())?;
-    let owner = owner(&app);
-    let (before, ours) = clipboard::replace_text(owner, &text).ok_or("clipboard")?;
+    check(target.is_here())?;
+    let lending = app.state::<Lending>();
+    let _until_given_back = lending.0.lock().unwrap();
+    let owner = owner(app);
+    let (before, ours, read) = clipboard::lend_text(owner, text).ok_or("clipboard")?;
     // The last look, right before the keys: they go to whatever window is in front
-    let pasted = check(target.is_here()).and_then(|()| if keys::press_paste() { Ok(()) } else { Err("keys") });
-    if pasted.is_ok() {
-        // The other program reads the clipboard in its own time
-        thread::sleep(Duration::from_millis(600));
+    let pressed = check(target.is_here()).and_then(|()| if keys::press_paste() { Ok(()) } else { Err("keys") });
+    if pressed.is_err() {
+        clipboard::give_back(owner, &before, ours);
+        return pressed;
     }
-    clipboard::give_back(owner, &before, ours);
-    pasted
+    // Not read: the program stands still, or has nowhere to put a text. The masked text stays on the clipboard, since
+    // the original would be pasted if it reads it after all.
+    let reader = read.recv_timeout(Duration::from_secs(3)).map_err(|_| "unread")?;
+    let _ = tell.send(Ok(()));
+    // Some programs read it twice. When it was another program that read it, such as a clipboard manager, it is not
+    // known when the one in front does: it gets more time, and must at least answer.
+    let theirs = reader == target.process();
+    if theirs || target.answers() {
+        thread::sleep(Duration::from_millis(if theirs { 1000 } else { 4000 }));
+        clipboard::give_back(owner, &before, ours);
+    }
+    Ok(())
 }
 
 /// Puts a text on the clipboard: the restored answer in the place of the one that was copied, or, with no id, a
@@ -116,27 +162,53 @@ fn copy(app: AppHandle, jobs: State<Jobs>, id: Option<u64>, text: String) -> Res
     clipboard::replace_text(owner(&app), &text).map(drop).ok_or("clipboard")
 }
 
-/// Says in the corner of the screen what a shortcut did, without taking the focus. Never holds a value.
+/// What the page says in the corner of the screen. Never a value of the user.
+#[derive(serde::Deserialize, serde::Serialize)]
+struct Note {
+    title: String,
+    detail: String,
+    /// The colour and the sign (notice.html): mask, restore, info, busy, warn or fail
+    kind: String,
+    dark: bool,
+}
+
+const NOTICE_WIDTH: f64 = 356.0;
+
+/// Shows a note without taking the focus. A press on it opens the window.
 #[tauri::command(async)]
-fn notice(app: AppHandle, jobs: State<Jobs>, text: String, warn: bool) -> Result<(), String> {
+fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
     let n = jobs.notices.fetch_add(1, Ordering::SeqCst) + 1;
     let window = app.get_webview_window("notice").ok_or("no notice window")?;
-    let text = serde_json::to_string(&text).map_err(|e| e.to_string())?;
-    let say = format!("document.getElementById('text').textContent = {text}; document.body.className = {}", if warn { "'warn'" } else { "''" });
-    window.eval(say).map_err(|e| e.to_string())?;
-    if let (Ok(Some(screen)), Ok(size)) = (app.primary_monitor(), window.outer_size()) {
-        let area = screen.work_area();
-        let gap = (16.0 * screen.scale_factor()) as i32;
-        let x = area.position.x + area.size.width as i32 - size.width as i32 - gap;
-        let y = area.position.y + area.size.height as i32 - size.height as i32 - gap;
-        let _ = window.set_position(PhysicalPosition::new(x, y));
+    let say = format!(
+        "((n) => {{ const b = document.body; b.dataset.kind = n.kind; b.toggleAttribute('data-dark', n.dark); title.textContent = n.title; detail.textContent = n.detail; return card.offsetHeight; }})({})",
+        serde_json::to_string(&note).map_err(|e| e.to_string())?
+    );
+    let (tell, height) = mpsc::channel();
+    window.eval_with_callback(say, move |height| drop(tell.send(height))).map_err(|e| e.to_string())?;
+    let height = height.recv_timeout(Duration::from_millis(500)).ok().and_then(|h| h.parse().ok()).unwrap_or(68.0);
+
+    let screen = keys::front_middle().and_then(|(x, y)| app.monitor_from_point(x, y).ok().flatten()).or(app.primary_monitor().ok().flatten());
+    if let Some(screen) = screen {
+        let (area, scale) = (screen.work_area(), screen.scale_factor());
+        let (w, h, gap) = ((NOTICE_WIDTH * scale) as i32, (height * scale).ceil() as i32, (16.0 * scale) as i32);
+        let _ = window.set_position(PhysicalPosition::new(area.position.x + area.size.width as i32 - w - gap, area.position.y + area.size.height as i32 - h - gap));
+        let _ = window.set_size(PhysicalSize::new(w, h));
     }
     window.show().map_err(|e| e.to_string())?;
-    thread::sleep(Duration::from_millis(if warn { 6000 } else { 2500 }));
+    thread::sleep(Duration::from_millis(if matches!(note.kind.as_str(), "warn" | "fail") { 6000 } else { 3000 }));
     if jobs.notices.load(Ordering::SeqCst) == n {
         let _ = window.hide();
     }
     Ok(())
+}
+
+/// Whether Hahoe starts with Windows. Given a value, sets it first.
+#[tauri::command(async)]
+fn starts_with_windows(on: Option<bool>) -> Result<bool, String> {
+    if let Some(on) = on {
+        sign_in::set(on)?;
+    }
+    Ok(sign_in::is_on())
 }
 
 /// The two shortcuts as the page has them. Nothing is set until the page is up and listens.
@@ -152,24 +224,31 @@ fn set_shortcuts(app: AppHandle, now: State<Shortcuts>, mask: String, restore: S
     *now.0.lock().unwrap() = Some((m, r));
     let shortcuts = app.global_shortcut();
     shortcuts.unregister_all().map_err(|e| e.to_string())?;
-    show_state(&app, on, &mask, &restore).map_err(|e| e.to_string())?;
-    if !on {
-        return Ok(vec![]);
+    let mut taken = vec![];
+    let mut tip = String::from("Hahoe");
+    for (shortcut, name, what) in [(m, mask, "가려서 붙여넣기"), (r, restore, "되돌려 복사")] {
+        if on && shortcuts.register(shortcut).is_err() {
+            taken.push(name);
+        } else if on {
+            tip += &format!("\n{what} {name}");
+        }
     }
-    Ok([(m, mask), (r, restore)].into_iter().filter(|(s, _)| shortcuts.register(*s).is_err()).map(|(_, name)| name).collect())
+    let works = on && taken.len() < 2;
+    show_state(&app, on, works, if works { tip } else { "Hahoe\n단축키 꺼짐".into() }).map_err(|e| e.to_string())?;
+    Ok(taken)
 }
 
-/// The tray tells whether the shortcuts are on: a tick in its menu, and a faded icon while they are off
-fn show_state(app: &AppHandle, on: bool, mask: &str, restore: &str) -> tauri::Result<()> {
+/// The tray tells whether the shortcuts are on: a tick in its menu, and a faded icon while none works
+fn show_state(app: &AppHandle, on: bool, works: bool, tip: String) -> tauri::Result<()> {
     app.state::<CheckMenuItem<Wry>>().set_checked(on)?;
     let Some(tray) = app.tray_by_id("tray") else { return Ok(()) };
     let icon = app.default_window_icon().expect("the program has an icon");
     let mut pixels = icon.rgba().to_vec();
-    if !on {
+    if !works {
         pixels.chunks_exact_mut(4).for_each(|p| p[3] = (p[3] as u16 * 2 / 5) as u8);
     }
     tray.set_icon(Some(Image::new_owned(pixels, icon.width(), icon.height())))?;
-    tray.set_tooltip(Some(if on { format!("Hahoe\n가려서 붙여넣기 {mask}\n되돌려 복사 {restore}") } else { "Hahoe\n단축키 꺼짐".into() }))
+    tray.set_tooltip(Some(tip))
 }
 
 /// Links of the page open in the user's browser: only web addresses, never a file or a program
@@ -185,6 +264,9 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .title("Hahoe")
         .inner_size(420.0, 700.0)
         .min_inner_size(360.0, 520.0)
+        // The header of the page is the title bar (apps/web/src/program-screen.ts)
+        .decorations(false)
+        .visible(!std::env::args().any(|a| a == sign_in::HIDDEN))
         // Only the first load: a refresh would clear the mapping, and then no answer could be restored
         .on_navigation(move |url| url.host_str() == Some("tauri.localhost") && !opened.swap(true, Ordering::SeqCst))
         .on_new_window(|url, _| {
@@ -192,23 +274,32 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
             NewWindowResponse::Deny
         })
         .build()?;
+    clipboard::hand_over(window.hwnd()?);
     // Closing only puts the window away: the shortcuts need the page
     window.clone().on_window_event(move |event| {
         if let WindowEvent::CloseRequested { api, .. } = event {
             api.prevent_close();
             let _ = window.hide();
+            let _ = window.emit("hidden", ());
         }
     });
 
+    let handle = app.clone();
     WebviewWindowBuilder::new(app, "notice", WebviewUrl::CustomProtocol("notice://localhost/".parse().expect("a fixed address")))
         .title("Hahoe 알림")
-        .inner_size(340.0, 64.0)
+        .inner_size(NOTICE_WIDTH, 68.0)
         .visible(false)
         .focused(false)
         .focusable(false)
         .decorations(false)
         .always_on_top(true)
         .skip_taskbar(true)
+        .on_navigation(move |url| {
+            if url.path() == "/open" {
+                show_last(&handle);
+            }
+            url.path() == "/"
+        })
         .build()?;
     Ok(())
 }
@@ -233,7 +324,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             }
         })
         .on_menu_event(|app, event| match event.id.as_ref() {
-            "open" => show(app),
+            "open" => show_last(app),
             // The page has the switch too, and knows the shortcuts
             "on" => {
                 let on = app.state::<CheckMenuItem<Wry>>().is_checked().unwrap_or(true);
@@ -251,10 +342,18 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// For the installer (apps/web/public/install/menu.ps1): ends the program that runs, as the tray does
+const QUIT: &str = "--quit";
+/// And whether this file starts at all on this PC
+const CHECK: &str = "--check";
+
 fn main() {
+    if std::env::args().any(|a| a == CHECK) {
+        return;
+    }
     tauri::Builder::default()
         // Opening it again shows the one that runs
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| if args.iter().any(|a| a == QUIT) { app.exit(0) } else { show(app) }))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
@@ -268,17 +367,27 @@ fn main() {
                 })
                 .build(),
         )
-        .register_uri_scheme_protocol("notice", |_, _| {
-            Response::builder()
-                .header("Content-Type", "text/html; charset=utf-8")
-                .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
-                .body(include_bytes!("notice.html").to_vec())
-                .expect("a fixed response")
+        .register_uri_scheme_protocol("notice", |context, request| {
+            let page = Response::builder().header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'");
+            if request.uri().path() == "/font.woff2" {
+                // The page's own font, under the name the build gave it
+                let files = context.app_handle().asset_resolver();
+                let name = files.iter().map(|(name, _)| name.into_owned()).find(|name| name.ends_with(".woff2"));
+                let font = name.and_then(|name| files.get(name)).map(|file| file.bytes).unwrap_or_default();
+                return page.header("Content-Type", "font/woff2").body(font).expect("a fixed response");
+            }
+            page.header("Content-Type", "text/html; charset=utf-8").body(include_bytes!("notice.html").to_vec()).expect("a fixed response")
         })
         .manage(Jobs::default())
+        .manage(Lending::default())
         .manage(Shortcuts::default())
-        .invoke_handler(tauri::generate_handler![set_shortcuts, paste, copy, notice])
+        .invoke_handler(tauri::generate_handler![set_shortcuts, paste, copy, notice, starts_with_windows])
         .setup(|app| {
+            // None was running
+            if std::env::args().any(|a| a == QUIT) {
+                app.handle().exit(0);
+                return Ok(());
+            }
             build_windows(app.handle())?;
             build_tray(app.handle())?;
             Ok(())
