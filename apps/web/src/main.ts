@@ -15,12 +15,14 @@ import {
   MAX_FILE_BYTES,
   restoreFile,
   TextChanged,
+  pagesType,
   textFromFile,
   UnreadableFile,
   type DocumentFile,
   type MaskedFile,
   type Unreadable,
 } from '@hahoe/files';
+import type { PageBox, Pages } from '@hahoe/files/pages';
 import {
   createKoRuleDetector,
   DEFAULT_TYPES,
@@ -37,6 +39,7 @@ import { copyText, desktop, NoModel } from './desktop';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector, type PageModel } from './model-client';
+import { reviewPages } from './pages-sheet';
 import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
 import { offlineReady } from './offline';
 import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
@@ -184,7 +187,12 @@ let returning: { nodes: Node[]; value: Restoration }[] = [];
 let stopReturning = () => {};
 
 /** The file opened last, with the text read from it, which the source box may still hold */
-let opened: (DocumentFile & { text: string }) | null = null;
+let opened: (DocumentFile & { text: string; pages?: Pages; painted?: PageBox[] }) | null = null;
+
+function setOpened(file: typeof opened) {
+  opened?.pages?.close();
+  opened = file;
+}
 /** A masked copy of it is being made */
 let saving = false;
 const enabledTypes = new Set(DEFAULT_TYPES);
@@ -240,6 +248,7 @@ function syncButtons() {
   // A file can be saved masked while the panel still holds its text, once that text is scanned
   els.saveMasked.hidden = editing || !opened || text !== opened.text;
   els.saveMasked.disabled = scanning || saving || scanned !== opened?.text;
+  els.saveMasked.textContent = opened?.pages ? '확인하고 저장' : '파일로 저장';
 
   const hasAnswer = els.answer.value.trim() !== '';
   els.answer.hidden = !answering;
@@ -1157,11 +1166,11 @@ els.copyRestored.addEventListener('click', () => {
 /** What the note under the source box says when a file gives no text */
 const UNREADABLE: Record<Unreadable, string> = {
   hwp: 'HWP 파일은 아직 읽지 못합니다. 한글에서 HWPX로 저장해 열거나, 글을 복사해 붙여넣으세요.',
-  pdf: 'PDF 파일은 아직 읽지 못합니다. 글을 복사해 붙여넣으세요.',
+  pdf: 'PDF 파일을 읽지 못했습니다. 글을 복사해 붙여넣으세요.',
   doc: '예전 Word 파일(DOC)은 읽지 못합니다. Word에서 DOCX로 저장해 여세요.',
   broken: '파일을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일일 수 있습니다.',
-  'too-big': `파일이 너무 큽니다. ${MAX_FILE_BYTES / 1024 / 1024}MB까지 열 수 있습니다.`,
-  unknown: 'DOCX, HWPX, 텍스트 파일만 열 수 있습니다.',
+  'too-big': `파일이 너무 큽니다. ${MAX_FILE_BYTES / 1024 / 1024}MB까지, PDF는 200쪽까지 열 수 있습니다.`,
+  unknown: 'DOCX, HWPX, PDF, 그림, 텍스트 파일만 열 수 있습니다.',
 };
 /** Long texts take the model a while; above this many characters the note says so */
 const LONG_TEXT = 20_000;
@@ -1174,26 +1183,56 @@ function noteSource(message: string, warn = false) {
   if (message) announce(message);
 }
 
+/** How often a file was opened or the text changed, so a file that took long to read does not replace newer text */
+let openings = 0;
+
+/** Reads the text of a picture or a PDF, saying how far it is */
+async function readPages(file: DocumentFile, current: () => boolean): Promise<Pages> {
+  const picture = !file.type?.includes('pdf') && !/\.pdf$/i.test(file.name);
+  noteSource(`${picture ? '그림' : 'PDF'}에서 글자를 읽는 중입니다.${desktop ? '' : ' 처음 한\u00a0번은 읽는 데 필요한 파일(약 20MB)을 받습니다.'}`);
+  const { open } = await import('./pages');
+  return open(file, {
+    base: new URL('./', document.baseURI).href,
+    blobThreads: desktop,
+    // Shown but not read out: it changes every moment
+    progress: ({ page, pages, done, total }) => {
+      if (!current()) return;
+      const at = pages > 1 ? `${pages}쪽 중 ${page + 1}쪽` : total ? `${total}줄 중 ${Math.min(done + 1, total)}줄` : '';
+      if (at) els.sourceNote.textContent = `글자를 읽는 중입니다. ${at}`;
+    },
+  });
+}
+
 /** Reads the text out of a document in this browser and masks it like pasted text */
 async function openFile(file: File) {
+  const opening = ++openings;
   const begun = starts;
+  const current = () => begun === starts && opening === openings;
   try {
     if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const { text } = await textFromFile({ name: file.name, type: file.type, bytes });
-    // Started over meanwhile: nothing from before comes back
-    if (begun !== starts) return;
-    if (!text.trim()) return noteSource('꺼낼 글이 없습니다. 글자 대신 그림으로 된 문서일 수 있습니다.', true);
+    const doc = { name: file.name, type: file.type, bytes };
+    const pages = pagesType(bytes) ? await readPages(doc, current) : undefined;
+    const { text } = pages ?? (await textFromFile(doc));
+    // Started over meanwhile, or something newer is in the box: nothing from before comes back
+    if (!current()) return pages?.close();
+    if (!text.trim()) {
+      pages?.close();
+      return noteSource(pages ? '글자를 찾지 못했습니다.' : '꺼낼 글이 없습니다. 글자 대신 그림으로 된 문서일 수 있습니다.', true);
+    }
     els.source.value = text;
-    opened = { name: file.name, type: file.type, bytes, text: els.source.value };
+    setOpened({ ...doc, text: els.source.value, pages });
     noteFile('');
     app?.show('mask');
     takeText(text);
     const long = text.length > LONG_TEXT ? ' 글이 길어 찾는 데 시간이 걸립니다.' : '';
-    noteSource(`${file.name}에서 글 ${text.length.toLocaleString('ko-KR')}자를 꺼냈습니다.${long}`);
+    const unsure = pages?.kind === 'image' ? ' 잘못 읽은 글자가 있을 수 있으니 확인하세요.' : '';
+    noteSource(`${file.name}에서 글 ${text.length.toLocaleString('ko-KR')}자를 꺼냈습니다.${unsure}${long}`);
   } catch (err) {
     if (!(err instanceof UnreadableFile)) console.error(err);
-    noteSource(UNREADABLE[err instanceof UnreadableFile ? err.reason : 'broken'], true);
+    if (!current()) return;
+    if (err instanceof UnreadableFile) noteSource(UNREADABLE[err.reason], true);
+    else noteSource(`파일을 읽지 못했습니다. ${desktop ? 'Hahoe를 끝내고 다시 켜' : '인터넷 연결을 확인하고 다시 열어'} 보세요.`, true);
   }
 }
 
@@ -1204,6 +1243,7 @@ els.fileInput.addEventListener('change', () => {
   if (file) void openFile(file);
 });
 els.source.addEventListener('input', () => {
+  openings++;
   noteSource('');
   noteFile('');
 });
@@ -1243,10 +1283,16 @@ async function saveMaskedFile() {
   const text = scanned;
   const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes });
   const begun = starts;
+  const { pages } = opened;
   saving = true;
   syncButtons();
   try {
-    const file = await maskFile(opened, text, masked);
+    if (pages) {
+      // Reading a picture can go wrong, so the user looks at what goes out, and paints over what was missed
+      opened.painted ??= [];
+      if (!(await reviewPages(pages, masked, opened.painted))) return;
+    }
+    const file = await (pages ? pages.save(masked, opened.painted) : maskFile(opened, text, masked));
     if (begun !== starts) return;
     commitSession();
     download(file);
@@ -1340,6 +1386,7 @@ let starts = 0;
 /** Starts over: the text, the mapping and the answer all go */
 function resetAll() {
   starts++;
+  setOpened(null);
   setCommitted(new MaskSession(ko));
   overrides.clear();
   scanned = '';

@@ -5,6 +5,7 @@
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
 import type { Span } from '@hahoe/core';
+import { startThreadsFromBlob } from './blob-worker';
 import { createModelDetector, wasmThreads, type ModelDetector } from '@hahoe/ko/model';
 
 export interface InitOptions {
@@ -14,19 +15,6 @@ export interface InitOptions {
   browserCache: boolean;
   /** Start the runtime's threads from a blob: the window of the Windows program cannot load a script for them by its address */
   blobThreads: boolean;
-}
-
-/** ONNX Runtime starts each thread as `new Worker(address of this script)`: give it the script itself instead */
-async function startThreadsFromBlob(script: URL): Promise<void> {
-  const res = await fetch(script);
-  if (!res.ok) throw new Error(`Could not load the runtime (HTTP ${res.status})`);
-  const blob = URL.createObjectURL(new Blob([await res.text()], { type: 'text/javascript' }));
-  const FromAddress = globalThis.Worker;
-  globalThis.Worker = class extends FromAddress {
-    constructor(url: string | URL, options?: WorkerOptions) {
-      super(String(url) === script.href ? blob : url, options);
-    }
-  };
 }
 
 let detector: ModelDetector | null = null;

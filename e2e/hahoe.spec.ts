@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { textFromFile } from '@hahoe/files';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../packages/files/test/make-documents';
 
 const MODEL = '/models/Timu-code/hahoe-ko-pii-ner/onnx/model_quantized.onnx';
@@ -1163,4 +1164,107 @@ test.describe('the installed app on a phone', () => {
     await expect(page.locator('#app-hint')).toHaveText('글 상자를 길게 눌러 붙여넣으세요.');
     await expect(page.locator('#source')).toBeFocused();
   });
+});
+
+/** Red pixels on the page shown: the test files have their personal data in red */
+const redLeft = (page: Page) =>
+  page.locator('#page-view canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+    let red = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i]! > 170 && data[i + 1]! < 80 && data[i + 2]! < 80) red++;
+    return red;
+  });
+
+test('masks a picture: reads it, shows it painted, and saves it with what the user painted too', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles('e2e/fixtures/inquiry.png');
+  const note = page.locator('#source-note');
+  await expect(note).toHaveText(/^inquiry\.png에서 글 \d+자를 꺼냈습니다\. 잘못 읽은 글자가 있을 수 있으니 확인하세요\.$/, { timeout: 30_000 });
+  await expect(page.locator('#preview')).toContainText('고객 연락처는 [전화1]입니다.');
+  await expect(page.locator('#preview')).toContainText('[이메일1]');
+
+  // Closed without saving: nothing is downloaded, and it can be opened again
+  const sheet = page.locator('#pages-sheet');
+  await page.click('#save-masked');
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('#page-turn')).toBeHidden();
+  expect(await redLeft(page)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+
+  // A drag paints, and can be taken back
+  await page.click('#save-masked');
+  const canvas = page.locator('#page-view canvas');
+  await expect(canvas).toBeVisible();
+  const ink = () =>
+    canvas.evaluate((c: HTMLCanvasElement) => {
+      const { data } = c.getContext('2d')!.getImageData(20, 20, 200, 50);
+      return data.filter((v, i) => i % 4 === 0 && v < 100).length;
+    });
+  expect(await ink()).toBeGreaterThan(100);
+  const at = (await canvas.boundingBox())!;
+  const scale = at.width / 560;
+  const drag = async () => {
+    await page.mouse.move(at.x + 10 * scale, at.y + 10 * scale);
+    await page.mouse.down();
+    await page.mouse.move(at.x + 150 * scale, at.y + 50 * scale);
+    await page.mouse.move(at.x + 260 * scale, at.y + 80 * scale);
+    await page.mouse.up();
+  };
+  await drag();
+  await expect.poll(ink).toBe(0);
+  await page.click('#page-undo');
+  await expect.poll(ink).toBeGreaterThan(100);
+  await expect(page.locator('#page-undo')).toBeHidden();
+  await drag();
+  await expect.poll(ink).toBe(0);
+
+  const download = page.waitForEvent('download');
+  await page.click('#page-save');
+  const file = await download;
+  expect(file.suggestedFilename().normalize('NFC')).toBe('inquiry (가림).png');
+  await expect(page.locator('#file-note')).toHaveText(/^가린 파일을 저장했습니다\. AI 채팅에/);
+  await expect(page.locator('#shelf')).toContainText('010-1234-5678');
+
+  // The saved file, read again: placeholders and no values
+  await page.locator('#file-input').setInputFiles(await file.path().then((path) => readFile(path)).then((buffer) => ({ name: '저장.png', mimeType: 'image/png', buffer })));
+  await expect(note).toHaveText(/^저장\.png에서/, { timeout: 30_000 });
+  const again = await page.locator('#preview').innerText();
+  expect(again).toContain('전화1');
+  expect(again).not.toMatch(/1234|example|고객 문의/);
+});
+
+test('masks a PDF, with text it only shows, and leaves none of the values in the saved file', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles('e2e/fixtures/inquiry.pdf');
+  await expect(page.locator('#source-note')).toHaveText(/^inquiry\.pdf에서 글 \d+자를 꺼냈습니다\.$/, { timeout: 30_000 });
+  const preview = page.locator('#preview');
+  await expect(preview).toContainText('고객 연락처는 [전화1]입니다.');
+  // The number in the form field is not in the text of the PDF: it is read from the picture of the page
+  await expect(preview).toContainText(/담당자 전화[\s\S]*\[전화\d\]/);
+  await expect(preview).toContainText('둘째 쪽 메모: [전화');
+
+  await page.click('#save-masked');
+  await expect(page.locator('#page-count')).toHaveText('1 / 2');
+  expect(await redLeft(page)).toBe(0);
+  await page.click('#page-after');
+  await expect(page.locator('#page-count')).toHaveText('2 / 2');
+  await expect(page.locator('#page-view canvas')).toHaveAttribute('aria-label', '가린 모습 2쪽');
+  expect(await redLeft(page)).toBe(0);
+
+  const download = page.waitForEvent('download');
+  await page.click('#page-save');
+  const file = await download;
+  expect(file.suggestedFilename().normalize('NFC')).toBe('inquiry (가림).pdf');
+  const pdf = await getDocument({ data: new Uint8Array(await readFile(await file.path())), verbosity: 0 }).promise;
+  expect(pdf.numPages).toBe(2);
+  const text = await Promise.all(
+    [1, 2].map(async (n) => (await (await pdf.getPage(n)).getTextContent()).items.map((i) => ('str' in i ? i.str : '')).join('')),
+  );
+  expect(text[0]).toContain('고객 연락처는 [전화1]입니다.');
+  expect(text[1]).toMatch(/둘째 쪽 메모: \[전화\d\]/);
+  expect(text.join('')).not.toMatch(/1234|345-|9876|example/);
+  await pdf.loadingTask.destroy();
 });

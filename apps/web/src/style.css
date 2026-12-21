@@ -2440,6 +2440,61 @@ kbd {
   margin-top: 4px;
 }
 
+/* A page as it will be saved: the page scrolls, the buttons stay */
+#pages-sheet {
+  width: min(960px, 100% - 32px);
+  max-height: 92dvh;
+}
+
+#pages-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#pages-sheet > :not(.page-view) {
+  flex: none;
+}
+
+.page-view {
+  position: relative;
+  min-height: 0;
+  margin-top: 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--tile);
+}
+
+/* A finger moving up or down scrolls, one moving sideways paints, as text runs */
+.page-view canvas {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.page-mark {
+  position: absolute;
+  border: 2px solid var(--primary);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+  pointer-events: none;
+}
+
+.page-turn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+#page-undo {
+  margin-right: auto;
+}
+
 #quit-sheet {
   width: min(400px, 100% - 32px);
   padding: 24px;

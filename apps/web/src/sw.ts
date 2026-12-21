@@ -6,8 +6,8 @@
  * them there is no SharedArrayBuffer, so ONNX Runtime would run the model on one thread only.
  * The first visit is not isolated: the service worker only takes over once the page has loaded.
  *
- * The page is saved when the service worker installs. The model and the runtime (29 MB unpacked) are
- * saved the first time the page loads them, so a visitor who turns the model off never downloads them,
+ * The page is saved when the service worker installs. The model and the runtime (29 MB unpacked), and
+ * what reads pictures and PDFs (up to 20 MB), are saved the first time the page loads them, so a visitor who turns the model off never downloads them,
  * not even when a new version replaces them.
  *
  * It also takes the text shared to the installed app from another app (share_target in vite.config.ts).
@@ -41,9 +41,9 @@ function isolated(response: Response): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-/** Files only the model needs, saved on first use */
+/** Files only the models need, or only an opened picture or PDF does, saved on first use */
 const MODEL_CACHE = 'hahoe-model';
-const forModel = (url: string) => url.startsWith('models/') || url.startsWith('ort/');
+const forModel = (url: string) => /^(models|ort|pdf)\/|^assets\/(pages|ocr\.worker)-/.test(url);
 const entries = self.__WB_MANIFEST.map((e) => (typeof e === 'string' ? { url: e, revision: null } : e));
 /**
  * Address of each model file, and the key it is saved under. The key holds the file's revision, so a new
