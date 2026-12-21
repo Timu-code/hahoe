@@ -19,7 +19,7 @@ import type { ModelState } from './panel';
 export type PagesStep =
   | { do: 'put'; data: string }
   | { do: 'read'; name: string; fileType: string }
-  | { do: 'save'; spans: MaskedSpan[] }
+  | { do: 'save'; name: string; spans: MaskedSpan[] }
   | { do: 'get'; part: number }
   | { do: 'drop' };
 

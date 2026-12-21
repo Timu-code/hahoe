@@ -103,7 +103,7 @@ export async function handlePages(id: string, step: PagesStep): Promise<PagesAns
       case 'read':
         return await inTurn(() => read(file, step.name, step.fileType));
       case 'save': {
-        file.masked = await inTurn(() => file.pages!.save(step.spans));
+        file.masked = await inTurn(() => file.pages!.save(step.name, step.spans));
         const { name, type, bytes } = file.masked;
         return { file: { name, type, parts: partsOf(bytes) } };
       }

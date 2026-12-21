@@ -843,14 +843,15 @@ test('saves the opened file masked, and puts its placeholders in the mapping', a
   await expect(save).toBeHidden();
 
   const docx = makeDocx(wordParagraph('담당자 연락처는 010-1234-5678입니다.'), { extra: { 'word/media/image1.png': new Uint8Array([1]) } });
-  const name = '회의록 010-1234-5678.docx';
+  // The second number is in the name only
+  const name = '회의록 010-1234-5678_02-345-6789.docx';
   await page.locator('#file-input').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(docx) });
   await expect(page.locator('#preview')).toHaveText('담당자 연락처는 [전화1]입니다.');
   const download = page.waitForEvent('download');
   await save.click();
   const file = await download;
   // WebKit on macOS gives the name with its Hangul broken into letters (NFD)
-  expect(file.suggestedFilename().normalize('NFC')).toBe('회의록 [전화1] (가림).docx');
+  expect(file.suggestedFilename().normalize('NFC')).toBe('회의록 [전화1]_[전화2] (가림).docx');
   const bytes = new Uint8Array(await readFile(await file.path()));
   expect((await textFromFile({ name: file.suggestedFilename(), bytes })).text).toBe('담당자 연락처는 [전화1]입니다.');
   await expect(note).toHaveText(/^가린 파일을 저장했습니다\. 그림 1개는 그대로 들어 있어/);

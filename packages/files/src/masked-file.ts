@@ -115,10 +115,32 @@ function hiding(scrub: (s: string) => string, read: string): (s: string) => stri
     });
 }
 
-/** The file name, with any masked value in it masked too */
+/** Put together first: macOS may give a name with its Hangul broken into letters, in which nothing is found */
+function nameParts(given: string): [base: string, extension: string] {
+  const name = given.normalize('NFC');
+  // What follows the last dot may be a value as well: 보고서.홍길동
+  const dot = name.search(/\.[a-z][a-z0-9]{0,11}$/i);
+  return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+}
+
+/** A day, and the time after it, as in the name of a screenshot: with spaces for the marks between */
+const TAKEN = /(?<!\d)20\d{2}([-. ]?)\d{2}\1\d{2}(?:[- ]*(?:오[전후] |at )?\d{2}[-.: ]?\d{2}[-.: ]?\d{2,5})?(?!\d)/g;
+
+/**
+ * A file name as text to look for values in, each character where it is in the name. 홍길동_계약서 is one
+ * word to the detectors, and the time a screenshot was taken looks like a phone number to them.
+ */
+export const nameText = (name: string): string => nameParts(name)[0].replace(/_/g, ' ').replace(TAKEN, (at) => ' '.repeat(at.length));
+
+/** The file name with the values found in its nameText masked */
+export function maskName(name: string, spans: readonly MaskedSpan[]): string {
+  const [base, extension] = nameParts(name);
+  return replaceSpans(base, spans) + extension;
+}
+
+/** What the masked copy is called, with any masked value of its text masked in the name too */
 export function maskedName(name: string, scrub: (s: string) => string): string {
-  const dot = name.lastIndexOf('.');
-  const [base, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+  const [base, extension] = nameParts(name);
   return `${scrub(base)} (가림)${extension}`;
 }
 

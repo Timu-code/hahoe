@@ -12,6 +12,8 @@ import {
 } from '@hahoe/core';
 import {
   maskFile,
+  maskName,
+  nameText,
   MAX_FILE_BYTES,
   restoreFile,
   TextChanged,
@@ -1294,10 +1296,16 @@ async function saveMaskedFile() {
       file.painted ??= [];
       if (!(await reviewPages(pages, masked, file.painted))) return;
     }
-    const copy = await (pages ? pages.save(masked, file.painted) : maskFile(file, text, masked));
+    const title = nameText(file.name);
+    const found = (await findSpans(title)).filter((s) => isOn(title, s));
+    const inName = () => maskName(file.name, mask(title, found, pending, { partial: partialTypes }).spans);
+    const name = inName();
+    const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
     if (begun !== starts) return;
     // The placeholders at hand are those of the new text by now, and the mapping would miss this file's
     if (opened !== file || els.source.value !== file.text) return noteFile('저장하는 사이에 글이 바뀌어 앞 파일은 저장하지 않았습니다.', true);
+    // The placeholders at hand may have been made anew meanwhile, without those of the name
+    inName();
     commitSession();
     download(copy);
     const kept = keptAsIs(copy);

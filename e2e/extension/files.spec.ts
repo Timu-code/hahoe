@@ -269,3 +269,16 @@ test('leaves out what a PDF holds but shows on no page, and lets one with nothin
   expect(same!.name).toBe('plain.pdf');
   expect(Buffer.from(same!.bytes).equals(plain)).toBe(true);
 });
+
+test('masks a name that only the file name has, and leaves the time of a screenshot in it', async ({ page }, testInfo) => {
+  await page.goto(SITES[1]!.home);
+  const plain = pdfWith('Looks good', 'Team');
+  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '김민수_상담.txt': '내일 다시 연락드리기로 함', '박서연_보고서.pdf': plain, '캡처 2026-12-22 110203.txt': '회의록' }));
+  const [text, pdf, shot] = await received(page, 3);
+  expect(text!.name).toBe('[이름1]_상담 (가림).txt');
+  // Nothing in it had to go
+  expect(pdf!.name).toBe('[이름2]_보고서 (가림).pdf');
+  expect(Buffer.from(pdf!.bytes).equals(plain)).toBe(true);
+  expect(shot!.name).toBe('캡처 2026-12-22 110203 (가림).txt');
+  await expect.poll(() => toastText(page)).toContain('파일 3개에서 개인정보 2곳을 가려 올렸습니다');
+});

@@ -5,7 +5,7 @@
  * models to read, so the extension's offscreen document reads and paints them. Other files go to the
  * site as they are, since Hahoe cannot read them.
  */
-import { extensionOf, isTextFile, maskFile, MAX_FILE_BYTES, pagesType, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
+import { extensionOf, isTextFile, maskedName, maskFile, maskName, MAX_FILE_BYTES, nameText, pagesType, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
 import { decodeParts, encodePart, partsOf } from './base64';
 import { ask, type PagesStep, type Requests } from './messages';
 import type { ModelState } from './panel';
@@ -67,10 +67,11 @@ export async function maskUpload(files: readonly File[], mask: (text: string) =>
       const { text } = await textFromFile(doc);
       // A file with no text is still cleaned: comments, tracked changes and properties go
       const r = text.trim() ? await mask(text) : null;
-      const masked = await maskFile(doc, text, r?.spans ?? []);
+      const title = await maskTitle(file.name, r, mask);
+      const masked = await maskFile({ ...doc, name: title.name }, text, r?.spans ?? []);
       out.files.push(new File([masked.bytes], masked.name, { type: file.type || masked.type, lastModified: file.lastModified }));
       out.shown.push({ name: masked.name, text: r?.masked ?? text, marks: r?.marks ?? [] });
-      out.count += r?.count ?? 0;
+      out.count += (r?.count ?? 0) + title.count;
       if (r && r.model !== 'ready' && out.model === 'ready') out.model = r.model;
       out.images += masked.images;
       out.objects += masked.objects;
@@ -80,6 +81,15 @@ export async function maskUpload(files: readonly File[], mask: (text: string) =>
     }
   }
   return out;
+}
+
+/** The file's name with what is found in it masked, and how many values it has that the text has not */
+async function maskTitle(name: string, body: Masked | null, mask: (text: string) => Promise<Masked>): Promise<{ name: string; count: number }> {
+  const title = nameText(name);
+  if (!title.trim()) return { name, count: 0 };
+  const { spans } = await mask(title);
+  const known = new Set(body?.spans.map((s) => s.tag));
+  return { name: maskName(name, spans), count: spans.filter((s) => !known.has(s.tag)).length };
 }
 
 /** Has the offscreen document read a picture or a PDF and paint over what `mask` finds in its text */
@@ -92,16 +102,20 @@ async function maskPages(file: File, bytes: Uint8Array, type: string, mask: (tex
     if (unreadable) throw new UnreadableFile(unreadable);
     const r = text.trim() ? await mask(text) : null;
     if (r && r.model !== 'ready' && out.model === 'ready') out.model = r.model;
+    const title = await maskTitle(file.name, r, mask);
     let count = r?.count ?? 0;
     // A comment or the author's name shows on no page, but would go along with the file
     if (hidden) count += (await ask({ type: 'check', text: hidden })).spans?.length ?? 0;
     if (!count && !attached && type === 'pdf') {
-      // As pictures its pages would only lose: nothing has to go
-      out.files.push(file);
-      out.shown.push({ name: file.name, text, marks: [] });
+      // As pictures its pages would only lose: nothing in it has to go
+      const name = title.count ? maskedName(title.name, (s) => s) : file.name;
+      out.files.push(title.count ? new File([file], name, { type: file.type, lastModified: file.lastModified }) : file);
+      out.shown.push({ name, text, marks: [] });
+      out.count += title.count;
       return;
     }
-    const { file: saved } = await step({ do: 'save', spans: r?.spans ?? [] });
+    count += title.count;
+    const { file: saved } = await step({ do: 'save', name: title.name, spans: r?.spans ?? [] });
     const parts: string[] = [];
     for (let part = 0; part < saved!.parts; part++) parts.push((await step({ do: 'get', part })).data!);
     // With nothing to paint the picture is drawn anew all the same, which drops where and when a photo was taken

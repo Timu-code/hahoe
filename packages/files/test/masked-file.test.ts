@@ -3,7 +3,7 @@ import { mask, MaskSession, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { describe, expect, it } from 'vitest';
 import { textFromFile } from '../src/documents';
-import { maskFile, TextChanged } from '../src/masked-file';
+import { maskedName, maskFile, maskName, nameText, TextChanged } from '../src/masked-file';
 import { readZip, rewriteZip } from '../src/zip';
 import { hwpxParagraph, makeDocx, makeHwpx, makeZip, wordPart, wordParagraph } from './make-documents';
 
@@ -252,6 +252,28 @@ describe('maskFile on Word files', () => {
   it('masks the values in the file name too', async () => {
     const { file } = await maskValues('홍길동 이력서.docx', makeDocx(wordParagraph('홍길동')), [NAME]);
     expect(file.name).toBe('[이름1] 이력서 (가림).docx');
+  });
+
+  it('masks what is found in the file name alone', () => {
+    const name = '홍길동_계약서 v1.2.docx';
+    const { spans } = mask(nameText(name), spansOf(nameText(name), [NAME]), new MaskSession(ko));
+    expect(maskName(name, spans)).toBe('[이름1]_계약서 v1.2.docx');
+    // Not every last part is an extension
+    expect(nameText('보고서.홍길동')).toBe('보고서.홍길동');
+    expect(maskedName('상담.010-1234-5678', (s) => s.replace('010-1234-5678', '[전화1]'))).toBe('상담.[전화1] (가림)');
+    // As macOS may give it
+    expect(nameText(name.normalize('NFD'))).toBe(nameText(name));
+    expect(maskName(name.normalize('NFD'), spans)).toBe('[이름1]_계약서 v1.2.docx');
+  });
+
+  it('reads a file name as words, without the time it was made', () => {
+    expect(nameText('홍길동_계약서.docx')).toBe('홍길동 계약서');
+    for (const name of ['스크린샷 2026-12-22 110203.png', 'KakaoTalk_20261222_101500123.jpg', '캡처 2026.12.22.png']) {
+      expect(nameText(name)).toHaveLength(name.length - 4);
+      expect(nameText(name)).not.toMatch(/\d/);
+    }
+    // A number that only starts like a day stays
+    expect(nameText('2026122212345 010-1234-5678.txt')).toBe('2026122212345 010-1234-5678');
   });
 
   it('refuses a text that is not the text of the file', async () => {

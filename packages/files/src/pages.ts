@@ -42,7 +42,8 @@ export type Pages = {
   count: number;
   /** A page with the values painted over, at the size it is saved at. `extra`: places painted by hand. */
   paint(page: number, spans: readonly MaskedSpan[], extra?: readonly PageBox[]): Promise<HTMLCanvasElement>;
-  save(spans: readonly MaskedSpan[], extra?: readonly PageBox[], progress?: (page: number) => void): Promise<MaskedFile>;
+  /** `name`: what the file is called, with what was found in the name masked already */
+  save(name: string, spans: readonly MaskedSpan[], extra?: readonly PageBox[], progress?: (page: number) => void): Promise<MaskedFile>;
   close(): void;
 };
 
@@ -71,8 +72,8 @@ export async function openPages(file: DocumentFile, tools: PagesTools): Promise<
 }
 
 /** What the painted file is called, with any masked value in its name masked too */
-const nameFor = (file: DocumentFile, text: string, spans: readonly MaskedSpan[], extension: string) =>
-  maskedName(file.name, scrubber(maskedValues(text, spans))).replace(/(\.[^.]*)?$/, extension);
+const nameFor = (name: string, text: string, spans: readonly MaskedSpan[], extension: string) =>
+  maskedName(name, scrubber(maskedValues(text, spans))).replace(/(\.[^.]*)?$/, extension);
 
 async function openPicture(file: DocumentFile, type: string, tools: PagesTools): Promise<Pages> {
   let bitmap: ImageBitmap;
@@ -104,12 +105,11 @@ async function openPicture(file: DocumentFile, type: string, tools: PagesTools):
     attached: false,
     count: 1,
     paint,
-    async save(spans, extra = []) {
+    async save(name, spans, extra = []) {
       // A photo stays a JPEG. Either way it is drawn new, so where and when it was taken is gone.
       const jpeg = type === 'image/jpeg';
       const bytes = await encoded(await paint(0, spans, extra), jpeg ? 'image/jpeg' : 'image/png');
-      const name = nameFor(file, found.text, spans, jpeg ? '.jpg' : '.png');
-      return { name, type: jpeg ? 'image/jpeg' : 'image/png', bytes, images: 0, objects: 0 };
+      return { name: nameFor(name, found.text, spans, jpeg ? '.jpg' : '.png'), type: jpeg ? 'image/jpeg' : 'image/png', bytes, images: 0, objects: 0 };
     },
     close: () => {
       original.canvas.width = 0;
@@ -240,7 +240,7 @@ async function openPdf(file: DocumentFile, tools: PagesTools): Promise<Pages> {
       attached,
       count: open.numPages,
       paint,
-      async save(spans, extra = [], progress) {
+      async save(name, spans, extra = [], progress) {
         const rows = maskedRows(found, spans, extra);
         const out: PicturePage[] = [];
         for (let i = 0; i < open.numPages; i++) {
@@ -256,7 +256,7 @@ async function openPdf(file: DocumentFile, tools: PagesTools): Promise<Pages> {
           });
           canvas.width = 0;
         }
-        return { name: nameFor(file, found.text, spans, '.pdf'), type: 'application/pdf', bytes: writePdf(out), images: 0, objects: 0 };
+        return { name: nameFor(name, found.text, spans, '.pdf'), type: 'application/pdf', bytes: writePdf(out), images: 0, objects: 0 };
       },
       close,
     };
