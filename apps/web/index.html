@@ -84,14 +84,19 @@
                 <dt>되돌려 복사<small>AI 답변을 복사한 뒤 어디서나</small></dt>
                 <dd class="keys" data-keys="restore"></dd>
               </dl>
-              <button type="button" id="practice" class="add" aria-describedby="practice-note">연습용 글 복사</button>
-              <p id="practice-note" class="note" role="status">지어낸 이름과 전화번호가 든 글로 먼저 해 볼 수 있습니다.</p>
-              <ul class="note">
-                <li>보통의 Ctrl+V로는 가리지 않은 원문이 붙습니다.</li>
-                <li>모든 개인정보를 찾지는 못합니다. 보내기 전에 한&nbsp;번 확인해 주세요.</li>
-                <li>Hahoe를 끝냈다가 다시 켜면 번호가 1부터 다시 시작합니다. 그&nbsp;전에 받은 답변을 되돌리면 다른 사람의 정보가 들어갈 수 있습니다.</li>
-                <li>창을 닫아도 단축키는 계속 듣습니다. 끝내려면 작업 표시줄 오른쪽의 Hahoe 아이콘을 쓰세요.</li>
-              </ul>
+              <div class="first-try">
+                <button type="button" id="practice" class="add" aria-describedby="practice-note">연습용 글 복사</button>
+                <p id="practice-note" class="note" role="status">지어낸 글로 먼저 해 보세요.</p>
+              </div>
+              <p class="note always">그냥 Ctrl+V를 누르면 원문이 그대로 붙습니다. <br />다 찾지는 못하니 보내기 전에 확인해 주세요.</p>
+              <!-- Open in a window with room for it (src/program-screen.ts) -->
+              <details id="good-to-know" class="note">
+                <summary>알아 둘 것</summary>
+                <ul>
+                  <li>창을 닫아도 단축키는 켜져 있습니다. 끝내기는 작업 표시줄 오른쪽 아이콘에 있습니다.</li>
+                  <li>끝냈다 켜면 번호가 1부터 다시 시작합니다. 그&nbsp;전에 받은 답변을 되돌리면 다른 사람의 정보가 들어갈 수 있습니다.</li>
+                </ul>
+              </details>
             </div>
             <div id="recent-last" hidden>
               <div class="panel-head">
@@ -99,7 +104,7 @@
                 <span id="recent-when" class="count"></span>
               </div>
               <div id="recent-text" class="text" role="group" aria-labelledby="h-recent" tabindex="0"></div>
-              <p id="recent-note" class="note" role="status">놓친 말은 끌어서 선택하고, 잘못 가린 값은 누르세요. 고쳐서 다시 복사합니다.</p>
+              <p id="recent-note" class="note" role="status">놓친 말은 끌어서 고르고, 잘못 가린 값은 누르세요.</p>
               <button type="button" id="recent-add" class="add" hidden></button>
             </div>
           </section>
@@ -143,7 +148,7 @@
             </div>
             <div class="mapping-body">
               <ul id="shelf" class="shelf" aria-labelledby="h-mapping"></ul>
-              <p id="mapping-empty" class="mapping-empty" data-app-text="가린 값이 여기에 모입니다. 누르면 가리기를 끕니다." data-program-text="가린 값이 여기에 모입니다. AI 답변을 되돌릴 때 이&nbsp;값을 씁니다.">가린 값이 여기에 모입니다. 누르면 가리기를 끕니다.</p>
+              <p id="mapping-empty" class="mapping-empty" data-app-text="가린 값이 여기에 모입니다. 누르면 가리기를 끕니다." data-program-text="가린 값이 여기에 모입니다.">가린 값이 여기에 모입니다. 누르면 가리기를 끕니다.</p>
             </div>
             <button type="button" id="reset" class="ghost" hidden>새로 시작</button>
             <div class="confirm" id="reset-confirm" role="alert" hidden>
@@ -407,17 +412,17 @@
         <div class="model-switch">
           <input id="notices" type="checkbox" checked aria-describedby="notices-hint" />
           <label for="notices">단축키를 쓸 때 알림 보기</label>
-          <p id="notices-hint" class="hint">꺼도 붙여넣지 못했거나 놓쳤을 수 있을 때는 알립니다.</p>
+          <p id="notices-hint" class="hint">꺼도 문제가 있을 때는 알립니다.</p>
         </div>
         <div class="model-switch">
           <input id="start-with-windows" type="checkbox" aria-describedby="start-hint" />
           <label for="start-with-windows">윈도우를 켤 때 함께 켜기</label>
-          <p id="start-hint" class="hint">창은 열지 않고 작업 표시줄 오른쪽에서 기다립니다.</p>
+          <p id="start-hint" class="hint">창은 열지 않습니다.</p>
         </div>
         <div class="model-switch">
           <input id="on-top" type="checkbox" aria-describedby="on-top-hint" />
           <label for="on-top">창을 항상 위에 두기</label>
-          <p id="on-top-hint" class="hint">AI 앱 옆에 두고 볼 때 켜세요. 화면을 공유하면 대응표도 보입니다.</p>
+          <p id="on-top-hint" class="hint">화면을 공유하면 대응표도 보입니다.</p>
         </div>
       </div>
       <div class="model-switch">
@@ -436,11 +441,11 @@
           aria-describedby="dictionary-hint"
         />
       </label>
-      <p id="dictionary-hint" class="hint">쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.</p>
+      <p id="dictionary-hint" class="hint" data-program-text="쉼표로 나눠 적으면 [비공개1]처럼 가립니다.">쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.</p>
       <div class="model-switch program-only">
         <input id="keep-words" type="checkbox" aria-describedby="keep-words-hint" />
         <label for="keep-words">항상 가릴 말을 이 PC에 저장</label>
-        <p id="keep-words-hint" class="hint">꺼 두면 프로그램을 끝낼 때 지워집니다. 켜면 암호화하지 않은 채로 저장합니다.</p>
+        <p id="keep-words-hint" class="hint">암호화하지 않고 저장합니다.</p>
       </div>
       <div id="types" class="types"></div>
       <button type="button" id="types-default" class="ghost types-default" hidden>기본값으로 되돌리기</button>
@@ -448,8 +453,9 @@
         <span id="theme-label">어두운 화면</span>
       </div>
       <div class="setting-row program-only install-row">
-        <span><span id="program-version">Hahoe</span><small>업데이트하려면 명령을 복사하고, 시작 메뉴에서 PowerShell을 열어 붙여넣은 뒤 Enter를 누르세요. 삭제는 윈도우 설정의 앱 목록에서도 됩니다.</small></span>
-        <button type="button" id="copy-install" class="ghost" aria-label="설치·업데이트·삭제 명령 복사">명령 복사</button>
+        <span id="program-version">Hahoe</span>
+        <button type="button" id="copy-install" class="ghost" aria-describedby="install-note">업데이트 명령 복사</button>
+        <p id="install-note" class="hint" role="status">삭제도 같은 명령으로 합니다.</p>
       </div>
       <button type="button" id="open-info" class="setting-row link-row in-apps" aria-haspopup="dialog" aria-controls="info-sheet">
         Hahoe 정보와 개인정보처리방침

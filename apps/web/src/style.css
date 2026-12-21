@@ -2265,15 +2265,9 @@ kbd {
   margin-top: 12px;
 }
 
-.install-row {
-  gap: 12px;
-}
-
-.install-row small {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
+.install-row .hint {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 .install-row button {
@@ -2405,8 +2399,35 @@ kbd {
   flex: none;
 }
 
-ul.note {
-  margin: 12px 0 0;
+.first-try {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.recent .first-try > :is(.add, .note) {
+  align-self: center;
+  margin: 0;
+}
+
+.recent .always {
+  margin-top: 10px;
+}
+
+#good-to-know {
+  margin-top: 4px;
+}
+
+#good-to-know summary {
+  align-self: start;
+  width: fit-content;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+#good-to-know ul {
+  margin: 2px 0 0;
   padding-left: 18px;
   list-style: disc;
 }
@@ -2415,7 +2436,7 @@ ul.note {
   margin-top: 12px;
 }
 
-ul.note li + li {
+#good-to-know li + li {
   margin-top: 4px;
 }
 
@@ -2536,6 +2557,28 @@ ul.note li + li {
   .program-keys,
   :root[data-desktop='recent'] .mapping-head p {
     display: none;
+  }
+
+  .recent dl {
+    row-gap: 8px;
+    margin-top: 2px;
+  }
+
+  .recent .always {
+    margin-top: 4px;
+  }
+
+  /* Still empty, the mapping is one line, which leaves room for the state of the model below it */
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping {
+    grid-template: auto / auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 14px;
+    padding-block: 8px;
+  }
+
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping-body {
+    grid-area: 1 / 2;
+    align-self: center;
   }
 }
 
@@ -2797,6 +2840,12 @@ ul.note li + li {
   font-size: 16px;
   font-weight: 550;
   text-align: left;
+}
+
+:root[data-desktop] .install-row {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-block: 10px 14px;
 }
 
 /* The rows of the shortcuts stand at the top of the sheet */

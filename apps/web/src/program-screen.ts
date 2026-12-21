@@ -154,12 +154,14 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   }
   const takenNote = (taken: string[]) => `다른 프로그램이 쓰는 단축키라 켜지 못했습니다: ${taken.join(', ')}`;
   let listening = false;
+  let masks = false;
   /** Hands the shortcuts to the program. Returns the ones that could not be had. */
   async function apply(): Promise<string[]> {
     drawKeys();
     store(OFF_KEY, on.checked ? null : 'yes');
     const taken = await setShortcuts(keys, on.checked);
     listening = on.checked && taken.length < 2;
+    masks = on.checked && !taken.includes(keys.mask);
     byId('switch-state').textContent = !on.checked ? '꺼짐' : ['켜짐', '하나만 켜짐', '안 켜짐'][taken.length]!;
     note.hidden = taken.length === 0;
     note.textContent = taken.length ? `${takenNote(taken)}. 설정에서 바꿀 수 있습니다.` : '';
@@ -262,9 +264,11 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   void version().then((v) => (byId('program-version').textContent = `Hahoe ${v}`));
   const install = byId<HTMLButtonElement>('copy-install');
   install.addEventListener('click', async () => {
-    const said = await copyText(INSTALL).then(() => '복사됨', () => '복사 못 함');
-    install.textContent = said;
-    setTimeout(() => (install.textContent = '명령 복사'), 1500);
+    const copied = await copyText(INSTALL).then(() => true, () => false);
+    install.textContent = copied ? '복사됨' : '복사 못 함';
+    // What to do with it, once it is there to paste
+    if (copied) byId('install-note').textContent = '시작 메뉴에서 PowerShell을 열고 붙여넣은 뒤 Enter를 누르세요.';
+    setTimeout(() => (install.textContent = '업데이트 명령 복사'), 1500);
   });
 
   // The last paste, in memory only
@@ -372,14 +376,21 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   });
   draw();
 
+  // A small window has room for the two shortcuts and the first try, and the rest a press away
+  const goodToKnow = byId<HTMLDetailsElement>('good-to-know');
+  const roomy = matchMedia('(min-height: 660px), (min-width: 861px)');
+  const fit = () => (goodToKnow.open = roomy.matches);
+  roomy.addEventListener('change', fit);
+  fit();
+
   const practice = byId<HTMLButtonElement>('practice');
   practice.addEventListener('click', async () => {
     const copied = await copyText(PRACTICE).then(() => true, () => false);
     byId('practice-note').textContent = !copied
       ? '복사하지 못했습니다. 다시 눌러 보세요.'
-      : listening
-        ? `복사했습니다. 메모장이나 AI 입력란을 누르고 ${keys.mask.replaceAll('+', ' + ')}를 눌러 보세요.`
-        : '복사했습니다. 그런데 단축키가 꺼져 있습니다. 창 위쪽에서 켜고 눌러 보세요.';
+      : masks
+        ? `복사했습니다. 메모장에서 ${keys.mask.replaceAll('+', '\u00a0+\u00a0')}를 눌러 보세요.`
+        : `복사했습니다. 가려서 붙여넣기가 꺼져 있으니 ${on.checked ? '설정에서 단축키를 바꾸고' : '위에서 켜고'} 눌러 보세요.`;
   });
 
   void hearShortcuts({

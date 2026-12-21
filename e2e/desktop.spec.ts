@@ -317,6 +317,7 @@ test('starts with Windows once asked to, and hands out the command of the instal
   await page.check('#start-with-windows');
   await page.click('#copy-install');
   await expect(page.locator('#copy-install')).toHaveText('복사됨');
+  await expect(page.locator('#install-note')).toContainText('PowerShell');
   expect(await asked(page)).toEqual([
     ['starts_with_windows', { on: true }],
     ['copy', { text: 'irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex' }],
@@ -441,6 +442,23 @@ test('keeps what to mask for the next time, and the words only when asked', asyn
   await page.locator('#open-settings').click();
   await page.getByLabel('항상 가릴 말을 이 PC에 저장').uncheck();
   expect(await page.evaluate(() => localStorage.getItem('hahoe-options'))).not.toContain('새벽프로젝트');
+});
+
+test('fits the start screen in the smallest window, with the rest a press away', async ({ page }) => {
+  const notes = page.locator('#good-to-know');
+  await page.setViewportSize({ width: 360, height: 520 });
+  await expect(notes).not.toHaveAttribute('open');
+  await page.click('#practice');
+  expect(await page.locator('#recent-start').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  // Never folded away: what would send the plain text
+  await expect(page.getByText('원문이 그대로 붙습니다')).toBeInViewport({ ratio: 1 });
+  await expect(notes.locator('summary')).toBeInViewport({ ratio: 1 });
+  await notes.locator('summary').click();
+  await expect(notes).toHaveAttribute('open');
+  await page.setViewportSize({ width: 420, height: 700 });
+  await expect(notes).toHaveAttribute('open');
+  await page.setViewportSize({ width: 360, height: 520 });
+  await expect(notes).not.toHaveAttribute('open');
 });
 
 test('hands out a made-up text for a first try', async ({ page }) => {

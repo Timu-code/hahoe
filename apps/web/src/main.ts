@@ -902,7 +902,9 @@ function modelSwitchOn(): boolean {
 
 function syncModelHint() {
   els.modelHint.textContent = els.useModel.checked
-    ? '전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.'
+    ? desktop
+      ? '끄면 이름과 주소를 대부분 놓칩니다.'
+      : '전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.'
     : `규칙으로만 찾아서 ${desktop ? '메모리를' : '탐지 모델(14.7MB)을 받지 않고 메모리도'} 덜 쓰지만, 이름과 주소는 대부분 놓칩니다. 보내기 전에 직접 확인하세요.`;
 }
 

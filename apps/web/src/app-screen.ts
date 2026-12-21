@@ -34,8 +34,9 @@ const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getEl
 
 /** Puts the app's wording in, where it differs: the app has no tab and no developer tools. The Windows program stays on when its window closes. */
 export function useAppWording(program = false) {
-  for (const el of document.querySelectorAll<HTMLElement>('[data-app-text]')) {
-    el.textContent = (program && el.dataset.programText) || el.dataset.appText!;
+  for (const el of document.querySelectorAll<HTMLElement>('[data-app-text], [data-program-text]')) {
+    const text = (program && el.dataset.programText) || el.dataset.appText;
+    if (text) el.textContent = text;
   }
 }
 
