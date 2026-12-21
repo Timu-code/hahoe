@@ -9,7 +9,29 @@
  */
 import { browser, type Browser } from 'wxt/browser';
 import type { MaskedSpan, Span } from '@hahoe/core';
+import type { Unreadable } from '@hahoe/files';
 import type { ModelState } from './panel';
+
+/**
+ * What to do with an uploaded picture or PDF, known by an id its content script made up: hand it over in
+ * parts, read its text, paint the values over, fetch the result in parts, and forget it.
+ */
+export type PagesStep =
+  | { do: 'put'; data: string }
+  | { do: 'read'; name: string; fileType: string }
+  | { do: 'save'; spans: MaskedSpan[] }
+  | { do: 'get'; part: number }
+  | { do: 'drop' };
+
+export interface PagesAnswer {
+  text?: string;
+  /** What a PDF holds besides the text on its pages (Pages in @hahoe/files/pages) */
+  hidden?: string;
+  attached?: boolean;
+  unreadable?: Unreadable;
+  file?: { name: string; type: string; parts: number };
+  data?: string;
+}
 
 /** Requests to the background script, with what each one answers */
 export interface Requests {
@@ -49,6 +71,8 @@ export interface Requests {
     req: { type: 'restore'; text: string; html?: string };
     res: { text: string; html?: string; restored: number; unknown: number };
   };
+  /** Read and paint an uploaded picture or PDF (offscreen/pages.ts) */
+  pages: { req: { type: 'pages'; id: string; step: PagesStep }; res: PagesAnswer };
   /** Mask text with the chosen spans and add its placeholders to the stored mapping */
   commit: { req: { type: 'commit'; text: string; spans: Span[] }; res: { masked: string } };
   /** Forget the stored mapping */
@@ -64,11 +88,12 @@ export const PING = 'hahoe-ping';
  * The only requests content scripts on AI sites may send. They never get the mapping itself, only the
  * restored form of text the user copied.
  */
-export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste', 'check', 'restore']);
+export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste', 'check', 'restore', 'pages']);
 
 /** Requests from the background script to the offscreen document */
 export type OffscreenRequest =
   | { target: 'offscreen'; type: 'status' }
+  | { target: 'offscreen'; type: 'pages'; id: string; step: PagesStep }
   | { target: 'offscreen'; type: 'detect'; text: string; dictionary: string; channel: string; waitForModel: boolean };
 
 /**

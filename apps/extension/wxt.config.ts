@@ -7,12 +7,13 @@ import { MODEL_ID } from '@hahoe/ko/model-id';
 import { SITES } from './src/lib/sites';
 
 /**
- * The NER model and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
+ * The NER model, the models that read pictures, PDF.js's files and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
  * theme before the first paint, shared with the web page.
  * Only the shipped model: models/ may also hold models being tried out (train/export.py).
  */
+const OCR_MODELS = ['models/PaddlePaddle/PP-OCRv6_tiny_det_onnx', 'models/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx'];
 const webPublic = fileURLToPath(new URL('../web/public/', import.meta.url));
-const SHARED = [`models/${MODEL_ID}`, 'ort', 'onnxruntime-third-party-notices.txt', 'theme.js'];
+const SHARED = [`models/${MODEL_ID}`, ...OCR_MODELS, 'ort', 'pdf', 'onnxruntime-third-party-notices.txt', 'theme.js'];
 
 /**
  * Extension pages may only load files from the extension itself: no request leaves the browser.

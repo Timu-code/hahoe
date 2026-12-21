@@ -283,7 +283,8 @@ export function checkSends(options: SendCheckOptions): void {
   async function checkAndSend(box: HTMLElement, text: string, known: Checked | null, movedOn: MovedOn) {
     let found = known;
     if (!found) {
-      const slow = setTimeout(() => notify(CHECKING, 'info', 0, box), 300);
+      // Not over the notice that a changed text is checked next
+      const slow = setTimeout(() => next || notify(CHECKING, 'info', 0, box), 300);
       const r = await within(limit(text, CHECK_START), ask({ type: 'check', text })).finally(() => {
         clearTimeout(slow);
         dismiss(CHECKING);

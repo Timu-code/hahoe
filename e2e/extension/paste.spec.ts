@@ -109,7 +109,7 @@ test('masks a paste that carries only rich text', async ({ page }) => {
   for (const value of ['홍길동', '010-1234-5678']) expect(pasted).not.toContain(value);
 });
 
-test('says that files it cannot read go to the site as they are', async ({ page }) => {
+test('reads a pasted picture, and lets one without personal data through', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   // An image pasted from the clipboard
   await page.evaluate(async () => {
@@ -120,7 +120,7 @@ test('says that files it cannot read go to the site as they are', async ({ page 
   });
   await page.click('#editor');
   await page.keyboard.press('ControlOrMeta+V');
-  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: image.png');
+  await expect.poll(() => toastText(page), { timeout: 30_000 }).toContain('파일에서 가릴 개인정보를 찾지 못했습니다.');
 
   // Text that comes with an image, as from a spreadsheet, is masked and put in alone
   await page.reload();
@@ -311,11 +311,11 @@ test('keeps quiet after masking when done notices are off, but still warns', asy
   await page.waitForTimeout(500);
   expect(await toastText(page)).toBe('');
 
-  // One white pixel, which Hahoe cannot read
-  const file = testInfo.outputPath('dot.png');
-  await writeFile(file, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC', 'base64'));
+  // One pixel in a format Hahoe does not read
+  const file = testInfo.outputPath('dot.gif');
+  await writeFile(file, Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'));
   await drop(page, '#editor', '', [file]);
-  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: dot.png');
+  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: dot.gif');
 });
 
 test('shows a masked paste first when previews are on, and puts it in only on a yes', async ({ context, page, extensionId }) => {

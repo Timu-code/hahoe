@@ -2,7 +2,7 @@
 import { proxy, wrap, type Remote } from 'comlink';
 import type { DocumentFile } from '@hahoe/files';
 import { openPages, type Pages, type PagesTools } from '@hahoe/files/pages';
-import { startWorker } from './blob-worker';
+import { blobOf, startWorker } from './blob-worker';
 import type { OcrWorkerApi } from './ocr.worker';
 import ocrWorkerUrl from './ocr.worker.ts?worker&url';
 
@@ -13,16 +13,18 @@ async function startReader(base: string, blobThreads: boolean): Promise<{ api: R
   });
   failed.catch(() => {});
   const api = wrap<OcrWorkerApi>(worker);
-  await Promise.race([api.init({ base, blobThreads }), failed]);
+  try {
+    await Promise.race([api.init({ base, blobThreads }), failed]);
+  } catch (err) {
+    worker.terminate();
+    throw err;
+  }
   return { api, stop: () => worker.terminate() };
 }
 
 /** PDF.js's worker, from a blob like the others, so the page's policy covers it (src/blob-worker.ts) */
 async function pdfWorker(base: string): Promise<Worker> {
-  const res = await fetch(new URL('pdf/pdf.worker.mjs', base));
-  if (!res.ok) throw new Error(`Could not load the PDF worker (HTTP ${res.status})`);
-  const url = URL.createObjectURL(new Blob([await res.text()], { type: 'text/javascript' }));
-  return new Worker(url, { type: 'module', name: 'hahoe-pdf' });
+  return new Worker(await blobOf(new URL('pdf/pdf.worker.mjs', base).href), { type: 'module', name: 'hahoe-pdf' });
 }
 
 export async function open(file: DocumentFile, opts: { base: string; blobThreads: boolean; progress: PagesTools['progress'] }): Promise<Pages> {

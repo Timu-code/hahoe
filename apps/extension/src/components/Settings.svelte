@@ -199,7 +199,7 @@
     />
     <span>붙여넣거나 파일을 올릴 때 자동으로 가리기</span>
   </label>
-  <p id="auto-mask-hint" class="hint switch-hint">그림과 PDF는 가리지 않고 그대로 올라갑니다.</p>
+  <p id="auto-mask-hint" class="hint switch-hint">HWP나 GIF처럼 읽지 못하는 파일은 그대로 올라갑니다.</p>
   <label class="switch">
     <input
       type="checkbox"

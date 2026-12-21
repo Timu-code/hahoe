@@ -26,6 +26,8 @@ export interface PreviewOptions {
   anchor: Element | null;
   /** Whether the text is that of uploaded files, which go to the site on a yes */
   files?: boolean;
+  /** Uploaded pictures as the site gets them, shown under the text */
+  pictures?: readonly Blob[];
 }
 
 /** What the box says, for pasted text, uploaded files and a message about to be sent */
@@ -192,6 +194,22 @@ function ensureBox(): HTMLDivElement {
   return box;
 }
 
+/** A picture on a canvas: the site's policy may refuse an image from the script, but not a drawing */
+function drawn(picture: Blob): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  style(canvas, { display: 'block', maxWidth: '100%', margin: '8px auto 0', borderRadius: '6px' });
+  createImageBitmap(picture).then(
+    (bitmap) => {
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
+      bitmap.close();
+    },
+    () => canvas.remove(),
+  );
+  return canvas;
+}
+
 function close(index: number) {
   if (box) box.style.display = 'none';
   const a = answer;
@@ -232,6 +250,8 @@ function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>
     pos = end;
   }
   body.append(o.text.slice(pos));
+  body.style.maxHeight = o.pictures?.length ? 'min(440px, 56vh)' : 'min(240px, 40vh)';
+  for (const picture of o.pictures ?? []) body.append(drawn(picture));
   // Filled once the box shows, so screen readers hear a change rather than a region that appeared full
   summary.textContent = '';
   warning.textContent = '';

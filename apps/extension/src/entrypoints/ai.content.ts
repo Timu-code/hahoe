@@ -51,6 +51,10 @@ const STRAY = '입력란 밖에서 붙여넣은 글은 넣지 않았습니다. �
 const STRAY_DROP = '입력란 밖에 놓은 글은 넣지 않았습니다. 입력란 위에 놓아 주세요.';
 /** Shown while a paste waits for the model; the notice of what was masked replaces it */
 const MASKING = '개인정보를 가리는 중입니다…';
+/** The same for a PDF, which takes a while */
+const MASKING_PDF = 'PDF에서 개인정보를 찾아 가리는 중입니다. 한 쪽에 몇 초씩 걸립니다…';
+/** Take those two down */
+const notBusy = () => [MASKING, MASKING_PDF].forEach(dismiss);
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -86,7 +90,7 @@ export default defineContentScript({
     const doneNotices = watchSwitch('doneNotices');
     const done = (text: string, editor?: HTMLElement | null) => {
       if (doneNotices.on) notify(text, 'info', 5000, editor);
-      else dismiss(MASKING);
+      else notBusy();
     };
     /** Show masked pastes before they go in, if the user asked for it */
     const previewing = watchSwitch('pastePreview');
@@ -446,7 +450,7 @@ export default defineContentScript({
         const r = await ask({ type: 'paste', text });
         clearTimeout(slow);
         if (previewing.on) {
-          dismiss(MASKING);
+          notBusy();
           const found = r.count > 0 ? `${r.count}곳을 가렸습니다.` : '가릴 곳을 찾지 못했습니다.';
           const yes = await preview({
             text: r.masked,
@@ -511,7 +515,8 @@ export default defineContentScript({
           notify(RELOAD_FILES, 'error', 10_000, anchor);
           return;
         }
-        const slow = setTimeout(() => notify(MASKING, 'info', 0, anchor), 300);
+        const busy = files.some((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf') ? MASKING_PDF : MASKING;
+        const slow = setTimeout(() => notify(busy, 'info', 0, anchor), 300);
         let upload: Upload;
         try {
           upload = await maskUpload(files, (text) => ask({ type: 'paste', text }));
@@ -522,7 +527,7 @@ export default defineContentScript({
         const n = upload.shown.length;
         const kept = keptNotice(upload);
         if (previewing.on) {
-          dismiss(MASKING);
+          notBusy();
           const found = count > 0 ? `파일 ${n}개에서 ${count}곳을 가렸습니다.` : '파일에서 가릴 곳을 찾지 못했습니다.';
           const summary =
             model === 'ready'
@@ -534,7 +539,7 @@ export default defineContentScript({
                 : `규칙으로 ${found}`;
           const noModel = model === 'ready' || model === 'off' ? '' : '탐지 모델 없이 찾아서 이름·주소 등이 남아 있을 수 있습니다.';
           const warn = [noModel, kept].filter(Boolean).join(' ');
-          const yes = await preview({ ...shownText(upload), anchor, files: true, summary, ...(warn && { warn }) });
+          const yes = await preview({ ...shownText(upload), anchor, files: true, pictures: upload.pictures, summary, ...(warn && { warn }) });
           if (yes) hand(upload.files);
           return;
         }

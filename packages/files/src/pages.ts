@@ -27,12 +27,18 @@ export type PagesTools = {
   pdfWorker(): Promise<Worker>;
   /** Where the files PDF.js loads as it needs them are: cmaps/, standard_fonts/, wasm/ */
   pdfFiles: string;
+  /** PDFs with more pages are refused */
+  maxPages?: number;
   progress?: (at: { page: number; pages: number; done: number; total: number }) => void;
 };
 
 export type Pages = {
   kind: 'image' | 'pdf';
   text: string;
+  /** What a PDF holds without showing it on a page: comments, link addresses, its author. A masked copy has none of it. */
+  hidden: string;
+  /** Whether a PDF has other files inside, which are not read. A masked copy has none. */
+  attached: boolean;
   count: number;
   /** A page with the values painted over, at the size it is saved at. `extra`: places painted by hand. */
   paint(page: number, spans: readonly MaskedSpan[], extra?: readonly PageBox[]): Promise<HTMLCanvasElement>;
@@ -94,6 +100,8 @@ async function openPicture(file: DocumentFile, type: string, tools: PagesTools):
   return {
     kind: 'image',
     text: found.text,
+    hidden: '',
+    attached: false,
     count: 1,
     paint,
     async save(spans, extra = []) {
@@ -204,11 +212,16 @@ async function openPdf(file: DocumentFile, tools: PagesTools): Promise<Pages> {
       // Broken, or it asks for a password
       throw new UnreadableFile('broken');
     });
-    if (pdf.numPages > MAX_PAGES) throw new UnreadableFile('too-big');
+    if (pdf.numPages > (tools.maxPages ?? MAX_PAGES)) throw new UnreadableFile('too-big');
     const pages: Row[][] = [];
+    const { info } = (await pdf.getMetadata()) as { info: Record<string, unknown> };
+    const hidden = [`제목: ${info.Title ?? ''}`, `작성자: ${info.Author ?? ''}`, `주제: ${info.Subject ?? ''}`, `키워드: ${info.Keywords ?? ''}`].filter((line) => !line.endsWith(': '));
+    const attached = !!(await pdf.getAttachments());
     for (let i = 0; i < pdf.numPages; i++) {
       const page = await pdf.getPage(i + 1);
       pages.push(await readPage(page, (done, total) => tools.progress?.({ page: i, pages: pdf!.numPages, done, total }), tools));
+      for (const note of (await page.getAnnotations()) as { titleObj?: { str?: string }; contentsObj?: { str?: string }; unsafeUrl?: string }[])
+        hidden.push(note.titleObj?.str ?? '', note.contentsObj?.str ?? '', note.unsafeUrl?.replace(/^(mailto|tel):/i, '') ?? '');
       page.cleanup();
     }
     const found = joinRows(pages);
@@ -223,6 +236,8 @@ async function openPdf(file: DocumentFile, tools: PagesTools): Promise<Pages> {
     return {
       kind: 'pdf',
       text: found.text,
+      hidden: hidden.filter(Boolean).join('\n'),
+      attached,
       count: open.numPages,
       paint,
       async save(spans, extra = [], progress) {

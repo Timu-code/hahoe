@@ -1,3 +1,20 @@
+const blobs = new Map<string, Promise<string>>();
+
+/** The blob address of a script of this page, made once however often it is started */
+export function blobOf(src: string): Promise<string> {
+  let blob = blobs.get(src);
+  if (!blob) {
+    blob = fetch(src).then(async (res) => {
+      if (!res.ok) throw new Error(`Could not load ${src} (HTTP ${res.status})`);
+      return URL.createObjectURL(new Blob([await res.text()], { type: 'text/javascript' }));
+    });
+    blobs.set(src, blob);
+    // The next start tries again
+    blob.catch(() => blobs.delete(src));
+  }
+  return blob;
+}
+
 /**
  * Start a worker of this page inside a blob URL. `url` is its address as Vite gives it (?worker&url).
  * A worker loaded from its own URL takes its CSP from its HTTP response, and GitHub Pages sends none:
@@ -12,14 +29,10 @@
  */
 export async function startWorker(url: string, name: string): Promise<Worker> {
   const src = new URL(url, document.baseURI).href;
-  let code = `import ${JSON.stringify(src)};\n`;
-  if (import.meta.env.PROD) {
-    const res = await fetch(src);
-    if (!res.ok) throw new Error(`Could not load the ${name} worker (HTTP ${res.status})`);
-    code = await res.text();
-  }
-  const blob = new Blob([code], { type: 'text/javascript' });
-  return new Worker(URL.createObjectURL(blob), { type: 'module', name: `hahoe-${name}` });
+  const blob = import.meta.env.PROD
+    ? await blobOf(src)
+    : URL.createObjectURL(new Blob([`import ${JSON.stringify(src)};\n`], { type: 'text/javascript' }));
+  return new Worker(blob, { type: 'module', name: `hahoe-${name}` });
 }
 
 /** ONNX Runtime starts each thread as `new Worker(address of this script)`: give it the script itself instead */

@@ -1,11 +1,13 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { textFromFile } from '@hahoe/files';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
 import { clickInPreview, drop, expect, openPanel, openSettings, previewText, received, seen, serveSites, test, toastText } from './fixtures';
 
-/** One white pixel */
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC', 'base64');
+/** One pixel in a format Hahoe does not read */
+const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const text = (file: { name: string; bytes: Uint8Array<ArrayBuffer> }) => textFromFile(file).then((r) => r.text);
 const filesGot = (page: import('@playwright/test').Page) => page.evaluate(() => window.files.length);
 const drags = (page: import('@playwright/test').Page) => page.evaluate(() => window.drags);
@@ -82,15 +84,15 @@ test('drops masked files dropped into the Claude upload dialog back into it, as 
 
 test('masks files picked with the site file picker, and lets those it cannot read through with a warning', async ({ page }, testInfo) => {
   await page.goto(SITES[1]!.home);
-  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678', '점.png': PNG }));
+  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678', '점.gif': GIF }));
   const [masked, image] = await received(page, 2);
   expect(masked!.name).toBe('고객 (가림).txt');
   expect(new TextDecoder().decode(masked!.bytes)).toBe('연락처 [전화1]');
-  expect(image!.name).toBe('점.png');
-  expect(Buffer.from(image!.bytes).equals(PNG)).toBe(true);
-  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: 점.png');
+  expect(image!.name).toBe('점.gif');
+  expect(Buffer.from(image!.bytes).equals(GIF)).toBe(true);
+  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: 점.gif');
   // The input holds the masked copy, so the page never reads the original from it
-  expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => [...i.files!].map((f) => f.name))).toEqual(['고객 (가림).txt', '점.png']);
+  expect(await page.locator('#upload').evaluate((i: HTMLInputElement) => [...i.files!].map((f) => f.name))).toEqual(['고객 (가림).txt', '점.gif']);
 
   // A picker opened from an input the page never put in it
   const chooser = page.waitForEvent('filechooser');
@@ -119,7 +121,7 @@ test('leaves a file input the page took back as its picker opened where the page
 
 test('uploads none of the files when one it should mask cannot be read', async ({ page }, testInfo) => {
   await page.goto(SITES[2]!.home);
-  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '깨진.docx': 'PK\x03\x04 not a zip', '점.png': PNG }));
+  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '깨진.docx': 'PK\x03\x04 not a zip', '점.gif': GIF }));
   await expect.poll(() => toastText(page)).toContain('파일을 가리지 못해서 올리지 않았습니다');
   expect(await toastText(page)).toContain('(깨진.docx)');
   expect(await filesGot(page)).toBe(0);
@@ -165,4 +167,105 @@ test('shows uploaded files masked first when previews are on, and uploads them o
   await clickInPreview(page, '올리기');
   const [file] = await received(page, 1);
   expect(new TextDecoder().decode(file!.bytes)).toBe('연락처 [전화1]');
+});
+
+/** A drop takes whole paths only */
+const PICTURE = resolve('e2e/fixtures/inquiry.png');
+/** The size of a picture, and how many of its pixels are red like the personal data in the fixture */
+const ofPage = (page: import('@playwright/test').Page, bytes: Uint8Array) =>
+  page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(data)]));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const { data: pixels } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    let red = 0;
+    for (let i = 0; i < pixels.length; i += 4) if (pixels[i]! > 170 && pixels[i + 1]! < 80 && pixels[i + 2]! < 80) red++;
+    return { width: bitmap.width, height: bitmap.height, red };
+  }, [...bytes]);
+
+test('paints over the personal data in a picture before the site gets it', async ({ page }) => {
+  await page.goto(SITES[0]!.home);
+  // Its personal data is in red
+  const original = await readFile('e2e/fixtures/inquiry.png');
+  expect((await ofPage(page, original)).red).toBeGreaterThan(300);
+  await drop(page, '#editor', '', [PICTURE]);
+  const [file] = await received(page, 1);
+  expect(file!.name).toBe('inquiry (가림).png');
+  expect(await ofPage(page, file!.bytes)).toEqual({ width: 560, height: 280, red: 0 });
+  await expect.poll(() => toastText(page)).toContain('파일 1개에서 개인정보 2곳을 가려 올렸습니다');
+  expect(await toastText(page)).toContain('그림과 PDF의 글자는 잘못 읽을 수 있으니');
+});
+
+/** A PDF and the text of each of its pages */
+async function open(bytes: Uint8Array) {
+  const doc = await getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
+  const text: string[] = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const { items } = await (await doc.getPage(n)).getTextContent();
+    text.push(items.map((i) => ('str' in i ? i.str : '')).join(''));
+  }
+  return { doc, text };
+}
+
+test('gives the site a PDF with its values painted over and gone from its text', async ({ page }) => {
+  await page.goto(SITES[1]!.home);
+  await page.locator('#upload').setInputFiles(['e2e/fixtures/inquiry.pdf']);
+  const [file] = await received(page, 1);
+  expect(file!.name).toBe('inquiry (가림).pdf');
+  const { doc, text: pages } = await open(file!.bytes);
+  await doc.loadingTask.destroy();
+  expect(pages[0]).toContain('고객 연락처는 [전화1]입니다.');
+  expect(pages[1]).toContain('둘째 쪽 메모: [전화');
+  expect(pages.join('')).not.toMatch(/1234|345-|9876|example/);
+});
+
+test('shows a masked picture in the preview, and uploads it only on a yes', async ({ context, page, extensionId }) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel);
+  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await page.goto(SITES[0]!.home);
+  await drop(page, '#editor', '', [PICTURE]);
+  await expect.poll(() => previewText(page), { timeout: 30_000 }).toContain('[전화1]');
+  expect(await filesGot(page)).toBe(0);
+  await clickInPreview(page, '올리기');
+  const [file] = await received(page, 1);
+  expect((await ofPage(page, file!.bytes)).red).toBe(0);
+});
+
+/** A page that says only "Weekly report", with a comment on it and whose name the file carries */
+function pdfWith(comment: string, author: string) {
+  const utf16 = (text: string) => `<FEFF${[...text].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('')}>`;
+  const draw = 'BT /F 24 Tf 40 120 Td (Weekly report) Tj ET';
+  return Buffer.from(`%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Count 1 /Kids [3 0 R] >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources << /Font << /F 5 0 R >> >> /Annots [6 0 R] >> endobj
+4 0 obj << /Length ${draw.length} >> stream
+${draw}
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+6 0 obj << /Type /Annot /Subtype /Text /Rect [10 10 30 30] /F 2 /Contents ${utf16(comment)} >> endobj
+7 0 obj << /Author ${utf16(author)} >> endobj
+trailer << /Size 8 /Root 1 0 R /Info 7 0 R >>
+%%EOF
+`);
+}
+
+test('leaves out what a PDF holds but shows on no page, and lets one with nothing to mask through as it is', async ({ page }, testInfo) => {
+  await page.goto(SITES[1]!.home);
+  const plain = pdfWith('Looks good', 'Team');
+  const [first, second] = await onDisk(testInfo, { 'note.pdf': pdfWith('담당자 010-1234-5678', 'Team'), 'plain.pdf': plain });
+  await page.locator('#upload').setInputFiles([first!]);
+  const [noted] = await received(page, 1);
+  expect(noted!.name).toBe('note (가림).pdf');
+  const { doc, text } = await open(noted!.bytes);
+  expect(text[0]).toContain('Weekly report');
+  expect(await (await doc.getPage(1)).getAnnotations()).toEqual([]);
+  await doc.loadingTask.destroy();
+  await page.locator('#upload').setInputFiles([second!]);
+  const [, same] = await received(page, 2);
+  expect(same!.name).toBe('plain.pdf');
+  expect(Buffer.from(same!.bytes).equals(plain)).toBe(true);
 });

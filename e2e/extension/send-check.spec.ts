@@ -211,6 +211,9 @@ test('a message changed and sent again during a check is checked next', async ({
   await page.keyboard.type(' 세 줄로요.');
   await page.keyboard.press('Enter');
   await expect.poll(() => toastText(page)).toContain('고친 글을 이어서 확인하고 있습니다');
+  // The notice of a check that takes long does not come over it
+  await page.waitForTimeout(500);
+  expect(await toastText(page)).toContain('고친 글을 이어서 확인하고 있습니다');
   expect(await sent(page)).toEqual([]);
   await letGo(context);
   await expect.poll(() => sent(page)).toEqual(['회의록을 줄여 주세요. 세 줄로요.']);

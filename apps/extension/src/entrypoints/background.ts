@@ -6,7 +6,7 @@ import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
-import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type Request, type Requests } from '../lib/messages';
+import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type PagesAnswer, type Request, type Requests } from '../lib/messages';
 import { markRanges } from '../lib/marks';
 import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
@@ -15,7 +15,8 @@ const OFFSCREEN = 'offscreen.html';
 /** Where WXT puts src/entrypoints/ai.content.ts and ai-clipboard.content.ts. PublicPath fails the type check if they move. */
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
 const CLIPBOARD_SCRIPT = '/content-scripts/ai-clipboard.js' satisfies PublicPath;
-const KINDS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'detect', 'paste', 'check', 'restore', 'commit', 'reset']);
+/** Every kind of request, as a record so that the type check misses none */
+const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, paste: 0, check: 0, restore: 0, commit: 0, reset: 0, pages: 0 } satisfies Record<keyof Requests, 0>));
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -47,7 +48,7 @@ async function ensureOffscreen(): Promise<void> {
     .createDocument({
       url,
       reasons: ['WORKERS'],
-      justification: 'Runs the personal data detection model in a worker for the side panel and for pasting on AI sites.',
+      justification: 'Runs the personal data detection model in a worker for the side panel and for pasting on AI sites, and reads uploaded pictures and PDFs.',
     })
     .finally(() => (creating = null));
   await creating;
@@ -157,6 +158,8 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
       const spans = found.spans.filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
       return { spans, model: found.model };
     }
+    case 'pages':
+      return viaOffscreen<PagesAnswer>({ target: 'offscreen', type: 'pages', id: req.id, step: req.step });
     case 'restore': {
       const session = await store.getMapping();
       const r = restore(req.text, session);

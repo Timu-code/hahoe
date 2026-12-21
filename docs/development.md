@@ -8,7 +8,7 @@ Node.js 22.12 이상이 필요하다.
 git clone https://github.com/Timu-code/hahoe.git
 cd hahoe
 npm install
-npm run fetch-model       # 탐지 모델과 WASM 실행 파일 받기 (처음 한 번)
+npm run fetch-model       # 모델, WASM 실행 파일, PDF.js 파일 받기 (처음 한 번)
 npm run dev               # 데모: http://localhost:5173
 npm run build:extension   # 확장: apps/extension/.output/chrome-mv3
 ```
@@ -59,14 +59,14 @@ npx playwright install --no-shell chromium
 ```
 packages/core/   엔진: 겹침 정리, 규칙·사전 탐지기, 가리기·되돌리기 (언어를 모른다)
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
-packages/files/  문서 파일: DOCX·HWPX·텍스트 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기
+packages/files/  파일: DOCX·HWPX·텍스트·PDF·그림 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
 apps/desktop/    윈도우 프로그램 (Tauri 2, Rust): 단축키, 클립보드, 트레이, 알림. 창은 apps/web의 페이지
 train/           탐지 모델 미세조정: 데이터 준비, 학습, ONNX 변환 (train/README.md)
 e2e/             Playwright 테스트
 eval/            평가 세트, 채점, 결과
-scripts/         fetch-model.mjs: 탐지 모델과 WASM 실행 파일 받기, app-icons.mjs: 아이콘 그리기
+scripts/         fetch-model.mjs: 모델, WASM 실행 파일, PDF.js 파일 받기, app-icons.mjs: 아이콘 그리기
 docs/            문서, assets/에 로고와 README 그림
 ```
 
@@ -113,11 +113,18 @@ docs/            문서, assets/에 로고와 README 그림
 모두 `packages/files/src/`에 있다.
 
 - **열기:** `documents.ts`가 DOCX와 HWPX의 zip을 `DecompressionStream`으로 풀고 XML에서 글만 모은다.\
-  글자마다 XML의 어느 곳에서 왔는지 적어 둔다. HWP, PDF, 예전 DOC는 여는 방법만 안내한다.
+  글자마다 XML의 어느 곳에서 왔는지 적어 둔다. HWP와 예전 DOC는 여는 방법만 안내한다.
 - **가린 사본 저장:** `masked-file.ts`가 적어 둔 곳의 글만 자리표시자로 바꾸고, 필드 코드·링크·차트 속 값도 가린다.\
   글에 없는 메일·전화 링크 주소는 지우고, 차트는 그대로 둔 개체로 센다.\
   문서 속성, 메모, 변경 추적, 첫 쪽 미리 보기, 대체 텍스트는 비우거나 뺀다.\
   `zip.ts`가 다시 묶을 때 바꾸지 않은 항목은 압축된 그대로 옮긴다.
+- **그림과 PDF 열기:** `pages.ts`가 연다. 이런 파일을 처음 열 때만 PDF.js, 글자 읽는 모델과 함께 불러온다.\
+  `ocr.ts`는 PP-OCR 모델 두 개로 줄을 찾아 읽고, 글자마다 그림의 어느 곳에 있는지 적어 둔다.\
+  PDF는 들어 있는 글을 먼저 쓰고, 스캔이나 입력 칸처럼 그 글이 덮지 않는 줄만 쪽 그림에서 읽는다.\
+  쪽마다 줄 찾기는 하므로 글만 있는 PDF도 한 쪽에 1초쯤 걸린다.
+- **그림과 PDF 가리기:** 값의 자리를 칠할 때 양 끝을 글자 사이 빈 곳까지 넓혀 획이 남지 않게 한다.\
+  PDF는 `pdf-writer.ts`가 새로 쓴다. 쪽마다 칠한 그림을 넣고, 가린 글을 보이지 않게 겹친다.\
+  확장에서는 콘텐츠 스크립트가 파일을 조각내 넘기고, offscreen 문서(`offscreen/pages.ts`)가 읽고 칠한다.
 - **되돌리기:** AI가 만든 파일에는 적어 둔 곳이 없어, `restored-file.ts`가 XML을 모두 훑는다.\
   문단의 글 조각을 이어 자리표시자를 찾고(`restorations`), 원래 값은 첫 조각에 넣고 나머지는 지운다.\
   링크 주소 같은 속성 값도 되돌리고, 텍스트 파일은 HTML, XML, JSON, CSV에 맞게 이스케이프한다.

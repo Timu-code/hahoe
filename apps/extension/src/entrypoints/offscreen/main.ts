@@ -80,7 +80,9 @@ serve(
   async (msg) => {
     busy++;
     try {
-      return msg.type === 'status' ? { model: state } : await detect(msg);
+      if (msg.type === 'status') return { model: state };
+      if (msg.type === 'pages') return await (await import('./pages')).handlePages(msg.id, msg.step);
+      return await detect(msg);
     } finally {
       busy--;
       stillNeeded();

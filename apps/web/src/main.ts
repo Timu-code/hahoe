@@ -190,7 +190,8 @@ let stopReturning = () => {};
 let opened: (DocumentFile & { text: string; pages?: Pages; painted?: PageBox[] }) | null = null;
 
 function setOpened(file: typeof opened) {
-  opened?.pages?.close();
+  // One being saved is closed once that is done
+  if (!saving) opened?.pages?.close();
   opened = file;
 }
 /** A masked copy of it is being made */
@@ -1283,20 +1284,23 @@ async function saveMaskedFile() {
   const text = scanned;
   const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes });
   const begun = starts;
-  const { pages } = opened;
+  const file = opened;
+  const { pages } = file;
   saving = true;
   syncButtons();
   try {
     if (pages) {
       // Reading a picture can go wrong, so the user looks at what goes out, and paints over what was missed
-      opened.painted ??= [];
-      if (!(await reviewPages(pages, masked, opened.painted))) return;
+      file.painted ??= [];
+      if (!(await reviewPages(pages, masked, file.painted))) return;
     }
-    const file = await (pages ? pages.save(masked, opened.painted) : maskFile(opened, text, masked));
+    const copy = await (pages ? pages.save(masked, file.painted) : maskFile(file, text, masked));
     if (begun !== starts) return;
+    // The placeholders at hand are those of the new text by now, and the mapping would miss this file's
+    if (opened !== file || els.source.value !== file.text) return noteFile('저장하는 사이에 글이 바뀌어 앞 파일은 저장하지 않았습니다.', true);
     commitSession();
-    download(file);
-    const kept = keptAsIs(file);
+    download(copy);
+    const kept = keptAsIs(copy);
     if (kept) noteFile(`가린 파일을 저장했습니다. ${kept}는 그대로 들어 있어 그 안의 개인정보는 가리지 못했습니다. 보내기 전에 확인하세요.`, true);
     else noteFile(`가린 파일을 저장했습니다. ${app ? 'AI 앱에' : 'AI 채팅에'} 이\u00a0파일을 올리세요.`);
   } catch (err) {
@@ -1305,6 +1309,8 @@ async function saveMaskedFile() {
     else noteFile('파일을 저장하지 못했습니다. 가린 글을 복사해 쓰세요.', true);
   } finally {
     saving = false;
+    // Another file was opened meanwhile, which left this one open for the save
+    if (opened !== file) pages?.close();
     syncButtons();
   }
 }
