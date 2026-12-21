@@ -1,5 +1,5 @@
 name: 버그 알리기
-description: 데모 페이지, 설치한 앱, 크롬 확장이 멈추거나 가리기·되돌리기·복사 등이 제대로 되지 않을 때
+description: 데모 페이지, 설치한 앱, 크롬 확장, 윈도우 프로그램이 멈추거나 가리기·되돌리기·복사 등이 제대로 되지 않을 때
 labels: [bug]
 body:
   - type: markdown
@@ -26,6 +26,8 @@ body:
         - 크롬 확장, AI 사이트에서 보내기 전 확인
         - 크롬 확장, AI 사이트에서 복사
         - 크롬 확장, AI 사이트에서 원래 값 보기
+        - 윈도우 프로그램의 단축키와 창
+        - 윈도우 프로그램의 설치, 업데이트, 삭제
         - 그 밖에, 잘 모르겠음
     validations:
       required: true
@@ -60,7 +62,7 @@ body:
     id: browser
     attributes:
       label: 브라우저와 운영체제
-      description: 확장이라면 Hahoe 버전도 적어 주세요. chrome://extensions 에서 Hahoe의 "세부정보"를 누르면 보입니다. 버전을 모르면 이름만 적어도 됩니다.
+      description: 확장이라면 Hahoe 버전도 적어 주세요. chrome://extensions 에서 Hahoe의 "세부정보"를 누르면, 윈도우 프로그램은 설정 아래쪽에 보입니다. 버전을 모르면 이름만 적어도 됩니다.
       placeholder: 예) Chrome, Windows 11, Hahoe 0.6.0
     validations:
       required: true
