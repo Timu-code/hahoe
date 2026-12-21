@@ -44,7 +44,7 @@ export default defineConfig({
       manifest: {
         name: 'Hahoe 하회',
         short_name: 'Hahoe',
-        description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
+        description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.',
         lang: 'ko',
         start_url: './',
         scope: './',

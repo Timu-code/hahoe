@@ -7,7 +7,7 @@
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![탐지 모델](https://img.shields.io/badge/%ED%83%90%EC%A7%80%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고,<br>답변은 원래대로 되돌린다.**
+**AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고,<br>답변은 조사까지 맞춰 되돌린다.**
 
 **[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [동작 원리](docs/how-it-works.md) · [평가](docs/evaluation.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
 
