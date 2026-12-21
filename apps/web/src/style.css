@@ -2030,6 +2030,11 @@ input[type='text'] {
   display: none;
 }
 
+/* The window of the Windows program (src/desktop.ts): the tool alone, without what introduces the page */
+:root[data-desktop] :is(.web-only, .top nav, .scene, .particles, footer) {
+  display: none;
+}
+
 :root[data-app] body {
   max-width: 640px;
   margin: 0 auto;

@@ -32,10 +32,10 @@ export const isAppScreen = () => document.documentElement.hasAttribute('data-app
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-/** Puts the app's wording in, where it differs: the app has no tab and no developer tools */
-function useAppWording() {
+/** Puts the app's wording in, where it differs: the app has no tab and no developer tools. The Windows program stays on when its window closes. */
+export function useAppWording(program = false) {
   for (const el of document.querySelectorAll<HTMLElement>('[data-app-text]')) {
-    el.textContent = el.dataset.appText!;
+    el.textContent = (program && el.dataset.programText) || el.dataset.appText!;
   }
 }
 

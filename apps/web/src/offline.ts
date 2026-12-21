@@ -3,17 +3,18 @@
  * the page when it installs, and the NER model and the WASM runtime the first time the page loads them,
  * so the page opens without a network after the first visit.
  */
+import { desktop } from './desktop';
 
 /**
  * Register the service worker and resolve true once it controls this page.
  *
  * On the first visit this waits until the service worker has saved the page and taken over, so the
  * model the page loads next goes through it and is saved.
- * Resolves false when no service worker will control the page: in dev, without browser support,
+ * Resolves false when no service worker will control the page: in the Windows program, in dev, without browser support,
  * when the install fails, or after a hard reload that bypasses the service worker.
  */
 export async function offlineReady(): Promise<boolean> {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return false;
+  if (desktop || !import.meta.env.PROD || !('serviceWorker' in navigator)) return false;
   const sw = navigator.serviceWorker;
   try {
     const reg = await sw.register('./sw.js', { scope: './' });

@@ -32,10 +32,11 @@ import {
   TYPE_GROUPS,
   TYPE_HINTS,
 } from '@hahoe/ko';
-import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
+import { isAppScreen, setUpAppScreen, setUpSheet, useAppWording } from './app-screen';
+import { desktop, hearShortcuts } from './desktop';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
-import { loadModelDetector } from './model-client';
+import { loadModelDetector, type PageModel } from './model-client';
 import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
 import { offlineReady } from './offline';
 import { setUpScenes } from './scenes';
@@ -105,7 +106,7 @@ const app = isAppScreen()
     })
   : null;
 /** Where the data stays, in the words of a page or of an app */
-const here = app ? '이\u00a0기기' : '이\u00a0브라우저';
+const here = desktop ? '이\u00a0PC' : app ? '이\u00a0기기' : '이\u00a0브라우저';
 
 const EXAMPLE = `김철수 고객님(010-1234-5678)께 보낼 환불 안내 메일을 써 줘.
 주문일은 3월 12일, 환불 계좌는 국민은행 123456-78-901234.
@@ -117,11 +118,12 @@ const exampleNames: Detector = {
 };
 
 const rules = createKoRuleDetector();
-let model: Detector | null = null;
+let model: PageModel | null = null;
 /** Names, addresses and other free-form data are only found while the model is on and ready. */
 let modelState: 'loading' | 'ready' | 'failed' | 'off' = 'loading';
 /** Stops the model that is loading or running */
 let modelStop: AbortController | null = null;
+let modelLoading: Promise<void> = Promise.resolve();
 
 /** The text panel is a box to write in, or shows the text with its values masked */
 let editing = true;
@@ -878,7 +880,7 @@ async function loadModel() {
     const offline = await offlineReady();
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
     // total, and without a service worker that downloads the model twice.
-    const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline }, stop.signal);
+    const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline && !desktop, blobThreads: desktop }, stop.signal);
     model = loaded;
     modelState = 'ready';
     setStatus('탐지 모델 준비됨', `전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 ${here} 안에서 처리합니다.`, 'ready');
@@ -912,7 +914,7 @@ els.useModel.addEventListener('change', () => {
   }
   syncModelHint();
   syncOptions();
-  if (on) void loadModel();
+  if (on) modelLoading = loadModel();
   else stopModel();
 });
 
@@ -1281,7 +1283,7 @@ new MutationObserver(syncThemeButton).observe(root, { attributes: true, attribut
 syncThemeButton();
 
 setUpSheet(byId<HTMLDialogElement>('settings-sheet'), byId('open-settings'));
-if (!app) setUpScenes();
+if (!app && !desktop) setUpScenes();
 offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
 buildTypeOptions();
 els.useModel.checked = modelSwitchOn();
@@ -1308,14 +1310,43 @@ function firstVisit(): boolean {
 
 const fromShare = location.hash === '#shared';
 render();
-if (els.useModel.checked) void loadModel();
+if (els.useModel.checked) modelLoading = loadModel();
 else {
   // Still register the service worker, so the page opens offline
   void offlineReady();
   stopModel();
 }
 // A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
-if (!app && !fromShare && firstVisit()) takeText(EXAMPLE);
+if (!app && !desktop && !fromShare && firstVisit()) takeText(EXAMPLE);
+if (desktop) {
+  document.documentElement.dataset.desktop = '';
+  useAppWording(true);
+  void hearShortcuts({
+    async mask(text) {
+      // Pressed right after the program opened: the names would be missed without the model
+      await modelLoading;
+      const found = await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]);
+      const session = committed.clone();
+      const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
+      committed = session;
+      saveMapping(committed.toMapping());
+      // The text on screen may have given a number away that is now taken
+      render();
+      return { text: result.masked, found: result.spans.length, rulesOnly: !model };
+    },
+    restore(text) {
+      const { found, unknown } = restorations(text, committed);
+      let restored = '';
+      let pos = 0;
+      for (const r of found) {
+        restored += text.slice(pos, r.start) + r.text;
+        pos = r.end;
+      }
+      return { text: restored + text.slice(pos), found: found.length, left: unknown.length };
+    },
+    startOver: () => els.reset.click(),
+  });
+}
 // Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
 // text is masked, and the page shows the result and its copy button.
 void sharedText().then(async (text) => {

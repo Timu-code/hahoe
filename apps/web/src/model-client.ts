@@ -27,12 +27,17 @@ async function startModelWorker(): Promise<Worker> {
   return new Worker(URL.createObjectURL(blob), { type: 'module', name: 'hahoe-model' });
 }
 
+/** The model for the page, and for the shortcuts of the Windows program, whose text must be scanned whole or not at all */
+export interface PageModel extends Detector {
+  forShortcut: Detector;
+}
+
 /**
  * Load the NER model in a worker and return a detector that forwards to it.
  * Aborting the signal stops the worker, whether it is still loading or already running, and frees its memory.
  * A detection still running then never settles; main.ts has moved on to a newer one by then.
  */
-export async function loadModelDetector(opts: InitOptions, signal: AbortSignal): Promise<Detector> {
+export async function loadModelDetector(opts: InitOptions, signal: AbortSignal): Promise<PageModel> {
   const worker = await startModelWorker();
   const failed = new Promise<never>((_, reject) => {
     worker.addEventListener('error', (e) => reject(new Error(e.message || 'The model worker failed to start')), {
@@ -49,10 +54,18 @@ export async function loadModelDetector(opts: InitOptions, signal: AbortSignal):
   failed.catch(() => {});
   const api = wrap<ModelWorkerApi>(worker);
   await Promise.race([api.init(opts), failed]);
+  const kind = { name: 'hahoe-ko-pii-ner', source: 'model' } as const;
   return {
-    name: 'hahoe-ko-pii-ner',
-    source: 'model',
+    ...kind,
     // null means a newer text replaced this one; main.ts drops that result anyway
-    detect: async (text) => (await api.detect(text)) ?? [],
+    detect: async (text) => (await api.detect(text, 'page')) ?? [],
+    forShortcut: {
+      ...kind,
+      detect: async (text) => {
+        const spans = await api.detect(text, 'shortcut');
+        if (!spans) throw new Error('A newer shortcut took over');
+        return spans;
+      },
+    },
   };
 }
