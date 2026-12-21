@@ -1,0 +1,88 @@
+# Build the Windows program and test its installer. On a release, attach the program to it: install.ps1
+# looks for a file of this name and checks it against the SHA-256 that GitHub gives for it.
+# Actions are pinned to a commit, as in ci.yml.
+name: Windows
+
+on:
+  pull_request:
+    paths: ['apps/desktop/**', 'install.ps1', '.github/workflows/windows.yml']
+  release:
+    types: [published]
+  # Again for a release whose build failed
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to attach the program to
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check that the program carries the version of the release
+        # The installer compares the two to tell whether there is an update
+        if: env.TAG != ''
+        shell: bash
+        run: test "v$(sed -n 's/^version = "\(.*\)"/\1/p' apps/desktop/src-tauri/Cargo.toml)" = "$TAG"
+      - name: Install
+        run: npm ci
+      - name: Fetch the NER model and WASM runtime
+        run: npm run fetch-model
+        env:
+          # For the model copy on this repository's releases (see ci.yml)
+          GH_TOKEN: ${{ github.token }}
+      - name: Test the program
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Build
+        working-directory: apps/desktop
+        run: npx tauri build --no-bundle -- --locked
+      - name: Test the installer in Windows PowerShell
+        run: node apps/desktop/test/install.mjs
+      - name: Test the installer in PowerShell 7
+        run: node apps/desktop/test/install.mjs
+        env:
+          SHELL_UNDER_TEST: pwsh.exe
+      - name: Name the program for the release
+        if: env.TAG != ''
+        run: Copy-Item apps/desktop/src-tauri/target/release/hahoe-desktop.exe Hahoe-windows-x64.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.TAG != ''
+        with:
+          name: program
+          path: Hahoe-windows-x64.exe
+          retention-days: 1
+
+  # Apart from the build, so only this step can write to the releases
+  attach:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: program
+      # Fails when the release has the program already: people may have installed that one
+      - run: gh release upload "$TAG" Hahoe-windows-x64.exe --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

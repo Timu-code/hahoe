@@ -62,6 +62,7 @@ packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지
 packages/files/  문서 파일: DOCX·HWPX·텍스트 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
+apps/desktop/    윈도우 프로그램 (Tauri 2, Rust): 단축키, 클립보드, 트레이, 알림. 창은 apps/web의 페이지
 train/           탐지 모델 미세조정: 데이터 준비, 학습, ONNX 변환 (train/README.md)
 e2e/             Playwright 테스트
 eval/            평가 세트, 채점, 결과
@@ -165,6 +166,52 @@ AI 사이트에서 도는 스크립트는 `warmup`, `paste`, `check`, `restore` 
 - **먼저 열려 있던 탭:** 나중에 넣은 스크립트는 사이트보다 늦어서, 붙여넣기를 막고 새로고침하라고 알린다.\
   `ai-clipboard.content.ts`는 감싼 함수에 표시를 남겨 옛 버전과 겹쳐 감싸지 않는다.\
   감싸는 방식을 바꾸면 표시 이름도 바꾼다.
+
+</details>
+
+## 윈도우 프로그램
+
+`apps/desktop/`은 [Tauri 2](https://tauri.app)로 만들었다. 창에는 `apps/web`의 배포본이 그대로 들어간다.\
+[Rust](https://rustup.rs)와 Visual Studio의 C++ 빌드 도구가 필요하다.
+
+```
+cd apps/desktop
+npx tauri build --debug --no-bundle    # src-tauri/target/debug/hahoe-desktop.exe
+npx tauri build --no-bundle            # 배포용: src-tauri/target/release/hahoe-desktop.exe
+cargo test --manifest-path src-tauri/Cargo.toml
+node test/install.mjs                  # 설치 도구 시험 (배포용 실행 파일을 만든 뒤)
+```
+
+<details>
+<summary><b>단축키와 클립보드</b>: 붙여넣고 원래 클립보드 돌려주기</summary>
+
+- **흐름:** 단축키를 누르면 Rust가 클립보드 글을 페이지에 넘기고, 페이지가 가린 글을 돌려주면 Ctrl+V를 대신 누른다.\
+  페이지 쪽은 `apps/web/src/desktop.ts`, Rust 쪽은 `src/main.rs`의 `paste`다.
+- **클립보드 돌려주기:** 가린 글은 지연 렌더링으로 올려, 다른 프로그램이 읽은 때를 안다(`src/clipboard.rs`).\
+  읽은 뒤에만 원래 내용을 돌려주므로 느린 프로그램에도 원문이 붙지 않는다. 읽지 않으면 가린 글을 남기고 알린다.
+- **클립보드 기록:** 가린 글과 돌려준 내용은 윈도우의 클립보드 기록(Win+V)과 기기 간 동기화에서 빠진다.
+- **대응표:** 붙여넣기에 실패하면 그 글의 값을 대응표에서 다시 뺀다. 그래서 붙여넣기는 하나씩 차례로 처리한다.
+
+</details>
+
+<details>
+<summary><b>창과 알림</b>: 제목 표시줄, 실행 옵션</summary>
+
+- **제목 표시줄:** 윈도우의 것을 쓰지 않고 페이지 머리글이 대신한다(`apps/web/src/program-screen.ts`).
+- **알림:** `src/notice.html`. 원래 값은 넣지 않는다.
+- **실행 옵션:** `--hidden`은 창 없이 켜고, `--quit`은 켜져 있는 프로그램을 끝내고, `--check`는 켜지는지만 보고 끝난다.
+
+</details>
+
+<details>
+<summary><b>설치 도구</b>: <code>irm … | iex</code>로 여는 메뉴</summary>
+
+- **파일:** 저장소 맨 위의 `install.ps1`. `main`에 병합하면 바로 쓰인다.\
+  첫 글자 앞에 BOM을 넣지 않는다. `iex`가 명령의 일부로 읽는다.
+- **받는 곳:** 릴리스에 붙은 `Hahoe-windows-x64.exe`를 받고, GitHub가 알려 주는 SHA-256과 같을 때만 설치한다.\
+  릴리스를 공개하면 `.github/workflows/windows.yml`이 이 파일을 만들어 붙인다.
+- **설치하는 곳:** `%LOCALAPPDATA%\Programs\Hahoe`. 관리자 권한은 쓰지 않는다.
+- **시험:** 임시 폴더와 시험용 레지스트리 키에서 설치, 업데이트, 삭제를 해 본다.
 
 </details>
 

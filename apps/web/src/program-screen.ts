@@ -31,7 +31,7 @@ const KEYS_KEY = 'hahoe-shortcuts';
 const QUIET_KEY = 'hahoe-quiet';
 const OFF_KEY = 'hahoe-off';
 const CLOSED_KEY = 'hahoe-closed';
-const INSTALL = 'irm https://timu-code.github.io/hahoe/install.ps1 | iex';
+const INSTALL = 'irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex';
 const DEFAULT_KEYS: Shortcuts = { mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C' };
 /** Two of the three with a letter, a digit or a function key. One alone, such as Ctrl+C, belongs to every program. */
 const VALID = /^(?:Ctrl\+Alt\+(?:Shift\+)?|Ctrl\+Shift\+|Alt\+Shift\+)(?:[A-Z]|\d|F\d{1,2})$/;

@@ -318,7 +318,7 @@ test('starts with Windows once asked to, and hands out the command of the instal
   await expect(page.locator('#copy-install')).toHaveText('복사됨');
   expect(await asked(page)).toEqual([
     ['starts_with_windows', { on: true }],
-    ['copy', { text: 'irm https://timu-code.github.io/hahoe/install.ps1 | iex' }],
+    ['copy', { text: 'irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex' }],
   ]);
 });
 

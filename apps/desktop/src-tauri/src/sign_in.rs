@@ -1,5 +1,5 @@
 //! Starting with Windows: a value in the user's own Run key, the one the installer writes too
-//! (apps/web/public/install/menu.ps1).
+//! (install.ps1).
 
 use windows::{
     core::{w, HSTRING, PCWSTR},

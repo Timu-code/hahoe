@@ -342,7 +342,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-/// For the installer (apps/web/public/install/menu.ps1): ends the program that runs, as the tray does
+/// For the installer (install.ps1): ends the program that runs, as the tray does
 const QUIT: &str = "--quit";
 /// And whether this file starts at all on this PC
 const CHECK: &str = "--check";
