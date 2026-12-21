@@ -7,6 +7,8 @@
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![탐지 모델](https://img.shields.io/badge/%ED%83%90%EC%A7%80%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+한국어 · [English](README.en.md)
+
 **AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고,<br>답변은 조사까지 맞춰 되돌린다.**
 
 **[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [동작 원리](docs/how-it-works.md) · [평가](docs/evaluation.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
@@ -35,8 +37,10 @@ Hahoe(하회)는 안동 하회탈에서 따온 이름이다.\
   AI가 `[이름 1]`이나 `[NAME1]`처럼 바꿔 써도 알아본다.
 - **서버가 없다.** 찾기, 가리기, 되돌리기를 모두 브라우저 안에서 하고, 이용 통계도 모으지 않는다.
 - **이름과 주소도 찾는다.** 번호는 규칙이, 이름과 주소는 14.7MB짜리 [한국어 NER 모델](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)이 찾는다.
-- **파일도 된다.** DOCX, HWPX, 텍스트 파일은 가린 사본으로 바꾸고, AI가 만든 파일은 되돌린다.
+- **파일도 된다.** DOCX, HWPX, PDF, 그림, 텍스트 파일은 가린 사본으로 바꾸고, AI가 만든 문서 파일은 되돌린다.
 - **얼마나 놓치는지 공개한다.** 공개 데이터로 잰 [평가](#평가)와 틀린 곳을 함께 적는다.
+
+지금은 한국어 개인정보만 찾고, 화면도 한국어다. 앞으로 영어, 일본어 등의 탐지 모델과 화면을 더할 예정이다.
 
 ## 크롬 확장
 
@@ -45,7 +49,7 @@ ChatGPT, Claude, Gemini에 평소처럼 붙여넣고 답변을 복사하면 된�
 
 | 기능 | 하는 일 |
 |---|---|
-| 가리기 | 붙여넣는 글과 올리는 DOCX, HWPX, 텍스트 파일을 사이트에 닿기 전에 가린다 |
+| 가리기 | 붙여넣는 글과 올리는 DOCX, HWPX, PDF, 그림, 텍스트 파일을 사이트에 닿기 전에 가린다 |
 | 보내기 전 확인 | 직접 친 글에 개인정보가 있으면 보내기 전에 가려서 보낼지 묻는다 |
 | 복사 되돌리기 | 답변을 복사하면 자리표시자를 원래 값으로 바꿔 클립보드에 넣는다 |
 | 원래 값 보기 | 답변 속 자리표시자에 마우스를 올리거나 선택하면 원래 값을 말풍선으로 보여 준다 |

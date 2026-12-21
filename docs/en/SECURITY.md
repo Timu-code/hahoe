@@ -1,0 +1,44 @@
+# Security policy
+
+[한국어](../../SECURITY.md) · English
+
+Hahoe is built so that the original text and the mapping never leave the browser.\
+Please report anything that breaks this in private, not as a public issue.
+
+## How to report
+
+Use the [private report form](https://github.com/Timu-code/hahoe/security/advisories/new), or press **Report a vulnerability** in the repository's **Security** tab.\
+It uses GitHub's [private vulnerability reporting](https://docs.github.com/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability), and only you and the maintainer can see it.
+
+Leave out real personal data, and describe how to reproduce the problem with made-up values.
+
+## What counts as a security problem
+
+[How it works](how-it-works.md#the-mapping) says where the original text and the mapping are kept.
+
+### Demo page and installed app
+
+- The original text, the masked text or the mapping goes to another site.
+- The page's CSP can be bypassed to send a request outside.
+- The mapping or the original text stays in the browser after the tab is closed.
+- The mapping is written to disk.\
+  (It is in session storage only when "keep the mapping when switching apps" is on in the installed app.)
+- Another site can read the original text in this page.
+
+### Chrome extension
+
+- Automatic masking is on, and original text that was pasted or dropped reaches an AI site.
+- Automatic masking is on, and the original of an uploaded DOCX, HWPX, PDF, picture or text file reaches an AI site.\
+  A PDF in which nothing was found, and files Hahoe cannot read such as HWP and GIF, are uploaded as they are.
+- An AI site or another site can read the mapping or the restored original values.
+- The extension sends a request outside itself.
+- The mapping is written to disk. (Words to always mask are on disk only when "save on this device" is on.)
+
+Personal data that was missed, or text masked by mistake, is a matter of detection accuracy and not a security problem.\
+Report those with made-up values as a [detection issue](https://github.com/Timu-code/hahoe/issues/new?template=detection.yml).
+
+## Supported versions
+
+Only the [demo page](https://timu-code.github.io/hahoe/), the latest release and the latest version of the extension get fixes.
+
+This project is maintained by one person, so an answer may take a while.

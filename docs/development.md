@@ -1,5 +1,7 @@
 # 개발
 
+한국어 · [English](en/development.md)
+
 ## 받아서 돌리기
 
 Node.js 22.12 이상이 필요하다.
@@ -16,7 +18,7 @@ npm run build:extension   # 확장: apps/extension/.output/chrome-mv3
 만든 확장은 `chrome://extensions`의 개발자 모드에서 "압축해제된 확장 프로그램을 로드합니다"로 불러온다.
 
 - `npm run fetch-model`은 Hugging Face의 고정된 revision에서 모델을 받아 SHA-256으로 확인한다.\
-  받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-hahoe-ko-pii-ner-38ce904)에 올려 둔 같은 파일을 받는다.
+  탐지 모델을 받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-hahoe-ko-pii-ner-38ce904)에 올려 둔 같은 파일을 받는다.
 - Linux(x64)에서는 `ONNXRUNTIME_NODE_INSTALL=skip npm install`로 onnxruntime-node의 CUDA 파일(236MB)을 건너뛰어도 된다.
 
 ## 명령
@@ -134,7 +136,7 @@ docs/            문서, assets/에 로고와 README 그림
 ## 크롬 확장
 
 `apps/extension/`은 [WXT](https://wxt.dev)와 Svelte로 만들었다.\
-AI 사이트에서 도는 스크립트는 `warmup`, `paste`, `check`, `restore` 요청만 보낼 수 있고, 대응표는 받지 못한다.
+AI 사이트에서 도는 스크립트는 `warmup`, `paste`, `check`, `restore`, `pages` 요청만 보낼 수 있고, 대응표는 받지 못한다.
 
 <details>
 <summary><b>모델과 저장</b>: offscreen 문서, 대응표, 설정, 설정 파일</summary>
@@ -156,7 +158,8 @@ AI 사이트에서 도는 스크립트는 `warmup`, `paste`, `check`, `restore` 
 
 - **붙여넣기:** `ai.content.ts`가 사이트보다 먼저 받아 막고, 가린 글만 넣는다. 못 가리면 아무것도 넣지 않는다.\
   페이지가 꾸민(`isTrusted`가 아닌) 붙여넣기는 가리지 않는다. 가려 주면 페이지가 대응표를 떠볼 수 있다.
-- **파일 올리기:** `lib/upload.ts`가 문서 파일을 먼저 받아 막고, `paste` 요청으로 가린 사본을 넘긴다.\
+- **파일 올리기:** `lib/upload.ts`가 파일을 사이트보다 먼저 받아 막고, 가린 사본을 넘긴다.\
+  글은 `paste` 요청으로 가리고, 그림과 PDF는 `pages` 요청으로 읽고 칠한다.\
   파일 선택은 `input` 이벤트에서 입력란을 바로 비워 페이지가 원본을 못 읽게 한다.\
   문서에 붙지 않은 입력란으로 여는 창은 `ai-files.content.ts`가 열기 직전에 그 입력란을 페이지에 붙인다.
 - **미리보기:** `lib/preview.ts`는 창을 띄운 동안에도 포커스를 입력란에 둬 넣을 자리를 지킨다.\
@@ -239,3 +242,4 @@ node test/install.mjs                  # 설치 도구 시험 (배포용 실행 
 - **제3자 고지:** `apps/web/public/`과 `apps/extension/src/public/`의 `third-party-notices.txt`
 - **다루는 글과 두는 곳:** `apps/web/privacy.html`(시행일 포함)과 확장의 설치 안내(`welcome`)
 - **색과 글꼴:** `apps/extension/src/assets/tokens.css`와 `apps/web/src/style.css`의 토큰
+- **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.

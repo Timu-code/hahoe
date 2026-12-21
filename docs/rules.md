@@ -1,5 +1,7 @@
 # 규칙 더하기
 
+한국어 · [English](en/rules.md)
+
 규칙은 [rules.json](../packages/ko/src/rules.json)에 데이터로 적는다. 새 번호 꼴은 대부분 코드 없이 JSON만 고쳐서 더한다.
 
 ```json
