@@ -2,13 +2,17 @@
   "name": "@hahoe/files",
   "private": true,
   "version": "0.6.0",
-  "description": "문서 파일(DOCX, HWPX, 텍스트) 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기",
+  "description": "문서, PDF, 그림 파일 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기",
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./ocr": "./src/ocr.ts",
+    "./ocr-model": "./src/ocr-model.ts",
+    "./pages": "./src/pages.ts"
   },
   "dependencies": {
-    "@hahoe/core": "*"
+    "@hahoe/core": "*",
+    "pdfjs-dist": "6.5.438"
   }
 }

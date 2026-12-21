@@ -1,7 +1,8 @@
 /**
  * Text out of a document file, read in the browser: Word (DOCX), Hangul (HWPX) and plain text. The file
  * never leaves the device. DOCX and HWPX are zip files of XML, so the browser's DecompressionStream and a
- * small XML reader are enough. HWP, PDF and old Word files are recognised, so the page can say what to do.
+ * small XML reader are enough. Pictures and PDFs are read by pages.ts. HWP and old Word files are recognised,
+ * so the page can say what to do.
  */
 
 import { walkXml, type Tag } from './xml';
@@ -59,9 +60,23 @@ export function sniff(file: DocumentFile, isText = isTextFile): 'zip' | 'text' |
   if (startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) {
     return extension === 'hwp' ? 'hwp' : extension === 'doc' ? 'doc' : 'unknown';
   }
-  if (startsWith(bytes, [...'%PDF'].map((c) => c.charCodeAt(0)))) return 'pdf';
+  if (startsWith(bytes, PDF)) return 'pdf';
   if (startsWith(bytes, [...'HWP Document File'].map((c) => c.charCodeAt(0)))) return 'hwp';
   return isText(file) ? 'text' : 'unknown';
+}
+
+const PDF = [...'%PDF'].map((c) => c.charCodeAt(0));
+const PICTURES: { type: string; bytes: (number | null)[] }[] = [
+  { type: 'image/png', bytes: [0x89, 0x50, 0x4e, 0x47] },
+  { type: 'image/jpeg', bytes: [0xff, 0xd8, 0xff] },
+  { type: 'image/webp', bytes: [0x52, 0x49, 0x46, 0x46, null, null, null, null, 0x57, 0x45, 0x42, 0x50] },
+  { type: 'image/bmp', bytes: [0x42, 0x4d] },
+];
+
+/** 'pdf' or the type of picture, from the first bytes, or undefined for any other file */
+export function pagesType(bytes: Uint8Array): string | undefined {
+  if (startsWith(bytes, PDF)) return 'pdf';
+  return PICTURES.find((p) => p.bytes.every((b, i) => b === null || bytes[i] === b))?.type;
 }
 
 function startsWith(bytes: Uint8Array, signature: number[]): boolean {

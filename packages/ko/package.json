@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./model": "./src/model.ts",
-    "./model-id": "./src/model-id.ts"
+    "./model-id": "./src/model-id.ts",
+    "./threads": "./src/threads.ts"
   },
   "dependencies": {
     "@hahoe/core": "*"

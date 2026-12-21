@@ -69,7 +69,7 @@ export async function maskFile(file: DocumentFile, text: string, spans: readonly
 }
 
 /** Each masked value with its placeholder, to find copies of it where the text was not read from */
-function maskedValues(text: string, spans: readonly MaskedSpan[]): Map<string, string> {
+export function maskedValues(text: string, spans: readonly MaskedSpan[]): Map<string, string> {
   const values = new Map<string, string>();
   for (const s of spans) {
     const value = text.slice(s.start, s.end);
@@ -81,7 +81,7 @@ function maskedValues(text: string, spans: readonly MaskedSpan[]): Map<string, s
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Puts placeholders in place of the masked values, longest first, so a value inside another stays whole */
-function scrubber(values: Map<string, string>): (s: string) => string {
+export function scrubber(values: Map<string, string>): (s: string) => string {
   if (!values.size) return (s) => s;
   const pattern = new RegExp(
     [...values.keys()]
@@ -116,7 +116,7 @@ function hiding(scrub: (s: string) => string, read: string): (s: string) => stri
 }
 
 /** The file name, with any masked value in it masked too */
-function maskedName(name: string, scrub: (s: string) => string): string {
+export function maskedName(name: string, scrub: (s: string) => string): string {
   const dot = name.lastIndexOf('.');
   const [base, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
   return `${scrub(base)} (가림)${extension}`;

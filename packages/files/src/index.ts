@@ -2,6 +2,7 @@ export {
   extensionOf,
   isTextFile,
   MAX_FILE_BYTES,
+  pagesType,
   textFromFile,
   UnreadableFile,
   type DocumentFile,
