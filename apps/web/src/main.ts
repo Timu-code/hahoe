@@ -32,13 +32,14 @@ import {
   TYPE_GROUPS,
   TYPE_HINTS,
 } from '@hahoe/ko';
-import { isAppScreen, setUpAppScreen, setUpSheet, useAppWording } from './app-screen';
-import { desktop, hearShortcuts } from './desktop';
+import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
+import { copyText, desktop } from './desktop';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector, type PageModel } from './model-client';
 import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
 import { offlineReady } from './offline';
+import { setUpProgramScreen } from './program-screen';
 import { setUpScenes } from './scenes';
 import { sharedText } from './share';
 
@@ -105,8 +106,22 @@ const app = isAppScreen()
       refresh: () => syncButtons(),
     })
   : null;
+/** The window of the Windows program (src/program-screen.ts) */
+const program = desktop
+  ? setUpProgramScreen({
+      mask: maskForShortcut,
+      restore: restoreForShortcut,
+      startOver: () => els.reset.click(),
+      missed: (word, { source, spans: found }) => canAdd(word, source, found),
+      always: alwaysMask,
+      turned: () => render(),
+    })
+  : null;
 /** Where the data stays, in the words of a page or of an app */
 const here = desktop ? '이\u00a0PC' : app ? '이\u00a0기기' : '이\u00a0브라우저';
+
+/** How to load the model again once it failed. The program refuses a refresh, which would clear the mapping. */
+const again = desktop ? '프로그램을 끝냈다가 다시 켜면 다시 불러옵니다.' : '새로고침하면 다시 불러옵니다.';
 
 const EXAMPLE = `김철수 고객님(010-1234-5678)께 보낼 환불 안내 메일을 써 줘.
 주문일은 3월 12일, 환불 계좌는 국민은행 123456-78-901234.
@@ -237,7 +252,7 @@ function syncButtons() {
   els.copyMasked.classList.toggle('soft', sent || !answering);
   els.restorePanel.classList.toggle('next', sent && answering && !hasAnswer);
 
-  els.reset.hidden = pending.size === 0 && answering && !hasAnswer;
+  els.reset.hidden = pending.size === 0 && answering && !hasAnswer && !program?.holds();
   app?.sync();
 }
 
@@ -291,7 +306,7 @@ async function findSpans(text: string): Promise<Span[]> {
     modelStop?.abort();
     model = null;
     modelState = 'failed';
-    setStatus('탐지 모델이 멈춤', '규칙으로만 찾습니다. 이름과 주소는 놓칠 수 있으니 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
+    setStatus('탐지 모델이 멈춤', '규칙으로만 찾습니다. 이름과 주소는 놓칠 수 있으니 보내기 전에 직접 확인하세요. ' + again, 'error');
     return detectAll(text, base);
   }
 }
@@ -417,7 +432,8 @@ const MOST_GLIDING = 60;
  */
 function drawMapping() {
   const current = new Map<string, string>();
-  if (drawn !== null) {
+  // Over the last paste of the program, the mapping only shows what was sent
+  if (drawn !== null && !program?.recent()) {
     for (const s of spans) {
       const m = masks.get(s.end);
       if (m) current.set(m.tag, keyOf(drawn, s));
@@ -710,8 +726,10 @@ function sayNotCopied(note: HTMLElement) {
 async function copy(text: string, button: HTMLButtonElement, done: string): Promise<boolean> {
   let copied = true;
   try {
-    await navigator.clipboard.writeText(text);
+    await (program ? copyText(text) : navigator.clipboard.writeText(text));
   } catch {
+    // The other way to copy would put the text in the clipboard history of Windows
+    if (program) return false;
     const box = Object.assign(document.createElement('textarea'), { className: 'sr-only', value: text });
     document.body.append(box);
     box.select();
@@ -741,23 +759,31 @@ document.addEventListener('selectionchange', () => {
   if (editing || scanning || waiting.size > 0) return setPicked('');
   const s = getSelection();
   const word = s?.rangeCount && els.preview.contains(s.anchorNode) && els.preview.contains(s.focusNode) ? s.toString().trim() : '';
-  // A comma separates the words in the settings. What is found already has its own switch.
-  const fits = word.length > 1 && word.length <= 30 && !/[,，\n]/.test(word) && scanned.includes(word);
-  const known = spans.some((f) => {
-    const value = scanned.slice(f.start, f.end);
+  setPicked(canAdd(word, scanned, spans) ? word : '');
+});
+
+/** Whether a selected word can be masked from now on: a comma separates the words in the settings, and nothing found it yet */
+function canAdd(word: string, text: string, found: readonly Span[]): boolean {
+  if (word.length < 2 || word.length > 30 || /[,，\n]/.test(word) || !text.includes(word)) return false;
+  return !found.some((f) => {
+    const value = text.slice(f.start, f.end);
     return value.includes(word) || word.includes(value);
   });
-  setPicked(fits && !known ? word : '');
-});
+}
+
+function alwaysMask(word: string) {
+  els.dictionary.value = [...dictionaryWords().map((w) => w.trim()), word].join(', ');
+  syncOptions();
+  void runDetection();
+}
+
 // Pressing the button must not clear the selection before the click
 els.addWord.addEventListener('pointerdown', (e) => e.preventDefault());
 els.addWord.addEventListener('click', () => {
   const word = picked;
-  els.dictionary.value = [...dictionaryWords().map((w) => w.trim()), word].join(', ');
   getSelection()?.removeAllRanges();
   setPicked('');
-  syncOptions();
-  void runDetection();
+  alwaysMask(word);
   announce(`‘${word}’도 가립니다. 설정의 항상 가릴 말에 넣었습니다.`);
 });
 
@@ -865,7 +891,7 @@ function modelSwitchOn(): boolean {
 function syncModelHint() {
   els.modelHint.textContent = els.useModel.checked
     ? '전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.'
-    : '규칙으로만 찾아서 탐지 모델(14.7MB)을 받지 않고 메모리도 덜 쓰지만, 이름과 주소는 대부분 놓칩니다. 보내기 전에 직접 확인하세요.';
+    : `규칙으로만 찾아서 ${desktop ? '메모리를' : '탐지 모델(14.7MB)을 받지 않고 메모리도'} 덜 쓰지만, 이름과 주소는 대부분 놓칩니다. 보내기 전에 직접 확인하세요.`;
 }
 
 /** The model runs in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. */
@@ -873,7 +899,8 @@ async function loadModel() {
   const stop = new AbortController();
   modelStop = stop;
   modelState = 'loading';
-  setStatus('탐지 모델 준비 중', `처음 한\u00a0번은 탐지 모델(14.7MB)을 받아 ${here}에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.`, 'busy');
+  const coming = desktop ? '탐지 모델을 여는 중입니다.' : `처음 한\u00a0번은 탐지 모델(14.7MB)을 받아 ${here}에 저장합니다.`;
+  setStatus('탐지 모델 준비 중', `${coming} 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.`, 'busy');
   updateMaskedNote();
   try {
     // The service worker saves the model as the page loads it, so it must control the page first
@@ -889,9 +916,33 @@ async function loadModel() {
     if (stop.signal.aborted) return; // turned off while loading
     console.error(err);
     modelState = 'failed';
-    setStatus('탐지 모델을 불러오지 못함', '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
+    setStatus('탐지 모델을 불러오지 못함', '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요. ' + again, 'error');
     updateMaskedNote();
   }
+}
+
+/** Masks a text for the program and fixes the mapping, apart from the text in the panel */
+async function maskForShortcut(text: string) {
+  // Pressed right after the program opened: the names would be missed without the model
+  await modelLoading;
+  const found = await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]);
+  const session = committed.clone();
+  const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
+  committed = session;
+  // The text in the panel may have given a number away that is now taken
+  render();
+  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model };
+}
+
+function restoreForShortcut(text: string) {
+  const { found, unknown } = restorations(text, committed);
+  let restored = '';
+  let pos = 0;
+  for (const r of found) {
+    restored += text.slice(pos, r.start) + r.text;
+    pos = r.end;
+  }
+  return { text: restored + text.slice(pos), found: found.length, left: unknown.length };
 }
 
 /** Stop the model and free its memory. The rules keep finding what has a fixed form. */
@@ -1223,6 +1274,7 @@ function resetAll() {
   overrides.clear();
   scanned = '';
   spans = [];
+  program?.clear();
   newAnswer();
   clearSource();
 }
@@ -1318,35 +1370,6 @@ else {
 }
 // A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
 if (!app && !desktop && !fromShare && firstVisit()) takeText(EXAMPLE);
-if (desktop) {
-  document.documentElement.dataset.desktop = '';
-  useAppWording(true);
-  void hearShortcuts({
-    async mask(text) {
-      // Pressed right after the program opened: the names would be missed without the model
-      await modelLoading;
-      const found = await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]);
-      const session = committed.clone();
-      const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
-      committed = session;
-      saveMapping(committed.toMapping());
-      // The text on screen may have given a number away that is now taken
-      render();
-      return { text: result.masked, found: result.spans.length, rulesOnly: !model };
-    },
-    restore(text) {
-      const { found, unknown } = restorations(text, committed);
-      let restored = '';
-      let pos = 0;
-      for (const r of found) {
-        restored += text.slice(pos, r.start) + r.text;
-        pos = r.end;
-      }
-      return { text: restored + text.slice(pos), found: found.length, left: unknown.length };
-    },
-    startOver: () => els.reset.click(),
-  });
-}
 // Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
 // text is masked, and the page shows the result and its copy button.
 void sharedText().then(async (text) => {

@@ -1,33 +1,39 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * The page's side of the Windows program (apps/web/src/desktop.ts), with a stand-in for the program: the
- * tests hand it the text of a clipboard and read what it asks the program to do. No real clipboard or key.
+ * The page's side of the Windows program (apps/web/src/desktop.ts) and its window (program-screen.ts), with a
+ * stand-in for the program: the tests hand it the text of a clipboard and read what it asks the program to do.
+ * No real clipboard, and no shortcut of the system.
  */
 
-type Call = [command: string, args?: { id?: number; text?: string; warn?: boolean }];
+type Call = [command: string, args?: { id?: number; text?: string; warn?: boolean; mask?: string; restore?: string; on?: boolean }];
 interface Fake {
   calls: Call[];
   hear: Record<string, (e: { payload: unknown }) => Promise<void> | void>;
   refuse: Record<string, string>;
+  /** Shortcuts another program has */
+  taken: string[];
 }
+
+test.use({ viewport: { width: 404, height: 661 } });
 
 test.beforeEach(async ({ page }, { project }) => {
   // The program runs on Chromium only, in a window on a computer
   test.skip(project.name !== 'chrome');
   await page.addInitScript(() => {
-    const fake: Fake = { calls: [], hear: {}, refuse: {} };
+    const fake: Fake = { calls: [], hear: {}, refuse: {}, taken: [] };
     const invoke = async (command: string, args?: object) => {
       fake.calls.push([command, args]);
       if (fake.refuse[command]) throw fake.refuse[command];
-      return command === 'ready' ? [] : undefined;
+      const { mask, restore, on } = (args ?? {}) as { mask: string; restore: string; on: boolean };
+      return command === 'set_shortcuts' ? [mask, restore].filter((key) => on && fake.taken.includes(key)) : undefined;
     };
     const listen = async (name: string, hear: Fake['hear'][string]) => void (fake.hear[name] = hear);
     Object.assign(window, { fake, __TAURI_INTERNALS__: {}, __TAURI__: { core: { invoke }, event: { listen } } });
   });
   await page.goto('/');
   // The program turns the shortcuts on when the page says it listens
-  await expect.poll(() => page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls.map(([c]) => c))).toContain('ready');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls.map(([c]) => c))).toContain('set_shortcuts');
 });
 
 /** Presses a shortcut with this text on the clipboard. Returns what the page asked for, without the note that it is working. */
@@ -69,6 +75,7 @@ test('says why nothing was pasted or copied', async ({ page }) => {
 
 test('typing in the page does not cut a paste short', async ({ page }) => {
   await expect(page.locator('#status')).toHaveAttribute('data-state', 'ready');
+  await page.click('#tab-manual');
   const text = Array.from({ length: 120 }, (_, i) => `${i}번 문서는 최민호 대리가 검토합니다.`).join(' ');
   const pasting = press(page, 'mask', text);
   for (let i = 0; i < 4; i++) {
@@ -78,4 +85,124 @@ test('typing in the page does not cut a paste short', async ({ page }) => {
   const [paste] = await pasting;
   expect(paste![0]).toBe('paste');
   expect(paste![1]!.text).not.toContain('최민호');
+});
+
+/** What the page asked of the program since the last look */
+const asked = (page: Page) =>
+  page.evaluate(() => {
+    const { fake } = window as unknown as { fake: Fake };
+    return fake.calls.splice(0);
+  });
+
+test('shows the last paste over the mapping, and masks a word that was missed', async ({ page }) => {
+  await expect(page.locator('#recent-start')).toContainText('CtrlAltV');
+  await press(page, 'mask', '강하늘 님께 새벽프로젝트 일정을 알려 주세요.');
+  await expect(page.locator('#recent-text')).toHaveText('[이름1] 님께 새벽프로젝트 일정을 알려 주세요.');
+  await expect(page.locator('#recent-when')).toHaveText('방금, 1곳 가림');
+  await expect(page.locator('#shelf')).toHaveText('강하늘 [이름1]');
+  await asked(page);
+
+  // Dragged over in the text, as a user would
+  await page.evaluate(() => {
+    const text = document.querySelector('#recent-text')!.lastChild!;
+    const at = text.textContent!.indexOf('새벽프로젝트');
+    getSelection()!.setBaseAndExtent(text, at, text, at + '새벽프로젝트'.length);
+  });
+  await page.click('#recent-add');
+  await expect(page.locator('#recent-text')).toHaveText('[이름1] 님께 [비공개1] 일정을 알려 주세요.');
+  await expect(page.locator('#recent-note')).toContainText('다시 붙여넣으세요');
+  expect(await asked(page)).toEqual([['copy', { text: '[이름1] 님께 [비공개1] 일정을 알려 주세요.' }]]);
+  // It goes on masking the word
+  expect((await press(page, 'mask', '새벽프로젝트 보고'))[0]![1]!.text).toBe('[비공개1] 보고');
+});
+
+test('keeps the text of the other tab apart from the last paste', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.click('#tab-manual');
+  await page.fill('#source', '윤서진 님 번호는 010-2222-3333입니다.');
+  await page.click('#show-masked');
+  await expect(page.locator('#preview')).toHaveText('[이름2] 님 번호는 [전화1]입니다.');
+  await page.click('#copy-masked');
+  // Through the program, so it stays out of the clipboard history
+  expect(await asked(page)).toContainEqual(['copy', { text: '[이름2] 님 번호는 [전화1]입니다.' }]);
+  await page.click('#tab-recent');
+  await expect(page.locator('#recent-text')).toHaveText('[이름1] 님께 알려 주세요.');
+  await expect(page.locator('#shelf li')).toHaveCount(3);
+});
+
+test('a copy that fails is not made in another way', async ({ page }) => {
+  await page.evaluate(() => {
+    const w = window as unknown as { fake: Fake; copied: boolean };
+    w.fake.refuse.copy = 'clipboard';
+    document.addEventListener('copy', () => (w.copied = true));
+  });
+  await page.click('#tab-manual');
+  await page.fill('#source', '윤서진 님 번호는 010-2222-3333입니다.');
+  await page.click('#show-masked');
+  await page.click('#copy-masked');
+  await expect(page.locator('#announce')).toContainText('복사');
+  await expect(page.locator('#copy-masked')).not.toHaveText('복사됨');
+  expect(await page.evaluate(() => 'copied' in window)).toBe(false);
+});
+
+test('starting over forgets the last paste, even one with nothing masked', async ({ page }) => {
+  await press(page, 'mask', '오늘 날씨가 좋네요');
+  await page.click('#reset');
+  await expect(page.locator('#recent-start')).toBeVisible();
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await expect(page.locator('#recent-start')).toBeVisible();
+  await expect(page.locator('#recent-text')).toHaveText('');
+  await expect(page.locator('#shelf li')).toHaveCount(0);
+});
+
+test('turns the shortcuts off here or in the tray', async ({ page }) => {
+  await asked(page);
+  await page.uncheck('#shortcuts-on');
+  await expect(page.locator('#switch-label')).toHaveText('단축키 꺼짐');
+  expect(await asked(page)).toEqual([['set_shortcuts', { mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C', on: false }]]);
+  await page.evaluate(() => (window as unknown as { fake: Fake }).fake.hear.switch!({ payload: true }));
+  await expect(page.locator('#shortcuts-on')).toBeChecked();
+  expect(await asked(page)).toEqual([['set_shortcuts', { mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C', on: true }]]);
+});
+
+test('changes a shortcut, and keeps the old one when the new one cannot be used', async ({ page }) => {
+  const last = async () => (await asked(page)).at(-1)![1];
+  await page.evaluate(() => (window as unknown as { fake: Fake }).fake.taken.push('Ctrl+Shift+K'));
+  await page.click('#open-settings');
+  await page.click('#key-mask');
+  // Off meanwhile, so the old one can be pressed without pasting
+  expect(await last()).toMatchObject({ on: false });
+  await page.keyboard.press('Control+KeyB');
+  await expect(page.locator('#key-note')).toContainText('쓸 수 없는 단축키입니다');
+  await page.keyboard.press('Control+Alt+KeyC');
+  await expect(page.locator('#key-note')).toContainText('다른 단축키와 같습니다');
+  await page.keyboard.press('Control+Shift+KeyK');
+  await expect(page.locator('#key-note')).toContainText('다른 프로그램이 쓰는');
+  expect(await last()).toEqual({ mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C', on: true });
+
+  await page.click('#key-mask');
+  await page.keyboard.press('Control+Shift+KeyM');
+  await expect(page.locator('#key-note')).toHaveText('바꿨습니다: Ctrl+Shift+M');
+  await expect(page.locator('#key-mask')).toHaveText('CtrlShiftM');
+  expect(await last()).toEqual({ mask: 'Ctrl+Shift+M', restore: 'Ctrl+Alt+C', on: true });
+  // Kept for the next time the program opens
+  await page.reload();
+  await expect(page.locator('#recent-start')).toContainText('CtrlShiftM');
+
+  // Escape gives up without closing the settings
+  await page.click('#open-settings');
+  await page.click('#key-mask');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#key-mask')).toHaveText('CtrlShiftM');
+  await expect(page.locator('#settings-sheet')).toBeVisible();
+});
+
+test('only says what went wrong once the notices are off', async ({ page }) => {
+  await page.click('#open-settings');
+  await page.uncheck('#notices');
+  await page.keyboard.press('Escape');
+  expect((await press(page, 'mask', '010-2222-3333')).map(([command]) => command)).toEqual(['paste']);
+  expect((await press(page, 'mask', ' ')).map(([command]) => command)).toEqual(['notice']);
 });

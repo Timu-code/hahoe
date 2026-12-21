@@ -2026,13 +2026,438 @@ input[type='text'] {
  */
 
 :root:not([data-app]) .app-only,
-:root[data-app] .web-only {
+:root:not([data-desktop]) .program-only,
+:root:not([data-app], [data-desktop]) .in-apps,
+:root:is([data-app], [data-desktop]) .web-only {
   display: none;
 }
 
-/* The window of the Windows program (src/desktop.ts): the tool alone, without what introduces the page */
-:root[data-desktop] :is(.web-only, .top nav, .scene, .particles, footer) {
+/*
+ * The window of the Windows program (src/program-screen.ts). data-desktop is the tab in front: the last paste
+ * over the mapping (recent), or the page's own panels (manual). The window itself never scrolls, its parts do.
+ */
+:root[data-desktop] :is(.scene, .particles, .options-meta) {
   display: none;
+}
+
+:root[data-desktop] body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  font-size: 15px;
+}
+
+:root[data-desktop] .top {
+  flex: none;
+  min-height: 0;
+  padding: 10px 12px 10px 20px;
+}
+
+:root[data-desktop] .wordmark {
+  font-size: 19px;
+}
+
+.program-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+input[type='checkbox'][role='switch'] {
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--field);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+input[role='switch']::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--panel);
+  transition: transform 0.15s;
+}
+
+input[type='checkbox'][role='switch']:checked {
+  background: var(--primary);
+}
+
+input[role='switch']:checked::before {
+  background: var(--on-primary);
+  transform: translateX(18px);
+}
+
+/* The tabs: at the bottom of a narrow window, in the header of a wide one */
+.program-tabs {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  display: flex;
+  gap: 4px;
+  padding: 12px;
+  background: var(--page);
+}
+
+.program-tabs button {
+  flex: 1;
+  min-height: 40px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.program-tabs [aria-pressed='true'] {
+  background: var(--sky);
+  color: var(--ink);
+}
+
+:root[data-desktop] main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 64px;
+}
+
+:root[data-desktop] .hero {
+  flex: 1;
+  min-height: 0;
+  margin: 0 12px;
+  padding: 12px 12px 0;
+  border-radius: 20px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+:root[data-desktop] .state {
+  flex: none;
+  width: auto;
+  margin: 8px 20px 0;
+  font-size: 13px;
+}
+
+:root[data-desktop] .status-tip {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+:root[data-desktop] .status-tip::before {
+  inset: auto 0 -9px;
+}
+
+#shortcut-note {
+  flex: none;
+  margin: 8px 20px 0;
+}
+
+.keys {
+  display: inline-flex;
+  gap: 4px;
+}
+
+kbd {
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow:
+    0 1.5px 0 var(--sky-deep),
+    inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.program-keys {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 20px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.program-settings {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.program-settings .model-switch {
+  margin-top: 12px;
+}
+
+.program-settings .ghost.keys {
+  background: var(--tile);
+}
+
+#key-mask[data-waiting],
+#key-restore[data-waiting] {
+  outline: 2px solid var(--focus);
+}
+
+:root[data-desktop='manual'] :is(.recent, .program-keys),
+:root[data-desktop='recent'] .panel,
+/* The model is only worth a line here while something is wrong with it */
+:root[data-desktop='recent'] .state:has(#status[data-state='ready']),
+:root[data-desktop='recent'] .state .caution {
+  display: none;
+}
+
+:root[data-desktop='recent'] .hero {
+  padding: 0;
+  background: none;
+  overflow: visible;
+}
+
+:root[data-desktop='recent'] .tool {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 0;
+}
+
+.recent {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 148px;
+  max-height: 58%;
+  padding: 14px 16px 16px;
+  border-radius: 20px;
+  background: var(--sky);
+}
+
+.recent > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.recent h2,
+:root[data-desktop='recent'] .mapping h2 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 2;
+}
+
+.recent .panel-head {
+  flex: none;
+  justify-content: space-between;
+}
+
+.recent .count,
+.recent .note {
+  font-size: 13px;
+}
+
+.recent dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px 12px;
+  margin: 8px 0 4px;
+  font-weight: 650;
+}
+
+.recent dl small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.recent dl kbd {
+  padding: 0 9px;
+  font-size: 13px;
+  line-height: 26px;
+}
+
+#recent-text {
+  flex: 0 1 auto;
+  min-height: 56px;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: 15px;
+  line-height: 1.85;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+#recent-text mark {
+  padding: 0 5px;
+  background: var(--sky-deep);
+  color: inherit;
+  cursor: help;
+}
+
+.recent .add {
+  flex: none;
+  align-self: start;
+  width: auto;
+  max-width: 100%;
+  margin-top: 8px;
+}
+
+/* The mapping, a value to a row */
+:root[data-desktop='recent'] .mapping {
+  flex: 1 1 0;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) auto;
+  gap: 0 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--cream) 90%, var(--page));
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+:root[data-desktop='recent'] .mapping-head {
+  display: contents;
+}
+
+:root[data-desktop='recent'] .mapping-head p {
+  grid-area: 3 / 1 / auto / -1;
+  padding-top: 8px;
+  font-size: 13px;
+}
+
+:root[data-desktop='recent'] #reset {
+  grid-area: 1 / 2;
+  min-height: 32px;
+  margin-right: -8px;
+  padding: 2px 8px;
+  color: var(--brown);
+  font-size: 14px;
+}
+
+:root[data-desktop='recent'] .mapping-body {
+  grid-area: 2 / 1 / auto / -1;
+  align-self: stretch;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+:root[data-desktop='recent'] .confirm {
+  grid-area: 4 / 1 / auto / -1;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+:root[data-desktop='recent'] .shelf {
+  display: block;
+}
+
+:root[data-desktop='recent'] .tile {
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 15px;
+}
+
+:root[data-desktop='recent'] .tile-value {
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--butter);
+  color: var(--butter-ink);
+}
+
+/* The question takes the place of the list */
+:root[data-desktop='recent'] .mapping:has(.confirm:not([hidden])) :is(.mapping-body, .mapping-head p) {
+  display: none;
+}
+
+/* A very low window keeps the room for the text and its values */
+@media (max-height: 560px) and (max-width: 860px) {
+  .program-keys,
+  :root[data-desktop='recent'] .mapping-head p {
+    display: none;
+  }
+}
+
+@media (min-width: 861px) {
+  :root[data-desktop] .program-tabs {
+    position: static;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  :root[data-desktop] .top-actions {
+    margin-left: 0;
+  }
+
+  :root[data-desktop] main {
+    padding-bottom: 14px;
+  }
+
+  :root[data-desktop='manual'] .panel {
+    min-height: 272px;
+  }
+
+  :root[data-desktop='manual'] .mapping {
+    align-items: start;
+    margin: 0 -12px;
+    padding-inline: 24px;
+  }
+
+  :root[data-desktop='recent'] .tool {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 340px;
+  }
+
+  :root[data-desktop='recent'] .mapping {
+    grid-column: 2;
+  }
+
+  .recent {
+    max-height: none;
+  }
+
+  #recent-last:not([hidden]) {
+    flex: 1;
+  }
+
+  #recent-text {
+    flex: 1 1 auto;
+    font-size: 16px;
+  }
+
+  .program-keys {
+    justify-content: start;
+    column-gap: 28px;
+  }
 }
 
 :root[data-app] body {
@@ -2228,7 +2653,7 @@ input[type='text'] {
 }
 
 /* A row in the settings: a name and its control, or a way to another sheet */
-:root[data-app] .setting-row {
+:root:is([data-app], [data-desktop]) .setting-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2242,6 +2667,12 @@ input[type='text'] {
   text-align: left;
 }
 
-:root[data-app] .setting-row:not(.link-row) {
+/* The rows of the shortcuts stand at the top of the sheet */
+:root[data-desktop] .program-settings .setting-row {
+  min-height: 48px;
+  border: 0;
+}
+
+:root:is([data-app], [data-desktop]) .setting-row.in-apps:not(.link-row) {
   margin-top: 20px;
 }

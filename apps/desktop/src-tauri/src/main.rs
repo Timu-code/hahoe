@@ -1,8 +1,8 @@
 //! Hahoe for Windows. The page of the web demo runs in the window and does the masking and restoring; this
 //! side only has what a page cannot do: the tray, the two shortcuts, the clipboard and the paste.
 //!
-//! Ctrl+Alt+V: the text on the clipboard goes to the page, comes back masked and is pasted where the user is.
-//! Ctrl+Alt+C: the answer on the clipboard is replaced by the restored one.
+//! Mask (Ctrl+Alt+V): the text on the clipboard goes to the page, comes back masked and is pasted where the user is.
+//! Restore (Ctrl+Alt+C): the answer on the clipboard is replaced by the restored one.
 
 // No console window beside the program in a release build
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -20,12 +20,13 @@ use std::{
 };
 use tauri::{
     http::Response,
+    image::Image,
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     webview::NewWindowResponse,
-    AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
 };
-use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 use windows::{
     core::{w, HSTRING, PCWSTR},
     Win32::{
@@ -33,9 +34,6 @@ use windows::{
         UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
     },
 };
-
-const MASK: Code = Code::KeyV;
-const RESTORE: Code = Code::KeyC;
 
 /// What a shortcut asked the page for
 #[derive(Clone, serde::Serialize)]
@@ -48,8 +46,8 @@ struct Job {
 struct Jobs {
     /// The number of the last one. The answer to an older one is dropped.
     last: AtomicU64,
-    /// The window the user was in when they asked
-    target: Mutex<isize>,
+    /// Where the user was when they asked
+    target: Mutex<keys::Place>,
     notices: AtomicU64,
 }
 
@@ -72,7 +70,7 @@ fn show(app: &AppHandle) {
 fn ask_page(app: &AppHandle, event: &'static str) {
     let jobs = app.state::<Jobs>();
     let id = jobs.last.fetch_add(1, Ordering::SeqCst) + 1;
-    *jobs.target.lock().unwrap() = keys::foreground();
+    *jobs.target.lock().unwrap() = keys::Place::now();
     let app = app.clone();
     // The program that has the clipboard may be slow to give it
     thread::spawn(move || {
@@ -84,23 +82,22 @@ fn ask_page(app: &AppHandle, event: &'static str) {
 /// Pastes the masked text where the user was, then gives the clipboard back. An error says why nothing was pasted.
 #[tauri::command(async)]
 fn paste(app: AppHandle, jobs: State<Jobs>, id: u64, text: String) -> Result<(), &'static str> {
-    let still_there = || {
+    let target = *jobs.target.lock().unwrap();
+    let check = |there: bool| {
         if jobs.last.load(Ordering::SeqCst) != id {
             return Err("replaced");
         }
-        if keys::foreground() != *jobs.target.lock().unwrap() {
-            return Err("moved");
-        }
-        Ok(())
+        if there { Ok(()) } else { Err("moved") }
     };
-    still_there()?;
+    check(true)?;
     if !keys::wait_until_released() {
         return Err("keys");
     }
+    check(target.return_to())?;
     let owner = owner(&app);
     let (before, ours) = clipboard::replace_text(owner, &text).ok_or("clipboard")?;
     // The last look, right before the keys: they go to whatever window is in front
-    let pasted = still_there().and_then(|()| if keys::press_paste() { Ok(()) } else { Err("keys") });
+    let pasted = check(target.is_here()).and_then(|()| if keys::press_paste() { Ok(()) } else { Err("keys") });
     if pasted.is_ok() {
         // The other program reads the clipboard in its own time
         thread::sleep(Duration::from_millis(600));
@@ -109,10 +106,11 @@ fn paste(app: AppHandle, jobs: State<Jobs>, id: u64, text: String) -> Result<(),
     pasted
 }
 
-/// Puts the restored answer on the clipboard, in the place of the one that was copied
+/// Puts a text on the clipboard: the restored answer in the place of the one that was copied, or, with no id, a
+/// text the user copies in the window
 #[tauri::command(async)]
-fn copy(app: AppHandle, jobs: State<Jobs>, id: u64, text: String) -> Result<(), &'static str> {
-    if jobs.last.load(Ordering::SeqCst) != id {
+fn copy(app: AppHandle, jobs: State<Jobs>, id: Option<u64>, text: String) -> Result<(), &'static str> {
+    if id.is_some_and(|id| jobs.last.load(Ordering::SeqCst) != id) {
         return Err("replaced");
     }
     clipboard::replace_text(owner(&app), &text).map(drop).ok_or("clipboard")
@@ -141,20 +139,37 @@ fn notice(app: AppHandle, jobs: State<Jobs>, text: String, warn: bool) -> Result
     Ok(())
 }
 
-/// The page is up and listens: the shortcuts work from now on. Returns the ones another program already has.
+/// The two shortcuts as the page has them. Nothing is set until the page is up and listens.
+#[derive(Default)]
+struct Shortcuts(Mutex<Option<(Shortcut, Shortcut)>>);
+
+/// Turns the shortcuts on as given ("Ctrl+Alt+V"), or off. Returns the ones another program already has.
 #[tauri::command(async)]
-fn ready(app: AppHandle) -> Vec<&'static str> {
-    listen(&app)
+fn set_shortcuts(app: AppHandle, now: State<Shortcuts>, mask: String, restore: String, on: bool) -> Result<Vec<String>, String> {
+    let read = |s: &str| s.parse::<Shortcut>().map_err(|e| e.to_string());
+    let (m, r) = (read(&mask)?, read(&restore)?);
+    // Set before they are registered, and not held meanwhile: that waits for the main thread, which reads it on a press
+    *now.0.lock().unwrap() = Some((m, r));
+    let shortcuts = app.global_shortcut();
+    shortcuts.unregister_all().map_err(|e| e.to_string())?;
+    show_state(&app, on, &mask, &restore).map_err(|e| e.to_string())?;
+    if !on {
+        return Ok(vec![]);
+    }
+    Ok([(m, mask), (r, restore)].into_iter().filter(|(s, _)| shortcuts.register(*s).is_err()).map(|(_, name)| name).collect())
 }
 
-fn listen(app: &AppHandle) -> Vec<&'static str> {
-    let shortcuts = app.global_shortcut();
-    [(MASK, "Ctrl+Alt+V"), (RESTORE, "Ctrl+Alt+C")]
-        .into_iter()
-        .map(|(key, name)| (Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), key), name))
-        .filter(|(s, _)| !shortcuts.is_registered(*s) && shortcuts.register(*s).is_err())
-        .map(|(_, name)| name)
-        .collect()
+/// The tray tells whether the shortcuts are on: a tick in its menu, and a faded icon while they are off
+fn show_state(app: &AppHandle, on: bool, mask: &str, restore: &str) -> tauri::Result<()> {
+    app.state::<CheckMenuItem<Wry>>().set_checked(on)?;
+    let Some(tray) = app.tray_by_id("tray") else { return Ok(()) };
+    let icon = app.default_window_icon().expect("the program has an icon");
+    let mut pixels = icon.rgba().to_vec();
+    if !on {
+        pixels.chunks_exact_mut(4).for_each(|p| p[3] = (p[3] as u16 * 2 / 5) as u8);
+    }
+    tray.set_icon(Some(Image::new_owned(pixels, icon.width(), icon.height())))?;
+    tray.set_tooltip(Some(if on { format!("Hahoe\n가려서 붙여넣기 {mask}\n되돌려 복사 {restore}") } else { "Hahoe\n단축키 꺼짐".into() }))
 }
 
 /// Links of the page open in the user's browser: only web addresses, never a file or a program
@@ -168,7 +183,7 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
     let opened = AtomicBool::new(false);
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Hahoe")
-        .inner_size(1120.0, 780.0)
+        .inner_size(420.0, 700.0)
         .min_inner_size(360.0, 520.0)
         // Only the first load: a refresh would clear the mapping, and then no answer could be restored
         .on_navigation(move |url| url.host_str() == Some("tauri.localhost") && !opened.swap(true, Ordering::SeqCst))
@@ -205,10 +220,11 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let quit = MenuItem::with_id(app, "quit", "끝내기", true, None::<&str>)?;
     let line = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&open, &on, &reset, &line, &quit])?;
+    app.manage(on);
 
-    TrayIconBuilder::new()
+    TrayIconBuilder::with_id("tray")
         .icon(app.default_window_icon().expect("the program has an icon").clone())
-        .tooltip("Hahoe\n가려서 붙여넣기 Ctrl+Alt+V\n되돌려 복사 Ctrl+Alt+C")
+        .tooltip("Hahoe")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {
@@ -216,15 +232,12 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                 show(tray.app_handle());
             }
         })
-        .on_menu_event(move |app, event| match event.id.as_ref() {
+        .on_menu_event(|app, event| match event.id.as_ref() {
             "open" => show(app),
+            // The page has the switch too, and knows the shortcuts
             "on" => {
-                if on.is_checked().unwrap_or(true) {
-                    let taken = listen(app);
-                    let _ = app.emit_to("main", "taken", taken);
-                } else {
-                    let _ = app.global_shortcut().unregister_all();
-                }
+                let on = app.state::<CheckMenuItem<Wry>>().is_checked().unwrap_or(true);
+                let _ = app.emit_to("main", "switch", on);
             }
             // The page asks first, as its own button does
             "reset" => {
@@ -247,7 +260,10 @@ fn main() {
                 .with_handler(|app, shortcut, event| {
                     if event.state() == ShortcutState::Pressed {
                         keys::keep_menu_shut();
-                        ask_page(app, if shortcut.key == MASK { "mask" } else { "restore" });
+                        let set = *app.state::<Shortcuts>().0.lock().unwrap();
+                        if let Some((mask, _)) = set {
+                            ask_page(app, if *shortcut == mask { "mask" } else { "restore" });
+                        }
                     }
                 })
                 .build(),
@@ -260,7 +276,8 @@ fn main() {
                 .expect("a fixed response")
         })
         .manage(Jobs::default())
-        .invoke_handler(tauri::generate_handler![ready, paste, copy, notice])
+        .manage(Shortcuts::default())
+        .invoke_handler(tauri::generate_handler![set_shortcuts, paste, copy, notice])
         .setup(|app| {
             build_windows(app.handle())?;
             build_tray(app.handle())?;
