@@ -2388,7 +2388,51 @@ kbd {
   padding: 0 5px;
   background: var(--sky-deep);
   color: inherit;
-  cursor: help;
+  cursor: pointer;
+}
+
+#recent-text mark[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* Before the first paste the mapping is empty, and the room is for what to do */
+:root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .recent {
+  max-height: none;
+}
+
+:root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping {
+  flex: none;
+}
+
+ul.note {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+#dictionary-hint + .model-switch {
+  margin-top: 12px;
+}
+
+ul.note li + li {
+  margin-top: 4px;
+}
+
+#quit-sheet {
+  width: min(400px, 100% - 32px);
+  padding: 24px;
+}
+
+#quit-sheet h2 {
+  margin-bottom: 8px;
+  font-size: 19px;
+  font-weight: 680;
+}
+
+#quit-sheet .actions {
+  justify-content: flex-end;
+  margin: 16px 0 0;
 }
 
 .recent .add {

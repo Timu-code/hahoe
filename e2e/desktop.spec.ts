@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
  * No real clipboard, and no shortcut of the system.
  */
 
-type Call = [command: string, args?: { id?: number; text?: string; note?: { kind: string; title: string; detail: string }; mask?: string; restore?: string; on?: boolean }];
+type Call = [command: string, args?: { id?: number; text?: string; note?: { kind: string; title: string; detail: string }; mask?: string; restore?: string; on?: boolean; sure?: boolean }];
 interface Fake {
   calls: Call[];
   hear: Record<string, (e: { payload: unknown }) => Promise<void> | void>;
@@ -36,6 +36,7 @@ test.beforeEach(async ({ page }, { project }) => {
     const appWindow = {
       minimize: did('minimize'),
       close: did('close'),
+      setAlwaysOnTop: async (on: boolean) => void fake.calls.push(['on top', { on }]),
       isMaximized: async () => fake.maximized,
       toggleMaximize: async () => {
         fake.maximized = !fake.maximized;
@@ -69,7 +70,7 @@ test('masks a paste and restores the answer with the same mapping', async ({ pag
   // Right after opening: it waits for the model rather than miss the name
   expect(await press(page, 'mask', '담당자는 강하늘(010-2222-3333)입니다.')).toEqual([
     ['paste', { id: 7, text: '담당자는 [이름1]([전화1])입니다.' }],
-    notice('mask', '2곳을 가려 붙여넣었습니다', '이름 1, 전화 1'),
+    notice('mask', '2곳을 가려 붙여넣었습니다', '이름 1, 전화 1. Ctrl+V로는 원문이 붙습니다.'),
   ]);
   await expect(page.locator('#shelf')).toContainText('강하늘');
   expect(await press(page, 'restore', '[이름1]이 확인했습니다. [전화1]로 연락하세요. [이름9]')).toEqual([
@@ -150,7 +151,7 @@ test('shows the last paste over the mapping, and masks a word that was missed', 
   });
   await page.click('#recent-add');
   await expect(page.locator('#recent-text')).toHaveText('[이름1] 님께 [비공개1] 일정을 알려 주세요.');
-  await expect(page.locator('#recent-note')).toContainText('다시 붙여넣으세요');
+  await expect(page.locator('#recent-note')).toContainText('Ctrl+V로 붙여넣으세요');
   expect(await asked(page)).toEqual([['copy', { text: '[이름1] 님께 [비공개1] 일정을 알려 주세요.' }]]);
   // It goes on masking the word
   expect((await press(page, 'mask', '새벽프로젝트 보고'))[0]![1]!.text).toBe('[비공개1] 보고');
@@ -327,4 +328,124 @@ test('the tray and a notice open what was done last, whichever tab was open', as
   await page.click('#tab-manual');
   await page.evaluate(() => (window as unknown as { fake: Fake }).fake.hear.recent!({ payload: null }));
   await expect(page.locator('#recent-text')).toHaveText('[이름1] 님께 알려 주세요.');
+});
+
+const calls = (page: Page) => page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls);
+const hear = (page: Page, name: string) => page.evaluate((name) => void (window as unknown as { fake: Fake }).fake.hear[name]!({ payload: null }), name);
+
+test('leaves a value that should not have been masked, and masks it again', async ({ page }) => {
+  await press(page, 'mask', '담당자는 강하늘(010-2222-3333)입니다. 강하늘 드림');
+  const text = page.locator('#recent-text');
+  const add = page.locator('#recent-add');
+  await text.locator('mark').first().click();
+  await expect(add).toHaveText('‘강하늘’ 가리지 않고 다시 복사');
+  // Every copy of it is meant, and a second press takes the offer back
+  await expect(text.locator('mark[aria-pressed="true"]')).toHaveCount(2);
+  await text.locator('mark').first().click();
+  await expect(add).toBeHidden();
+  await text.locator('mark').first().press('Enter');
+  await add.click();
+  await expect(text).toHaveText('담당자는 강하늘([전화1])입니다. 강하늘 드림');
+  expect((await calls(page)).at(-1)).toEqual(['copy', { text: '담당자는 강하늘([전화1])입니다. 강하늘 드림' }]);
+  // The next paste leaves it too
+  expect((await press(page, 'mask', '강하늘 010-2222-3333'))[0]).toEqual(['paste', { id: 7, text: '강하늘 [전화1]' }]);
+  // Selected as a missed word, it is a name again, not a word of its own
+  await text.evaluate((el) => getSelection()!.setBaseAndExtent(el.firstChild!, 0, el.firstChild!, 3));
+  await add.click();
+  await expect(text).toHaveText('[이름1] [전화1]');
+  await expect(page.locator('#dictionary')).toHaveValue('');
+});
+
+test('a word taken back is masked even when its kind is off, and a copy that fails changes nothing', async ({ page }) => {
+  const text = page.locator('#recent-text');
+  const add = page.locator('#recent-add');
+  await press(page, 'mask', '010-2222-3333 연락');
+  await page.evaluate(() => ((window as unknown as { fake: Fake }).fake.refuse = { copy: 'clipboard' }));
+  await text.locator('mark').click();
+  await add.click();
+  await expect(page.locator('#recent-note')).toContainText('다시 복사하지 못했습니다');
+  expect((await press(page, 'mask', '010-2222-3333 연락'))[0]).toEqual(['paste', { id: 7, text: '[전화1] 연락' }]);
+  await text.locator('mark').click();
+  await add.click();
+  await expect(text).toHaveText('010-2222-3333 연락');
+  await page.locator('#open-settings').click();
+  await page.getByLabel('전화', { exact: true }).uncheck();
+  await page.keyboard.press('Escape');
+  await text.evaluate((el) => getSelection()!.setBaseAndExtent(el.firstChild!, 0, el.firstChild!, 13));
+  await add.click();
+  await expect(text).toHaveText('[비공개1] 연락');
+});
+
+test('leaves the whole of a value that is masked in part', async ({ page }) => {
+  await page.locator('#open-settings').click();
+  await page.getByLabel('주소는 시·군·구까지 남기기').check();
+  await page.keyboard.press('Escape');
+  await press(page, 'mask', '받는 곳: 서울특별시 마포구 월드컵로 12');
+  await expect(page.locator('#recent-text')).toHaveText('받는 곳: 서울특별시 마포구 [주소1]');
+  await page.locator('#recent-text mark').click();
+  await page.locator('#recent-add').click();
+  await expect(page.locator('#recent-text')).toHaveText('받는 곳: 서울특별시 마포구 월드컵로 12');
+});
+
+test('settings that make no sense leave the words masked', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('hahoe-options', '{"types":{"CUSTOM":false,"PHONE":"no"},"partial":7,"words":"새벽프로젝트"}'));
+  await page.reload();
+  await expect.poll(async () => (await calls(page)).map(([c]) => c)).toContain('set_shortcuts');
+  expect((await press(page, 'mask', '새벽프로젝트 010-2222-3333'))[0]).toEqual(['paste', { id: 7, text: '[비공개1] [전화1]' }]);
+});
+
+test('ends at once with an empty mapping, and asks while it holds values', async ({ page }) => {
+  await hear(page, 'quit');
+  expect((await calls(page)).at(-1)).toEqual(['quit', { sure: true }]);
+  await press(page, 'mask', '010-2222-3333');
+  await hear(page, 'quit');
+  // The window comes up to ask
+  expect((await calls(page)).at(-1)).toEqual(['quit', { sure: false }]);
+  const sheet = page.locator('#quit-sheet');
+  await expect(sheet).toContainText('대응표의 값 1개가 지워져');
+  await expect(sheet.getByRole('button', { name: '취소' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  // Closing the window is a no as well
+  await hear(page, 'quit');
+  await hear(page, 'hidden');
+  await expect(sheet).toBeHidden();
+  await hear(page, 'quit');
+  await sheet.getByRole('button', { name: '끝내기' }).click();
+  expect((await calls(page)).at(-1)).toEqual(['quit', { sure: true }]);
+});
+
+test('says each time that nothing was masked, and once that a plain paste is the original', async ({ page }) => {
+  expect((await press(page, 'mask', '010-2222-3333'))[1]).toEqual(notice('mask', '1곳을 가려 붙여넣었습니다', '전화 1. Ctrl+V로는 원문이 붙습니다.'));
+  expect((await press(page, 'mask', '010-2222-3333'))[1]).toEqual(notice('mask', '1곳을 가려 붙여넣었습니다', '전화 1'));
+  await page.locator('#open-settings').click();
+  await page.getByLabel('단축키를 쓸 때 알림 보기').uncheck();
+  expect(await press(page, 'mask', '010-2222-3333')).toHaveLength(1);
+  expect((await press(page, 'mask', '내일 만나요'))[1]).toEqual(notice('info', '가릴 것을 찾지 못해 그대로 붙여넣었습니다', '보내기 전에 한 번 확인해 주세요.'));
+});
+
+test('keeps what to mask for the next time, and the words only when asked', async ({ page }) => {
+  await page.locator('#open-settings').click();
+  await page.getByLabel('전화', { exact: true }).uncheck({ timeout: 5000 });
+  await page.locator('#dictionary').fill('새벽프로젝트');
+  await page.getByLabel('창을 항상 위에 두기').check();
+  await page.reload();
+  await expect.poll(async () => (await calls(page)).some(([c, args]) => c === 'on top' && args?.on)).toBe(true);
+  expect((await press(page, 'mask', '새벽프로젝트 010-2222-3333'))[0]).toEqual(['paste', { id: 7, text: '새벽프로젝트 010-2222-3333' }]);
+  await page.locator('#open-settings').click();
+  await page.locator('#dictionary').fill('새벽프로젝트');
+  await page.getByLabel('항상 가릴 말을 이 PC에 저장').check();
+  await page.reload();
+  await expect.poll(async () => (await calls(page)).map(([c]) => c)).toContain('set_shortcuts');
+  expect((await press(page, 'mask', '새벽프로젝트 010-2222-3333'))[0]).toEqual(['paste', { id: 7, text: '[비공개1] 010-2222-3333' }]);
+  await page.locator('#open-settings').click();
+  await page.getByLabel('항상 가릴 말을 이 PC에 저장').uncheck();
+  expect(await page.evaluate(() => localStorage.getItem('hahoe-options'))).not.toContain('새벽프로젝트');
+});
+
+test('hands out a made-up text for a first try', async ({ page }) => {
+  await page.getByRole('button', { name: '연습용 글 복사' }).click();
+  await expect(page.locator('#practice-note')).toContainText('Ctrl + Alt + V');
+  const text = (await calls(page)).at(-1)![1]!.text!;
+  expect((await press(page, 'mask', text))[0]![1]!.text).toMatch(/^\[이름1\] 고객님\(\[전화1\]\).*\[주소1\].*\[이메일1\]/);
 });

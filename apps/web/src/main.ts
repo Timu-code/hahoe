@@ -39,6 +39,7 @@ import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { loadModelDetector, type PageModel } from './model-client';
 import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
 import { offlineReady } from './offline';
+import { keepOptions, savedOptions } from './options';
 import { setUpProgramScreen } from './program-screen';
 import { setUpScenes } from './scenes';
 import { sharedText } from './share';
@@ -114,6 +115,7 @@ const program = desktop
       startOver: () => els.reset.click(),
       missed: (word, { source, spans: found }) => canAdd(word, source, found),
       always: alwaysMask,
+      values: () => committed.size,
       turned: () => render(),
     })
   : null;
@@ -772,6 +774,13 @@ function canAdd(word: string, text: string, found: readonly Span[]): boolean {
 }
 
 function alwaysMask(word: string) {
+  // Found, but left as it is on the user's word: that word is taken back
+  for (const [key, on] of overrides) {
+    if (on || !key.endsWith(`\u0000${word}`)) continue;
+    overrides.delete(key);
+    render();
+    if (enabledTypes.has(key.slice(0, key.indexOf('\u0000')))) return;
+  }
   els.dictionary.value = [...dictionaryWords().map((w) => w.trim()), word].join(', ');
   syncOptions();
   void runDetection();
@@ -787,6 +796,8 @@ els.addWord.addEventListener('click', () => {
   announce(`‘${word}’도 가립니다. 설정의 항상 가릴 말에 넣었습니다.`);
 });
 
+/** The program only: whether the words stay on this PC once it ends */
+const keepWords = byId<HTMLInputElement>('keep-words');
 const typeBoxes = new Map<string, HTMLInputElement>();
 const partialBoxes = new Map<string, HTMLInputElement>();
 
@@ -845,6 +856,7 @@ function buildTypeOptions() {
 
 /** The closed options still say what they hold, and the way back to the defaults shows once they differ */
 function syncOptions() {
+  if (desktop) keepOptions(enabledTypes, partialTypes, keepWords.checked ? els.dictionary.value : null);
   const on = [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
   const words = dictionaryWords().length;
   const masked = words ? `${on}종류와 말 ${words}개 가림` : `${on}종류 가림`;
@@ -958,7 +970,14 @@ async function maskNext(text: string, settle: () => void, current: () => boolean
     committed = before;
     render();
   };
-  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model, keep: settle, undo, current };
+  const leave = ({ end }: MaskedSpan) => {
+    // A value masked in part ends where all of it does
+    const key = keyOf(text, found.find((s) => s.end === end)!);
+    const before = overrides.get(key);
+    overrides.set(key, false);
+    return () => void (before === undefined ? overrides.delete(key) : overrides.set(key, before));
+  };
+  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model, keep: settle, undo, leave, current };
 }
 
 function restoreForShortcut(text: string) {
@@ -1368,6 +1387,12 @@ syncThemeButton();
 setUpSheet(byId<HTMLDialogElement>('settings-sheet'), byId('open-settings'));
 if (!app && !desktop) setUpScenes();
 offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
+if (desktop) {
+  const words = savedOptions(enabledTypes, partialTypes);
+  els.dictionary.value = words ?? '';
+  keepWords.checked = words !== null;
+  keepWords.addEventListener('change', syncOptions);
+}
 buildTypeOptions();
 els.useModel.checked = modelSwitchOn();
 syncModelHint();

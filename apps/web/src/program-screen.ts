@@ -3,8 +3,9 @@
  * was missed is seen before the text is sent. Masking by hand is on a second tab: the page's own panels.
  * Like the phone app (src/app-screen.ts), it moves the page's shared parts into its places once, at start.
  */
+import type { MaskedSpan } from '@hahoe/core';
 import { setUpSheet, useAppWording } from './app-screen';
-import { appWindow, copyText, hearShortcuts, notify, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
+import { appWindow, copyText, hearShortcuts, notify, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
 export interface ProgramScreen {
   /** The tab with the last paste is in front, where the mapping only shows what was sent */
@@ -20,6 +21,8 @@ interface Hooks extends Pick<ShortcutHooks, 'mask' | 'restore' | 'startOver'> {
   missed(word: string, masked: Masked): boolean;
   /** Masks a word from now on */
   always(word: string): void;
+  /** How many values the mapping holds */
+  values(): number;
   /** The other tab came to the front */
   turned(): void;
 }
@@ -31,7 +34,10 @@ const KEYS_KEY = 'hahoe-shortcuts';
 const QUIET_KEY = 'hahoe-quiet';
 const OFF_KEY = 'hahoe-off';
 const CLOSED_KEY = 'hahoe-closed';
+const TOP_KEY = 'hahoe-on-top';
 const INSTALL = 'irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex';
+/** Made up, for a first try */
+const PRACTICE = '김하늘 고객님(010-1234-5678)께 보낼 배송 지연 안내 메일을 써 줘. 주소는 서울시 마포구 월드컵로 12이고, 회신은 haneul.kim@example.com으로 받을게.';
 const DEFAULT_KEYS: Shortcuts = { mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C' };
 /** Two of the three with a letter, a digit or a function key. One alone, such as Ctrl+C, belongs to every program. */
 const VALID = /^(?:Ctrl\+Alt\+(?:Shift\+)?|Ctrl\+Shift\+|Alt\+Shift\+)(?:[A-Z]|\d|F\d{1,2})$/;
@@ -219,6 +225,23 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   }
   talk.addEventListener('change', () => store(QUIET_KEY, talk.checked ? null : 'yes'));
 
+  const top = byId<HTMLInputElement>('on-top');
+  try {
+    top.checked = localStorage.getItem(TOP_KEY) === 'yes';
+  } catch {
+    // Storage can be blocked; the window then stays among the others
+  }
+  if (top.checked) void appWindow().setAlwaysOnTop(true);
+  top.addEventListener('change', () => {
+    store(TOP_KEY, top.checked ? 'yes' : null);
+    void appWindow().setAlwaysOnTop(top.checked);
+  });
+
+  // Ending the program clears the mapping, so it asks while there is one
+  const quitSheet = byId<HTMLDialogElement>('quit-sheet');
+  byId('quit-yes').addEventListener('click', () => quit(true));
+  byId('quit-no').addEventListener('click', () => quitSheet.close());
+
   const start = byId<HTMLInputElement>('start-with-windows');
   const startHint = byId('start-hint');
   const START_HINT = startHint.textContent!;
@@ -247,6 +270,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   // The last paste, in memory only
   let last: (Masked & { at: number }) | null = null;
   let picked = '';
+  /** The masked value pressed in it */
+  let pressedValue: MaskedSpan | null = null;
   const recentText = byId('recent-text');
   const recentNote = byId('recent-note');
   const add = byId<HTMLButtonElement>('recent-add');
@@ -266,10 +291,14 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     recentNote.dataset.warn = String(warn);
   }
 
-  function pick(word: string) {
+  /** Offers to mask a word that was missed, or to leave a value that should not have been masked */
+  function pick(word: string, masked: MaskedSpan | null = null) {
     picked = word;
+    pressedValue = masked;
     add.hidden = !word;
-    add.textContent = word ? `‘${word}’ 항상 가리고 다시 복사` : '';
+    add.textContent = word ? `‘${word}’ ${masked ? '가리지 않고' : '항상 가리고'} 다시 복사` : '';
+    for (const m of recentText.querySelectorAll('mark')) m.setAttribute('aria-pressed', String(masked !== null && m.title === word));
+    if (word) add.scrollIntoView({ block: 'nearest' });
   }
 
   function draw() {
@@ -281,7 +310,21 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     if (!last) return;
     let pos = 0;
     for (const s of last.spans) {
-      const m = Object.assign(document.createElement('mark'), { className: 'on', textContent: s.tag, title: last.source.slice(s.start, s.end) });
+      const value = last.source.slice(s.start, s.end);
+      const m = Object.assign(document.createElement('mark'), { className: 'on', textContent: s.tag, title: value, tabIndex: 0 });
+      m.setAttribute('role', 'button');
+      m.setAttribute('aria-label', `${value}, ${s.tag}`);
+      m.addEventListener('click', () => {
+        // The end of a drag over it is a selection, not a press
+        if (getSelection()?.isCollapsed === false) return;
+        if (pressedValue === s) pick('');
+        else pick(value, s);
+      });
+      m.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        m.click();
+      });
       recentText.append(last.source.slice(pos, s.start), m);
       pos = s.end;
     }
@@ -296,7 +339,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     const s = getSelection();
     const inside = s?.rangeCount && recentText.contains(s.anchorNode) && recentText.contains(s.focusNode);
     const word = last && inside ? s.toString().trim() : '';
-    pick(last && hooks.missed(word, last) ? word : '');
+    // A press on a value moves the caret, which selects nothing
+    if (word || !pressedValue) pick(last && hooks.missed(word, last) ? word : '');
   });
   // Pressing the button must not clear the selection before the click
   add.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -304,9 +348,11 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     if (!last) return;
     const word = picked;
     const paste = last;
+    const leave = pressedValue;
     getSelection()?.removeAllRanges();
     pick('');
-    hooks.always(word);
+    const back = leave && paste.leave(leave);
+    if (!leave) hooks.always(word);
     try {
       const masked = await hooks.mask(paste.source);
       // Another text was pasted meanwhile, or the user started over
@@ -316,13 +362,25 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       if (last !== paste) return;
       last = { ...masked, at: paste.at };
       draw();
-      sayRecent(`‘${word}’도 가려 다시 복사했습니다. 앞에 붙여넣은 글을 지우고 다시 붙여넣으세요.`);
+      const again = '다시 복사했습니다. 앞에 붙여넣은 글을 지우고 Ctrl+V로 붙여넣으세요.';
+      sayRecent(leave ? `‘${word}’만 가리지 않고 ${again} 이 값은 새로 시작할 때까지 가리지 않습니다.` : `‘${word}’도 가려 ${again}`);
     } catch (err) {
       console.error(err);
+      back?.();
       sayRecent('다시 복사하지 못했습니다. 잠시 뒤 다시 해 보세요.', true);
     }
   });
   draw();
+
+  const practice = byId<HTMLButtonElement>('practice');
+  practice.addEventListener('click', async () => {
+    const copied = await copyText(PRACTICE).then(() => true, () => false);
+    byId('practice-note').textContent = !copied
+      ? '복사하지 못했습니다. 다시 눌러 보세요.'
+      : listening
+        ? `복사했습니다. 메모장이나 AI 입력란을 누르고 ${keys.mask.replaceAll('+', ' + ')}를 눌러 보세요.`
+        : '복사했습니다. 그런데 단축키가 꺼져 있습니다. 창 위쪽에서 켜고 눌러 보세요.';
+  });
 
   void hearShortcuts({
     mask: hooks.mask,
@@ -334,6 +392,13 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       draw();
       hooks.turned();
     },
+    quit() {
+      const values = hooks.values();
+      if (values === 0) return quit(true);
+      byId('quit-count').textContent = `${values}개`;
+      quit(false);
+      if (!quitSheet.open) quitSheet.showModal();
+    },
     turn(next) {
       on.checked = next;
       void apply();
@@ -342,8 +407,9 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       show('recent');
       hooks.turned();
     },
-    // Said once: the first time, a closed window looks like a program that ended
+    // Closing the window says no to a question in it. Said once: the first time, a closed window looks like a program that ended
     hidden() {
+      quitSheet.close();
       try {
         if (localStorage.getItem(CLOSED_KEY)) return;
       } catch {

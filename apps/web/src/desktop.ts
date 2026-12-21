@@ -18,6 +18,7 @@ interface AppWindow {
   toggleMaximize(): Promise<void>;
   isMaximized(): Promise<boolean>;
   close(): Promise<void>;
+  setAlwaysOnTop(on: boolean): Promise<void>;
 }
 
 interface Job {
@@ -39,6 +40,8 @@ export interface Masked {
   keep(): void;
   /** Takes its values out of the mapping again, when the text went nowhere */
   undo(): void;
+  /** Leaves a value as it is, here and in later texts, until the user starts over. Returns how to take that back. */
+  leave(value: MaskedSpan): () => void;
   /** Whether the user has not started over since */
   current(): boolean;
 }
@@ -57,6 +60,8 @@ export interface ShortcutHooks {
   turn(on: boolean): void;
   /** The tray or a notice asked for what was done last */
   showLast(): void;
+  /** The tray asked to end the program. The page answers with quit. */
+  quit(): void;
   /** The window was closed, and the program goes on in the tray */
   hidden(): void;
 }
@@ -103,6 +108,9 @@ export const version = () => tauri().app.getVersion();
 /** Whether the program starts with Windows. Given a value, sets it first. */
 export const startsWithWindows = (on?: boolean) => tauri().core.invoke<boolean>('starts_with_windows', { on });
 
+/** Ends the program, or shows its window to ask the user first */
+export const quit = (sure: boolean) => void tauri().core.invoke('quit', { sure });
+
 /** What was masked, by kind: "이름 2, 전화 1". A value masked in part has no kind to read, and shows itself in part. */
 function kinds(spans: readonly MaskedSpan[]): string {
   const count = new Map<string, number>();
@@ -119,13 +127,13 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
     if (kind === 'warn' || kind === 'fail' || hooks.talks()) notify(kind, title, detail);
   };
   /** Hands the result back: done, not, or left on the clipboard since no program has read it */
-  const give = async (command: 'paste' | 'copy', id: number, text: string) => {
+  const give = async (command: 'paste' | 'copy', id: number, text: string, masked = true) => {
     try {
       await core.invoke(command, { id, text });
       return 'done';
     } catch (why) {
       if (why === 'unread') {
-        say('fail', '아직 붙여넣어지지 않았습니다', '가린 글은 클립보드에 있습니다. 입력란을 누르고 Ctrl+V로 붙여넣어 보세요.');
+        say('fail', '아직 붙여넣어지지 않았습니다', `${masked ? '가린 글은' : '가릴 것을 찾지 못한 원문이'} 클립보드에 있습니다. 입력란을 누르고 Ctrl+V로 붙여넣어 보세요.`);
         return 'left';
       }
       // A newer press of the shortcut has its own notice
@@ -133,6 +141,9 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
       return 'not';
     }
   };
+
+  // Until the first paste says it, a plain Ctrl+V looks as if it pasted the masked text again
+  let plain = '. Ctrl+V로는 원문이 붙습니다.';
 
   await event.listen<Job>('mask', async ({ payload: { id, text, busy } }) => {
     if (busy) return say('fail', '클립보드를 읽지 못했습니다', WHY.clipboard);
@@ -147,7 +158,7 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
     } finally {
       clearTimeout(slow);
     }
-    const given = await give('paste', id, result.text);
+    const given = await give('paste', id, result.text, result.spans.length > 0);
     if (given === 'not') return result.undo();
     result.keep();
     if (result.current()) hooks.pasted(result);
@@ -155,8 +166,12 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
     const found = result.spans.length;
     const done = found > 0 ? `${found}곳을 가려 붙여넣었습니다` : '가릴 것을 찾지 못해 그대로 붙여넣었습니다';
     if (result.rulesOnly) say('warn', done, '탐지 모델 없이 찾아서 이름과 주소는 놓쳤을 수 있습니다.');
-    else if (found > 0) say('mask', done, kinds(result.spans));
-    else say('info', done, '보내기 전에 한 번 확인해 주세요.');
+    else if (found > 0) {
+      say('mask', done, kinds(result.spans) + plain);
+      if (hooks.talks()) plain = '';
+    }
+    // Said even without the notices: the text went out as it was
+    else notify('info', done, '보내기 전에 한 번 확인해 주세요.');
   });
 
   await event.listen<Job>('restore', async ({ payload: { id, text, busy } }) => {
@@ -175,5 +190,6 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
   await event.listen('reset', () => hooks.startOver());
   await event.listen('recent', () => hooks.showLast());
   await event.listen('hidden', () => hooks.hidden());
+  await event.listen('quit', () => hooks.quit());
   await event.listen<boolean>('switch', ({ payload }) => hooks.turn(payload));
 }

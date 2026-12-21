@@ -84,8 +84,14 @@
                 <dt>되돌려 복사<small>AI 답변을 복사한 뒤 어디서나</small></dt>
                 <dd class="keys" data-keys="restore"></dd>
               </dl>
-              <p class="note">창을 닫아도 단축키는 계속 듣습니다. 끝내려면 작업 표시줄 오른쪽의 Hahoe 아이콘을 쓰세요.</p>
-              <p class="note">모든 개인정보를 찾지는 못합니다. 보내기 전에 한&nbsp;번 확인해 주세요.</p>
+              <button type="button" id="practice" class="add" aria-describedby="practice-note">연습용 글 복사</button>
+              <p id="practice-note" class="note" role="status">지어낸 이름과 전화번호가 든 글로 먼저 해 볼 수 있습니다.</p>
+              <ul class="note">
+                <li>보통의 Ctrl+V로는 가리지 않은 원문이 붙습니다.</li>
+                <li>모든 개인정보를 찾지는 못합니다. 보내기 전에 한&nbsp;번 확인해 주세요.</li>
+                <li>Hahoe를 끝냈다가 다시 켜면 번호가 1부터 다시 시작합니다. 그&nbsp;전에 받은 답변을 되돌리면 다른 사람의 정보가 들어갈 수 있습니다.</li>
+                <li>창을 닫아도 단축키는 계속 듣습니다. 끝내려면 작업 표시줄 오른쪽의 Hahoe 아이콘을 쓰세요.</li>
+              </ul>
             </div>
             <div id="recent-last" hidden>
               <div class="panel-head">
@@ -93,7 +99,7 @@
                 <span id="recent-when" class="count"></span>
               </div>
               <div id="recent-text" class="text" role="group" aria-labelledby="h-recent" tabindex="0"></div>
-              <p id="recent-note" class="note" role="status">놓친 말이 있으면 끌어서 선택하세요. 가려서 다시 복사합니다.</p>
+              <p id="recent-note" class="note" role="status">놓친 말은 끌어서 선택하고, 잘못 가린 값은 누르세요. 고쳐서 다시 복사합니다.</p>
               <button type="button" id="recent-add" class="add" hidden></button>
             </div>
           </section>
@@ -401,12 +407,17 @@
         <div class="model-switch">
           <input id="notices" type="checkbox" checked aria-describedby="notices-hint" />
           <label for="notices">단축키를 쓸 때 알림 보기</label>
-          <p id="notices-hint" class="hint">꺼도 붙여넣지 못했거나 놓친 것이 있을 때는 알립니다.</p>
+          <p id="notices-hint" class="hint">꺼도 붙여넣지 못했거나 놓쳤을 수 있을 때는 알립니다.</p>
         </div>
         <div class="model-switch">
           <input id="start-with-windows" type="checkbox" aria-describedby="start-hint" />
           <label for="start-with-windows">윈도우를 켤 때 함께 켜기</label>
           <p id="start-hint" class="hint">창은 열지 않고 작업 표시줄 오른쪽에서 기다립니다.</p>
+        </div>
+        <div class="model-switch">
+          <input id="on-top" type="checkbox" aria-describedby="on-top-hint" />
+          <label for="on-top">창을 항상 위에 두기</label>
+          <p id="on-top-hint" class="hint">AI 앱 옆에 두고 볼 때 켜세요. 화면을 공유하면 대응표도 보입니다.</p>
         </div>
       </div>
       <div class="model-switch">
@@ -426,13 +437,18 @@
         />
       </label>
       <p id="dictionary-hint" class="hint">쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.</p>
+      <div class="model-switch program-only">
+        <input id="keep-words" type="checkbox" aria-describedby="keep-words-hint" />
+        <label for="keep-words">항상 가릴 말을 이 PC에 저장</label>
+        <p id="keep-words-hint" class="hint">꺼 두면 프로그램을 끝낼 때 지워집니다. 켜면 암호화하지 않은 채로 저장합니다.</p>
+      </div>
       <div id="types" class="types"></div>
       <button type="button" id="types-default" class="ghost types-default" hidden>기본값으로 되돌리기</button>
       <div class="setting-row in-apps">
         <span id="theme-label">어두운 화면</span>
       </div>
       <div class="setting-row program-only install-row">
-        <span><span id="program-version">Hahoe</span><small>PowerShell에 붙여넣어 실행하면 설치·업데이트·삭제 메뉴가 나옵니다.</small></span>
+        <span><span id="program-version">Hahoe</span><small>업데이트하려면 명령을 복사하고, 시작 메뉴에서 PowerShell을 열어 붙여넣은 뒤 Enter를 누르세요. 삭제는 윈도우 설정의 앱 목록에서도 됩니다.</small></span>
         <button type="button" id="copy-install" class="ghost" aria-label="설치·업데이트·삭제 명령 복사">명령 복사</button>
       </div>
       <button type="button" id="open-info" class="setting-row link-row in-apps" aria-haspopup="dialog" aria-controls="info-sheet">
@@ -453,6 +469,16 @@
       <div class="sheet-head">
         <h2 id="h-info">정보</h2>
         <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
+      </div>
+    </dialog>
+
+    <!-- The Windows program only: its tray asked to end it while the mapping holds values -->
+    <dialog id="quit-sheet" class="sheet" aria-labelledby="h-quit" aria-describedby="quit-text">
+      <h2 id="h-quit">Hahoe를 끝낼까요?</h2>
+      <p id="quit-text">대응표의 값 <b id="quit-count"></b>가 지워져, 이미 받은 답변을 원래 값으로 되돌릴 수 없습니다.</p>
+      <div class="actions">
+        <button type="button" id="quit-yes" class="danger">끝내기</button>
+        <button type="button" id="quit-no" class="ghost" autofocus>취소</button>
       </div>
     </dialog>
 

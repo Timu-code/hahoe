@@ -9,6 +9,7 @@
 
 mod clipboard;
 mod keys;
+mod place;
 mod sign_in;
 
 use std::{
@@ -17,7 +18,7 @@ use std::{
         mpsc, Mutex,
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tauri::{
     http::Response,
@@ -64,6 +65,7 @@ fn owner(app: &AppHandle) -> HWND {
 
 fn show(app: &AppHandle) {
     let window = main_window(app);
+    place::restore(&window);
     let _ = window.show();
     let _ = window.unminimize();
     let _ = window.set_focus();
@@ -146,7 +148,11 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     // known when the one in front does: it gets more time, and must at least answer.
     let theirs = reader == target.process();
     if theirs || target.answers() {
-        thread::sleep(Duration::from_millis(if theirs { 1000 } else { 4000 }));
+        // Over at once when the user copies something else: the next shortcut waits for this
+        let until = Instant::now() + Duration::from_millis(if theirs { 1000 } else { 4000 });
+        while Instant::now() < until && clipboard::sequence() == ours {
+            thread::sleep(Duration::from_millis(50));
+        }
         clipboard::give_back(owner, &before, ours);
     }
     Ok(())
@@ -266,7 +272,8 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .min_inner_size(360.0, 520.0)
         // The header of the page is the title bar (apps/web/src/program-screen.ts)
         .decorations(false)
-        .visible(!std::env::args().any(|a| a == sign_in::HIDDEN))
+        // Shown below, once it is where it was
+        .visible(false)
         // Only the first load: a refresh would clear the mapping, and then no answer could be restored
         .on_navigation(move |url| url.host_str() == Some("tauri.localhost") && !opened.swap(true, Ordering::SeqCst))
         .on_new_window(|url, _| {
@@ -276,13 +283,20 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .build()?;
     clipboard::hand_over(window.hwnd()?);
     // Closing only puts the window away: the shortcuts need the page
-    window.clone().on_window_event(move |event| {
-        if let WindowEvent::CloseRequested { api, .. } = event {
+    window.clone().on_window_event(move |event| match event {
+        WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
+            place::keep(&window);
             let _ = window.hide();
             let _ = window.emit("hidden", ());
         }
+        // Also before Windows shuts down, when nothing asks the window
+        WindowEvent::Focused(false) => place::keep(&window),
+        _ => {}
     });
+    if !std::env::args().any(|a| a == sign_in::HIDDEN) {
+        show(app);
+    }
 
     let handle = app.clone();
     WebviewWindowBuilder::new(app, "notice", WebviewUrl::CustomProtocol("notice://localhost/".parse().expect("a fixed address")))
@@ -302,6 +316,20 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         })
         .build()?;
     Ok(())
+}
+
+/// The user chose to end the program, and the page has not said yet whether it may
+#[derive(Default)]
+struct Asked(AtomicBool);
+
+/// The page's answer to "quit": end it, or show the window, where the page asks the user
+#[tauri::command]
+fn quit(app: AppHandle, sure: bool) {
+    if sure {
+        return app.exit(0);
+    }
+    app.state::<Asked>().0.store(false, Ordering::SeqCst);
+    show(&app);
 }
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
@@ -335,7 +363,15 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                 show(app);
                 let _ = app.emit_to("main", "reset", ());
             }
-            "quit" => app.exit(0),
+            // The page asks first when answers could no longer be restored. A page that does not answer cannot keep the
+            // program open: asked again, it ends.
+            "quit" => {
+                if app.state::<Asked>().0.swap(true, Ordering::SeqCst) {
+                    app.exit(0);
+                } else {
+                    let _ = app.emit_to("main", "quit", ());
+                }
+            }
             _ => {}
         })
         .build(app)?;
@@ -381,7 +417,8 @@ fn main() {
         .manage(Jobs::default())
         .manage(Lending::default())
         .manage(Shortcuts::default())
-        .invoke_handler(tauri::generate_handler![set_shortcuts, paste, copy, notice, starts_with_windows])
+        .manage(Asked::default())
+        .invoke_handler(tauri::generate_handler![set_shortcuts, paste, copy, notice, starts_with_windows, quit])
         .setup(|app| {
             // None was running
             if std::env::args().any(|a| a == QUIT) {
