@@ -54,7 +54,9 @@ const MASKING = '개인정보를 가리는 중입니다…';
 /** The same for a PDF, which takes a while */
 const MASKING_PDF = 'PDF에서 개인정보를 찾아 가리는 중입니다. 한 쪽에 몇 초씩 걸립니다…';
 /** Take those two down */
-const notBusy = () => [MASKING, MASKING_PDF].forEach(dismiss);
+/** The first picture or PDF waits for the models that read it (lib/ocr-files.ts) */
+const DOWNLOADING = '그림과 PDF의 글자를 읽는 모델을 처음 한\u00a0번 받는 중입니다(약 15MB)…';
+const notBusy = () => [MASKING, MASKING_PDF, DOWNLOADING].forEach(dismiss);
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -516,10 +518,18 @@ export default defineContentScript({
           return;
         }
         const busy = files.some((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf') ? MASKING_PDF : MASKING;
-        const slow = setTimeout(() => notify(busy, 'info', 0, anchor), 300);
+        let downloading = false;
+        const slow = setTimeout(() => downloading || notify(busy, 'info', 0, anchor), 300);
         let upload: Upload;
         try {
-          upload = await maskUpload(files, (text) => ask({ type: 'paste', text }));
+          upload = await maskUpload(
+            files,
+            (text) => ask({ type: 'paste', text }),
+            () => {
+              downloading = true;
+              notify(DOWNLOADING, 'info', 0, anchor);
+            },
+          );
         } finally {
           clearTimeout(slow);
         }

@@ -18,6 +18,8 @@ import type { ModelState } from './panel';
  */
 export type PagesStep =
   | { do: 'put'; data: string }
+  /** Whether the models that read it have to be downloaded first */
+  | { do: 'models' }
   | { do: 'read'; name: string; fileType: string }
   | { do: 'save'; name: string; spans: MaskedSpan[] }
   | { do: 'get'; part: number }
@@ -29,6 +31,10 @@ export interface PagesAnswer {
   hidden?: string;
   attached?: boolean;
   unreadable?: Unreadable;
+  /** The models that read it are not downloaded yet */
+  download?: boolean;
+  /** The models could not be downloaded */
+  failed?: 'download';
   file?: { name: string; type: string; parts: number };
   data?: string;
 }

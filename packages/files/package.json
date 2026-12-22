@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./ocr": "./src/ocr.ts",
+    "./ocr-files.json": "./src/ocr-files.json",
     "./ocr-model": "./src/ocr-model.ts",
     "./pages": "./src/pages.ts"
   },

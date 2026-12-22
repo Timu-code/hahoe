@@ -4,6 +4,7 @@
 //   node scripts/fetch-model.mjs --force   download again
 //   node scripts/fetch-model.mjs --mirror  download again from the mirror only, to check that it still works
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, dirname, join } from 'node:path';
@@ -25,20 +26,9 @@ const MODELS = [
       'README.md': '47a28c138d32a1a05e6529bf282ab855f4259692149cc1da15c5bad189f12f5c',
     },
   },
-  // Read the text in pictures (packages/files/src/ocr-model.ts): one finds the lines, the other reads them
-  {
-    id: 'PaddlePaddle/PP-OCRv6_tiny_det_onnx',
-    revision: '2ba1506c0380b8f0b03dd142459aac66d4421f6c',
-    files: { 'inference.onnx': '193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8' },
-  },
-  {
-    id: 'PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx',
-    revision: '5c6f574b8e2230adf4287b33e736d71b9fabd28e',
-    files: {
-      'inference.onnx': '92f0b7785e64fc9090106a241cf4c1eb97472824558272751b88a2a4476d3a08',
-      'inference.yml': 'f757fa1c40e99edcf27e9cce879b93eb2a51fa46f5ef39095689b8c37dd75998',
-    },
-  },
+  // Read the text in pictures (packages/files/src/ocr-model.ts): one finds the lines, the other reads them.
+  // The extension downloads the same files from the demo site and checks them against this list too.
+  ...JSON.parse(readFileSync(new URL('../packages/files/src/ocr-files.json', import.meta.url), 'utf8')),
 ];
 const REPO = 'Timu-code/hahoe';
 

@@ -21,7 +21,7 @@ const READABLE = new Set(['docx', 'hwpx', 'pdf', 'png', 'jpg', 'jpeg', 'webp', '
 export class UploadFailed extends Error {
   constructor(
     readonly file: string,
-    readonly reason: Unreadable | 'failed',
+    readonly reason: Unreadable | 'failed' | 'download',
   ) {
     super(`Could not mask ${file}`);
   }
@@ -48,7 +48,8 @@ export interface Upload {
 }
 
 /** Mask the files Hahoe can read. Throws UploadFailed if one of them cannot be masked. */
-export async function maskUpload(files: readonly File[], mask: (text: string) => Promise<Masked>): Promise<Upload> {
+/** downloading: called before the models that read pictures are downloaded, which takes a while the first time */
+export async function maskUpload(files: readonly File[], mask: (text: string) => Promise<Masked>, downloading?: () => void): Promise<Upload> {
   const out: Upload = { files: [], shown: [], count: 0, model: 'ready', kept: [], pictures: [], painted: false, images: 0, objects: 0 };
   for (const file of files) {
     if (!maskable(file)) {
@@ -61,7 +62,7 @@ export async function maskUpload(files: readonly File[], mask: (text: string) =>
       const doc = { name: file.name, type: file.type, bytes: new Uint8Array(await file.arrayBuffer()) };
       const type = pagesType(doc.bytes);
       if (type) {
-        await maskPages(file, doc.bytes, type, mask, out);
+        await maskPages(file, doc.bytes, type, mask, out, downloading);
         continue;
       }
       const { text } = await textFromFile(doc);
@@ -76,6 +77,7 @@ export async function maskUpload(files: readonly File[], mask: (text: string) =>
       out.images += masked.images;
       out.objects += masked.objects;
     } catch (err) {
+      if (err instanceof UploadFailed) throw err;
       if (!(err instanceof UnreadableFile)) console.error(err);
       throw new UploadFailed(file.name, err instanceof UnreadableFile ? err.reason : 'failed');
     }
@@ -93,12 +95,21 @@ async function maskTitle(name: string, body: Masked | null, mask: (text: string)
 }
 
 /** Has the offscreen document read a picture or a PDF and paint over what `mask` finds in its text */
-async function maskPages(file: File, bytes: Uint8Array, type: string, mask: (text: string) => Promise<Masked>, out: Upload): Promise<void> {
+async function maskPages(
+  file: File,
+  bytes: Uint8Array,
+  type: string,
+  mask: (text: string) => Promise<Masked>,
+  out: Upload,
+  downloading?: () => void,
+): Promise<void> {
   const id = crypto.randomUUID();
   const step = (step: PagesStep) => ask({ type: 'pages', id, step });
   try {
     for (let part = 0; part < partsOf(bytes); part++) await step({ do: 'put', data: encodePart(bytes, part) });
-    const { text = '', hidden = '', attached, unreadable } = await step({ do: 'read', name: file.name, fileType: type });
+    if ((await step({ do: 'models' })).download) downloading?.();
+    const { text = '', hidden = '', attached, unreadable, failed } = await step({ do: 'read', name: file.name, fileType: type });
+    if (failed) throw new UploadFailed(file.name, failed);
     if (unreadable) throw new UnreadableFile(unreadable);
     const r = text.trim() ? await mask(text) : null;
     if (r && r.model !== 'ready' && out.model === 'ready') out.model = r.model;
@@ -154,6 +165,7 @@ const WHY: Record<UploadFailed['reason'], string> = {
   pdf: 'PDF 파일을 읽지 못했습니다.',
   unknown: '이름과 달리 읽을 수 없는 파일입니다.',
   failed: '가리는 중에 문제가 생겼습니다.',
+  download: '그림과 PDF의 글자를 읽는 모델을 받지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
 };
 
 export const failedNotice = (err: UploadFailed) => `파일을 가리지 못해서 올리지 않았습니다. ${WHY[err.reason]} (${err.file})`;

@@ -7,22 +7,23 @@ import { MODEL_ID } from '@hahoe/ko/model-id';
 import { SITES } from './src/lib/sites';
 
 /**
- * The NER model, the models that read pictures, PDF.js's files and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
+ * The NER model, PDF.js's files and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
  * theme before the first paint, shared with the web page.
- * Only the shipped model: models/ may also hold models being tried out (train/export.py).
+ * Only the shipped model: models/ may also hold models being tried out (train/export.py). The models that read
+ * pictures are downloaded when first needed (src/lib/ocr-files.ts).
  */
-const OCR_MODELS = ['models/PaddlePaddle/PP-OCRv6_tiny_det_onnx', 'models/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx'];
 const webPublic = fileURLToPath(new URL('../web/public/', import.meta.url));
-const SHARED = [`models/${MODEL_ID}`, ...OCR_MODELS, 'ort', 'pdf', 'onnxruntime-third-party-notices.txt', 'theme.js'];
+const SHARED = [`models/${MODEL_ID}`, 'ort', 'pdf', 'onnxruntime-third-party-notices.txt', 'theme.js'];
 
 /**
- * Extension pages may only load files from the extension itself: no request leaves the browser.
+ * Extension pages load files from the extension itself. The one request out is for the models that read
+ * pictures, from the demo site (OCR_SITE in src/lib/ocr-files.ts), and it carries nothing of the user.
  * 'wasm-unsafe-eval' lets ONNX Runtime compile its WASM, nothing more.
  */
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  "connect-src 'self'",
+  "connect-src 'self' https://timu-code.github.io",
   "style-src 'self'",
   "img-src 'self' data:",
   "worker-src 'self'",
@@ -70,7 +71,8 @@ export default defineConfig({
     host_permissions: SITES.flatMap((s) => s.matches),
     content_security_policy: { extension_pages: CSP },
     // Cross-origin isolation for the extension's own pages, so ONNX Runtime may share memory across
-    // threads (SharedArrayBuffer). Every file these pages load comes from the extension itself.
+    // threads (SharedArrayBuffer). Every file these pages load comes from the extension itself, but for the
+    // reading models, which the demo site serves with CORS.
     cross_origin_embedder_policy: { value: 'require-corp' },
     cross_origin_opener_policy: { value: 'same-origin' },
   },

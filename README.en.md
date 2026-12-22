@@ -62,6 +62,8 @@ Edge and Naver Whale can install it from the same page.
   That is where you mask text by hand, restore files the AI made, and change the settings.
 - Reload AI tabs that were open before an install or update.\
   Until then pasting is blocked in them, but uploaded files cannot be masked.
+- The first time you upload a picture or PDF, the extension downloads the models that read text in pictures from the demo site.\
+  They are about 15 MB and are downloaded only once.
 
 ## Demo and app
 

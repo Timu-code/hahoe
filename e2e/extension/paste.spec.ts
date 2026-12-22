@@ -3,6 +3,7 @@ import type { BrowserContext } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import {
   box,
+  cacheOcrModels,
   clickInPreview,
   drop,
   expect,
@@ -109,7 +110,8 @@ test('masks a paste that carries only rich text', async ({ page }) => {
   for (const value of ['홍길동', '010-1234-5678']) expect(pasted).not.toContain(value);
 });
 
-test('reads a pasted picture, and lets one without personal data through', async ({ page }) => {
+test('reads a pasted picture, and lets one without personal data through', async ({ page, context, extensionId }) => {
+  await cacheOcrModels(context, extensionId);
   await page.goto(SITES[0]!.home);
   // An image pasted from the clipboard
   await page.evaluate(async () => {

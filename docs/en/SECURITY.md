@@ -31,7 +31,7 @@ Leave out real personal data, and describe how to reproduce the problem with mad
 - Automatic masking is on, and the original of an uploaded DOCX, HWPX, PDF, picture or text file reaches an AI site.\
   A PDF in which nothing was found, and files Hahoe cannot read such as HWP and GIF, are uploaded as they are.
 - An AI site or another site can read the mapping or the restored original values.
-- The extension sends a request outside itself.
+- The extension sends a request outside itself, other than downloading the models that read pictures from the demo site the first time a picture or PDF is uploaded.
 - The mapping is written to disk. (Words to always mask are on disk only when "save on this device" is on.)
 
 Personal data that was missed, or text masked by mistake, is a matter of detection accuracy and not a security problem.\

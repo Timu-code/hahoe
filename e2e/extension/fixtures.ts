@@ -1,4 +1,5 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,12 +12,55 @@ import { SITES } from '../../apps/extension/src/lib/sites';
  * `npx playwright install --no-shell chromium` once.
  */
 const extensionDir = fileURLToPath(new URL('../../apps/extension/.output/chrome-mv3', import.meta.url));
+const webPublic = fileURLToPath(new URL('../../apps/web/public/', import.meta.url));
+
+/** The demo site the extension downloads the reading models from (lib/ocr-files.ts) */
+const OCR_SITE = 'https://timu-code.github.io/hahoe/';
+/**
+ * The tests never reach the demo site: its name leads to a server here that hangs up after a moment, which
+ * leaves the notice of the download on screen long enough to be read. Playwright cannot route requests of the
+ * offscreen document, so a test that reads pictures puts the models in the extension's cache first.
+ */
+const hangUp = createServer((socket) => {
+  socket.on('error', () => {});
+  setTimeout(() => socket.destroy(), 500);
+});
+await new Promise<void>((resolve) => hangUp.listen(0, '127.0.0.1', resolve));
+hangUp.unref();
+const NO_OCR_SITE = `--host-resolver-rules=MAP timu-code.github.io 127.0.0.1:${(hangUp.address() as AddressInfo).port}`;
+
+/** Put the reading models of this checkout where the extension keeps those it downloaded */
+export async function cacheOcrModels(context: BrowserContext, extensionId: string) {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/welcome.html`);
+  const { default: files } = await import('../../packages/files/src/ocr-files.json', { with: { type: 'json' } });
+  for (const { id, files: names } of files) {
+    for (const name of Object.keys(names)) {
+      const path = `models/${id}/${name}`;
+      const bytes = await readFile(join(webPublic, path));
+      await page.evaluate(() => ((window as unknown as { parts: string[] }).parts = []));
+      for (let at = 0; at < bytes.length; at += 4 << 20) {
+        const part = bytes.subarray(at, at + (4 << 20)).toString('base64');
+        await page.evaluate((p) => (window as unknown as { parts: string[] }).parts.push(p), part);
+      }
+      await page.evaluate(
+        async ({ url }) => {
+          const parts = (window as unknown as { parts: string[] }).parts;
+          const bytes = parts.map((p) => Uint8Array.from(atob(p), (c) => c.charCodeAt(0)));
+          await (await caches.open('hahoe-ocr-models')).put(url, new Response(new Blob(bytes)));
+        },
+        { url: OCR_SITE + path },
+      );
+    }
+  }
+  await page.close();
+}
 
 export const test = base.extend<{ context: BrowserContext; extensionId: string }>({
   context: async ({}, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
-      args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
+      args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`, NO_OCR_SITE],
     });
     // Out of the way of the tabs the tests open
     await (await welcomePage(context)).close();
@@ -82,7 +126,7 @@ export async function launchWithoutExtension({ keepWelcome = false } = {}) {
   const profile = await mkdtemp(join(tmpdir(), 'hahoe-e2e-'));
   const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
-    args: ['--enable-unsafe-extension-debugging', '--remote-debugging-port=0'],
+    args: ['--enable-unsafe-extension-debugging', '--remote-debugging-port=0', NO_OCR_SITE],
     // Playwright turns extensions off unless it loads them itself
     ignoreDefaultArgs: ['--disable-extensions'],
   });

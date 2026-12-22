@@ -47,6 +47,7 @@ npm run e2e         # test the built page and extension in browsers (after build
 | extension | Chromium with the extension loaded | Linux |
 
 The extension is tested with the real clipboard on `e2e/extension/ai-site.html`, served at the addresses of the three AI sites.\
+The tests cannot reach the demo site, and those that read pictures put the models in the extension's cache first.\
 Playwright's browsers are downloaded once.
 
 ```
@@ -150,6 +151,8 @@ The scripts on AI sites can send only the `warmup`, `paste`, `check`, `restore` 
 - **Models:** a single `offscreen` document runs them for both the side panel and the AI sites.\
   It takes about 200 MB, so it is loaded when a chat box is clicked and closed after five minutes without use.\
   The manifest's `cross_origin_*_policy` isolates it so it can use several threads.
+- **Models that read pictures:** they are not in the extension. They are downloaded from the demo site the first time a picture or PDF is uploaded (`lib/ocr-files.ts`).\
+  They are cached and used only if they match the SHA-256 in `packages/files/src/ocr-files.json`. The CSP's `connect-src` names that site alone.
 - **Mapping:** it is in `chrome.storage.session` (memory).\
   To keep original values off the disk, it is not carried over even when an update of the extension clears it.
 - **Words to always mask:** they are in `chrome.storage.local` only if "save on this device" is on.

@@ -47,6 +47,7 @@ npm run e2e         # 배포본과 확장을 브라우저에서 시험 (먼저 b
 | extension | 확장을 불러온 Chromium | Linux |
 
 확장은 세 AI 사이트 주소에 띄운 `e2e/extension/ai-site.html`에서 실제 클립보드로 시험한다.\
+시험에서는 데모 사이트에 닿지 않게 막고, 그림을 읽는 시험은 글자 읽는 모델을 확장의 캐시에 먼저 넣는다.\
 Playwright의 브라우저는 처음 한 번 받는다.
 
 ```
@@ -144,6 +145,8 @@ AI 사이트에서 도는 스크립트는 `warmup`, `paste`, `check`, `restore`,
 - **모델:** `offscreen` 문서 하나가 돌리고, 사이드 패널과 AI 사이트가 함께 쓴다.\
   200MB쯤 써서, 입력란을 누를 때 불러오고 5분 동안 쓰지 않으면 닫는다.\
   manifest의 `cross_origin_*_policy`로 격리해 스레드 여러 개로 돈다.
+- **글자 읽는 모델:** 확장에 넣지 않고, 그림이나 PDF를 처음 올릴 때 데모 사이트에서 받는다(`lib/ocr-files.ts`).\
+  `packages/files/src/ocr-files.json`의 SHA-256과 맞을 때만 캐시에 두고 쓴다. CSP의 `connect-src`에는 그 사이트만 있다.
 - **대응표:** `chrome.storage.session`(메모리)에 둔다.\
   원래 값을 디스크에 남기지 않으려고, 확장 업데이트로 비워져도 옮겨 두지 않는다.
 - **항상 가릴 말:** "이 기기에 저장"을 켰을 때만 `chrome.storage.local`에 둔다.

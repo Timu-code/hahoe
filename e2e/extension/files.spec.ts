@@ -4,7 +4,7 @@ import { textFromFile } from '@hahoe/files';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
-import { clickInPreview, drop, expect, openPanel, openSettings, previewText, received, seen, serveSites, test, toastText } from './fixtures';
+import { cacheOcrModels, clickInPreview, drop, expect, openPanel, openSettings, previewText, received, seen, serveSites, test, toastText } from './fixtures';
 
 /** One pixel in a format Hahoe does not read */
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
@@ -184,7 +184,8 @@ const ofPage = (page: import('@playwright/test').Page, bytes: Uint8Array) =>
     return { width: bitmap.width, height: bitmap.height, red };
   }, [...bytes]);
 
-test('paints over the personal data in a picture before the site gets it', async ({ page }) => {
+test('paints over the personal data in a picture before the site gets it', async ({ context, page, extensionId }) => {
+  await cacheOcrModels(context, extensionId);
   await page.goto(SITES[0]!.home);
   // Its personal data is in red
   const original = await readFile('e2e/fixtures/inquiry.png');
@@ -208,7 +209,8 @@ async function open(bytes: Uint8Array) {
   return { doc, text };
 }
 
-test('gives the site a PDF with its values painted over and gone from its text', async ({ page }) => {
+test('gives the site a PDF with its values painted over and gone from its text', async ({ context, page, extensionId }) => {
+  await cacheOcrModels(context, extensionId);
   await page.goto(SITES[1]!.home);
   await page.locator('#upload').setInputFiles(['e2e/fixtures/inquiry.pdf']);
   const [file] = await received(page, 1);
@@ -221,6 +223,7 @@ test('gives the site a PDF with its values painted over and gone from its text',
 });
 
 test('shows a masked picture in the preview, and uploads it only on a yes', async ({ context, page, extensionId }) => {
+  await cacheOcrModels(context, extensionId);
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
   await openSettings(panel);
@@ -253,7 +256,8 @@ trailer << /Size 8 /Root 1 0 R /Info 7 0 R >>
 `);
 }
 
-test('leaves out what a PDF holds but shows on no page, and lets one with nothing to mask through as it is', async ({ page }, testInfo) => {
+test('leaves out what a PDF holds but shows on no page, and lets one with nothing to mask through as it is', async ({ context, page, extensionId }, testInfo) => {
+  await cacheOcrModels(context, extensionId);
   await page.goto(SITES[1]!.home);
   const plain = pdfWith('Looks good', 'Team');
   const [first, second] = await onDisk(testInfo, { 'note.pdf': pdfWith('담당자 010-1234-5678', 'Team'), 'plain.pdf': plain });
@@ -270,7 +274,8 @@ test('leaves out what a PDF holds but shows on no page, and lets one with nothin
   expect(Buffer.from(same!.bytes).equals(plain)).toBe(true);
 });
 
-test('masks a name that only the file name has, and leaves the time of a screenshot in it', async ({ page }, testInfo) => {
+test('masks a name that only the file name has, and leaves the time of a screenshot in it', async ({ context, page, extensionId }, testInfo) => {
+  await cacheOcrModels(context, extensionId);
   await page.goto(SITES[1]!.home);
   const plain = pdfWith('Looks good', 'Team');
   await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '김민수_상담.txt': '내일 다시 연락드리기로 함', '박서연_보고서.pdf': plain, '캡처 2026-12-22 110203.txt': '회의록' }));
@@ -281,4 +286,21 @@ test('masks a name that only the file name has, and leaves the time of a screens
   expect(Buffer.from(pdf!.bytes).equals(plain)).toBe(true);
   expect(shot!.name).toBe('캡처 2026-12-22 110203 (가림).txt');
   await expect.poll(() => toastText(page)).toContain('파일 3개에서 개인정보 2곳을 가려 올렸습니다');
+});
+
+test('downloads the models that read pictures the first time, and uploads nothing when it cannot', async ({ page }) => {
+  // The demo site hangs up in the tests (fixtures.ts), so the download fails
+  await page.goto(SITES[0]!.home);
+  await drop(page, '#editor', '', [PICTURE]);
+  // Every notice on the way: the first one shows only until the download fails
+  const notices = new Set<string>();
+  await expect
+    .poll(async () => {
+      notices.add(await toastText(page));
+      return [...notices].join('\n');
+    }, { intervals: [20], timeout: 30_000 })
+    .toContain('읽는 모델을 받지 못했습니다');
+  expect([...notices].join('\n')).toContain('읽는 모델을 처음 한\u00a0번 받는 중입니다');
+  expect(await toastText(page)).toContain('inquiry.png');
+  expect(await filesGot(page)).toBe(0);
 });
