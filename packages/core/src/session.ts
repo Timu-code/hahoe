@@ -80,6 +80,37 @@ export class MaskSession {
     return session;
   }
 
+  /**
+   * Take in a mapping from elsewhere, such as a locked file (locked.ts), keeping what is here. Nothing is
+   * taken if any entry disagrees with this one: a placeholder here that stands for another value, or a
+   * value here under another placeholder, as every value has one placeholder only. Then `clashes` counts
+   * those entries, and the caller may start over with fromMapping instead.
+   */
+  adopt(data: unknown): { added: number; clashes: number } {
+    const fresh: Entry[] = [];
+    // The new entries by every label + number and by value, as add() files them: two types may share a label
+    const freshKeys = new Map<string, Entry>();
+    const freshValues = new Set<string>();
+    let clashes = 0;
+    for (const e of storedEntries(data)) {
+      const keys = this.labelsOf(e.type).map((l) => keyOf(l, e.n));
+      const value = `${e.type}\u0000${e.original}`;
+      const here = keys.map((k) => this.byKey.get(k)).find(Boolean);
+      const same = this.byValue.get(value);
+      if (here && here === same) continue;
+      const twin = keys.map((k) => freshKeys.get(k)).find(Boolean);
+      if (twin && twin.type === e.type && twin.original === e.original) continue;
+      if (here || same || twin || freshValues.has(value)) clashes++;
+      else {
+        fresh.push(e);
+        for (const k of keys) freshKeys.set(k, e);
+        freshValues.add(value);
+      }
+    }
+    if (clashes === 0) for (const e of fresh) this.add(e.type, e.n, e.original);
+    return { added: clashes ? 0 : fresh.length, clashes };
+  }
+
   toMapping(): Mapping {
     return { format: 'hahoe-mapping', version: 1, entries: this.list.map(({ type, n, original }) => ({ type, n, original })) };
   }
