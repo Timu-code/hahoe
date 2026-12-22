@@ -1,6 +1,7 @@
 /** The sheet that shows a picture or a PDF as it will be saved, where the user paints over what was missed */
 import type { MaskedSpan } from '@hahoe/core';
 import type { PageBox, Pages } from '@hahoe/files/pages';
+import { PAGE } from '@hahoe/texts';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -30,7 +31,7 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
     const next = await pages.paint(page, spans, painted);
     if (mine !== drawing || signal.aborted) return;
     next.setAttribute('role', 'img');
-    next.setAttribute('aria-label', `가린 모습 ${page + 1}쪽`);
+    next.setAttribute('aria-label', PAGE.maskedPage(page + 1));
     view.replaceChildren(next);
     canvas = next;
   };

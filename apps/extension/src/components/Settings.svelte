@@ -5,6 +5,7 @@
   import { SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
   import { DEFAULT_TYPES, label, LABELS, PARTIAL_HINT, PARTIAL_LABELS, PARTIAL_TYPES, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
+  import { PANEL, SHARED } from '@hahoe/texts';
   import { fromSettingsFile, MAX_FILE_BYTES, toSettingsFile } from '../lib/settings-file';
   import { SITES } from '../lib/sites';
   import * as store from '../lib/store';
@@ -112,7 +113,7 @@
   async function resetTypes() {
     for (const t of SHOWN_TYPES) setType(t, DEFAULT_TYPES.has(t));
     for (const t of PARTIAL_TYPES) setPartial(t, false);
-    announce('가릴 종류를 기본값으로 되돌렸습니다');
+    announce(SHARED.typesReset);
     // The button hides itself, so focus goes back to the list it changed
     await tick();
     typeList?.querySelector('input')?.focus();
@@ -131,7 +132,7 @@
     void closeReset();
     await save(store.resetSettings());
     followChrome();
-    announce('설정을 기본값으로 되돌렸습니다');
+    announce(PANEL.settingsReset);
   }
 
   /** Save the settings to a file of the user's choosing, through the browser's own download */
@@ -155,10 +156,10 @@
     const values = file.size <= MAX_FILE_BYTES ? fromSettingsFile(await file.text(), known) : null;
     if (values) {
       await save(store.applySettings(values));
-      const words = values.dictionary === undefined ? '' : ' 항상 가릴 말도 파일에 있던 것으로 바꿨습니다.';
-      fileNote = { text: `${file.name}에서 설정을 가져왔습니다.${words}`, warn: false };
+      const words = values.dictionary === undefined ? '' : ' ' + PANEL.wordsImported;
+      fileNote = { text: PANEL.settingsImported(file.name, words), warn: false };
     } else {
-      fileNote = { text: `${file.name}은 Hahoe 설정 파일이 아니라서 가져오지 않았습니다.`, warn: true };
+      fileNote = { text: PANEL.notSettings(file.name), warn: true };
     }
     announce(fileNote.text);
   }
@@ -173,7 +174,7 @@
 </script>
 
 <section class="setting" aria-labelledby="settings-sites">
-  <svelte:element this={heading} id="settings-sites" class="setting-title" tabindex="-1">켜 둘 사이트</svelte:element>
+  <svelte:element this={heading} id="settings-sites" class="setting-title" tabindex="-1">{PANEL.sites}</svelte:element>
   <div class="site-row">
     {#each SITES as s (s.id)}
       <label class="site">
@@ -185,11 +186,11 @@
       </label>
     {/each}
   </div>
-  <p class="hint">끈 사이트에서는 붙여넣은 글과 올린 파일을 가리지 않고, 복사한 글도 되돌리지 않습니다.</p>
+  <p class="hint">{PANEL.sitesHint}</p>
 </section>
 
 <section class="setting" aria-labelledby="settings-ai">
-  <svelte:element this={heading} id="settings-ai" class="setting-title" tabindex="-1">AI 사이트에서</svelte:element>
+  <svelte:element this={heading} id="settings-ai" class="setting-title" tabindex="-1">{PANEL.onSites}</svelte:element>
   <label class="switch">
     <input
       type="checkbox"
@@ -197,9 +198,9 @@
       bind:checked={autoMask}
       onchange={() => void save(store.setSwitch('autoMask', autoMask))}
     />
-    <span>붙여넣거나 파일을 올릴 때 자동으로 가리기</span>
+    <span>{PANEL.autoMask}</span>
   </label>
-  <p id="auto-mask-hint" class="hint switch-hint">HWP나 GIF처럼 읽지 못하는 파일은 그대로 올라갑니다.</p>
+  <p id="auto-mask-hint" class="hint switch-hint">{PANEL.autoMaskHint}</p>
   <label class="switch">
     <input
       type="checkbox"
@@ -208,9 +209,9 @@
       bind:checked={pastePreview}
       onchange={() => void save(store.setSwitch('pastePreview', pastePreview))}
     />
-    <span>넣거나 올리기 전에 가린 글 보기</span>
+    <span>{PANEL.showFirst}</span>
   </label>
-  <p id="preview-hint" class="hint switch-hint">사이트가 글이나 파일을 받기 전에 가린 결과를 보여 줍니다. 넣기, 올리기나 Enter를 눌러야 들어갑니다.</p>
+  <p id="preview-hint" class="hint switch-hint">{PANEL.showFirstHint}</p>
   <label class="switch">
     <input
       type="checkbox"
@@ -218,12 +219,12 @@
       bind:checked={sendCheck}
       onchange={() => void save(store.setSwitch('sendCheck', sendCheck))}
     />
-    <span>보내기 전에 직접 친 글 확인하기</span>
+    <span>{PANEL.checkTyped}</span>
   </label>
-  <p id="send-check-hint" class="hint switch-hint">가리지 않은 개인정보가 있으면 보내기 전에 가려서 보낼지 묻습니다.</p>
+  <p id="send-check-hint" class="hint switch-hint">{PANEL.checkTypedHint}</p>
   <label class="switch">
     <input type="checkbox" bind:checked={autoRestore} onchange={() => void save(store.setSwitch('autoRestore', autoRestore))} />
-    <span>복사할 때 원래 값으로 되돌리기</span>
+    <span>{PANEL.restoreOnCopy}</span>
   </label>
   <label class="switch">
     <input
@@ -232,9 +233,9 @@
       bind:checked={placeholderPeek}
       onchange={() => void save(store.setSwitch('placeholderPeek', placeholderPeek))}
     />
-    <span>자리표시자에 마우스를 올리면 원래 값 보기</span>
+    <span>{PANEL.peek}</span>
   </label>
-  <p id="peek-hint" class="hint switch-hint">자리표시자를 선택해도 보입니다. 화면을 공유할 때는 꺼 두세요.</p>
+  <p id="peek-hint" class="hint switch-hint">{PANEL.peekHint}</p>
   <label class="switch">
     <input
       type="checkbox"
@@ -242,26 +243,26 @@
       bind:checked={doneNotices}
       onchange={() => void save(store.setSwitch('doneNotices', doneNotices))}
     />
-    <span>가리거나 되돌린 뒤 알림 보이기</span>
+    <span>{PANEL.notices}</span>
   </label>
-  <p id="notices-hint" class="hint switch-hint">경고와 오류 알림은 꺼도 보입니다.</p>
+  <p id="notices-hint" class="hint switch-hint">{PANEL.noticesHint}</p>
 </section>
 
 <section class="setting" aria-labelledby="settings-model">
-  <svelte:element this={heading} id="settings-model" class="setting-title" tabindex="-1">탐지 모델</svelte:element>
+  <svelte:element this={heading} id="settings-model" class="setting-title" tabindex="-1">{PANEL.model}</svelte:element>
   <label class="switch">
     <input type="checkbox" bind:checked={useModel} onchange={() => void save(store.setSwitch('useModel', useModel))} />
-    <span>이름과 주소를 탐지 모델로 찾기</span>
+    <span>{PANEL.useModel}</span>
   </label>
   <p class="hint">
     {useModel
-      ? '전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.'
-      : '규칙으로만 찾아서 빠르고 메모리를 덜 쓰지만, 이름과 주소는 대부분 놓칩니다. 보내기 전에 직접 확인하세요.'}
+      ? SHARED.howFound
+      : PANEL.rulesHint}
   </p>
 </section>
 
 <section class="setting" aria-labelledby="settings-types">
-  <svelte:element this={heading} id="settings-types" class="setting-title" tabindex="-1">가릴 종류</svelte:element>
+  <svelte:element this={heading} id="settings-types" class="setting-title" tabindex="-1">{PANEL.typesTitle}</svelte:element>
   <div class="types" bind:this={typeList}>
     {#each TYPE_GROUPS as [title, types] (title)}
       <!-- One set of boxes per group, so assistive tech reads the group's name with each box -->
@@ -281,7 +282,7 @@
       </fieldset>
     {/each}
     <fieldset class="type-group">
-      <legend>일부만 가리기</legend>
+      <legend>{SHARED.partial}</legend>
       <div class="type-grid wide">
         {#each PARTIAL_TYPES as t (t)}
           <!-- Masking a type in part means nothing while it is not masked -->
@@ -294,58 +295,58 @@
     </fieldset>
   </div>
   {#if !typesAreDefault}
-    <button type="button" class="ghost types-default" onclick={resetTypes}>기본값으로 되돌리기</button>
+    <button type="button" class="ghost types-default" onclick={resetTypes}>{PANEL.defaults}</button>
   {/if}
 </section>
 
 <section class="setting" aria-labelledby="settings-words">
-  <svelte:element this={heading} id="settings-words" class="setting-title" tabindex="-1">항상 가릴 말</svelte:element>
+  <svelte:element this={heading} id="settings-words" class="setting-title" tabindex="-1">{PANEL.always}</svelte:element>
   <input
     type="text"
     aria-labelledby="settings-words"
     aria-describedby="dictionary-hint"
-    placeholder="예: 새벽 프로젝트, 한빛상사"
+    placeholder={PANEL.alwaysExample}
     bind:this={wordsBox}
     bind:value={dictionary}
     oninput={() => void save(store.setDictionary(dictionary))}
     spellcheck="false"
     autocomplete="off"
   />
-  <p id="dictionary-hint" class="hint">쉼표로 나눠 적으면 [비공개1]처럼 가립니다.</p>
+  <p id="dictionary-hint" class="hint">{PANEL.alwaysHint}</p>
   <label class="switch keep">
     <input type="checkbox" bind:checked={keepDictionary} onchange={() => void save(store.setKeepDictionary(keepDictionary, dictionary))} />
-    <span>이&nbsp;기기에 저장</span>
+    <span>{PANEL.keep}</span>
   </label>
   <p class="hint">
     {keepDictionary
-      ? '브라우저를 닫아도 남습니다. 이 기기의 브라우저 프로필에 암호화하지 않은 채로 저장됩니다.'
-      : '브라우저를 닫으면 지워집니다.'}
+      ? PANEL.kept
+      : PANEL.notKept}
   </p>
 </section>
 
 <section class="setting" aria-labelledby="settings-shortcut">
-  <svelte:element this={heading} id="settings-shortcut" class="setting-title" tabindex="-1">단축키</svelte:element>
-  <p class="hint">Hahoe를 여는 단축키는 브라우저의 확장 프로그램 단축키 화면에서 정합니다.</p>
-  <button type="button" class="ghost setting-action" onclick={openShortcuts}>단축키 정하기</button>
+  <svelte:element this={heading} id="settings-shortcut" class="setting-title" tabindex="-1">{PANEL.shortcut}</svelte:element>
+  <p class="hint">{PANEL.shortcutHint}</p>
+  <button type="button" class="ghost setting-action" onclick={openShortcuts}>{PANEL.setShortcut}</button>
 </section>
 
 <section class="setting" aria-labelledby="settings-file">
-  <svelte:element this={heading} id="settings-file" class="setting-title" tabindex="-1">설정 옮기기</svelte:element>
-  <p class="hint">설정을 파일로 내보내 두면 다른 브라우저나 기기에서 가져올 수 있습니다. 가져오면 지금 설정을 바꿉니다. 어두운 화면은 기기마다 따로 정합니다.</p>
+  <svelte:element this={heading} id="settings-file" class="setting-title" tabindex="-1">{PANEL.move}</svelte:element>
+  <p class="hint">{PANEL.moveHint}</p>
   <label class="check">
-    <input type="checkbox" bind:checked={fileWithWords} />항상 가릴 말도 넣기
+    <input type="checkbox" bind:checked={fileWithWords} />{PANEL.withWords}
   </label>
   {#if fileWithWords}
-    <p class="hint">파일은 암호화하지 않으니 둘 곳을 조심해서 고르세요.</p>
+    <p class="hint">{PANEL.notEncrypted}</p>
   {/if}
   <div class="setting-actions">
-    <button type="button" class="ghost" onclick={exportFile}>내보내기</button>
-    <button type="button" class="ghost" onclick={() => fileInput?.click()}>가져오기</button>
+    <button type="button" class="ghost" onclick={exportFile}>{PANEL.exportFile}</button>
+    <button type="button" class="ghost" onclick={() => fileInput?.click()}>{PANEL.importFile}</button>
     <input
       type="file"
       accept=".json,application/json"
       hidden
-      aria-label="가져올 설정 파일"
+      aria-label={PANEL.pickSettings}
       bind:this={fileInput}
       onchange={(e) => void importFile(e.currentTarget)}
     />
@@ -358,16 +359,16 @@
 <section class="setting setting-reset">
   {#if confirmingReset}
     <div class="confirm" role="alert">
-      <p>켜 둘 사이트, 가릴 종류, 어두운 화면까지 모든 설정을 기본값으로 되돌릴까요?</p>
+      <p>{PANEL.askDefaults}</p>
       <div class="actions">
-        <button type="button" class="danger" onclick={() => void resetAll()}>되돌리기</button>
-        <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void closeReset()}>취소</button>
+        <button type="button" class="danger" onclick={() => void resetAll()}>{PANEL.restore}</button>
+        <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void closeReset()}>{SHARED.cancel}</button>
       </div>
     </div>
   {:else}
-    <button type="button" class="ghost setting-action" bind:this={resetButton} onclick={() => (confirmingReset = true)}>모든 설정을 기본값으로</button>
+    <button type="button" class="ghost setting-action" bind:this={resetButton} onclick={() => (confirmingReset = true)}>{PANEL.allDefaults}</button>
   {/if}
-  <p class="hint">항상 가릴 말은 지우지 않습니다.</p>
+  <p class="hint">{PANEL.wordsStay}</p>
 </section>
 
 <p class="sr-only" aria-live="polite">{announcement}</p>

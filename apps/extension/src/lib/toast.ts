@@ -5,6 +5,7 @@
  * element.style because a page's CSP may block <style>.
  * It never shows the pasted text, only counts and advice.
  */
+import { SITE } from '@hahoe/texts';
 import { MARK_CREAM, MARK_INDIGO, MARK_LEFT, MARK_OCHRE, MARK_RIGHT } from './mark';
 
 export type ToastKind = 'info' | 'warn' | 'error';
@@ -125,8 +126,8 @@ function ensureBox(): HTMLDivElement {
 
   const close = document.createElement('button');
   close.type = 'button';
-  close.setAttribute('aria-label', '닫기');
-  close.title = '닫기';
+  close.setAttribute('aria-label', SITE.close);
+  close.title = SITE.close;
   Object.assign(close.style, {
     flex: 'none',
     display: 'grid',

@@ -15,6 +15,7 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { placeholdersIn } from '@hahoe/core';
+import { SITE } from '@hahoe/texts';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
 import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
@@ -44,18 +45,13 @@ const GESTURE_MS = 2000;
 /** At most one warmup request this often (see warmup below) */
 const WARMUP_EVERY_MS = 30_000;
 
-const RELOAD = '이\u00a0탭에서는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 넣어 주세요.';
-const RELOAD_FILES = '이\u00a0탭에서는 파일을 가릴 수 없어서 올리지 않았습니다. 탭을 새로고침한 뒤 다시 올려 주세요.';
-const LATE_FILES = '이\u00a0탭에서는 파일을 가릴 수 없어서 그대로 올렸습니다. 탭을 새로고침한 뒤 올리면 가립니다.';
-const STRAY = '입력란 밖에서 붙여넣은 글은 넣지 않았습니다. 입력란을 누른 뒤 다시 붙여넣어 주세요.';
-const STRAY_DROP = '입력란 밖에 놓은 글은 넣지 않았습니다. 입력란 위에 놓아 주세요.';
 /** Shown while a paste waits for the model; the notice of what was masked replaces it */
-const MASKING = '개인정보를 가리는 중입니다…';
+const MASKING = SITE.masking;
 /** The same for a PDF, which takes a while */
-const MASKING_PDF = 'PDF에서 개인정보를 찾아 가리는 중입니다. 한 쪽에 몇 초씩 걸립니다…';
-/** Take those two down */
+const MASKING_PDF = SITE.maskingPdf;
 /** The first picture or PDF waits for the models that read it (lib/ocr-files.ts) */
-const DOWNLOADING = '그림과 PDF의 글자를 읽는 모델을 처음 한\u00a0번 받는 중입니다(약 15MB)…';
+const DOWNLOADING = SITE.downloading;
+/** Takes those three down */
 const notBusy = () => [MASKING, MASKING_PDF, DOWNLOADING].forEach(dismiss);
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
@@ -213,7 +209,7 @@ export default defineContentScript({
           const editor = editableFrom(at);
           if (!editor && at instanceof HTMLInputElement) return;
           e.preventDefault();
-          notify(RELOAD, 'error', 10_000, editor);
+          notify(SITE.reload, 'error', 10_000, editor);
         },
         true,
       );
@@ -232,7 +228,7 @@ export default defineContentScript({
           e.preventDefault();
           e.stopImmediatePropagation();
           data.dropEffect = 'none';
-          notify(RELOAD, 'error', 10_000, editor);
+          notify(SITE.reload, 'error', 10_000, editor);
         },
         true,
       );
@@ -261,7 +257,7 @@ export default defineContentScript({
      */
     function noteFiles() {
       const note = (e: Event, data: DataTransfer | null) => {
-        if (masking.on && e.isTrusted && data?.types.includes('Files')) notify(LATE_FILES, 'warn', 10_000, editableFrom(realTarget(e)));
+        if (masking.on && e.isTrusted && data?.types.includes('Files')) notify(SITE.lateFiles, 'warn', 10_000, editableFrom(realTarget(e)));
       };
       window.addEventListener('paste', (e) => note(e, e.clipboardData), true);
       window.addEventListener('drop', (e) => note(e, e.dataTransfer), true);
@@ -396,10 +392,10 @@ export default defineContentScript({
       e.preventDefault();
       e.stopImmediatePropagation();
       if (late || orphaned()) {
-        notify(RELOAD, 'error', 10_000, editor);
+        notify(SITE.reload, 'error', 10_000, editor);
         return null;
       }
-      if (!editor) notify(e.type === 'paste' ? STRAY : STRAY_DROP, 'warn', 10_000);
+      if (!editor) notify(e.type === 'paste' ? SITE.stray : SITE.strayDrop, 'warn', 10_000);
       return editor;
     }
 
@@ -407,12 +403,12 @@ export default defineContentScript({
       if (!restoring.on || placeholdersIn(copied.text).size === 0) return;
       if (orphaned()) {
         // The newer copy restores it
-        if (!replaced) notify('Hahoe가 업데이트되어 이\u00a0탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
+        if (!replaced) notify(SITE.copyUpdated, 'warn', 10_000);
         return;
       }
       if (await siteMayReadClipboard()) {
         notify(
-          '이\u00a0사이트는 클립보드를 읽을 수 있어서 원래 값으로 되돌리지 않았습니다. 사이드 패널에서 되돌리거나, 사이트 설정에서 클립보드 권한을 꺼 주세요.',
+          SITE.copyWatched,
           'warn',
           10_000,
         );
@@ -424,17 +420,17 @@ export default defineContentScript({
         if (id !== copies) return;
         if (r.restored === 0) {
           if (r.unknown > 0) {
-            notify('대응표에 없는 자리표시자라 되돌리지 못했습니다. 대응표는 브라우저를 닫거나 Hahoe가 업데이트되면 사라집니다.', 'warn', 10_000);
+            notify(SITE.copyUnmapped, 'warn', 10_000);
           }
           return;
         }
         await writeClipboard({ text: r.text, html: r.html });
-        const back = `복사한 글에서 ${r.restored}곳을 원래 값으로 되돌렸습니다.`;
-        if (r.unknown > 0) notify(`${back} 대응표에 없는 자리표시자 ${r.unknown}곳은 그대로 두었습니다.`, 'warn', 10_000);
+        const back = SITE.copyRestored(r.restored);
+        if (r.unknown > 0) notify(`${back} ${SITE.copyUnknown(r.unknown)}`, 'warn', 10_000);
         else done(back);
       } catch (err) {
         console.error(err);
-        notify('복사한 글을 원래 값으로 되돌리지 못했습니다. 사이드 패널에서 되돌려 주세요.', 'warn', 10_000);
+        notify(SITE.copyFailed, 'warn', 10_000);
       }
     }
 
@@ -453,16 +449,15 @@ export default defineContentScript({
         clearTimeout(slow);
         if (previewing.on) {
           notBusy();
-          const found = r.count > 0 ? `${r.count}곳을 가렸습니다.` : '가릴 곳을 찾지 못했습니다.';
           const yes = await preview({
             text: r.masked,
             marks: r.marks,
             anchor: editor,
             ...(r.model === 'ready'
-              ? { summary: r.count > 0 ? `개인정보 ${found}` : '가릴 개인정보를 찾지 못했습니다.' }
+              ? { summary: SITE.masked(r.count) }
               : r.model === 'off'
-                ? { summary: `규칙으로 ${found} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.` }
-                : { summary: `규칙으로 ${found}`, warn: '탐지 모델 없이 찾아서 이름·주소 등이 남아 있을 수 있습니다.' }),
+                ? { summary: `${SITE.maskedByRules(r.count)} ${SITE.modelOff}` }
+                : { summary: SITE.maskedByRules(r.count), warn: SITE.noModel }),
           });
           // The user saw what was masked, so no notice follows
           if (!yes) return;
@@ -473,20 +468,20 @@ export default defineContentScript({
         insert(editor, target, r.masked);
         if (r.model === 'off') {
           // The user turned the model off and knows what that means, so this is news, not a warning
-          const what = r.count > 0 ? `규칙으로 ${r.count}곳을 가렸습니다.` : '규칙으로 가릴 곳을 찾지 못해 그대로 붙여넣었습니다.';
-          done(`${what} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.`, editor);
+          const what = r.count > 0 ? SITE.maskedByRules(r.count) : SITE.pastedAsIsByRules;
+          done(`${what} ${SITE.modelOff}`, editor);
         } else if (r.model !== 'ready') {
-          notify('탐지 모델 없이 규칙으로만 가렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.', 'warn', 10_000, editor);
+          notify(SITE.noModelPasted, 'warn', 10_000, editor);
         } else if (r.count > 0) {
-          const back = restoring.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
-          done(`개인정보 ${r.count}곳을 가렸습니다. ${back}`, editor);
+          const back = restoring.on ? SITE.restoresOnCopy : SITE.restoreInPanel;
+          done(`${SITE.masked(r.count)} ${back}`, editor);
         } else {
-          done('가릴 개인정보를 찾지 못해 그대로 붙여넣었습니다.', editor);
+          done(SITE.pastedAsIs, editor);
         }
       } catch (err) {
         clearTimeout(slow);
         console.error(err);
-        notify('가리지 못해서 넣지 않았습니다. 사이드 패널에서 가려 주세요.', 'error', 10_000, editor);
+        notify(SITE.notPasted, 'error', 10_000, editor);
       }
     }
 
@@ -514,7 +509,7 @@ export default defineContentScript({
       hold?.();
       try {
         if (orphaned()) {
-          notify(RELOAD_FILES, 'error', 10_000, anchor);
+          notify(SITE.reloadFiles, 'error', 10_000, anchor);
           return;
         }
         const busy = files.some((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf') ? MASKING_PDF : MASKING;
@@ -538,16 +533,13 @@ export default defineContentScript({
         const kept = keptNotice(upload);
         if (previewing.on) {
           notBusy();
-          const found = count > 0 ? `파일 ${n}개에서 ${count}곳을 가렸습니다.` : '파일에서 가릴 곳을 찾지 못했습니다.';
           const summary =
             model === 'ready'
-              ? count > 0
-                ? `파일 ${n}개에서 개인정보 ${count}곳을 가렸습니다.`
-                : '파일에서 가릴 개인정보를 찾지 못했습니다.'
+              ? SITE.filesMasked(n, count)
               : model === 'off'
-                ? `규칙으로 ${found} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.`
-                : `규칙으로 ${found}`;
-          const noModel = model === 'ready' || model === 'off' ? '' : '탐지 모델 없이 찾아서 이름·주소 등이 남아 있을 수 있습니다.';
+                ? `${SITE.filesMaskedByRules(n, count)} ${SITE.modelOff}`
+                : SITE.filesMaskedByRules(n, count);
+          const noModel = model === 'ready' || model === 'off' ? '' : SITE.noModel;
           const warn = [noModel, kept].filter(Boolean).join(' ');
           const yes = await preview({ ...shownText(upload), anchor, files: true, pictures: upload.pictures, summary, ...(warn && { warn }) });
           if (yes) hand(upload.files);
@@ -557,22 +549,22 @@ export default defineContentScript({
         let what: string;
         let warn = kept !== '';
         if (model === 'off') {
-          what = `${count > 0 ? `규칙으로 파일 ${n}개에서 ${count}곳을 가려 올렸습니다.` : '규칙으로 파일에서 가릴 곳을 찾지 못했습니다.'} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.`;
+          what = `${SITE.filesUploadedByRules(n, count)} ${SITE.modelOff}`;
         } else if (model !== 'ready') {
-          what = '탐지 모델 없이 규칙으로만 파일을 가려 올렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.';
+          what = SITE.noModelUploaded;
           warn = true;
         } else if (count > 0) {
-          const back = restoring.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
-          what = `파일 ${n}개에서 개인정보 ${count}곳을 가려 올렸습니다. ${back}`;
+          const back = restoring.on ? SITE.restoresOnCopy : SITE.restoreInPanel;
+          what = `${SITE.filesUploaded(n, count)} ${back}`;
         } else {
-          what = '파일에서 가릴 개인정보를 찾지 못했습니다.';
+          what = SITE.filesUploaded(n, 0);
         }
         const text = kept ? `${what} ${kept}` : what;
         if (warn) notify(text, 'warn', 10_000, anchor);
         else done(text, anchor);
       } catch (err) {
         if (!(err instanceof UploadFailed)) console.error(err);
-        notify(err instanceof UploadFailed ? failedNotice(err) : '파일을 가리지 못해서 올리지 않았습니다.', 'error', 10_000, anchor);
+        notify(err instanceof UploadFailed ? failedNotice(err) : SITE.notUploaded, 'error', 10_000, anchor);
       } finally {
         release?.();
       }

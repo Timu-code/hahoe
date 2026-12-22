@@ -3,6 +3,7 @@
  * another day or device. The values are encrypted here, before the file is written (@hahoe/core locked.ts).
  */
 import { LockedFileError, lockMapping, MAX_LOCKED_BYTES, MIN_PASSWORD, readLocked, unlockMapping, type Mapping } from '@hahoe/core';
+import { PAGE, SHARED } from '@hahoe/texts';
 
 export interface MappingFileHost {
   /** The mapping as it stands, and how many values it holds */
@@ -21,7 +22,7 @@ const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getEl
 /** "Hahoe 대응표 2026-12-22 1530.json" */
 export function fileName(now = new Date()): string {
   const two = (n: number) => String(n).padStart(2, '0');
-  return `Hahoe 대응표 ${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}${two(now.getMinutes())}.json`;
+  return SHARED.mappingFile(`${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}${two(now.getMinutes())}`);
 }
 
 export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
@@ -61,13 +62,13 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
     els.password.autocomplete = opening ? 'current-password' : 'new-password';
     els.yes.className = replacing ? 'danger' : 'primary';
     if (next.do === 'save') {
-      els.text.textContent = `대응표를 암호 건 파일로 내려받습니다. 암호를 잊으면 아무도 열 수 없습니다. 파일은 내려받기 폴더에 남으니, 다 쓰면 지워 주세요.`;
-      els.yes.textContent = '내려받기';
+      els.text.textContent = SHARED.saveMapping;
+      els.yes.textContent = SHARED.download;
     } else if (next.do === 'open') {
-      els.text.textContent = `이 파일을 열 암호를 입력하세요: ${next.name}`;
-      els.yes.textContent = '열기';
+      els.text.textContent = SHARED.openMapping(next.name);
+      els.yes.textContent = SHARED.open;
     } else {
-      els.yes.textContent = '지우고 가져오기';
+      els.yes.textContent = SHARED.replaceMapping;
     }
     els.form.hidden = false;
     sync();
@@ -90,7 +91,7 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
   }
 
   function took(added: number) {
-    const message = added > 0 ? `대응표에 값 ${added}개를 가져왔습니다.` : '가져온 값이 모두 대응표에 있습니다.';
+    const message = added > 0 ? SHARED.imported(added) : SHARED.importedNothing;
     close();
     els.note.textContent = message;
     host.announce(message);
@@ -106,14 +107,14 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
     els.picker.value = '';
     if (!file) return;
     if (file.size > MAX_LOCKED_BYTES) {
-      els.note.textContent = 'Hahoe가 내보낸 대응표 파일이 아닙니다.';
+      els.note.textContent = SHARED.notMapping;
       return;
     }
     const text = await file.text();
     try {
       readLocked(text);
     } catch {
-      els.note.textContent = 'Hahoe가 내보낸 대응표 파일이 아닙니다.';
+      els.note.textContent = SHARED.notMapping;
       return;
     }
     ask({ do: 'open', name: file.name, text });
@@ -128,8 +129,8 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
     if (!asking || busy) return;
     const now = asking;
     const password = els.password.value;
-    if (now.do !== 'replace' && password.length < MIN_PASSWORD) return fail(`암호는 ${MIN_PASSWORD}자 이상이어야 합니다.`);
-    if (now.do === 'save' && password !== els.again.value) return fail('두 암호가 다릅니다.');
+    if (now.do !== 'replace' && password.length < MIN_PASSWORD) return fail(SHARED.shortPassword(MIN_PASSWORD));
+    if (now.do === 'save' && password !== els.again.value) return fail(SHARED.otherPassword);
     busy = true;
     els.yes.disabled = els.no.disabled = true;
     try {
@@ -137,22 +138,20 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
         const text = await lockMapping(host.mapping(), password);
         host.download({ name: fileName(), type: 'application/json', bytes: new TextEncoder().encode(text) });
         close(els.save);
-        els.note.textContent = '대응표를 내려받았습니다.';
-        host.announce('대응표를 내려받았습니다');
+        els.note.textContent = SHARED.mappingSaved;
+        host.announce(PAGE.mappingSavedTitle);
       } else if (now.do === 'open') {
         let data: unknown;
         try {
           data = await unlockMapping(now.text, password);
         } catch (err) {
-          if (err instanceof LockedFileError && err.reason === 'wrong-password') return fail('암호가 맞지 않습니다.');
-          return fail('Hahoe가 내보낸 대응표 파일이 아닙니다.');
+          if (err instanceof LockedFileError && err.reason === 'wrong-password') return fail(SHARED.wrongPassword);
+          return fail(SHARED.notMapping);
         }
         const { added, clashes } = host.adopt(data);
         if (clashes === 0) return took(added);
         ask({ do: 'replace', data });
-        els.text.textContent =
-          `가져온 대응표와 지금 대응표에서 같은 자리표시자나 값이 서로 다른 곳이 ${clashes}곳 있습니다. ` +
-          '지금 글과 대응표를 지우고 가져올까요? 지우면 지금 대응표로 받은 답변은 되돌릴 수 없습니다.';
+        els.text.textContent = PAGE.mappingClash(clashes);
       } else {
         host.replace(now.data);
         took(host.size());

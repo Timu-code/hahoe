@@ -6,6 +6,7 @@
  * site as they are, since Hahoe cannot read them.
  */
 import { extensionOf, isTextFile, maskedName, maskFile, maskName, MAX_FILE_BYTES, nameText, pagesType, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
+import { SHARED, SITE } from '@hahoe/texts';
 import { decodeParts, encodePart, partsOf } from './base64';
 import { ask, type PagesStep, type Requests } from './messages';
 import type { ModelState } from './panel';
@@ -158,26 +159,26 @@ export function shownText(upload: Upload): { text: string; marks: [number, numbe
 
 /** Why a file was not uploaded, to follow its name */
 const WHY: Record<UploadFailed['reason'], string> = {
-  'too-big': '50MB까지, PDF는 40쪽까지 가릴 수 있습니다. 파일을 나누거나, 가리지 않아도 되면 설정에서 자동으로 가리기를 끄고 올려 주세요.',
-  broken: '파일이 손상되었거나 암호가 걸려 있어 읽지 못했습니다.',
-  hwp: 'HWP 파일은 읽지 못합니다. 한글에서 HWPX로 저장해 올려 주세요.',
-  doc: '예전 Word 파일(DOC)은 읽지 못합니다. Word에서 DOCX로 저장해 올려 주세요.',
-  pdf: 'PDF 파일을 읽지 못했습니다.',
-  unknown: '이름과 달리 읽을 수 없는 파일입니다.',
-  failed: '가리는 중에 문제가 생겼습니다.',
-  download: '그림과 PDF의 글자를 읽는 모델을 받지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
+  'too-big': SITE.tooBig,
+  broken: SITE.broken,
+  hwp: SITE.hwp,
+  doc: SITE.doc,
+  pdf: SITE.pdf,
+  unknown: SITE.unknown,
+  failed: SITE.wentWrong,
+  download: SITE.noDownload,
 };
 
-export const failedNotice = (err: UploadFailed) => `파일을 가리지 못해서 올리지 않았습니다. ${WHY[err.reason]} (${err.file})`;
+export const failedNotice = (err: UploadFailed) => SITE.fileFailed(WHY[err.reason], err.file);
 
 /** What went as it was: whole files Hahoe cannot read, and images and objects inside masked ones */
 export function keptNotice(upload: Pick<Upload, 'kept' | 'images' | 'objects'> & Partial<Pick<Upload, 'painted'>>): string {
   const parts: string[] = [];
-  if (upload.kept.length) parts.push(`가리지 못하는 파일은 그대로 올렸습니다: ${upload.kept.join(', ')}.`);
-  const inside = [upload.images && `그림 ${upload.images}개`, upload.objects && `삽입한 개체 ${upload.objects}개`].filter(Boolean);
-  if (inside.length) parts.push(`파일 속 ${inside.join('와 ')}는 가리지 못하고 그대로 올렸습니다.`);
-  if (parts.length) parts.push('그 안에 개인정보가 없는지 확인하세요.');
-  if (upload.painted) parts.push('그림과 PDF의 글자는 잘못 읽을 수 있으니, 올린 파일에 남은 개인정보가 없는지 확인하세요.');
+  if (upload.kept.length) parts.push(SITE.filesKept(upload.kept.join(', ')));
+  const inside = [upload.images && SHARED.pictures(upload.images), upload.objects && SHARED.objects(upload.objects)].filter(Boolean);
+  if (inside.length) parts.push(SITE.insideKept(inside.join(SHARED.and)));
+  if (parts.length) parts.push(SITE.checkInside);
+  if (upload.painted) parts.push(SITE.checkPainted);
   return parts.join(' ');
 }
 

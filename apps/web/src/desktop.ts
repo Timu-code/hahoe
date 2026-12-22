@@ -4,6 +4,7 @@
  * sends it back to be pasted or copied. Nothing here runs in a browser. The window is src/program-screen.ts.
  */
 import type { MaskedSpan } from '@hahoe/core';
+import { PROGRAM } from '@hahoe/texts';
 
 interface Tauri {
   core: { invoke<T>(command: string, args?: object): Promise<T> };
@@ -93,10 +94,10 @@ export const copyText = (text: string) => tauri().core.invoke<void>('copy', { te
 
 /** Why the program did not paste or copy (paste and copy in apps/desktop/src-tauri/src/main.rs) */
 const WHY: Record<string, string> = {
-  moved: '창이나 입력란이 바뀌었습니다. 붙여넣을 곳을 누르고 다시 해 보세요.',
-  newer: '그사이 다른 글이 복사되어 그대로 두었습니다. 답변을 다시 복사하고 눌러 주세요.',
-  keys: '키가 눌린 채로 있습니다. 단축키에서 손을 떼고 다시 해 보세요.',
-  clipboard: '다른 프로그램이 클립보드를 쓰고 있습니다. 잠시 뒤 다시 해 보세요.',
+  moved: PROGRAM.moved,
+  newer: PROGRAM.newer,
+  keys: PROGRAM.keysHeld,
+  clipboard: PROGRAM.clipboardBusy,
 };
 
 /** The colour and the sign of a notice: what goes to the AI, what stays here, and what went wrong */
@@ -122,7 +123,7 @@ export const quit = (sure: boolean) => void tauri().core.invoke('quit', { sure }
 function kinds(spans: readonly MaskedSpan[]): string {
   const count = new Map<string, number>();
   for (const { tag } of spans) {
-    const kind = /^\[(\D+)\d+\]$/.exec(tag)?.[1] ?? '일부만 가림';
+    const kind = /^\[(\D+)\d+\]$/.exec(tag)?.[1] ?? PROGRAM.partly;
     count.set(kind, (count.get(kind) ?? 0) + 1);
   }
   return [...count].map(([kind, n]) => `${kind} ${n}`).join(', ');
@@ -140,26 +141,26 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
       return 'done';
     } catch (why) {
       if (why === 'unread') {
-        say('fail', '아직 붙여넣어지지 않았습니다', `${masked ? '가린 글은' : '가릴 것을 찾지 못한 원문이'} 클립보드에 있습니다. 입력란을 누르고 Ctrl+V로 붙여넣어 보세요.`);
+        say('fail', PROGRAM.notYetPasted, masked ? PROGRAM.maskedWaits : PROGRAM.originalWaits);
         return 'left';
       }
       // A newer press of the shortcut has its own notice
-      if (why !== 'replaced') say('fail', command === 'paste' ? '붙여넣지 않았습니다' : '복사하지 못했습니다', WHY[String(why)] ?? '클립보드를 쓰지 못했습니다.');
+      if (why !== 'replaced') say('fail', command === 'paste' ? PROGRAM.notPasted : PROGRAM.notCopied, WHY[String(why)] ?? PROGRAM.clipboardFailed);
       return 'not';
     }
   };
 
   // Until the first paste says it, a plain Ctrl+V looks as if it pasted the masked text again
-  let plain = '. Ctrl+V로는 원문이 붙습니다.';
+  let plain = PROGRAM.plainPaste;
 
   /** Tells the program that the page is alive. Without this it says itself that nothing will come (ask_page in main.rs). */
   const heard = (id: number) => void core.invoke('heard', { id });
 
   await event.listen<Job>('mask', async ({ payload: { id, text, busy } }) => {
     heard(id);
-    if (busy) return say('fail', '클립보드를 읽지 못했습니다', WHY.clipboard);
-    if (!text.trim()) return say('fail', '클립보드에 가릴 글이 없습니다', '글을 먼저 복사하고 다시 눌러 주세요.');
-    const slow = setTimeout(() => say('busy', '개인정보를 찾는 중입니다'), 700);
+    if (busy) return say('fail', PROGRAM.clipboardUnread, WHY.clipboard);
+    if (!text.trim()) return say('fail', PROGRAM.nothingToMask, PROGRAM.copyFirst);
+    const slow = setTimeout(() => say('busy', PROGRAM.finding), 700);
     let result;
     try {
       result = await hooks.mask(text);
@@ -167,10 +168,10 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
       console.error(err);
       return say(
         'fail',
-        '붙여넣지 않았습니다',
+        PROGRAM.notPasted,
         err instanceof NoModel
-          ? '탐지 모델을 열지 못해 이름과 주소를 찾을 수 없습니다. 다시 눌러도 같으면 Hahoe를 끝냈다가 켜 보세요.'
-          : '개인정보를 확인하지 못했습니다. 다시 눌러 보세요.',
+          ? PROGRAM.modelNotOpened
+          : PROGRAM.notChecked,
       );
     } finally {
       clearTimeout(slow);
@@ -181,28 +182,28 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
     if (result.current()) hooks.pasted(result);
     if (given === 'left') return;
     const found = result.spans.length;
-    const done = found > 0 ? `${found}곳을 가려 붙여넣었습니다` : '가릴 것을 찾지 못해 그대로 붙여넣었습니다';
-    if (result.rulesOnly) say('warn', done, '탐지 모델 없이 찾아서 이름과 주소는 놓쳤을 수 있습니다.');
+    const done = found > 0 ? PROGRAM.pasted(found) : PROGRAM.pastedAsIs;
+    if (result.rulesOnly) say('warn', done, PROGRAM.mayHaveMissed);
     else if (found > 0) {
       say('mask', done, kinds(result.spans) + plain);
       if (hooks.talks()) plain = '';
     }
     // Said even without the notices: the text went out as it was
-    else notify('info', done, '보내기 전에 한 번 확인해 주세요.');
+    else notify('info', done, PROGRAM.checkOnce);
   });
 
   await event.listen<Job>('restore', async ({ payload: { id, text, busy } }) => {
     heard(id);
-    if (busy) return say('fail', '클립보드를 읽지 못했습니다', WHY.clipboard);
+    if (busy) return say('fail', PROGRAM.clipboardUnread, WHY.clipboard);
     const { text: restored, found, left } = hooks.restore(text);
     if (found === 0) {
       return left > 0
-        ? say('fail', '되돌리지 못했습니다', '대응표에 없는 자리표시자입니다. 새로 시작하거나 프로그램을 끝내면 그 전 값은 되돌릴 수 없습니다.')
-        : say('fail', '되돌릴 자리표시자가 없습니다', 'AI 답변을 먼저 복사하고 다시 눌러 주세요.');
+        ? say('fail', PROGRAM.notRestored, PROGRAM.unmapped)
+        : say('fail', PROGRAM.nothingToRestore, PROGRAM.copyAnswerFirst);
     }
     if ((await give('copy', id, restored)) === 'not') return;
-    if (left > 0) say('warn', `${found}곳을 되돌려 복사했습니다`, `${left}곳은 대응표에 없어 그대로 두었습니다.`);
-    else say('restore', `${found}곳을 되돌려 복사했습니다`, '원하는 곳에 붙여넣으세요.');
+    if (left > 0) say('warn', PROGRAM.restored(found), PROGRAM.leftAsIs(left));
+    else say('restore', PROGRAM.restored(found), PROGRAM.pasteAnywhere);
   });
 
   await event.listen('reset', () => hooks.startOver());

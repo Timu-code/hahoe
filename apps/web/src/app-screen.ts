@@ -6,6 +6,7 @@
  * public/theme.js decides which before the first paint. Both use the same markup: this moves the shared
  * parts into the app's places once, at start.
  */
+import { PAGE, SHARED } from '@hahoe/texts';
 
 export type Tab = 'mask' | 'restore';
 
@@ -149,7 +150,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     const n = shelf.childElementCount;
     mappingCount.textContent = String(n);
     mappingCount.hidden = n === 0;
-    openMapping.setAttribute('aria-label', n ? `대응표, ${n}개` : '대응표');
+    openMapping.setAttribute('aria-label', n ? PAGE.mappingOf(n) : SHARED.mapping);
   }
 
   /** A line over the buttons for a few seconds, read out as it shows */
@@ -166,7 +167,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     try {
       const text = await navigator.clipboard.readText();
       if (!text.trim()) {
-        say('클립보드가 비어 있습니다.');
+        say(PAGE.clipboardEmpty);
         return;
       }
       box.value = text;
@@ -175,7 +176,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
       hooks.pasted(tab);
     } catch {
       box.focus();
-      say('글 상자를 길게 눌러 붙여넣으세요.');
+      say(PAGE.pasteByHand);
     }
   }
   pasteSource.addEventListener('click', () => void paste(source, 'mask'));
@@ -188,7 +189,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     try {
       await navigator.share({ text });
     } catch (err) {
-      if ((err as DOMException).name !== 'AbortError') say('공유하지 못했습니다. 복사해서 붙여넣으세요.');
+      if ((err as DOMException).name !== 'AbortError') say(PAGE.shareFailed);
     }
   });
 

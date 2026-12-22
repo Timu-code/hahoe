@@ -4,6 +4,7 @@
  * Like the phone app (src/app-screen.ts), it moves the page's shared parts into its places once, at start.
  */
 import type { MaskedSpan } from '@hahoe/core';
+import { PROGRAM, SHARED } from '@hahoe/texts';
 import { setUpSheet, useAppWording } from './app-screen';
 import { appWindow, copyText, hearShortcuts, notify, openInstaller, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
@@ -77,7 +78,7 @@ function setUpTitleBar() {
   const sync = async () => {
     const full = await appWindow().isMaximized();
     document.documentElement.toggleAttribute('data-maximized', full);
-    largest.title = full ? '이전 크기로' : '최대화';
+    largest.title = full ? PROGRAM.smaller : PROGRAM.larger;
     largest.setAttribute('aria-label', largest.title);
   };
   addEventListener('resize', () => void sync());
@@ -104,8 +105,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   // The settings open from the top, and hold the theme and the notes
   const openSettings = byId<HTMLButtonElement>('open-settings');
   openSettings.className = 'icon-button';
-  openSettings.title = '설정';
-  openSettings.setAttribute('aria-label', '설정');
+  openSettings.title = SHARED.settings;
+  openSettings.setAttribute('aria-label', SHARED.settings);
   openSettings.replaceChildren(byId('settings-icon'));
   document.querySelector('.top-actions')!.append(openSettings);
   byId('theme-label').after(byId('theme'));
@@ -151,7 +152,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   function drawKeys() {
     for (const el of document.querySelectorAll<HTMLElement>('[data-keys]')) el.replaceChildren(...keycaps(keys[el.dataset.keys as keyof Shortcuts]));
   }
-  const takenNote = (taken: string[]) => `다른 프로그램이 쓰는 단축키라 켜지 못했습니다: ${taken.join(', ')}`;
+  const takenNote = (taken: string[]) => PROGRAM.keysTaken(taken.join(', '));
   let listening = false;
   let masks = false;
   /** Hands the shortcuts to the program. Returns the ones that could not be had. */
@@ -161,9 +162,9 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     const taken = await setShortcuts(keys, on.checked);
     listening = on.checked && taken.length < 2;
     masks = on.checked && !taken.includes(keys.mask);
-    byId('switch-state').textContent = !on.checked ? '꺼짐' : ['켜짐', '하나만 켜짐', '안 켜짐'][taken.length]!;
+    byId('switch-state').textContent = !on.checked ? PROGRAM.off : [PROGRAM.on, PROGRAM.oneOn, PROGRAM.noneOn][taken.length]!;
     note.hidden = taken.length === 0;
-    note.textContent = taken.length ? `${takenNote(taken)}. 설정에서 바꿀 수 있습니다.` : '';
+    note.textContent = taken.length ? `${takenNote(taken)}. ${PROGRAM.changeInSettings}` : '';
     return taken;
   }
   on.addEventListener('change', () => void apply());
@@ -171,7 +172,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   const keyNote = byId('key-note');
   const CHANGE = keyNote.textContent!;
   /** What the first shortcut takes away while Hahoe runs: found out only in Excel otherwise */
-  const keyHint = () => (keys.mask === DEFAULT_KEYS.mask ? `${CHANGE} 지금 단축키는 Excel과 Word의 ‘선택하여 붙여넣기’와 같아, 켜져 있는 동안 Hahoe가 먼저 받습니다.` : CHANGE);
+  const keyHint = () => (keys.mask === DEFAULT_KEYS.mask ? `${CHANGE} ${PROGRAM.sameAsExcel}` : CHANGE);
   keyNote.textContent = keyHint();
   for (const which of ['mask', 'restore'] as const) {
     const button = byId<HTMLButtonElement>(`key-${which}`);
@@ -182,8 +183,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     };
     button.addEventListener('click', () => {
       button.dataset.waiting = '';
-      button.textContent = '새 단축키 누르기';
-      keyNote.textContent = 'Ctrl, Alt, Shift 가운데 둘 이상과 글자를 함께 누르세요. Esc로 그만둡니다.';
+      button.textContent = PROGRAM.pressKeys;
+      keyNote.textContent = PROGRAM.pressKeysHint;
       // Off meanwhile, so pressing one of them does not paste
       void setShortcuts(keys, false);
     });
@@ -202,8 +203,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       const next = pressed(e);
       if (!next) return;
       const other = which === 'mask' ? 'restore' : 'mask';
-      if (!VALID.test(next)) keyNote.textContent = `쓸 수 없는 단축키입니다: ${next}. Ctrl, Alt, Shift 가운데 둘 이상과 글자를 함께 누르세요.`;
-      else if (next === keys[other]) keyNote.textContent = '다른 단축키와 같습니다. 다르게 눌러 주세요.';
+      if (!VALID.test(next)) keyNote.textContent = PROGRAM.badKeys(next);
+      else if (next === keys[other]) keyNote.textContent = PROGRAM.sameKeys;
       else {
         const before = keys;
         keys = { ...keys, [which]: next };
@@ -214,7 +215,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
           keyNote.textContent = takenNote([next]);
         } else {
           store(KEYS_KEY, JSON.stringify(keys));
-          keyNote.textContent = `바꿨습니다: ${next}`;
+          keyNote.textContent = PROGRAM.keysChanged(next);
         }
         await apply();
       }
@@ -260,7 +261,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     } catch (err) {
       console.error(err);
       start.checked = !start.checked;
-      startHint.textContent = '바꾸지 못했습니다. 윈도우 설정의 시작 앱에서 바꿀 수 있습니다.';
+      startHint.textContent = PROGRAM.startFailed;
     }
   });
   void version().then((v) => (byId('program-version').textContent = `Hahoe ${v}`));
@@ -269,7 +270,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       await openInstaller();
     } catch (err) {
       console.error(err);
-      byId('install-note').textContent = '터미널을 열지 못했습니다. GitHub의 Hahoe 저장소에 있는 설치 명령을 PowerShell에 붙여넣으세요.';
+      byId('install-note').textContent = PROGRAM.terminalFailed;
     }
   });
 
@@ -285,7 +286,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       void copyText(text).then(
         // Only once it is on the clipboard, and so that Ctrl+Z brings it back
         () => type === 'cut' && typed && box.value.slice(box.selectionStart ?? 0, box.selectionEnd ?? 0) === text && document.execCommand('delete'),
-        () => notify('fail', '복사하지 못했습니다', '다른 프로그램이 클립보드를 쓰고 있습니다. 잠시 뒤 다시 해 보세요.'),
+        () => notify('fail', PROGRAM.notCopied, PROGRAM.clipboardBusy),
       );
     });
   }
@@ -299,13 +300,13 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   const recentNote = byId('recent-note');
   const add = byId<HTMLButtonElement>('recent-add');
   const RECENT_HINT = recentNote.textContent!;
-  const RULES_ONLY = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
+  const RULES_ONLY = SHARED.failedNote;
 
   function drawWhen() {
     if (!last) return;
     const minutes = Math.floor((Date.now() - last.at) / 60_000);
-    const when = minutes < 1 ? '방금' : minutes < 60 ? `${minutes}분 전` : `${Math.floor(minutes / 60)}시간 전`;
-    byId('recent-when').textContent = `${when}, ${last.spans.length ? `${last.spans.length}곳 가림` : '가린 곳 없음'}`;
+    const when = minutes < 1 ? PROGRAM.now : minutes < 60 ? PROGRAM.minutesAgo(minutes) : PROGRAM.hoursAgo(Math.floor(minutes / 60));
+    byId('recent-when').textContent = `${when}, ${last.spans.length ? PROGRAM.maskedCount(last.spans.length) : PROGRAM.maskedNone}`;
   }
   setInterval(drawWhen, 20_000);
 
@@ -319,7 +320,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     picked = word;
     pressedValue = masked;
     add.hidden = !word;
-    add.textContent = word ? `‘${word}’ ${masked ? '가리지 않고' : '항상 가리고'} 다시 복사` : '';
+    add.textContent = word ? (masked ? PROGRAM.recopyWithout(word) : PROGRAM.recopyWith(word)) : '';
     for (const m of recentText.querySelectorAll('mark')) m.setAttribute('aria-pressed', String(masked !== null && m.title === word));
     if (word) add.scrollIntoView({ block: 'nearest' });
   }
@@ -388,12 +389,12 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       if (last !== paste) return;
       last = { ...masked, at: paste.at };
       draw();
-      const again = '다시 복사했습니다. 앞에 붙여넣은 글을 지우고 Ctrl+V로 붙여넣으세요.';
-      sayRecent(leave ? `‘${word}’만 가리지 않고 ${again} 이 값은 새로 시작할 때까지 가리지 않습니다.` : `‘${word}’도 가려 ${again}`);
+      const again = PROGRAM.recopied;
+      sayRecent(leave ? PROGRAM.recopiedWithout(word, again) : PROGRAM.recopiedWith(word, again));
     } catch (err) {
       console.error(err);
       back?.();
-      sayRecent('다시 복사하지 못했습니다. 잠시 뒤 다시 해 보세요.', true);
+      sayRecent(PROGRAM.recopyFailed, true);
     }
   });
   draw();
@@ -409,10 +410,10 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   practice.addEventListener('click', async () => {
     const copied = await copyText(PRACTICE).then(() => true, () => false);
     byId('practice-note').textContent = !copied
-      ? '복사하지 못했습니다. 다시 눌러 보세요.'
+      ? PROGRAM.tryAgain
       : masks
-        ? `복사했습니다. 메모장에서 ${keys.mask.replaceAll('+', '\u00a0+\u00a0')}를 눌러 보세요.`
-        : `복사했습니다. 가려서 붙여넣기가 꺼져 있으니 ${on.checked ? '설정에서 단축키를 바꾸고' : '위에서 켜고'} 눌러 보세요.`;
+        ? PROGRAM.tryNow(keys.mask.replaceAll('+', '\u00a0+\u00a0'))
+        : on.checked ? PROGRAM.tryChange : PROGRAM.tryTurnOn;
   });
 
   void hearShortcuts({
@@ -428,7 +429,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     quit() {
       const values = hooks.values();
       if (values === 0) return quit(true);
-      byId('quit-count').textContent = `${values}개`;
+      byId('quit-count').textContent = PROGRAM.values(values);
       quit(false);
       if (!quitSheet.open) quitSheet.showModal();
     },
@@ -449,13 +450,13 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
         // Storage can be blocked; it is then said each time
       }
       store(CLOSED_KEY, 'yes');
-      notify('info', '창만 닫았습니다', `단축키는 ${listening ? '계속 듣습니다' : '꺼져 있습니다'}. 작업 표시줄 오른쪽 Hahoe 아이콘으로 다시 엽니다.`);
+      notify('info', PROGRAM.closed, listening ? PROGRAM.stillListening : PROGRAM.notListening);
     },
   })
     // The shortcuts work once the page listens
     .then(apply)
     .then((taken) => {
-      if (taken.length > 0) notify('fail', '단축키를 켜지 못했습니다', `다른 프로그램이 쓰고 있습니다: ${taken.join(', ')}. 설정에서 바꿀 수 있습니다.`);
+      if (taken.length > 0) notify('fail', PROGRAM.keysFailed, PROGRAM.keysUsed(taken.join(', ')));
     });
 
   return {

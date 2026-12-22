@@ -11,6 +11,7 @@
  * Focus stays in the chat box, so the caret is still where the text will go: the buttons do not
  * take focus when clicked, and Enter and Escape are read from the whole window while it is open.
  */
+import { SHARED, SITE } from '@hahoe/texts';
 import { bringBack, FONT_FAMILY, logo, place, setAside } from './toast';
 
 export interface PreviewOptions {
@@ -32,17 +33,17 @@ export interface PreviewOptions {
 
 /** What the box says, for pasted text, uploaded files and a message about to be sent */
 const WORDS = {
-  text: { title: '가린 글 미리보기', hint: 'Enter 넣기, Esc 취소', keys: 'Enter를 누르면 넣고, Esc를 누르면 넣지 않습니다.' },
-  files: { title: '가린 파일 미리보기', hint: 'Enter 올리기, Esc 취소', keys: 'Enter를 누르면 올리고, Esc를 누르면 올리지 않습니다.' },
+  text: { title: SITE.textTitle, hint: SITE.textHint, keys: SITE.textKeys },
+  files: { title: SITE.filesTitle, hint: SITE.filesHint, keys: SITE.filesKeys },
   send: {
-    title: '보내기 전에 확인',
-    hint: 'Enter 가려서 보내기, Esc 고치기',
-    keys: 'Enter를 누르면 가려서 보내고, Esc를 누르면 보내지 않습니다.',
+    title: SITE.sendTitle,
+    hint: SITE.sendHint,
+    keys: SITE.sendKeys,
   },
   unchecked: {
-    title: '확인하지 못했습니다',
-    hint: 'Enter 다시 확인, Esc 고치기',
-    keys: 'Enter를 누르면 다시 확인하고, Esc를 누르면 보내지 않습니다.',
+    title: SITE.uncheckedTitle,
+    hint: SITE.uncheckedHint,
+    keys: SITE.uncheckedKeys,
   },
 };
 
@@ -130,7 +131,7 @@ function ensureBox(): HTMLDivElement {
   root = host.attachShadow({ mode: 'closed' });
   box = document.createElement('div');
   box.setAttribute('role', 'group');
-  box.setAttribute('aria-label', '가린 글 미리보기');
+  box.setAttribute('aria-label', SITE.textTitle);
   style(box, {
     position: 'fixed',
     zIndex: '2147483647',
@@ -270,8 +271,8 @@ function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>
 /** Show the masked text, and say whether the user put it in (Enter or 넣기) or not (Escape or 취소). */
 export function preview(o: PreviewOptions): Promise<boolean> {
   return open(o, o.files ? 'files' : 'text', [
-    { label: '취소', value: false },
-    { label: o.files ? '올리기' : '넣기', value: true },
+    { label: SHARED.cancel, value: false },
+    { label: o.files ? SITE.upload : SITE.insert, value: true },
   ]);
 }
 
@@ -281,21 +282,21 @@ export function preview(o: PreviewOptions): Promise<boolean> {
  */
 export function confirmSend(o: Omit<PreviewOptions, 'files'>): Promise<SendChoice> {
   return open<SendChoice>(o, 'send', [
-    { label: '고치기', value: 'edit' },
-    { label: '그대로 보내기', value: 'send' },
-    { label: '가려서 보내기', value: 'mask' },
+    { label: SITE.edit, value: 'edit' },
+    { label: SITE.sendAsIs, value: 'send' },
+    { label: SITE.maskAndSend, value: 'mask' },
   ]);
 }
 
 /** Say that a message could not be checked, and ask whether to try again (Enter), send it as it is, or edit it (Escape). */
 export function confirmUnchecked(text: string, anchor: Element): Promise<'again' | 'send' | 'edit'> {
   return open<'again' | 'send' | 'edit'>(
-    { text, marks: [], summary: '개인정보 확인을 마치지 못해서 아직 보내지 않았습니다.', anchor },
+    { text, marks: [], summary: SITE.notSentYet, anchor },
     'unchecked',
     [
-      { label: '고치기', value: 'edit' },
-      { label: '그대로 보내기', value: 'send' },
-      { label: '다시 확인', value: 'again' },
+      { label: SITE.edit, value: 'edit' },
+      { label: SITE.sendAsIs, value: 'send' },
+      { label: SITE.checkAgain, value: 'again' },
     ],
   );
 }
