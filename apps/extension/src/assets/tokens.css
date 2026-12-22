@@ -1,81 +1,19 @@
-/*
- * Tokens shared by the extension pages (side panel, options, welcome), the same as the web page's
- * (apps/web/src/style.css). Two colours carry the meaning:
- * - sky is what goes to the AI: the masked text, the answer, placeholders, fixed particles.
- * - butter is what stays in this browser: the original values and the mapping that keeps them.
- * Everything else is quiet. Red is kept for warnings.
- */
+/* What the extension pages (side panel, options, welcome) add to the colours and type they share with the web page */
+@import '../../../../packages/theme/tokens.css';
+
 :root {
-  --page: #fcfcfe;
-  --ink: #2a3158;
-  --muted: #586082;
-  --line: #e0e4f1;
-  --field: #828bb2;
-  --panel: #ffffff;
-  --sky: #e1e6fa;
-  --sky-deep: #cdd6f6;
-  --turned: #cdd6f6;
-  --turned-ink: #2a3158;
-  --butter: #f6dfa7;
-  --butter-hover: #f0d48f;
-  --butter-ink: #4a3508;
-  --butter-muted: #654a10;
-  --cream: #fdf3dc;
-  --cream-hover: color-mix(in srgb, var(--butter) 45%, transparent);
-  --brown: #6a4d12;
-  --tile: #f3f5fc;
-  --bracket: #d9ab55;
-  --primary: #4f5d9f;
-  --primary-hover: #465391;
-  --on-primary: #ffffff;
-  --link: #4a5898;
-  --focus: #6679cf;
-  --warn: #b4322a;
-  --danger: #b4322a;
-  --danger-hover: #9b2a23;
-  --ok: #2f7a57;
   --shade: rgb(60 72 130 / 0.16);
   --switch-off: #b6bdd6;
   --switch-on: #4f5d9f;
 
-  color-scheme: light;
-  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
   line-height: 1.6;
-  color: var(--ink);
-  background: var(--page);
-  /* Korean breaks between words, as it is written; a long address or email still wraps */
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
-/* Set by theme.js: Chrome's light or dark mode, or the one picked in the header. Values keep their butter. */
+/* Set by theme.js: Chrome's light or dark mode, or the one picked in the header */
 :root[data-theme='dark'] {
-  --page: #171a2b;
-  --ink: #e7eaf6;
-  --muted: #abb3d0;
-  --line: #434b73;
-  --field: #7d88b8;
-  --panel: #1d2138;
-  --sky: #282e4e;
-  --sky-deep: #3c4675;
-  --turned: #aebcf4;
-  --turned-ink: #1d2342;
-  --cream: #4a3f3a;
-  --cream-hover: color-mix(in srgb, var(--butter) 16%, transparent);
-  --brown: #f0ddb0;
-  --tile: #262c4a;
-  --primary: #c0cbf6;
-  --primary-hover: #d2daf9;
-  --on-primary: #232a4e;
-  --link: #bac6f5;
-  --focus: #8fa2ee;
-  --warn: #ffa196;
-  --ok: #6cc79d;
   --shade: rgb(0 0 0 / 0.35);
   --switch-off: #4a5278;
   --switch-on: #7386dc;
-
-  color-scheme: dark;
 }
 
 /* The name as text, its brackets in the colour they have around a value */

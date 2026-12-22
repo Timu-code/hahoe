@@ -64,6 +64,7 @@ packages/core/   엔진: 겹침 정리, 규칙·사전 탐지기, 가리기·되
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
 packages/files/  파일: DOCX·HWPX·텍스트·PDF·그림 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기
 packages/texts/  데모, 확장, 윈도우 프로그램의 화면에 나오는 글
+packages/theme/  데모, 확장, 윈도우 프로그램이 함께 쓰는 색과 글꼴
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
 apps/desktop/    윈도우 프로그램 (Tauri 2, Rust): 단축키, 클립보드, 트레이, 알림. 창은 apps/web의 페이지
@@ -248,5 +249,5 @@ node test/install.mjs                  # 설치 도구 시험 (배포용 실행 
 - **제3자 고지:** `apps/web/public/`과 `apps/extension/src/public/`의 `third-party-notices.txt`.\
   Rust 라이브러리의 고지는 `Cargo.lock`이 바뀌면 `node scripts/rust-notices.mjs`로 다시 만든다.
 - **다루는 글과 두는 곳:** `apps/web/privacy.html`(시행일 포함)과 확장의 설치 안내(`welcome`)
-- **색과 글꼴:** `apps/extension/src/assets/tokens.css`와 `apps/web/src/style.css`의 토큰
+- **색과 글꼴:** `packages/theme/tokens.css`. 확장 화면에만 쓰는 값은 `apps/extension/src/assets/tokens.css`
 - **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.

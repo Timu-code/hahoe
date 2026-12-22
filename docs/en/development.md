@@ -64,6 +64,7 @@ packages/core/   the engine: overlaps, rule and dictionary detectors, masking an
 packages/ko/     the Korean pack: rules.json, validators, particle correction, connecting the detection model
 packages/files/  files: reads DOCX, HWPX, text, PDF and pictures, writes masked copies, restores files the AI made
 packages/texts/  the texts on the screens of the demo, the extension and the Windows program
+packages/theme/  the colors and the font that the demo, the extension and the Windows program share
 apps/web/        the demo page (Vite): screens, model workers, service worker, privacy policy
 apps/extension/  the Chrome extension (WXT, Svelte): side panel, offscreen models, pasting on AI sites
 apps/desktop/    the Windows program (Tauri 2, Rust): shortcuts, clipboard, tray, notices. Its window is the page of apps/web
@@ -262,5 +263,5 @@ node test/install.mjs                  # test the installer (after building the 
 - **Third-party notices:** `third-party-notices.txt` in `apps/web/public/` and `apps/extension/src/public/`.\
   When `Cargo.lock` changes, regenerate the notices of the Rust libraries with `node scripts/rust-notices.mjs`.
 - **What text is handled and where it is kept:** `apps/web/privacy.html` (with its effective date) and the extension's welcome page (`welcome`)
-- **Colors and fonts:** the tokens in `apps/extension/src/assets/tokens.css` and `apps/web/src/style.css`
+- **Colors and fonts:** `packages/theme/tokens.css`; values only the extension pages use are in `apps/extension/src/assets/tokens.css`
 - **Documents:** the Korean documents have English versions, `README.en.md` and `docs/en/`. Change both.
