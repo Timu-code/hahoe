@@ -33,4 +33,6 @@ apps/extension/src/public/third-party-notices.txt에 있다.
 - Workbox (Google): MIT License (웹만)
 - Pretendard (길형진): SIL Open Font License 1.1
 - Svelte: MIT License (확장만)
+- Tauri와 함께 컴파일된 Rust 라이브러리 (윈도우 프로그램만)
+  목록과 전문은 apps/web/public/program-third-party-notices.txt에 있다.
 - WXT (@wxt-dev/browser 포함): MIT License (확장만)

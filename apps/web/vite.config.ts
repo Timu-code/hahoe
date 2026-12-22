@@ -78,6 +78,8 @@ export default defineConfig({
         // Precache the page, the NER model and the WASM runtime. Revisions come from file contents,
         // so a new model or runtime replaces the old copy after the next deploy.
         globPatterns: ['**/*.{html,js,mjs,css,txt,json,wasm,onnx,woff2,webp}', 'models/**/*.yml', 'pdf/**/*.{bcmap,pfb,ttf}'],
+        // The program embeds the notices of its libraries; a visitor of the page has no use for them
+        globIgnores: ['program-third-party-notices.txt'],
         // The model (14.7 MB) and the WASM runtime (14.3 MB) exceed Workbox's 2 MiB default
         maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
         // One classic script: offline.ts registers it without type: 'module'

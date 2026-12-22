@@ -245,7 +245,8 @@ node test/install.mjs                  # 설치 도구 시험 (배포용 실행 
   그래서 로직은 `src/lib/panel.ts`에 두고, `App.svelte`는 화면 연결만 맡는다.
 - **화면의 글:** `packages/texts/src/ko.ts` 한 파일에 모아 두고, 코드에는 이름만 쓴다.\
   HTML 페이지에 적힌 글과 페이지 없이 뜨는 프로그램의 글(`main.rs`)은 그 파일에 그대로 둔다.
-- **제3자 고지:** `apps/web/public/`과 `apps/extension/src/public/`의 `third-party-notices.txt`
+- **제3자 고지:** `apps/web/public/`과 `apps/extension/src/public/`의 `third-party-notices.txt`.\
+  Rust 라이브러리의 고지는 `Cargo.lock`이 바뀌면 `node scripts/rust-notices.mjs`로 다시 만든다.
 - **다루는 글과 두는 곳:** `apps/web/privacy.html`(시행일 포함)과 확장의 설치 안내(`welcome`)
 - **색과 글꼴:** `apps/extension/src/assets/tokens.css`와 `apps/web/src/style.css`의 토큰
 - **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.

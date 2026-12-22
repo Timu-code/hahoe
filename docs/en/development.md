@@ -259,7 +259,8 @@ node test/install.mjs                  # test the installer (after building the 
   So the logic is in `src/lib/panel.ts`, and `App.svelte` only connects it to the screen.
 - **Texts on screen:** they are all in one file, `packages/texts/src/ko.ts`, and the code only uses their names.\
   Texts written in the HTML pages, and those the program shows without its page (`main.rs`), stay in those files.
-- **Third-party notices:** `third-party-notices.txt` in `apps/web/public/` and `apps/extension/src/public/`
+- **Third-party notices:** `third-party-notices.txt` in `apps/web/public/` and `apps/extension/src/public/`.\
+  When `Cargo.lock` changes, regenerate the notices of the Rust libraries with `node scripts/rust-notices.mjs`.
 - **What text is handled and where it is kept:** `apps/web/privacy.html` (with its effective date) and the extension's welcome page (`welcome`)
 - **Colors and fonts:** the tokens in `apps/extension/src/assets/tokens.css` and `apps/web/src/style.css`
 - **Documents:** the Korean documents have English versions, `README.en.md` and `docs/en/`. Change both.
