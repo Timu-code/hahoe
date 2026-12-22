@@ -16,7 +16,7 @@ const OFFSCREEN = 'offscreen.html';
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
 const CLIPBOARD_SCRIPT = '/content-scripts/ai-clipboard.js' satisfies PublicPath;
 /** Every kind of request, as a record so that the type check misses none */
-const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, paste: 0, check: 0, restore: 0, commit: 0, reset: 0, pages: 0 } satisfies Record<keyof Requests, 0>));
+const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, paste: 0, check: 0, restore: 0, commit: 0, reset: 0, pages: 0, adopt: 0 } satisfies Record<keyof Requests, 0>));
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -173,6 +173,18 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
     case 'reset':
       await serial(() => store.setMapping(new MaskSession(ko)));
       return {};
+    case 'adopt':
+      return serial(async () => {
+        if (req.replace) {
+          const session = MaskSession.fromMapping(ko, req.mapping);
+          await store.setMapping(session);
+          return { added: session.size, clashes: 0 };
+        }
+        const session = await store.getMapping();
+        const r = session.adopt(req.mapping);
+        if (r.added > 0) await store.setMapping(session);
+        return r;
+      });
   }
 }
 

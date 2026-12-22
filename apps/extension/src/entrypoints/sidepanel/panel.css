@@ -390,7 +390,8 @@ input::placeholder,
   transition: opacity 0.15s 0.3s;
 }
 
-input[type='text'] {
+input[type='text'],
+input[type='password'] {
   display: block;
   width: 100%;
   padding: 8px 12px;
@@ -600,6 +601,35 @@ mark.on i:last-child {
   padding: 12px;
   border-radius: 10px;
   background: var(--panel);
+}
+
+/* The mapping saved to a locked file and taken back */
+.lock {
+  gap: 6px;
+}
+
+.lock .actions {
+  margin-top: 6px;
+}
+
+.lock label {
+  font-weight: 550;
+}
+
+.lock-error {
+  color: var(--danger);
+  font-weight: 550;
+}
+
+:root[data-theme='dark'] .lock-error {
+  color: #ff9d94;
+}
+
+.lock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
 }
 
 /* The model's state: a mark for the state, what is going on, and in the tip what it means for finding.

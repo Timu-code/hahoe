@@ -158,6 +158,27 @@
                 <button type="button" id="reset-no" class="ghost">취소</button>
               </div>
             </div>
+            <!-- The mapping in a file locked with a password (src/mapping-file.ts) -->
+            <div class="mapping-file">
+              <button type="button" id="export-mapping" class="ghost" hidden>내보내기</button>
+              <button type="button" id="import-mapping" class="ghost">가져오기</button>
+              <input type="file" id="import-mapping-file" accept=".json,application/json" hidden />
+              <p id="mapping-file-note" aria-live="polite"></p>
+            </div>
+            <form class="confirm mapping-lock" id="mapping-lock" hidden>
+              <p id="mapping-lock-text"></p>
+              <div id="mapping-lock-fields" class="lock-fields">
+                <label for="mapping-password">암호 (8자 이상)</label>
+                <input type="password" id="mapping-password" autocomplete="new-password" />
+                <label for="mapping-password-again" id="mapping-password-again-label">암호 다시 입력</label>
+                <input type="password" id="mapping-password-again" autocomplete="new-password" />
+                <p id="mapping-lock-error" class="lock-error" role="alert" hidden></p>
+              </div>
+              <div class="actions">
+                <button type="submit" id="mapping-lock-yes" class="primary">내려받기</button>
+                <button type="button" id="mapping-lock-no" class="ghost">취소</button>
+              </div>
+            </form>
             <!-- Installed app only (src/keep.ts): a phone may close the app while the user is in an AI app -->
             <div class="keep-mapping" id="keep-mapping-wrap" hidden>
               <input id="keep-mapping" type="checkbox" aria-describedby="keep-mapping-hint" />

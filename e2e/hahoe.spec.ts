@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { textFromFile } from '@hahoe/files';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../packages/files/test/make-documents';
@@ -1268,4 +1268,68 @@ test('masks a PDF, with text it only shows, and leaves none of the values in the
   expect(text[1]).toMatch(/둘째 쪽 메모: \[전화\d\]/);
   expect(text.join('')).not.toMatch(/1234|345-|9876|example/);
   await pdf.loadingTask.destroy();
+});
+
+test('saves the mapping to a file locked with a password, and takes it back after starting over', async ({ page }, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await maskText(page, '번호 010-1234-5678, 메일 minjun.kim@example.com');
+  // Nothing to save until the masked text goes out
+  await expect(page.locator('#export-mapping')).toBeHidden();
+  await page.click('#copy-masked');
+  await page.click('#export-mapping');
+  await page.fill('#mapping-password', 'short');
+  await page.fill('#mapping-password-again', 'short');
+  await page.click('#mapping-lock-yes');
+  await expect(page.locator('#mapping-lock-error')).toHaveText('암호는 8자 이상이어야 합니다.');
+  await page.fill('#mapping-password', 'correct horse');
+  await page.fill('#mapping-password-again', 'correct horsf');
+  await page.click('#mapping-lock-yes');
+  await expect(page.locator('#mapping-lock-error')).toHaveText('두 암호가 다릅니다.');
+  await page.fill('#mapping-password-again', 'correct horse');
+  const downloading = page.waitForEvent('download');
+  await page.click('#mapping-lock-yes');
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^Hahoe 대응표 \d{4}-\d{2}-\d{2} \d{4}\.json$/);
+  const path = testInfo.outputPath('mapping.json');
+  await download.saveAs(path);
+  const saved = await readFile(path, 'utf8');
+  expect(JSON.parse(saved)).toMatchObject({ format: 'hahoe-mapping-locked', version: 1 });
+  expect(saved).not.toMatch(/010|minjun/);
+  await expect(page.locator('#mapping-lock')).toBeHidden();
+
+  // Another day: the mapping is gone, and comes back from the file
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await expect(page.locator('#shelf li')).toHaveCount(0);
+  const other = testInfo.outputPath('other.json');
+  await writeFile(other, '{"format":"hahoe-mapping","version":1,"entries":[]}');
+  await page.locator('#import-mapping-file').setInputFiles(other);
+  await expect(page.locator('#mapping-file-note')).toHaveText('Hahoe가 내보낸 대응표 파일이 아닙니다.');
+  await page.locator('#import-mapping-file').setInputFiles(path);
+  await expect(page.locator('#mapping-lock-text')).toContainText('mapping.json');
+  await page.fill('#mapping-password', 'correct horsf');
+  await page.click('#mapping-lock-yes');
+  await expect(page.locator('#mapping-lock-error')).toHaveText('암호가 맞지 않습니다.');
+  await page.fill('#mapping-password', 'correct horse');
+  await page.click('#mapping-lock-yes');
+  await expect(page.locator('#mapping-file-note')).toHaveText('대응표에 값 2개를 가져왔습니다.');
+  await expect(page.locator('#shelf')).toContainText('010-1234-5678');
+  await restoreText(page, '[전화1]로 연락하고 [이메일1]로 보내 주세요');
+  await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하고 minjun.kim@example.com으로 보내 주세요');
+
+  // Where [전화1] is another number now, it asks before it clears what is here
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await maskText(page, '번호 010-9999-8888');
+  await page.click('#copy-masked');
+  await page.locator('#import-mapping-file').setInputFiles(path);
+  await page.fill('#mapping-password', 'correct horse');
+  await page.click('#mapping-lock-yes');
+  await expect(page.locator('#mapping-lock-text')).toContainText('서로 다른 곳이 1곳');
+  await expect(page.locator('#mapping-lock-fields')).toBeHidden();
+  await page.click('#mapping-lock-yes');
+  await expect(page.locator('#mapping-file-note')).toHaveText('대응표에 값 2개를 가져왔습니다.');
+  await expect(page.locator('#shelf')).not.toContainText('010-9999-8888');
+  await expect(page.locator('#shelf')).toContainText('010-1234-5678');
 });

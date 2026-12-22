@@ -456,3 +456,58 @@ test('asks the browser to keep no copy of the text in its boxes', async ({ page,
   await expect(page.locator('textarea')).toHaveCount(2);
   await expect(page.locator('textarea:not([autocomplete="off"])')).toHaveCount(0);
 });
+
+test('saves the mapping to a file locked with a password, and takes it back after starting over', async ({ page, extensionId }, testInfo) => {
+  await openPanel(page, extensionId);
+  await box(page, 'h-source').fill('번호 010-1234-5678, 메일 minjun.kim@example.com');
+  await expect(box(page, 'h-masked')).toHaveText(/\[이메일1\]/);
+  await page.getByRole('button', { name: '복사', exact: true }).first().click();
+  await openStep(page, '대응표');
+  await page.getByRole('button', { name: '내보내기' }).click();
+  await expect(page.getByLabel('암호 (8자 이상)')).toBeFocused();
+  await page.getByLabel('암호 (8자 이상)').fill('correct horse');
+  await page.getByLabel('암호 다시 입력').fill('correct horsf');
+  await page.getByRole('button', { name: '내려받기' }).click();
+  await expect(page.locator('.lock-error')).toHaveText('두 암호가 다릅니다.');
+  await page.getByLabel('암호 다시 입력').fill('correct horse');
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: '내려받기' }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^Hahoe 대응표 .+\.json$/);
+  const path = testInfo.outputPath('mapping.json');
+  await download.saveAs(path);
+  expect(await readFile(path, 'utf8')).not.toMatch(/010|minjun/);
+
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '지우기' }).click();
+  await openStep(page, '대응표');
+  await expect(page.locator('.shelf')).toHaveCount(0);
+  await page.getByLabel('가져올 대응표 파일').setInputFiles(path);
+  await page.getByLabel('암호 (8자 이상)').fill('wrong password');
+  await page.getByRole('button', { name: '열기' }).click();
+  await expect(page.locator('.lock-error')).toHaveText('암호가 맞지 않습니다.');
+  await page.getByLabel('암호 (8자 이상)').fill('correct horse');
+  await page.getByRole('button', { name: '열기' }).click();
+  await expect(page.locator('.lock-actions .note')).toHaveText('대응표에 값 2개를 가져왔습니다.');
+  await expect(page.locator('.shelf')).toContainText('minjun.kim@example.com');
+  await openStep(page, 'AI 답변');
+  await box(page, 'h-answer').fill('[전화1]로 연락하세요');
+  await expect(box(page, 'h-restored')).toHaveText('010-1234-5678로 연락하세요');
+
+  // Where [전화1] holds another number now, it asks before it clears what is here
+  await openStep(page, '대응표');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '지우기' }).click();
+  await box(page, 'h-source').fill('번호 010-9999-8888');
+  await expect(box(page, 'h-masked')).toHaveText(/\[전화1\]/);
+  await page.getByRole('button', { name: '복사', exact: true }).first().click();
+  await openStep(page, '대응표');
+  await page.getByLabel('가져올 대응표 파일').setInputFiles(path);
+  await page.getByLabel('암호 (8자 이상)').fill('correct horse');
+  await page.getByRole('button', { name: '열기' }).click();
+  await expect(page.locator('.lock')).toContainText('서로 다른 곳이 1곳');
+  await page.getByRole('button', { name: '지우고 가져오기' }).click();
+  await expect(page.locator('.lock-actions .note')).toHaveText('대응표에 값 2개를 가져왔습니다.');
+  await expect(page.locator('.shelf')).not.toContainText('010-9999-8888');
+  await expect(page.locator('.shelf')).toContainText('010-1234-5678');
+});

@@ -86,6 +86,11 @@ While it is open, anyone who uses the browser on the same device can see it.
 | Extension | The browser's memory | The browser is closed or the extension is updated |
 
 Restore the answers before it is gone.\
+To restore them on another day or device, "export" (내보내기) the mapping to a file locked with a password.\
+The file is locked on this device before it is saved (PBKDF2-SHA256 with 600,000 rounds, AES-GCM 256-bit), and "import" (가져오기) opens it only with the same password.\
+If the password is lost, nobody can open the file.\
+Imported values are added to the current mapping; if the same placeholder points to another value, Hahoe first asks whether to clear the current mapping.
+
 The [privacy policy](https://timu-code.github.io/hahoe/privacy.html) (in Korean) says in detail what text is handled and where it is kept.
 
 <details>

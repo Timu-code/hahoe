@@ -21,8 +21,9 @@ Leave out real personal data, and describe how to reproduce the problem with mad
 - The original text, the masked text or the mapping goes to another site.
 - The page's CSP can be bypassed to send a request outside.
 - The mapping or the original text stays in the browser after the tab is closed.
-- The mapping is written to disk.\
+- The mapping is written to disk, other than in a locked file the user exports.\
   (It is in session storage only when "keep the mapping when switching apps" is on in the installed app.)
+- An exported mapping file can be opened without its password.
 - Another site can read the original text in this page.
 
 ### Chrome extension
@@ -32,7 +33,9 @@ Leave out real personal data, and describe how to reproduce the problem with mad
   A PDF in which nothing was found, and files Hahoe cannot read such as HWP and GIF, are uploaded as they are.
 - An AI site or another site can read the mapping or the restored original values.
 - The extension sends a request outside itself, other than downloading the models that read pictures from the demo site the first time a picture or PDF is uploaded.
-- The mapping is written to disk. (Words to always mask are on disk only when "save on this device" is on.)
+- The mapping is written to disk, other than in a locked file the user exports.\
+  (Words to always mask are on disk only when "save on this device" is on.)
+- An exported mapping file can be opened without its password.
 
 Personal data that was missed, or text masked by mistake, is a matter of detection accuracy and not a security problem.\
 Report those with made-up values as a [detection issue](https://github.com/Timu-code/hahoe/issues/new?template=detection.yml).

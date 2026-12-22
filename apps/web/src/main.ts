@@ -44,6 +44,7 @@ import { loadModelDetector, type PageModel } from './model-client';
 import { reviewPages } from './pages-sheet';
 import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
 import { offlineReady } from './offline';
+import { setUpMappingFile } from './mapping-file';
 import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
 import { setUpProgramScreen } from './program-screen';
 import { setUpScenes } from './scenes';
@@ -176,6 +177,8 @@ let sent = false;
 let committed = desktop ? new MaskSession(ko, savedNumbers()) : MaskSession.fromMapping(ko, savedMapping());
 /** Mapping behind the masked text on screen: the fixed one and what this text adds */
 let pending = committed.clone();
+/** The buttons that save the mapping to a file and take it back */
+let mappingFile: { sync(): void } | undefined;
 
 /** The answer panel is a box to paste in, or shows the answer restored */
 let answering = true;
@@ -233,6 +236,7 @@ function setScanning(on: boolean) {
 
 /** Which buttons show, for the step each panel is at. The filled one is the next thing to do. */
 function syncButtons() {
+  mappingFile?.sync();
   const text = els.source.value;
   const hasText = text.trim() !== '';
   els.source.hidden = !editing;
@@ -1432,6 +1436,27 @@ els.resetYes.addEventListener('click', () => {
   announce('글과 대응표를 지웠습니다');
 });
 els.resetNo.addEventListener('click', closeResetConfirm);
+
+mappingFile = setUpMappingFile({
+  mapping: () => committed.toMapping(),
+  size: () => committed.size,
+  adopt(data) {
+    const next = committed.clone();
+    const result = next.adopt(data);
+    if (result.added > 0) {
+      setCommitted(next);
+      render();
+    }
+    return result;
+  },
+  replace(data) {
+    resetAll();
+    setCommitted(MaskSession.fromMapping(ko, data));
+    render();
+  },
+  download,
+  announce,
+});
 
 // Only the installed app offers to keep the mapping; a browser tab keeps it in memory only
 els.keepWrap.hidden = !installed();

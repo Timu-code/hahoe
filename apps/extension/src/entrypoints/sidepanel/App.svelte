@@ -29,6 +29,7 @@
   } from '../../lib/panel';
   import { glide } from '../../../../web/src/motion';
   import { SITES } from '../../lib/sites';
+  import * as lockFile from '../../lib/mapping-file';
   import * as store from '../../lib/store';
 
   const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
@@ -280,6 +281,77 @@
     confirmingReset = false;
     await tick();
     resetButton?.focus();
+  }
+
+  /** The mapping saved to a file locked with a password, and taken back (#60) */
+  let locking: lockFile.LockAsk | null = $state.raw(null);
+  let lockPassword = $state('');
+  let lockAgain = $state('');
+  let lockError = $state('');
+  let lockBusy = $state(false);
+  let lockNote = $state('');
+  let lockPicker: HTMLInputElement | undefined = $state();
+  let importButton: HTMLButtonElement | undefined = $state();
+
+  function askLock(next: lockFile.LockAsk) {
+    locking = next;
+    lockPassword = lockAgain = lockError = lockNote = '';
+  }
+
+  async function closeLock(note = '') {
+    locking = null;
+    lockPassword = lockAgain = '';
+    lockNote = note;
+    if (note) announce(note);
+    await tick();
+    importButton?.focus();
+  }
+
+  async function pickLocked(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const r = await lockFile.picked(file);
+    if ('note' in r) lockNote = r.note;
+    else askLock(r.ask);
+  }
+
+  async function submitLock(e: SubmitEvent) {
+    e.preventDefault();
+    if (!locking || lockBusy) return;
+    lockBusy = true;
+    try {
+      const r = await lockFile.answer(locking, lockPassword, lockAgain, {
+        mapping: () => committed.toMapping(),
+        adopt: (mapping, replace) => ask({ type: 'adopt', mapping, replace }),
+        save(name, text) {
+          const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = name;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        },
+      });
+      if ('error' in r) lockError = r.error;
+      else if ('next' in r) askLock(r.next);
+      else {
+        // Starting over with the file also clears the text, as 새로 시작 does
+        if (locking.do === 'replace') {
+          overrides.clear();
+          setSource('');
+          scanned = '';
+          spans = [];
+          answer = '';
+          fileNote = null;
+          conflict = false;
+          sent = false;
+        }
+        await closeLock(r.done);
+      }
+    } finally {
+      lockBusy = false;
+    }
   }
 
   /** What the settings mask, said under the source text, so a changed setting is not out of sight */
@@ -556,6 +628,24 @@
           </div>
         </div>
       {/if}
+      {#if locking}
+        <form class="confirm lock" onsubmit={(e) => void submitLock(e)} onkeydown={(e) => e.key === 'Escape' && !lockBusy && void closeLock()}>
+          <p>{lockFile.lockText(locking)}</p>
+          {#if locking.do !== 'replace'}
+            <label for="lock-password">암호 (8자 이상)</label>
+            <input type="password" id="lock-password" bind:value={lockPassword} autocomplete={locking.do === 'save' ? 'new-password' : 'current-password'} {@attach (el) => el.focus()} />
+            {#if locking.do === 'save'}
+              <label for="lock-again">암호 다시 입력</label>
+              <input type="password" id="lock-again" bind:value={lockAgain} autocomplete="new-password" />
+            {/if}
+            {#if lockError}<p class="lock-error" role="alert">{lockError}</p>{/if}
+          {/if}
+          <div class="actions">
+            <button type="submit" class={locking.do === 'replace' ? 'danger' : 'primary'} disabled={lockBusy}>{lockFile.lockButton(locking)}</button>
+            <button type="button" class="ghost" disabled={lockBusy} onclick={() => void closeLock()}>취소</button>
+          </div>
+        </form>
+      {/if}
       {#if committed.size > 0}
         <ul class="shelf">
           {#each committed.entries as e (e.tag)}
@@ -565,9 +655,15 @@
       {:else}
         <p class="note">아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다.</p>
       {/if}
+      <div class="lock-actions">
+        {#if committed.size > 0}<button type="button" class="ghost" disabled={!!locking} onclick={() => askLock({ do: 'save' })}>내보내기</button>{/if}
+        <button type="button" class="ghost" bind:this={importButton} disabled={!!locking} onclick={() => ((lockNote = ''), lockPicker?.click())}>가져오기</button>
+        <input type="file" accept=".json,application/json" hidden aria-label="가져올 대응표 파일" bind:this={lockPicker} onchange={(e) => void pickLocked(e.currentTarget)} />
+        <p class="note" aria-live="polite">{lockNote}</p>
+      </div>
       <p class="hint">
         이&nbsp;브라우저의 메모리에만 있습니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지니, 받은 답변은 그&nbsp;전에
-        되돌려 두세요.
+        되돌리거나 대응표를 내보내 두세요.
       </p>
     </div>
   </section>

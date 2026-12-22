@@ -921,6 +921,54 @@ button.tile:hover {
   margin: 0;
 }
 
+/* Saving the mapping to a locked file and taking it back */
+.mapping-file {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.mapping-file button {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 15px;
+}
+
+#mapping-file-note {
+  color: var(--brown);
+  font-size: 15px;
+}
+
+.mapping-lock {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.lock-fields {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  font-size: 15px;
+  font-weight: 550;
+}
+
+/* 16px, or Safari on iPhone zooms in when the box is tapped */
+.lock-fields input[type='password'] {
+  font-size: 16px;
+}
+
+.lock-error {
+  color: var(--danger);
+  font-weight: 550;
+}
+
+:root[data-theme='dark'] .lock-error {
+  color: #ff9d94;
+}
+
 /* Under the tool: the model's state, the settings, and what to keep in mind */
 
 .state {
@@ -1727,7 +1775,8 @@ input[type='checkbox'] {
   font-weight: 550;
 }
 
-input[type='text'] {
+input[type='text'],
+input[type='password'] {
   width: 100%;
   padding: 12px 16px;
   border: 1px solid var(--field);
@@ -2566,6 +2615,19 @@ kbd {
   font-size: 14px;
 }
 
+:root[data-desktop='recent'] .mapping-file {
+  grid-area: 5 / 1 / auto / -1;
+  margin-top: 4px;
+}
+
+/* Small and quiet like 새로 시작, so an empty mapping stays one line in a low window */
+:root[data-desktop='recent'] .mapping-file button {
+  min-height: 32px;
+  padding: 2px 8px;
+  color: var(--brown);
+  font-size: 14px;
+}
+
 :root[data-desktop='recent'] .shelf {
   display: block;
 }
@@ -2625,7 +2687,7 @@ kbd {
 
   /* Still empty, the mapping is one line, which leaves room for the state of the model below it */
   :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping {
-    grid-template: auto / auto minmax(0, 1fr);
+    grid-template: auto / auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 14px;
     padding-block: 8px;
@@ -2634,6 +2696,11 @@ kbd {
   :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping-body {
     grid-area: 1 / 2;
     align-self: center;
+  }
+
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping-file {
+    grid-area: 1 / 3;
+    margin: 0;
   }
 }
 

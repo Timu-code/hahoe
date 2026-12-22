@@ -83,6 +83,8 @@ export interface Requests {
   commit: { req: { type: 'commit'; text: string; spans: Span[] }; res: { masked: string } };
   /** Forget the stored mapping */
   reset: { req: { type: 'reset' }; res: Record<string, never> };
+  /** Take in a mapping from a locked file (MaskSession.adopt), or start over with it. Never from a site. */
+  adopt: { req: { type: 'adopt'; mapping: unknown; replace: boolean }; res: { added: number; clashes: number } };
 }
 
 export type Request = Requests[keyof Requests]['req'];
