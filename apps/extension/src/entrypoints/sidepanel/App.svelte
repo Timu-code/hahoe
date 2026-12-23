@@ -653,8 +653,8 @@
         <div class="confirm" role="alert">
           <p>{resetFailed ? PANEL.notCleared : PANEL.askStartOver}</p>
           <div class="actions">
-            <button type="button" class="danger" onclick={() => void reset()}>{PANEL.clear}</button>
             <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>{SHARED.cancel}</button>
+            <button type="button" class="danger" onclick={() => void reset()}>{PANEL.clear}</button>
           </div>
         </div>
       {/if}
@@ -671,8 +671,8 @@
           {/if}
           {#if lockError}<p class="lock-error" role="alert">{lockError}</p>{/if}
           <div class="actions">
-            <button type="submit" class={locking.do === 'replace' ? 'danger' : 'primary'} disabled={lockBusy}>{lockFile.lockButton(locking)}</button>
             <button type="button" class="ghost" disabled={lockBusy} onclick={() => void closeLock()}>{SHARED.cancel}</button>
+            <button type="submit" class={locking.do === 'replace' ? 'danger' : 'primary'} disabled={lockBusy}>{lockFile.lockButton(locking)}</button>
           </div>
         </form>
       {/if}

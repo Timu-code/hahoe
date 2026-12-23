@@ -854,7 +854,9 @@ button.tile:hover {
 }
 
 .confirm .actions {
-  margin: 0;
+  gap: 8px;
+  /* At the right, also on a line of its own */
+  margin: 0 0 0 auto;
 }
 
 /* Saving the mapping to a locked file and taking it back */
@@ -864,6 +866,8 @@ button.tile:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
+  /* The words of the first button start where the title above does */
+  margin-left: -12px;
 }
 
 .mapping-file button {
@@ -2518,7 +2522,7 @@ kbd {
 }
 
 #quit-sheet .actions {
-  justify-content: flex-end;
+  gap: 8px;
   margin: 16px 0 0;
 }
 
@@ -2579,7 +2583,7 @@ kbd {
 
 :root[data-desktop='recent'] .mapping-file {
   grid-area: 5 / 1 / auto / -1;
-  margin-top: 4px;
+  margin: 4px 0 0 -8px;
 }
 
 /* Small and quiet like 새로 시작, so an empty mapping stays one line in a low window */
@@ -2881,6 +2885,7 @@ kbd {
 
 .sheet .mapping {
   grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
   min-height: 0;
   margin: 0;
   padding: 0;

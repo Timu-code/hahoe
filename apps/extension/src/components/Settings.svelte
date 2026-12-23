@@ -376,8 +376,8 @@
     <div class="confirm" role="alert">
       <p>{PANEL.askDefaults}</p>
       <div class="actions">
-        <button type="button" class="danger" onclick={() => void resetAll()}>{PANEL.restore}</button>
         <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void closeReset()}>{SHARED.cancel}</button>
+        <button type="button" class="danger" onclick={() => void resetAll()}>{PANEL.restore}</button>
       </div>
     </div>
   {:else}

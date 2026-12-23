@@ -603,6 +603,12 @@ mark.on i:last-child {
   background: var(--panel);
 }
 
+/* The next thing to do is last, at the right, as everywhere else */
+.confirm .actions {
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 /* The mapping saved to a locked file and taken back */
 .lock {
   gap: 6px;
@@ -630,6 +636,8 @@ mark.on i:last-child {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 6px;
+  /* The words of the first button start where the hint below does */
+  margin-left: -8px;
 }
 
 /* The model's state: a mark for the state, what is going on, and in the tip what it means for finding.

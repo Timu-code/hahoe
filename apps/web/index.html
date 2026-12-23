@@ -143,7 +143,7 @@
           <section class="mapping" aria-labelledby="h-mapping">
             <div class="mapping-head">
               <h2 id="h-mapping">대응표</h2>
-              <p data-app-text="이&nbsp;기기에만 남고, 앱을 닫으면 사라집니다" data-program-text="이&nbsp;PC에만 남고, 프로그램을 끝내면 사라집니다">이&nbsp;탭에만 남고, 닫으면 사라집니다</p>
+              <p data-app-text="이&nbsp;기기에만 남고, 앱을&nbsp;닫으면&nbsp;사라집니다" data-program-text="이&nbsp;PC에만 남고, 프로그램을 끝내면 사라집니다">이&nbsp;탭에만 남고, 닫으면 사라집니다</p>
               <p id="mapping-hint" hidden>값을 누르면 가리기를 끕니다</p>
             </div>
             <div class="mapping-body">
@@ -154,8 +154,8 @@
             <div class="confirm" id="reset-confirm" role="alert" hidden>
               <p>글과 대응표를 지우고 새로 시작할까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
               <div class="actions">
-                <button type="button" id="reset-yes" class="danger">지우기</button>
                 <button type="button" id="reset-no" class="ghost">취소</button>
+                <button type="button" id="reset-yes" class="danger">지우기</button>
               </div>
             </div>
             <!-- The mapping in a file locked with a password (src/mapping-file.ts) -->
@@ -175,8 +175,8 @@
                 <p id="mapping-lock-error" class="lock-error" role="alert" hidden></p>
               </div>
               <div class="actions">
-                <button type="submit" id="mapping-lock-yes" class="primary">내려받기</button>
                 <button type="button" id="mapping-lock-no" class="ghost">취소</button>
+                <button type="submit" id="mapping-lock-yes" class="primary">내려받기</button>
               </div>
             </form>
             <!-- Installed app only (src/keep.ts): a phone may close the app while the user is in an AI app -->
@@ -527,8 +527,8 @@
       <h2 id="h-quit">Hahoe를 끝낼까요?</h2>
       <p id="quit-text">대응표의 값 <b id="quit-count"></b>가 지워져, 이미 받은 답변을 원래 값으로 되돌릴 수 없습니다.</p>
       <div class="actions">
-        <button type="button" id="quit-yes" class="danger">끝내기</button>
         <button type="button" id="quit-no" class="ghost" autofocus>취소</button>
+        <button type="button" id="quit-yes" class="danger">끝내기</button>
       </div>
     </dialog>
 
