@@ -74,16 +74,47 @@ function setUpParticles() {
 /** One job is open at a time, with its drawing beside the list */
 function setUpJobs() {
   const jobs = [...byId('jobs').children];
-  const drawings = [...byId('stage').children] as HTMLElement[];
+  const stage = byId('stage');
+  const drawings = [...stage.children] as HTMLElement[];
+  const beside = stage.parentElement!;
+  // On a narrow screen the drawing opens under its job, where it can be seen (the same width as in style.css)
+  const narrow = matchMedia('(max-width: 860px)');
+  const place = () => (narrow.matches ? jobs.find((job) => job.classList.contains('open'))! : beside).append(stage);
+  place();
+  narrow.addEventListener('change', place);
   jobs.forEach((job, i) => {
-    job.querySelector('button')!.addEventListener('click', () => {
+    const button = job.querySelector('button')!;
+    button.addEventListener('click', () => {
+      const top = button.getBoundingClientRect().top;
       jobs.forEach((other, j) => {
         other.classList.toggle('open', i === j);
         other.querySelector('button')!.setAttribute('aria-expanded', String(i === j));
-        drawings[j]!.hidden = i !== j;
+        drawings[j]!.hidden = true;
       });
+      if (narrow.matches) place();
+      // Read in between, so the drawing plays again when its job is pressed once more
+      void drawings[i]!.offsetWidth;
+      drawings[i]!.hidden = false;
+      // What closed above it was tall: the pressed one stays under the finger
+      scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' });
     });
   });
+}
+
+/** Holds what plays by itself until a part of it is on the screen (.waits in style.css) */
+function playOnceSeen(scene: Element, part: Element) {
+  if (calm()) return;
+  scene.classList.add('waits');
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      scene.classList.remove('waits');
+    },
+    // Well inside the window, however low the window is
+    { rootMargin: '0px 0px -30% 0px' },
+  );
+  seen.observe(part);
 }
 
 /** As long as the brackets stay on a heading (.arrived in style.css) */
@@ -122,4 +153,6 @@ export function setUpScenes() {
   maskOpening();
   setUpParticles();
   setUpJobs();
+  playOnceSeen(byId('stage'), byId('stage'));
+  playOnceSeen(document.querySelector('.tally')!, document.querySelector('.meter')!);
 }

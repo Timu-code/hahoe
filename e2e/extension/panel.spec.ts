@@ -137,6 +137,40 @@ test('asks before starting over with only a text in the panel, and puts focus ba
   await expect(page.locator('#step-source')).toBeFocused();
 });
 
+test('brings back what starting over cleared, until something new comes in', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const startOver = async () => {
+    await openStep(page, '대응표');
+    await page.getByRole('button', { name: '새로 시작' }).click();
+    await page.getByRole('button', { name: '지우기' }).click();
+    await expect(page.locator('.shelf')).toHaveCount(0);
+  };
+  await box(page, 'h-source').fill('번호 010-1234-5678');
+  await expect(box(page, 'h-masked')).toHaveText(/\[전화1\]/);
+  await page.getByRole('button', { name: '복사', exact: true }).first().click();
+  await expect(page.locator('.shelf')).toContainText('010-1234-5678');
+  await startOver();
+  await page.getByRole('button', { name: '지운 것 되살리기' }).click();
+  await expect(box(page, 'h-masked')).toHaveText('번호 [전화1]');
+  await expect(page.locator('.shelf')).toContainText('010-1234-5678');
+  await startOver();
+  await box(page, 'h-source').fill('다른 글');
+  await expect(page.getByRole('button', { name: '지운 것 되살리기' })).toHaveCount(0);
+});
+
+test('says where a file goes while it is held over the answer', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const step = page.locator('section[aria-labelledby="h-answer"]');
+  await step.evaluate((el) => {
+    const data = new DataTransfer();
+    data.items.add(new File(['a'], 'a.txt'));
+    el.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
+  });
+  await expect(step).toHaveAttribute('data-drop', '여기에 놓으세요');
+  await step.dispatchEvent('dragleave');
+  await expect(step).not.toHaveAttribute('data-drop');
+});
+
 test('opens the next step on a paste, and keeps its copy button in view however long the text', async ({ page, extensionId }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await openPanel(page, extensionId);
@@ -257,7 +291,7 @@ test('keeps the found values to one tab stop and moves between them with arrow k
   await expect(box(page, 'h-masked')).toHaveText(/\[이름2\]/);
   await openStep(page, '가린 글');
   const values = page.locator('.view mark');
-  // The same value elsewhere in the text is ringed while the pointer is on it
+  // The same value elsewhere in the text is marked while the pointer is on it
   await values.filter({ hasText: '[이름2]' }).first().hover();
   await expect(page.locator('.twin').first()).toHaveText('[이름2]');
   await values.first().focus();

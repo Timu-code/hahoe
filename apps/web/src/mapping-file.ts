@@ -3,7 +3,8 @@
  * another day or device. The values are encrypted here, before the file is written (@hahoe/core locked.ts).
  */
 import { LockedFileError, lockMapping, MAX_LOCKED_BYTES, MIN_PASSWORD, readLocked, unlockMapping, type Mapping } from '@hahoe/core';
-import { PAGE, SHARED } from '@hahoe/texts';
+import { PAGE, PROGRAM, SHARED } from '@hahoe/texts';
+import { desktop } from './desktop';
 import { mappingFileName } from './files';
 
 export interface MappingFileHost {
@@ -42,8 +43,10 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void; cancel(
   let busy = false;
 
   function sync() {
-    els.save.hidden = host.size() === 0;
-    els.save.disabled = els.open.disabled = asking !== null;
+    const empty = host.size() === 0;
+    els.save.title = !empty ? '' : desktop ? PROGRAM.nothingToSave : SHARED.nothingToSave;
+    els.save.disabled = empty || asking !== null;
+    els.open.disabled = asking !== null;
   }
 
   function ask(next: NonNullable<typeof asking>) {

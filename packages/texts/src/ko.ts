@@ -16,6 +16,9 @@ export const SHARED = {
   restoredCopied: '되돌린 답변을 복사했습니다',
   answerCopied: '답변을 복사했습니다',
   cleared: '글과 대응표를 지웠습니다',
+  bringBack: '지운 것 되살리기',
+  broughtBack: '글과 대응표를 되살렸습니다',
+  dropHere: '여기에 놓으세요',
   toLight: '밝은 화면으로 바꾸기',
   toDark: '어두운 화면으로 바꾸기',
   example: '예시',
@@ -67,6 +70,8 @@ export const SHARED = {
 
   // The mapping as a file
   mappingFile: (when: string) => `Hahoe 대응표 ${when}.json`,
+  /** On the button that saves the mapping, while nothing is kept in it */
+  nothingToSave: '가린 글을 복사하면 내보낼 수 있습니다',
   saveMapping: '대응표를 암호 건 파일로 내려받습니다. 암호를 잊으면 아무도 열 수 없습니다. 파일은 내려받기 폴더에 남으니, 다 쓰면 지워 주세요.',
   openMapping: (name: string) => `이 파일을 열 암호를 입력하세요: ${name}`,
   download: '내려받기',
@@ -204,6 +209,7 @@ export const PANEL = {
   countUnit: '개',
   startOver: '새로 시작',
   askStartOver: '글과 대응표를 지우고 새로 시작할까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.',
+  notBroughtBack: '대응표를 되살리지 못했습니다. 글만 되살렸습니다.',
   notCleared: '대응표를 지우지 못해 원래 값이 아직 남아 있습니다. 다시 지우거나, 패널을 다시 열고 새로 시작해 주세요.',
   mappingEmpty: '아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다.',
   mappingHint: '이\u00a0브라우저의 메모리에만 있습니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지니, 받은 답변은 그\u00a0전에 되돌리거나 대응표를 내보내 두세요.',
@@ -377,6 +383,7 @@ export const SITE = {
 /** The Windows program */
 export const PROGRAM = {
   partly: '일부만 가림',
+  nothingToSave: '가린 글을 붙여넣거나 복사하면 내보낼 수 있습니다',
 
   // Why it did not paste or copy
   moved: '창이나 입력란이 바뀌었습니다. 붙여넣을 곳을 누르고 다시 해 보세요.',

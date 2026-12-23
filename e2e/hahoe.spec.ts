@@ -158,9 +158,7 @@ test('copies every value masked, also while some still move to the mapping', asy
   expect(copied.text).toBe('김 과장 [전화1], 이 대리 [전화2]');
 });
 
-test('rings and ties a value in the mapping and its placeholder while the pointer is on the other', async ({ page }) => {
-  // Tall enough for a phone to show the text and the mapping together: a value out of sight is not tied
-  await page.setViewportSize({ width: page.viewportSize()!.width, height: 1200 });
+test('marks a value in the mapping and its placeholder while the pointer is on the other', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);
   await maskText(page, '김민수 고객님(010-1234-5678)께, 김민수 고객님 앞으로');
@@ -168,18 +166,31 @@ test('rings and ties a value in the mapping and its placeholder while the pointe
   const marks = page.locator('#preview mark');
   await tile.hover();
   await expect(page.locator('.twin')).toHaveText(['[이름1]', '[이름1]']);
-  const threads = page.locator('svg.drawn path[d^="M"]');
-  await expect(threads).toHaveCount(2);
   await marks.nth(1).hover();
   await expect(page.locator('.twin')).toHaveText([/^010-1234-5678/]);
-  // Pressed, the value leaves the mapping, and nothing stays ringed
+  // Pressed, the value leaves the mapping, and nothing stays marked
   await marks.nth(1).click();
   await page.locator('h1').first().hover();
   await expect(page.locator('.twin')).toHaveCount(0);
-  await expect(threads).toHaveCount(0);
   await marks.first().focus();
   await page.keyboard.press('End');
   await expect(page.locator('.twin')).toHaveText(['[이름1]', /^김민수/]);
+});
+
+test('the drawings and the numbers wait until they are seen, and then show everything', async ({ page }) => {
+  await page.goto('/');
+  const shown = (selector: string) => page.locator(selector).evaluateAll((all) => all.every((el) => getComputedStyle(el).opacity === '1'));
+  const stage = page.locator('#stage');
+  await expect(stage).toHaveClass(/waits/);
+  await stage.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(stage).not.toHaveClass(/waits/);
+  await expect.poll(() => shown('#stage .window:not([hidden]) *')).toBe(true);
+  await page.getByRole('button', { name: '휴대폰에서도 씁니다' }).click();
+  await expect(page.locator('#stage .phone')).toBeVisible();
+  await expect.poll(() => shown('#stage .phone, #stage .phone *')).toBe(true);
+  await page.locator('.meter').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(() => shown('.tally *')).toBe(true);
+  await expect(page.locator('.waits')).toHaveCount(0);
 });
 
 test('moves nothing when the system asks for no motion', async ({ page }) => {
@@ -191,7 +202,7 @@ test('moves nothing when the system asks for no motion', async ({ page }) => {
   await page.click('#copy-masked');
   await page.locator('.tile').first().hover();
   await expect(page.locator('.twin')).toHaveCount(1);
-  await expect(page.locator('.drawn')).toHaveCount(0);
+  await expect(page.locator('.drawn, .waits')).toHaveCount(0);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect(await page.locator('.wordmark .bracket').first().evaluate((el) => getComputedStyle(el).transform)).toBe('none');
 });
@@ -1410,12 +1421,64 @@ test('takes no mapping in once the page was started over', async ({ page }) => {
   await expect(page.locator('#import-mapping')).toBeEnabled();
 });
 
+test('brings back what starting over cleared, until something new comes in', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await maskText(page, '번호 010-1234-5678');
+  await page.click('#copy-masked');
+  const startOver = async () => {
+    await page.click('#reset');
+    await page.click('#reset-yes');
+    await expect(page.locator('.tile')).toHaveCount(0);
+    await expect(page.locator('#source')).toHaveValue('');
+  };
+  await startOver();
+  await page.click('#bring-back');
+  await expect(page.locator('#preview')).toHaveText('번호 [전화1]');
+  await expect(page.locator('.tile')).toHaveText([/^010-1234-5678/]);
+  await expect(page.locator('#export-mapping')).toBeEnabled();
+  await expect(page.locator('#bring-back')).toBeHidden();
+  // Something new takes its place for good
+  await startOver();
+  await page.fill('#source', '다른 글');
+  await expect(page.locator('#bring-back')).toBeHidden();
+  // And so does time
+  await page.clock.install();
+  await maskText(page, '번호 010-1234-5678');
+  await page.click('#copy-masked');
+  await startOver();
+  await expect(page.locator('#bring-back')).toBeVisible();
+  await page.clock.fastForward(10_000);
+  await expect(page.locator('#bring-back')).toBeHidden();
+});
+
+test('opens the drawing of a job under it on a narrow screen, with the job where it was', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/');
+  const job = page.getByRole('button', { name: '보내기 전에 알려 줍니다' });
+  await job.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  // The top of the page is still moving right after it opened
+  await expect(page.locator('#flip')).toHaveClass(/stays/);
+  await job.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  await job.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(300);
+  const top = (await job.boundingBox())!.y;
+  await job.click();
+  expect(Math.abs((await job.boundingBox())!.y - top)).toBeLessThan(3);
+  await expect(page.locator('#jobs li.open #stage .ask')).toBeVisible();
+  // One line, and not a letter to a line
+  expect((await page.locator('#open-settings').boundingBox())!.height).toBeLessThan(80);
+  await page.setViewportSize({ width: 1200, height: 852 });
+  await expect(page.locator('#how > #stage')).toBeVisible();
+});
+
 test('saves the mapping to a file locked with a password, and takes it back after starting over', async ({ page }, testInfo) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');
   await maskText(page, '번호 010-1234-5678, 메일 minjun.kim@example.com');
   // Nothing to save until the masked text goes out
-  await expect(page.locator('#export-mapping')).toBeHidden();
+  await expect(page.locator('#export-mapping')).toBeDisabled();
+  await expect(page.locator('#export-mapping')).toHaveAttribute('title', '가린 글을 복사하면 내보낼 수 있습니다');
   await page.click('#copy-masked');
   await page.click('#export-mapping');
   await page.fill('#mapping-password', 'short');

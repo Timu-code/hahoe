@@ -233,8 +233,23 @@ button.link {
 }
 
 .step[data-drop] {
-  outline: 2px dashed var(--primary);
-  outline-offset: -2px;
+  position: relative;
+}
+
+/* A file is held over the step: where it goes, over all that is in it */
+.step[data-drop]::after {
+  content: attr(data-drop);
+  position: absolute;
+  z-index: 6;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--primary);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  color: var(--link);
+  font-weight: 650;
+  pointer-events: none;
 }
 
 .step-head {

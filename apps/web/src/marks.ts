@@ -1,7 +1,6 @@
 /** What the found values of a text share on the page and in the extension's side panel */
 import type { Source, Span } from '@hahoe/core';
 import { SHARED } from '@hahoe/texts';
-import { tie } from './motion';
 
 /** Choices are keyed by type and value, so the same value flips everywhere at once. */
 export const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
@@ -27,7 +26,7 @@ export function placeholderParts(tag: string): Node[] {
 
 /**
  * Shows which value stands where: with the pointer or the keyboard on an element with data-twin (the original
- * value), the others with the same one are ringed, in the text, the mapping and the answer, and tied to it.
+ * value), the others with the same one are marked, in the text, the mapping and the answer.
  */
 export function linkTwins(): void {
   let at: Element | null = null;
@@ -36,11 +35,8 @@ export function linkTwins(): void {
     if (from === at) return;
     at = from;
     for (const el of document.querySelectorAll('.twin')) el.classList.remove('twin');
-    if (!from) return tie();
-    const twins = [...document.querySelectorAll(`[data-twin="${CSS.escape(from.dataset.twin!)}"]`)].filter((el) => el !== from);
-    for (const el of twins) el.classList.add('twin');
-    // Between the mapping and the texts; two places in one text are only ringed
-    tie(from, from.matches('.tile') ? twins : twins.filter((el) => el.matches('.tile')));
+    if (!from) return;
+    for (const el of document.querySelectorAll(`[data-twin="${CSS.escape(from.dataset.twin!)}"]`)) if (el !== from) el.classList.add('twin');
   };
   // A finger leaves nothing under it to point with
   document.addEventListener('pointerover', (e) => e.pointerType !== 'touch' && link(e.target));

@@ -43,7 +43,7 @@ import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { keyOf, linkTwins, placeholderParts, spanTitle, stepMark } from './marks';
 import { loadModelDetector, type PageModel } from './model-client';
 import { reviewPages } from './pages-sheet';
-import { calm, cheer, drop as dropTiles, flyIn, glide, hop, oneByOne, placeOf, pop, spread } from './motion';
+import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyIn, glide, hop, oneByOne, placeOf, pop } from './motion';
 import { offlineReady } from './offline';
 import { setUpMappingFile } from './mapping-file';
 import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
@@ -67,6 +67,7 @@ const els = {
   openFile: byId<HTMLButtonElement>('open-file'),
   fileInput: byId<HTMLInputElement>('file-input'),
   sourceNote: byId('source-note'),
+  reading: byId<HTMLProgressElement>('reading'),
   maskedNote: byId('masked-note'),
   fileNote: byId('file-note'),
   showMasked: byId<HTMLButtonElement>('show-masked'),
@@ -96,6 +97,7 @@ const els = {
   mappingEmpty: byId('mapping-empty'),
   mappingHint: byId('mapping-hint'),
   reset: byId<HTMLButtonElement>('reset'),
+  bringBack: byId<HTMLButtonElement>('bring-back'),
   keepWrap: byId('keep-mapping-wrap'),
   keep: byId<HTMLInputElement>('keep-mapping'),
   resetConfirm: byId('reset-confirm'),
@@ -193,9 +195,10 @@ let returning: { nodes: Node[]; value: Restoration }[] = [];
 let stopReturning = () => {};
 
 /** The file opened last, with the text read from it, which the source box may still hold */
-let opened: (DocumentFile & { text: string; pages?: Pages; painted?: PageBox[] }) | null = null;
+type Opened = DocumentFile & { text: string; pages?: Pages; painted?: PageBox[] };
+let opened: Opened | null = null;
 
-function setOpened(file: typeof opened) {
+function setOpened(file: Opened | null) {
   // One being saved is closed once that is done
   if (!saving) opened?.pages?.close();
   opened = file;
@@ -544,6 +547,7 @@ function editSource() {
 
 /** Puts a text in the panel and shows it masked */
 function takeText(text: string) {
+  forget();
   els.source.value = text;
   scanDue = true;
   showMasked();
@@ -695,6 +699,7 @@ function exampleAnswer(): string | null {
 
 /** Puts another mapping in the place of the fixed one, and keeps what outlasts the page */
 function setCommitted(session: MaskSession) {
+  forget();
   session.standIns = standInsBox.checked;
   committed = session;
   if (desktop) keepNumbers(session.numbers);
@@ -1084,6 +1089,7 @@ els.example.addEventListener('click', () => {
   takeText(EXAMPLE);
 });
 linkTwins();
+fillFrom();
 els.preview.addEventListener('click', (e) => {
   const m = (e.target as HTMLElement).closest('mark');
   // A click that ends a selection is not a press on the value under it
@@ -1187,6 +1193,7 @@ function noteSource(message: string, warn = false) {
   els.sourceNote.textContent = message;
   els.sourceNote.dataset.warn = String(warn);
   els.sourceNote.hidden = !message;
+  els.reading.hidden = true;
   if (message) announce(message);
 }
 
@@ -1206,12 +1213,15 @@ async function readPages(file: DocumentFile, current: () => boolean): Promise<Pa
       if (!current()) return;
       const at = pages > 1 ? PAGE.pageOf(pages, page + 1) : total ? PAGE.lineOf(total, Math.min(done + 1, total)) : '';
       if (at) els.sourceNote.textContent = PAGE.reading(at);
+      els.reading.value = (page + (total ? done / total : 0)) / pages;
+      els.reading.hidden = false;
     },
   });
 }
 
 /** Reads the text out of a document in this browser and masks it like pasted text */
 async function openFile(file: File) {
+  forget();
   const opening = ++openings;
   const begun = starts;
   const current = () => begun === starts && opening === openings;
@@ -1250,6 +1260,7 @@ els.fileInput.addEventListener('change', () => {
   if (file) void openFile(file);
 });
 els.source.addEventListener('input', () => {
+  forget();
   openings++;
   noteSource('');
   noteFile('');
@@ -1343,6 +1354,7 @@ els.restoreInput.addEventListener('change', () => {
   if (file) void restoreFromAi(file);
 });
 els.answer.addEventListener('input', () => {
+  forget();
   noteAnswer('');
   syncButtons();
 });
@@ -1351,9 +1363,12 @@ function takeDrops(panel: HTMLElement, take: (file: File) => void) {
   panel.addEventListener('dragover', (e) => {
     if (!e.dataTransfer?.types.includes('Files')) return;
     e.preventDefault();
-    panel.dataset.drop = '';
+    panel.dataset.drop = SHARED.dropHere;
   });
-  for (const type of ['dragleave', 'dragend']) panel.addEventListener(type, () => delete panel.dataset.drop);
+  panel.addEventListener('dragleave', (e) => {
+    // Over another part of the panel it is still over the panel
+    if (!panel.contains(e.relatedTarget as Node | null)) delete panel.dataset.drop;
+  });
   panel.addEventListener('drop', (e) => {
     delete panel.dataset.drop;
     const file = e.dataTransfer?.files[0];
@@ -1368,12 +1383,52 @@ takeDrops(els.restorePanel, (file) => void restoreFromAi(file));
 /** How often the user started over */
 let starts = 0;
 
+/** What starting over took away. It can be brought back for a moment, until something new comes in; then nothing holds it. */
+let gone: { committed: MaskSession; overrides: Map<string, boolean>; source: string; editing: boolean; sent: boolean; answer: string; answering: boolean; opened: Opened | null } | null = null;
+let forgetTimer: ReturnType<typeof setTimeout> | undefined;
+
+function forget() {
+  if (!gone) return;
+  clearTimeout(forgetTimer);
+  gone.opened?.pages?.close();
+  gone = null;
+  els.bringBack.hidden = true;
+}
+
+function bringBack() {
+  if (!gone) return;
+  const was = gone;
+  // Its file is in use again, so it is not closed
+  gone = { ...was, opened: null };
+  forget();
+  setCommitted(was.committed);
+  for (const [key, on] of was.overrides) overrides.set(key, on);
+  opened = was.opened;
+  els.answer.value = was.answer;
+  answering = was.answering;
+  landed = Infinity;
+  raw = false;
+  if (was.editing) {
+    els.source.value = was.source;
+    editing = true;
+    void runDetection();
+  } else takeText(was.source);
+  sent = was.sent;
+  updateMaskedNote();
+  render();
+  els.reset.focus();
+  announce(SHARED.broughtBack);
+}
+
 /** Starts over: the text, the mapping and the answer all go */
 function resetAll() {
   const fall = dropTiles(els.shelf.querySelectorAll('.tile'));
+  forget();
+  const was = { committed, overrides: new Map(overrides), source: els.source.value, editing, sent, answer: els.answer.value, answering, opened: saving ? null : opened };
   starts++;
   mappingFile?.cancel();
-  setOpened(null);
+  if (saving) setOpened(null);
+  else opened = null;
   setCommitted(new MaskSession(ko));
   overrides.clear();
   scanned = '';
@@ -1382,7 +1437,12 @@ function resetAll() {
   newAnswer();
   clearSource();
   fall();
+  if (was.committed.size === 0 && !was.answer.trim() && (!was.source.trim() || was.source === EXAMPLE)) return was.opened?.pages?.close();
+  gone = was;
+  els.bringBack.hidden = false;
+  forgetTimer = setTimeout(forget, BRING_BACK_MS);
 }
+els.bringBack.addEventListener('click', bringBack);
 
 function closeResetConfirm() {
   els.resetConfirm.hidden = true;
@@ -1449,7 +1509,7 @@ const syncThemeButton = () => {
 };
 els.theme.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  spread(els.theme, () => (root.dataset.theme = next));
+  fadeOver(() => (root.dataset.theme = next));
   try {
     // Choosing what the system shows means following the system again
     if ((next === 'dark') === systemDark.matches) localStorage.removeItem(THEME_KEY);

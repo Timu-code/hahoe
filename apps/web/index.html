@@ -119,6 +119,8 @@
             <textarea id="source" class="text" autocomplete="off" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요"></textarea>
             <div id="preview" class="text" role="group" aria-labelledby="h-source" aria-describedby="preview-hint" hidden></div>
             <p id="source-note" class="note" hidden></p>
+            <!-- How far a picture or a PDF has been read; the note above says the same in words -->
+            <progress id="reading" max="1" aria-hidden="true" hidden></progress>
             <div class="notes">
               <p id="masked-note" class="note" hidden></p>
               <p id="preview-hint" class="note">Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</p>
@@ -151,6 +153,8 @@
               <p id="mapping-empty" class="mapping-empty" data-app-text="가린 값이 여기에 모입니다. 누르면 가리기를 끕니다." data-program-text="가린 값이 여기에 모입니다.">가린 값이 여기에 모입니다. 누르면 가리기를 끕니다.</p>
             </div>
             <button type="button" id="reset" class="ghost" hidden>새로 시작</button>
+            <!-- In its place for a moment after everything was cleared -->
+            <button type="button" id="bring-back" class="ghost undo" hidden>지운 것 되살리기</button>
             <div class="confirm" id="reset-confirm" role="alert" hidden>
               <p>글과 대응표를 지우고 새로 시작할까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
               <div class="actions">
@@ -160,7 +164,7 @@
             </div>
             <!-- The mapping in a file locked with a password (src/mapping-file.ts) -->
             <div class="mapping-file">
-              <button type="button" id="export-mapping" class="ghost" hidden>내보내기</button>
+              <button type="button" id="export-mapping" class="ghost" disabled>내보내기</button>
               <button type="button" id="import-mapping" class="ghost">가져오기</button>
               <input type="file" id="import-mapping-file" accept=".json,application/json" hidden />
               <p id="mapping-file-note" aria-live="polite"></p>
@@ -301,7 +305,7 @@
                 <div class="ask last">
                   <p><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span><strong>보내기 전에 확인</strong><br />가리지 않은 개인정보 2곳이 있습니다.</span></p>
                   <p><span class="value">박지민</span> 씨 <span class="value">010-1234-5678</span>로 보낼 문자 써 줘</p>
-                  <p><span>고치기</span><span>그대로 보내기</span><span>가려서 보내기</span></p>
+                  <p><span class="drawn-button">고치기</span><span class="drawn-button">그대로 보내기</span><span class="drawn-button">가려서 보내기</span></p>
                 </div>
               </div>
             </div>
@@ -310,14 +314,15 @@
               <div class="chat">
                 <div><b>[이름1]</b> 고객님께</div>
                 <div><b>[계좌번호1]</b> 계좌로 환불 금액을 입금했습니다.</div>
-                <span class="press last">파일로 저장</span>
+                <span class="press drawn-button last">파일로 저장</span>
               </div>
             </div>
             <div class="phone" hidden>
               <p>[하회] Hahoe</p>
               <div class="bubble"><span class="value">이서연</span> 님, 예약이 확인됐습니다.</div>
               <div class="bubble sent"><b>[이름1]</b> 님, 예약이 확인됐습니다.</div>
-              <span class="press last">가린 글 복사</span>
+              <span class="chip last">복사했습니다</span>
+              <span class="press drawn-button">가린 글 복사</span>
             </div>
           </div>
         </section>

@@ -269,5 +269,7 @@ node test/install.mjs                  # test the installer (after building the 
   When `Cargo.lock` changes, regenerate the notices of the Rust libraries with `node scripts/rust-notices.mjs`.
 - **What text is handled and where it is kept:** `apps/web/privacy.html` (with its effective date) and the extension's welcome page (`welcome`)
 - **Colors and fonts:** `packages/theme/tokens.css`; values only the extension pages use are in `apps/extension/src/assets/tokens.css`
-- **Motion:** `packages/theme/motion.css`. It stops when animations are turned off in the system.
+- **Start over:** the cleared text and mapping stay in the memory of that screen for 10 seconds, and can be brought back (`BRING_BACK_MS` in `motion.ts`).\
+  If you change the time, also change the underline in `packages/theme/motion.css` and the privacy policy.
+- **Motion:** `packages/theme/motion.css` and `apps/web/src/motion.ts`. It stops when animations are turned off in the system.
 - **Documents:** the Korean documents have English versions, `README.en.md` and `docs/en/`. Change both.

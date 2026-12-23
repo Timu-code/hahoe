@@ -74,7 +74,7 @@ export function pop(el: Element) {
 }
 
 /** A layer over the page for what is only drawn: never read out, and never in the way of the pointer */
-function overlay(el: HTMLElement | SVGElement) {
+function overlay(el: HTMLElement) {
   el.classList.add('drawn');
   el.setAttribute('aria-hidden', 'true');
   Object.assign(el.style, { position: 'fixed', zIndex: '9', pointerEvents: 'none' });
@@ -136,70 +136,30 @@ export function drop(tiles: Iterable<Element>): () => void {
   };
 }
 
-let threads: SVGSVGElement | undefined;
+/** What fills with colour while it is pointed at (motion.css, and the rows of numbers in style.css) */
+const FILLS = 'button, .store, .tally dl div';
 
-/** The way from one element to the other, or none while the other is scrolled out of its box or under something else */
-function wayTo(from: Element, el: Element): string {
-  const a = placeOf(from);
-  const b = placeOf(el);
-  if (!a || !b || !el.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))) return '';
-  // A tile may be a whole row, with its value at one end
-  const middle = (of: Element, at: DOMRect) => {
-    const value = placeOf(of.querySelector('.tile-value')) ?? at;
-    return value.left + value.width / 2;
+/** Tells what fills with colour where the pointer came in and where it left, so the colour spreads from there */
+export function fillFrom() {
+  const tell = (e: PointerEvent) => {
+    const el = e.target instanceof Element ? e.target.closest<HTMLElement>(FILLS) : null;
+    if (!el || (e.relatedTarget instanceof Node && el.contains(e.relatedTarget))) return;
+    const at = el.getBoundingClientRect();
+    el.style.setProperty('--x', `${e.clientX - at.left}px`);
+    el.style.setProperty('--y', `${e.clientY - at.top}px`);
   };
-  const down = a.top < b.top;
-  const [y1, y2] = down ? [a.bottom, b.top] : [a.top, b.bottom];
-  const apart = Math.abs(y2 - y1);
-  const bend = (down ? 1 : -1) * Math.max(24, apart / 2);
-  const [x1, x2] = [middle(from, a), middle(el, b)];
-  return `M${x1} ${y1}C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`;
+  document.addEventListener('pointerover', tell);
+  document.addEventListener('pointerout', tell);
 }
 
-/** Ties a value to where it stands: a thread from one element to each of the others that can be seen. Without them it goes. */
-export function tie(from?: Element | null, others: readonly Element[] = []) {
-  threads?.remove();
-  threads = undefined;
-  if (!from || others.length === 0 || calm()) return;
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  const paths = others.slice(0, 12).map((el) => {
-    const path = document.createElementNS(NS, 'path');
-    for (const [name, value] of Object.entries({ pathLength: '1', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.5', 'stroke-linecap': 'round', 'stroke-dasharray': '1' })) path.setAttribute(name, value);
-    path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
-    svg.append(path);
-    return [el, path] as const;
-  });
-  overlay(svg);
-  Object.assign(svg.style, { inset: '0', width: '100%', height: '100%', color: 'var(--bracket)' });
-  threads = svg;
-  // Its ends may still be on their way, hop, or scroll: it holds on to them
-  const follow = () => {
-    if (threads !== svg) return;
-    if (!from.isConnected) return tie();
-    for (const [el, path] of paths) path.setAttribute('d', wayTo(from, el));
-    requestAnimationFrame(follow);
-  };
-  follow();
-}
+/** How long what was cleared can be brought back, as the line under the button runs out (.undo in motion.css) */
+export const BRING_BACK_MS = 10_000;
 
-/** Changes the whole screen, such as to the dark one, from the button outwards */
-export function spread(button: Element, change: () => void) {
-  const at = placeOf(button);
-  if (!at || calm() || !document.startViewTransition) return change();
-  const x = at.left + at.width / 2;
-  const y = at.top + at.height / 2;
-  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  // A second press while the first still spreads skips to its end, which rejects ready
-  document.startViewTransition(change).ready.then(
-    () =>
-      document.documentElement.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(${far}px at ${x}px ${y}px)` }], {
-        duration: 550,
-        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        pseudoElement: '::view-transition-new(root)',
-      }),
-    () => {},
-  );
+/** Changes the whole screen, such as to the dark one: the old screen fades into the new one (motion.css) */
+export function fadeOver(change: () => void) {
+  if (calm() || !document.startViewTransition) return change();
+  // A second press while the first still fades skips to its end, which rejects ready
+  document.startViewTransition(change).ready.catch(() => {});
 }
 
 /** Between one value and the next */

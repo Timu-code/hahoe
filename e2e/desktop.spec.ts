@@ -535,7 +535,7 @@ test('takes a mapping back in the smallest window, with its buttons and values a
   }
 });
 
-test('rings the value of the placeholder under the pointer', async ({ page }) => {
+test('marks the value of the placeholder under the pointer', async ({ page }) => {
   await press(page, 'mask', '강하늘(010-2222-3333)');
   await page.locator('#recent-text mark', { hasText: '[전화1]' }).hover();
   await expect(page.locator('.twin')).toHaveText([/^010-2222-3333/]);

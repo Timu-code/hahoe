@@ -26,7 +26,7 @@
   } from '../../lib/panel';
   import { restoreAiFile, saveFile } from '../../../../web/src/files';
   import { keyOf, linkTwins, spanTitle, stepMark } from '../../../../web/src/marks';
-  import { cheer, drop, glide } from '../../../../web/src/motion';
+  import { BRING_BACK_MS, cheer, drop, glide } from '../../../../web/src/motion';
   import { SITES } from '../../lib/sites';
   import * as lockFile from '../../lib/mapping-file';
   import * as store from '../../lib/store';
@@ -293,6 +293,35 @@
     sent = false;
   }
 
+  /** What starting over took away, held for a moment so it can be brought back, until something new comes in */
+  let gone: { mapping: ReturnType<MaskSession['toMapping']>; source: string; answer: string; overrides: [string, boolean][] } | null = $state.raw(null);
+  $effect(() => {
+    if (!gone) return;
+    if (source || answer) return void (gone = null);
+    const timer = setTimeout(() => (gone = null), BRING_BACK_MS);
+    return () => clearTimeout(timer);
+  });
+
+  async function bringBack() {
+    if (!gone) return;
+    const was = gone;
+    gone = null;
+    for (const [key, on] of was.overrides) overrides.set(key, on);
+    setSource(was.source);
+    answer = was.answer;
+    let back = true;
+    try {
+      // Beside what an AI site may have added since
+      back = (await ask({ type: 'adopt', mapping: was.mapping, replace: false })).clashes === 0;
+    } catch (err) {
+      console.error(err);
+      back = false;
+    }
+    if (!back) lockNote = PANEL.notBroughtBack;
+    announce(back ? SHARED.broughtBack : PANEL.notBroughtBack);
+    await go(back && was.source ? 'masked' : 'mapping');
+  }
+
   /** Starts over, as on the web page: the text, the mapping and the answer all go */
   async function reset() {
     resetFailed = false;
@@ -302,6 +331,7 @@
       lockPassword = lockError = '';
     }
     const fall = drop(main?.querySelectorAll('.tile') ?? []);
+    const was = { mapping: committed.toMapping(), source, answer, overrides: [...overrides] };
     // The text first, so nothing is left to copy, which would put its values in the mapping again
     clearTexts();
     try {
@@ -313,6 +343,7 @@
     }
     confirmingReset = false;
     fall();
+    gone = was;
     announce(SHARED.cleared);
     await go('source');
   }
@@ -558,8 +589,12 @@
       {@render title('source', PANEL.source, 1)}
       {#if step === 'source'}
         <div class="actions">
-          <button type="button" class="ghost" onclick={() => setSource(EXAMPLE)}>{SHARED.example}</button>
-          <button type="button" class="ghost" disabled={!source} onclick={() => setSource('')}>{PANEL.clear}</button>
+          {#if gone}
+            <button type="button" class="ghost undo" onclick={() => void bringBack()}>{SHARED.bringBack}</button>
+          {:else}
+            <button type="button" class="ghost" onclick={() => setSource(EXAMPLE)}>{SHARED.example}</button>
+            <button type="button" class="ghost" disabled={!source} onclick={() => setSource('')}>{PANEL.clear}</button>
+          {/if}
         </div>
       {/if}
     </div>
@@ -691,7 +726,7 @@
         <p class="note">{PANEL.mappingEmpty}</p>
       {/if}
       <div class="lock-actions">
-        {#if committed.size > 0}<button type="button" class="ghost" disabled={!!locking} onclick={() => askLock({ do: 'save' })}>{PANEL.exportFile}</button>{/if}
+        <button type="button" class="ghost" title={committed.size === 0 ? SHARED.nothingToSave : undefined} disabled={committed.size === 0 || !!locking} onclick={() => askLock({ do: 'save' })}>{PANEL.exportFile}</button>
         <button type="button" class="ghost" bind:this={importButton} disabled={!!locking} onclick={() => ((lockNote = ''), lockPicker?.click())}>{PANEL.importFile}</button>
         <input type="file" accept=".json,application/json" hidden aria-label={PANEL.pickMapping} bind:this={lockPicker} onchange={(e) => void pickLocked(e.currentTarget)} />
         <p class="note" aria-live="polite">{lockNote}</p>
@@ -706,7 +741,7 @@
   <section
     class="step ai"
     data-open={step === 'answer' || undefined}
-    data-drop={dropping || undefined}
+    data-drop={dropping ? SHARED.dropHere : undefined}
     aria-labelledby="h-answer"
     ondragover={(e) => {
       if (!e.dataTransfer?.types.includes('Files')) return;
