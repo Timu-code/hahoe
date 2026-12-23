@@ -2,7 +2,7 @@
 
 [한국어](../../SECURITY.md) · English
 
-Hahoe is built so that the original text and the mapping never leave the browser.\
+Hahoe is built so that the original text and the mapping never leave your device.\
 Please report anything that breaks this in private, not as a public issue.
 
 ## How to report
@@ -36,6 +36,16 @@ Leave out real personal data, and describe how to reproduce the problem with mad
 - The mapping is written to disk, other than in a locked file the user exports.\
   (Words to always mask are on disk only when "save on this device" is on.)
 - An exported mapping file can be opened without its password.
+
+### Windows program
+
+- The program sends a request outside.
+- The masking shortcut is pressed, but the original text is pasted.
+- The program reads the clipboard when no shortcut was pressed and nothing was copied in its window.
+- The mapping or the original text is written to disk, other than in a locked file the user exports.\
+  (Words to always mask are on disk only when the setting that saves them on this PC is on.)
+- An exported mapping file can be opened without its password.
+- The installer installs a file whose SHA-256 is not the one GitHub gives.
 
 Personal data that was missed, or text masked by mistake, is a matter of detection accuracy and not a security problem.\
 Report those with made-up values as a [detection issue](https://github.com/Timu-code/hahoe/issues/new?template=detection.yml).

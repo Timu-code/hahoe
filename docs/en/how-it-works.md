@@ -84,6 +84,7 @@ While it is open, anyone who uses the browser on the same device can see it.
 | Installed app | The app's memory | The app is closed or its page is opened again |
 | Installed app with "keep the mapping" (대응표 유지) on | Session storage | The app window is closed |
 | Extension | The browser's memory | The browser is closed or the extension is updated |
+| Windows program | The program's memory | The program is ended. Closing only the window does not clear the mapping |
 
 Restore the answers before it is gone.\
 To restore them on another day or device, "export" (내보내기) the mapping to a file locked with a password.\
