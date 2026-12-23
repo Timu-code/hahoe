@@ -195,9 +195,10 @@ test('starting over while a text is pasted leaves nothing of it', async ({ page 
   await page.evaluate(() => {
     const { fake } = window as unknown as { fake: Fake };
     void fake.hear.mask!({ payload: { id: 8, text: Array.from({ length: 60 }, (_, i) => `${i}번 문서는 최민호 대리가 검토합니다.`).join(' ') } });
+    // At once: the question springs up for a moment, and a click of the test waits for it while the paste goes on
+    document.querySelector<HTMLElement>('#reset')!.click();
+    document.querySelector<HTMLElement>('#reset-yes')!.click();
   });
-  await page.click('#reset');
-  await page.click('#reset-yes');
   await expect.poll(async () => (await page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls)).at(-1)![1]?.note?.title).toBe('붙여넣지 않았습니다');
   await expect(page.locator('#recent-start')).toBeVisible();
   await expect(page.locator('#shelf li')).toHaveCount(0);

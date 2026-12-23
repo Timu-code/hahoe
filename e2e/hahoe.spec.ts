@@ -354,6 +354,9 @@ test('asks before clearing the mapping and keeps it when the question is turned 
   await expect(page.locator('#reset')).toBeHidden();
   await maskText(page, '010-1234-5678로 연락 주세요');
   await expect(page.locator('#preview')).toContainText('[전화1]');
+  // The copy button is off for a moment while the text is scanned again with the model
+  await waitUntilReady(page);
+  await expect(page.locator('#copy-masked')).toBeEnabled();
   await page.click('#copy-masked');
   await expect(page.locator('#shelf')).toContainText('010-1234-5678');
 
