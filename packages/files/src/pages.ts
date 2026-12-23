@@ -15,6 +15,7 @@ import { MAX_FILE_BYTES, pagesType, UnreadableFile, type DocumentFile } from './
 import { maskedName, maskedValues, scrubber, type MaskedFile } from './masked-file';
 import type { Box, Glyph, Pixels, TextLine } from './ocr';
 import { apart, boxesOf, joinRows, maskedRows, rowsOf, spread, type PageBox, type PageText, type Row } from './page-text';
+import { byProgram, xmpLines } from './pdf-hidden';
 import { writePdf, type PicturePage } from './pdf-writer';
 
 export type { Box } from './ocr';
@@ -35,7 +36,10 @@ export type PagesTools = {
 export type Pages = {
   kind: 'image' | 'pdf';
   text: string;
-  /** What a PDF holds without showing it on a page: comments, link addresses, its author. A masked copy has none of it. */
+  /**
+   * What a PDF holds without showing it on a page: comments, link addresses, its author, titles in its outline
+   * that no page has. A masked copy has none of it.
+   */
   hidden: string;
   /** Whether a PDF has other files inside, which are not read. A masked copy has none. */
   attached: boolean;
@@ -214,17 +218,26 @@ async function openPdf(file: DocumentFile, tools: PagesTools): Promise<Pages> {
     });
     if (pdf.numPages > (tools.maxPages ?? MAX_PAGES)) throw new UnreadableFile('too-big');
     const pages: Row[][] = [];
-    const { info } = (await pdf.getMetadata()) as { info: Record<string, unknown> };
+    const { info, metadata } = (await pdf.getMetadata()) as { info: Record<string, unknown>; metadata: { getRaw(): string } | null };
     const hidden = [`제목: ${info.Title ?? ''}`, `작성자: ${info.Author ?? ''}`, `주제: ${info.Subject ?? ''}`, `키워드: ${info.Keywords ?? ''}`].filter((line) => !line.endsWith(': '));
+    // Properties with a name of the user's own
+    for (const [name, value] of (info.Custom as Map<string, unknown> | undefined) ?? []) if (typeof value === 'string' && !byProgram(name, value)) hidden.push(value);
+    hidden.push(...xmpLines(metadata?.getRaw() ?? ''));
+    /** Left out where a page shows it too, so it is not counted twice */
+    const elsewhere = titlesIn(await pdf.getOutline());
     const attached = !!(await pdf.getAttachments());
     for (let i = 0; i < pdf.numPages; i++) {
       const page = await pdf.getPage(i + 1);
       pages.push(await readPage(page, (done, total) => tools.progress?.({ page: i, pages: pdf!.numPages, done, total }), tools));
-      for (const note of (await page.getAnnotations()) as { titleObj?: { str?: string }; contentsObj?: { str?: string }; unsafeUrl?: string }[])
-        hidden.push(note.titleObj?.str ?? '', note.contentsObj?.str ?? '', note.unsafeUrl?.replace(/^(mailto|tel):/i, '') ?? '');
+      for (const note of (await page.getAnnotations()) as { titleObj?: { str?: string }; contentsObj?: { str?: string }; unsafeUrl?: string; fieldValue?: unknown }[]) {
+        hidden.push(note.titleObj?.str ?? '', note.contentsObj?.str ?? '', addressOf(note.unsafeUrl));
+        elsewhere.push(...[note.fieldValue].flat().filter((v) => typeof v === 'string'));
+      }
       page.cleanup();
     }
     const found = joinRows(pages);
+    const shown = found.text.replace(/\s/g, '');
+    hidden.push(...elsewhere.filter((line) => !shown.includes(line.replace(/\s/g, ''))));
     const open = pdf;
     const paint: Pages['paint'] = async (index, spans, extra = []) => {
       const page = await open.getPage(index + 1);
@@ -236,7 +249,7 @@ async function openPdf(file: DocumentFile, tools: PagesTools): Promise<Pages> {
     return {
       kind: 'pdf',
       text: found.text,
-      hidden: hidden.filter(Boolean).join('\n'),
+      hidden: [...new Set(hidden.filter(Boolean))].join('\n'),
       attached,
       count: open.numPages,
       paint,
@@ -264,6 +277,22 @@ async function openPdf(file: DocumentFile, tools: PagesTools): Promise<Pages> {
     close();
     throw err;
   }
+}
+
+/** A link as text to look for values in: without mailto: or tel:, and with its %ED%99%8D as letters */
+function addressOf(url: string | null | undefined): string {
+  const address = url?.replace(/^(mailto|tel):/i, '') ?? '';
+  try {
+    return decodeURIComponent(address);
+  } catch {
+    return address;
+  }
+}
+
+type Outline = { title: string; url: string | null; items: Outline }[];
+
+function titlesIn(outline: Outline | null): string[] {
+  return (outline ?? []).flatMap((o) => [o.title, addressOf(o.url), ...titlesIn(o.items)]);
 }
 
 function viewportOf(page: PDFPageProxy) {
