@@ -155,7 +155,8 @@ The scripts on AI sites can send only the `warmup`, `paste`, `check`, `restore` 
   It takes about 200 MB, so it is loaded when a chat box is clicked and closed after five minutes without use.\
   The manifest's `cross_origin_*_policy` isolates it so it can use several threads.
 - **Models that read pictures:** they are not in the extension. They are downloaded from the demo site the first time a picture or PDF is uploaded (`lib/ocr-files.ts`).\
-  They are cached and used only if they match the SHA-256 in `packages/files/src/ocr-files.json`. The CSP's `connect-src` names that site alone.
+  They are cached and used only if they match the SHA-256 in `packages/files/src/ocr-files.json`. The CSP's `connect-src` names that site alone.\
+  The address holds the model's `revision`. When a model changes, its old files stay on the site, so extensions already installed can still get them.
 - **Mapping:** it is in `chrome.storage.session` (memory).\
   To keep original values off the disk, it is not carried over even when an update of the extension clears it.
 - **Numbers:** when the mapping is cleared, the last number of each type stays in `chrome.storage.local`. No value is kept.\

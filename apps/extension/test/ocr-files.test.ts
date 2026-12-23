@@ -37,11 +37,11 @@ describe('the models that read pictures', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lists the files of scripts/fetch-model.mjs, which the demo site serves', () => {
+  it('lists the files of scripts/fetch-model.mjs, which the demo site serves, each under its revision', () => {
     expect([...OCR_PATHS.keys()]).toEqual([
-      'models/PaddlePaddle/PP-OCRv6_tiny_det_onnx/inference.onnx',
-      'models/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/inference.onnx',
-      'models/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/inference.yml',
+      'models/PaddlePaddle/PP-OCRv6_tiny_det_onnx/2ba1506c0380b8f0b03dd142459aac66d4421f6c/inference.onnx',
+      'models/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/5c6f574b8e2230adf4287b33e736d71b9fabd28e/inference.onnx',
+      'models/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/5c6f574b8e2230adf4287b33e736d71b9fabd28e/inference.yml',
     ]);
     expect(OCR_PATHS.get(path)).toBe(sha(bytes));
   });

@@ -149,7 +149,8 @@ AI 사이트에서 도는 스크립트는 `warmup`, `paste`, `check`, `restore`,
   200MB쯤 써서, 입력란을 누를 때 불러오고 5분 동안 쓰지 않으면 닫는다.\
   manifest의 `cross_origin_*_policy`로 격리해 스레드 여러 개로 돈다.
 - **글자 읽는 모델:** 확장에 넣지 않고, 그림이나 PDF를 처음 올릴 때 데모 사이트에서 받는다(`lib/ocr-files.ts`).\
-  `packages/files/src/ocr-files.json`의 SHA-256과 맞을 때만 캐시에 두고 쓴다. CSP의 `connect-src`에는 그 사이트만 있다.
+  `packages/files/src/ocr-files.json`의 SHA-256과 맞을 때만 캐시에 두고 쓴다. CSP의 `connect-src`에는 그 사이트만 있다.\
+  주소에 모델의 판(`revision`)이 들어간다. 모델을 바꿔도 예전 파일을 사이트에 남겨, 이미 설치된 확장이 계속 받게 한다.
 - **대응표:** `chrome.storage.session`(메모리)에 둔다.\
   원래 값을 디스크에 남기지 않으려고, 확장 업데이트로 비워져도 옮겨 두지 않는다.
 - **번호:** 대응표가 비워져도 종류마다 마지막 번호는 `chrome.storage.local`에 남는다. 값은 남기지 않는다.\

@@ -7,15 +7,16 @@ import type * as Ort from 'onnxruntime-web';
 import { charactersFrom, type OcrModels, type Tensor } from './ocr';
 import OCR_FILES from './ocr-files.json' with { type: 'json' };
 
-/** Where scripts/fetch-model.mjs puts them, under models/ */
-const FIND = 'models/PaddlePaddle/PP-OCRv6_tiny_det_onnx/inference.onnx';
-const READ = 'models/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/inference.onnx';
-const CHARACTERS = 'models/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/inference.yml';
-
-/** Each file the models need, by its path under the site or the extension, with its SHA-256 */
+/**
+ * Each file the models need, by its path under the site (scripts/fetch-model.mjs puts it there), with its SHA-256.
+ * The path names the revision: an extension that is already installed asks for the files it was built with, also
+ * after the site has moved on to other models.
+ */
 export const OCR_PATHS: ReadonlyMap<string, string> = new Map(
-  OCR_FILES.flatMap(({ id, files }) => Object.entries(files).map(([file, sha]) => [`models/${id}/${file}`, sha] as const)),
+  OCR_FILES.flatMap(({ id, revision, files }) => Object.entries(files).map(([file, sha]) => [`models/${id}/${revision}/${file}`, sha] as const)),
 );
+/** In the order of ocr-files.json */
+const [FIND, READ, CHARACTERS] = [...OCR_PATHS.keys()] as [string, string, string];
 
 /** Gets one of OCR_PATHS */
 export type GetFile = (path: string) => Promise<ArrayBuffer>;

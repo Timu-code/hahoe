@@ -28,7 +28,8 @@ const MODELS = [
   },
   // Read the text in pictures (packages/files/src/ocr-model.ts): one finds the lines, the other reads them.
   // The extension downloads the same files from the demo site and checks them against this list too.
-  ...JSON.parse(readFileSync(new URL('../packages/files/src/ocr-files.json', import.meta.url), 'utf8')),
+  // When they change, keep the old ones here with their folder: extensions installed before still ask for them.
+  ...JSON.parse(readFileSync(new URL('../packages/files/src/ocr-files.json', import.meta.url), 'utf8')).map((m) => ({ ...m, folder: `${m.id}/${m.revision}` })),
 ];
 const REPO = 'Timu-code/hahoe';
 
@@ -85,7 +86,7 @@ async function isIntact(path, hash) {
 
 async function fetchModel(model) {
   for (const [file, hash] of Object.entries(model.files)) {
-    const dest = join(publicDir, 'models', model.id, file);
+    const dest = join(publicDir, 'models', model.folder ?? model.id, file);
     if (!force && (await isIntact(dest, hash))) {
       console.log(`intact      ${file}`);
       continue;

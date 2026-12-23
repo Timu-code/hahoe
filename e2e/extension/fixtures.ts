@@ -34,9 +34,9 @@ export async function cacheOcrModels(context: BrowserContext, extensionId: strin
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/welcome.html`);
   const { default: files } = await import('../../packages/files/src/ocr-files.json', { with: { type: 'json' } });
-  for (const { id, files: names } of files) {
+  for (const { id, revision, files: names } of files) {
     for (const name of Object.keys(names)) {
-      const path = `models/${id}/${name}`;
+      const path = `models/${id}/${revision}/${name}`;
       const bytes = await readFile(join(webPublic, path));
       await page.evaluate(() => ((window as unknown as { parts: string[] }).parts = []));
       for (let at = 0; at < bytes.length; at += 4 << 20) {
