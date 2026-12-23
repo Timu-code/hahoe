@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectAll, mergeSpans, spreadSpans, type Detector, type Span } from '../src/index';
+import { createDictionaryDetector, detectAll, mergeSpans, spreadSpans, type Detector, type Span } from '../src/index';
 
 const span = (start: number, end: number, type: string, source: Span['source'], score = 0.9): Span => ({
   start,
@@ -11,8 +11,8 @@ const span = (start: number, end: number, type: string, source: Span['source'], 
 
 const PRIORITY = { user: 3, rule: 2, model: 1 };
 
-/** How mergeSpans compares spans below its size limit: each span against every kept one */
-function mergeByPairs(spans: readonly Span[]): Span[] {
+/** How mergeSpans works, one character at a time: the first span of the order to come keeps each character */
+function mergeByCharacter(text: string, spans: readonly Span[]): Span[] {
   const sorted = spans
     .filter((s) => s.end > s.start)
     .sort(
@@ -22,8 +22,23 @@ function mergeByPairs(spans: readonly Span[]): Span[] {
         b.end - b.start - (a.end - a.start) ||
         a.start - b.start,
     );
+  const owner = new Map<number, Span>();
   const kept: Span[] = [];
-  for (const s of sorted) if (kept.every((k) => s.end <= k.start || s.start >= k.end)) kept.push(s);
+  for (const s of sorted) {
+    const places = Array.from({ length: s.end - s.start }, (_, i) => s.start + i);
+    const over = places.flatMap((i) => owner.get(i) ?? []);
+    if (over.some((k) => k.source !== 'user' && (k.source === s.source || k.type === s.type))) continue;
+    const free = places.map((i) => (owner.has(i) ? '\0' : text[i]!)).join('');
+    for (const m of free.matchAll(/[^\0]+/g)) {
+      const cut = m[0].length < places.length;
+      const piece = cut ? m[0].replace(/^[^\p{L}\p{N}]+/u, '') : m[0];
+      const start = s.start + m.index + m[0].length - piece.length;
+      const end = start + (cut ? piece.replace(/[^\p{L}\p{N}]+$/u, '') : piece).length;
+      if (start === end) continue;
+      kept.push({ ...s, start, end });
+      for (let i = start; i < end; i++) owner.set(i, s);
+    }
+  }
   return kept.sort((a, b) => a.start - b.start);
 }
 
@@ -79,21 +94,42 @@ function longText(seed: number) {
 
 describe('mergeSpans', () => {
   it('keeps user > rule > model when spans overlap', () => {
-    const merged = mergeSpans([span(0, 5, 'NAME', 'model', 0.99), span(2, 8, 'PHONE', 'rule'), span(10, 12, 'X', 'user')]);
-    expect(merged.map((s) => s.source)).toEqual(['rule', 'user']);
+    const merged = mergeSpans('가나다라마바사아 자차', [span(2, 5, 'NAME', 'model', 0.99), span(2, 8, 'PHONE', 'rule'), span(9, 11, 'X', 'user'), span(9, 11, 'Y', 'rule')]);
+    expect(merged.map((s) => [s.source, s.type])).toEqual([['rule', 'PHONE'], ['user', 'X']]);
   });
 
   it('keeps the higher score within one source and returns spans in text order', () => {
-    const merged = mergeSpans([span(5, 9, 'A', 'model', 0.6), span(6, 9, 'B', 'model', 0.9), span(0, 2, 'C', 'model')]);
+    const merged = mergeSpans('가나다라마바사아자', [span(5, 9, 'A', 'model', 0.6), span(6, 9, 'B', 'model', 0.9), span(0, 2, 'C', 'model')]);
     expect(merged.map((s) => s.type)).toEqual(['C', 'B']);
   });
 
   it('drops empty spans', () => {
-    expect(mergeSpans([span(3, 3, 'A', 'rule')])).toEqual([]);
+    expect(mergeSpans('가나다라', [span(3, 3, 'A', 'rule')])).toEqual([]);
   });
-  it('keeps the same spans when there are too many to compare pairwise', () => {
-    const { spans } = longText(2);
-    expect(mergeSpans(spans)).toEqual(mergeByPairs(spans));
+
+  it('keeps what is left of a value that a stronger find covers in part', () => {
+    const pieces = (text: string, spans: Span[]) => mergeSpans(text, spans).map((s) => `${s.type} ${text.slice(s.start, s.end)}`);
+    const address = '서울 마포구 월드컵북로 396';
+    expect(pieces(address, [span(0, address.length, 'ADDRESS', 'model'), span(3, 5, 'CUSTOM', 'user')])).toEqual(['ADDRESS 서울', 'CUSTOM 마포', 'ADDRESS 구 월드컵북로 396']);
+    const link = 'https://example.com/01012345678/minjun';
+    expect(pieces(link, [span(0, link.length, 'URL', 'model'), span(20, 31, 'PHONE', 'rule')])).toEqual(['URL https://example.com', 'PHONE 01012345678', 'URL minjun']);
+  });
+
+  it('leaves nothing of a weaker reading of the same value', () => {
+    const text = 'ADMIN_EMAIL=a@b.kr';
+    expect(mergeSpans(text, [span(0, 18, 'EMAIL', 'model'), span(12, 18, 'EMAIL', 'rule')]).map((s) => s.start)).toEqual([12]);
+  });
+
+  it('masks both of two registered words that overlap', () => {
+    const merged = mergeSpans('김하늘빛', [span(0, 3, 'A', 'user', 1), span(2, 4, 'B', 'user', 1)]);
+    expect(merged.map((s) => [s.start, s.end])).toEqual([[0, 3], [3, 4]]);
+  });
+
+  it('gives the same as going over the text one character at a time', () => {
+    for (const seed of [2, 5]) {
+      const { text, spans } = longText(seed);
+      expect(mergeSpans(text, spans)).toEqual(mergeByCharacter(text, spans));
+    }
   });
 });
 
@@ -143,7 +179,7 @@ describe('spreadSpans', () => {
   it('copies the strongest find of a value', () => {
     const text = '홍길동, 길동. 다시 홍길동과 길동, 홍길동';
     const spans = [span(0, 3, 'NAME', 'model', 0.6), span(5, 7, 'NAME', 'model', 0.9), span(12, 15, 'NAME', 'user', 1)];
-    const spread = spreadSpans(text, mergeSpans(spans));
+    const spread = spreadSpans(text, mergeSpans(text, spans));
     expect(masked(text, spread)).toEqual(['홍길동', '길동', '홍길동', '길동', '홍길동']);
     expect(spread.map((s) => s.source)).toEqual(['model', 'model', 'user', 'model', 'user']);
   });
@@ -156,7 +192,7 @@ describe('spreadSpans', () => {
   it('finds the same copies in one pass when a long text has many values', () => {
     for (const seed of [3, 4]) {
       const { text, spans } = longText(seed);
-      const merged = mergeSpans(spans);
+      const merged = mergeSpans(text, spans);
       expect(spreadSpans(text, merged)).toEqual(spreadByIndexOf(text, merged));
     }
   });
@@ -167,5 +203,12 @@ describe('detectAll', () => {
     const text = '성명: 김민지. 김민지 님의 연락처';
     const label: Detector = { name: 'label', source: 'rule', detect: (t) => [at(t, '김민지', 'NAME', 'rule')] };
     expect(masked(text, await detectAll(text, [label]))).toEqual(['김민지', '김민지']);
+  });
+
+  it('still masks all of a value everywhere when a word of the user is inside it', async () => {
+    const text = '받는 분: 홍길동. 홍길동 님께 전해 주세요';
+    const name: Detector = { name: 'name', source: 'model', detect: (t) => [at(t, '홍길동', 'NAME', 'model')] };
+    const found = await detectAll(text, [createDictionaryDetector([{ text: '길동' }]), name]);
+    expect(masked(text, found)).toEqual(['홍', '길동', '홍', '길동']);
   });
 });

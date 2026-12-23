@@ -25,6 +25,7 @@ Three finders work together.
 - **Words to always mask:** words you enter in the settings, such as the names of projects or client companies, are always masked.
 
 When several find the same place one is kept: words to always mask first, then rules, then the model.\
+If it covers only part of a longer value, such as `마포` in an address, the rest of that value is masked too.\
 Within one finder the higher score is kept, then the longer value.\
 A value that was found is then masked everywhere else in the text too, except for single characters and values inside a longer word.
 

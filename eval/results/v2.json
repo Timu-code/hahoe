@@ -352,9 +352,9 @@
       {
         "doc": "ci-workflow",
         "type": "URL",
-        "value": "https://x-",
+        "value": "https://…",
         "start": 154,
-        "end": 164
+        "end": 176
       },
       {
         "doc": "ci-workflow",
@@ -609,9 +609,9 @@
       {
         "doc": "ci-workflow",
         "type": "URL",
-        "value": "https://x-",
+        "value": "https://…",
         "start": 154,
-        "end": 164
+        "end": 176
       },
       {
         "doc": "ci-workflow",

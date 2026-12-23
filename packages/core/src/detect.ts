@@ -3,16 +3,20 @@ import type { Detector, Source, Span } from './types';
 
 const PRIORITY: Record<Source, number> = { user: 3, rule: 2, model: 1 };
 
-/** Above this many spans, marking covered characters beats comparing each span with every kept one */
-const MARK_COVERED = 256;
 /** Above this many values × characters, one pass over the text beats one search per value */
 const ONE_PASS = 10_000_000;
+
+/** What can hold a value, so not the spaces and marks at the edge of what is left of one */
+const HOLDS = /[\p{L}\p{N}]/u;
 
 /**
  * Keep one span wherever spans overlap.
  * Priority: user dictionary > rules > model, then the higher score, then the longer span.
+ * A stronger find may cover only a part of a longer value, as a word always masked in an address. What is left of
+ * that value stays masked, in pieces. But two finds of one source, or of one type, are two readings of the same
+ * value: the weaker one goes whole. The words of the user are no reading, so they never take a value away.
  */
-export function mergeSpans(spans: readonly Span[]): Span[] {
+export function mergeSpans(text: string, spans: readonly Span[]): Span[] {
   const sorted = spans
     .filter((s) => s.end > s.start)
     .sort(
@@ -23,17 +27,25 @@ export function mergeSpans(spans: readonly Span[]): Span[] {
         a.start - b.start,
     );
   const kept: Span[] = [];
-  if (sorted.length <= MARK_COVERED) {
-    for (const s of sorted) {
-      if (kept.every((k) => s.end <= k.start || s.start >= k.end)) kept.push(s);
-    }
-  } else {
-    // A long text with many finds: comparing every pair would grow with the square of the finds
-    const covered = new Uint8Array(sorted.reduce((max, s) => Math.max(max, s.end), 0));
-    for (const s of sorted) {
-      if (covered.subarray(s.start, s.end).includes(1)) continue;
-      covered.fill(1, s.start, s.end);
-      kept.push(s);
+  /** For each character, the place in `kept` of the span that covers it, counted from 1 */
+  const covered = new Uint32Array(text.length);
+  for (const s of sorted) {
+    const under = covered.slice(s.start, s.end);
+    const over = [...new Set(under)].filter(Boolean).map((i) => kept[i - 1]!);
+    if (over.some((k) => k.source !== 'user' && (k.source === s.source || k.type === s.type))) continue;
+    for (let i = 0; i < under.length; ) {
+      const from = under.indexOf(0, i);
+      if (from < 0) break;
+      i = from;
+      while (i < under.length && under[i] === 0) i++;
+      let [start, end] = [s.start + from, s.start + i];
+      if (end - start < s.end - s.start) {
+        while (start < end && !HOLDS.test(text[start]!)) start++;
+        while (start < end && !HOLDS.test(text[end - 1]!)) end--;
+        if (start === end) continue;
+      }
+      kept.push({ ...s, start, end });
+      covered.fill(kept.length, start, end);
     }
   }
   return kept.sort((a, b) => a.start - b.start);
@@ -81,6 +93,9 @@ export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
 
 /** Run every detector, resolve overlaps, then mask each found value everywhere it appears. */
 export async function detectAll(text: string, detectors: readonly Detector[]): Promise<Span[]> {
-  const results = await Promise.all(detectors.map((d) => d.detect(text)));
-  return spreadSpans(text, mergeSpans(results.flat()));
+  const all = (await Promise.all(detectors.map((d) => d.detect(text)))).flat();
+  const words = all.filter((s) => s.source === 'user');
+  // The user's words are found everywhere already. They come last, so that a value they cut is still copied whole.
+  const found = spreadSpans(text, mergeSpans(text, all.filter((s) => s.source !== 'user')));
+  return words.length ? mergeSpans(text, [...words, ...found]) : found;
 }

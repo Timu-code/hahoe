@@ -38,7 +38,18 @@ describe('refineModelSpans', () => {
   it('joins spans that overlap after widening', () => {
     const text = '블로그 https://yunseo-dev.example.com';
     const out = refined(text, span(text, 'https://y', 'URL', 0.7), span(text, 'unseo-dev.example.com', 'EMAIL', 0.95));
-    expect(out).toEqual([{ type: 'EMAIL', value: 'https://yunseo-dev.example.com' }]);
+    expect(out).toEqual([{ type: 'URL', value: 'https://yunseo-dev.example.com' }]);
+  });
+
+  it('widens a link over the values in it, up to a particle', () => {
+    const text = '링크는 https://example.com/user/01012345678/minjun으로';
+    const out = refined(text, span(text, 'https://example.com/user/', 'URL', 0.7), span(text, '01012345678', 'PHONE', 0.95));
+    expect(out).toEqual([{ type: 'URL', value: 'https://example.com/user/01012345678/minjun' }]);
+  });
+
+  it('cuts an email address to its line', () => {
+    const text = 'DB_PASSWORD=qwer1234!@\nADMIN_EMAIL=';
+    expect(refined(text, span(text, 'qwer1234!@\nADMIN', 'EMAIL', 0.9))).toEqual([{ type: 'EMAIL', value: 'qwer1234!@' }]);
   });
 
   it('joins an address cut after its city or district', () => {
