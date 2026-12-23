@@ -122,7 +122,6 @@ button {
   line-height: 1.5;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s;
 }
 
 button:disabled {
@@ -308,12 +307,12 @@ button.link {
 
 /* The count gives a small jump when a value is kept, also while the mapping is closed */
 .badge.more {
-  animation: more 0.32s cubic-bezier(0.2, 0, 0, 1);
+  animation: more 0.5s var(--spring);
 }
 
 @keyframes more {
-  40% {
-    transform: scale(1.25);
+  from {
+    transform: scale(1.6);
   }
 }
 
@@ -336,13 +335,6 @@ button.link {
   /* In a low window what does not fit scrolls here, under the title and its copy button */
   overflow-y: auto;
   outline: none;
-  animation: show 0.2s ease-out;
-}
-
-@keyframes show {
-  from {
-    opacity: 0;
-  }
 }
 
 /* The box a text is written in, and the view that shows it masked or restored */
@@ -438,11 +430,11 @@ mark:hover {
 
 /* The brackets close on a value as it is masked, as in the mark */
 mark.on i:first-child {
-  animation: close-left 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: close-left 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 mark.on i:last-child {
-  animation: close-right 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: close-right 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 @keyframes close-left {
@@ -786,7 +778,7 @@ mark.on i:last-child {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 2px rgb(42 49 88 / 0.3);
-  transition: transform 0.15s;
+  transition: transform 0.4s var(--spring);
 }
 
 .switch input:checked {
@@ -1057,13 +1049,5 @@ footer strong {
 
   .step-head > :last-child:not(h2) {
     margin-left: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before {
-    transition: none !important;
-    animation: none !important;
   }
 }

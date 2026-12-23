@@ -25,8 +25,8 @@
     type ModelState,
   } from '../../lib/panel';
   import { restoreAiFile, saveFile } from '../../../../web/src/files';
-  import { keyOf, spanTitle, stepMark } from '../../../../web/src/marks';
-  import { glide } from '../../../../web/src/motion';
+  import { keyOf, linkTwins, spanTitle, stepMark } from '../../../../web/src/marks';
+  import { cheer, drop, glide } from '../../../../web/src/motion';
   import { SITES } from '../../lib/sites';
   import * as lockFile from '../../lib/mapping-file';
   import * as store from '../../lib/store';
@@ -254,6 +254,7 @@
       }
     }
     copied = which;
+    void tick().then(() => cheer(main?.querySelector('.copied'), main?.querySelectorAll(which === 'masked' ? 'mark.on' : '.value')));
     setTimeout(() => (copied = ''), 1200);
     announce(which === 'masked' ? SHARED.maskedCopied : SHARED.restoredCopied);
     return true;
@@ -300,6 +301,7 @@
       locking = null;
       lockPassword = lockError = '';
     }
+    const fall = drop(main?.querySelectorAll('.tile') ?? []);
     // The text first, so nothing is left to copy, which would put its values in the mapping again
     clearTexts();
     try {
@@ -310,6 +312,7 @@
       return;
     }
     confirmingReset = false;
+    fall();
     announce(SHARED.cleared);
     await go('source');
   }
@@ -434,6 +437,7 @@
   }
 
   onMount(() => {
+    linkTwins();
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as ModelStatus | null)?.type !== 'model-status') return;
       modelState = (msg as ModelStatus).model;
@@ -490,7 +494,7 @@
   <ThemeButton />
   <button
     type="button"
-    class="icon-button"
+    class="icon-button gear"
     aria-label={SHARED.settings}
     title={SHARED.settings}
     aria-expanded={settingsOpen}
@@ -593,7 +597,7 @@
       >
       <button
         type="button"
-        class={step === 'masked' && !sent ? 'primary' : 'soft'}
+        class={[step === 'masked' && !sent ? 'primary' : 'soft', { copied: copied === 'masked' }]}
         aria-describedby="h-masked count-masked"
         disabled={scanning || failed || !draft.masked}
         onclick={() => void copyMasked()}>{copied === 'masked' ? SHARED.copied : SHARED.copy}</button
@@ -603,6 +607,7 @@
       <!-- One line on purpose: the view keeps white space, so template indentation would show -->
       <div class="view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={() => void onManualCopy()}>{#if segs.length === 0}<span class="placeholder">{source.trim() ? (failed ? '' : PANEL.finding) : PANEL.maskedEmpty}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
             class={seg.on ? 'on' : 'off'}
+            data-twin={scanned.slice(s.start, s.end)}
             role="button"
             tabindex={seg.span === roving ? 0 : -1}
             aria-pressed={seg.on}
@@ -776,14 +781,14 @@
       >
       <button
         type="button"
-        class={step === 'restored' ? 'primary' : 'soft'}
+        class={[step === 'restored' ? 'primary' : 'soft', { copied: copied === 'restored' }]}
         aria-describedby="h-restored count-restored"
         disabled={!restored.text}
         onclick={() => void copy(restored.text, 'restored')}>{copied === 'restored' ? SHARED.copied : SHARED.copy}</button
       >
     </div>
     <div class="step-body" id="step-restored" tabindex="-1" hidden={step !== 'restored'}>
-      <div class="view" role="group" aria-labelledby="h-restored">{#if !answer}<span class="placeholder">{PANEL.restoredEmpty}</span>{/if}{#each restored.parts as part, i (i)}{#if part.value === undefined}{part.text}{:else}<span class="value">{part.value}</span>{#if part.text !== part.value}<u>{part.text.slice(part.value.length)}</u>{/if}{/if}{/each}</div>
+      <div class="view" role="group" aria-labelledby="h-restored">{#if !answer}<span class="placeholder">{PANEL.restoredEmpty}</span>{/if}{#each restored.parts as part, i (i)}{#if part.value === undefined}{part.text}{:else}<span class="value" data-twin={part.value}>{part.value}</span>{#if part.text !== part.value}<u>{part.text.slice(part.value.length)}</u>{/if}{/if}{/each}</div>
       <p class="note" data-warn={restored.warn || notCopied === 'restored'}>{notCopied === 'restored' ? `${COPY_FAILED} ` : ''}{restored.note}</p>
       <div class="step-foot">
         <button

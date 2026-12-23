@@ -7,6 +7,7 @@
  * parts into the app's places once, at start.
  */
 import { PAGE, SHARED } from '@hahoe/texts';
+import { calm, SPRING } from './motion';
 
 export type Tab = 'mask' | 'restore';
 
@@ -123,8 +124,11 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
   }
 
   function show(tab: Tab) {
-    if (tab !== current) window.scrollTo(0, 0);
+    const turned = tab !== current;
+    if (turned) window.scrollTo(0, 0);
     select(tab);
+    // Its panel comes from the side of the tab
+    if (turned && !calm()) panels[tab].animate([{ transform: `translateX(${tab === 'mask' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none' }], { duration: 450, easing: SPRING });
     say('');
   }
 

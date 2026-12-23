@@ -257,6 +257,9 @@ test('keeps the found values to one tab stop and moves between them with arrow k
   await expect(box(page, 'h-masked')).toHaveText(/\[이름2\]/);
   await openStep(page, '가린 글');
   const values = page.locator('.view mark');
+  // The same value elsewhere in the text is ringed while the pointer is on it
+  await values.filter({ hasText: '[이름2]' }).first().hover();
+  await expect(page.locator('.twin').first()).toHaveText('[이름2]');
   await values.first().focus();
   await page.keyboard.press('ArrowRight');
   await expect(values.nth(1)).toBeFocused();

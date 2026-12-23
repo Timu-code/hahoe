@@ -6,6 +6,8 @@
 import type { MaskedSpan } from '@hahoe/core';
 import { PROGRAM, SHARED } from '@hahoe/texts';
 import { setUpSheet, useAppWording } from './app-screen';
+import { placeholderParts } from './marks';
+import { calm, hop, SPRING } from './motion';
 import { appWindow, copyText, hearShortcuts, notify, openInstaller, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
 export interface ProgramScreen {
@@ -128,9 +130,15 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   type Tab = keyof typeof tabs;
   let tab: Tab = 'recent';
   function show(next: Tab) {
+    const [from, to] = [tabs[tab], tabs[next]].map((t) => t.getBoundingClientRect()) as [DOMRect, DOMRect];
     tab = next;
     document.documentElement.dataset.desktop = tab;
     for (const t of ['recent', 'manual'] as const) tabs[t].setAttribute('aria-pressed', String(t === tab));
+    if (from.x === to.x || calm()) return;
+    const frames = [{ transform: `translateX(${from.x - to.x}px)`, width: `${from.width}px` }, { transform: 'none', width: `${to.width}px` }];
+    tabs[tab].animate(frames, { duration: 450, easing: SPRING, pseudoElement: '::before' });
+    // What the tab holds comes from its side
+    document.querySelector('.tool')!.animate([{ transform: `translateX(${Math.sign(to.x - from.x) * 40}px)`, opacity: 0 }, { transform: 'none' }], { duration: 450, easing: SPRING });
   }
   for (const t of ['recent', 'manual'] as const) {
     tabs[t].addEventListener('click', () => {
@@ -340,7 +348,9 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     let pos = 0;
     for (const s of last.spans) {
       const value = last.source.slice(s.start, s.end);
-      const m = Object.assign(document.createElement('mark'), { className: 'on', textContent: s.tag, title: value, tabIndex: 0 });
+      const m = Object.assign(document.createElement('mark'), { className: 'on', title: value, tabIndex: 0 });
+      m.append(...placeholderParts(s.tag));
+      m.dataset.twin = value;
       m.setAttribute('role', 'button');
       m.setAttribute('aria-label', `${value}, ${s.tag}`);
       m.addEventListener('click', () => {
@@ -440,6 +450,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     pasted(masked) {
       last = { ...masked, at: Date.now() };
       draw();
+      recentText.querySelectorAll('mark').forEach((m, i) => i < 40 && hop(m, i * 45));
       hooks.turned();
     },
     quit() {

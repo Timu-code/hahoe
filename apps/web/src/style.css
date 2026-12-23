@@ -1,6 +1,7 @@
 /* Self-hosted, so the font loads under the page's CSP and is cached for offline use like everything else */
 @import 'pretendard/dist/web/variable/pretendardvariable.css';
 @import '../../../packages/theme/tokens.css';
+@import '../../../packages/theme/motion.css';
 
 :root {
   --shade: rgb(60 72 130 / 0.12);
@@ -103,7 +104,6 @@ button,
   cursor: pointer;
   border: 0;
   background: none;
-  transition: background-color 0.15s;
 }
 
 button:disabled {
@@ -407,7 +407,7 @@ button.danger:hover:enabled {
   transition:
     background-color 0.35s,
     color 0.35s,
-    transform 0.35s;
+    transform 0.5s var(--spring);
 }
 
 .pill.stays {
@@ -615,12 +615,12 @@ mark.held:hover {
 /* The brackets close on the value as it leaves, as in the mark */
 mark.fresh i:first-child,
 #flip i:first-child {
-  animation: close-left 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: close-left 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 mark.fresh i:last-child,
 #flip i:last-child {
-  animation: close-right 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: close-right 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 @keyframes close-left {
@@ -1270,8 +1270,8 @@ button.tile:hover {
   display: flex;
   gap: 10px;
   align-self: center;
-  padding: 8px 14px 8px 12px;
-  border-radius: 12px;
+  padding: 8px 18px 8px 14px;
+  border-radius: 20px;
   background: var(--sky);
   font-size: 14px;
   font-weight: 500;
@@ -2000,13 +2000,6 @@ input[type='password'] {
   :root {
     scroll-behavior: auto;
   }
-
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
 }
 
 /*
@@ -2106,7 +2099,7 @@ input[type='password'] {
   font-size: 19px;
   line-height: 1.5;
   white-space: normal;
-  overflow: hidden;
+  overflow: visible clip;
 }
 
 :root[data-desktop] .top-actions {
@@ -2145,7 +2138,7 @@ input[role='switch']::before {
   height: 16px;
   border-radius: 50%;
   background: var(--panel);
-  transition: transform 0.15s;
+  transition: transform 0.4s var(--spring);
 }
 
 input[type='checkbox'][role='switch']:checked {
@@ -2169,6 +2162,8 @@ input[role='switch']:checked::before {
 }
 
 .program-tabs button {
+  position: relative;
+  z-index: 0;
   flex: 1;
   min-height: 40px;
   padding: 4px 14px;
@@ -2179,8 +2174,17 @@ input[role='switch']:checked::before {
 }
 
 .program-tabs [aria-pressed='true'] {
-  background: var(--sky);
   color: var(--ink);
+}
+
+/* Slides over from the other tab (show in program-screen.ts) */
+.program-tabs [aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sky);
 }
 
 :root[data-desktop] main {
@@ -2384,6 +2388,11 @@ kbd {
   cursor: pointer;
 }
 
+#recent-text mark i {
+  color: inherit;
+  font-weight: inherit;
+}
+
 #recent-text mark[aria-pressed='true'] {
   background: var(--primary);
   color: var(--on-primary);
@@ -2448,6 +2457,14 @@ kbd {
 #pages-sheet[open] {
   display: flex;
   flex-direction: column;
+}
+
+/* It only fades in: painted while it still moves, a stroke would land beside what it should cover */
+@media (prefers-reduced-motion: no-preference) {
+  #pages-sheet[open],
+  :root[data-desktop] #pages-sheet[open] > :not(.window-bar) {
+    animation: fade 0.2s;
+  }
 }
 
 #pages-sheet > :not(.page-view) {
@@ -2616,6 +2633,44 @@ kbd {
   background: none;
   box-shadow: none;
   font-size: 15px;
+}
+
+:root[data-desktop='recent'] :is(.tile.twin, .tile:hover) {
+  box-shadow: none;
+  transform: none;
+  animation: none;
+}
+
+/* Inside, where the edge of the list does not cut it off */
+:root[data-desktop='recent'] .twin .tile-value {
+  box-shadow: inset 0 0 0 2px var(--bracket);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-desktop='recent'] .tile:hover .tile-value {
+    transform: translateX(8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-desktop='recent'] .tile-value {
+    transition: transform 0.5s var(--spring);
+  }
+
+  :root[data-desktop='recent'] .twin .tile-value {
+    animation: nudge 0.5s ease-out;
+  }
+}
+
+/* Sideways: the edge of the list would cut off what goes up */
+@keyframes nudge {
+  30% {
+    transform: translateX(8px);
+  }
+
+  60% {
+    transform: translateX(-2px);
+  }
 }
 
 :root[data-desktop='recent'] .tile-value {

@@ -254,4 +254,5 @@ node test/install.mjs                  # 설치 도구 시험 (배포용 실행 
   Rust 라이브러리의 고지는 `Cargo.lock`이 바뀌면 `node scripts/rust-notices.mjs`로 다시 만든다.
 - **다루는 글과 두는 곳:** `apps/web/privacy.html`(시행일 포함)과 확장의 설치 안내(`welcome`)
 - **색과 글꼴:** `packages/theme/tokens.css`. 확장 화면에만 쓰는 값은 `apps/extension/src/assets/tokens.css`
+- **움직임:** `packages/theme/motion.css`. 시스템에서 애니메이션을 끄면 멈춘다.
 - **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.

@@ -158,6 +158,44 @@ test('copies every value masked, also while some still move to the mapping', asy
   expect(copied.text).toBe('김 과장 [전화1], 이 대리 [전화2]');
 });
 
+test('rings and ties a value in the mapping and its placeholder while the pointer is on the other', async ({ page }) => {
+  // Tall enough for a phone to show the text and the mapping together: a value out of sight is not tied
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 1200 });
+  await page.goto('/');
+  await waitUntilReady(page);
+  await maskText(page, '김민수 고객님(010-1234-5678)께, 김민수 고객님 앞으로');
+  const tile = page.locator('.tile', { hasText: '김민수' });
+  const marks = page.locator('#preview mark');
+  await tile.hover();
+  await expect(page.locator('.twin')).toHaveText(['[이름1]', '[이름1]']);
+  const threads = page.locator('svg.drawn path[d^="M"]');
+  await expect(threads).toHaveCount(2);
+  await marks.nth(1).hover();
+  await expect(page.locator('.twin')).toHaveText([/^010-1234-5678/]);
+  // Pressed, the value leaves the mapping, and nothing stays ringed
+  await marks.nth(1).click();
+  await page.locator('h1').first().hover();
+  await expect(page.locator('.twin')).toHaveCount(0);
+  await expect(threads).toHaveCount(0);
+  await marks.first().focus();
+  await page.keyboard.press('End');
+  await expect(page.locator('.twin')).toHaveText(['[이름1]', /^김민수/]);
+});
+
+test('moves nothing when the system asks for no motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await waitUntilReady(page);
+  await maskText(page, '김민수 고객님(010-1234-5678)께');
+  await page.locator('.wordmark').first().hover();
+  await page.click('#copy-masked');
+  await page.locator('.tile').first().hover();
+  await expect(page.locator('.twin')).toHaveCount(1);
+  await expect(page.locator('.drawn')).toHaveCount(0);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  expect(await page.locator('.wordmark .bracket').first().evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+});
+
 test('values moving to the mapping and back are never cut off by the next one', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('hahoe-model', 'off');

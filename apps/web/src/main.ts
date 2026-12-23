@@ -40,10 +40,10 @@ import { copyText, desktop, NoModel } from './desktop';
 import { restoreAiFile, saveFile } from './files';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
-import { keyOf, spanTitle, stepMark } from './marks';
+import { keyOf, linkTwins, placeholderParts, spanTitle, stepMark } from './marks';
 import { loadModelDetector, type PageModel } from './model-client';
 import { reviewPages } from './pages-sheet';
-import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
+import { calm, cheer, drop as dropTiles, flyIn, glide, hop, oneByOne, placeOf, pop, spread } from './motion';
 import { offlineReady } from './offline';
 import { setUpMappingFile } from './mapping-file';
 import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
@@ -336,14 +336,6 @@ function titleOf(value: string, s: Span, on: boolean): string {
   return spanTitle(value, kind, s.source, s.score, on);
 }
 
-/** A placeholder as it is written, so selecting and copying it gives [이름1]; its brackets are coloured apart */
-function placeholder(tag: string): Node[] {
-  const bracket = (text: string) => Object.assign(document.createElement('i'), { textContent: text });
-  // A made-up value has no brackets
-  if (!tag.startsWith('[')) return [document.createTextNode(tag)];
-  return [bracket(tag.slice(0, 1)), document.createTextNode(tag.slice(1, -1)), bracket(tag.slice(-1))];
-}
-
 /** The found value that holds the preview's one stop in the tab order */
 let rove = 0;
 
@@ -354,6 +346,7 @@ function drawPreview() {
   els.preview.replaceChildren();
   els.preview.classList.toggle('long', isLong(text));
   drawn = null;
+  const count = els.count.textContent;
   els.count.textContent = '';
   if (editing) return;
   if (text !== scanned) {
@@ -374,12 +367,13 @@ function drawPreview() {
     const m = document.createElement('mark');
     if (on && !waiting.has(key)) {
       m.className = 'on';
-      m.append(...placeholder(on.tag));
+      m.append(...placeholderParts(on.tag));
     } else {
       m.className = on ? 'held' : 'off';
       m.textContent = value;
     }
     m.dataset.i = String(i);
+    m.dataset.twin = text.slice(s.start, s.end);
     m.title = titleOf(value, s, !!on);
     m.tabIndex = i === rove ? 0 : -1;
     m.setAttribute('role', 'button');
@@ -389,6 +383,7 @@ function drawPreview() {
   });
   if (pos < text.length) els.preview.append(text.slice(pos));
   els.count.textContent = spans.length ? SHARED.maskedOf(spans.length, masks.size) : PAGE.nothingFound;
+  if (els.count.textContent !== count) pop(els.count);
   if (focused !== undefined) els.preview.querySelector<HTMLElement>(`mark[data-i="${focused}"]`)?.focus();
 }
 
@@ -403,6 +398,7 @@ function makeTile(tag: string, original: string, key: string | undefined): HTMLL
   const tile = document.createElement(key === undefined ? 'span' : 'button');
   tile.className = key === undefined ? 'tile kept' : 'tile';
   tile.dataset.tag = tag;
+  tile.dataset.twin = original;
   const value = Object.assign(document.createElement('span'), { className: 'tile-value', textContent: original });
   tile.append(value, ' ', Object.assign(document.createElement('small'), { textContent: tag }));
   if (key === undefined) tile.title = PAGE.keptValue(original);
@@ -504,7 +500,7 @@ function closeOn(keys: ReadonlySet<string>) {
     const on = s && masks.get(s.end);
     if (!on || !keys.has(keyOf(scanned, s))) continue;
     m.className = 'on fresh';
-    m.replaceChildren(...placeholder(on.tag));
+    m.replaceChildren(...placeholderParts(on.tag));
   }
 }
 
@@ -631,6 +627,7 @@ const keepTip = () =>
 
 function restoredParts(r: Restoration): Node[] {
   const value = Object.assign(document.createElement('span'), { className: 'value', textContent: r.value });
+  value.dataset.twin = r.value;
   const particle = r.text.slice(r.value.length);
   return particle ? [value, Object.assign(document.createElement('u'), { textContent: particle })] : [value];
 }
@@ -746,12 +743,17 @@ async function copy(text: string, button: HTMLButtonElement, done: string): Prom
   }
   if (!copied) return false;
   announce(done);
+  cheer(button, button === els.copyMasked ? els.preview.querySelectorAll('mark.on') : els.restored.querySelectorAll('.value'));
   const old = button.textContent;
   if (old === SHARED.copied) return true;
   // The button keeps its width, so the ones beside it stay put
   button.style.minWidth = `${button.offsetWidth}px`;
   button.textContent = SHARED.copied;
-  setTimeout(() => (button.textContent = old), 1200);
+  button.classList.add('copied');
+  setTimeout(() => {
+    button.textContent = old;
+    button.classList.remove('copied');
+  }, 1200);
   return true;
 }
 
@@ -1081,6 +1083,7 @@ els.example.addEventListener('click', () => {
   noteFile('');
   takeText(EXAMPLE);
 });
+linkTwins();
 els.preview.addEventListener('click', (e) => {
   const m = (e.target as HTMLElement).closest('mark');
   // A click that ends a selection is not a press on the value under it
@@ -1367,6 +1370,7 @@ let starts = 0;
 
 /** Starts over: the text, the mapping and the answer all go */
 function resetAll() {
+  const fall = dropTiles(els.shelf.querySelectorAll('.tile'));
   starts++;
   mappingFile?.cancel();
   setOpened(null);
@@ -1377,6 +1381,7 @@ function resetAll() {
   program?.clear();
   newAnswer();
   clearSource();
+  fall();
 }
 
 function closeResetConfirm() {
@@ -1444,7 +1449,7 @@ const syncThemeButton = () => {
 };
 els.theme.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
+  spread(els.theme, () => (root.dataset.theme = next));
   try {
     // Choosing what the system shows means following the system again
     if ((next === 'dark') === systemDark.matches) localStorage.removeItem(THEME_KEY);
