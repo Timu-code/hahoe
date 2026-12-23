@@ -75,10 +75,10 @@ export class MaskSession {
   /**
    * Rebuild a mapping as toMapping() stored it, or as older versions did. Entries that are not well
    * formed are left out, and anything else gives an empty mapping. New placeholders continue after the
-   * highest number of each type.
+   * highest number of each type, and after the numbers of an earlier mapping in `after`.
    */
-  static fromMapping(pack: LanguagePack, data: unknown): MaskSession {
-    const session = new MaskSession(pack);
+  static fromMapping(pack: LanguagePack, data: unknown, after: Readonly<Record<string, number>> = {}): MaskSession {
+    const session = new MaskSession(pack, after);
     for (const e of storedEntries(data)) {
       const taken = session.labelsOf(e.type).some((l) => session.byKey.has(keyOf(l, e.n)));
       if (!taken && !session.byValue.has(`${e.type}\u0000${e.original}`)) {

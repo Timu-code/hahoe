@@ -71,6 +71,11 @@ describe('mask · restore', () => {
     ]);
   });
 
+  it('continues after the numbers of an earlier mapping when there is a stored one too', () => {
+    const session = MaskSession.fromMapping(pack, { format: 'hahoe-mapping', version: 1, entries: [{ type: 'NAME', n: 4, original: '김철수' }] }, { NAME: 2, PHONE: 3 });
+    expect(session.numbers).toEqual({ NAME: 4, PHONE: 3 });
+  });
+
   it('skips placeholder numbers that the text already holds', () => {
     const session = new MaskSession(pack);
     const source = '안내문 [이름1]와 【이름 2】 자리에 넣을 고객: 홍길동';

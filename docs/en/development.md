@@ -158,6 +158,8 @@ The scripts on AI sites can send only the `warmup`, `paste`, `check`, `restore` 
   They are cached and used only if they match the SHA-256 in `packages/files/src/ocr-files.json`. The CSP's `connect-src` names that site alone.
 - **Mapping:** it is in `chrome.storage.session` (memory).\
   To keep original values off the disk, it is not carried over even when an update of the extension clears it.
+- **Numbers:** when the mapping is cleared, the last number of each type stays in `chrome.storage.local`. No value is kept.\
+  Counting goes on from there, so an old answer never gets another person's value. "Start over" (새로 시작) counts from 1 again.
 - **Words to always mask:** they are in `chrome.storage.local` only if "save on this device" is on.
 - **Settings:** the side panel and the options page share one `Settings.svelte`, and the values are in `chrome.storage.local`.\
   The offscreen document cannot read storage, so its address (`?model=off`) says whether to use the model, and it is opened again when that changes.

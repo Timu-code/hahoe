@@ -152,6 +152,8 @@ AI 사이트에서 도는 스크립트는 `warmup`, `paste`, `check`, `restore`,
   `packages/files/src/ocr-files.json`의 SHA-256과 맞을 때만 캐시에 두고 쓴다. CSP의 `connect-src`에는 그 사이트만 있다.
 - **대응표:** `chrome.storage.session`(메모리)에 둔다.\
   원래 값을 디스크에 남기지 않으려고, 확장 업데이트로 비워져도 옮겨 두지 않는다.
+- **번호:** 대응표가 비워져도 종류마다 마지막 번호는 `chrome.storage.local`에 남는다. 값은 남기지 않는다.\
+  그다음 번호부터 써서, 예전 답변에 다른 사람의 값이 들어가지 않는다. "새로 시작"을 누르면 1부터 센다.
 - **항상 가릴 말:** "이 기기에 저장"을 켰을 때만 `chrome.storage.local`에 둔다.
 - **설정:** `Settings.svelte` 하나를 사이드 패널과 옵션 페이지가 함께 쓰고, 값은 `chrome.storage.local`에 둔다.\
   offscreen 문서는 저장소를 못 읽어서, 모델을 쓸지는 주소(`?model=off`)로 넘기고 바뀌면 문서를 다시 연다.

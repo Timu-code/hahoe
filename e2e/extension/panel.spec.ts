@@ -19,7 +19,7 @@ declare const chrome: {
     };
   };
   sidePanel: { getPanelBehavior(): Promise<{ openPanelOnActionClick?: boolean }> };
-  storage: Record<'local' | 'session', { get(key: string): Promise<Record<string, unknown>> }>;
+  storage: Record<'local' | 'session', { get(key: string | null): Promise<Record<string, unknown>>; clear(): Promise<void> }>;
 };
 
 test('opens the side panel from the toolbar button and reaches only the three AI sites', async ({ page, extensionId }) => {
@@ -276,6 +276,32 @@ test('keeps the words always masked on this device only when asked', async ({ pa
   // Turned off, nothing stays on disk
   await keep.uncheck();
   await expect.poll(stored).toEqual({ disk: undefined, memory: '하회프로젝트, 탈춤' });
+});
+
+test('goes on counting after the browser restarts, so an old answer never gets the value of someone else', async ({ page, extensionId }) => {
+  const maskAs = async (text: string, masked: string) => {
+    await openPanel(page, extensionId);
+    await box(page, 'h-source').fill(text);
+    await openStep(page, '가린 글');
+    await expect(box(page, 'h-masked')).toContainText(masked);
+    await page.locator('section[aria-labelledby="h-masked"]').getByRole('button', { name: '복사', exact: true }).click();
+    await expect.poll(() => page.evaluate(async () => (await chrome.storage.session.get('mapping')).mapping)).toBeTruthy();
+  };
+  await maskAs('연락처는 010-1234-5678입니다.', '[전화1]');
+  // Chrome empties this area when it closes
+  await page.evaluate(() => chrome.storage.session.clear());
+  await maskAs('연락처는 010-9876-5432입니다.', '[전화2]');
+  // Only numbers are kept on disk
+  const disk = await page.evaluate(() => chrome.storage.local.get(null));
+  expect(disk.numbers).toEqual({ PHONE: 2 });
+  expect(JSON.stringify(disk)).not.toContain('9876');
+
+  // Starting over is a new count
+  await openStep(page, '대응표');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '지우기' }).click();
+  await expect(box(page, 'h-source')).toHaveValue('');
+  await maskAs('연락처는 010-5555-1234입니다.', '[전화1]');
 });
 
 test('swaps the steps for the settings behind the gear button and gives focus back', async ({ page, extensionId }) => {

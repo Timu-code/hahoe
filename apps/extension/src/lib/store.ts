@@ -4,7 +4,8 @@
  *   personal data. Chrome clears it when the browser closes and when the extension is updated, reloaded
  *   or turned off. Content scripts cannot read it (its default access level).
  * - chrome.storage.local (on disk, not encrypted): settings, and the words always masked only if the
- *   user chose to keep them on this device.
+ *   user chose to keep them on this device. Also the highest number given to each type, never a value: the numbers go
+ *   on after the browser restarts, so an answer from before does not get the value of someone else.
  */
 import { browser } from 'wxt/browser';
 import { MaskSession, type Mapping } from '@hahoe/core';
@@ -43,6 +44,8 @@ interface LocalData {
   partialTypes: string[];
   /** Made-up values instead of placeholders for names, phone numbers and e-mail addresses */
   standIns: boolean;
+  /** The highest number given to each type of placeholder */
+  numbers: Record<string, number>;
 }
 
 const session = <K extends keyof SessionData>(key: K) =>
@@ -51,12 +54,16 @@ const local = <K extends keyof LocalData>(key: K) =>
   browser.storage.local.get(key) as Promise<Partial<Pick<LocalData, K>>>;
 
 export async function getMapping(): Promise<MaskSession> {
-  const [{ mapping }, standIns] = await Promise.all([session('mapping'), getSwitch('standIns')]);
-  const stored = MaskSession.fromMapping(ko, mapping);
+  const [{ mapping }, { numbers }, standIns] = await Promise.all([session('mapping'), local('numbers'), getSwitch('standIns')]);
+  const stored = MaskSession.fromMapping(ko, mapping, numbers);
   stored.standIns = standIns;
   return stored;
 }
-export const setMapping = (s: MaskSession) => browser.storage.session.set({ mapping: s.toMapping() } satisfies Partial<SessionData>);
+export async function setMapping(s: MaskSession): Promise<void> {
+  // The numbers first: whoever hears of the new mapping reads both
+  await browser.storage.local.set({ numbers: s.numbers } satisfies Partial<LocalData>);
+  await browser.storage.session.set({ mapping: s.toMapping() } satisfies Partial<SessionData>);
+}
 
 export const getKeepDictionary = async () => (await local('keepDictionary')).keepDictionary === true;
 
@@ -176,7 +183,7 @@ export function onSettingsChange(cb: () => void): void {
 /** Call back with the new mapping whenever it changes, from any part of the extension. */
 export function onMappingChange(cb: (s: MaskSession) => void): void {
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === 'session' && changes.mapping) cb(MaskSession.fromMapping(ko, changes.mapping.newValue));
+    if (area === 'session' && changes.mapping) void getMapping().then(cb);
   });
 }
 

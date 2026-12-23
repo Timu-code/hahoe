@@ -404,11 +404,11 @@ test('blocks pastes in tabs open before an install or update until they are relo
       // Refused while dragging, so there was no drop event to read
       expect(await seen(page)).toEqual([]);
     };
-    const pasteIsMasked = async () => {
+    const pasteIsMasked = async (tag: string) => {
       await clear();
       await paste(page, '#editor', '연락처 010-1234-5678');
-      await expect(page.locator('#editor')).toHaveText('연락처 [전화1]');
-      expect(await seen(page)).toEqual(['연락처 [전화1]']);
+      await expect(page.locator('#editor')).toHaveText(`연락처 ${tag}`);
+      expect(await seen(page)).toEqual([`연락처 ${tag}`]);
     };
 
     // Installed with the tab already open: the background script adds the script late, after the
@@ -417,7 +417,7 @@ test('blocks pastes in tabs open before an install or update until they are relo
     await pasteIsBlocked();
     await dropIsBlocked();
     await page.reload();
-    await pasteIsMasked();
+    await pasteIsMasked('[전화1]');
 
     // An update leaves the old script cut off from the extension. It is still first in line, so it
     // stops the paste, and the script added late stops keyboard pastes before that.
@@ -425,7 +425,8 @@ test('blocks pastes in tabs open before an install or update until they are relo
     await pasteIsBlocked();
     await dropIsBlocked();
     await page.reload();
-    await pasteIsMasked();
+    // The update cleared the mapping, but the numbers go on: an answer from before never gets a new value
+    await pasteIsMasked('[전화2]');
   } finally {
     await close();
   }
