@@ -1,4 +1,5 @@
 import type { Span } from '@hahoe/core';
+import { addressVisible } from './partial';
 import { notPlaceholder } from './validators';
 
 /**
@@ -13,7 +14,7 @@ export function refineModelSpans(text: string, spans: readonly Span[]): Span[] {
     const s = retype(text, cutIp(text, widen(text, trim(text, span))));
     if (s.end > s.start && keep(text, s)) out.push(s);
   }
-  return joinOverlaps(out);
+  return joinAddresses(text, joinOverlaps(out));
 }
 
 /**
@@ -28,6 +29,22 @@ function joinOverlaps(spans: Span[]): Span[] {
     if (last && s.start < last.end) {
       const best = s.score > last.score ? s : last;
       out[out.length - 1] = { ...best, start: last.start, end: Math.max(last.end, s.end) };
+    } else out.push(s);
+  }
+  return out;
+}
+
+/**
+ * The model sometimes ends an address after its city or district and finds the road as another one
+ * (서울 마포구 + 월드컵북로 396). They become one, so the address gets one placeholder, and masking it
+ * in part can leave the city and district.
+ */
+function joinAddresses(text: string, spans: Span[]): Span[] {
+  const out: Span[] = [];
+  for (const s of spans) {
+    const last = out.at(-1);
+    if (last?.type === 'ADDRESS' && s.type === 'ADDRESS' && /^[ \t]+$/.test(text.slice(last.end, s.start)) && addressVisible(text.slice(last.start, last.end)) === last.end - last.start) {
+      out[out.length - 1] = { ...last, end: s.end, score: Math.min(last.score, s.score) };
     } else out.push(s);
   }
   return out;

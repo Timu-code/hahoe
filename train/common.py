@@ -73,7 +73,7 @@ def chunks(text: str):
         if e < len(text):
             window = text[s:e]
             least = max(1, MAX_CHARS // 2)
-            cut = last_end(window, r"\n", least) or last_end(window, r"[.!?。]\s", least) or last_end(window, r"\s", least)
+            cut = last_end(window, r"\n", least) or last_end(window, r"[.!?。]\s", least) or last_end(window, r"\s", least) or last_end(window, r"""[,;|"'<>()\[\]{}]""", least)
             if cut is not None:
                 e = s + cut
         e = max(e, s + 1)

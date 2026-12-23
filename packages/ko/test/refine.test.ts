@@ -41,6 +41,20 @@ describe('refineModelSpans', () => {
     expect(out).toEqual([{ type: 'EMAIL', value: 'https://yunseo-dev.example.com' }]);
   });
 
+  it('joins an address cut after its city or district', () => {
+    for (const [area, road] of [['서울 마포구', '월드컵북로 396'], ['세종', '도움6로 999'], ['경기도 성남시', '분당구 판교역로 999']] as const) {
+      const text = `주소는 ${area} ${road}입니다`;
+      expect(refined(text, span(text, area, 'ADDRESS'), span(text, road, 'ADDRESS', 0.7))).toEqual([{ type: 'ADDRESS', value: `${area} ${road}` }]);
+    }
+  });
+
+  it('keeps two addresses apart', () => {
+    for (const text of ['월드컵북로 396 독막로 999', '서울 마포구, 독막로 999', '서울 마포구\n독막로 999']) {
+      const first = text.split(/[ ,\n]독막로|, /)[0]!;
+      expect(refined(text, span(text, first, 'ADDRESS'), span(text, '독막로 999', 'ADDRESS')), text).toHaveLength(2);
+    }
+  });
+
   it('cuts an IP address that runs into the next line', () => {
     const text = 'IP 211.36.140.77\nMAC 00:1A';
     expect(refined(text, span(text, '211.36.140.77\nMA', 'IP_ADDRESS'))).toEqual([{ type: 'IP_ADDRESS', value: '211.36.140.77' }]);

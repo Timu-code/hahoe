@@ -77,6 +77,12 @@ const PAIRS: readonly Pair[] = [
   { withFinal: '과', withoutFinal: '와', needsBoundary: true },
 ];
 
+/**
+ * Words that start like a particle but are not one: [이름1]로그인. Left out are 라면 and 로마, which can be one
+ * (홍길동이라면, 홍길동으로마저).
+ */
+const WORDS = /^(?:로(?:그|봇|비|고|컬|켓|펌|드|션)|라(?:벨|인|디오|이|운|커)|랑데부)/u;
+
 const isBoundary = (ch: string | undefined) => ch === undefined || !/[\p{L}\p{N}]/u.test(ch);
 
 /** Length of a form of `p` that holds both choices at the start of `following`, or 0 */
@@ -99,7 +105,7 @@ function hedgedLength(p: Pair, following: string): number {
  */
 export function adjustFollowing(restored: string, following: string): Replacement | null {
   const sound = finalSound(restored);
-  if (!sound) return null;
+  if (!sound || WORDS.test(following)) return null;
   const want = (p: Pair) =>
     sound === 'none' || (sound === 'rieul' && p.rieulTakesWithout) ? p.withoutFinal : p.withFinal;
   // Both forms at once, as the AI writes when it cannot tell the final sound: 을(를), 이(가), (으)로, (이)라.

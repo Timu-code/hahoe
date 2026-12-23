@@ -72,4 +72,9 @@ describe('chunkText', () => {
     const chunks = chunkText('가나다 라마바 사아자 차카타 파하', 10);
     for (const c of chunks.slice(0, -1)) expect(c.text.endsWith(' ')).toBe(true);
   });
+
+  it('cuts a long line without spaces between its fields, not through a name', () => {
+    const chunks = chunkText('1,김민준,영업부;2,이서연,영업부;3,박도윤,영업부;'.repeat(5), 40);
+    for (const c of chunks.slice(0, -1)) expect(c.text).toMatch(/[,;]$/);
+  });
 });
