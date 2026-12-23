@@ -73,9 +73,19 @@ pub fn read_text(owner: HWND) -> Result<String, Busy> {
     Ok(String::from_utf16_lossy(&units))
 }
 
-/// Puts text on the clipboard. Returns what was there and the new sequence number, or None when nothing changed hands.
-pub fn replace_text(owner: HWND, text: &str) -> Option<(Snapshot, u32)> {
-    replace(owner, || put(CF_UNICODETEXT, &units(text)))
+/// Why nothing was put on the clipboard
+#[derive(Debug, PartialEq)]
+pub enum Refused {
+    /// Another program holds it, or it would not take the text
+    Busy,
+    /// Something else was copied since
+    Newer,
+}
+
+/// Puts text on the clipboard, with `since` only when nothing was copied after that sequence number.
+/// Returns what was there and the new sequence number.
+pub fn replace_text(owner: HWND, text: &str, since: Option<u32>) -> Result<(Snapshot, u32), Refused> {
+    replace(owner, since, || put(CF_UNICODETEXT, &units(text)))
 }
 
 /// Puts text on the clipboard that is only handed over once a program asks for it. The receiver tells the process
@@ -84,12 +94,13 @@ pub fn replace_text(owner: HWND, text: &str) -> Option<(Snapshot, u32)> {
 /// paste the original. The owner is a window that `hand_over` looks after.
 pub fn lend_text(owner: HWND, text: &str) -> Option<(Snapshot, u32, Receiver<u32>)> {
     let (tell, read) = channel();
-    let (before, ours) = replace(owner, || {
+    let (before, ours) = replace(owner, None, || {
         *LENT.lock().unwrap() = Some((units(text), tell));
         // Without data: Windows asks the owner for it with WM_RENDERFORMAT. Its answer is no handle, which reads as an error
         let _ = unsafe { SetClipboardData(CF_UNICODETEXT, None) };
         unsafe { IsClipboardFormatAvailable(CF_UNICODETEXT) }.is_ok()
-    })?;
+    })
+    .ok()?;
     Some((before, ours, read))
 }
 
@@ -119,17 +130,21 @@ fn units(text: &str) -> Vec<u8> {
     text.encode_utf16().chain([0]).flat_map(u16::to_le_bytes).collect()
 }
 
-fn replace(owner: HWND, put_text: impl FnOnce() -> bool) -> Option<(Snapshot, u32)> {
-    let open = Open::new(owner)?;
+fn replace(owner: HWND, since: Option<u32>, put_text: impl FnOnce() -> bool) -> Result<(Snapshot, u32), Refused> {
+    let open = Open::new(owner).ok_or(Refused::Busy)?;
+    // While it is open no program can copy, so nothing slips in after this look
+    if since.is_some_and(|since| since != sequence()) {
+        return Err(Refused::Newer);
+    }
     let before = snapshot();
-    unsafe { EmptyClipboard() }.ok()?;
+    unsafe { EmptyClipboard() }.map_err(|_| Refused::Busy)?;
     if !put_text() {
         fill(&before);
-        return None;
+        return Err(Refused::Busy);
     }
     keep_private();
     drop(open);
-    Some((before, sequence()))
+    Ok((before, sequence()))
 }
 
 /// Gives the clipboard back, unless something else was copied since `ours`
@@ -173,10 +188,11 @@ fn snapshot() -> Snapshot {
             continue;
         }
         if let Some(bytes) = get(format) {
-            total += bytes.len();
-            if total > MOST_KEPT {
-                return Snapshot(kept);
+            // Only this one is left out: the text may come after a big picture
+            if total + bytes.len() > MOST_KEPT {
+                continue;
             }
+            total += bytes.len();
             kept.push((format, bytes));
         }
     }
@@ -271,7 +287,7 @@ mod tests {
         }
         assert_eq!(read_text(me).as_deref(), Ok("김하늘 😀"));
 
-        let (before, ours) = replace_text(me, "[이름1] 😀").unwrap();
+        let (before, ours) = replace_text(me, "[이름1] 😀", None).unwrap();
         assert_eq!(read_text(me).as_deref(), Ok("[이름1] 😀"));
         assert!(has(w!("ExcludeClipboardContentFromMonitorProcessing")));
         assert!(has(w!("CanIncludeInClipboardHistory")));
@@ -285,10 +301,25 @@ mod tests {
         }
 
         // Something the user copied meanwhile stays
-        let (before, ours) = replace_text(me, "[이름1]").unwrap();
-        replace_text(me, "새로 복사한 글").unwrap();
+        let read = sequence();
+        let (before, ours) = replace_text(me, "[이름1]", Some(read)).unwrap();
+        replace_text(me, "새로 복사한 글", None).unwrap();
+        assert_eq!(replace_text(me, "되돌린 답변", Some(read)).err(), Some(Refused::Newer));
         give_back(me, &before, ours);
         assert_eq!(read_text(me).as_deref(), Ok("새로 복사한 글"));
+
+        // A format too big to keep does not take the ones after it along
+        {
+            let _open = Open::new(me).unwrap();
+            unsafe { EmptyClipboard() }.unwrap();
+            assert!(put(html, &vec![b' '; MOST_KEPT + 1]));
+            assert!(put(CF_UNICODETEXT, &units("큰 그림 뒤의 글")));
+        }
+        let (before, ours) = replace_text(me, "[이름1]", None).unwrap();
+        give_back(me, &before, ours);
+        assert_eq!(read_text(me).as_deref(), Ok("큰 그림 뒤의 글"));
+        assert!(!has(w!("HTML Format")));
+        replace_text(me, "새로 복사한 글", None).unwrap();
 
         // Lent text is handed over when it is read, and that is known
         let owner = window_of_its_own();

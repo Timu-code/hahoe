@@ -216,10 +216,11 @@ fn copy(app: AppHandle, jobs: State<Jobs>, id: Option<u64>, text: String) -> Res
         return Err("replaced");
     }
     // The user copied something else meanwhile: that is not taken from them
-    if id.is_some() && jobs.read.load(Ordering::SeqCst) != clipboard::sequence() {
-        return Err("newer");
-    }
-    clipboard::replace_text(owner(&app), &text).map(drop).ok_or("clipboard")
+    let since = id.map(|_| jobs.read.load(Ordering::SeqCst));
+    clipboard::replace_text(owner(&app), &text, since).map(drop).map_err(|why| match why {
+        clipboard::Refused::Newer => "newer",
+        clipboard::Refused::Busy => "clipboard",
+    })
 }
 
 /// What the page says in the corner of the screen. Never a value of the user.
