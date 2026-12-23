@@ -89,6 +89,39 @@ test('masks the example with the model and restores an AI answer', async ({ cont
   expect(external).toEqual([]);
 });
 
+test('says so when the background script does not answer, instead of looking done', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  await box(page, 'h-source').fill('번호 010-1234-5678');
+  await expect(box(page, 'h-masked')).toHaveText(/\[전화1\]/);
+  const copy = page.getByRole('button', { name: '복사', exact: true }).first();
+  /** Requests of these types fail from now on, as they do when Chrome could not start the background script */
+  const fail = (...types: string[]) =>
+    page.evaluate((types) => {
+      const w = window as unknown as { chrome: { runtime: { sendMessage(m: { type: string }): Promise<unknown> } }; send?: (m: { type: string }) => Promise<unknown> };
+      const send = (w.send ??= w.chrome.runtime.sendMessage.bind(w.chrome.runtime));
+      w.chrome.runtime.sendMessage = (m) => (types.includes(m.type) ? Promise.reject(new Error('Receiving end does not exist')) : send(m));
+    }, types);
+
+  await fail('commit');
+  await copy.click();
+  await expect(page.locator('#step-masked .note')).toContainText('대응표에 저장하지 못했습니다');
+  await fail();
+  await copy.click();
+  await expect(page.locator('#step-masked .note')).not.toContainText('저장하지 못했습니다');
+
+  await fail('reset');
+  await openStep(page, '대응표');
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '지우기' }).click();
+  // The value is still there, and the question stays open to try again
+  await expect(page.locator('.confirm')).toContainText('원래 값이 아직 남아 있습니다');
+  await expect(page.locator('.shelf')).toContainText('010-1234-5678');
+  await fail();
+  await page.getByRole('button', { name: '지우기' }).click();
+  await expect(page.locator('.shelf')).toHaveCount(0);
+  await expect(page.locator('#step-source')).toBeFocused();
+});
+
 test('asks before starting over with only a text in the panel, and puts focus back at the first step', async ({ page, extensionId }) => {
   await openPanel(page, extensionId);
   await box(page, 'h-source').fill('연락처는 010-1234-5678입니다.');

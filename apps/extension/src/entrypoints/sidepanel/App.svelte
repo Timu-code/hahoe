@@ -123,7 +123,8 @@
   /** What screen readers hear after an action that only changes a button for a moment */
   let announcement = $state('');
   let resetButton: HTMLButtonElement | undefined = $state();
-  let conflict = $state(false);
+  /** Why the copied text could not be restored later: its placeholders are not in the mapping, or not the same */
+  let conflict = $state('');
 
   /** A later answer never takes a model state back to loading */
   function setModel(next: ModelState) {
@@ -198,9 +199,22 @@
     return masked;
   }
 
+  /** The background script did not answer, so what was asked for did not happen. Say so. */
+  function notStored(err: unknown) {
+    console.error(err);
+    conflict = PANEL.notStored;
+    step = 'masked'; // where the note is
+    announce(conflict);
+  }
+
   async function copyMasked() {
-    const masked = await commit();
-    conflict = false;
+    let masked: string;
+    try {
+      masked = await commit();
+    } catch (err) {
+      return notStored(err);
+    }
+    conflict = '';
     sent = await copy(masked, 'masked');
   }
 
@@ -208,11 +222,15 @@
   async function onManualCopy() {
     const shown = draft.masked;
     notCopied = '';
-    conflict = (await commit()) !== shown;
+    try {
+      conflict = (await commit()) !== shown ? COPY_CONFLICT : '';
+    } catch (err) {
+      notStored(err);
+    }
   }
 
   /** Closed, the step with the masked text still says that its note has a warning */
-  const toCheck = $derived(step !== 'masked' && (note.warn || conflict));
+  const toCheck = $derived(step !== 'masked' && (note.warn || !!conflict));
 
   /** The step whose text the browser would not copy: what was copied before is still on the clipboard */
   let notCopied = $state('');
@@ -261,32 +279,46 @@
 
   /** Asking before all is cleared: answers that use the mapping could no longer be restored */
   let confirmingReset = $state(false);
+  /** The mapping could not be cleared: the question stays open and says so */
+  let resetFailed = $state(false);
 
-  /** Starts over, as on the web page: the text, the mapping and the answer all go */
-  async function reset() {
-    confirmingReset = false;
-    // A mapping file being opened is not taken in after this
-    if (locking && locking.do !== 'save') {
-      locking = null;
-      lockPassword = lockError = '';
-    }
-    // The text first, so nothing is left to copy, which would put its values in the mapping again
+  /** Clears all but the mapping. A new piece of state that shows any of the text goes here too. */
+  function clearTexts() {
     overrides.clear();
     setSource('');
     scanned = '';
     spans = [];
     answer = '';
     fileNote = null;
-    conflict = false;
+    conflict = '';
     sent = false;
-    await ask({ type: 'reset' });
+  }
+
+  /** Starts over, as on the web page: the text, the mapping and the answer all go */
+  async function reset() {
+    resetFailed = false;
+    // A mapping file being opened is not taken in after this
+    if (locking && locking.do !== 'save') {
+      locking = null;
+      lockPassword = lockError = '';
+    }
+    // The text first, so nothing is left to copy, which would put its values in the mapping again
+    clearTexts();
+    try {
+      await ask({ type: 'reset' });
+    } catch (err) {
+      console.error(err);
+      resetFailed = true;
+      return;
+    }
+    confirmingReset = false;
     announce(SHARED.cleared);
     await go('source');
   }
 
   /** The question took focus, so it goes back to the button that asked it */
   async function cancelReset() {
-    confirmingReset = false;
+    confirmingReset = resetFailed = false;
     await tick();
     resetButton?.focus();
   }
@@ -334,32 +366,19 @@
         mapping: () => committed.toMapping(),
         stopped: () => locking !== asked,
         adopt: (mapping, replace) => ask({ type: 'adopt', mapping, replace }),
-        save(name, text) {
-          const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = name;
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 10_000);
-        },
+        save: (name, text) => saveFile({ name, type: 'application/json', bytes: new TextEncoder().encode(text) }),
       });
       if (!r || locking !== asked) return;
       if ('error' in r) lockError = r.error;
       else if ('next' in r) askLock(r.next);
       else {
         // Starting over with the file also clears the text, as 새로 시작 does
-        if (asked.do === 'replace') {
-          overrides.clear();
-          setSource('');
-          scanned = '';
-          spans = [];
-          answer = '';
-          fileNote = null;
-          conflict = false;
-          sent = false;
-        }
+        if (asked.do === 'replace') clearTexts();
         await closeLock(r.done);
       }
+    } catch (err) {
+      console.error(err);
+      if (locking === asked) lockError = PANEL.notTakenIn;
     } finally {
       lockBusy = false;
     }
@@ -605,7 +624,7 @@
               }
             }}>{#if seg.on && seg.text.startsWith('[')}<i>{seg.text.slice(0, 1)}</i>{seg.text.slice(1, -1)}<i>{seg.text.slice(-1)}</i>{:else}{seg.text}{/if}</mark
           >{/if}{/each}</div>
-      <p class="note" data-warn={note.warn || conflict || notCopied === 'masked'}>{notCopied === 'masked' ? `${COPY_FAILED} ` : ''}{conflict ? COPY_CONFLICT : notCopied === 'masked' && !note.warn ? '' : note.text}</p>
+      <p class="note" data-warn={note.warn || !!conflict || notCopied === 'masked'}>{notCopied === 'masked' ? `${COPY_FAILED} ` : ''}{conflict ? conflict : notCopied === 'masked' && !note.warn ? '' : note.text}</p>
       {#if spans.length}
         <p class="hint" id="preview-hint"><span class="hint-pointer">{PANEL.clickHint}</span><span class="hint-keys">{PANEL.keysHint}</span></p>
       {/if}
@@ -634,7 +653,7 @@
     <div class="step-body" id="step-mapping" tabindex="-1" hidden={step !== 'mapping'}>
       {#if confirmingReset}
         <div class="confirm" role="alert">
-          <p>{PANEL.askStartOver}</p>
+          <p>{resetFailed ? PANEL.notCleared : PANEL.askStartOver}</p>
           <div class="actions">
             <button type="button" class="danger" onclick={() => void reset()}>{PANEL.clear}</button>
             <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>{SHARED.cancel}</button>
@@ -651,8 +670,8 @@
               <label for="lock-again">{PANEL.passwordAgain}</label>
               <input type="password" id="lock-again" bind:value={lockAgain} autocomplete="new-password" />
             {/if}
-            {#if lockError}<p class="lock-error" role="alert">{lockError}</p>{/if}
           {/if}
+          {#if lockError}<p class="lock-error" role="alert">{lockError}</p>{/if}
           <div class="actions">
             <button type="submit" class={locking.do === 'replace' ? 'danger' : 'primary'} disabled={lockBusy}>{lockFile.lockButton(locking)}</button>
             <button type="button" class="ghost" disabled={lockBusy} onclick={() => void closeLock()}>{SHARED.cancel}</button>
