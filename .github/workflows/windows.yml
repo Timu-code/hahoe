@@ -5,7 +5,7 @@ name: Windows
 
 on:
   pull_request:
-    paths: ['apps/desktop/**', 'install.ps1', '.github/workflows/windows.yml']
+    paths: ['apps/desktop/**', 'apps/web/**', 'packages/**', 'package-lock.json', 'install.ps1', '.github/workflows/windows.yml']
   release:
     types: [published]
   # Again for a release whose build failed
@@ -49,11 +49,15 @@ jobs:
         env:
           # For the model copy on this repository's releases (see ci.yml)
           GH_TOKEN: ${{ github.token }}
-      - name: Test the program
-        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Build
         working-directory: apps/desktop
         run: npx tauri build --no-bundle -- --locked
+      - name: Check that the notices list the libraries of this Cargo.lock
+        # After the build, which downloads the libraries with their licenses
+        run: node scripts/rust-notices.mjs --check
+      # After the build: the program does not compile without the web page that the build makes
+      - name: Test the program
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Test the installer in Windows PowerShell
         run: node apps/desktop/test/install.mjs
       - name: Test the installer in PowerShell 7
