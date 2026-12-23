@@ -234,6 +234,8 @@ struct Note {
 }
 
 const NOTICE_WIDTH: f64 = 356.0;
+/// Around the notice, for its shadow: the window itself cannot be seen (the padding in notice.html)
+const ROOM: f64 = 16.0;
 
 /// Shows a note without taking the focus. A press on it opens the window.
 #[tauri::command(async)]
@@ -251,12 +253,19 @@ fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
     let screen = keys::front_middle().and_then(|(x, y)| app.monitor_from_point(x, y).ok().flatten()).or(app.primary_monitor().ok().flatten());
     if let Some(screen) = screen {
         let (area, scale) = (screen.work_area(), screen.scale_factor());
-        let (w, h, gap) = ((NOTICE_WIDTH * scale) as i32, (height * scale).ceil() as i32, (16.0 * scale) as i32);
-        let _ = window.set_position(PhysicalPosition::new(area.position.x + area.size.width as i32 - w - gap, area.position.y + area.size.height as i32 - h - gap));
+        let (w, h) = (((NOTICE_WIDTH + 2.0 * ROOM) * scale) as i32, ((height + 2.0 * ROOM) * scale).ceil() as i32);
+        let _ = window.set_position(PhysicalPosition::new(area.position.x + area.size.width as i32 - w, area.position.y + area.size.height as i32 - h));
         let _ = window.set_size(PhysicalSize::new(w, h));
     }
     window.show().map_err(|e| e.to_string())?;
+    // It springs up once it can be seen; one that takes the place of another only changes its words
+    window.eval("document.body.dataset.in = ''").map_err(|e| e.to_string())?;
     thread::sleep(Duration::from_millis(if matches!(note.kind.as_str(), "warn" | "fail") { 6000 } else { 3000 }));
+    if jobs.notices.load(Ordering::SeqCst) == n {
+        window.eval("delete document.body.dataset.in").map_err(|e| e.to_string())?;
+        // As long as it takes to go down (notice.html), unless a newer one brings it up again
+        thread::sleep(Duration::from_millis(250));
+    }
     if jobs.notices.load(Ordering::SeqCst) == n {
         let _ = window.hide();
     }
@@ -375,7 +384,10 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
     let handle = app.clone();
     WebviewWindowBuilder::new(app, "notice", WebviewUrl::CustomProtocol("notice://localhost/".parse().expect("a fixed address")))
         .title("Hahoe 알림")
-        .inner_size(NOTICE_WIDTH, 68.0)
+        .inner_size(NOTICE_WIDTH + 2.0 * ROOM, 68.0 + 2.0 * ROOM)
+        // The page draws the round corners and the shadow
+        .transparent(true)
+        .shadow(false)
         .visible(false)
         .focused(false)
         .focusable(false)

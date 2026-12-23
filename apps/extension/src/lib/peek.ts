@@ -8,6 +8,7 @@
  * Only real pointer moves, clicks and key presses show it, so the page cannot call it up by itself.
  */
 import { TEXT_INPUTS } from './paste';
+import { calm, SPRING } from '../../../web/src/motion';
 import { FONT_FAMILY } from './toast';
 
 /** How long the pointer rests on a placeholder before its value shows, so passing over one shows nothing */
@@ -58,8 +59,8 @@ function ensureBubble(): HTMLDivElement {
     boxSizing: 'border-box',
     width: 'max-content',
     maxWidth: `min(360px, calc(100vw - ${EDGE * 2}px))`,
-    padding: '5px 10px',
-    borderRadius: '8px',
+    padding: '5px 12px',
+    borderRadius: '14px',
     // Butter, as the side panel draws what stays in this browser
     background: '#f6dfa7',
     color: '#4a3508',
@@ -95,11 +96,14 @@ function show(lines: Line[], near: DOMRect, about: About): void {
       return line;
     }),
   );
+  const shown = box.style.display !== 'none';
   box.style.display = 'block';
   const { width, height } = box.getBoundingClientRect();
   const top = near.top - height - GAP >= EDGE ? near.top - height - GAP : near.bottom + GAP;
   const left = Math.min(Math.max(near.left, EDGE), window.innerWidth - width - EDGE);
   Object.assign(box.style, { top: `${top}px`, left: `${Math.max(left, EDGE)}px` });
+  // It comes out of the placeholder
+  if (!shown && !calm()) box.animate([{ opacity: 0, transform: `translateY(${top < near.top ? 10 : -10}px) scale(0.8)` }, { opacity: 1, transform: 'none' }], { duration: 400, easing: SPRING });
   shownFor = about;
 }
 

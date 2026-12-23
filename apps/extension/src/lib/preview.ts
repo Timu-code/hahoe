@@ -12,6 +12,7 @@
  * take focus when clicked, and Enter and Escape are read from the whole window while it is open.
  */
 import { SHARED, SITE } from '@hahoe/texts';
+import { calm, SPRING } from '../../../web/src/motion';
 import { bringBack, FONT_FAMILY, logo, place, setAside } from './toast';
 
 export interface PreviewOptions {
@@ -99,7 +100,7 @@ function button(text: string, yes: boolean, index: number): HTMLButtonElement {
     margin: '0',
     padding: '6px 16px',
     border: '0',
-    borderRadius: '9px',
+    borderRadius: '12px',
     background: rest,
     color: yes ? C.onPrimary : C.ink,
     font: `600 13px/1.5 ${FONT_FAMILY}`,
@@ -141,7 +142,7 @@ function ensureBox(): HTMLDivElement {
     boxSizing: 'border-box',
     width: 'min(520px, calc(100vw - 32px))',
     padding: '14px 16px',
-    borderRadius: '14px',
+    borderRadius: '22px',
     background: C.ground,
     color: C.ink,
     boxShadow: '0 8px 28px rgba(42, 49, 88, 0.32)',
@@ -173,7 +174,7 @@ function ensureBox(): HTMLDivElement {
     maxHeight: 'min(240px, 40vh)',
     overflow: 'auto',
     padding: '8px 10px',
-    borderRadius: '10px',
+    borderRadius: '14px',
     background: C.raised,
     lineHeight: '1.75',
     whiteSpace: 'pre-wrap',
@@ -260,6 +261,7 @@ function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>
   el.style.display = 'flex';
   el.style.transform = 'translateX(-50%)';
   place(el, o.anchor);
+  if (!calm()) el.animate([{ opacity: 0, transform: 'translate(-50%, 36px) scale(0.9)' }, { opacity: 1, transform: 'translateX(-50%)' }], { duration: 500, easing: SPRING });
   body.scrollTop = 0;
   requestAnimationFrame(() => {
     summary.textContent = o.summary;
