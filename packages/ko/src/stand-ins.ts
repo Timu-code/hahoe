@@ -6,7 +6,7 @@
  * Names are found again when the AI shortens them: the given name alone (도윤 씨) and the surname before a
  * title (김 고객님).
  */
-import type { StandIn, StandInFound } from '@hahoe/core';
+import type { StandIn, StandInFound, StandInGiver } from '@hahoe/core';
 import { finalSound, type FinalSound } from './particles';
 
 /**
@@ -61,68 +61,109 @@ function memo(test: (s: string) => boolean): (s: string) => boolean {
 /** The list from the n-th on, then from its start */
 const from = <T>(list: readonly T[], n: number): T[] => list.map((_, i) => list[(n - 1 + i) % list.length]!);
 
-function standInName(original: string, n: number, others: readonly StandIn[], text: string): string | null {
-  if (!HANGUL_NAME.test(original.replace(/\s+/gu, ''))) return null;
-  const { surname, given } = nameParts(original);
-  const names = others.filter((e) => e.type === 'NAME').map((e) => ({ real: nameParts(e.original), shown: nameParts(e.shown) }));
-  // 길동 next to 홍길동 is most likely the same person, so both get the same given name
-  const same = names.find((e) => e.real.given === given);
-  const givens = from(GIVEN[finalSound(original) ?? 'none'], n);
-  const usedGivens = new Set(names.map((e) => e.shown.given));
-  // Looked up in the text only when it comes to it, as the text can be long and most are taken
+/**
+ * Names for one text. What is taken is kept from one name to the next, as a list can hold thousands of people.
+ * `text` is searched only when it comes to it, once for each name of the lists above.
+ */
+function namesFor(text: string, given: readonly StandIn[]): (original: string, n: number) => string | null {
+  /** The made-up name given to each real given name first */
+  const byGiven = new Map<string, { surname: string; given: string }>();
+  const realSurnames = new Set<string>();
+  const usedSurnames = new Set<string>();
+  const usedGivens = new Set<string>();
+  const whole = new Set<string>();
+  const add = (original: string, shown: string) => {
+    const [real, fake] = [nameParts(original), nameParts(shown)];
+    if (!byGiven.has(real.given)) byGiven.set(real.given, fake);
+    realSurnames.add(real.surname);
+    usedSurnames.add(fake.surname);
+    usedGivens.add(fake.given);
+    whole.add(fake.surname + fake.given);
+  };
+  for (const e of given) if (e.type === 'NAME') add(e.original, e.shown);
   const free = memo((g: string) => !text.includes(g));
-  const first =
-    same && !text.includes(same.shown.surname + same.shown.given) ? same.shown.given : givens.find((g) => !usedGivens.has(g) && free(g));
-  if (!surname) return first ?? null;
-
-  const realSurnames = new Set([surname, ...names.map((e) => e.real.surname)]);
-  const usedSurnames = new Set(names.map((e) => e.shown.surname));
-  const whole = new Set(names.map((e) => e.shown.surname + e.shown.given));
   const fits = memo((s: string) => !new RegExp(NOT_BEFORE + s + TITLE_FOLLOWS, 'u').test(text));
-  const surnames = from(SURNAMES, n).filter((s) => !realSurnames.has(s));
-  const ordered = [...surnames.filter((s) => !usedSurnames.has(s)), ...surnames.filter((s) => usedSurnames.has(s))];
-  // When every given name is used, one comes again under another surname. It is then only found as a whole.
-  for (const g of first ? [first, ...givens] : givens) {
-    for (const s of ordered) if (!whole.has(s + g) && (g === first || free(g)) && fits(s)) return s + g;
+
+  /** Surnames and sounds with no name left. What is taken only grows, so none comes free again. */
+  const none = new Set<string>();
+
+  function pick(original: string, n: number): string | null {
+    const { surname, given: realGiven } = nameParts(original);
+    const sound = finalSound(original) ?? 'none';
+    // 길동 next to 홍길동 is most likely the same person, so both get the same given name
+    const same = byGiven.get(realGiven);
+    if (!same && none.has(surname + sound)) return null;
+    const givens = from(GIVEN[sound], n);
+    const first = same && !text.includes(same.surname + same.given) ? same.given : givens.find((g) => !usedGivens.has(g) && free(g));
+    if (!surname) return first ?? null;
+
+    const surnames = from(SURNAMES, n).filter((s) => s !== surname && !realSurnames.has(s));
+    const ordered = [...surnames.filter((s) => !usedSurnames.has(s)), ...surnames.filter((s) => usedSurnames.has(s))];
+    // When every given name is used, one comes again under another surname. It is then only found as a whole.
+    for (const g of first ? [first, ...givens] : givens) {
+      for (const s of ordered) if (!whole.has(s + g) && (g === first || free(g)) && fits(s)) return s + g;
+    }
+    if (!same) none.add(surname + sound);
+    return null;
   }
-  return null;
+
+  return (original, n) => {
+    if (!HANGUL_NAME.test(original.replace(/\s+/gu, ''))) return null;
+    const shown = pick(original, n);
+    // Two people called by their given name alone cannot share one
+    if (shown === null || whole.has(shown)) return null;
+    add(original, shown);
+    return shown;
+  };
 }
 
 /** 010-0000-xxxx, which no one has, separated as the value is */
-function standInPhone(original: string, n: number, text: string): string | null {
-  const m = /^(\+?82[-.\s]?)?\(?(0\d{1,2}|1\d)\)?([-.\s]?)\d{3,4}([-.\s]?)\d{4}$/u.exec(original);
-  if (!m) return null;
-  const [, country = '', , a = '', b = ''] = m;
-  const sound = finalSound(original);
-  for (let i = 0; i < 9000; i++) {
-    // Steps through all of 1000 to 9999 before one comes again
-    const last = String(1000 + (((n - 1) * 2719 + i + 234) % 9000));
-    if (finalSound(last) !== sound) continue;
-    const shown = `${country}${country ? '10' : '010'}${a}0000${b}${last}`;
-    if (!text.includes(last)) return shown;
-  }
-  return null;
+function phonesFor(text: string, given: readonly StandIn[]): (original: string, n: number) => string | null {
+  /** Last four digits that are not to be given: any four in a row in the text, and those given before */
+  const taken = new Set(given.filter((e) => e.type === 'PHONE').map((e) => Number(e.shown.slice(-4))));
+  for (const [digits] of text.matchAll(/\d{4,}/g)) for (let i = 0; i + 4 <= digits.length; i++) taken.add(Number(digits.slice(i, i + 4)));
+  /** Sounds with no number left */
+  const none = new Set<FinalSound | null>();
+  return (original, n) => {
+    const m = /^(\+?82[-.\s]?)?\(?(0\d{1,2}|1\d)\)?([-.\s]?)\d{3,4}([-.\s]?)\d{4}$/u.exec(original);
+    const sound = finalSound(original);
+    if (!m || none.has(sound)) return null;
+    const [, country = '', , a = '', b = ''] = m;
+    for (let i = 0; i < 9000; i++) {
+      // Steps through all of 1000 to 9999 before one comes again
+      const last = 1000 + (((n - 1) * 2719 + i + 234) % 9000);
+      if (taken.has(last) || finalSound(String(last % 10)) !== sound) continue;
+      taken.add(last);
+      return `${country}${country ? '10' : '010'}${a}0000${b}${last}`;
+    }
+    none.add(sound);
+    return null;
+  };
 }
 
-/** An address at example.com, which is set aside for examples */
-function standInEmail(original: string, n: number, text: string): string | null {
-  if (!/^[^\s@]+@[^\s@]+$/u.test(original)) return null;
-  const lower = text.toLowerCase();
-  for (let i = n; i < n + 1000; i++) if (!lower.includes(`mail${i}@example.com`)) return `mail${i}@example.com`;
-  return null;
+/** Addresses at example.com, which is set aside for examples */
+function emailsFor(text: string, given: readonly StandIn[]): (original: string, n: number) => string | null {
+  const taken = new Set(given.filter((e) => e.type === 'EMAIL').map((e) => e.shown.toLowerCase()));
+  for (const [address] of text.toLowerCase().matchAll(/mail\d+@example\.com/g)) taken.add(address);
+  return (original, n) => {
+    if (!/^[^\s@]+@[^\s@]+$/u.test(original)) return null;
+    while (taken.has(`mail${n}@example.com`)) n++;
+    taken.add(`mail${n}@example.com`);
+    return `mail${n}@example.com`;
+  };
 }
 
 /**
- * A made-up value for the n-th value of its type, unlike anything in `text`. null when
+ * Made-up values for one text, unlike anything in `text`, each other and those `given` before. null when
  * there is none to give, such as for a name not written in Hangul: then the value gets a placeholder.
  */
-export function standIn(type: string, original: string, n: number, others: readonly StandIn[], text: string): string | null {
-  const shown =
-    type === 'NAME' ? standInName(original, n, others, text)
-    : type === 'PHONE' ? standInPhone(original, n, text)
-    : type === 'EMAIL' ? standInEmail(original, n, text)
-    : null;
-  return shown !== null && !others.some((e) => e.shown === shown) ? shown : null;
+export function standInsFor(text: string, given: readonly StandIn[]): StandInGiver {
+  const kinds: Record<string, typeof namesFor> = { NAME: namesFor, PHONE: phonesFor, EMAIL: emailsFor };
+  const made: Record<string, ReturnType<typeof namesFor>> = {};
+  return (type, original, n) => {
+    const kind = kinds[type];
+    return kind ? (made[type] ??= kind(text, given))(original, n) : null;
+  };
 }
 
 /**
@@ -140,10 +181,10 @@ class Forms extends Map<string, string | null> {
 }
 
 /**
- * Where a text holds stand-ins, whole or shortened. A form that two people share, such as a surname when
+ * Finds stand-ins in texts, whole or shortened. A form that two people share, such as a surname when
  * there are more people than surnames, comes back with no value, as it cannot be told whose it is.
  */
-export function findStandIns(text: string, entries: readonly StandIn[]): StandInFound[] {
+export function standInFinder(entries: readonly StandIn[]): (text: string) => StandInFound[] {
   const [phones, emails, whole, givens, surnames] = [new Forms(), new Forms(), new Forms(), new Forms(), new Forms()];
   const broken = new Map<string, { surname: string; given: string }>();
   for (const { type, original, shown } of entries) {
@@ -160,30 +201,35 @@ export function findStandIns(text: string, entries: readonly StandIn[]): StandIn
       surnames.add(fake.surname, real.surname);
     }
   }
-  const found: StandInFound[] = [];
-  const look = (re: RegExp, forms: Forms, key: (m: RegExpExecArray) => string) => {
-    if (!forms.size) return;
-    for (const m of text.matchAll(re)) {
-      const form = key(m);
-      if (forms.has(form)) found.push({ start: m.index, end: m.index + m[0].length, value: forms.get(form)! });
-    }
-  };
   const any = (forms: Forms) => `(?:${[...forms.keys()].map(escapeRe).join('|')})`;
-  look(PHONE, phones, (m) => m[1]!);
-  look(EMAIL, emails, (m) => m[0].replaceAll('\\', '').toLowerCase());
   // Right after a word (담당김도윤), but not after one letter, which may be a surname of its own
-  look(new RegExp(`(?<!${NOT_BEFORE}[가-힣])${any(surnames)}(?:\\r\\n|\\s)?${any(givens)}`, 'gu'), whole, (m) => m[0].replace(/\s+/u, ''));
-  // A name over two lines stays on two: the line break may be one of a table or a list
-  for (const f of found) {
-    const written = text.slice(f.start, f.end);
-    const real = f.value !== null && /[\r\n\u2028\u2029]/u.test(written) ? broken.get(written.replace(/\s+/u, '')) : undefined;
-    if (real?.surname) f.value = real.surname + written.match(/\s+/u)![0] + real.given;
-  }
-  look(new RegExp(NOT_BEFORE + any(givens) + NAME_ENDS, 'gu'), givens, (m) => m[0]);
-  look(new RegExp(NOT_BEFORE + any(surnames) + TITLE_FOLLOWS, 'gu'), surnames, (m) => m[0]);
-  // Of two that overlap, the longer one: 김도윤 over 도윤
-  found.sort((a, b) => a.start - b.start || b.end - a.end);
-  let end = 0;
-  return found.filter((f) => f.start >= end && ((end = f.end), true));
-}
+  const wholeName = new RegExp(`(?<!${NOT_BEFORE}[가-힣])${any(surnames)}(?:\\r\\n|\\s)?${any(givens)}`, 'gu');
+  const givenName = new RegExp(NOT_BEFORE + any(givens) + NAME_ENDS, 'gu');
+  const surname = new RegExp(NOT_BEFORE + any(surnames) + TITLE_FOLLOWS, 'gu');
 
+  return (text) => {
+    const found: StandInFound[] = [];
+    const look = (re: RegExp, forms: Forms, key: (m: RegExpExecArray) => string) => {
+      if (!forms.size) return;
+      for (const m of text.matchAll(re)) {
+        const form = key(m);
+        if (forms.has(form)) found.push({ start: m.index, end: m.index + m[0].length, value: forms.get(form)! });
+      }
+    };
+    look(PHONE, phones, (m) => m[1]!);
+    look(EMAIL, emails, (m) => m[0].replaceAll('\\', '').toLowerCase());
+    look(wholeName, whole, (m) => m[0].replace(/\s+/u, ''));
+    // A name over two lines stays on two: the line break may be one of a table or a list
+    for (const f of found) {
+      const written = text.slice(f.start, f.end);
+      const real = f.value !== null && /[\r\n\u2028\u2029]/u.test(written) ? broken.get(written.replace(/\s+/u, '')) : undefined;
+      if (real?.surname) f.value = real.surname + written.match(/\s+/u)![0] + real.given;
+    }
+    look(givenName, givens, (m) => m[0]);
+    look(surname, surnames, (m) => m[0]);
+    // Of two that overlap, the longer one: 김도윤 over 도윤
+    found.sort((a, b) => a.start - b.start || b.end - a.end);
+    let end = 0;
+    return found.filter((f) => f.start >= end && ((end = f.end), true));
+  };
+}

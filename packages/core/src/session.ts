@@ -1,4 +1,4 @@
-import type { LanguagePack, Span, StandIn, StandInFound } from './types';
+import type { LanguagePack, Span, StandIn, StandInFound, StandInGiver } from './types';
 
 /** One value in the mapping: the n-th placeholder of its type */
 export interface Entry {
@@ -63,6 +63,12 @@ export class MaskSession {
   private readonly byValue = new Map<string, Entry>();
   /** Highest number given to each type */
   private readonly counters: Map<string, number>;
+  /**
+   * What restoring looks for. Made when first needed and again once the mapping has changed, as making them goes
+   * through every value: a table is restored cell by cell.
+   */
+  private finder: ((text: string) => StandInFound[]) | null = null;
+  private pattern: RegExp | null = null;
 
   /** `after` holds the numbers of an earlier mapping (`numbers`): new placeholders continue after them, so an old answer never gets a new value */
   constructor(
@@ -128,7 +134,7 @@ export class MaskSession {
     }
     if (clashes === 0) {
       for (const e of fresh) this.add(e);
-      for (const [e, shown] of named) e.shown = shown;
+      for (const [e, shown] of named) this.show(e, shown);
     }
     return { added: clashes ? 0 : fresh.length, clashes };
   }
@@ -153,7 +159,13 @@ export class MaskSession {
     this.byValue.set(`${type}\u0000${original}`, entry);
     for (const l of this.labelsOf(type)) if (!this.byKey.has(keyOf(l, n))) this.byKey.set(keyOf(l, n), entry);
     this.counters.set(type, Math.max(this.counters.get(type) ?? 0, n));
+    this.finder = this.pattern = null;
     return entry;
+  }
+
+  private show(e: Entry, shown: string): void {
+    e.shown = shown;
+    this.finder = null;
   }
 
   private tagOf(e: Entry): string {
@@ -167,8 +179,31 @@ export class MaskSession {
 
   /** Where a text holds made-up values of this mapping */
   standInsIn(text: string): StandInFound[] {
-    const named = this.named;
-    return named.length ? (this.pack.findStandIns?.(text, named) ?? []) : [];
+    if (!this.finder) {
+      const named = this.named;
+      this.finder = (named.length > 0 && this.pack.standInFinder?.(named)) || (() => []);
+    }
+    return this.finder(text);
+  }
+
+  /**
+   * Finds placeholders by every name of every type, also in the forms an AI rewrites them to (restorations).
+   * In any case: an AI may write [Name1] for [NAME1].
+   */
+  get placeholders(): RegExp {
+    if (!this.pattern) {
+      const types = new Set([...(this.pack.types ?? []), ...this.list.map((e) => e.type)]);
+      const labels = [...new Set([...types].flatMap((t) => this.labelsOf(t)))].sort((a, b) => b.length - a.length);
+      const names = labels.length ? labels.map(escapeRe).join('|') : '(?!)';
+      this.pattern = new RegExp(`\\\\?[\\[［【]\\s*(${names})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'giu');
+    }
+    return this.pattern;
+  }
+
+  /** What gives made-up values for a text, unlike anything in it or in this mapping. null while they are off. */
+  standInsFor(text: string): StandInGiver | null {
+    if (!this.standIns) return null;
+    return this.pack.standInsFor?.([text, ...this.list.map((e) => e.original)].join('\n'), this.named) ?? null;
   }
 
   /**
@@ -182,16 +217,16 @@ export class MaskSession {
   }
 
   /**
-   * What to write for a value: its placeholder, or its made-up value while standIns is on. `text` is
-   * the text it is written into, which a new made-up value must not be like. A new placeholder skips the numbers in `taken` (label + number, as
-   * placeholdersIn returns them) under any name of its type, so it never looks like one that is already
-   * in the text, in whatever language that one was written.
+   * What to write for a value: its placeholder, or its made-up value while standIns is on, which `give`
+   * (standInsFor) makes for the text it goes into. A new placeholder skips the numbers in `taken` (label +
+   * number, as placeholdersIn returns them) under any name of its type, so it never looks like one that is
+   * already in the text, in whatever language that one was written.
    */
-  tagFor(original: string, type: string, taken: ReadonlySet<string> = new Set(), text = ''): string {
+  tagFor(original: string, type: string, taken: ReadonlySet<string> = new Set(), give = this.standInsFor(original)): string {
     const entry = this.byValue.get(`${type}\u0000${original}`) ?? this.number(original, type, taken);
     if (this.standIns && !entry.shown) {
-      const shown = this.pack.standIn?.(type, original, entry.n, this.named, [text, ...this.list.map((e) => e.original)].join('\n'));
-      if (shown) entry.shown = shown;
+      const shown = give?.(type, original, entry.n);
+      if (shown) this.show(entry, shown);
     }
     return this.tagOf(entry);
   }
@@ -276,6 +311,7 @@ export interface MaskOptions {
  */
 export function mask(text: string, spans: readonly Span[], session: MaskSession, options: MaskOptions = {}): MaskResult {
   const taken = placeholdersIn(text);
+  const give = session.standInsFor(text);
   const sorted = session.notOwn(text, spans).sort((a, b) => a.start - b.start);
   let out = '';
   let pos = 0;
@@ -288,7 +324,7 @@ export function mask(text: string, spans: readonly Span[], session: MaskSession,
       // All of the value staying visible would mask nothing: then it is masked whole
       if (keep > 0 && keep < s.end - s.start) start += keep;
     }
-    const tag = session.tagFor(text.slice(start, s.end), s.type, taken, text);
+    const tag = session.tagFor(text.slice(start, s.end), s.type, taken, give);
     out += text.slice(pos, start) + tag;
     pos = s.end;
     used.push({ ...s, start, tag });
@@ -331,16 +367,9 @@ export interface Restoration {
 export function restorations(text: string, session: MaskSession): { found: Restoration[]; unknown: string[] } {
   const found: Restoration[] = [];
   const unknown: string[] = [];
-  const types = new Set([...(session.pack.types ?? []), ...session.entries.map((e) => e.type)]);
-  const labels = [...new Set([...types].flatMap((t) => session.labelsOf(t)))];
-  labels.sort((a, b) => b.length - a.length);
-  // Any case: an AI may write [Name1] for [NAME1]
-  const re = new RegExp(`\\\\?[\\[［【]\\s*(${labels.map(escapeRe).join('|')})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'giu');
   const places: StandInFound[] = session.standInsIn(text);
-  if (labels.length) {
-    for (const m of text.matchAll(re)) {
-      places.push({ start: m.index, end: m.index + m[0].length, value: session.lookup(m[1]!, Number(m[2]))?.original ?? null });
-    }
+  for (const m of text.matchAll(session.placeholders)) {
+    places.push({ start: m.index, end: m.index + m[0].length, value: session.lookup(m[1]!, Number(m[2]))?.original ?? null });
   }
   places.sort((a, b) => a.start - b.start);
   let pos = 0;

@@ -138,6 +138,42 @@ describe('stand-ins', () => {
     expect(restore(`${given} 씨`, s)).toEqual({ text: `${given} 씨`, restored: 0, unknown: [given] });
   });
 
+  it('gives two phones other last digits also when they are written differently, as those tell them apart', () => {
+    const s = session();
+    const phones = Array.from({ length: 1500 }, (_, i) => `${i % 2 ? '+82 10' : '010'}-${1000 + i}-1234`);
+    const source = phones.join('\n');
+    const { masked } = mask(source, spans(source, Object.fromEntries(phones.map((p) => [p, 'PHONE']))), s);
+    const made = s.entries.flatMap((e) => (e.shown ? [e.shown.slice(-4)] : []));
+    expect(made.length).toBeGreaterThan(1000);
+    expect(new Set(made).size).toBe(made.length);
+    expect(restore(masked, s).text).toBe(source);
+  });
+
+  it('masks a list of thousands of people in a moment', () => {
+    const [surnames, given] = ['김이박최정강조윤장임', '민서지현수영준하은도윤재성우진예채유경'];
+    const at = (start: number, value: string, type: string): Span => ({ start, end: start + value.length, type, source: 'rule', score: 1 });
+    let source = '';
+    const found: Span[] = [];
+    for (let i = 0; i < 3000; i++) {
+      const values = {
+        NAME: `${surnames[i % 10]}${given[Math.floor(i / 10) % 19]}${given[Math.floor(i / 190) % 19]}`,
+        PHONE: `010-${1000 + ((i * 7919) % 9000)}-${1000 + ((i * 5171) % 9000)}`,
+        EMAIL: `user${i}@naver.com`,
+      };
+      for (const [type, value] of Object.entries(values)) {
+        found.push(at(source.length, value, type));
+        source += `${value}\t`;
+      }
+      source += '\n';
+    }
+    const s = session();
+    const begun = performance.now();
+    const { masked } = mask(source, found, s);
+    // It took 26 seconds when every value searched the whole text again
+    expect(performance.now() - begun).toBeLessThan(3000);
+    expect(restore(masked, s).text).toBe(source);
+  });
+
   it('leaves its own names alone when a draft of the AI is masked once more, unless the user picks them', () => {
     const s = session();
     const { masked } = mask(text, spans(text, values), s);

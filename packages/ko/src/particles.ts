@@ -85,12 +85,17 @@ const WORDS = /^(?:로(?:그|봇|비|고|컬|켓|펌|드|션)|라(?:벨|인|디�
 
 const isBoundary = (ch: string | undefined) => ch === undefined || !/[\p{L}\p{N}]/u.test(ch);
 
-/** Length of a form of `p` that holds both choices at the start of `following`, or 0 */
-function hedgedLength(p: Pair, following: string): number {
+/** Each pair with the forms that hold both choices */
+const HEDGED = PAIRS.map((p) => {
   const { withFinal: a, withoutFinal: b } = p;
   const forms = [`${a}(${b})`, `${b}(${a})`, `(${a})${b}`, `(${b})${a}`];
   // (으)로, (이)라: the part only a final consonant needs, in brackets
   if (a.endsWith(b)) forms.push(`(${a.slice(0, -b.length)})${b}`);
+  return [p, forms] as const;
+});
+
+/** Length of a form of `p` that holds both choices at the start of `following`, or 0 */
+function hedgedLength(p: Pair, forms: readonly string[], following: string): number {
   for (const form of forms) {
     if (!following.startsWith(form)) continue;
     if (p.needsBoundary && !isBoundary(following[form.length])) continue;
@@ -110,8 +115,8 @@ export function adjustFollowing(restored: string, following: string): Replacemen
     sound === 'none' || (sound === 'rieul' && p.rieulTakesWithout) ? p.withoutFinal : p.withFinal;
   // Both forms at once, as the AI writes when it cannot tell the final sound: 을(를), 이(가), (으)로, (이)라.
   // Checked first, since 을(를) also starts with 을.
-  for (const p of PAIRS) {
-    const length = hedgedLength(p, following);
+  for (const [p, forms] of HEDGED) {
+    const length = hedgedLength(p, forms, following);
     if (length > 0) return { length, text: want(p) };
   }
   for (const p of PAIRS) {

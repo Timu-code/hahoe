@@ -110,6 +110,6 @@ Hahoe는 개인정보를 찾아 자리표시자로 가리고, AI 답변 속 자�
   그래서 한국어 팩은 `[이름1]`과 `[NAME1]`을 함께 받는다.
 - `MaskSession.fromMapping()`은 0.6 전까지 저장하던 `{ tag, original, type }` 배열도 읽는다.
 - 일부만 가릴 때 남길 앞부분은 언어 팩의 `visiblePart()`가 정한다(`packages/ko/src/partial.ts`).
-- 가명은 언어 팩의 `standIn()`이 고르고 `findStandIns()`가 찾는다(`packages/ko/src/stand-ins.ts`). 대응표 항목의 `shown`에 남는다.
+- 가명은 언어 팩의 `standInsFor()`가 고르고 `standInFinder()`가 찾는다(`packages/ko/src/stand-ins.ts`). 대응표 항목의 `shown`에 남는다.
 
 </details>

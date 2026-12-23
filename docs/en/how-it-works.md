@@ -117,7 +117,7 @@ The [privacy policy](https://timu-code.github.io/hahoe/privacy.html) (in Korean)
   That is why the Korean pack takes both `[이름1]` and `[NAME1]`.
 - `MaskSession.fromMapping()` also reads the `{ tag, original, type }` arrays saved before 0.6.
 - The part left visible when masking a part is decided by the language pack's `visiblePart()` (`packages/ko/src/partial.ts`).
-- Fake values are picked by the language pack's `standIn()` and found by `findStandIns()` (`packages/ko/src/stand-ins.ts`).\
+- Fake values are picked by the language pack's `standInsFor()` and found by `standInFinder()` (`packages/ko/src/stand-ins.ts`).\
   They are kept in the `shown` field of a mapping entry.
 
 </details>

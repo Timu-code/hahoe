@@ -14,8 +14,8 @@
  */
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
-import { findPlaceholders, type StandIn } from '@hahoe/core';
-import { findStandIns } from '@hahoe/ko/stand-ins';
+import { findPlaceholders } from '@hahoe/core';
+import { standInFinder } from '@hahoe/ko/stand-ins';
 import { SITE } from '@hahoe/texts';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
@@ -95,12 +95,12 @@ export default defineContentScript({
     const previewing = watchSwitch('pastePreview');
     window.addEventListener('keydown', previewKeys, true);
     /** Made-up values in the mapping, asked for when the user comes back to the page and after each paste, upload or message masked here */
-    let madeUp: StandIn[] = [];
+    let findMadeUp = standInFinder([]);
     let loadingMadeUp = Promise.resolve();
     const loadMadeUp = () => {
       if (orphaned()) return;
       loadingMadeUp = ask({ type: 'standIns' }).then(
-        (r) => void (madeUp = r.entries),
+        (r) => void (findMadeUp = standInFinder(r.entries)),
         (err: unknown) => console.warn('Could not get the made-up values', err),
       );
     };
@@ -108,9 +108,7 @@ export default defineContentScript({
     window.addEventListener('focus', loadMadeUp);
     /** What Hahoe wrote in a text: placeholders and made-up values, in order */
     const findWritten = (text: string): { start: number; end: number }[] => {
-      const places: { start: number; end: number }[] = findPlaceholders(text);
-      if (!madeUp.length) return places;
-      return [...places, ...findStandIns(text, madeUp)].sort((a, b) => a.start - b.start);
+      return [...findPlaceholders(text), ...findMadeUp(text)].sort((a, b) => a.start - b.start);
     };
     // Original values in a bubble over the page (lib/peek.ts). They come from the background script
     // one placeholder at a time, as a copy of that placeholder alone would be restored.

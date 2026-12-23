@@ -478,9 +478,12 @@ function drawMapping() {
   const stay = new Set(items);
   const settle = old.size <= MOST_GLIDING && placeOf(els.shelf) ? glide(old.values()) : () => {};
   for (const li of old.values()) if (!stay.has(li)) li.remove();
-  items.forEach((li, i) => {
-    if (els.shelf.children[i] !== li) els.shelf.insertBefore(li, els.shelf.children[i] ?? null);
-  });
+  // Walks along rather than asking for the i-th child, which is counted from the start again after each change
+  let at = els.shelf.firstElementChild;
+  for (const li of items) {
+    if (at === li) at = li.nextElementSibling;
+    else els.shelf.insertBefore(li, at);
+  }
   settle();
   els.mappingEmpty.hidden = els.shelf.childElementCount > 0;
   els.mappingHint.hidden = !els.shelf.querySelector('button');
@@ -536,11 +539,12 @@ function closeOn(keys: ReadonlySet<string>) {
 function toggle(s: Span) {
   const key = keyOf(scanned, s);
   const on = isOn(scanned, s);
-  const from = placeOf(on ? tileOf(key) : markOf(key));
+  // In a long text nothing flies: finding the two places has the browser lay out all of it twice
+  const from = isLong(scanned) ? null : placeOf(on ? tileOf(key) : markOf(key));
   overrides.set(key, !on);
   render();
   if (!on) closeOn(new Set([key]));
-  flyIn(on ? markOf(key) : tileOf(key), from, on ? -3 : 3);
+  if (from) flyIn(on ? markOf(key) : tileOf(key), from, on ? -3 : 3);
 }
 
 /** Shows the text with its values masked, in place of the box it was written in */

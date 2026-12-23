@@ -185,3 +185,19 @@ describe('restoreFile on files it cannot restore', () => {
     expect(await reason('a.docx', encode('PK\x03\x04 broken'))).toBe('broken');
   });
 });
+
+describe('restoreFile on a large table', () => {
+  it('takes a moment, not one search through the mapping for each cell', async () => {
+    const session = new MaskSession(ko);
+    session.standIns = true;
+    const tags = Array.from({ length: 1000 }, (_, i) => session.tagFor(`user${i}@naver.com`, 'EMAIL'));
+    const row = (i: number, value: string) => `${i},${value},메모,완료\n`;
+    const rows = Array.from({ length: 20000 }, (_, i) => i);
+    const begun = performance.now();
+    const file = await restoreFile({ name: 'a.csv', bytes: encode(rows.map((i) => row(i, tags[i % 1000]!)).join('')) }, session);
+    // It took 40 seconds when every cell went through the mapping again
+    expect(performance.now() - begun).toBeLessThan(5000);
+    // Without the byte order mark Excel needs
+    expect(new TextDecoder().decode(file.bytes)).toBe(rows.map((i) => row(i, `user${i % 1000}@naver.com`)).join(''));
+  });
+});

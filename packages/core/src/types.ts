@@ -31,6 +31,9 @@ export interface StandIn {
   shown: string;
 }
 
+/** A made-up value for the n-th value of its type, or null where there is none to give and a placeholder is written */
+export type StandInGiver = (type: string, original: string, n: number) => string | null;
+
 export interface StandInFound {
   start: number;
   end: number;
@@ -53,12 +56,13 @@ export interface LanguagePack {
    */
   visiblePart?(type: string, value: string): number;
   /**
-   * A made-up value to write for the n-th value of its type instead of a placeholder, or null for a
-   * placeholder. `text` holds everything it must not be like: the text it goes into and the values so far.
+   * Gives made-up values to write instead of placeholders, unlike each other and those in `given`. `text` holds
+   * everything they must not be like: the text they go into and the values of the mapping. It is made once for
+   * a text, as a long list asks for thousands.
    */
-  standIn?(type: string, original: string, n: number, others: readonly StandIn[], text: string): string | null;
-  /** Where a text holds the made-up values, also in the forms an AI rewrites them to. In order, without overlaps. */
-  findStandIns?(text: string, entries: readonly StandIn[]): StandInFound[];
+  standInsFor?(text: string, given: readonly StandIn[]): StandInGiver;
+  /** Finds these made-up values in texts, also in the forms an AI rewrites them to. In order, without overlaps. */
+  standInFinder?(entries: readonly StandIn[]): (text: string) => StandInFound[];
   /** Types masked by default */
   readonly defaultTypes: ReadonlySet<string>;
   /** Fix the text after a restored value so it stays grammatical (Korean particles, for example). null if nothing changes. */
