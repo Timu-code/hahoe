@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextLine } from '../src/ocr';
-import { apart, boxesOf, joinRows, maskedRows, rowsOf, spread } from '../src/page-text';
+import { apart, boxesOf, joinRows, maskedRows, rowsOf, spread, toGaps } from '../src/page-text';
 import { writePdf } from '../src/pdf-writer';
 
 /** A line of text 20 high whose characters are 10 wide each */
@@ -51,16 +51,53 @@ describe('spread', () => {
 });
 
 describe('boxesOf', () => {
-  it('covers the value and the spaces beside it, once for each row', () => {
+  it('covers the value alone, once for each row', () => {
     const page = joinRows([rowsOf([line('저는 김민수 입니다', 0, 0), line('서울', 0, 40)])]);
     const [box, ...rest] = boxesOf(page, span(page.text, '김민수', '[이름1]'));
     expect(rest).toHaveLength(0);
-    // The value is from 30 to 60, with a space on each side
-    expect(box!.x0).toBeLessThan(25);
-    expect(box!.x0).toBeGreaterThan(18);
-    expect(box!.x1).toBeGreaterThan(65);
-    expect(box!.x1).toBeLessThan(72);
+    expect(box).toMatchObject({ x0: 30, x1: 60 });
     expect(boxesOf(page, { start: page.text.indexOf('입니다'), end: page.text.length })).toHaveLength(2);
+  });
+});
+
+describe('toGaps', () => {
+  /** Dark characters on white, 200 by 20: each from the first column to the second, not taking it in. A row is mostly paper. */
+  const drawn = (strokes: [number, number][], { ink = 0, lines = [] as number[] } = {}) => {
+    const data = new Uint8ClampedArray(200 * 20 * 4).fill(255);
+    const set = (x: number, y: number) => data.fill(ink, (y * 200 + x) * 4, (y * 200 + x) * 4 + 3);
+    for (const [from, to] of strokes) for (let x = from; x < to; x++) for (let y = 4; y < 16; y++) if ((x + y) % 3 === 0) set(x, y);
+    for (const y of lines) for (let x = 0; x < 200; x++) set(x, y);
+    return { data, width: 200, height: 20 };
+  };
+  /** Characters 14 wide with 2 between: the value is the third to the fifth, from 48 to 96 */
+  const words = Array.from({ length: 8 }, (_, i): [number, number] => [i * 16 + 1, i * 16 + 15]);
+  const ends = (image: ReturnType<typeof drawn>, x0: number, x1: number, exact = false) => {
+    const box = toGaps(image, { x0, x1, y0: 0, y1: 20, exact });
+    return [box.x0, box.x1];
+  };
+
+  it('ends between the value and the characters written right beside it, also when the guess was a little off', () => {
+    for (const off of [-2, -1, 0, 1, 2]) {
+      const [x0, x1] = ends(drawn(words), 48 + off, 96 + off);
+      expect(x0).toBeGreaterThanOrEqual(47);
+      expect(x0).toBeLessThanOrEqual(49);
+      expect(x1).toBeGreaterThanOrEqual(95);
+      expect(x1).toBeLessThanOrEqual(97);
+    }
+  });
+
+  it('is not led further by a line under the text or around a cell', () => {
+    const [x0, x1] = ends(drawn(words, { lines: [2, 17] }), 49, 97);
+    expect(x0).toBeGreaterThanOrEqual(47);
+    expect(x1).toBeLessThanOrEqual(97);
+  });
+
+  it('finds the gaps in faint text too', () => {
+    expect(ends(drawn(words, { ink: 205 }), 51, 99)).toEqual(ends(drawn(words), 51, 99));
+  });
+
+  it('stays at an end that is known where the characters touch', () => {
+    expect(ends(drawn([[0, 160]]), 48, 96, true)).toEqual([48, 96]);
   });
 });
 

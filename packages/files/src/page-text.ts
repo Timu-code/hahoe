@@ -1,7 +1,7 @@
 /** The text of pages, with where each character of it is, so a value in the text can be painted over on the page */
 
 import type { MaskedSpan } from '@hahoe/core';
-import type { Box, Glyph, TextLine } from './ocr';
+import type { Box, Glyph, Pixels, TextLine } from './ocr';
 
 export type PageBox = Box & { page: number };
 /** Characters read together, left to right */
@@ -97,44 +97,81 @@ export function joinRows(pages: readonly Row[][]): PageText {
   return out;
 }
 
-/**
- * Room beside a painted value, as a part of its height, where the place of a character is a close guess.
- * Where it is exact there is none, as it would reach into the particle written right after the value.
- */
-const PAD = 0.06;
-
-/** Where a value is on the pages: one box for each row it runs over */
-export function boxesOf({ text, at, rows }: PageText, span: { start: number; end: number }): PageBox[] {
+/** Where a value is on the pages: one box for each row it runs over. `exact`: its ends are known, not guessed. */
+export function boxesOf({ at, rows }: PageText, span: { start: number; end: number }): (PageBox & { exact: boolean })[] {
   const boxes = new Map<number, PageBox & { exact: boolean }>();
-  // The spaces beside a value are painted too, as its first or last stroke may reach into them
-  const blank = (i: number) => at[i] !== undefined && /\s/.test(text[i]!);
-  const start = blank(span.start - 1) ? span.start - 1 : span.start;
-  const end = blank(span.end) ? span.end + 1 : span.end;
-  for (let i = start; i < end; i++) {
+  for (let i = span.start; i < span.end; i++) {
     const place = at[i];
     if (!place) continue;
     const { page, glyphs } = rows[place.row]!;
-    const { exact = false } = glyphs[place.glyph]!;
-    let g: Box = glyphs[place.glyph]!;
-    if (i < span.start || i >= span.end) {
-      // A wide gap, as between two columns, is not painted whole
-      const some = Math.min((g.x1 - g.x0) * 0.7, (g.y1 - g.y0) * 0.4);
-      g = i < span.start ? { ...g, x0: g.x1 - some } : { ...g, x1: g.x0 + some };
-    }
+    const g = glyphs[place.glyph]!;
     const box = boxes.get(place.row);
-    if (!box) boxes.set(place.row, { page, x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1, exact });
+    if (!box) boxes.set(place.row, { page, x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1, exact: !!g.exact });
     else {
-      box.exact &&= exact;
+      box.exact &&= !!g.exact;
       box.x0 = Math.min(box.x0, g.x0);
       box.y0 = Math.min(box.y0, g.y0);
       box.x1 = Math.max(box.x1, g.x1);
       box.y1 = Math.max(box.y1, g.y1);
     }
   }
-  return [...boxes.values()].map((b) => {
-    const pad = b.exact ? 0 : PAD * (b.y1 - b.y0);
-    return { page: b.page, x0: b.x0 - pad, y0: b.y0, x1: b.x1 + pad, y1: b.y1 };
-  });
+  return [...boxes.values()];
+}
+
+/** How far the end of a box is moved to find the gap between two characters, out of it and into it, as parts of its height */
+const REACH = { guessed: [0.3, 0.12], exact: [0.12, 0.06] } as const;
+/** How far it goes into a wide gap, as before a space, so the edge of a stroke is covered too */
+const PAD = 0.12;
+/** How much lighter or darker ink is than what is around it. Less in faint text: a part of its strongest ink. */
+const INK = 64;
+const FAINT = 0.4;
+
+/**
+ * The box of a value with each end moved to the nearest gap between characters, in or out: no stroke of the
+ * value shows beside it, and the character written right after it stays. `image` is the page, or its part from `left` and `top`.
+ */
+export function toGaps(image: Pixels, box: Box & { exact?: boolean }, left = 0, top = 0): Box {
+  // Text set from top to bottom has a box as tall as its line is long
+  const size = Math.min(box.y1 - box.y0, box.x1 - box.x0);
+  const from = Math.max(left, Math.floor(box.x0 - size));
+  const to = Math.min(left + image.width, Math.ceil(box.x1 + size));
+  const ink = new Float32Array(Math.max(0, to - from));
+  const row = new Float32Array(ink.length);
+  // Without the outermost rows, where the lines above and below may reach
+  const edge = 0.05 * (box.y1 - box.y0);
+  for (let y = Math.max(top, Math.floor(box.y0 + edge)); y < Math.min(top + image.height, Math.ceil(box.y1 - edge)); y++) {
+    for (let x = 0; x < row.length; x++) {
+      const at = ((y - top) * image.width + from - left + x) * 4;
+      row[x] = (image.data[at]! + image.data[at + 1]! * 2 + image.data[at + 2]!) / 4;
+    }
+    // What most of the row is made of is not ink: the paper, or a line drawn under the text or around a cell
+    const paper = row.slice().sort()[row.length >> 1]!;
+    row.forEach((light, x) => (ink[x] = Math.max(ink[x]!, Math.abs(light - paper))));
+  }
+  const least = Math.min(INK, FAINT * ink.reduce((a, b) => Math.max(a, b), 0));
+  const [out, into] = REACH[box.exact ? 'exact' : 'guessed'].map((part) => Math.round(part * size)) as [number, number];
+
+  /** Where the box ends on a side, going out by `step` */
+  const end = (guess: number, step: 1 | -1) => {
+    /** The column `k` steps out of the box, the first being 0 */
+    const free = (k: number) => {
+      const x = (step > 0 ? Math.floor(guess) + k : Math.ceil(guess) - 1 - k) - from;
+      return x >= 0 && x < ink.length && ink[x]! < least;
+    };
+    let best: { away: number; at: number } | undefined;
+    for (let k = -into; k <= out; k++) {
+      if (!free(k)) continue;
+      const start = k;
+      while (free(k)) k++;
+      const wide = k - start;
+      // A gap in the box may be one inside its last character, so one out of it is taken first
+      const away = start > 0 ? start : 1.5 * Math.max(0, 1 - k);
+      if (!best || away < best.away) best = { away, at: start + Math.min(wide, Math.max(1, wide / 2), PAD * size) };
+    }
+    if (!best) return guess + step * (box.exact ? 0 : PAD * size);
+    return step > 0 ? Math.floor(guess) + best.at : Math.ceil(guess) - best.at;
+  };
+  return { x0: end(box.x0, -1), y0: box.y0, x1: end(box.x1, 1), y1: box.y1 };
 }
 
 const holds = (box: Box, g: Box) => {

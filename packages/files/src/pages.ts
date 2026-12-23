@@ -14,7 +14,7 @@ import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import { MAX_FILE_BYTES, pagesType, UnreadableFile, type DocumentFile } from './documents';
 import { maskedName, maskedValues, scrubber, type MaskedFile } from './masked-file';
 import type { Box, Glyph, Pixels, TextLine } from './ocr';
-import { apart, boxesOf, joinRows, maskedRows, rowsOf, spread, type PageBox, type PageText, type Row } from './page-text';
+import { apart, boxesOf, joinRows, maskedRows, rowsOf, spread, toGaps, type PageBox, type PageText, type Row } from './page-text';
 import { byProgram, xmpLines } from './pdf-hidden';
 import { writePdf, type PicturePage } from './pdf-writer';
 
@@ -127,38 +127,6 @@ async function encoded(canvas: HTMLCanvasElement, type: string): Promise<Uint8Ar
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-/** How far an edge moves to find a gap, as a part of the height, and how much lighter or darker ink is than what is around it */
-const REACH = 0.5;
-const INK = 48;
-
-/** The box with its ends moved out to the next gap between characters, so no stroke of the value shows beside it */
-function toGaps(context: CanvasRenderingContext2D, box: PageBox): PageBox {
-  const height = box.y1 - box.y0;
-  const reach = Math.ceil(height * REACH);
-  const top = Math.max(0, Math.floor(box.y0));
-  const rows = Math.max(1, Math.min(context.canvas.height, Math.ceil(box.y1)) - top);
-  /** How far from `from` the first column without ink is, going by `step` */
-  const gap = (from: number, step: 1 | -1) => {
-    const left = step > 0 ? from : from - reach;
-    const { data } = context.getImageData(left, top, reach + 1, rows);
-    for (let i = 0; i <= reach; i++) {
-      const x = step > 0 ? i : reach - i;
-      let [low, high] = [255, 0];
-      for (let y = 0; y < rows; y++) {
-        const at = (y * (reach + 1) + x) * 4;
-        const light = (data[at]! + data[at + 1]! * 2 + data[at + 2]!) / 4;
-        low = Math.min(low, light);
-        high = Math.max(high, light);
-      }
-      if (high - low < INK) return i;
-    }
-    return reach;
-  };
-  const left = Math.floor(box.x0);
-  const right = Math.ceil(box.x1);
-  return { ...box, x0: left - gap(left, -1), x1: right + gap(right, 1) };
-}
-
 const COVER = '#e1e6fa';
 const LABEL = '#2a3158';
 
@@ -173,7 +141,15 @@ function paintOver(context: CanvasRenderingContext2D, page: number, found: PageT
     tag: span.tag,
     boxes: boxesOf(found, span)
       .filter((b) => b.page === page)
-      .map((b) => toGaps(context, b)),
+      .map((b) => {
+        // The value with room for its neighbours
+        const room = b.y1 - b.y0;
+        const left = Math.max(0, Math.floor(b.x0 - room));
+        const top = Math.max(0, Math.floor(b.y0));
+        const { width, height } = context.canvas;
+        const part = context.getImageData(left, top, Math.max(1, Math.min(width, Math.ceil(b.x1 + room)) - left), Math.max(1, Math.min(height, Math.ceil(b.y1)) - top));
+        return { page, ...toGaps(part, b, left, top) };
+      }),
   }));
   context.fillStyle = COVER;
   for (const { boxes } of places) boxes.forEach(fill);

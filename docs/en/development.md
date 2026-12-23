@@ -134,7 +134,8 @@ It is all in `packages/files/src/`.
   For a PDF its own text comes first.\
   Only lines that text does not cover, such as scans and form fields, are read from the picture of the page.\
   Lines are looked for on every page, so even a PDF of plain text takes about a second a page.
-- **Masking pictures and PDFs:** both ends of a painted value move out to the gap between characters, so no stroke of it is left.\
+- **Masking pictures and PDFs:** each end of a painted value moves to the nearest gap between characters (`toGaps` in `page-text.ts`).\
+  No stroke of the value is left, and a particle right after it is left uncovered where possible. Underlines and table lines are not taken for characters.\
   `pdf-writer.ts` writes a PDF anew. Each page is the painted picture with the masked text laid over it, invisible.\
   In the extension, the content script hands the file over in parts, and the offscreen document (`offscreen/pages.ts`) reads and paints it.
 - **Restoring:** files the AI made have no notes of places, so `restored-file.ts` goes through all of the XML.\
