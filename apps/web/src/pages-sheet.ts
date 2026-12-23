@@ -1,4 +1,4 @@
-/** The sheet that shows a picture or a PDF as it will be saved, where the user paints over what was missed */
+/** The sheet that shows a picture or a PDF as it will be saved, where the user paints over what was missed, by dragging or with the keyboard */
 import type { MaskedSpan } from '@hahoe/core';
 import type { PageBox, Pages } from '@hahoe/files/pages';
 import { PAGE } from '@hahoe/texts';
@@ -7,6 +7,19 @@ const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getEl
 
 /** A drag shorter than this, in pixels of the screen, is a click */
 const SHORTEST_DRAG = 5;
+/** How far an arrow key moves the box, or a side of it, in the same pixels */
+const STEP = 5;
+const ARROWS: Record<string, [x: number, y: number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+const inside = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
+const newMark = () => Object.assign(document.createElement('div'), { className: 'page-mark' });
 
 /** Shows the pages, adding to `painted` what the user paints. Answers whether to save. */
 export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted: PageBox[]): Promise<boolean> {
@@ -21,9 +34,16 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
   let page = 0;
   let canvas: HTMLCanvasElement | undefined;
   let drawing = 0;
+  /** The box put down with the keyboard, not painted yet */
+  let held: { mark: HTMLElement; box: Box } | undefined;
+  const drop = () => {
+    held?.mark.remove();
+    held = undefined;
+  };
 
   const draw = async () => {
     const mine = ++drawing;
+    drop();
     before.disabled = page === 0;
     after.disabled = page === pages.count - 1;
     byId('page-count').textContent = `${page + 1} / ${pages.count}`;
@@ -62,15 +82,26 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
       resolve(saving);
     });
 
+    /** A box around what to paint, in pixels of the page as it shows */
+    const place = (mark: HTMLElement, on: HTMLElement, { left, top, width, height }: Box) => {
+      Object.assign(mark.style, { left: `${left + on.offsetLeft}px`, top: `${top + on.offsetTop}px`, width: `${width}px`, height: `${height}px` });
+      view.append(mark);
+    };
+    const paint = (on: HTMLCanvasElement, { left, top, width, height }: Box) => {
+      const scale = on.width / on.getBoundingClientRect().width;
+      painted.push({ page, x0: left * scale, y0: top * scale, x1: (left + width) * scale, y1: (top + height) * scale });
+      void draw();
+    };
+
     listen(view, 'pointerdown', (e) => {
-      if (!canvas || e.target !== canvas || e.button !== 0) return;
+      if (!canvas || e.target !== canvas || e.button !== 0 || !e.isPrimary) return;
+      drop();
       const on = canvas;
-      const mark = Object.assign(document.createElement('div'), { className: 'page-mark' });
+      const mark = newMark();
       const frame = on.getBoundingClientRect();
-      const inside = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
-      const box = (to: PointerEvent) => {
+      const box = (to: PointerEvent): Box => {
         const [x, y] = [inside(to.clientX, frame.left, frame.right), inside(to.clientY, frame.top, frame.bottom)];
-        return { left: Math.min(x, e.clientX), top: Math.min(y, e.clientY), width: Math.abs(x - e.clientX), height: Math.abs(y - e.clientY) };
+        return { left: Math.min(x, e.clientX) - frame.left, top: Math.min(y, e.clientY) - frame.top, width: Math.abs(x - e.clientX), height: Math.abs(y - e.clientY) };
       };
       const drag = new AbortController();
       const stop = () => {
@@ -79,31 +110,57 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
       };
       on.setPointerCapture(e.pointerId);
       const during = { signal: AbortSignal.any([signal, drag.signal]) };
-      on.addEventListener(
-        'pointermove',
-        (to) => {
-          const { left, top, width, height } = box(to);
-          Object.assign(mark.style, { left: `${left - frame.left + on.offsetLeft}px`, top: `${top - frame.top + on.offsetTop}px`, width: `${width}px`, height: `${height}px` });
-          view.append(mark);
-        },
-        during,
-      );
-      // The browser took the drag for scrolling
-      on.addEventListener('pointercancel', stop, during);
+      on.addEventListener('pointermove', (to) => to.isPrimary && place(mark, on, box(to)), during);
+      // A second finger is there to zoom in
+      on.addEventListener('pointerdown', stop, during);
+      // The browser took the drag for scrolling or zooming
+      on.addEventListener('pointercancel', (to) => to.isPrimary && stop(), during);
       on.addEventListener(
         'pointerup',
         (to) => {
+          if (!to.isPrimary) return;
           stop();
-          const { left, top, width, height } = box(to);
-          if (Math.max(width, height) < SHORTEST_DRAG) return;
-          const scale = on.width / frame.width;
-          const [x0, y0] = [(left - frame.left) * scale, (top - frame.top) * scale];
-          painted.push({ page, x0, y0, x1: x0 + width * scale, y1: y0 + height * scale });
-          void draw();
+          const drawn = box(to);
+          if (Math.max(drawn.width, drawn.height) >= SHORTEST_DRAG) paint(on, drawn);
         },
         during,
       );
     });
+
+    // The same with the keyboard: Enter puts a box down and paints it, the arrow keys move it, and with Shift size it
+    listen(view, 'keydown', (e) => {
+      if (!canvas || e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return;
+      const { offsetWidth: w, offsetHeight: h } = canvas;
+      if (!held) {
+        if (e.key !== 'Enter' || e.repeat) return;
+        const [width, height] = [Math.min(96, w), Math.min(24, h)];
+        // In the middle of the part that shows
+        const left = inside(view.scrollLeft + (view.clientWidth - width) / 2 - canvas.offsetLeft, 0, w - width);
+        const top = inside(view.scrollTop + (view.clientHeight - height) / 2 - canvas.offsetTop, 0, h - height);
+        held = { mark: newMark(), box: { left, top, width, height } };
+      } else if (e.key === 'Enter') {
+        if (!e.repeat) paint(canvas, held.box);
+      } else if (e.key === 'Escape') {
+        drop();
+      } else {
+        const [x, y] = ARROWS[e.key] ?? [0, 0];
+        if (!x && !y) return;
+        const { box } = held;
+        if (e.shiftKey) {
+          box.width = inside(box.width + x * STEP, STEP, w - box.left);
+          box.height = inside(box.height + y * STEP, STEP, h - box.top);
+        } else {
+          box.left = inside(box.left + x * STEP, 0, w - box.width);
+          box.top = inside(box.top + y * STEP, 0, h - box.height);
+        }
+      }
+      e.preventDefault();
+      if (!held) return;
+      place(held.mark, canvas, held.box);
+      held.mark.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    // Left behind, it would look painted
+    listen(view, 'focusout', () => drop());
 
     byId('page-turn').hidden = pages.count === 1;
     draw().then(

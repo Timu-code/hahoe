@@ -1246,6 +1246,25 @@ test('masks a picture: reads it, shows it painted, and saves it with what the us
   await drag();
   await expect.poll(ink).toBe(0);
 
+
+  // So does a box put down, moved and sized with the keyboard. Escape takes the box away, not the sheet.
+  const view = page.locator('#page-view');
+  const box = page.locator('.page-mark');
+  await view.focus();
+  await page.keyboard.press('Enter');
+  await expect(box).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveCount(0);
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Enter');
+  for (const key of ['ArrowLeft', 'ArrowUp', 'Shift+ArrowRight', 'Shift+ArrowDown']) for (let i = 0; i < 160; i++) await page.keyboard.press(key);
+  expect(await ink()).toBeGreaterThan(100);
+  await page.keyboard.press('Enter');
+  await expect.poll(ink).toBe(0);
+  await expect(box).toHaveCount(0);
+  await page.click('#page-undo');
+  await expect.poll(ink).toBeGreaterThan(100);
+
   const download = page.waitForEvent('download');
   await page.click('#page-save');
   const file = await download;

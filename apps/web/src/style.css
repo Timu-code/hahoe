@@ -2450,13 +2450,39 @@ kbd {
   background: var(--tile);
 }
 
-/* A finger moving up or down scrolls, one moving sideways paints, as text runs */
+/* The keys are told while the page has keyboard focus, in the place of the hint */
+#pages-keys,
+#pages-sheet:has(.page-view:focus-visible) #pages-hint {
+  visibility: hidden;
+}
+
+#pages-sheet:has(.page-view:focus-visible) #pages-keys {
+  visibility: visible;
+}
+
+.on-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .on-touch {
+    display: inline;
+  }
+}
+
+@media (hover: none) {
+  #pages-keys {
+    display: none;
+  }
+}
+
+/* A finger moving up or down scrolls, one moving sideways paints, as text runs. Two zoom in on small letters. */
 .page-view canvas {
   display: block;
   max-width: 100%;
   margin: 0 auto;
   cursor: crosshair;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .page-mark {
