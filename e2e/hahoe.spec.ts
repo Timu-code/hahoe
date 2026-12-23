@@ -1,6 +1,8 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
+import { lockMapping, MaskSession } from '@hahoe/core';
 import { textFromFile } from '@hahoe/files';
+import { ko } from '@hahoe/ko';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../packages/files/test/make-documents';
 
@@ -743,6 +745,29 @@ test('masks a birth date in part once asked, and restores an answer that names i
   await expect(partial.getByRole('checkbox', { name: '생년월일은 태어난 해 남기기' })).not.toBeChecked();
 });
 
+test('writes made-up values once asked, and restores a name the AI shortened', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await maskText(page, '홍길동 고객님(010-1234-5678)이 오셨다. 홍길동은 단골이다.');
+  await expect(page.locator('#preview')).toHaveText('[이름1] 고객님([전화1])이 오셨다. [이름1]은 단골이다.');
+
+  await page.click('#open-settings');
+  const box = page.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox');
+  await box.check();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#preview')).toHaveText(/^([가-힣]{3}) 고객님\(010-0000-\d{4}\)이 오셨다\. \1은 단골이다\.$/);
+  const name = (await page.locator('#preview').innerText()).slice(0, 3);
+  await expect(page.locator('#shelf .tile').first()).toHaveText(`홍길동 ${name}`);
+
+  await page.click('#copy-masked');
+  await restoreText(page, `${name} 고객님께. ${name.slice(1)} 님은 단골이십니다. ${name[0]} 고객님, 고맙습니다. [이름1]`);
+  await expect(page.locator('#restored')).toHaveText('홍길동 고객님께. 길동 님은 단골이십니다. 홍 고객님, 고맙습니다. 홍길동');
+
+  await page.click('#open-settings');
+  await page.getByRole('button', { name: '기본값으로 되돌리기' }).click();
+  await expect(box).not.toBeChecked();
+});
+
 test('explains the detection status in a tooltip that Escape closes', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);
@@ -1268,6 +1293,58 @@ test('masks a PDF, with text it only shows, and leaves none of the values in the
   expect(text[1]).toMatch(/둘째 쪽 메모: \[전화\d\]/);
   expect(text.join('')).not.toMatch(/1234|345-|9876|example/);
   await pdf.loadingTask.destroy();
+});
+
+/** A mapping file with one phone number, and the made-up number it was given */
+async function mappingFile() {
+  const session = new MaskSession(ko);
+  session.standIns = true;
+  session.tagFor('010-1234-5678', 'PHONE');
+  const buffer = Buffer.from(await lockMapping(session.toMapping(), 'correct horse'));
+  return { file: { name: 'mapping.json', mimeType: 'application/json', buffer }, shown: session.entries[0]!.shown! };
+}
+
+test('takes made-up values for what the mapping has already', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await maskText(page, '번호 010-1234-5678');
+  await page.click('#copy-masked');
+  const { file, shown } = await mappingFile();
+  await page.locator('#import-mapping-file').setInputFiles(file);
+  await page.fill('#mapping-password', 'correct horse');
+  await page.click('#mapping-lock-yes');
+  await expect(page.locator('#mapping-file-note')).toHaveText('가져온 값이 모두 대응표에 있습니다.');
+  await restoreText(page, `${shown}로 연락하세요`);
+  await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하세요');
+});
+
+test('takes no mapping in once the page was started over', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  // Opening a file takes until the test lets it
+  await page.addInitScript(() => {
+    const slow = window as unknown as { letGo?: () => void };
+    const decrypt = SubtleCrypto.prototype.decrypt;
+    SubtleCrypto.prototype.decrypt = async function (...args) {
+      await new Promise<void>((go) => (slow.letGo = go));
+      return decrypt.apply(this, args);
+    };
+  });
+  await page.goto('/');
+  await maskText(page, '메일 minjun.kim@example.com');
+  await page.click('#copy-masked');
+  await page.locator('#import-mapping-file').setInputFiles((await mappingFile()).file);
+  await page.fill('#mapping-password', 'correct horse');
+  await page.click('#mapping-lock-yes');
+  await page.waitForFunction(() => 'letGo' in window);
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await expect(page.locator('#mapping-lock')).toBeHidden();
+  await page.evaluate(() => (window as unknown as { letGo(): void }).letGo());
+  await page.waitForTimeout(500);
+  await expect(page.locator('#shelf li')).toHaveCount(0);
+  await expect(page.locator('#mapping-file-note')).toHaveText('');
+  // The buttons work again
+  await expect(page.locator('#import-mapping')).toBeEnabled();
 });
 
 test('saves the mapping to a file locked with a password, and takes it back after starting over', async ({ page }, testInfo) => {

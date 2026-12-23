@@ -41,6 +41,8 @@ interface LocalData {
   enabledTypes: string[];
   /** Types masked in part only (PARTIAL_TYPES): an address down to its district, a birth date but its year */
   partialTypes: string[];
+  /** Made-up values instead of placeholders for names, phone numbers and e-mail addresses */
+  standIns: boolean;
 }
 
 const session = <K extends keyof SessionData>(key: K) =>
@@ -48,7 +50,12 @@ const session = <K extends keyof SessionData>(key: K) =>
 const local = <K extends keyof LocalData>(key: K) =>
   browser.storage.local.get(key) as Promise<Partial<Pick<LocalData, K>>>;
 
-export const getMapping = async () => MaskSession.fromMapping(ko, (await session('mapping')).mapping);
+export async function getMapping(): Promise<MaskSession> {
+  const [{ mapping }, standIns] = await Promise.all([session('mapping'), getSwitch('standIns')]);
+  const stored = MaskSession.fromMapping(ko, mapping);
+  stored.standIns = standIns;
+  return stored;
+}
 export const setMapping = (s: MaskSession) => browser.storage.session.set({ mapping: s.toMapping() } satisfies Partial<SessionData>);
 
 export const getKeepDictionary = async () => (await local('keepDictionary')).keepDictionary === true;
@@ -75,7 +82,7 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
 }
 
 /** On/off settings, and what each is until the user changes it */
-const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false, placeholderPeek: true, sendCheck: true };
+const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false, placeholderPeek: true, sendCheck: true, standIns: false };
 export type Switch = keyof typeof SWITCH_DEFAULTS;
 
 export const getSwitch = async (key: Switch) => (await local(key))[key] ?? SWITCH_DEFAULTS[key];
@@ -129,6 +136,7 @@ const SETTINGS: (keyof LocalData)[] = [
   'offSites',
   'enabledTypes',
   'partialTypes',
+  'standIns',
 ];
 
 export const resetSettings = () => browser.storage.local.remove(SETTINGS);

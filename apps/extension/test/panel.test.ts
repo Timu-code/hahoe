@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MaskSession, type Span } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
-import { keyOf, maskDraft, maskedNote, missedWord, modelStatus, restoreAnswer, segments, spanTitle, withWord, type Choices } from '../src/lib/panel';
+import { keyOf, maskDraft, maskedNote, mappingRows, missedWord, modelStatus, restoreAnswer, segments, spanTitle, withWord, type Choices } from '../src/lib/panel';
 
 const text = '김철수가 010-1234-5678로 연락했다. 김철수는 내일 온다.';
 const at = (value: string, type: string, from = 0): Span => {
@@ -49,6 +49,16 @@ describe('maskDraft', () => {
     expect(draft.spans.map((s) => s.tag)).toEqual(['[이름1]', '[전화1]', '[이름1]']);
     expect(draft.session.size).toBe(2);
     expect(committed.size).toBe(0);
+  });
+
+  it('writes made-up values once asked to, and lists them with the mapping', () => {
+    const draft = maskDraft(text, spans, { ...choices(), standIns: true }, new MaskSession(ko));
+    const [name, phone] = draft.session.entries.map((e) => e.tag);
+    expect(draft.masked).toBe(`${name}가 ${phone}로 연락했다. ${name}는 내일 온다.`);
+    expect(phone).toMatch(/^010-0000-\d{4}$/);
+    expect(mappingRows(draft.session, true).map((e) => e.tag)).toEqual([name, phone]);
+    expect(mappingRows(draft.session, false).map((e) => e.tag)).toEqual(['[이름1]', '[전화1]']);
+    expect(restoreAnswer(`${name!.slice(1)} 씨 번호는 ${phone}`, draft.session, draft.session).text).toBe('철수 씨 번호는 010-1234-5678');
   });
 
   it('gives no placeholder to a value that is turned off', () => {

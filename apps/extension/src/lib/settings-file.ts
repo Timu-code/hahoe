@@ -12,13 +12,14 @@ export interface SettingsValues {
   pastePreview?: boolean;
   placeholderPeek?: boolean;
   sendCheck?: boolean;
+  standIns?: boolean;
   offSites?: string[];
   enabledTypes?: string[];
   partialTypes?: string[];
   dictionary?: string;
 }
 
-const SWITCHES = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'pastePreview', 'placeholderPeek', 'sendCheck'] as const;
+const SWITCHES = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'pastePreview', 'placeholderPeek', 'sendCheck', 'standIns'] as const;
 
 /** Far larger than any file Hahoe writes, even with many words; a bigger file is not one of them */
 export const MAX_FILE_BYTES = 100_000;

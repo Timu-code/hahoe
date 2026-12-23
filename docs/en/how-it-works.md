@@ -52,6 +52,10 @@ A value that was found is then masked everywhere else in the text too, except fo
 - **Same value, same placeholder:** a name that appears many times is always `[이름1]`, so the AI knows it is the same person.
 - **Masking a part:** if you choose so in the settings, an address stays visible down to the city, county or district, and a date of birth keeps the year.\
   With `서울 마포구 [주소1]` or `1990년 [생년월일1]` the AI can still suit its answer to the area or the age.
+- **Made-up values:** if you choose so in the settings, names, phone numbers and email addresses are replaced with fake values instead of placeholders.\
+  With values like `김도윤`, `010-0000-1237` and `mail1@example.com`, the AI can write letters and documents more naturally.\
+  The fake name is picked so that its last syllable suits the same particles as the original, and names already in the text are not used.\
+  Names not written in Hangul are masked with placeholders.
 - **Files:** DOCX, HWPX and text files are saved as masked copies that keep their layout.\
   Places out of sight are emptied or removed: properties, comments, tracked changes, the preview of the first page and alt text.\
   Pictures and embedded objects inside a document are not masked and stay as they are.
@@ -68,6 +72,10 @@ A value that was found is then masked everywhere else in the text too, except fo
   The particle right after a placeholder is corrected for the original value.\
   `[이름1]이` → 김철수**가**, `[이메일1]로` → minjun.kim@example.com**으로**
 - **Rewritten placeholders:** `[이름 1]`, or `[NAME1]` in English, is still recognized.
+- **Rewritten fake names:** a name is still recognized when the AI writes only the given name, as in "도윤 씨", or only the surname, as in "김 고객님".\
+  If the fake names of two people overlap and it is unclear who is meant, the name is left as it is and Hahoe says so.\
+  A name the AI turned into an English name or a nickname cannot be restored.\
+  A real person who has exactly the same name as a fake one cannot be told apart.
 - **Files the AI made:** DOCX, XLSX, PPTX, HWPX, OpenDocument and text files are restored too.
 - **Sites that read the clipboard:** on a site you allowed to read the clipboard, the extension does not restore what you copy, and says so.\
   This is because such a site could read the original values from the clipboard.
@@ -98,7 +106,7 @@ The [privacy policy](https://timu-code.github.io/hahoe/privacy.html) (in Korean)
 <summary><b>Format</b>: kinds and numbers instead of placeholders</summary>
 
 ```
-{ format: "hahoe-mapping", version: 1, entries: [{ type, n, original }] }
+{ format: "hahoe-mapping", version: 1, entries: [{ type, n, original, shown? }] }
 ```
 
 - The language pack's `label()` gives the name used in a placeholder.\
@@ -106,5 +114,7 @@ The [privacy policy](https://timu-code.github.io/hahoe/privacy.html) (in Korean)
   That is why the Korean pack takes both `[이름1]` and `[NAME1]`.
 - `MaskSession.fromMapping()` also reads the `{ tag, original, type }` arrays saved before 0.6.
 - The part left visible when masking a part is decided by the language pack's `visiblePart()` (`packages/ko/src/partial.ts`).
+- Fake values are picked by the language pack's `standIn()` and found by `findStandIns()` (`packages/ko/src/stand-ins.ts`).\
+  They are kept in the `shown` field of a mapping entry.
 
 </details>

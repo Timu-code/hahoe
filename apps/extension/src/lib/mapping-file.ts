@@ -43,14 +43,14 @@ export const took = (added: number) => (added > 0 ? SHARED.imported(added) : SHA
 
 /**
  * The box's answer: an error to show in it, a next question, or a note once it is done.
- * save: hands over the locked file's name and text.
+ * save: hands over the locked file's name and text. Null: `stopped` meanwhile, as the user started over.
  */
 export async function answer(
   ask: LockAsk,
   password: string,
   again: string,
-  host: { mapping(): Mapping; adopt: Adopt; save(name: string, text: string): void },
-): Promise<{ error: string } | { next: LockAsk } | { done: string }> {
+  host: { mapping(): Mapping; adopt: Adopt; save(name: string, text: string): void; stopped(): boolean },
+): Promise<{ error: string } | { next: LockAsk } | { done: string } | null> {
   if (ask.do !== 'replace' && password.length < MIN_PASSWORD) return { error: SHARED.shortPassword(MIN_PASSWORD) };
   if (ask.do === 'save') {
     if (password !== again) return { error: SHARED.otherPassword };
@@ -64,6 +64,7 @@ export async function answer(
   } catch (err) {
     return { error: err instanceof LockedFileError && err.reason === 'wrong-password' ? SHARED.wrongPassword : NOT_A_FILE };
   }
+  if (host.stopped()) return null;
   const { added, clashes } = await host.adopt(data, false);
   return clashes > 0 ? { next: { do: 'replace', data, clashes } } : { done: took(added) };
 }

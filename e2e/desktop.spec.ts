@@ -388,6 +388,17 @@ test('leaves the whole of a value that is masked in part', async ({ page }) => {
   await expect(page.locator('#recent-text')).toHaveText('받는 곳: 서울특별시 마포구 월드컵로 12');
 });
 
+test('keeps writing made-up values after the program starts again, and restores them', async ({ page }) => {
+  await page.locator('#open-settings').click();
+  await page.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox').check();
+  await page.reload();
+  await expect.poll(async () => (await calls(page)).map(([c]) => c)).toContain('set_shortcuts');
+  const [paste] = await press(page, 'mask', '연락처 010-2222-3333');
+  const { text } = paste![1] as { text: string };
+  expect(text).toMatch(/^연락처 010-0000-\d{4}$/);
+  expect((await press(page, 'restore', text.replaceAll('-', ' ')))[0]).toEqual(['copy', expect.objectContaining({ text: '연락처 010-2222-3333' })]);
+});
+
 test('settings that make no sense leave the words masked', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('hahoe-options', '{"types":{"CUSTOM":false,"PHONE":"no"},"partial":7,"words":"새벽프로젝트"}'));
   await page.reload();

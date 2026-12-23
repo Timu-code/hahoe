@@ -1,6 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
+import { lockMapping, MaskSession } from '@hahoe/core';
 import { textFromFile } from '@hahoe/files';
+import { ko } from '@hahoe/ko';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
 import { box, expect, isWelcome, launchWithoutExtension, openPanel, openSettings, openStep, test, welcomePage } from './fixtures';
@@ -455,6 +457,53 @@ test('asks the browser to keep no copy of the text in its boxes', async ({ page,
   await openPanel(page, extensionId);
   await expect(page.locator('textarea')).toHaveCount(2);
   await expect(page.locator('textarea:not([autocomplete="off"])')).toHaveCount(0);
+});
+
+test('takes made-up values for what the mapping has already, and nothing once the user started over', async ({ page, extensionId }) => {
+  // Opening a file takes until the test lets it
+  await page.addInitScript(() => {
+    const slow = window as unknown as { letGo?: () => void };
+    const decrypt = SubtleCrypto.prototype.decrypt;
+    SubtleCrypto.prototype.decrypt = async function (...args) {
+      await new Promise<void>((go) => (slow.letGo = go));
+      return decrypt.apply(this, args);
+    };
+  });
+  const letGo = async () => {
+    await page.waitForFunction(() => 'letGo' in window);
+    await page.evaluate(() => (window as unknown as { letGo(): void }).letGo());
+  };
+  const session = new MaskSession(ko);
+  session.standIns = true;
+  session.tagFor('010-1234-5678', 'PHONE');
+  const file = { name: 'mapping.json', mimeType: 'application/json', buffer: Buffer.from(await lockMapping(session.toMapping(), 'correct horse')) };
+  await openPanel(page, extensionId);
+  await box(page, 'h-source').fill('번호 010-1234-5678');
+  await expect(box(page, 'h-masked')).toHaveText(/\[전화1\]/);
+  await page.getByRole('button', { name: '복사', exact: true }).first().click();
+  await openStep(page, '대응표');
+  await page.getByLabel('가져올 대응표 파일').setInputFiles(file);
+  await page.getByLabel('암호 (8자 이상)').fill('correct horse');
+  await page.getByRole('button', { name: '열기' }).click();
+  await letGo();
+  await expect(page.locator('.lock-actions .note')).toHaveText('가져온 값이 모두 대응표에 있습니다.');
+  await openStep(page, 'AI 답변');
+  await box(page, 'h-answer').fill(`${session.entries[0]!.shown}로 연락하세요`);
+  await expect(box(page, 'h-restored')).toHaveText('010-1234-5678로 연락하세요');
+
+  await openStep(page, '대응표');
+  await page.evaluate(() => delete (window as unknown as { letGo?: () => void }).letGo);
+  await page.getByLabel('가져올 대응표 파일').setInputFiles(file);
+  await page.getByLabel('암호 (8자 이상)').fill('correct horse');
+  await page.getByRole('button', { name: '열기' }).click();
+  await page.waitForFunction(() => 'letGo' in window);
+  await page.getByRole('button', { name: '새로 시작' }).click();
+  await page.getByRole('button', { name: '지우기' }).click();
+  await letGo();
+  await page.waitForTimeout(500);
+  await openStep(page, '대응표');
+  await expect(page.locator('.lock')).toHaveCount(0);
+  await expect(page.locator('.shelf')).toHaveCount(0);
 });
 
 test('saves the mapping to a file locked with a password, and takes it back after starting over', async ({ page, extensionId }, testInfo) => {

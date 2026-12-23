@@ -11,11 +11,12 @@ const NUMBERS_KEY = 'hahoe-numbers';
 interface Saved {
   types?: Record<string, boolean>;
   partial?: string[];
+  standIns?: boolean;
   words?: string;
 }
 
-/** Puts the choices kept on this PC into the sets. Returns the words, or null when they were not kept. */
-export function savedOptions(types: Set<string>, partial: Set<string>): string | null {
+/** Puts the choices kept on this PC into the sets. Returns the rest: the words are null when they were not kept. */
+export function savedOptions(types: Set<string>, partial: Set<string>): { words: string | null; standIns: boolean } {
   try {
     const saved = (JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? {}) as Saved;
     // Only what has a box in the settings: anything else could not be turned back
@@ -25,17 +26,17 @@ export function savedOptions(types: Set<string>, partial: Set<string>): string |
       else if (on === false) types.delete(type);
     }
     for (const type of PARTIAL_TYPES) if (saved.partial?.includes?.(type)) partial.add(type);
-    return typeof saved.words === 'string' ? saved.words : null;
+    return { words: typeof saved.words === 'string' ? saved.words : null, standIns: saved.standIns === true };
   } catch {
-    return null; // Broken or blocked storage: the defaults
+    return { words: null, standIns: false }; // Broken or blocked storage: the defaults
   }
 }
 
-export function keepOptions(types: ReadonlySet<string>, partial: ReadonlySet<string>, words: string | null): void {
+export function keepOptions(types: ReadonlySet<string>, partial: ReadonlySet<string>, standIns: boolean, words: string | null): void {
   const changed: Record<string, boolean> = {};
   for (const type of types) if (!DEFAULT_TYPES.has(type)) changed[type] = true;
   for (const type of DEFAULT_TYPES) if (!types.has(type)) changed[type] = false;
-  const saved: Saved = { types: changed, partial: [...partial], ...(words !== null && { words }) };
+  const saved: Saved = { types: changed, partial: [...partial], ...(standIns && { standIns }), ...(words !== null && { words }) };
   try {
     localStorage.setItem(KEY, JSON.stringify(saved));
   } catch {

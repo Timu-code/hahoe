@@ -22,6 +22,9 @@ export const SHARED = {
   restoredAnswer: '되돌린 답변',
   mapping: '대응표',
   partial: '일부만 가리기',
+  standIns: '가명으로 바꾸기',
+  standInsBox: '이름, 전화번호, 이메일을 [이름1] 대신 가짜\u00a0값으로 바꾸기',
+  standInsHint: 'AI가 편지나 문서를 더 자연스럽게 쓰는 데 도움이 됩니다. 예: [이름1] 대신 김도윤. AI가 이름을 영어나 별명으로 바꿔 쓰면 원래 이름으로 되돌리지\u00a0못합니다.',
   typesReset: '가릴 종류를 기본값으로 되돌렸습니다',
   thisBrowser: '이\u00a0브라우저',
 

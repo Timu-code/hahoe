@@ -179,7 +179,7 @@ let committed = desktop ? new MaskSession(ko, savedNumbers()) : MaskSession.from
 /** Mapping behind the masked text on screen: the fixed one and what this text adds */
 let pending = committed.clone();
 /** The buttons that save the mapping to a file and take it back */
-let mappingFile: { sync(): void } | undefined;
+let mappingFile: ReturnType<typeof setUpMappingFile> | undefined;
 
 /** The answer panel is a box to paste in, or shows the answer restored */
 let answering = true;
@@ -301,7 +301,7 @@ async function runDetection() {
   const text = els.source.value;
   setScanning(true);
   if (!editing && text !== scanned) drawPreview();
-  const found = await findSpans(text);
+  const found = committed.notOwn(text, await findSpans(text));
   if (id !== runId) return; // a newer scan has started, or the text has changed
   const settled = drawn === text && sameSpans(spans, found);
   // Values still on their way are not there yet, so they go on moving
@@ -366,6 +366,8 @@ function stepMark(root: Element, from: EventTarget | null, key: string): HTMLEle
 /** A placeholder as it is written, so selecting and copying it gives [이름1]; its brackets are coloured apart */
 function placeholder(tag: string): Node[] {
   const bracket = (text: string) => Object.assign(document.createElement('i'), { textContent: text });
+  // A made-up value has no brackets
+  if (!tag.startsWith('[')) return [document.createTextNode(tag)];
   return [bracket(tag.slice(0, 1)), document.createTextNode(tag.slice(1, -1)), bracket(tag.slice(-1))];
 }
 
@@ -590,12 +592,14 @@ const holdsPlaceholders = (text: string) => restorations(text, new MaskSession(k
 
 /**
  * Whether shared text is an AI answer. A text of the user's own may hold the same forms, such as [URL1] for a source:
- * with none of them in the mapping and personal data in the text, it is taken for one to mask.
+ * with none of them in the mapping and personal data in the text, it is taken for one to mask. So is one that has a
+ * made-up name of the mapping in it, which may as well be a real person.
  */
 async function isAnswer(text: string): Promise<boolean> {
-  if (!holdsPlaceholders(text)) return false;
-  if (restorations(text, committed).found.length > 0) return true;
-  const found = await detectAll(text, [dictionaryDetector(), rules]);
+  const marked = holdsPlaceholders(text);
+  if (!marked && committed.standInsIn(text).length === 0) return false;
+  if (marked && restorations(text, committed).found.length > 0) return true;
+  const found = committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules]));
   return !found.some((s) => enabledTypes.has(s.type));
 }
 
@@ -616,7 +620,7 @@ function drawRestored() {
       const between = answer.slice(pos, r.start);
       restoredText += between + r.text;
       if (!raw) {
-        const nodes = i < landed ? restoredParts(r) : waitingParts(answer.slice(r.start, r.end));
+        const nodes = i < landed ? restoredParts(r) : waitingParts(r.written, answer.slice(r.start + r.written.length, r.end));
         els.restored.append(between, ...nodes);
         if (i >= landed) returning.push({ nodes, value: r });
       }
@@ -654,9 +658,8 @@ function restoredParts(r: Restoration): Node[] {
 }
 
 /** A placeholder whose value has not come back yet, with the particle the AI wrote after it */
-function waitingParts(text: string): Node[] {
-  const end = text.search(/[\]］】]/) + 1;
-  return [Object.assign(document.createElement('b'), { textContent: text.slice(0, end) }), document.createTextNode(text.slice(end))];
+function waitingParts(written: string, particle: string): Node[] {
+  return [Object.assign(document.createElement('b'), { textContent: written }), document.createTextNode(particle)];
 }
 
 /** Shows the answer restored: each value rises from the mapping into its place */
@@ -717,6 +720,7 @@ function exampleAnswer(): string | null {
 
 /** Puts another mapping in the place of the fixed one, and keeps what outlasts the page */
 function setCommitted(session: MaskSession) {
+  session.standIns = standInsBox.checked;
   committed = session;
   if (desktop) keepNumbers(session.numbers);
   else saveMapping(session.toMapping());
@@ -823,6 +827,8 @@ els.addWord.addEventListener('click', () => {
 const keepWords = byId<HTMLInputElement>('keep-words');
 const typeBoxes = new Map<string, HTMLInputElement>();
 const partialBoxes = new Map<string, HTMLInputElement>();
+/** Made-up values instead of placeholders, off until the user turns it on */
+const standInsBox = Object.assign(document.createElement('input'), { type: 'checkbox' });
 
 /** A box per type that adds it to the set or takes it out */
 function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>, text: string) {
@@ -874,17 +880,26 @@ function buildTypeOptions() {
   hint.className = 'hint';
   hint.textContent = PARTIAL_HINT;
   partial.append(hint);
-  els.types.append(partial);
+  const box = document.createElement('label');
+  box.append(standInsBox, SHARED.standInsBox);
+  const standIns = typeGroup(SHARED.standIns, [box], true);
+  standIns.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: SHARED.standInsHint }));
+  standInsBox.addEventListener('change', () => {
+    committed.standIns = standInsBox.checked;
+    syncOptions();
+    render();
+  });
+  els.types.append(partial, standIns);
 }
 
 /** The closed options still say what they hold, and the way back to the defaults shows once they differ */
 function syncOptions() {
-  if (desktop) keepOptions(enabledTypes, partialTypes, keepWords.checked ? els.dictionary.value : null);
+  if (desktop) keepOptions(enabledTypes, partialTypes, standInsBox.checked, keepWords.checked ? els.dictionary.value : null);
   const on = [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
   const words = dictionaryWords().length;
   const masked = words ? PAGE.typesAndWords(on, words) : PAGE.types(on);
   els.optionsMeta.textContent = els.useModel.checked ? masked : PAGE.withoutModel(masked);
-  els.typesDefault.hidden = partialTypes.size === 0 && [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+  els.typesDefault.hidden = !standInsBox.checked && partialTypes.size === 0 && [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
   // Masking a type in part means nothing while it is not masked
   for (const [t, box] of partialBoxes) box.disabled = !enabledTypes.has(t);
 }
@@ -897,6 +912,7 @@ els.typesDefault.addEventListener('click', () => {
   }
   for (const box of partialBoxes.values()) box.checked = false;
   partialTypes.clear();
+  committed.standIns = standInsBox.checked = false;
   syncOptions();
   render();
   // The button hides itself, so focus goes back to the list it changed
@@ -985,7 +1001,7 @@ async function maskNext(text: string, settle: () => void, current: () => boolean
   // Failed before: once more, since the program cannot be refreshed. Without it nothing is pasted, unless the user turned it off.
   if (modelState === 'failed') await (modelLoading = loadModel());
   if (modelState === 'failed') throw new NoModel();
-  const found = await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]);
+  const found = committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]));
   if (!current()) throw new Error('Started over while the text was checked');
   const before = committed;
   const session = committed.clone();
@@ -1407,6 +1423,7 @@ let starts = 0;
 /** Starts over: the text, the mapping and the answer all go */
 function resetAll() {
   starts++;
+  mappingFile?.cancel();
   setOpened(null);
   setCommitted(new MaskSession(ko));
   overrides.clear();
@@ -1446,7 +1463,8 @@ mappingFile = setUpMappingFile({
   adopt(data) {
     const next = committed.clone();
     const result = next.adopt(data);
-    if (result.added > 0) {
+    // Nothing added can still be made-up names for values that are here
+    if (result.clashes === 0) {
       setCommitted(next);
       render();
     }
@@ -1497,7 +1515,8 @@ setUpSheet(byId<HTMLDialogElement>('settings-sheet'), byId('open-settings'));
 if (!app && !desktop) setUpScenes();
 offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
 if (desktop) {
-  const words = savedOptions(enabledTypes, partialTypes);
+  const { words, standIns } = savedOptions(enabledTypes, partialTypes);
+  committed.standIns = standInsBox.checked = standIns;
   els.dictionary.value = words ?? '';
   keepWords.checked = words !== null;
   keepWords.addEventListener('change', syncOptions);

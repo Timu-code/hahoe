@@ -3,7 +3,7 @@
  * TypeScript 7 cannot type-check .svelte files (svelte-check needs the TypeScript 5 API), so the
  * component only wires these functions to the screen.
  */
-import { mask, MaskSession, restorations, type MaskedSpan, type Source, type Span } from '@hahoe/core';
+import { mask, MaskSession, restorations, type MaskedSpan, type Source, type Span, type TaggedEntry } from '@hahoe/core';
 import { MAX_FILE_BYTES, restoreFile, UnreadableFile, type RestoredFile, type Unreadable } from '@hahoe/files';
 import { label } from '@hahoe/ko';
 import { PANEL, SHARED } from '@hahoe/texts';
@@ -21,6 +21,8 @@ export interface Choices {
   overrides: ReadonlyMap<string, boolean>;
   /** Types masked in part only */
   partial?: ReadonlySet<string>;
+  /** Made-up values instead of placeholders */
+  standIns?: boolean;
 }
 
 export const isOn = (text: string, s: Span, c: Choices) => c.overrides.get(keyOf(text, s)) ?? c.enabled.has(s.type);
@@ -69,8 +71,16 @@ export interface Draft {
  */
 export function maskDraft(text: string, spans: readonly Span[], c: Choices, committed: MaskSession): Draft {
   const session = committed.clone();
+  session.standIns = c.standIns === true;
   const chosen = spans.filter((s) => isOn(text, s, c));
   return { ...mask(text, chosen, session, { partial: c.partial }), session };
+}
+
+/** The stored mapping as the panel lists it, with what is written for each value now */
+export function mappingRows(committed: MaskSession, standIns: boolean): TaggedEntry[] {
+  const copy = committed.clone();
+  copy.standIns = standIns;
+  return copy.entries;
 }
 
 /** A run of the restored answer: plain text, or a value put back with the particle that had to change after it */

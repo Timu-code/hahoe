@@ -25,7 +25,8 @@ export function fileName(now = new Date()): string {
   return SHARED.mappingFile(`${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}${two(now.getMinutes())}`);
 }
 
-export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
+/** `cancel`: the page starts over, so a file being opened is not taken in after that */
+export function setUpMappingFile(host: MappingFileHost): { sync(): void; cancel(): void } {
   const els = {
     save: byId<HTMLButtonElement>('export-mapping'),
     open: byId<HTMLButtonElement>('import-mapping'),
@@ -145,9 +146,11 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
         try {
           data = await unlockMapping(now.text, password);
         } catch (err) {
+          if (asking !== now) return;
           if (err instanceof LockedFileError && err.reason === 'wrong-password') return fail(SHARED.wrongPassword);
           return fail(SHARED.notMapping);
         }
+        if (asking !== now) return;
         const { added, clashes } = host.adopt(data);
         if (clashes === 0) return took(added);
         ask({ do: 'replace', data });
@@ -162,6 +165,14 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void } {
     }
   });
 
+  function cancel() {
+    if (!asking || asking.do === 'save') return;
+    asking = null;
+    els.form.hidden = true;
+    els.password.value = '';
+    sync();
+  }
+
   sync();
-  return { sync };
+  return { sync, cancel };
 }

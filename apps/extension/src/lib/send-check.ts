@@ -40,6 +40,8 @@ export interface SendCheckOptions {
   send: string;
   /** Where the site edits a message already sent */
   edit: EditPlace;
+  /** Called once a message was masked, which may have added to the mapping */
+  masked(): void;
 }
 
 interface Send {
@@ -314,7 +316,7 @@ export function checkSends(options: SendCheckOptions): void {
     // Masking waits for the model, as a paste does
     const masking = setTimeout(() => notify(SITE.masking, 'info', 0, box), 300);
     const ms = limit(text, MASK_START);
-    const masked = await within(ms, ask({ type: 'paste', text, until: Date.now() + ms })).finally(() => {
+    const masked = await within(ms, ask({ type: 'paste', text, until: Date.now() + ms }).finally(options.masked)).finally(() => {
       clearTimeout(masking);
       dismiss(SITE.masking);
     });

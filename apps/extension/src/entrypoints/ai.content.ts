@@ -14,7 +14,8 @@
  */
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
-import { placeholdersIn } from '@hahoe/core';
+import { findPlaceholders, type StandIn } from '@hahoe/core';
+import { findStandIns } from '@hahoe/ko/stand-ins';
 import { SITE } from '@hahoe/texts';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { ask, PING } from '../lib/messages';
@@ -93,10 +94,29 @@ export default defineContentScript({
     /** Show masked pastes before they go in, if the user asked for it */
     const previewing = watchSwitch('pastePreview');
     window.addEventListener('keydown', previewKeys, true);
+    /** Made-up values in the mapping, asked for when the user comes back to the page and after each paste, upload or message masked here */
+    let madeUp: StandIn[] = [];
+    let loadingMadeUp = Promise.resolve();
+    const loadMadeUp = () => {
+      if (orphaned()) return;
+      loadingMadeUp = ask({ type: 'standIns' }).then(
+        (r) => void (madeUp = r.entries),
+        (err: unknown) => console.warn('Could not get the made-up values', err),
+      );
+    };
+    loadMadeUp();
+    window.addEventListener('focus', loadMadeUp);
+    /** What Hahoe wrote in a text: placeholders and made-up values, in order */
+    const findWritten = (text: string): { start: number; end: number }[] => {
+      const places: { start: number; end: number }[] = findPlaceholders(text);
+      if (!madeUp.length) return places;
+      return [...places, ...findStandIns(text, madeUp)].sort((a, b) => a.start - b.start);
+    };
     // Original values in a bubble over the page (lib/peek.ts). They come from the background script
     // one placeholder at a time, as a copy of that placeholder alone would be restored.
     const peeking = watchSwitch('placeholderPeek');
     watchPlaceholders({
+      find: findWritten,
       get on() {
         return peeking.on && siteOn.on && !orphaned();
       },
@@ -115,6 +135,7 @@ export default defineContentScript({
         },
         send: site.send,
         edit: site.edit,
+        masked: loadMadeUp,
       });
     }
     /** Counts copies, so a slow restore of an earlier copy never overwrites a later one */
@@ -400,7 +421,9 @@ export default defineContentScript({
     }
 
     async function restoreCopy(id: number, copied: Copied) {
-      if (!restoring.on || placeholdersIn(copied.text).size === 0) return;
+      if (!restoring.on) return;
+      await loadingMadeUp;
+      if (id !== copies || findWritten(copied.text).length === 0) return;
       if (orphaned()) {
         // The newer copy restores it
         if (!replaced) notify(SITE.copyUpdated, 'warn', 10_000);
@@ -446,6 +469,7 @@ export default defineContentScript({
       const slow = setTimeout(() => notify(MASKING, 'info', 0, editor), 300);
       try {
         const r = await ask({ type: 'paste', text });
+        loadMadeUp();
         clearTimeout(slow);
         if (previewing.on) {
           notBusy();
@@ -519,7 +543,7 @@ export default defineContentScript({
         try {
           upload = await maskUpload(
             files,
-            (text) => ask({ type: 'paste', text }),
+            (text) => ask({ type: 'paste', text }).finally(loadMadeUp),
             () => {
               downloading = true;
               notify(DOWNLOADING, 'info', 0, anchor);

@@ -7,7 +7,6 @@
  * measure it either: its width would tell how long the value is.
  * Only real pointer moves, clicks and key presses show it, so the page cannot call it up by itself.
  */
-import { findPlaceholders } from '@hahoe/core';
 import { FONT_FAMILY } from './toast';
 
 /** How long the pointer rests on a placeholder before its value shows, so passing over one shows nothing */
@@ -22,6 +21,8 @@ const GAP = 6;
 export interface PeekOptions {
   /** Whether values may show now: the setting, and Hahoe being on for this site */
   readonly on: boolean;
+  /** Where a text holds placeholders or made-up values */
+  find(text: string): { start: number; end: number }[];
   /** The original value of one placeholder, or null when the mapping does not have it */
   lookup(placeholder: string): Promise<string | null>;
 }
@@ -29,6 +30,7 @@ export interface PeekOptions {
 /** Where a bubble is about: the placeholder under the pointer, or a selection */
 type About = 'pointer' | 'selection';
 
+let find: PeekOptions['find'] = () => [];
 let bubble: HTMLDivElement | null = null;
 let shownFor: About | null = null;
 
@@ -113,7 +115,7 @@ function placeholderAt(x: number, y: number): { text: string; rect: DOMRect } | 
   const node = caret?.startContainer;
   if (!(node instanceof Text) || node.parentElement?.closest('hahoe-peek')) return null;
   const offset = caret!.startOffset;
-  const p = findPlaceholders(node.data).find((f) => f.start <= offset && offset <= f.end);
+  const p = find(node.data).find((f) => f.start <= offset && offset <= f.end);
   if (!p) return null;
   // The caret comes from the nearest text even when the point is past the end of a line
   const range = document.createRange();
@@ -151,7 +153,7 @@ const LAYOUT = [
  * text the page already has, and is gone before anything else runs.
  */
 function fieldSpots(field: Field): { text: string; rect: DOMRect }[] {
-  const found = findPlaceholders(field.value).slice(0, MAX_NODES);
+  const found = find(field.value).slice(0, MAX_NODES);
   if (found.length === 0) return [];
   const box = field.getBoundingClientRect();
   const css = getComputedStyle(field);
@@ -192,7 +194,7 @@ function spotsIn(field: Field): { text: string; rect: DOMRect }[] {
 function placeholderInField(x: number, y: number): { text: string; rect: DOMRect } | null {
   let el = document.elementFromPoint(x, y);
   for (let inner = el?.shadowRoot?.elementFromPoint(x, y); inner && inner !== el; inner = el?.shadowRoot?.elementFromPoint(x, y)) el = inner;
-  if (!isField(el) || !el.value.includes('[')) return null;
+  if (!isField(el) || !el.value) return null;
   return spotsIn(el).find(({ rect: r }) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) ?? null;
 }
 
@@ -203,7 +205,7 @@ function selectedPlaceholders(): { texts: string[]; rect: DOMRect } | null {
   if (isField(active)) {
     const { selectionStart: from, selectionEnd: to, value } = active;
     if (from === null || to === null || from === to) return null;
-    const touched = findPlaceholders(value).filter((p) => p.start < to && p.end > from);
+    const touched = find(value).filter((p) => p.start < to && p.end > from);
     const texts = touched.map((p) => value.slice(p.start, p.end));
     // The bubble goes by the first placeholder selected, or by the box when that is scrolled out of sight
     const first = touched[0] && spotsIn(active).find((s) => s.text === texts[0]);
@@ -227,7 +229,7 @@ function selectedPlaceholders(): { texts: string[]; rect: DOMRect } | null {
   for (const node of nodes) {
     const from = node === range.startContainer ? range.startOffset : 0;
     const to = node === range.endContainer ? range.endOffset : node.data.length;
-    for (const p of findPlaceholders(node.data)) if (p.start < to && p.end > from) texts.add(node.data.slice(p.start, p.end));
+    for (const p of find(node.data)) if (p.start < to && p.end > from) texts.add(node.data.slice(p.start, p.end));
     if (texts.size > MAX_SELECTED) break;
   }
   return { texts: [...texts], rect: range.getBoundingClientRect() };
@@ -235,6 +237,7 @@ function selectedPlaceholders(): { texts: string[]; rect: DOMRect } | null {
 
 /** Show original values on this page as the pointer and the selection call for them. */
 export function watchPlaceholders(options: PeekOptions): void {
+  find = options.find;
   /** The placeholder under the pointer, as its text and place, so moving within it changes nothing */
   let under: string | null = null;
   let rest: ReturnType<typeof setTimeout> | undefined;

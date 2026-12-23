@@ -28,6 +28,7 @@
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   /** Types masked in part only */
   const partial = new SvelteSet<string>();
+  let standIns = $state(false);
   let dictionary = $state('');
   let keepDictionary = $state(false);
   let wordsBox = $state<HTMLInputElement>();
@@ -39,7 +40,7 @@
   /** What came of the last import */
   let fileNote = $state<{ text: string; warn: boolean }>();
 
-  const typesAreDefault = $derived(partial.size === 0 && SHOWN_TYPES.every((t) => enabled.has(t) === DEFAULT_TYPES.has(t)));
+  const typesAreDefault = $derived(!standIns && partial.size === 0 && SHOWN_TYPES.every((t) => enabled.has(t) === DEFAULT_TYPES.has(t)));
 
   /** Writes started here and not finished. Storage passes through in-between states meanwhile. */
   let writing = 0;
@@ -47,7 +48,7 @@
 
   async function load() {
     const id = ++loads;
-    const [off, mask, restore, notices, preview, peek, check, model, types, partly, words, keep] = await Promise.all([
+    const [off, mask, restore, notices, preview, peek, check, model, types, partly, madeUp, words, keep] = await Promise.all([
       store.getOffSites(),
       store.getSwitch('autoMask'),
       store.getSwitch('autoRestore'),
@@ -58,6 +59,7 @@
       store.getSwitch('useModel'),
       store.getEnabledTypes(),
       store.getPartialTypes(),
+      store.getSwitch('standIns'),
       store.getDictionary(),
       store.getKeepDictionary(),
     ]);
@@ -76,6 +78,7 @@
     for (const t of types) enabled.add(t);
     partial.clear();
     for (const t of partly) partial.add(t);
+    standIns = madeUp;
     // While the words are typed, each stored keystroke comes back here; an older one must not undo a newer one
     if (document.activeElement !== wordsBox) dictionary = words;
     keepDictionary = keep;
@@ -104,6 +107,11 @@
     void save(store.setPartialTypes(partial));
   }
 
+  function setStandIns(on: boolean) {
+    standIns = on;
+    void save(store.setSwitch('standIns', on));
+  }
+
   /** Cleared first, so the same message is read again */
   function announce(message: string) {
     announcement = '';
@@ -113,6 +121,7 @@
   async function resetTypes() {
     for (const t of SHOWN_TYPES) setType(t, DEFAULT_TYPES.has(t));
     for (const t of PARTIAL_TYPES) setPartial(t, false);
+    setStandIns(false);
     announce(SHARED.typesReset);
     // The button hides itself, so focus goes back to the list it changed
     await tick();
@@ -292,6 +301,15 @@
         {/each}
       </div>
       <p class="hint">{PARTIAL_HINT}</p>
+    </fieldset>
+    <fieldset class="type-group">
+      <legend>{SHARED.standIns}</legend>
+      <div class="type-grid wide">
+        <label>
+          <input type="checkbox" checked={standIns} onchange={(e) => setStandIns(e.currentTarget.checked)} />{SHARED.standInsBox}
+        </label>
+      </div>
+      <p class="hint">{SHARED.standInsHint}</p>
     </fieldset>
   </div>
   {#if !typesAreDefault}

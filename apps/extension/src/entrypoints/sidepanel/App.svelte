@@ -15,6 +15,7 @@
     COPY_CONFLICT,
     isOn,
     keyOf,
+    mappingRows,
     maskDraft,
     maskedNote,
     missedWord,
@@ -95,12 +96,13 @@
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   const overrides = new SvelteMap<string, boolean>();
   const partial = new SvelteSet<string>();
+  let standIns = $state(false);
   /** The stored mapping, shared with paste masking on AI sites */
   let committed = $state.raw(new MaskSession(ko));
   /** The last change added values to it */
   let grew = $state(false);
 
-  const draft = $derived(maskDraft(scanned, spans, { enabled, overrides, partial }, committed));
+  const draft = $derived(maskDraft(scanned, spans, { enabled, overrides, partial, standIns }, committed));
   /** Nothing is shown of a text that is still to be scanned, so it cannot be copied before it is masked */
   const current = $derived(source === scanned);
   const segs = $derived(current ? segments(scanned, spans, draft.spans) : []);
@@ -263,6 +265,11 @@
   /** Starts over, as on the web page: the text, the mapping and the answer all go */
   async function reset() {
     confirmingReset = false;
+    // A mapping file being opened is not taken in after this
+    if (locking && locking.do !== 'save') {
+      locking = null;
+      lockPassword = lockError = '';
+    }
     // The text first, so nothing is left to copy, which would put its values in the mapping again
     overrides.clear();
     setSource('');
@@ -321,9 +328,11 @@
     e.preventDefault();
     if (!locking || lockBusy) return;
     lockBusy = true;
+    const asked = locking;
     try {
-      const r = await lockFile.answer(locking, lockPassword, lockAgain, {
+      const r = await lockFile.answer(asked, lockPassword, lockAgain, {
         mapping: () => committed.toMapping(),
+        stopped: () => locking !== asked,
         adopt: (mapping, replace) => ask({ type: 'adopt', mapping, replace }),
         save(name, text) {
           const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -334,11 +343,12 @@
           setTimeout(() => URL.revokeObjectURL(url), 10_000);
         },
       });
+      if (!r || locking !== asked) return;
       if ('error' in r) lockError = r.error;
       else if ('next' in r) askLock(r.next);
       else {
         // Starting over with the file also clears the text, as 새로 시작 does
-        if (locking.do === 'replace') {
+        if (asked.do === 'replace') {
           overrides.clear();
           setSource('');
           scanned = '';
@@ -382,12 +392,13 @@
   let choiceLoads = 0;
   async function loadChoices() {
     const id = ++choiceLoads;
-    const [words, types, restore, off, partly] = await Promise.all([
+    const [words, types, restore, off, partly, madeUp] = await Promise.all([
       store.getDictionary(),
       store.getEnabledTypes(),
       store.getSwitch('autoRestore'),
       store.getOffSites(),
       store.getPartialTypes(),
+      store.getSwitch('standIns'),
     ]);
     if (id !== choiceLoads) return; // a later load has started
     autoRestore = restore;
@@ -401,6 +412,7 @@
     enabled.add('CUSTOM');
     partial.clear();
     for (const t of partly) partial.add(t);
+    standIns = madeUp;
     if (wordsChanged && source.trim()) onEdit();
   }
 
@@ -591,7 +603,7 @@
                 e.preventDefault();
                 next.focus();
               }
-            }}>{#if seg.on}<i>{seg.text.slice(0, 1)}</i>{seg.text.slice(1, -1)}<i>{seg.text.slice(-1)}</i>{:else}{seg.text}{/if}</mark
+            }}>{#if seg.on && seg.text.startsWith('[')}<i>{seg.text.slice(0, 1)}</i>{seg.text.slice(1, -1)}<i>{seg.text.slice(-1)}</i>{:else}{seg.text}{/if}</mark
           >{/if}{/each}</div>
       <p class="note" data-warn={note.warn || conflict || notCopied === 'masked'}>{notCopied === 'masked' ? `${COPY_FAILED} ` : ''}{conflict ? COPY_CONFLICT : notCopied === 'masked' && !note.warn ? '' : note.text}</p>
       {#if spans.length}
@@ -649,7 +661,7 @@
       {/if}
       {#if committed.size > 0}
         <ul class="shelf">
-          {#each committed.entries as e (e.tag)}
+          {#each mappingRows(committed, standIns) as e (e.tag)}
             <li class="tile"><span>{e.original}</span> <small>{e.tag}</small></li>
           {/each}
         </ul>

@@ -8,7 +8,7 @@
  * - The side panel and the content scripts on AI sites talk to the background script.
  */
 import { browser, type Browser } from 'wxt/browser';
-import type { MaskedSpan, Span } from '@hahoe/core';
+import type { MaskedSpan, Span, StandIn } from '@hahoe/core';
 import type { Unreadable } from '@hahoe/files';
 import type { ModelState } from './panel';
 
@@ -77,6 +77,11 @@ export interface Requests {
     req: { type: 'restore'; text: string; html?: string };
     res: { text: string; html?: string; restored: number; unknown: number };
   };
+  /**
+   * The made-up values in the mapping, without what they stand for, so that a site's page can tell which
+   * text to ask about. The page's own scripts do not see them here, and have them in the chat anyway.
+   */
+  standIns: { req: { type: 'standIns' }; res: { entries: StandIn[] } };
   /** Read and paint an uploaded picture or PDF (offscreen/pages.ts) */
   pages: { req: { type: 'pages'; id: string; step: PagesStep }; res: PagesAnswer };
   /** Mask text with the chosen spans and add its placeholders to the stored mapping */
@@ -96,7 +101,7 @@ export const PING = 'hahoe-ping';
  * The only requests content scripts on AI sites may send. They never get the mapping itself, only the
  * restored form of text the user copied.
  */
-export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste', 'check', 'restore', 'pages']);
+export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste', 'check', 'restore', 'standIns', 'pages']);
 
 /** Requests from the background script to the offscreen document */
 export type OffscreenRequest =
@@ -127,6 +132,8 @@ const failed = (res: unknown): res is Failure => typeof res === 'object' && res 
 export async function ask<K extends keyof Requests>(req: Requests[K]['req'] & { type: K }): Promise<Requests[K]['res']> {
   const res: unknown = await browser.runtime.sendMessage(req);
   if (failed(res)) throw new Error(res.error);
+  // Chrome can run a background script from before an update next to the new scripts of a page. It does not know every request.
+  if (res === undefined) throw new Error(`The background script does not know "${req.type}". Reload the extension.`);
   return res as Requests[K]['res'];
 }
 

@@ -16,7 +16,7 @@ const OFFSCREEN = 'offscreen.html';
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
 const CLIPBOARD_SCRIPT = '/content-scripts/ai-clipboard.js' satisfies PublicPath;
 /** Every kind of request, as a record so that the type check misses none */
-const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, paste: 0, check: 0, restore: 0, commit: 0, reset: 0, pages: 0, adopt: 0 } satisfies Record<keyof Requests, 0>));
+const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, paste: 0, check: 0, restore: 0, standIns: 0, commit: 0, reset: 0, pages: 0, adopt: 0 } satisfies Record<keyof Requests, 0>));
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -119,8 +119,8 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
   switch (req.type) {
     case 'warmup':
       return viaOffscreen<Requests['warmup']['res']>({ target: 'offscreen', type: 'status' });
-    case 'detect':
-      return viaOffscreen<Requests['detect']['res']>({
+    case 'detect': {
+      const r = await viaOffscreen<Requests['detect']['res']>({
         target: 'offscreen',
         type: 'detect',
         text: req.text,
@@ -128,6 +128,8 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         channel: `panel:${req.channel}`,
         waitForModel: false,
       });
+      return { ...r, spans: r.spans && (await store.getMapping()).notOwn(req.text, r.spans) };
+    }
     case 'paste': {
       const [dictionary, types] = await Promise.all([store.getDictionary(), store.getEnabledTypes()]);
       const found = await viaOffscreen<Requests['detect']['res']>({
@@ -139,7 +141,7 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         channel: `paste:${crypto.randomUUID()}`,
         waitForModel: true,
       });
-      const spans = (found.spans ?? []).filter((s) => types.has(s.type));
+      const spans = (await store.getMapping()).notOwn(req.text, found.spans ?? []).filter((s) => types.has(s.type));
       return { ...(await commit(req.text, spans, req.until)), count: spans.length, model: found.model };
     }
     case 'check': {
@@ -155,8 +157,12 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
       if (!found.spans) return found;
       // What was masked before is in the text as placeholders, which are not personal data
       const held = findPlaceholders(req.text);
-      const spans = found.spans.filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
+      const spans = (await store.getMapping()).notOwn(req.text, found.spans).filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
       return { spans, model: found.model };
+    }
+    case 'standIns': {
+      const { entries } = await store.getMapping();
+      return { entries: entries.flatMap(({ type, shown }) => (shown ? [{ type, original: shown, shown }] : [])) };
     }
     case 'pages':
       return viaOffscreen<PagesAnswer>({ target: 'offscreen', type: 'pages', id: req.id, step: req.step });
@@ -182,7 +188,8 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         }
         const session = await store.getMapping();
         const r = session.adopt(req.mapping);
-        if (r.added > 0) await store.setMapping(session);
+        // Nothing added can still be made-up names for values that are here
+        if (r.clashes === 0) await store.setMapping(session);
         return r;
       });
   }
