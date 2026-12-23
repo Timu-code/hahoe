@@ -7,6 +7,7 @@
  * measure it either: its width would tell how long the value is.
  * Only real pointer moves, clicks and key presses show it, so the page cannot call it up by itself.
  */
+import { TEXT_INPUTS } from './paste';
 import { FONT_FAMILY } from './toast';
 
 /** How long the pointer rests on a placeholder before its value shows, so passing over one shows nothing */
@@ -130,7 +131,6 @@ function placeholderAt(x: number, y: number): { text: string; rect: DOMRect } | 
 type Field = HTMLTextAreaElement | HTMLInputElement;
 
 /** Input types that hold a line of text */
-const TEXT_INPUTS = new Set(['text', 'search', 'url', 'email', 'tel']);
 
 const isField = (el: Element | null): el is Field =>
   el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && TEXT_INPUTS.has(el.type));

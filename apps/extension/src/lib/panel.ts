@@ -3,16 +3,13 @@
  * TypeScript 7 cannot type-check .svelte files (svelte-check needs the TypeScript 5 API), so the
  * component only wires these functions to the screen.
  */
-import { mask, MaskSession, restorations, type MaskedSpan, type Source, type Span, type TaggedEntry } from '@hahoe/core';
-import { MAX_FILE_BYTES, restoreFile, UnreadableFile, type RestoredFile, type Unreadable } from '@hahoe/files';
+import { mask, MaskSession, restorations, type MaskedSpan, type Span, type TaggedEntry } from '@hahoe/core';
 import { label } from '@hahoe/ko';
 import { PANEL, SHARED } from '@hahoe/texts';
+import { keyOf } from '../../../web/src/marks';
 
 /** off: the user turned the model off in the settings, so only the rules run */
 export type ModelState = 'loading' | 'ready' | 'failed' | 'off';
-
-/** Choices are keyed by type and value, so the same value flips everywhere at once. */
-export const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
 
 export interface Choices {
   /** Types masked by default */
@@ -138,65 +135,6 @@ export function missedWord(selected: string, text: string, spans: readonly Span[
 export const withWord = (dictionary: string, word: string): string =>
   [...dictionary.split(/[,，\n]/).map((w) => w.trim()).filter(Boolean), word].join(', ');
 
-/** Why a file the AI made could not be restored */
-const UNRESTORABLE: Record<Unreadable, string> = {
-  pdf: SHARED.restorePdf,
-  hwp: SHARED.restoreHwp,
-  doc: SHARED.restoreDoc,
-  broken: SHARED.unreadable,
-  'too-big': PANEL.tooBig(MAX_FILE_BYTES / 1024 / 1024),
-  unknown: SHARED.restoreTypes,
-};
-
-/**
- * A copy of a file the AI made, with the values of the mapping back in place of its placeholders, and
- * the note that says how that went. file is there only when something was restored. Like the answer
- * box, it uses the draft mapping before the first copy.
- */
-export async function restoreAiFile(
-  file: File,
-  committed: MaskSession,
-  draft: MaskSession,
-): Promise<{ note: string; warn: boolean; file?: RestoredFile }> {
-  const session = committed.size > 0 ? committed : draft;
-  try {
-    if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
-    if (session.size === 0) return { note: SHARED.emptyMapping, warn: true };
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const restored = await restoreFile({ name: file.name, type: file.type, bytes }, session);
-    const unknown = restored.unknown.length ? ' ' + SHARED.leftAsIs(restored.unknown.join(' ')) : '';
-    if (!restored.restored) return { note: SHARED.fileNothing(file.name, unknown), warn: true };
-    return { note: SHARED.fileRestored(file.name, restored.restored, unknown), warn: unknown !== '', file: restored };
-  } catch (err) {
-    if (!(err instanceof UnreadableFile)) console.error(err);
-    return { note: UNRESTORABLE[err instanceof UnreadableFile ? err.reason : 'broken'], warn: true };
-  }
-}
-
-/** Save a file to the downloads, as a link with the download attribute does */
-export function saveFile(file: { name: string; type: string; bytes: Uint8Array<ArrayBuffer> }): void {
-  const url = URL.createObjectURL(new Blob([file.bytes], { type: file.type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.hidden = true;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
-/** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
-export function spanTitle(value: string, kind: string, source: Source, score: number, on: boolean): string {
-  const how =
-    source === 'model'
-      ? SHARED.byModel(Math.round(score * 100))
-      : source === 'rule'
-        ? SHARED.byRule
-        : SHARED.byAlways;
-  return SHARED.spanTitle(value, kind, how, on);
-}
-
 /** The status at the top of the panel: what is going on in a few words, and in its tip what that means for finding */
 export function modelStatus(model: ModelState): { title: string; detail: string; state: 'busy' | 'ready' | 'off' | 'error' } {
   if (model === 'off') return { title: PANEL.rulesOnly, detail: PANEL.rulesOnlyDetail, state: 'off' };
@@ -232,23 +170,3 @@ export function maskedNote(
 
 /** Restoring needs the original value of every placeholder in the copied text. */
 export const COPY_CONFLICT = PANEL.copyConflict;
-
-/**
- * The found value an arrow, Home or End key moves to. The values are one stop in the tab order, so a
- * long text does not take dozens of Tab presses to get past.
- */
-export function stepMark(root: Element, from: EventTarget | null, key: string): HTMLElement | undefined {
-  const marks = [...root.querySelectorAll<HTMLElement>('mark')];
-  const at = marks.indexOf(from as HTMLElement);
-  if (at < 0) return undefined;
-  const steps: Record<string, number> = {
-    ArrowRight: at + 1,
-    ArrowDown: at + 1,
-    ArrowLeft: at - 1,
-    ArrowUp: at - 1,
-    Home: 0,
-    End: marks.length - 1,
-  };
-  const to = steps[key];
-  return to === undefined ? undefined : marks[Math.max(0, Math.min(to, marks.length - 1))];
-}

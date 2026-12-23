@@ -6,7 +6,7 @@
  */
 
 import { visit, walkXml, type Attribute, type Tag } from './xml';
-import { readZip, unpack, ZipTooBig, type Budget, type ZipEntry } from './zip';
+import { join, readZip, unpack, ZipTooBig, type Budget, type ZipEntry } from './zip';
 
 export type DocumentKind = 'docx' | 'hwpx' | 'text';
 export type Unreadable = 'hwp' | 'pdf' | 'doc' | 'broken' | 'too-big' | 'unknown';
@@ -188,17 +188,7 @@ async function zipDocument(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Prom
   return { kind, text, pieces: doc.pieces, map, entries, parts };
 }
 
-export const join = (...parts: ArrayLike<number>[]) => {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-};
-
-const UTF8_BOM = [0xef, 0xbb, 0xbf];
+const UTF8_BOM = Uint8Array.of(0xef, 0xbb, 0xbf);
 const hasBom = (bytes: Uint8Array) =>
   (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) ||
   (bytes[0] === 0xff && bytes[1] === 0xfe) ||
@@ -218,7 +208,7 @@ export function encodeLike(like: Uint8Array, text: string, bom = false): Uint8Ar
     return out;
   }
   const body = new TextEncoder().encode(text);
-  return bom || hasBom(like) ? join(UTF8_BOM, body) : body;
+  return bom || hasBom(like) ? join([UTF8_BOM, body]) : body;
 }
 
 export function decodeXml(bytes: Uint8Array<ArrayBuffer>): string {

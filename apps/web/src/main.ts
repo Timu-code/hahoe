@@ -7,7 +7,6 @@ import {
   type Detector,
   type MaskedSpan,
   type Restoration,
-  type Source,
   type Span,
 } from '@hahoe/core';
 import {
@@ -15,7 +14,6 @@ import {
   maskName,
   nameText,
   MAX_FILE_BYTES,
-  restoreFile,
   TextChanged,
   pagesType,
   textFromFile,
@@ -39,8 +37,10 @@ import {
 import { PAGE, SHARED } from '@hahoe/texts';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
 import { copyText, desktop, NoModel } from './desktop';
+import { restoreAiFile, saveFile } from './files';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
+import { keyOf, spanTitle, stepMark } from './marks';
 import { loadModelDetector, type PageModel } from './model-client';
 import { reviewPages } from './pages-sheet';
 import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
@@ -209,7 +209,6 @@ const partialTypes = new Set<string>();
 const overrides = new Map<string, boolean>();
 let runId = 0;
 
-const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
 /** A text too long for its panel scrolls inside it, where a moving value would be cut off */
 const isLong = (text: string) => text.length > 600 || text.split('\n').length > 12;
@@ -331,36 +330,10 @@ async function findSpans(text: string): Promise<Span[]> {
 }
 
 /** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
-function spanTitle(value: string, kind: string, source: Source, score: number, on: boolean): string {
-  const how =
-    scanned === EXAMPLE && source === 'user'
-      ? SHARED.example
-      : source === 'model'
-        ? SHARED.byModel(Math.round(score * 100))
-        : source === 'rule'
-          ? SHARED.byRule
-          : SHARED.byAlways;
-  return SHARED.spanTitle(value, kind, how, on);
-}
-
-/**
- * The found value an arrow, Home or End key moves to. The values are one stop in the tab order, so a
- * long text does not take dozens of Tab presses to get past.
- */
-function stepMark(root: Element, from: EventTarget | null, key: string): HTMLElement | undefined {
-  const marks = [...root.querySelectorAll<HTMLElement>('mark')];
-  const at = marks.indexOf(from as HTMLElement);
-  if (at < 0) return undefined;
-  const steps: Record<string, number> = {
-    ArrowRight: at + 1,
-    ArrowDown: at + 1,
-    ArrowLeft: at - 1,
-    ArrowUp: at - 1,
-    Home: 0,
-    End: marks.length - 1,
-  };
-  const to = steps[key];
-  return to === undefined ? undefined : marks[Math.max(0, Math.min(to, marks.length - 1))];
+function titleOf(value: string, s: Span, on: boolean): string {
+  const kind = label(s.type);
+  if (scanned === EXAMPLE && s.source === 'user') return SHARED.spanTitle(value, kind, SHARED.example, on);
+  return spanTitle(value, kind, s.source, s.score, on);
 }
 
 /** A placeholder as it is written, so selecting and copying it gives [이름1]; its brackets are coloured apart */
@@ -407,7 +380,7 @@ function drawPreview() {
       m.textContent = value;
     }
     m.dataset.i = String(i);
-    m.title = spanTitle(value, label(s.type), s.source, s.score, !!on);
+    m.title = titleOf(value, s, !!on);
     m.tabIndex = i === rove ? 0 : -1;
     m.setAttribute('role', 'button');
     m.setAttribute('aria-pressed', String(!!on));
@@ -1292,18 +1265,6 @@ function keptAsIs(file: MaskedFile): string {
   return kept.filter(Boolean).join(SHARED.and);
 }
 
-function download(file: { name: string; type: string; bytes: Uint8Array<ArrayBuffer> }) {
-  const url = URL.createObjectURL(new Blob([file.bytes], { type: file.type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.hidden = true;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 /**
  * Saves a copy of the opened file with the values masked as in the masked text. Like copying, it puts
  * the placeholders in the mapping, so the AI's answer about the file can be restored.
@@ -1334,7 +1295,7 @@ async function saveMaskedFile() {
     // The placeholders at hand may have been made anew meanwhile, without those of the name
     inName();
     commitSession();
-    download(copy);
+    saveFile(copy);
     const kept = keptAsIs(copy);
     if (kept) noteFile(PAGE.fileKept(kept), true);
     else noteFile(app ? PAGE.fileSavedForApp : PAGE.fileSavedForChat);
@@ -1351,16 +1312,6 @@ async function saveMaskedFile() {
 }
 els.saveMasked.addEventListener('click', () => void saveMaskedFile());
 
-/** What the note under the AI answer says when a file cannot be restored */
-const UNRESTORABLE: Record<Unreadable, string> = {
-  pdf: SHARED.restorePdf,
-  hwp: SHARED.restoreHwp,
-  doc: SHARED.restoreDoc,
-  broken: UNREADABLE.broken,
-  'too-big': UNREADABLE['too-big'],
-  unknown: SHARED.restoreTypes,
-};
-
 /** The note under the AI answer about the file restored last. Editing the answer clears it. */
 function noteAnswer(message: string, warn = false) {
   els.answerNote.textContent = message;
@@ -1370,33 +1321,22 @@ function noteAnswer(message: string, warn = false) {
 }
 
 /** Saves a copy of a file the AI made, with its placeholders back to the original values */
-async function restoreAiFile(file: File) {
+async function restoreFromAi(file: File) {
   // The mapping the restore pane uses
   const session = pending;
+  if (session.size === 0) return noteAnswer(SHARED.emptyMapping + keepTip(), true);
   const begun = starts;
-  try {
-    if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
-    if (session.size === 0) {
-      return noteAnswer(SHARED.emptyMapping + keepTip(), true);
-    }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const restored = await restoreFile({ name: file.name, type: file.type, bytes }, session);
-    if (begun !== starts) return;
-    const unknown = restored.unknown.length ? ' ' + SHARED.leftAsIs(restored.unknown.join(' ')) : '';
-    if (!restored.restored) return noteAnswer(SHARED.fileNothing(file.name, unknown), true);
-    download(restored);
-    noteAnswer(SHARED.fileRestored(file.name, restored.restored, unknown), unknown !== '');
-  } catch (err) {
-    if (!(err instanceof UnreadableFile)) console.error(err);
-    noteAnswer(UNRESTORABLE[err instanceof UnreadableFile ? err.reason : 'broken'], true);
-  }
+  const r = await restoreAiFile(file, session);
+  if (begun !== starts) return;
+  if (r.file) saveFile(r.file);
+  noteAnswer(r.note, r.warn);
 }
 
 els.restoreFile.addEventListener('click', () => els.restoreInput.click());
 els.restoreInput.addEventListener('change', () => {
   const file = els.restoreInput.files?.[0];
   els.restoreInput.value = ''; // so the same file can be restored again
-  if (file) void restoreAiFile(file);
+  if (file) void restoreFromAi(file);
 });
 els.answer.addEventListener('input', () => {
   noteAnswer('');
@@ -1419,7 +1359,7 @@ function takeDrops(panel: HTMLElement, take: (file: File) => void) {
   });
 }
 takeDrops(els.maskPanel, (file) => void openFile(file));
-takeDrops(els.restorePanel, (file) => void restoreAiFile(file));
+takeDrops(els.restorePanel, (file) => void restoreFromAi(file));
 
 /** How often the user started over */
 let starts = 0;
@@ -1479,7 +1419,7 @@ mappingFile = setUpMappingFile({
     setCommitted(MaskSession.fromMapping(ko, data));
     render();
   },
-  download,
+  download: saveFile,
   announce,
 });
 

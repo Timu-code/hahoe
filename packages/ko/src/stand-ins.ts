@@ -6,7 +6,7 @@
  * Names are found again when the AI shortens them: the given name alone (도윤 씨) and the surname before a
  * title (김 고객님).
  */
-import type { StandIn, StandInFound, StandInGiver } from '@hahoe/core';
+import { escapeRe, type StandIn, type StandInFound, type StandInGiver } from '@hahoe/core';
 import { finalSound, type FinalSound } from './particles';
 
 /**
@@ -42,7 +42,6 @@ const NOT_BEFORE = '(?<![\\p{L}\\p{N}])';
 const NAME_ENDS = `(?=(?:${AFTER.join('|')}){0,4}(?![\\p{L}\\p{N}]))`;
 const TITLE_FOLLOWS = `(?=\\s?(?:${TITLES.join('|')})(?:${AFTER.join('|')}){0,4}(?![\\p{L}\\p{N}]))`;
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Surname and given name. Two letters are taken for a given name, as people are called by it: 길동 */
 function nameParts(name: string): { surname: string; given: string } {

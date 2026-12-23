@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MaskSession, type Span } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
-import { keyOf, maskDraft, maskedNote, mappingRows, missedWord, modelStatus, restoreAnswer, segments, spanTitle, withWord, type Choices } from '../src/lib/panel';
+import { keyOf, spanTitle } from '../../web/src/marks';
+import { maskDraft, maskedNote, mappingRows, missedWord, modelStatus, restoreAnswer, segments, withWord, type Choices } from '../src/lib/panel';
 
 const text = '김철수가 010-1234-5678로 연락했다. 김철수는 내일 온다.';
 const at = (value: string, type: string, from = 0): Span => {

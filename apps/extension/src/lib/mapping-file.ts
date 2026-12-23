@@ -4,6 +4,7 @@
  */
 import { LockedFileError, lockMapping, MAX_LOCKED_BYTES, MIN_PASSWORD, readLocked, unlockMapping, type Mapping } from '@hahoe/core';
 import { PANEL, SHARED } from '@hahoe/texts';
+import { mappingFileName } from '../../../web/src/files';
 
 /** What the box in the mapping step asks for */
 export type LockAsk = { do: 'save' } | { do: 'open'; name: string; text: string } | { do: 'replace'; data: unknown; clashes: number };
@@ -20,12 +21,6 @@ export function lockText(ask: LockAsk): string {
 }
 
 export const lockButton = (ask: LockAsk) => ({ save: SHARED.download, open: SHARED.open, replace: SHARED.replaceMapping })[ask.do];
-
-/** "Hahoe 대응표 2026-12-22 1530.json" */
-export function fileName(now = new Date()): string {
-  const two = (n: number) => String(n).padStart(2, '0');
-  return SHARED.mappingFile(`${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}${two(now.getMinutes())}`);
-}
 
 /** A file the user picked: what to ask next, or why it is not opened */
 export async function picked(file: File): Promise<{ ask: LockAsk } | { note: string }> {
@@ -54,7 +49,7 @@ export async function answer(
   if (ask.do !== 'replace' && password.length < MIN_PASSWORD) return { error: SHARED.shortPassword(MIN_PASSWORD) };
   if (ask.do === 'save') {
     if (password !== again) return { error: SHARED.otherPassword };
-    host.save(fileName(), await lockMapping(host.mapping(), password));
+    host.save(mappingFileName(), await lockMapping(host.mapping(), password));
     return { done: SHARED.mappingSaved };
   }
   if (ask.do === 'replace') return { done: took((await host.adopt(ask.data, true)).added) };

@@ -4,6 +4,7 @@
  */
 import { LockedFileError, lockMapping, MAX_LOCKED_BYTES, MIN_PASSWORD, readLocked, unlockMapping, type Mapping } from '@hahoe/core';
 import { PAGE, SHARED } from '@hahoe/texts';
+import { mappingFileName } from './files';
 
 export interface MappingFileHost {
   /** The mapping as it stands, and how many values it holds */
@@ -18,12 +19,6 @@ export interface MappingFileHost {
 }
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-
-/** "Hahoe 대응표 2026-12-22 1530.json" */
-export function fileName(now = new Date()): string {
-  const two = (n: number) => String(n).padStart(2, '0');
-  return SHARED.mappingFile(`${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}${two(now.getMinutes())}`);
-}
 
 /** `cancel`: the page starts over, so a file being opened is not taken in after that */
 export function setUpMappingFile(host: MappingFileHost): { sync(): void; cancel(): void } {
@@ -137,7 +132,7 @@ export function setUpMappingFile(host: MappingFileHost): { sync(): void; cancel(
     try {
       if (now.do === 'save') {
         const text = await lockMapping(host.mapping(), password);
-        host.download({ name: fileName(), type: 'application/json', bytes: new TextEncoder().encode(text) });
+        host.download({ name: mappingFileName(), type: 'application/json', bytes: new TextEncoder().encode(text) });
         close(els.save);
         els.note.textContent = SHARED.mappingSaved;
         host.announce(PAGE.mappingSavedTitle);

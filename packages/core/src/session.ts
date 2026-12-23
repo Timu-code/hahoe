@@ -339,7 +339,8 @@ export interface RestoreResult {
   unknown: string[];
 }
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Text as it is matched in a regular expression */
+export const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export interface RestoreOptions {
   /** Applied to each value put back, e.g. to escape it for HTML */

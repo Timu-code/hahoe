@@ -113,7 +113,7 @@ async function inflate(data: Uint8Array<ArrayBuffer>, budget: Budget): Promise<U
   return join(parts, size);
 }
 
-function join(parts: Uint8Array[], size = parts.reduce((n, p) => n + p.length, 0)): Uint8Array<ArrayBuffer> {
+export function join(parts: Uint8Array[], size = parts.reduce((n, p) => n + p.length, 0)): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(size);
   let at = 0;
   for (const part of parts) {

@@ -6,7 +6,7 @@
  * embedded objects stay as they are, and are counted so the page can say so.
  */
 
-import type { MaskedSpan } from '@hahoe/core';
+import { escapeRe, type MaskedSpan } from '@hahoe/core';
 import {
   COMPATIBILITY,
   decodeText,
@@ -88,7 +88,6 @@ export function maskedValues(text: string, spans: readonly MaskedSpan[]): Map<st
   return values;
 }
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Puts placeholders in place of the masked values, longest first, so a value inside another stays whole */
 export function scrubber(values: Map<string, string>): (s: string) => string {

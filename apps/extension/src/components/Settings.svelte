@@ -7,6 +7,7 @@
   import { DEFAULT_TYPES, label, LABELS, PARTIAL_HINT, PARTIAL_LABELS, PARTIAL_TYPES, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
   import { PANEL, SHARED } from '@hahoe/texts';
   import { fromSettingsFile, MAX_FILE_BYTES, toSettingsFile } from '../lib/settings-file';
+  import { saveFile } from '../../../web/src/files';
   import { SITES } from '../lib/sites';
   import * as store from '../lib/store';
   import { followChrome } from '../lib/theme';
@@ -147,13 +148,9 @@
   /** Save the settings to a file of the user's choosing, through the browser's own download */
   async function exportFile() {
     const text = toSettingsFile(await store.getSettings(fileWithWords));
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
     // The local date, as YYYY-MM-DD
-    link.download = `hahoe-settings-${new Date().toLocaleDateString('sv-SE')}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    const name = `hahoe-settings-${new Date().toLocaleDateString('sv-SE')}.json`;
+    saveFile({ name, type: 'application/json', bytes: new TextEncoder().encode(text) });
   }
 
   async function importFile(input: HTMLInputElement) {

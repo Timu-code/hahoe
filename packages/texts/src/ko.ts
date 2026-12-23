@@ -74,6 +74,7 @@ export const SHARED = {
   shortPassword: (min: number) => `암호는 ${min}자 이상이어야 합니다.`,
   otherPassword: '두 암호가 다릅니다.',
   wrongPassword: '암호가 맞지 않습니다.',
+  tooBig: (mb: number) => `파일이 너무 큽니다. ${mb}MB까지 열 수 있습니다.`,
   notMapping: 'Hahoe가 내보낸 대응표 파일이 아닙니다.',
   mappingSaved: '대응표를 내려받았습니다.',
   imported: (n: number) => `대응표에 값 ${n}개를 가져왔습니다.`,
@@ -193,7 +194,6 @@ export const PANEL = {
   notRestored: '되돌리지 못함',
   newAnswer: '새 답변',
   stays: '글은 이\u00a0브라우저에만 있습니다',
-  tooBig: (mb: number) => `파일이 너무 큽니다. ${mb}MB까지 열 수 있습니다.`,
 
   // The mapping
   countUnit: '개',

@@ -14,21 +14,18 @@
   import {
     COPY_CONFLICT,
     isOn,
-    keyOf,
     mappingRows,
     maskDraft,
     maskedNote,
     missedWord,
     modelStatus,
-    restoreAiFile,
     restoreAnswer,
-    saveFile,
     segments,
-    spanTitle,
-    stepMark,
     withWord,
     type ModelState,
   } from '../../lib/panel';
+  import { restoreAiFile, saveFile } from '../../../../web/src/files';
+  import { keyOf, spanTitle, stepMark } from '../../../../web/src/marks';
   import { glide } from '../../../../web/src/motion';
   import { SITES } from '../../lib/sites';
   import * as lockFile from '../../lib/mapping-file';
@@ -264,7 +261,8 @@
 
   /** Save a copy of a file the AI made with the original values back, and say how that went */
   async function restoreFile(file: File) {
-    const r = await restoreAiFile(file, committed, draft.session);
+    // Before the first copy, with the draft mapping shown on screen, as in the answer box
+    const r = await restoreAiFile(file, committed.size > 0 ? committed : draft.session);
     if (r.file) saveFile(r.file);
     fileNote = { note: r.note, warn: r.warn };
     step = 'answer';
