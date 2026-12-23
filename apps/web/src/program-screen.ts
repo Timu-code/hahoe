@@ -322,7 +322,12 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     add.hidden = !word;
     add.textContent = word ? (masked ? PROGRAM.recopyWithout(word) : PROGRAM.recopyWith(word)) : '';
     for (const m of recentText.querySelectorAll('mark')) m.setAttribute('aria-pressed', String(masked !== null && m.title === word));
-    if (word) add.scrollIntoView({ block: 'nearest' });
+    if (!word) return;
+    add.scrollIntoView({ block: 'nearest' });
+    // The button took its room from the text, in a small window from the very line of the word
+    const box = recentText.getBoundingClientRect();
+    const at = (recentText.querySelector('mark[aria-pressed="true"]') ?? getSelection()?.getRangeAt(0))?.getBoundingClientRect();
+    if (at && at.bottom > box.bottom) recentText.scrollTop += Math.min(at.bottom - box.bottom, at.top - box.top) + 8;
   }
 
   function draw() {
@@ -359,13 +364,24 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     drawWhen();
   }
 
-  document.addEventListener('selectionchange', () => {
+  // The button waits for the end of a drag: showing it moves the text away from under the pointer
+  let dragging = false;
+  recentText.addEventListener('pointerdown', () => (dragging = true));
+  for (const end of ['pointerup', 'pointercancel']) {
+    addEventListener(end, () => {
+      if (!dragging) return;
+      dragging = false;
+      picking();
+    });
+  }
+  document.addEventListener('selectionchange', () => dragging || picking());
+  function picking() {
     const s = getSelection();
     const inside = s?.rangeCount && recentText.contains(s.anchorNode) && recentText.contains(s.focusNode);
     const word = last && inside ? s.toString().trim() : '';
     // A press on a value moves the caret, which selects nothing
     if (word || !pressedValue) pick(last && hooks.missed(word, last) ? word : '');
-  });
+  }
   // Pressing the button must not clear the selection before the click
   add.addEventListener('pointerdown', (e) => e.preventDefault());
   add.addEventListener('click', async () => {

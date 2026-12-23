@@ -2100,7 +2100,17 @@ input[type='password'] {
 }
 
 :root[data-desktop] .wordmark {
+  /* With no room left beside the switch and the settings, Hahoe goes to a second line that does not show */
+  min-width: min-content;
+  height: 1.5em;
   font-size: 19px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow: hidden;
+}
+
+:root[data-desktop] .top-actions {
+  flex: none;
 }
 
 .program-switch {
@@ -2620,7 +2630,23 @@ kbd {
   display: none;
 }
 
-/* Beside the buttons of the window, a narrow header only says on or off */
+/* The buttons of the window lie over the end of the header, so nothing of it may reach them */
+@media (max-width: 480px) {
+  :root[data-desktop] .top-actions {
+    gap: 0;
+  }
+
+  #open-settings {
+    width: 36px;
+  }
+
+  /* "Only one is on" takes the room of the name, and the note under the tool says which */
+  :root:has(#shortcut-note:not([hidden])) .switch-name {
+    display: none;
+  }
+}
+
+/* Beside them, a narrow header only says on or off */
 @media (max-width: 415px) {
   .switch-name {
     display: none;
@@ -2652,21 +2678,35 @@ kbd {
   }
 
   /* Still empty, the mapping is one line, which leaves room for the state of the model below it */
-  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping {
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) .mapping {
     grid-template: auto / auto minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 14px;
     padding-block: 8px;
   }
 
-  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping-body {
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) .mapping-body {
     grid-area: 1 / 2;
     align-self: center;
   }
 
-  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .mapping-file {
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) .mapping-file {
     grid-area: 1 / 3;
     margin: 0;
+  }
+
+  /* With values in it, it takes the room it needs from what to do, which scrolls */
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset:not([hidden])) .mapping {
+    flex: 1 0 176px;
+  }
+
+  /* A question or a password needs all of the room */
+  :root[data-desktop='recent'] .tool:has(.mapping .confirm:not([hidden])) .recent {
+    display: none;
+  }
+
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(.mapping .confirm:not([hidden])) .mapping {
+    flex: 1 1 0;
   }
 }
 
@@ -2902,7 +2942,19 @@ kbd {
 }
 
 .sheet .intro {
+  display: block;
   padding: 4px 0 24px;
+}
+
+/* As wide as the sheet, whatever the width of the window */
+.sheet .intro h1 {
+  padding-left: 0;
+  font-size: 32px;
+}
+
+.sheet .lede {
+  margin-top: 8px;
+  padding-left: 0;
 }
 
 .sheet footer {

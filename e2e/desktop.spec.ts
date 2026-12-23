@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lockMapping, MaskSession } from '@hahoe/core';
+import { ko } from '@hahoe/ko';
 
 /**
  * The page's side of the Windows program (apps/web/src/desktop.ts) and its window (program-screen.ts), with a
@@ -470,6 +472,66 @@ test('fits the start screen in the smallest window, with the rest a press away',
   await expect(notes).toHaveAttribute('open');
   await page.setViewportSize({ width: 360, height: 520 });
   await expect(notes).not.toHaveAttribute('open');
+});
+
+test('the buttons of the window never cover the settings, whatever the switch says', async ({ page }) => {
+  for (const taken of [[], ['Ctrl+Alt+C'], ['Ctrl+Alt+V', 'Ctrl+Alt+C']]) {
+    await page.evaluate((taken) => void ((window as unknown as { fake: Fake }).fake.taken = taken), taken);
+    await page.uncheck('#shortcuts-on');
+    await page.check('#shortcuts-on');
+    await expect(page.locator('#switch-state')).toHaveText(['켜짐', '하나만 켜짐', '안 켜짐'][taken.length]!);
+    for (const width of [360, 415, 416, 420, 480, 481, 860, 861]) {
+      await page.setViewportSize({ width, height: 520 });
+      const [settings, bar, name, state] = await Promise.all(['#open-settings', '#window-smallest', '.wordmark', '#switch-label'].map(async (id) => (await page.locator(id).boundingBox())!));
+      expect(settings!.x + settings!.width, `${width}, ${taken.length} taken`).toBeLessThanOrEqual(bar!.x);
+      expect(name!.x + name!.width).toBeLessThanOrEqual(state!.x);
+    }
+  }
+});
+
+test('a word dragged over in the smallest window stays in sight beside the button that masks it', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 520 });
+  await press(page, 'mask', '강하늘 님께 배송이 늦어진다고 알리는 메일을 정중하게 써 주세요. 이번 일은 창고 이전 때문이고 다음 주부터는 괜찮습니다. 담당 부서는 새벽프로젝트 입니다.');
+  const word = () =>
+    page.evaluate(() => {
+      const box = document.querySelector('#recent-text')!;
+      const text = box.lastChild!;
+      const at = text.textContent!.indexOf('새벽프로젝트');
+      const range = document.createRange();
+      range.setStart(text, at);
+      range.setEnd(text, at + '새벽프로젝트'.length);
+      const [r, b] = [range.getBoundingClientRect(), box.getBoundingClientRect()];
+      return { left: r.left, right: r.right, y: r.top + r.height / 2, shown: r.top >= b.top && r.bottom <= b.bottom };
+    });
+  await page.locator('#recent-text').evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const { left, right, y } = await word();
+  await page.mouse.move(left + 1, y);
+  await page.mouse.down();
+  await page.mouse.move(left + 30, y, { steps: 4 });
+  await expect(page.locator('#recent-add')).toBeHidden();
+  await page.mouse.move(right, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('#recent-add')).toHaveText('‘새벽프로젝트’ 항상 가리고 다시 복사');
+  expect((await word()).shown).toBe(true);
+});
+
+test('takes a mapping back in the smallest window, with its buttons and values apart', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 520 });
+  const session = new MaskSession(ko);
+  const values = { NAME: '강하늘', PHONE: '010-2222-3333', EMAIL: 'haneul@example.com' };
+  for (const [type, value] of Object.entries(values)) session.tagFor(value, type);
+  await page.locator('#import-mapping-file').setInputFiles({ name: '대응표.json', mimeType: 'application/json', buffer: Buffer.from(await lockMapping(session.toMapping(), 'correct horse')) });
+  await expect(page.locator('#mapping-lock-yes')).toBeInViewport({ ratio: 1 });
+  await page.fill('#mapping-password', 'correct horse');
+  await page.click('#mapping-lock-yes');
+  await expect(page.locator('#mapping-file-note')).toHaveText('대응표에 값 3개를 가져왔습니다.');
+  await expect(page.getByText('강하늘')).toBeInViewport({ ratio: 1 });
+  const boxes = await Promise.all(['#h-mapping', '#reset', '#export-mapping', '#import-mapping', '#mapping-file-note'].map(async (id) => (await page.locator(id).boundingBox())!));
+  // One line each, and none over another
+  for (const box of boxes) expect(box.height).toBeLessThan(40);
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
+  }
 });
 
 test('hands out a made-up text for a first try', async ({ page }) => {
