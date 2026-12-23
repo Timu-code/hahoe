@@ -587,9 +587,10 @@ function drawRestored() {
   returning = [];
   els.restoredCount.textContent = '';
   els.restoreNote.textContent = '';
-  els.answerTitle.textContent = answering || raw ? SHARED.aiAnswer : SHARED.restoredAnswer;
-  els.rawAnswer.textContent = raw ? PAGE.showRestored : PAGE.showRaw;
   const { found, unknown } = restorations(answer, pending);
+  els.answerTitle.textContent = answering || raw || !found.length ? SHARED.aiAnswer : SHARED.restoredAnswer;
+  els.rawAnswer.textContent = raw ? PAGE.showRestored : PAGE.showRaw;
+  if (els.copyRestored.textContent !== SHARED.copied) els.copyRestored.textContent = found.length ? PAGE.copyRestored : PAGE.copyAnswer;
   restoredText = '';
   if (!answering) {
     let pos = 0;
@@ -1154,7 +1155,7 @@ els.copyRestored.addEventListener('click', () => {
     landed = Infinity;
     drawRestored();
   }
-  void copy(restoredText, els.copyRestored, SHARED.restoredCopied).then((ok) => {
+  void copy(restoredText, els.copyRestored, els.copyRestored.textContent === PAGE.copyAnswer ? SHARED.answerCopied : SHARED.restoredCopied).then((ok) => {
     const failedBefore = els.restoreNote.textContent!.startsWith(NOT_COPIED);
     if (ok && !failedBefore) return;
     // Show the restored answer, which is what the user would select and copy by hand, with its own note

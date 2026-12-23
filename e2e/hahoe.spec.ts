@@ -902,6 +902,9 @@ test('saves a file the AI made with its placeholders back, and says what it cann
   // Nothing is masked yet, so there is nothing to restore with
   await input.setInputFiles(docx(wordParagraph('[전화1]')));
   await expect(note).toHaveText(/^대응표가 비어 있어 되돌리지 못했습니다\./);
+  // Nothing came back, so neither the title nor the button says it did
+  await expect(page.locator('#h-answer')).toHaveText('AI 답변');
+  await expect(page.locator('#copy-restored')).toHaveText('답변 복사');
 
   await maskText(page, '연락처는 010-1234-5678입니다.');
   await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
@@ -1243,9 +1246,6 @@ test('masks a picture: reads it, shows it painted, and saves it with what the us
   await page.click('#page-undo');
   await expect.poll(ink).toBeGreaterThan(100);
   await expect(page.locator('#page-undo')).toBeHidden();
-  await drag();
-  await expect.poll(ink).toBe(0);
-
 
   // So does a box put down, moved and sized with the keyboard. Escape takes the box away, not the sheet.
   const view = page.locator('#page-view');
@@ -1264,6 +1264,9 @@ test('masks a picture: reads it, shows it painted, and saves it with what the us
   await expect(box).toHaveCount(0);
   await page.click('#page-undo');
   await expect.poll(ink).toBeGreaterThan(100);
+
+  await drag();
+  await expect.poll(ink).toBe(0);
 
   const download = page.waitForEvent('download');
   await page.click('#page-save');

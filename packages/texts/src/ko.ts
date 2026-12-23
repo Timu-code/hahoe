@@ -14,6 +14,7 @@ export const SHARED = {
   copyFailed: '복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.',
   maskedCopied: '가린 글을 복사했습니다',
   restoredCopied: '되돌린 답변을 복사했습니다',
+  answerCopied: '답변을 복사했습니다',
   cleared: '글과 대응표를 지웠습니다',
   toLight: '밝은 화면으로 바꾸기',
   toDark: '어두운 화면으로 바꾸기',
@@ -141,6 +142,10 @@ export const PAGE = {
   checkLetters: '잘못 읽은 글자가 있을 수 있으니 확인하세요.',
   readFailedProgram: '파일을 읽지 못했습니다. Hahoe를 끝내고 다시 켜 보세요.',
   readFailed: '파일을 읽지 못했습니다. 인터넷 연결을 확인하고 다시 열어 보세요.',
+
+  // The answer. With nothing put back in it, the button does not say so
+  copyRestored: '되돌린 답변 복사',
+  copyAnswer: '답변 복사',
 
   // Saving the masked file
   checkAndSave: '확인하고 저장',
