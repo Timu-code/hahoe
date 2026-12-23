@@ -125,7 +125,8 @@ It is all in `packages/files/src/`.
   For HWP and old DOC files it only explains how to open them.
 - **Saving a masked copy:** `masked-file.ts` puts placeholders only in the places noted, and masks values in field codes, links and charts too.\
   Mail and phone links whose address is not in the text are emptied, and a chart counts as an object left as it is.\
-  Properties, comments, tracked changes, the preview of the first page and alt text are emptied or removed.\
+  Properties, comments, tracked changes, the preview of the first page, alt text and XML comments are emptied or removed.\
+  A picture with a name of its own, such as `홍길동.png`, becomes `file1.png`.\
   When `zip.ts` packs the file again, entries that did not change are copied as they were compressed.
 - **Opening pictures and PDFs:** `pages.ts` opens them.\
   It is loaded with PDF.js and the reading models only when the first such file is opened.\

@@ -5,7 +5,7 @@
  * so the page can say what to do.
  */
 
-import { walkXml, type Tag } from './xml';
+import { visit, walkXml, type Attribute, type Tag } from './xml';
 import { readZip, unpack, ZipTooBig, type Budget, type ZipEntry } from './zip';
 
 export type DocumentKind = 'docx' | 'hwpx' | 'text';
@@ -172,6 +172,16 @@ async function zipDocument(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Prom
       parts.set(name, part);
       hwpxText(name, part, doc);
       doc.endPart(1);
+    }
+  }
+  // After the text, so what is masked in them shows. They have no place in the text: maskFile finds them by value
+  const values = formValues(kind, parts.values(), doc.pieces.map((p) => p.text).join(''));
+  if (values.length) {
+    doc.endPart(2);
+    // The model takes names on lines of their own for one name, unless each has a mark in front
+    for (const line of ['양식 항목:', ...values.map((v) => FORM_MARK + v)]) {
+      doc.push(line);
+      doc.endParagraph();
     }
   }
   const { text, map } = tidy(doc.pieces.map((p) => p.text).join(''));
@@ -362,6 +372,54 @@ const DOCX: Format = {
   character: (tag, parent) => (inRun(parent) ? WORD_CHARACTERS.get(tag.local) : undefined),
 };
 const docxText = (part: string, xml: string, doc: Builder) => readPart(part, xml, doc, DOCX);
+
+const WORD_FORM = new Set(['alias', 'tag', 'dropDownList', 'comboBox', 'listItem', 'listEntry', 'default', 'helpText', 'statusText']);
+const WORD_FORM_VALUES = new Set(['val', 'displayText', 'value', 'lastValue']);
+const HANGUL_FORM = new Set(['fieldBegin', 'btn', 'radioBtn', 'checkBtn', 'comboBox', 'listBox', 'listItem', 'edit']);
+const HANGUL_FORM_VALUES = new Set(['name', 'caption', 'displayText', 'value', 'selectedValue']);
+
+/** Whether an attribute holds a title, a choice, a default value or a help text of a form */
+export function isFormValue(kind: ZipDocument['kind'], a: Attribute, tag: Tag, parent: Tag | undefined): boolean {
+  if (kind === 'hwpx') return HANGUL_FORM.has(tag.local) && HANGUL_FORM_VALUES.has(a.local);
+  return WORD.has(tag.uri) && WORD_FORM_VALUES.has(a.local) && (WORD_FORM.has(tag.local) || (tag.local === 'name' && parent?.local === 'ffData'));
+}
+
+/** In front of each form value read */
+export const FORM_MARK = '• ';
+
+/** Short numbers, which would only fill the text */
+const NO_FORM_TEXT = /^(?:\d{1,5}|.?)$/;
+/** Names programs give: goog_rdk_12, ComboBox1. A choice written so is a user name, as hong1234. */
+const PROGRAM_GIVEN = /^[a-z_]+\d{1,4}$/i;
+
+/** What the forms of a document hold and `text` does not show, each once: the choices nobody picked, titles, help texts */
+function formValues(kind: ZipDocument['kind'], parts: Iterable<string>, text: string): string[] {
+  const found = new Set<string>();
+  const add = (value: string) => {
+    if (!NO_FORM_TEXT.test(value.trim())) found.add(value.trim());
+  };
+  for (const xml of parts) {
+    if (!/[<:](?:sdtPr|ffData|fieldBegin|btn|radioBtn|checkBtn|comboBox|listBox|edit)[\s>]/.test(xml)) continue;
+    visit(xml, {
+      open(tag, around) {
+        for (const a of tag.attributes) {
+          if (!isFormValue(kind, a, tag, around.at(-1))) continue;
+          const names = a.local === 'name' || tag.local === 'name' || tag.local === 'tag';
+          if (!names || !PROGRAM_GIVEN.test(a.value)) add(a.value);
+        }
+      },
+      text(value, _start, _end, around) {
+        const holder = around.at(-1);
+        // The hint of a field to fill in, and what is written in a box of a form
+        const hint = holder?.local === 'stringParam' && holder.attributes.some((a) => a.local === 'name' && /^(?:Direction|HelpState)$/.test(a.value));
+        if (kind === 'hwpx' && (hint || (holder?.local === 'text' && around.at(-2)?.local === 'edit'))) add(value);
+      },
+    });
+  }
+  if (!found.size) return [];
+  const shown = new Set([/\n/, /\s+/, /[^\p{L}\p{N}]+/u].flatMap((between) => text.split(between)));
+  return [...found].filter((value) => !shown.has(value));
+}
 
 const HWPX_CHARACTERS = new Map([
   ['tab', '\t'],

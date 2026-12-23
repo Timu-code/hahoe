@@ -12,6 +12,8 @@ export type XmlHandler = {
   close(tag: Tag, inner: number, end: number): void;
   /** `start` and `end` span the text as written, entities and CDATA markup included */
   text(value: string, start: number, end: number): void;
+  /** A comment or a processing instruction, but not the XML declaration */
+  aside?(start: number, end: number): void;
 };
 
 const TOKEN =
@@ -55,7 +57,7 @@ export function walkXml(xml: string, on: XmlHandler) {
         tags.push(tag);
         scopes.push(scope);
       }
-    }
+    } else if (/^<(?:!--|\?(?!xml\s))/.test(m[0])) on.aside?.(m.index, last);
   }
   if (last < xml.length) on.text(decodeEntities(xml.slice(last)), last, xml.length);
 }
@@ -67,6 +69,7 @@ export function visit(
     open?(tag: Tag, around: Tag[]): void;
     close?(tag: Tag, inner: number, end: number): void;
     text?(value: string, start: number, end: number, around: Tag[]): void;
+    aside?(start: number, end: number): void;
   },
 ) {
   const around: Tag[] = [];
@@ -80,6 +83,7 @@ export function visit(
       on.close?.(tag, inner, end);
     },
     text: (value, start, end) => on.text?.(value, start, end, around),
+    aside: (start, end) => on.aside?.(start, end),
   });
 }
 

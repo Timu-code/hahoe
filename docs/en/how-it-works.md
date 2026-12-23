@@ -57,6 +57,8 @@ A value that was found is then masked everywhere else in the text too, except fo
   The fake name is picked so that its last syllable suits the same particles as the original, and names already in the text are not used.\
   Names not written in Hangul are masked with placeholders.
 - **Files:** DOCX, HWPX and text files are saved as masked copies that keep their layout.\
+  Form values that the body text does not show, such as choices and help texts, are added at the end of the text under "양식 항목" (form items).\
+  Personal data in them is masked too.\
   Places out of sight are emptied or removed: properties, comments, tracked changes, the preview of the first page and alt text.\
   Pictures and embedded objects inside a document are not masked and stay as they are.
 - **Pictures and PDFs:** their text is read, the personal data is painted over, and the placeholder is written on top.\
