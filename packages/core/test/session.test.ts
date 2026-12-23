@@ -102,8 +102,8 @@ describe('mask · restore', () => {
     mask('홍길동', [span(0, 3, 'NAME', 'model')], session);
     expect(restorations('[이름1]가 \\[이름 1\\]와 [이름9]', session)).toEqual({
       found: [
-        { start: 0, end: 6, text: '홍길동이', value: '홍길동' },
-        { start: 7, end: 15, text: '홍길동', value: '홍길동' },
+        { start: 0, end: 6, written: '[이름1]', text: '홍길동이', value: '홍길동' },
+        { start: 7, end: 15, written: '\\[이름 1\\]', text: '홍길동', value: '홍길동' },
       ],
       unknown: ['[이름9]'],
     });

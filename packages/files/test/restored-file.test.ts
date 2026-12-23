@@ -34,6 +34,22 @@ function entry(bytes: Uint8Array<ArrayBuffer>, name: string): string {
 }
 
 describe('restoreFile on Word, Excel, PowerPoint and Hangul files', () => {
+  it('puts the values back for made-up ones, in the text and the file name', async () => {
+    const session = new MaskSession(ko);
+    session.standIns = true;
+    const bytes = makeDocx(wordParagraph('담당: 홍', '길동 님') + wordParagraph('길동 님 전화는 010-1234-5678'));
+    const { text } = await textFromFile({ name: 'a.docx', bytes });
+    const spans: Span[] = ['홍길동', '010-1234-5678'].map((v, i) => ({ start: text.indexOf(v), end: text.indexOf(v) + v.length, type: i ? 'PHONE' : 'NAME', source: 'rule', score: 1 }));
+    const r = mask(text, spans, session);
+    const copy = await maskFile({ name: 'a.docx', bytes }, text, r.spans);
+    const masked = (await textFromFile(copy)).text;
+    expect(masked).toBe(r.masked);
+    expect(masked).not.toMatch(/홍길동|\[/);
+    const back = await restoreFile({ name: `${masked.slice(4, 7)}_상담.docx`, bytes: copy.bytes }, session);
+    expect((await textFromFile(back)).text).toBe(text);
+    expect(back.name).toBe('홍길동_상담 (되돌림).docx');
+  });
+
   it('puts a value back where its placeholder starts, even split over runs, and fixes the particle after it', async () => {
     const body =
       '<w:p><w:r><w:t>담당: [이</w:t></w:r><w:r><w:t>름1]</w:t></w:r><w:r><w:t>가 연락</w:t></w:r></w:p>' +

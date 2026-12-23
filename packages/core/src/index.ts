@@ -1,4 +1,4 @@
-export type { Detector, LanguagePack, Replacement, Source, Span } from './types';
+export type { Detector, LanguagePack, Replacement, Source, Span, StandIn, StandInFound } from './types';
 export { detectAll, mergeSpans, spreadSpans } from './detect';
 export { createDictionaryDetector, createRuleDetector } from './rules';
 export type { DictionaryEntry, RuleSpec, Validator } from './rules';

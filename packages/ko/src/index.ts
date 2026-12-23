@@ -3,6 +3,7 @@ import { DEFAULT_TYPES, label, LABELS, labels } from './labels';
 import { visiblePart } from './partial';
 import { adjustFollowing } from './particles';
 import rulesJson from './rules.json' with { type: 'json' };
+import { findStandIns, standIn } from './stand-ins';
 import { validators } from './validators';
 
 export const rules: readonly RuleSpec[] = rulesJson as RuleSpec[];
@@ -14,6 +15,8 @@ export const ko: LanguagePack = {
   labels,
   types: Object.keys(LABELS),
   visiblePart,
+  standIn,
+  findStandIns,
   defaultTypes: DEFAULT_TYPES,
   adjustFollowing,
 };
@@ -26,6 +29,7 @@ export { DEFAULT_TYPES, englishLabel, LABELS, label, labels, TIERS, TYPE_GROUPS,
 export { addressVisible, birthDateVisible, PARTIAL_HINT, PARTIAL_LABELS, PARTIAL_TYPES, visiblePart } from './partial';
 export { adjustFollowing, finalSound } from './particles';
 export type { FinalSound } from './particles';
+export { findStandIns, standIn } from './stand-ins';
 export {
   accountDigits,
   brnChecksum,
