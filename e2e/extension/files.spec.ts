@@ -167,6 +167,18 @@ test('shows uploaded files masked first when previews are on, and uploads them o
   await clickInPreview(page, '올리기');
   const [file] = await received(page, 1);
   expect(new TextDecoder().decode(file!.bytes)).toBe('연락처 [전화1]');
+
+  // Files picked while others wait take their place, and the page cannot read those from the input either
+  const input = page.locator('#upload');
+  const picked = await onDisk(testInfo, { 'a.txt': '연락처 010-5555-6666', 'b.txt': '연락처 010-7777-8888' });
+  await input.setInputFiles(picked[0]!);
+  await expect.poll(() => previewText(page)).toContain('[전화2]');
+  await input.setInputFiles(picked[1]!);
+  await expect.poll(() => previewText(page)).toContain('[전화3]');
+  expect(await input.evaluate((i: HTMLInputElement) => i.files!.length)).toBe(0);
+  await clickInPreview(page, '올리기');
+  await received(page, 2);
+  expect(await page.evaluate(() => window.files.map((f) => f.name))).toEqual(['고객 (가림).txt', 'b (가림).txt']);
 });
 
 /** A drop takes whole paths only */

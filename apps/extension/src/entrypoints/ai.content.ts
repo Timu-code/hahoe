@@ -173,41 +173,31 @@ export default defineContentScript({
       if (copied) void restoreCopy(id, copied);
     });
 
-    /**
-     * Where a drag that started on this page began. Text moved within the chat box is already in it,
-     * so that drop is left alone; text from anywhere else is masked like a paste.
-     */
+    /** Where the drag under way began, if on this page */
     let dragSource: Node | null = null;
-    /** Whether the drag under way started on this page. Unlike dragSource, it lasts until the drag ends. */
-    let pageDrag = false;
     window.addEventListener(
       'dragstart',
       (e) => {
         const from = realTarget(e);
-        if (!e.isTrusted) return;
-        dragSource = from instanceof Node ? from : null;
-        pageDrag = true;
+        if (e.isTrusted) dragSource = from instanceof Node ? from : null;
       },
       true,
     );
-    window.addEventListener(
-      'dragend',
-      () => {
-        dragSource = null;
-        pageDrag = false;
-      },
-      true,
-    );
+    // A drag the page cancels has no dragend, nor one whose element it took away. The pointer moves again
+    // only once a drag is over.
+    for (const type of ['dragend', 'pointermove']) window.addEventListener(type, () => (dragSource = null), true);
+    /** dragSource, but null for files alone, which come from outside: an image of the page has its address with it */
+    const draggedFrom = (e: DragEvent): Node | null => (e.dataTransfer?.types.some((type) => type !== 'Files') ? dragSource : null);
     /**
-     * The text a drop hands to the page, or '' if the drop is not ours to stop.
+     * The text a drop hands to the page, or '' if the drop is not ours to stop. Text moved within the
+     * chat box is already in it, so that drop is left alone; text from anywhere else is masked like a paste.
      * Outside a text box there is only a drop where the page takes it, and then the page could read
      * the text (Gemini takes drops anywhere), so it is stopped there too. Text dragged from the page
      * itself and files (see noteFiles) are left to the page.
      */
     const dropped = (e: DragEvent): string => {
-      const from = dragSource;
-      dragSource = null;
       if (!e.isTrusted) return '';
+      const from = draggedFrom(e);
       const editor = editableFrom(realTarget(e));
       if (editor ? from && editor.contains(from) : from || e.dataTransfer?.types.includes('Files')) return '';
       return textOf(e.dataTransfer);
@@ -305,7 +295,7 @@ export default defineContentScript({
         'drop',
         (e) => {
           // Files dragged from the page itself, such as an image in an answer, are on it already
-          if (!e.isTrusted || pageDrag) return;
+          if (!e.isTrusted || draggedFrom(e)) return;
           const at = realTarget(e);
           const spot = () => still(at, () => document.elementFromPoint(e.clientX, e.clientY));
           let handed = false;
@@ -366,10 +356,11 @@ export default defineContentScript({
             held.add(input);
             input.files = new DataTransfer().files;
             if (root instanceof ShadowRoot) root.addEventListener('change', stopChange, true);
-          },
-          () => {
-            held.delete(input);
-            root.removeEventListener('change', stopChange, true);
+            // Until the change is through: files picked while these are masked are an upload of their own
+            setTimeout(() => {
+              held.delete(input);
+              root.removeEventListener('change', stopChange, true);
+            });
           },
         );
       };

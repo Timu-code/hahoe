@@ -179,6 +179,45 @@ test('stops text dropped outside the chat box where the site takes drops', async
   await drop(page, '#copy-text', '', [file]);
   const [got] = await received(page, 1);
   expect(got!.name).toBe('customer (가림).txt');
+test('leaves what is dragged from the page itself to it, and masks what comes from outside after a drag without an end', async ({ page }, testInfo) => {
+  const file = testInfo.outputPath('customer.txt');
+  await writeFile(file, '연락처 010-1234-5678');
+  /** Drags a row of the page onto a button of it */
+  const dragRow = async (meanwhile: 'nothing' | 'cancelled' | 'removed') => {
+    await page.goto(SITES[2]!.home);
+    await page.evaluate((what) => {
+      (window as unknown as { takeStrayDrops: boolean }).takeStrayDrops = true;
+      const row = Object.assign(document.createElement('div'), { id: 'row', draggable: true, textContent: 'a chat' });
+      row.addEventListener('dragstart', (e) => {
+        e.dataTransfer!.setData('text/plain', 'a chat');
+        if (what === 'cancelled') e.preventDefault();
+        if (what === 'removed') setTimeout(() => row.remove());
+      });
+      document.body.prepend(row);
+    }, meanwhile);
+    const [from, to] = [(await page.locator('#row').boundingBox())!, (await page.locator('#copy-text').boundingBox())!];
+    await page.mouse.move(from.x + 5, from.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 5, to.y + 5, { steps: 5 });
+    await page.mouse.up();
+  };
+  await dragRow('nothing');
+  await expect.poll(() => seen(page)).toEqual(['a chat']);
+  expect(await toastText(page)).toBe('');
+
+  // Neither of these drags ends with a dragend the script could hear
+  for (const meanwhile of ['cancelled', 'removed'] as const) {
+    await dragRow(meanwhile);
+    await drop(page, '#copy-text', '', [file]);
+    const [got] = await received(page, 1);
+    expect(got!.name).toBe('customer (가림).txt');
+    await page.mouse.move(300, 300);
+    await drop(page, '#copy-text', '연락처 010-1234-5678');
+    await expect.poll(() => toastText(page)).toContain('입력란 위에 놓아 주세요');
+    expect((await seen(page)).join()).not.toContain('010-1234-5678');
+  }
+});
+
   expect(await seen(page)).toHaveLength(1);
 });
 
