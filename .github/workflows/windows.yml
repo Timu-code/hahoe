@@ -55,7 +55,7 @@ jobs:
         working-directory: apps/desktop
         run: npx tauri build --no-bundle -- --locked
       - name: Check that the notices list the libraries of this Cargo.lock
-        # After the build, which downloads the libraries with their licenses
+        # It downloads the libraries of the other systems too, with their licenses
         run: node scripts/rust-notices.mjs --check
       # After the build: the program does not compile without the web page that the build makes
       - name: Test the program

@@ -1,7 +1,7 @@
 /**
- * Writes the notices of the Rust libraries compiled into the Windows program, from the license files that
- * came with their sources: `node scripts/rust-notices.mjs`, after Cargo.lock changes. With --check it only
- * says whether the file is up to date. Needs cargo, with the libraries downloaded by an earlier build.
+ * Writes the notices of the Rust libraries compiled into the desktop program, on any of its systems, from the
+ * license files that came with their sources: `node scripts/rust-notices.mjs`, after Cargo.lock changes. With
+ * --check it only says whether the file is up to date. Needs cargo, which downloads what the other systems use.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,20 +11,30 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const crate = join(root, 'apps/desktop/src-tauri');
 const out = join(root, 'apps/web/public/program-third-party-notices.txt');
-const TARGET = 'x86_64-pc-windows-msvc';
+const TARGETS = {
+  Windows: ['x86_64-pc-windows-msvc'],
+  macOS: ['aarch64-apple-darwin', 'x86_64-apple-darwin'],
+  Linux: ['x86_64-unknown-linux-gnu', 'aarch64-unknown-linux-gnu'],
+};
 
 const cargo = (...args) => execFileSync('cargo', args, { cwd: crate, encoding: 'utf8', maxBuffer: 1 << 28 });
+cargo('fetch', '--locked');
 
-/** What ends up in the program: not the build tools, and not the macros that only run while it is compiled */
-const built = new Set(
-  cargo('tree', '--locked', '--target', TARGET, '-e', 'normal,no-proc-macro', '--prefix', 'none', '-f', '{p}')
-    .split('\n')
-    .map((line) => line.split(' ').slice(0, 2).join(' ').trim())
-    .filter(Boolean),
-);
-const libraries = JSON.parse(cargo('metadata', '--locked', '--format-version', '1', '--filter-platform', TARGET))
-  .packages.filter((p) => p.source && built.has(`${p.name} v${p.version}`))
+/** What ends up in the program, and on which systems: not the build tools, and not the macros that only run while it is compiled */
+const built = new Map();
+for (const [system, targets] of Object.entries(TARGETS)) {
+  for (const target of targets) {
+    for (const line of cargo('tree', '--locked', '--target', target, '-e', 'normal,no-proc-macro', '--prefix', 'none', '-f', '{p}').split('\n')) {
+      const library = line.split(' ').slice(0, 2).join(' ').trim();
+      if (library) built.set(library, new Set([...(built.get(library) ?? []), system]));
+    }
+  }
+}
+const systemsOf = (p) => [...(built.get(`${p.name} v${p.version}`) ?? [])];
+const libraries = JSON.parse(cargo('metadata', '--locked', '--format-version', '1'))
+  .packages.filter((p) => p.source && systemsOf(p).length)
   .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.version < b.version ? -1 : 1));
+const only = (p) => (systemsOf(p).length < Object.keys(TARGETS).length ? ` (${systemsOf(p).join(', ')})` : '');
 
 const folderOf = (library) => dirname(library.manifest_path);
 const isLicense = (f) => /^(licen[cs]e|copying|unlicense|notice|copyright)/i.test(f) && !/\.(rs|json|spdx)$/i.test(f);
@@ -60,16 +70,17 @@ const loader = readFileSync(join(root, 'apps/desktop/licenses/webview2-loader.tx
 texts.set(loader, [...(texts.get(loader) ?? []), `${LOADER.name} (WebView2 loader)`]);
 
 const line = '-'.repeat(80);
-const notices = `Hahoe 윈도우 프로그램에 함께 컴파일된 Rust 라이브러리와 라이선스
-Rust libraries compiled into the Hahoe program for Windows
+const notices = `Hahoe 데스크톱 프로그램에 함께 컴파일된 Rust 라이브러리와 라이선스
+Rust libraries compiled into the Hahoe desktop program
 
 Written by scripts/rust-notices.mjs. What the program shares with the demo page is in third-party-notices.txt.
 A library that can be used under one of several licenses, MIT among them, is used under MIT.
 The source code of every library is at its address below, and at https://crates.io.
+A library that is not in the program on every system has the ones it is on in brackets.
 The Rust standard library is compiled in too: MIT OR Apache-2.0, https://github.com/rust-lang/rust
-So is Microsoft's WebView2 loader: BSD-3-Clause, https://www.nuget.org/packages/Microsoft.Web.WebView2
+On Windows so is Microsoft's WebView2 loader: BSD-3-Clause, https://www.nuget.org/packages/Microsoft.Web.WebView2
 
-${libraries.map((l) => `${l.name} ${l.version}: ${l.license ?? 'see below'}\n  ${l.repository ?? `https://crates.io/crates/${l.name}`}`).join('\n')}
+${libraries.map((l) => `${l.name} ${l.version}: ${l.license ?? 'see below'}${only(l)}\n  ${l.repository ?? `https://crates.io/crates/${l.name}`}`).join('\n')}
 ${without.length ? `\nThese come without a license file of their own, and are under the license named above:\n${without.map((l) => `${l.name} ${l.version}${l.authors.length ? ` (${l.authors.map((a) => a.split('<')[0].trim()).join(', ')})` : ''}`).join('\n')}\n` : ''}
 ${[...texts].map(([text, names]) => `${line}\n${names.join(', ')}\n${line}\n\n${text}\n`).join('\n')}`;
 
