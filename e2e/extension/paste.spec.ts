@@ -14,6 +14,7 @@ import {
   previewText,
   received,
   sayIdleFromOffscreen,
+  scriptReady,
   seen,
   serveSites,
   openStep,
@@ -28,10 +29,6 @@ const ORIGINALS = ['이서연', '홍길동', '010-1234-5678', 'gildong.hong@exam
 
 /** The part of the extension API these tests call in the panel page and the background script */
 declare const chrome: {
-  tabs: {
-    query(q: { url: string }): Promise<{ id?: number }[]>;
-    sendMessage(tabId: number, msg: unknown): Promise<unknown>;
-  };
   runtime: {
     getContexts(filter: { contextTypes: string[] }): Promise<{ documentUrl?: string }[]>;
     sendMessage(msg: unknown): Promise<unknown>;
@@ -179,6 +176,9 @@ test('stops text dropped outside the chat box where the site takes drops', async
   await drop(page, '#copy-text', '', [file]);
   const [got] = await received(page, 1);
   expect(got!.name).toBe('customer (가림).txt');
+  expect(await seen(page)).toHaveLength(1);
+});
+
 test('leaves what is dragged from the page itself to it, and masks what comes from outside after a drag without an end', async ({ page }, testInfo) => {
   const file = testInfo.outputPath('customer.txt');
   await writeFile(file, '연락처 010-1234-5678');
@@ -216,9 +216,6 @@ test('leaves what is dragged from the page itself to it, and masks what comes fr
     await expect.poll(() => toastText(page)).toContain('입력란 위에 놓아 주세요');
     expect((await seen(page)).join()).not.toContain('010-1234-5678');
   }
-});
-
-  expect(await seen(page)).toHaveLength(1);
 });
 
 test('masks a paste that the site moves into its chat box', async ({ page }) => {
@@ -408,20 +405,6 @@ test('blocks pastes in tabs open before an install or update until they are relo
     const page = await context.newPage();
     await page.goto(SITES[0]!.home);
 
-    /** Wait until a paste script answers in the site tab */
-    const scriptReady = async (extensionId: string) => {
-      const panel = await context.newPage();
-      await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
-      await expect
-        .poll(() =>
-          panel.evaluate(async () => {
-            const [tab] = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
-            return chrome.tabs.sendMessage(tab!.id!, { type: 'hahoe-ping' }).catch(() => false);
-          }),
-        )
-        .toBe(true);
-      await panel.close();
-    };
     const clear = () =>
       page.evaluate(() => {
         document.getElementById('editor')!.textContent = '';
@@ -452,7 +435,7 @@ test('blocks pastes in tabs open before an install or update until they are relo
 
     // Installed with the tab already open: the background script adds the script late, after the
     // page's own paste listeners, so it blocks pastes until the tab is reloaded
-    await scriptReady(await install());
+    await scriptReady(context, await install());
     await pasteIsBlocked();
     await dropIsBlocked();
     await page.reload();
@@ -460,7 +443,7 @@ test('blocks pastes in tabs open before an install or update until they are relo
 
     // An update leaves the old script cut off from the extension. It is still first in line, so it
     // stops the paste, and the script added late stops keyboard pastes before that.
-    await scriptReady(await install());
+    await scriptReady(context, await install());
     await pasteIsBlocked();
     await dropIsBlocked();
     await page.reload();

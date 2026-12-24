@@ -316,7 +316,7 @@ Please draft an email to Hong Gildong about it.`,
 export const SITE: typeof ko.SITE = {
   reload: 'Text cannot be masked in this tab, so it was not pasted. Reload the tab and paste it again.',
   reloadFiles: 'Files cannot be masked in this tab, so nothing was uploaded. Reload the tab and upload again.',
-  lateFiles: 'Files cannot be masked in this tab, so they were uploaded as they are. After you reload the tab, uploads are masked.',
+  lateFiles: 'Files cannot be masked in this tab, so the upload was stopped. If a file went up anyway, remove it, then reload the tab and upload again.',
   stray: 'Text pasted outside the message box was not put in. Click the message box and paste again.',
   strayDrop: 'Text dropped outside the message box was not put in. Drop it on the message box.',
   masking: 'Masking personal data…',

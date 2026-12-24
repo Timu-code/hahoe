@@ -193,7 +193,9 @@ The scripts on AI sites can send only the `warmup`, `paste`, `check`, `restore` 
   Nothing is restored if the site has permission to read the clipboard.
 - **Showing originals:** `lib/peek.ts` finds placeholders under real mouse movements and selections.\
   Original values come one at a time through `restore` requests, and are shown only in a bubble in a closed shadow root.
-- **Tabs opened before:** a script added later runs after the site's own, so it blocks pasting and asks for a reload.\
+- **Tabs that were already open:** a script added later runs after the site's own.\
+  So it blocks pasting and file uploads, and asks for a reload.\
+  Even if a paste from the right-click menu is blocked, the site may have received it first.\
   `ai-clipboard.content.ts` leaves a mark on the functions it wraps, so that an old and a new version do not both wrap the same function.\
   Change the name of the mark when you change how they are wrapped.
 

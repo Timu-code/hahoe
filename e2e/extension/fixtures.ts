@@ -6,6 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect, test as base, type BrowserContext, type CDPSession, type Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 
+/** The part of the extension API that scriptReady calls inside the panel page */
+declare const chrome: {
+  tabs: {
+    query(q: { url: string[] }): Promise<{ id?: number }[]>;
+    sendMessage(tabId: number, msg: unknown): Promise<unknown>;
+  };
+};
+
 /**
  * The built extension (npm run build:extension) loaded into Playwright's Chromium.
  * Chrome and Edge no longer load unpacked extensions from the command line, so this needs
@@ -161,6 +169,21 @@ export async function launchWithoutExtension({ keepWelcome = false } = {}) {
     await rm(profile, { recursive: true, force: true });
   }
   return { context, install, close };
+}
+
+/** Wait until a paste script answers in a site tab that was open before the extension was installed or updated */
+export async function scriptReady(context: BrowserContext, extensionId: string, site = SITES[0]!) {
+  const panel = await context.newPage();
+  await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
+  await expect
+    .poll(() =>
+      panel.evaluate(async (url) => {
+        const [tab] = await chrome.tabs.query({ url });
+        return chrome.tabs.sendMessage(tab!.id!, { type: 'hahoe-ping' }).catch(() => false);
+      }, site.matches),
+    )
+    .toBe(true);
+  await panel.close();
 }
 
 declare global {

@@ -13,9 +13,9 @@ import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
 
 const OFFSCREEN = 'offscreen.html';
-/** Where WXT puts src/entrypoints/ai.content.ts and ai-clipboard.content.ts. PublicPath fails the type check if they move. */
+/** Where WXT puts src/entrypoints/ai.content.ts, and the two that run in the page's own world. PublicPath fails the type check if they move. */
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
-const CLIPBOARD_SCRIPT = '/content-scripts/ai-clipboard.js' satisfies PublicPath;
+const PAGE_SCRIPTS = ['/content-scripts/ai-clipboard.js', '/content-scripts/ai-files.js'] satisfies PublicPath[];
 /** Every kind of request, as a record so that the type check misses none */
 const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, paste: 0, check: 0, restore: 0, standIns: 0, commit: 0, reset: 0, pages: 0, adopt: 0 } satisfies Record<keyof Requests, 0>));
 
@@ -200,9 +200,9 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
 /**
  * Add the paste script to an AI site tab that has no live copy of it. Chrome only adds content
  * scripts to pages loaded after the extension was installed, enabled or updated, so without this a
- * paste in a tab that was already open would go through unmasked. Added this late, after the page's
- * own scripts, the paste script cannot mask safely, so the flag makes it block pastes and ask for
- * the tab to be reloaded (see ai.content.ts).
+ * paste or file in a tab that was already open would go through unmasked. Added this late, after the
+ * page's own scripts, the paste script cannot mask safely, so the flag makes it block pastes and
+ * uploads and ask for the tab to be reloaded (see ai.content.ts).
  */
 async function coverTab(tabId: number): Promise<void> {
   const live = await browser.tabs.sendMessage(tabId, { type: PING }, { frameId: 0 }).then(
@@ -218,7 +218,7 @@ async function coverTab(tabId: number): Promise<void> {
       },
     });
     await browser.scripting.executeScript({ target: { tabId }, files: [PASTE_SCRIPT] });
-    await browser.scripting.executeScript({ target: { tabId }, world: 'MAIN', files: [CLIPBOARD_SCRIPT] });
+    await browser.scripting.executeScript({ target: { tabId }, world: 'MAIN', files: PAGE_SCRIPTS });
   } catch (err) {
     console.warn(`Could not add the paste script to tab ${tabId}`, err);
   }
@@ -226,7 +226,7 @@ async function coverTab(tabId: number): Promise<void> {
 
 const SITE_URLS = SITES.flatMap((s) => s.matches);
 
-/** Whether the tab finished loading within about 30 seconds */
+/** Waits until the tab finished loading, 30 seconds at most. False if the tab is gone. */
 async function loaded(tabId: number): Promise<boolean> {
   for (let i = 0; i < 60; i++) {
     const tab = await browser.tabs.get(tabId).catch(() => null);
@@ -234,7 +234,7 @@ async function loaded(tabId: number): Promise<boolean> {
     if (tab.status === 'complete') return true;
     await new Promise((r) => setTimeout(r, 500));
   }
-  return false;
+  return true;
 }
 
 /**

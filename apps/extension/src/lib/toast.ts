@@ -218,6 +218,9 @@ export function place(el: HTMLDivElement, anchor?: Element | null) {
  */
 export function notify(text: string, kind: ToastKind = 'info', ms = 5000, anchor?: Element | null): void {
   const el = ensureBox();
+  // An older copy of this script, cut off by an update, may have just said that the same file went up
+  const { host } = el.getRootNode() as ShadowRoot;
+  for (const other of document.querySelectorAll('hahoe-toast')) if (other !== host) other.remove();
   message.textContent = text;
   el.style.background = COLORS[kind].bg;
   el.style.color = COLORS[kind].ink;

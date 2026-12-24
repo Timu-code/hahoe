@@ -1,14 +1,10 @@
 import type { Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { expect, launchWithoutExtension, openPanel, openSettings, paste, readClipboard, serveSites, test, toastText } from './fixtures';
+import { expect, launchWithoutExtension, openPanel, openSettings, paste, readClipboard, scriptReady, serveSites, test, toastText } from './fixtures';
 
 /** The part of the extension API the update test calls inside the panel page */
 declare const chrome: {
   runtime: { sendMessage(msg: unknown): Promise<unknown> };
-  tabs: {
-    query(q: { url: string }): Promise<{ id?: number }[]>;
-    sendMessage(tabId: number, msg: unknown): Promise<unknown>;
-  };
 };
 
 const ORIGINALS = ['홍길동', '010-1234-5678', 'gildong.hong@example.com'];
@@ -156,17 +152,10 @@ test('after an update, only the new script answers a copy in a tab that was open
 
     // The update cuts the script in the tab off from the extension and adds the new version late
     const extensionId = await install();
+    await scriptReady(context, extensionId);
+    // The update cleared the mapping; fill it again from the panel's side of the extension
     const panel = await context.newPage();
     await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
-    // The update cleared the mapping; fill it again from the panel's side of the extension
-    await expect
-      .poll(() =>
-        panel.evaluate(async () => {
-          const [tab] = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
-          return chrome.tabs.sendMessage(tab!.id!, { type: 'hahoe-ping' }).catch(() => false);
-        }),
-      )
-      .toBe(true);
     await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'paste', text: '연락처 010-1234-5678' }));
     await panel.close();
 

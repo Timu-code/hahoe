@@ -10,7 +10,7 @@
  * This only holds when the script starts before the page's own scripts, which register paste
  * listeners of their own (ChatGPT has one on window). Chrome starts it that way in pages loaded after
  * the extension was installed. In a tab that was already open, the background script adds it late
- * (coverOpenTabs), and it then blocks pastes and asks for the tab to be reloaded.
+ * (coverOpenTabs), and it then blocks pastes and uploads and asks for the tab to be reloaded.
  */
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
@@ -193,7 +193,7 @@ export default defineContentScript({
      * chat box is already in it, so that drop is left alone; text from anywhere else is masked like a paste.
      * Outside a text box there is only a drop where the page takes it, and then the page could read
      * the text (Gemini takes drops anywhere), so it is stopped there too. Text dragged from the page
-     * itself and files (see noteFiles) are left to the page.
+     * itself and files (see takeFiles) are left to the page.
      */
     const dropped = (e: DragEvent): string => {
       if (!e.isTrusted) return '';
@@ -221,25 +221,49 @@ export default defineContentScript({
       );
       // Pastes from the context menu have no key press to stop
       window.addEventListener('paste', (e) => void block(e, clipboardText(e)), true);
-      // Drops are refused while the text is still being dragged: the page only gets to read dragged
-      // text in the drop event, which then never comes
+      window.addEventListener(
+        'paste',
+        (e) => {
+          if (!masking.on || !e.isTrusted || !e.clipboardData?.types.includes('Files')) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          notify(SITE.lateFiles, 'error', 10_000, editableFrom(realTarget(e)));
+        },
+        true,
+      );
+      // Drops are refused while still being dragged: the page only gets to read what is dragged in the
+      // drop event, which then never comes. Text is refused over a text box, files wherever they are.
       window.addEventListener(
         'dragover',
         (e) => {
           const data = e.dataTransfer;
-          const text = data?.types.includes('text/plain') || data?.types.includes('text/html');
-          if (!masking.on || !e.isTrusted || dragSource || !data || !text) return;
+          if (!masking.on || !e.isTrusted || !data || draggedFrom(e)) return;
           const editor = editableFrom(realTarget(e));
-          if (!editor) return;
+          const files = data.types.includes('Files');
+          const text = data.types.includes('text/plain') || data.types.includes('text/html');
+          if (!files && !(text && editor)) return;
           e.preventDefault();
           e.stopImmediatePropagation();
           data.dropEffect = 'none';
-          notify(SITE.reload, 'error', 10_000, editor);
+          notify(files ? SITE.reloadFiles : SITE.reload, 'error', 10_000, editor);
         },
         true,
       );
       window.addEventListener('drop', (e) => void block(e, dropped(e)), true);
-      noteFiles();
+      // File pickers are refused at the click that opens them, which most sites make themselves
+      window.addEventListener(
+        'click',
+        (e) => {
+          const input = realTarget(e);
+          if (!masking.on || !(input instanceof HTMLInputElement) || input.type !== 'file') return;
+          e.preventDefault();
+          notify(SITE.reloadFiles, 'error', 10_000, editableFrom(deepActiveElement()));
+          setTimeout(() => disconnectPicker(input));
+        },
+        true,
+      );
+      // And one opened without a click (showPicker), once something is picked
+      takePicks();
       return;
     }
 
@@ -256,23 +280,11 @@ export default defineContentScript({
     window.addEventListener('paste', (e) => void putMasked(e, clipboardText(e)), true);
     window.addEventListener('drop', (e) => void putMasked(e, dropped(e)), true);
     takeFiles();
+    takePicks();
 
     /**
-     * In a tab the script came to late, files pasted or dropped reach the page before this script sees
-     * them, so it can only say they went unmasked.
-     */
-    function noteFiles() {
-      const note = (e: Event, data: DataTransfer | null) => {
-        if (masking.on && e.isTrusted && data?.types.includes('Files')) notify(SITE.lateFiles, 'warn', 10_000, editableFrom(realTarget(e)));
-      };
-      window.addEventListener('paste', (e) => note(e, e.clipboardData), true);
-      window.addEventListener('drop', (e) => note(e, e.dataTransfer), true);
-    }
-
-    /**
-     * Files pasted, dropped or picked with the site's file picker. Added after the listeners above, so
-     * a paste or drop of text they stopped never gets here: text that comes with an image, as from a
-     * spreadsheet, goes in alone, masked.
+     * Files pasted or dropped. Added after the listeners above, so a paste or drop of text they stopped
+     * never gets here: text that comes with an image, as from a spreadsheet, goes in alone, masked.
      */
     function takeFiles() {
       // Read now: the files are gone from the event once it is over
@@ -320,7 +332,10 @@ export default defineContentScript({
         },
         true,
       );
+    }
 
+    /** Files picked with the site's file picker */
+    function takePicks() {
       // A file input put into the page only for its picker goes once the pick is over (lib/picker.ts).
       // Before the listener below, which may stop the change event.
       for (const type of ['change', 'cancel']) {
@@ -499,7 +514,7 @@ export default defineContentScript({
      * Mask uploaded files and give them to the page with `hand`, the files Hahoe cannot read among
      * them as they are. If it can read none of them, the upload goes on untouched, with a warning.
      * `hold` runs as the upload is stopped, and `release` once it is handed over or dropped.
-     * If a file Hahoe can read fails to mask, none of the files go.
+     * If a file Hahoe can read fails to mask, none of the files go. Nor do they where this copy cannot mask.
      */
     async function putFiles(
       e: Event,
@@ -518,7 +533,7 @@ export default defineContentScript({
       e.stopImmediatePropagation();
       hold?.();
       try {
-        if (orphaned()) {
+        if (late || orphaned()) {
           notify(SITE.reloadFiles, 'error', 10_000, anchor);
           return;
         }

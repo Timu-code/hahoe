@@ -4,7 +4,22 @@ import { textFromFile } from '@hahoe/files';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
-import { cacheOcrModels, clickInPreview, drop, expect, openPanel, openSettings, previewText, received, seen, serveSites, test, toastText } from './fixtures';
+import {
+  cacheOcrModels,
+  clickInPreview,
+  drop,
+  expect,
+  launchWithoutExtension,
+  openPanel,
+  openSettings,
+  previewText,
+  received,
+  scriptReady,
+  seen,
+  serveSites,
+  test,
+  toastText,
+} from './fixtures';
 
 /** One pixel in a format Hahoe does not read */
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
@@ -181,6 +196,52 @@ test('shows uploaded files masked first when previews are on, and uploads them o
   expect(await page.evaluate(() => window.files.map((f) => f.name))).toEqual(['고객 (가림).txt', 'b (가림).txt']);
 });
 
+test('blocks uploads in a tab open before an install or update until it is reloaded', async ({}, testInfo) => {
+  const { context, install, close } = await launchWithoutExtension();
+  try {
+    await serveSites(context);
+    const page = await context.newPage();
+    await page.goto(SITES[1]!.home);
+    const files = await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' });
+    let pickers = 0;
+    page.on('filechooser', () => pickers++);
+    const uploadsAreBlocked = async () => {
+      // The page's own script world gets its part a moment after the paste script
+      await page.waitForFunction(() => Symbol.for('hahoe.picker') in HTMLInputElement.prototype);
+      await drop(page, '#editor', '', files);
+      // No picker opens for the page's own input, nor for one the page never put in it
+      pickers = 0;
+      await page.click('#upload');
+      await page.click('#attach');
+      await page.waitForTimeout(500);
+      expect(pickers).toBe(0);
+      // One the page opens without a click does, and what is picked there goes nowhere
+      const chooser = page.waitForEvent('filechooser');
+      await page.click('#attach-back');
+      await (await chooser).setFiles(files);
+      await page.waitForTimeout(500);
+      expect(await filesGot(page)).toBe(0);
+      // Refused while dragging: the page heard the drag leave, and no drop
+      expect(await drags(page)).toEqual(['dragleave 0']);
+      expect(await page.locator('[data-hahoe-picker]').count()).toBe(0);
+      // After the update two copies of the script are at work here
+      expect(await page.locator('hahoe-toast').count()).toBe(1);
+    };
+    await scriptReady(context, await install(), SITES[1]!);
+    await uploadsAreBlocked();
+    expect(await toastText(page)).toContain('파일을 가릴 수 없어서 올리지 않았습니다');
+    await page.reload();
+    await scriptReady(context, await install(), SITES[1]!);
+    await uploadsAreBlocked();
+    await page.reload();
+    await page.locator('#upload').setInputFiles(files);
+    const [file] = await received(page, 1);
+    expect(new TextDecoder().decode(file!.bytes)).toBe('연락처 [전화1]');
+  } finally {
+    await close();
+  }
+});
+
 /** A drop takes whole paths only */
 const PICTURE = resolve('e2e/fixtures/inquiry.png');
 /** The size of a picture, and how many of its pixels are red like the personal data in the fixture */
@@ -249,6 +310,8 @@ test('shows a masked picture in the preview, and uploads it only on a yes', asyn
   expect((await ofPage(page, file!.bytes)).red).toBe(0);
 });
 
+/** An address in every place of the PDF below that shows on no page */
+const UNSEEN = 'hong@example.com';
 /**
  * A page that says only "Weekly report". The address is in a comment, a hidden field, the choices of a drop-down, a
  * file pinned to the page, the outline, the form data, a script, the properties, the metadata, and an object left over
@@ -292,11 +355,10 @@ test('uploads a PDF anew with nothing in it to mask too, and leaves behind what 
   const { doc, text } = await open(file!.bytes);
   expect(text).toEqual([expect.stringContaining('Weekly report')]);
   expect(await (await doc.getPage(1)).getAnnotations()).toEqual([]);
+  expect([await doc.getOutline(), await doc.getAttachments(), (await doc.getMetadata()).metadata]).toEqual([null, null, null]);
   await doc.loadingTask.destroy();
 });
 
-/** An address in every place of the PDF below that shows on no page */
-const UNSEEN = 'hong@example.com';
 test('masks a name that only the file name has, and leaves the time of a screenshot in it', async ({ context, page, extensionId }, testInfo) => {
   await cacheOcrModels(context, extensionId);
   await page.goto(SITES[1]!.home);
@@ -324,4 +386,3 @@ test('downloads the models that read pictures the first time, and uploads nothin
   expect(await toastText(page)).toContain('inquiry.png');
   expect(await filesGot(page)).toBe(0);
 });
-  expect([await doc.getOutline(), await doc.getAttachments(), (await doc.getMetadata()).metadata]).toEqual([null, null, null]);
