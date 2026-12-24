@@ -32,13 +32,14 @@ MAC = sys.platform == 'darwin'
 root = Path(tempfile.mkdtemp(prefix='hahoe 설치-')).resolve()
 home = root / 'home'
 home.mkdir()
+# What would go to the wrong place stays in here
+os.chdir(root)
 if MAC:
     FILE = f'Hahoe-macos-{"arm64" if os.uname().machine == "arm64" else "x64"}.tar.gz'
     app = home / 'Applications/Hahoe.app'
     program = app / 'Contents/MacOS/hahoe-desktop'
     start = home / f'Library/LaunchAgents/{ID}.plist'
     data = home / 'Library/Application Support' / ID
-    cache = home / 'Library/Caches'
 else:
     FILE = f'Hahoe-linux-{"arm64" if os.uname().machine == "aarch64" else "x64"}.tar.gz'
     app = program = home / '.local/bin/hahoe'
@@ -46,9 +47,9 @@ else:
     icon = home / f'.local/share/icons/hicolor/512x512/apps/{ID}.png'
     start = home / f'.config/autostart/{ID}.desktop'
     data = home / '.local/share' / ID
-    cache = home / '.cache'
 env = {name: value for name, value in os.environ.items() if not name.startswith('XDG_') and name not in ('WAYLAND_DISPLAY', 'NO_COLOR')}
-env |= {'HOME': str(home), 'TERM': 'xterm-256color', 'COLORTERM': 'truecolor'}
+# Only a folder that is given in full counts, for the program too
+env |= {'HOME': str(home), 'TERM': 'xterm-256color', 'COLORTERM': 'truecolor', 'XDG_DATA_HOME': 'elsewhere', 'XDG_CACHE_HOME': '.'}
 
 
 # --- What GitHub has ----------------------------------------------------------------------------------------------------
@@ -212,7 +213,7 @@ def version():
 
 def nothing_left():
     """Nothing beside the program itself, whatever came of it"""
-    left = [str(p) for p in cache.glob('hahoe-setup*')] if cache.exists() else []
+    left = [str(p) for p in app.parent.iterdir() if p != app] if app.parent.exists() else []
     assert not left, left
 
 
@@ -264,6 +265,12 @@ try:
     setup('install', right=False)
     offer.version, offer.file, offer.digest = '0.7.2', broken, None
     assert '켜지지 않습니다' in setup('install', right=False)
+    # Nor does one that has nowhere to go
+    offer.version, offer.file = '0.7.1', second
+    app.parent.chmod(0o500)
+    if not os.access(app.parent, os.W_OK):
+        assert '폴더에 넣지 못했습니다' in setup('install', right=False)
+    app.parent.chmod(0o700)
     assert (version(), hashlib.sha256(program.read_bytes()).hexdigest()) == ('0.7.0', before)
     nothing_left()
 
@@ -309,7 +316,8 @@ try:
     assert 'Hahoe를 지웠습니다' in setup('remove')
     assert '설치된 Hahoe가 없습니다' in setup('remove')
     assert not app.exists() and not data.exists()
-    left = {str(p.relative_to(home)) for p in home.rglob('*') if not p.is_dir()}
+    # What the graphics driver keeps for every program is not Hahoe's
+    left = {str(p.relative_to(home)) for p in home.rglob('*') if not p.is_dir() and 'mesa_shader_cache' not in str(p)}
     assert left == {'mine.txt'}, left
 
     # Without a connection, and in a terminal without colours

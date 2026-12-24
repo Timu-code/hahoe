@@ -16,6 +16,9 @@ SITE=https://github.com/Timu-code/hahoe
 
 # --- Where things are ------------------------------------------------------------------------------------------
 
+# Where the user's programs keep their files. A relative folder does not count, here as in the program.
+folder() { case $1 in /*) echo "$1" ;; *) echo "$HOME/$2" ;; esac; }
+
 places() {
   : "${HOME:?}"
   chip=$(uname -m)
@@ -27,17 +30,16 @@ places() {
       App=$HOME/Applications/Hahoe.app
       Program=$App/Contents/MacOS/hahoe-desktop
       Start=$HOME/Library/LaunchAgents/$ID.plist
-      Cache=$HOME/Library/Caches
       ;;
     Linux)
       system=linux here=PC mask='Ctrl Alt V' restore='Ctrl Alt C' tray='트레이' menu='앱 목록에서 Hahoe'
-      Data=${XDG_DATA_HOME:-$HOME/.local/share}
+      Data=$(folder "${XDG_DATA_HOME:-}" .local/share)
       App=$HOME/.local/bin/hahoe
       Program=$App
       Entry=$Data/applications/$ID.desktop
       Icon=$Data/icons/hicolor/512x512/apps/$ID.png
-      Start=${XDG_CONFIG_HOME:-$HOME/.config}/autostart/$ID.desktop
-      Cache=${XDG_CACHE_HOME:-$HOME/.cache}
+      Start=$(folder "${XDG_CONFIG_HOME:-}" .config)/autostart/$ID.desktop
+      Cache=$(folder "${XDG_CACHE_HOME:-}" .cache)
       ;;
     *)
       say "  Mac과 Linux에서 쓰는 설치 도구입니다. 윈도우에서 쓰는 명령은 $SITE 에 있습니다." >&2
@@ -425,9 +427,10 @@ fits() {
     fail '지금 화면은 Wayland로 돕니다. Wayland는 다른 창에서 누른 단축키와 클립보드를 Hahoe에 알려 주지 않습니다. 로그인 화면에서 X11(Xorg) 세션을 골라 다시 하거나, 크롬 확장을 쓰세요.'
     return
   fi
-  # The program does not say what it lacks: without the first it does not start, without the second it stops at once
+  # The program does not say what it lacks: without the first it does not start, without the second, of either name,
+  # it stops at once
   libraries=$(PATH=$PATH:/sbin:/usr/sbin ldconfig -p 2>/dev/null)
-  for one in libwebkit2gtk-4.1.so.0 libayatana-appindicator3.so.1; do
+  for one in libwebkit2gtk-4.1.so.0 appindicator3.so.1; do
     case $libraries in *"$one"*) continue ;; esac
     if command -v apt-get >/dev/null; then lacks='sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1'
     elif command -v dnf >/dev/null; then lacks='sudo dnf install webkit2gtk4.1 libayatana-appindicator-gtk3'
@@ -513,7 +516,6 @@ known_by() { codesign -d -r- "$1" 2>/dev/null; }
 forget() { for what in Accessibility PostEvent; do tccutil reset $what $ID >/dev/null 2>&1; done; }
 
 put() {
-  mkdir -p "$(dirname "$App")" || return
   if [ $system = mac ]; then
     if [ -e "$App" ]; then mv "$App" "$Work/old" || return; fi
     mv "$Work/new/Hahoe.app" "$App" || return
@@ -529,7 +531,10 @@ install() {
   job "$title"
   begin "이 $here 확인"
   fits || return
-  mkdir -p "$Cache" && Work=$(mktemp -d "$Cache/hahoe-setup.XXXXXX") || fail '임시 폴더를 만들지 못했습니다. 디스크에 빈 곳이 있는지 확인해 주세요.' || return
+  # Beside the program, so that it is put in its place at once, and never half
+  into=$(dirname "$App")
+  cannot="$into 폴더에 넣지 못했습니다. 디스크에 빈 곳이 있는지, 그 폴더에 쓸 수 있는지 확인해 주세요."
+  { mkdir -p "$into" && Work=$(mktemp -d "$into/.hahoe-setup.XXXXXX"); } 2>/dev/null || fail "$cannot" || return
   begin "Hahoe $new 받기"
   fetch || return
   finish "$(size "$bytes")"
@@ -540,7 +545,7 @@ install() {
   may_stop 설치하기 "$title" || { tell '  바꾼 것이 없습니다.'; return 1; }
   stop_program || return
   begin 설치
-  put || fail "$(dirname "$App") 폴더에 넣지 못했습니다. 디스크에 빈 곳이 있는지, 그 폴더에 쓸 수 있는지 확인해 주세요." || return
+  put || fail "$cannot" || return
   finish "$(echo "$App" | sed "s|^$HOME|~|")"
   clear_work
   installed
