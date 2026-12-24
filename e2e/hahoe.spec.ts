@@ -660,7 +660,7 @@ test('hands out the command that installs the program, the same one everywhere',
   await expect(page.locator('#copy-command')).toHaveText('복사됨');
   const command = (await page.locator('body').getAttribute('data-copied'))!;
   expect(command).toMatch(/^irm https:\S+\/install\.ps1 \| iex$/);
-  for (const file of ['README.md', 'README.en.md', 'apps/desktop/src-tauri/src/main.rs'])
+  for (const file of ['README.md', 'README.en.md', 'apps/desktop/src-tauri/src/windows/mod.rs'])
     expect(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'), file).toContain(command);
 
   // Not copied: the note says so, and the command can be selected with one click

@@ -35,7 +35,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev xvfb xauth openbox dbus-x11 xdotool xclip scrot python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libegl1 libgl1-mesa-dri xvfb xauth openbox dbus-x11 xdotool xclip scrot python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
       - name: Install
         run: npm ci
       - name: Cache the NER model

@@ -14,19 +14,29 @@ import { fileURLToPath } from 'node:url';
 if (!process.env.GITHUB_ACTIONS) throw new Error('This takes over the keyboard and the clipboard: it only runs on GitHub');
 const [program, pictures] = process.argv.slice(2);
 const beside = (file) => fileURLToPath(new URL(file, import.meta.url));
+const folder = mkdtempSync(join(tmpdir(), 'hahoe-'));
 const run = (command, args, input) =>
-  execFileSync(command, args, { input, encoding: 'utf8', timeout: 30_000, stdio: ['pipe', input === undefined ? 'pipe' : 'ignore', 'inherit'], env: { ...process.env, LC_ALL: 'en_US.UTF-8' } });
+  execFileSync(command, args, { input, encoding: 'utf8', timeout: 120_000, stdio: ['pipe', input === undefined ? 'pipe' : 'ignore', 'inherit'], env: { ...process.env, LC_ALL: 'en_US.UTF-8' } });
+const ask = (question) => run('osascript', ['-e', `tell application "System Events" to ${question}`]).trim();
 
 const systems = {
   darwin: {
-    target: ['swift', beside('target.swift')],
-    press: (letter) => run('osascript', ['-e', `tell application "System Events" to key code ${{ v: 9, c: 8 }[letter]} using {control down, option down}`]),
+    target: () => {
+      run('swiftc', ['-o', join(folder, 'target'), beside('target.swift')]);
+      return [join(folder, 'target')];
+    },
+    // A program that is started from another one does not always come to the front by itself
+    bringToFront: (pid) => ask(`set frontmost of (first process whose unix id is ${pid}) to true`),
+    isInFront: (pid) => ask('get unix id of first process whose frontmost is true') === String(pid),
+    press: (letter) => ask(`key code ${{ v: 9, c: 8 }[letter]} using {control down, option down}`),
     copy: (text) => run('pbcopy', [], text),
     clipboard: () => run('pbpaste', []),
     picture: (file) => run('screencapture', ['-x', file]),
   },
   linux: {
-    target: ['/usr/bin/python3', beside('target.py')],
+    target: () => ['/usr/bin/python3', beside('target.py')],
+    bringToFront: () => run('xdotool', ['search', '--sync', '--name', '^Target$', 'windowactivate']),
+    isInFront: () => run('xdotool', ['getactivewindow', 'getwindowname']).trim() === 'Target',
     press: (letter) => run('xdotool', ['key', `ctrl+alt+${letter}`]),
     copy: (text) => run('xclip', ['-selection', 'clipboard'], text),
     clipboard: () => run('xclip', ['-selection', 'clipboard', '-out']),
@@ -37,7 +47,20 @@ const system = systems[process.platform];
 
 mkdirSync(pictures, { recursive: true });
 let step = 0;
-const picture = (name) => system.picture(join(pictures, `${++step}-${name}.png`));
+/** Only to look at afterwards: the check goes on without it */
+const picture = (name) => {
+  try {
+    system.picture(join(pictures, `${++step}-${name}.png`));
+  } catch (error) {
+    console.log(`No picture of ${name}: ${error}`);
+  }
+};
+/** Started again, it shows the window of the one that runs, and ends itself */
+const showWindow = async (name) => {
+  execFileSync(program, [], { timeout: 30_000 });
+  await sleep(3_000);
+  picture(name);
+};
 /** Waits for something to be so, and tells what there was instead */
 async function until(what, seconds, look, right) {
   const end = Date.now() + seconds * 1000;
@@ -51,6 +74,8 @@ async function until(what, seconds, look, right) {
     if (right(now)) return now;
     if (Date.now() > end) {
       picture('failed');
+      // Its window tells more
+      if (ended === undefined) await showWindow('failed-window');
       throw new Error(`${what}: not within ${seconds} s. There was ${JSON.stringify(now)}`);
     }
     await sleep(250);
@@ -59,25 +84,33 @@ async function until(what, seconds, look, right) {
 
 const NAME = '김하늘';
 const ORIGINAL = `${NAME} 고객님 연락처는 010-1234-5678, 메일은 haneul.kim@example.com입니다.`;
-const written = join(mkdtempSync(join(tmpdir(), 'hahoe-')), 'target.txt');
+const written = join(folder, 'target.txt');
 const typed = () => (existsSync(written) ? readFileSync(written, 'utf8') : '');
 
 assert.equal(execFileSync(program, ['--check'], { encoding: 'utf8' }), '');
+const [opens, ...file] = system.target();
 // As it starts when the user signs in: only the tray, no window
 const hahoe = spawn(program, ['--hidden'], { stdio: 'inherit' });
 let ended;
 hahoe.on('exit', (code, signal) => (ended = code ?? signal));
-const target = spawn(system.target[0], [...system.target.slice(1), written], { stdio: 'inherit' });
+const target = spawn(opens, [...file, written], { stdio: 'inherit' });
 try {
   await until('The window of the other program opens', 60, typed, (text) => text === 'ready');
   // The page loads and turns the shortcuts on. Nothing outside tells when.
   await sleep(20_000);
   assert.equal(ended, undefined, `The program ended by itself: ${ended}`);
+  system.bringToFront(target.pid);
+  await until('The other program is in front', 15, () => system.isInFront(target.pid), (is) => is === true);
   picture('before');
 
   system.copy(ORIGINAL);
+  const pressed = Date.now();
   system.press('v');
-  const masked = await until('The masked text is pasted', 90, typed, (text) => text !== 'ready' && text !== '');
+  await until('The masked text is pasted', 90, typed, (text) => text !== 'ready' && text !== '');
+  console.log(`after ${Date.now() - pressed} ms, with the start of the model if it was not ready`);
+  // Not while it is being written
+  await sleep(500);
+  const masked = typed();
   picture('masked');
   console.log('pasted:', masked);
   for (const value of [NAME, '010-1234-5678', 'haneul.kim@example.com']) assert(!masked.includes(value), `${value} went out`);
@@ -90,10 +123,7 @@ try {
   await until('The answer is restored', 30, system.clipboard, (text) => text === `${NAME}님께 안내를 보냈습니다.`);
   picture('restored');
 
-  // Started again it shows the window of the one that runs, and ends itself
-  execFileSync(program, [], { timeout: 30_000 });
-  await sleep(3_000);
-  picture('window');
+  await showWindow('window');
   execFileSync(program, ['--quit'], { timeout: 30_000 });
   await until('The program ends', 15, () => ended, (code) => code === 0);
   console.log('Masked, given back, restored and ended.');
