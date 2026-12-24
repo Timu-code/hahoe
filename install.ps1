@@ -406,6 +406,12 @@ function Confirm-Stop([string] $Then, [string] $Title) {
   $go
 }
 
+# Windows PowerShell has no Get-FileHash when something in PowerShell 7 started it: it finds the modules of 7 first
+function Get-Hash([string] $Path) {
+  $stream = [IO.File]::OpenRead($Path)
+  try { [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($stream)) -replace '-' } finally { $stream.Dispose() }
+}
+
 function Remove-File([string] $Path) { if (Test-Path -LiteralPath $Path -PathType Leaf) { Remove-Item -LiteralPath $Path -Force } }
 function Remove-Empty([string] $Folder) {
   if ((Test-Path -LiteralPath $Folder -PathType Container) -and -not @(Get-ChildItem -LiteralPath $Folder -Force).Count) { Remove-Item -LiteralPath $Folder -Force }
@@ -438,7 +444,7 @@ function Install([object] $Release) {
     Done (Get-Size $Release.Size)
 
     Begin '받은 파일 확인'
-    if ((Get-FileHash -LiteralPath $New -Algorithm SHA256).Hash -ne $Release.Hash) { Stop-Here '받은 파일이 GitHub에 올린 것과 다릅니다. 설치하지 않았습니다. 잠시 뒤 다시 해 주세요.' }
+    if ((Get-Hash $New) -ne $Release.Hash) { Stop-Here '받은 파일이 GitHub에 올린 것과 다릅니다. 설치하지 않았습니다. 잠시 뒤 다시 해 주세요.' }
     # No signature yet: Smart App Control, an antivirus or a rule of a company may refuse it
     try { $try = Start-Process -FilePath $New -ArgumentList '--check' -PassThru -Wait -ErrorAction Stop }
     catch { Stop-Here "윈도우나 백신이 실행을 막았습니다. 설치하지 않았습니다. 회사나 학교 PC라면 관리자에게 문의하세요. 설치 없이 쓰려면 https://timu-code.github.io/hahoe/ 를 여세요. ($($_.Exception.Message))" }
