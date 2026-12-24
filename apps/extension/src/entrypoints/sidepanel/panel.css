@@ -409,6 +409,25 @@ input[type='password'] {
   font: inherit;
 }
 
+select {
+  padding: 7px 10px;
+  border: 1px solid var(--field);
+  border-radius: 9px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+
+.setting select {
+  justify-self: start;
+  max-width: 100%;
+  font-size: 13px;
+}
+
+.setting .hint:empty {
+  display: none;
+}
+
 /* A value, and the placeholder it leaves behind. Either moves to the next line whole rather than
    breaking at a hyphen; one longer than the line still wraps inside. */
 

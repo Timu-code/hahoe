@@ -7,6 +7,10 @@
 
 /** Said in more than one place */
 export const SHARED = {
+  // In both languages, for someone who cannot read this one
+  language: '언어 (Language)',
+  languageDefault: '기본값 (브라우저 언어)',
+  languageNow: '지금 바꾸기',
   settings: '설정',
   cancel: '취소',
   copy: '복사',
@@ -89,6 +93,18 @@ export const SHARED = {
 
 /** The demo page, the installed app and the page in the Windows program */
 export const PAGE = {
+  languageLater: '이 페이지를 다음에 열 때 바뀝니다. 지금 바꾸면 적은 글이 지워지고, 저장하지 않은 대응표도 사라집니다.',
+  languageNotKept: '브라우저가 저장을 막아 언어를 바꾸지 못했습니다.',
+  example: `김철수 고객님(010-1234-5678)께 보낼 환불 안내 메일을 써 줘.
+주문일은 3월 12일, 환불 계좌는 국민은행 123456-78-901234.
+보내는 사람은 고객지원팀 이서연.`,
+  /** The values in it that the answer below needs: the customer, the account, the sender */
+  exampleValues: ['김철수', '123456-78-901234', '이서연'],
+  exampleAnswer: (customer: string, account: string, sender: string) =>
+    `${customer} 고객님, 안녕하세요.\n${customer}이 요청한 환불이 끝났습니다. ${account} 계좌로 입금했으니 확인해 주세요.\n고객지원팀 ${sender} 드림`,
+  /** Names to put back into one answer: the particles after them change */
+  names: ['김철수', '이서연', '정민준', '최유나'],
+  namesAnswer: '[이름1]이 서류를 보냈고, [이름1]은 내일 옵니다.',
   thisPc: '이\u00a0PC',
   thisDevice: '이\u00a0기기',
 
@@ -177,6 +193,12 @@ export const PAGE = {
 
 /** The side panel and the options page of the extension */
 export const PANEL = {
+  languageLater: '사이드\u00a0패널을 다음에 열 때 바뀝니다. 지금 바꾸면 패널에 적은 글이\u00a0지워집니다.',
+  example: `안녕하세요, 고객지원팀 이서연입니다.
+홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
+환불 계좌: 국민은행 123456-78-901234 (예금주: 홍길동)
+배송지: 서울특별시 마포구 독막로 999 3층
+홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`,
 
   // The steps
   source: '원문',
@@ -382,6 +404,12 @@ export const SITE = {
 
 /** The Windows program */
 export const PROGRAM = {
+  languageDefault: '기본값 (윈도우 언어)',
+  languageLater: 'Hahoe를 끝내고 다시 켜면 바뀝니다.',
+  /** Made up, for a first try */
+  practice:
+    '김하늘 고객님(010-1234-5678)께 보낼 배송 지연 안내 메일을 써 줘. 주소는 서울시 마포구 월드컵로 12이고, 회신은 haneul.kim@example.com으로 받을게.',
+  kind: (kind: string, n: number) => `${kind} ${n}`,
   partly: '일부만 가림',
   nothingToSave: '가린 글을 붙여넣거나 복사하면 내보낼 수 있습니다',
 
@@ -463,4 +491,10 @@ export const PROGRAM = {
   tryNow: (keys: string) => `복사했습니다. 메모장에서 ${keys}를 눌러 보세요.`,
   tryChange: '복사했습니다. 가려서 붙여넣기가 꺼져 있으니 설정에서 단축키를 바꾸고 눌러 보세요.',
   tryTurnOn: '복사했습니다. 가려서 붙여넣기가 꺼져 있으니 위에서 켜고 눌러 보세요.',
+};
+
+/** After the name of a saved copy: 계약서 (가림).docx */
+export const FILES = {
+  masked: '가림',
+  restored: '되돌림',
 };

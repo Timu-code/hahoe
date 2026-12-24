@@ -5,8 +5,9 @@
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type Span } from '@hahoe/core';
-import { ko } from '@hahoe/ko';
+import { PACK } from '../../../web/src/language';
 import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type PagesAnswer, type Request, type Requests } from '../lib/messages';
+import { followLanguage, languageReady } from '../lib/language';
 import { markRanges } from '../lib/marks';
 import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
@@ -116,6 +117,7 @@ function commit(text: string, spans: readonly Span[], until = Infinity): Promise
 }
 
 async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
+  await languageReady;
   switch (req.type) {
     case 'warmup':
       return viaOffscreen<Requests['warmup']['res']>({ target: 'offscreen', type: 'status' });
@@ -177,12 +179,12 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
     case 'commit':
       return { masked: (await commit(req.text, req.spans)).masked };
     case 'reset':
-      await serial(() => store.setMapping(new MaskSession(ko)));
+      await serial(() => store.setMapping(new MaskSession(PACK)));
       return {};
     case 'adopt':
       return serial(async () => {
         if (req.replace) {
-          const session = MaskSession.fromMapping(ko, req.mapping);
+          const session = MaskSession.fromMapping(PACK, req.mapping);
           await store.setMapping(session);
           return { added: session.size, clashes: 0 };
         }
@@ -259,6 +261,7 @@ function allowed(req: Request, sender: Browser.runtime.MessageSender): boolean {
 }
 
 export default defineBackground(() => {
+  followLanguage();
   // The toolbar button opens the side panel instead of a popup
   void browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   // Say what text Hahoe handles and where it stays, once, on install (not on updates)

@@ -1,5 +1,6 @@
 /* What the extension pages (side panel, options, welcome) add to the colours and type they share with the web page */
 @import '../../../../packages/theme/tokens.css';
+@import '../../../../packages/theme/list.css';
 @import '../../../../packages/theme/motion.css';
 
 :root {

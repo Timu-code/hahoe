@@ -6,13 +6,13 @@
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
   import { MaskSession, type Span } from '@hahoe/core';
-  import { DEFAULT_TYPES, ko, TYPE_GROUPS } from '@hahoe/ko';
+  import { DEFAULT_TYPES, TYPE_GROUPS } from '@hahoe/ko';
   import { PANEL, SHARED } from '@hahoe/texts';
   import Settings from '../../components/Settings.svelte';
   import ThemeButton from '../../components/ThemeButton.svelte';
   import { ask, type ModelStatus } from '../../lib/messages';
   import {
-    COPY_CONFLICT,
+    copyConflict,
     isOn,
     mappingRows,
     maskDraft,
@@ -25,17 +25,13 @@
     type ModelState,
   } from '../../lib/panel';
   import { restoreAiFile, saveFile } from '../../../../web/src/files';
+  import { PACK } from '../../../../web/src/language';
   import { keyOf, linkTwins, spanTitle, stepMark } from '../../../../web/src/marks';
   import { BRING_BACK_MS, cheer, drop, glide } from '../../../../web/src/motion';
   import { SITES } from '../../lib/sites';
+  import { reopenInLanguage } from '../../lib/language';
   import * as lockFile from '../../lib/mapping-file';
   import * as store from '../../lib/store';
-
-  const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
-홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
-환불 계좌: 국민은행 123456-78-901234 (예금주: 홍길동)
-배송지: 서울특별시 마포구 독막로 999 3층
-홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
   const SHOWN_TYPES = TYPE_GROUPS.flatMap(([, types]) => types);
   /**
@@ -95,7 +91,7 @@
   const partial = new SvelteSet<string>();
   let standIns = $state(false);
   /** The stored mapping, shared with paste masking on AI sites */
-  let committed = $state.raw(new MaskSession(ko));
+  let committed = $state.raw(new MaskSession(PACK));
   /** The last change added values to it */
   let grew = $state(false);
 
@@ -220,7 +216,7 @@
     const shown = draft.masked;
     notCopied = '';
     try {
-      conflict = (await commit()) !== shown ? COPY_CONFLICT : '';
+      conflict = (await commit()) !== shown ? copyConflict() : '';
     } catch (err) {
       notStored(err);
     }
@@ -468,6 +464,7 @@
   }
 
   onMount(() => {
+    reopenInLanguage(() => (source.trim() !== '' && source !== PANEL.example) || answer.trim() !== '');
     linkTwins();
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as ModelStatus | null)?.type !== 'model-status') return;
@@ -592,7 +589,7 @@
           {#if gone}
             <button type="button" class="ghost undo" onclick={() => void bringBack()}>{SHARED.bringBack}</button>
           {:else}
-            <button type="button" class="ghost" onclick={() => setSource(EXAMPLE)}>{SHARED.example}</button>
+            <button type="button" class="ghost" onclick={() => setSource(PANEL.example)}>{SHARED.example}</button>
             <button type="button" class="ghost" disabled={!source} onclick={() => setSource('')}>{PANEL.clear}</button>
           {/if}
         </div>

@@ -1,3 +1,4 @@
+import { setUpLanguageChoice } from './language-choice';
 import {
   createDictionaryDetector,
   detectAll,
@@ -26,13 +27,7 @@ import type { PageBox, Pages } from '@hahoe/files/pages';
 import {
   createKoRuleDetector,
   DEFAULT_TYPES,
-  ko,
-  label,
-  PARTIAL_HINT,
-  PARTIAL_LABELS,
   PARTIAL_TYPES,
-  TYPE_GROUPS,
-  TYPE_HINTS,
 } from '@hahoe/ko';
 import { PAGE, SHARED } from '@hahoe/texts';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
@@ -40,6 +35,7 @@ import { copyText, desktop, NoModel } from './desktop';
 import { restoreAiFile, saveFile } from './files';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
+import { KINDS, PACK, translatePage } from './language';
 import { keyOf, linkTwins, placeholderParts, spanTitle, stepMark } from './marks';
 import { loadModelDetector, type PageModel } from './model-client';
 import { reviewPages } from './pages-sheet';
@@ -47,9 +43,12 @@ import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyI
 import { offlineReady } from './offline';
 import { setUpMappingFile } from './mapping-file';
 import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
+import { PAGE_IN_ENGLISH } from './page.en';
 import { setUpProgramScreen } from './program-screen';
 import { setUpScenes } from './scenes';
 import { sharedText } from './share';
+
+translatePage(PAGE_IN_ENGLISH);
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -134,12 +133,10 @@ const here = desktop ? PAGE.thisPc : app ? PAGE.thisDevice : SHARED.thisBrowser;
 /** How to load the model again once it failed. The program refuses a refresh, which would clear the mapping. */
 const again = desktop ? PAGE.restartToLoad : PAGE.refreshToLoad;
 
-const EXAMPLE = `김철수 고객님(010-1234-5678)께 보낼 환불 안내 메일을 써 줘.
-주문일은 3월 12일, 환불 계좌는 국민은행 123456-78-901234.
-보내는 사람은 고객지원팀 이서연.`;
+const EXAMPLE = PAGE.example;
 /** The names in it. A first visitor sees the example before the model has arrived, masked as the model masks it. */
 const exampleNames: Detector = {
-  ...createDictionaryDetector(['김철수', '이서연'].map((text) => ({ text, type: 'NAME' }))),
+  ...createDictionaryDetector([PAGE.exampleValues[0]!, PAGE.exampleValues[2]!].map((text) => ({ text, type: 'NAME' }))),
   name: 'example',
 };
 
@@ -177,7 +174,7 @@ let picked = '';
 let sent = false;
 
 /** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
-let committed = desktop ? new MaskSession(ko, savedNumbers()) : MaskSession.fromMapping(ko, savedMapping());
+let committed = desktop ? new MaskSession(PACK, savedNumbers()) : MaskSession.fromMapping(PACK, savedMapping());
 /** Mapping behind the masked text on screen: the fixed one and what this text adds */
 let pending = committed.clone();
 /** The buttons that save the mapping to a file and take it back */
@@ -334,7 +331,7 @@ async function findSpans(text: string): Promise<Span[]> {
 
 /** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
 function titleOf(value: string, s: Span, on: boolean): string {
-  const kind = label(s.type);
+  const kind = KINDS.name(s.type);
   if (scanned === EXAMPLE && s.source === 'user') return SHARED.spanTitle(value, kind, SHARED.example, on);
   return spanTitle(value, kind, s.source, s.score, on);
 }
@@ -565,7 +562,7 @@ function clearSource() {
 }
 
 /** Whether text holds Hahoe's placeholders, in any language, as an AI answer to masked text does */
-const holdsPlaceholders = (text: string) => restorations(text, new MaskSession(ko)).unknown.length > 0;
+const holdsPlaceholders = (text: string) => restorations(text, new MaskSession(PACK)).unknown.length > 0;
 
 /**
  * Whether shared text is an AI answer. A text of the user's own may hold the same forms, such as [URL1] for a source:
@@ -691,10 +688,10 @@ function newAnswer() {
 /** An answer to try with the example, written with the placeholders its values have now, while all are masked */
 function exampleAnswer(): string | null {
   if (editing || scanned !== EXAMPLE) return null;
-  const tags = ['김철수', '123456-78-901234', '이서연'].map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
+  const tags = PAGE.exampleValues.map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
   if (tags.some((t) => !t)) return null;
   const [customer, account, sender] = tags;
-  return `${customer} 고객님, 안녕하세요.\n${customer}이 요청한 환불이 끝났습니다. ${account} 계좌로 입금했으니 확인해 주세요.\n고객지원팀 ${sender} 드림`;
+  return PAGE.exampleAnswer(customer!, account!, sender!);
 }
 
 /** Puts another mapping in the place of the fixed one, and keeps what outlasts the page */
@@ -846,24 +843,24 @@ function typeGroup(title: string, labels: HTMLElement[], wide = false) {
 }
 
 function buildTypeOptions() {
-  for (const [title, types] of TYPE_GROUPS) {
-    const group = typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, label(t))));
+  for (const [title, types] of KINDS.groups) {
+    const group = typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, KINDS.name(t))));
     // In view rather than in a tooltip, which a phone never shows
     const hints = document.createElement('ul');
     hints.className = 'hint type-hints';
     for (const t of types) {
-      if (!TYPE_HINTS[t]) continue;
+      if (!KINDS.hints[t]) continue;
       const line = document.createElement('li');
-      line.textContent = `${label(t)}: ${TYPE_HINTS[t]}`;
+      line.textContent = `${KINDS.name(t)}: ${KINDS.hints[t]}`;
       hints.append(line);
     }
     group.append(hints);
     els.types.append(group);
   }
-  const partial = typeGroup(SHARED.partial, PARTIAL_TYPES.map((t) => typeBox(t, partialTypes, partialBoxes, PARTIAL_LABELS[t]!)), true);
+  const partial = typeGroup(SHARED.partial, PARTIAL_TYPES.map((t) => typeBox(t, partialTypes, partialBoxes, KINDS.partial[t]!)), true);
   const hint = document.createElement('p');
   hint.className = 'hint';
-  hint.textContent = PARTIAL_HINT;
+  hint.textContent = KINDS.partialHint;
   partial.append(hint);
   const box = document.createElement('label');
   box.append(standInsBox, SHARED.standInsBox);
@@ -1429,7 +1426,7 @@ function resetAll() {
   mappingFile?.cancel();
   if (saving) setOpened(null);
   else opened = null;
-  setCommitted(new MaskSession(ko));
+  setCommitted(new MaskSession(PACK));
   overrides.clear();
   scanned = '';
   spans = [];
@@ -1482,7 +1479,7 @@ mappingFile = setUpMappingFile({
   },
   replace(data) {
     resetAll();
-    setCommitted(MaskSession.fromMapping(ko, data));
+    setCommitted(MaskSession.fromMapping(PACK, data));
     render();
   },
   download: saveFile,
@@ -1522,6 +1519,19 @@ new MutationObserver(syncThemeButton).observe(root, { attributes: true, attribut
 syncThemeButton();
 
 setUpSheet(byId<HTMLDialogElement>('settings-sheet'), byId('open-settings'));
+const VISITED = 'hahoe-visited';
+setUpLanguageChoice(
+  desktop,
+  () => {
+    const text = els.source.value.trim();
+    return (text !== '' && text !== EXAMPLE) || els.answer.value.trim() !== '' || (committed.size > 0 && !keepOn());
+  },
+  () => {
+    // The example comes again in the new language, as on the first visit
+    if (!app && els.source.value === EXAMPLE) localStorage.removeItem(VISITED);
+    location.reload();
+  },
+);
 if (!app && !desktop) setUpScenes();
 offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
 if (desktop) {
@@ -1544,7 +1554,6 @@ document.addEventListener('keydown', (e) => {
 for (const type of ['mouseleave', 'focusout']) statusWrap.addEventListener(type, () => delete statusWrap.dataset.dismissed);
 /** Whether this is the first visit on this device. Only that it happened is stored. */
 function firstVisit(): boolean {
-  const VISITED = 'hahoe-visited';
   try {
     if (localStorage.getItem(VISITED)) return false;
     localStorage.setItem(VISITED, 'yes');

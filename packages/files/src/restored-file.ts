@@ -5,6 +5,7 @@
  */
 
 import { restorations, restore, type MaskSession, type Restoration } from '@hahoe/core';
+import { FILES } from '@hahoe/texts';
 import {
   decodeText,
   decodeXml,
@@ -64,7 +65,7 @@ export async function restoreFile(file: DocumentFile, session: MaskSession): Pro
 function restoredName(name: string, session: MaskSession): string {
   const dot = name.lastIndexOf('.');
   const [base, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
-  return `${restore(base.replace(/ \(가림\)$/, ''), session).text} (되돌림)${extension}`;
+  return `${restore(base.replace(/ \((?:가림|masked)\)$/, ''), session).text} (${FILES.restored})${extension}`;
 }
 
 /** How a value is written into text of each kind */

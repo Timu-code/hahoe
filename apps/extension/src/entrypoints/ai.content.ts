@@ -18,6 +18,7 @@ import { findPlaceholders } from '@hahoe/core';
 import { standInFinder } from '@hahoe/ko/stand-ins';
 import { SITE } from '@hahoe/texts';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
+import { followLanguage } from '../lib/language';
 import { ask, PING } from '../lib/messages';
 import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
 import { disconnectPicker, PICKER } from '../lib/picker';
@@ -26,7 +27,7 @@ import { preview, previewKeys } from '../lib/preview';
 import { checkSends } from '../lib/send-check';
 import { siteOf, SITES } from '../lib/sites';
 import { watchSite, watchSwitch } from '../lib/store';
-import { dismiss, notify } from '../lib/toast';
+import { discard, dismiss, notify } from '../lib/toast';
 import {
   dropFiles,
   endDrag,
@@ -46,14 +47,8 @@ const GESTURE_MS = 2000;
 /** At most one warmup request this often (see warmup below) */
 const WARMUP_EVERY_MS = 30_000;
 
-/** Shown while a paste waits for the model; the notice of what was masked replaces it */
-const MASKING = SITE.masking;
-/** The same for a PDF, which takes a while */
-const MASKING_PDF = SITE.maskingPdf;
-/** The first picture or PDF waits for the models that read it (lib/ocr-files.ts) */
-const DOWNLOADING = SITE.downloading;
-/** Takes those three down */
-const notBusy = () => [MASKING, MASKING_PDF, DOWNLOADING].forEach(dismiss);
+/** Takes down what is shown while a paste or an upload waits; the notice of what was masked replaces it */
+const notBusy = () => [SITE.masking, SITE.maskingPdf, SITE.downloading].forEach(dismiss);
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -70,6 +65,8 @@ export default defineContentScript({
   // Before the page's own scripts, so this paste listener runs first
   runAt: 'document_start',
   main() {
+    // A notice that waits is taken down by its words (dismiss), so none stays in the old language
+    followLanguage(discard);
     /** Set by the background script when it adds this script to a tab that was already open */
     const late = (globalThis as { hahoeLate?: boolean }).hahoeLate === true;
 
@@ -464,7 +461,7 @@ export default defineContentScript({
       const target = where instanceof Element && editableFrom(where) === editor ? where : editor;
       if (e instanceof DragEvent) caretAt(editor, e.clientX, e.clientY);
       const caret = saveCaret(editor);
-      const slow = setTimeout(() => notify(MASKING, 'info', 0, editor), 300);
+      const slow = setTimeout(() => notify(SITE.masking, 'info', 0, editor), 300);
       try {
         const r = await ask({ type: 'paste', text });
         loadMadeUp();
@@ -534,7 +531,7 @@ export default defineContentScript({
           notify(SITE.reloadFiles, 'error', 10_000, anchor);
           return;
         }
-        const busy = files.some((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf') ? MASKING_PDF : MASKING;
+        const busy = files.some((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf') ? SITE.maskingPdf : SITE.masking;
         let downloading = false;
         const slow = setTimeout(() => downloading || notify(busy, 'info', 0, anchor), 300);
         let upload: Upload;
@@ -544,7 +541,7 @@ export default defineContentScript({
             (text) => ask({ type: 'paste', text }).finally(loadMadeUp),
             () => {
               downloading = true;
-              notify(DOWNLOADING, 'info', 0, anchor);
+              notify(SITE.downloading, 'info', 0, anchor);
             },
           );
         } finally {

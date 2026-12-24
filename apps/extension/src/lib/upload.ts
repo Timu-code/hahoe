@@ -158,7 +158,7 @@ export function shownText(upload: Upload): { text: string; marks: [number, numbe
 }
 
 /** Why a file was not uploaded, to follow its name */
-const WHY: Record<UploadFailed['reason'], string> = {
+const why = (): Record<UploadFailed['reason'], string> => ({
   'too-big': SITE.tooBig,
   broken: SITE.broken,
   hwp: SITE.hwp,
@@ -167,9 +167,9 @@ const WHY: Record<UploadFailed['reason'], string> = {
   unknown: SITE.unknown,
   failed: SITE.wentWrong,
   download: SITE.noDownload,
-};
+});
 
-export const failedNotice = (err: UploadFailed) => SITE.fileFailed(WHY[err.reason], err.file);
+export const failedNotice = (err: UploadFailed) => SITE.fileFailed(why()[err.reason], err.file);
 
 /** What went as it was: whole files Hahoe cannot read, and images and objects inside masked ones */
 export function keptNotice(upload: Pick<Upload, 'kept' | 'images' | 'objects'> & Partial<Pick<Upload, 'painted'>>): string {

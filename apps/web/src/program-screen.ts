@@ -38,8 +38,6 @@ const QUIET_KEY = 'hahoe-quiet';
 const OFF_KEY = 'hahoe-off';
 const CLOSED_KEY = 'hahoe-closed';
 const TOP_KEY = 'hahoe-on-top';
-/** Made up, for a first try */
-const PRACTICE = '김하늘 고객님(010-1234-5678)께 보낼 배송 지연 안내 메일을 써 줘. 주소는 서울시 마포구 월드컵로 12이고, 회신은 haneul.kim@example.com으로 받을게.';
 const DEFAULT_KEYS: Shortcuts = { mask: 'Ctrl+Alt+V', restore: 'Ctrl+Alt+C' };
 /** Two of the three with a letter, a digit or a function key. One alone, such as Ctrl+C, belongs to every program. */
 const VALID = /^(?:Ctrl\+Alt\+(?:Shift\+)?|Ctrl\+Shift\+|Alt\+Shift\+)(?:[A-Z]|\d|F\d{1,2})$/;
@@ -434,7 +432,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
 
   const practice = byId<HTMLButtonElement>('practice');
   practice.addEventListener('click', async () => {
-    const copied = await copyText(PRACTICE).then(() => true, () => false);
+    const copied = await copyText(PROGRAM.practice).then(() => true, () => false);
     byId('practice-note').textContent = !copied
       ? PROGRAM.tryAgain
       : masks

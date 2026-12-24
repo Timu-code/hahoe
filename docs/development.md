@@ -63,8 +63,8 @@ npx playwright install --no-shell chromium
 packages/core/   엔진: 겹침 정리, 규칙·사전 탐지기, 가리기·되돌리기 (언어를 모른다)
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 보정, 탐지 모델 연결
 packages/files/  파일: DOCX·HWPX·텍스트·PDF·그림 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기
-packages/texts/  데모, 확장, 윈도우 프로그램의 화면에 나오는 글
-packages/theme/  데모, 확장, 윈도우 프로그램이 함께 쓰는 색과 글꼴
+packages/texts/  데모, 확장, 윈도우 프로그램의 화면에 나오는 글과 화면 언어
+packages/theme/  데모, 확장, 윈도우 프로그램이 함께 쓰는 색, 글꼴, 목록 모양, 움직임
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
 apps/desktop/    윈도우 프로그램 (Tauri 2, Rust): 단축키, 클립보드, 트레이, 알림. 창은 apps/web의 페이지
@@ -251,6 +251,17 @@ node test/install.mjs                  # 설치 도구 시험 (배포용 실행 
   그래서 로직은 `src/lib/panel.ts`에 두고, `App.svelte`는 화면 연결만 맡는다.
 - **화면의 글:** `packages/texts/src/ko.ts` 한 파일에 모아 두고, 코드에는 이름만 쓴다.\
   HTML 페이지에 적힌 글과 페이지 없이 뜨는 프로그램의 글(`main.rs`)은 그 파일에 그대로 둔다.
+- **영어 화면:** 글은 모두 있지만 아직 켜지 않았다.\
+  환경 변수 `HAHOE_ENGLISH=1`을 넣고 빌드하면 브라우저 언어를 따르고, 설정에서 언어를 고를 수 있다.\
+  웹 페이지에서는 머리글의 버튼으로도 바꿀 수 있다.\
+  언어는 화면이 열린 뒤에도 바뀌므로, 글을 모듈의 상수에 담아 두지 않고 보여 줄 때 읽는다.\
+  `en.ts`의 이름이 `ko.ts`와 다르면 타입 검사에서 걸린다.\
+  HTML 페이지의 글은 `apps/web/src/page.en.ts`와 `apps/extension/src/lib/pages.en.ts`에 한국어와 짝지어 두고, 빠지면 단위 시험이 실패한다.\
+  영어로 빌드한 화면은 `english.spec.ts` 두 파일이 시험한다.\
+  빌드할 때도, 시험할 때도 `HAHOE_ENGLISH=1`을 넣는다.\
+  종류 이름은 `packages/ko/src/english.ts`에 있고, 새 자리표시자는 `[NAME1]`처럼 쓴다.\
+  예시 글도 언어마다 따로 있다. 영어로 쓴 주소는 아직 잘 찾지 못해 영어 예시에는 넣지 않는다.\
+  개인정보처리방침, 앱과 확장의 소개, 프로그램의 트레이(`main.rs`), 설치 메뉴는 아직 한국어만 있다.
 - **제3자 고지:** `apps/web/public/`과 `apps/extension/src/public/`의 `third-party-notices.txt`.\
   Rust 라이브러리의 고지는 `Cargo.lock`이 바뀌면 `node scripts/rust-notices.mjs`로 다시 만든다.
 - **다루는 글과 두는 곳:** `apps/web/privacy.html`(시행일 포함)과 확장의 설치 안내(`welcome`)

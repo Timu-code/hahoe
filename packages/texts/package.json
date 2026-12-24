@@ -6,6 +6,6 @@
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": "./src/ko.ts"
+    ".": "./src/index.ts"
   }
 }

@@ -1,0 +1,91 @@
+import { readFileSync } from 'node:fs';
+import { pickLanguage } from '@hahoe/texts';
+import { ENGLISH_KINDS, KOREAN_KINDS } from '@hahoe/ko';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as en from '../../../packages/texts/src/en';
+import * as ko from '../../../packages/texts/src/ko';
+import { OPTIONS_IN_ENGLISH, WELCOME_IN_ENGLISH } from '../../extension/src/lib/pages.en';
+import { keyOfText } from '../src/language';
+import { PAGE_IN_ENGLISH } from '../src/page.en';
+
+/** Stays Korean on an English screen: the name */
+const KOREAN = ['하회', '[하회] Hahoe'];
+
+/** Every piece of text in a page with Korean in it, as translatePage() looks it up */
+function pieces(file: string): Set<string> {
+  const html = readFileSync(new URL(file, import.meta.url), 'utf8')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replaceAll('&nbsp;', '\u00a0')
+    .replaceAll('&#8288;', '\u2060');
+  const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|aria-label|title|placeholder|data-app-text|data-program-text)="([^"]*)"/g)];
+  return new Set(found.map((m) => keyOfText(m[1]!)).filter((t) => /[가-힣]/.test(t)));
+}
+
+describe('the pages in English', () => {
+  it.each([
+    ['../index.html', PAGE_IN_ENGLISH],
+    ['../../extension/src/entrypoints/options/index.html', OPTIONS_IN_ENGLISH],
+    ['../../extension/src/entrypoints/welcome/index.html', WELCOME_IN_ENGLISH],
+  ])('has every text of %s and no other', (file, english) => {
+    const korean = pieces(file);
+    expect([...korean].filter((t) => !(t in english) && !KOREAN.includes(t))).toEqual([]);
+    expect(Object.keys(english).filter((t) => !korean.has(t))).toEqual([]);
+  });
+
+  it('names every kind the options show', () => {
+    const { groups, name, hints, partial } = KOREAN_KINDS;
+    expect(groups.flatMap(([, types]) => types).filter((t) => ENGLISH_KINDS.name(t) === 'Private')).toEqual([]);
+    expect(ENGLISH_KINDS.name('something new')).toBe('Private');
+    expect(name('NAME')).toBe('이름');
+    expect(Object.keys(ENGLISH_KINDS.hints).sort()).toEqual(Object.keys(hints).sort());
+    expect(Object.keys(ENGLISH_KINDS.partial).sort()).toEqual(Object.keys(partial).sort());
+  });
+});
+
+it('is in Korean for a browser that asks for Korean before English', () => {
+  expect(pickLanguage(['ko-KR', 'en-US'])).toBe('ko');
+  expect(pickLanguage(['ja', 'ko', 'en'])).toBe('ko');
+  expect(pickLanguage(['en-US', 'ko'])).toBe('en');
+  expect(pickLanguage(['fr'])).toBe('en');
+  expect(pickLanguage([])).toBe('en');
+});
+
+describe('the chosen language', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+  /** The texts as in a build with English, for a browser that asks for these languages */
+  async function offered(...languages: string[]) {
+    vi.resetModules();
+    vi.stubGlobal('__HAHOE_ENGLISH__', true);
+    vi.stubGlobal('navigator', { languages });
+    return { texts: await import('@hahoe/texts'), page: await import('../src/language') };
+  }
+
+  it('comes before the browser’s, which anything else goes back to', async () => {
+    const { texts } = await offered('ko-KR');
+    expect(['en', 'ko', null, 'fr'].map(texts.languageOf)).toEqual(['en', 'ko', 'ko', 'ko']);
+    expect((await offered('en-US')).texts.languageOf(null)).toBe('en');
+  });
+
+  it('turns the texts, the kinds and new placeholders, there and back', async () => {
+    const { texts, page } = await offered('ko-KR');
+    expect(texts.SHARED.cancel).toBe('취소');
+    page.useLanguage('en');
+    expect([texts.LANGUAGE, texts.SHARED.cancel, page.KINDS.name('NAME'), page.PACK.label('NAME')]).toEqual(['en', 'Cancel', 'Name', 'NAME']);
+    page.useLanguage('ko');
+    expect([texts.LANGUAGE, texts.SHARED.cancel, page.KINDS.name('NAME'), page.PACK.label('NAME')]).toEqual(['ko', '취소', '이름', '이름']);
+  });
+
+  it('changes nothing in a build that offers Korean only', async () => {
+    const texts = await import('@hahoe/texts');
+    texts.setLanguage('en');
+    expect([texts.languageOf('en'), texts.LANGUAGE, texts.SHARED.cancel]).toEqual(['ko', 'ko', '취소']);
+  });
+});
+
+it.each([ko, en])('fills the example answer with values that are in the example', ({ PAGE }) => {
+  for (const value of PAGE.exampleValues) expect(PAGE.example).toContain(value);
+  expect(PAGE.exampleValues).toHaveLength(3);
+});

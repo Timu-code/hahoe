@@ -126,7 +126,7 @@ function kinds(spans: readonly MaskedSpan[]): string {
     const kind = /^\[(\D+)\d+\]$/.exec(tag)?.[1] ?? PROGRAM.partly;
     count.set(kind, (count.get(kind) ?? 0) + 1);
   }
-  return [...count].map(([kind, n]) => `${kind} ${n}`).join(', ');
+  return [...count].map(([kind, n]) => PROGRAM.kind(kind, n)).join(', ');
 }
 
 export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {

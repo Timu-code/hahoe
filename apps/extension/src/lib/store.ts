@@ -9,7 +9,9 @@
  */
 import { browser } from 'wxt/browser';
 import { MaskSession, type Mapping } from '@hahoe/core';
-import { DEFAULT_TYPES, ko } from '@hahoe/ko';
+import { DEFAULT_TYPES } from '@hahoe/ko';
+import { PACK } from '../../../web/src/language';
+import { languageReady } from './language';
 import type { SettingsValues } from './settings-file';
 
 interface SessionData {
@@ -54,8 +56,8 @@ const local = <K extends keyof LocalData>(key: K) =>
   browser.storage.local.get(key) as Promise<Partial<Pick<LocalData, K>>>;
 
 export async function getMapping(): Promise<MaskSession> {
-  const [{ mapping }, { numbers }, standIns] = await Promise.all([session('mapping'), local('numbers'), getSwitch('standIns')]);
-  const stored = MaskSession.fromMapping(ko, mapping, numbers);
+  const [{ mapping }, { numbers }, standIns] = await Promise.all([session('mapping'), local('numbers'), getSwitch('standIns'), languageReady]);
+  const stored = MaskSession.fromMapping(PACK, mapping, numbers);
   stored.standIns = standIns;
   return stored;
 }
@@ -146,7 +148,8 @@ const SETTINGS: (keyof LocalData)[] = [
   'standIns',
 ];
 
-export const resetSettings = () => browser.storage.local.remove(SETTINGS);
+/** The language goes back to the browser's too, but stays out of a settings file, as the theme does */
+export const resetSettings = () => browser.storage.local.remove([...SETTINGS, 'language']);
 
 /** The settings as they apply now, for a settings file. The words always masked go in only when asked. */
 export async function getSettings(withWords: boolean): Promise<SettingsValues> {

@@ -73,6 +73,13 @@ export function hide(): void {
   if (box) box.style.display = 'none';
 }
 
+/** Take the notice off the page. The next one is made anew, in the language of then. */
+export function discard(): void {
+  hide();
+  if (box) (box.getRootNode() as ShadowRoot).host.remove();
+  box = null;
+}
+
 /** Make room for a box where the notice is. News goes; a warning or an error comes back with bringBack(). */
 export function setAside(): void {
   if (current && current.kind !== 'info') {

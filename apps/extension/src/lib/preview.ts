@@ -33,7 +33,7 @@ export interface PreviewOptions {
 }
 
 /** What the box says, for pasted text, uploaded files and a message about to be sent */
-const WORDS = {
+const words = () => ({
   text: { title: SITE.textTitle, hint: SITE.textHint, keys: SITE.textKeys },
   files: { title: SITE.filesTitle, hint: SITE.filesHint, keys: SITE.filesKeys },
   send: {
@@ -46,7 +46,7 @@ const WORDS = {
     hint: SITE.uncheckedHint,
     keys: SITE.uncheckedKeys,
   },
-};
+});
 
 /** A button in the box: the first one is what Escape picks, the last one what Enter picks */
 interface Choice<T> {
@@ -225,19 +225,19 @@ function close(index: number) {
 export const closePreview = () => close(0);
 
 /** Show the box with text and buttons, and answer which button the user picked */
-function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>[]): Promise<T> {
+function open<T>(o: PreviewOptions, kind: keyof ReturnType<typeof words>, options: Choice<T>[]): Promise<T> {
   // A box still open gives way to the newer one, as if Escape was pressed
   close(0);
   // It sits where the notice is, and the notice's edge would show under it
   setAside();
   const el = ensureBox();
-  const words = WORDS[kind];
-  title.textContent = words.title;
-  keys.textContent = words.keys;
-  hint.textContent = restingHint = words.hint;
+  const said = words()[kind];
+  title.textContent = said.title;
+  keys.textContent = said.keys;
+  hint.textContent = restingHint = said.hint;
   buttons.replaceChildren(...options.map((c, i) => button(c.label, i === options.length - 1, i)));
   choices = options.length;
-  el.setAttribute('aria-label', words.title);
+  el.setAttribute('aria-label', said.title);
   body.replaceChildren();
   let pos = 0;
   for (const [start, end] of o.marks) {

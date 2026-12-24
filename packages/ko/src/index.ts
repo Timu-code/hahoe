@@ -1,5 +1,5 @@
 import { createRuleDetector, type Detector, type LanguagePack, type RuleSpec } from '@hahoe/core';
-import { DEFAULT_TYPES, label, LABELS, labels } from './labels';
+import { DEFAULT_TYPES, englishLabel, label, LABELS, labels } from './labels';
 import { visiblePart } from './partial';
 import { adjustFollowing } from './particles';
 import rulesJson from './rules.json' with { type: 'json' };
@@ -21,10 +21,14 @@ export const ko: LanguagePack = {
   adjustFollowing,
 };
 
+/** The same pack for an English screen, where new placeholders are [NAME1] rather than [이름1]. Both read either. */
+export const koInEnglish: LanguagePack = { ...ko, label: englishLabel };
+
 export function createKoRuleDetector(): Detector {
   return createRuleDetector(rules, validators, 'ko-rules');
 }
 
+export { ENGLISH_KINDS, KOREAN_KINDS, type KindTexts } from './english';
 export { DEFAULT_TYPES, englishLabel, LABELS, label, labels, TIERS, TYPE_GROUPS, TYPE_HINTS } from './labels';
 export { addressVisible, birthDateVisible, PARTIAL_HINT, PARTIAL_LABELS, PARTIAL_TYPES, visiblePart } from './partial';
 export { adjustFollowing, finalSound } from './particles';

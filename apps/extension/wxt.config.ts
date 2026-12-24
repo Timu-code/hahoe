@@ -84,6 +84,7 @@ export default defineConfig({
     },
   },
   vite: () => ({
+    define: { __HAHOE_ENGLISH__: process.env.HAHOE_ENGLISH === '1' },
     // Same model setup as apps/web/vite.config.ts: see the comments there
     worker: { format: 'es' },
     resolve: {

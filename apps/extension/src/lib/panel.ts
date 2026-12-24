@@ -4,8 +4,8 @@
  * component only wires these functions to the screen.
  */
 import { mask, MaskSession, restorations, type MaskedSpan, type Span, type TaggedEntry } from '@hahoe/core';
-import { label } from '@hahoe/ko';
 import { PANEL, SHARED } from '@hahoe/texts';
+import { KINDS } from '../../../web/src/language';
 import { keyOf } from '../../../web/src/marks';
 
 /** off: the user turned the model off in the settings, so only the rules run */
@@ -47,7 +47,7 @@ export function segments(text: string, spans: readonly Span[], masked: readonly 
     const start = on?.start ?? s.start;
     const value = text.slice(start, s.end);
     if (start > pos) out.push({ text: text.slice(pos, start) });
-    out.push({ text: on?.tag ?? value, span: i, on: !!on, label: label(s.type), value });
+    out.push({ text: on?.tag ?? value, span: i, on: !!on, label: KINDS.name(s.type), value });
     pos = s.end;
   });
   if (pos < text.length) out.push({ text: text.slice(pos) });
@@ -169,4 +169,4 @@ export function maskedNote(
 }
 
 /** Restoring needs the original value of every placeholder in the copied text. */
-export const COPY_CONFLICT = PANEL.copyConflict;
+export const copyConflict = () => PANEL.copyConflict;

@@ -12,7 +12,7 @@ export type LockAsk = { do: 'save' } | { do: 'open'; name: string; text: string 
 /** The background takes a mapping in (or starts over with it, `replace`) */
 export type Adopt = (data: unknown, replace: boolean) => Promise<{ added: number; clashes: number }>;
 
-export const NOT_A_FILE = SHARED.notMapping;
+const notAFile = () => SHARED.notMapping;
 
 export function lockText(ask: LockAsk): string {
   if (ask.do === 'save') return SHARED.saveMapping;
@@ -24,12 +24,12 @@ export const lockButton = (ask: LockAsk) => ({ save: SHARED.download, open: SHAR
 
 /** A file the user picked: what to ask next, or why it is not opened */
 export async function picked(file: File): Promise<{ ask: LockAsk } | { note: string }> {
-  if (file.size > MAX_LOCKED_BYTES) return { note: NOT_A_FILE };
+  if (file.size > MAX_LOCKED_BYTES) return { note: notAFile() };
   const text = await file.text();
   try {
     readLocked(text);
   } catch {
-    return { note: NOT_A_FILE };
+    return { note: notAFile() };
   }
   return { ask: { do: 'open', name: file.name, text } };
 }
@@ -57,7 +57,7 @@ export async function answer(
   try {
     data = await unlockMapping(ask.text, password);
   } catch (err) {
-    return { error: err instanceof LockedFileError && err.reason === 'wrong-password' ? SHARED.wrongPassword : NOT_A_FILE };
+    return { error: err instanceof LockedFileError && err.reason === 'wrong-password' ? SHARED.wrongPassword : notAFile() };
   }
   if (host.stopped()) return null;
   const { added, clashes } = await host.adopt(data, false);

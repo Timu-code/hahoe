@@ -7,6 +7,7 @@
  */
 
 import { escapeRe, type MaskedSpan } from '@hahoe/core';
+import { FILES } from '@hahoe/texts';
 import {
   COMPATIBILITY,
   decodeText,
@@ -169,7 +170,7 @@ export function maskName(name: string, spans: readonly MaskedSpan[]): string {
 /** What the masked copy is called, with any masked value of its text masked in the name too */
 export function maskedName(name: string, scrub: (s: string) => string): string {
   const [base, extension] = nameParts(name);
-  return `${scrub(base)} (가림)${extension}`;
+  return `${scrub(base)} (${FILES.masked})${extension}`;
 }
 
 function replaceSpans(text: string, spans: readonly MaskedSpan[]): string {

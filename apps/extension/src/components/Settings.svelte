@@ -4,12 +4,14 @@
   import { onMount, tick } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
-  import { DEFAULT_TYPES, label, LABELS, PARTIAL_HINT, PARTIAL_LABELS, PARTIAL_TYPES, TYPE_GROUPS, TYPE_HINTS } from '@hahoe/ko';
-  import { PANEL, SHARED } from '@hahoe/texts';
+  import { DEFAULT_TYPES, LABELS, PARTIAL_TYPES, TYPE_GROUPS } from '@hahoe/ko';
+  import { LANGUAGE, languageOf, OFFERED, PANEL, SHARED, textsIn } from '@hahoe/texts';
   import { fromSettingsFile, MAX_FILE_BYTES, toSettingsFile } from '../lib/settings-file';
   import { saveFile } from '../../../web/src/files';
+  import { KINDS } from '../../../web/src/language';
   import { SITES } from '../lib/sites';
   import * as store from '../lib/store';
+  import { setLanguageChoice, watchLanguageChoice } from '../lib/language';
   import { followChrome } from '../lib/theme';
 
   /** Heading level of each section: 3 under the side panel's settings heading, 2 on the options page */
@@ -32,6 +34,8 @@
   let standIns = $state(false);
   let dictionary = $state('');
   let keepDictionary = $state(false);
+  /** '' for the browser's language */
+  let language = $state('');
   let wordsBox = $state<HTMLInputElement>();
   let typeList = $state<HTMLElement>();
   /** What screen readers hear after a button that changes many settings at once */
@@ -174,6 +178,7 @@
   const openShortcuts = () => void browser.tabs.create({ url: 'chrome://extensions/shortcuts' });
 
   onMount(() => {
+    watchLanguageChoice((choice) => (language = choice));
     void load();
     store.onSettingsChange(() => void load());
   });
@@ -270,20 +275,20 @@
 <section class="setting" aria-labelledby="settings-types">
   <svelte:element this={heading} id="settings-types" class="setting-title" tabindex="-1">{PANEL.typesTitle}</svelte:element>
   <div class="types" bind:this={typeList}>
-    {#each TYPE_GROUPS as [title, types] (title)}
+    {#each KINDS.groups as [title, types] (title)}
       <!-- One set of boxes per group, so assistive tech reads the group's name with each box -->
       <fieldset class="type-group">
         <legend>{title}</legend>
         <div class="type-grid">
           {#each types as t (t)}
             <label>
-              <input type="checkbox" checked={enabled.has(t)} onchange={(e) => setType(t, e.currentTarget.checked)} />{label(t)}
+              <input type="checkbox" checked={enabled.has(t)} onchange={(e) => setType(t, e.currentTarget.checked)} />{KINDS.name(t)}
             </label>
           {/each}
         </div>
         <!-- In view rather than in a tooltip, which touch never shows -->
         <ul class="hint type-hints">
-          {#each types.filter((t) => TYPE_HINTS[t]) as t (t)}<li>{label(t)}: {TYPE_HINTS[t]}</li>{/each}
+          {#each types.filter((t) => KINDS.hints[t]) as t (t)}<li>{KINDS.name(t)}: {KINDS.hints[t]}</li>{/each}
         </ul>
       </fieldset>
     {/each}
@@ -293,11 +298,11 @@
         {#each PARTIAL_TYPES as t (t)}
           <!-- Masking a type in part means nothing while it is not masked -->
           <label>
-            <input type="checkbox" checked={partial.has(t)} disabled={!enabled.has(t)} onchange={(e) => setPartial(t, e.currentTarget.checked)} />{PARTIAL_LABELS[t]}
+            <input type="checkbox" checked={partial.has(t)} disabled={!enabled.has(t)} onchange={(e) => setPartial(t, e.currentTarget.checked)} />{KINDS.partial[t]}
           </label>
         {/each}
       </div>
-      <p class="hint">{PARTIAL_HINT}</p>
+      <p class="hint">{KINDS.partialHint}</p>
     </fieldset>
     <fieldset class="type-group">
       <legend>{SHARED.standIns}</legend>
@@ -344,6 +349,25 @@
   <p class="hint">{PANEL.shortcutHint}</p>
   <button type="button" class="ghost setting-action" onclick={openShortcuts}>{PANEL.setShortcut}</button>
 </section>
+
+{#if OFFERED}
+  <!-- What is said about the change is in the language asked for: whoever asks for it may not read this one -->
+  {@const next = languageOf(language)}
+  {@const asked = textsIn(next)}
+  <section class="setting">
+    <label class="setting-title" for="settings-language">{SHARED.language}</label>
+    <select id="settings-language" aria-describedby="language-note" bind:value={language} onchange={() => void setLanguageChoice(language)}>
+      <option value="">{SHARED.languageDefault}</option>
+      <option value="ko">한국어</option>
+      <option value="en">English</option>
+    </select>
+    <!-- Still here in the old language: the panel holds a text, so it did not open again by itself (reopenInLanguage) -->
+    <p id="language-note" class="hint" role="status" lang={next}>{next === LANGUAGE ? '' : asked.PANEL.languageLater}</p>
+    {#if next !== LANGUAGE}
+      <button type="button" class="ghost setting-action" lang={next} onclick={() => location.reload()}>{asked.SHARED.languageNow}</button>
+    {/if}
+  </section>
+{/if}
 
 <section class="setting" aria-labelledby="settings-file">
   <svelte:element this={heading} id="settings-file" class="setting-title" tabindex="-1">{PANEL.move}</svelte:element>

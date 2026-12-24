@@ -63,8 +63,8 @@ npx playwright install --no-shell chromium
 packages/core/   the engine: overlaps, rule and dictionary detectors, masking and restoring (knows no language)
 packages/ko/     the Korean pack: rules.json, validators, particle correction, connecting the detection model
 packages/files/  files: reads DOCX, HWPX, text, PDF and pictures, writes masked copies, restores files the AI made
-packages/texts/  the texts on the screens of the demo, the extension and the Windows program
-packages/theme/  the colors and the font that the demo, the extension and the Windows program share
+packages/texts/  the texts on the screens of the demo, the extension and the Windows program, and the screen language
+packages/theme/  the colors, font, list style and motion that the demo, the extension and the Windows program share
 apps/web/        the demo page (Vite): screens, model workers, service worker, privacy policy
 apps/extension/  the Chrome extension (WXT, Svelte): side panel, offscreen models, pasting on AI sites
 apps/desktop/    the Windows program (Tauri 2, Rust): shortcuts, clipboard, tray, notices. Its window is the page of apps/web
@@ -265,6 +265,17 @@ node test/install.mjs                  # test the installer (after building the 
   So the logic is in `src/lib/panel.ts`, and `App.svelte` only connects it to the screen.
 - **Texts on screen:** they are all in one file, `packages/texts/src/ko.ts`, and the code only uses their names.\
   Texts written in the HTML pages, and those the program shows without its page (`main.rs`), stay in those files.
+- **English screens:** all the texts are there, but they are not turned on yet.\
+  A build with the environment variable `HAHOE_ENGLISH=1` follows the browser's language, and the language can be chosen in the settings.\
+  On the web page, you can also change the language with a button in the header.\
+  The language can change after a screen has opened, so a text is read when it is shown, not kept in a constant of a module.\
+  If the names in `en.ts` differ from those in `ko.ts`, the type check fails.\
+  The texts of the HTML pages are paired with the Korean in `apps/web/src/page.en.ts` and `apps/extension/src/lib/pages.en.ts`, and a unit test fails when one is missing.\
+  The two `english.spec.ts` files test the screens of an English build.\
+  Set `HAHOE_ENGLISH=1` both when building and when testing.\
+  The names of the kinds are in `packages/ko/src/english.ts`, and new placeholders are written like `[NAME1]`.\
+  Each language has its own example texts. Addresses written in English are not found well yet, so the English examples have none.\
+  The privacy policy, the descriptions of the app and the extension, the program's tray (`main.rs`) and the install menu are still only in Korean.
 - **Third-party notices:** `third-party-notices.txt` in `apps/web/public/` and `apps/extension/src/public/`.\
   When `Cargo.lock` changes, regenerate the notices of the Rust libraries with `node scripts/rust-notices.mjs`.
 - **What text is handled and where it is kept:** `apps/web/privacy.html` (with its effective date) and the extension's welcome page (`welcome`)

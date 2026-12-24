@@ -4,7 +4,12 @@ import '../../assets/tokens.css';
 import './panel.css';
 import { mount } from 'svelte';
 import { fillFrom } from '../../../../web/src/motion';
+import { translatePage } from '../../../../web/src/language';
+import { languageReady } from '../../lib/language';
 import App from './App.svelte';
 
 fillFrom();
-mount(App, { target: document.getElementById('app')! });
+void languageReady.then(() => {
+  translatePage({});
+  mount(App, { target: document.getElementById('app')! });
+});

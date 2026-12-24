@@ -1,0 +1,288 @@
+/**
+ * The texts of index.html in English, by the Korean written there with every run of spaces as one space.
+ * A sentence cut by an element is written in its pieces, in the order they stand on the page.
+ * test/page-texts.test.ts fails when the page has a text that is not here.
+ */
+export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
+  // The head and the header
+  'Hahoe · 붙여넣기 전에 개인정보 가리기': 'Hahoe · Mask personal data before you paste',
+  'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.':
+    'Masks Korean personal data in the text and files you send to an AI chat, inside your browser, and puts it back in the answer.',
+  '본문으로 건너뛰기': 'Skip to the main content',
+  '이 페이지': 'This page',
+  '쓰는 법': 'How to use',
+  정확도: 'Accuracy',
+  화면: 'Screens',
+  '방금 한 일': 'Last action',
+  '직접 가리기': 'Mask by hand',
+  단축키: 'Shortcuts',
+  켜짐: 'on',
+  대응표: 'Mapping',
+  'GitHub에서 소스 코드 보기': 'See the source code on GitHub',
+  '어두운 화면': 'Dark screen',
+  '어두운 화면으로 바꾸기': 'Switch to the dark screen',
+  '이 페이지를 앱으로 설치하기': 'Install this page as an app',
+  '앱 설치': 'Install app',
+  '크롬에 추가': 'Add to Chrome',
+
+  // The first screen
+  '는 여기 두고': ' stays here,',
+  '[이름1]': '[NAME1]',
+  '만 보내세요': ' goes to the AI',
+  // In any language but Korean, the page has to say that it finds Korean personal data only
+  'AI 답변이 오면 이름도 조사도 원래대로 되돌립니다.': 'Hahoe masks Korean personal data and puts it back in the answer.',
+  '입력한 글은': 'What you type stays',
+  '이 브라우저': 'in this browser',
+  '이 기기': 'on this device',
+  '이 PC': 'on this PC',
+  '밖으로 나가지 않습니다.': 'and is not sent anywhere.',
+
+  // The Windows program
+  '단축키 두 개로 씁니다': 'Two shortcuts do it all',
+  '가려서 붙여넣기': 'Masked paste',
+  '글을 복사하고 AI 입력란에서': 'Copy your text, then press in the AI’s message box',
+  '되돌려 복사': 'Restored copy',
+  'AI 답변을 복사한 뒤 어디서나': 'Copy the AI answer, then press anywhere',
+  '연습용 글 복사': 'Copy a practice text',
+  '지어낸 글로 먼저 해 보세요.': 'Try it first with a made-up text.',
+  '그냥 Ctrl+V를 누르면 원문이 그대로 붙습니다.': 'Plain Ctrl+V pastes the original text as it is.',
+  '다 찾지는 못하니 보내기 전에 확인해 주세요.': 'Not everything is found, so check before you send.',
+  '알아 둘 것': 'Good to know',
+  '창을 닫아도 단축키는 켜져 있습니다. 끝내기는 작업 표시줄 오른쪽 아이콘에 있습니다.': 'The shortcuts stay on when you close the window. To quit, use the icon at the right of the taskbar.',
+  '끝내면 대응표가 지워져, 그 전에 받은 답변은 되돌릴 수 없습니다.': 'Quitting clears the mapping, and answers you got before that cannot be restored.',
+  '방금 붙여넣은 글': 'The text just pasted',
+  '놓친 말은 끌어서 고르고, 잘못 가린 값은 누르세요.': 'Drag over anything that was missed, and click a value that was masked by mistake.',
+
+  // Masking
+  'AI에게 보낼 글': 'Text for the AI',
+  'AI에게 보낼 글을 붙여넣으세요': 'Paste the text you want to send to the AI',
+  'Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.': 'Enter unmasks or masks a value, and the arrow keys move to the next one.',
+  '글 바꾸기': 'Change text',
+  지우기: 'Clear',
+  예시: 'Example',
+  '파일 열기': 'Open file',
+  'DOCX, HWPX, PDF, 그림, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.':
+    'Extracts the text from a DOCX, HWPX, PDF, picture or text file. The file is not sent anywhere.',
+  '파일로 저장': 'Save as file',
+  '연 파일과 같은 형식으로 가린 사본을 저장합니다. 이 기기 안에서 만듭니다.': 'Saves a masked copy in the same format as the opened file. It is made on this device.',
+  가리기: 'Mask',
+  '가린 글 복사': 'Copy masked text',
+
+  // The mapping
+  '이 탭에만 남고, 닫으면 사라집니다': 'Kept only in this tab, gone when you close it',
+  '이 기기에만 남고, 앱을 닫으면 사라집니다': 'Kept only on this device, gone when you close the app',
+  '이 PC에만 남고, 프로그램을 끝내면 사라집니다': 'Kept only on this PC, gone when you quit the program',
+  '값을 누르면 가리기를 끕니다': 'Click a value to unmask it',
+  '가린 값이 여기에 모입니다. 누르면 가리기를 끕니다.': 'Masked values are listed here. Click one to unmask it.',
+  '가린 값이 여기에 모입니다.': 'Masked values are listed here.',
+  '새로 시작': 'Start over',
+  '지운 것 되살리기': 'Bring back what was cleared',
+  '글과 대응표를 지우고 새로 시작할까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.':
+    'Clear the text and the mapping and start over? After that, placeholders in answers you already have cannot be turned back into the original values.',
+  취소: 'Cancel',
+  내보내기: 'Export',
+  가져오기: 'Import',
+  '암호 (8자 이상)': 'Password (8 characters or more)',
+  '암호 다시 입력': 'Password again',
+  내려받기: 'Download',
+  '앱을 오가도 대응표 유지': 'Keep the mapping while I switch apps',
+  'AI 앱에 다녀오는 사이 이 앱이 다시 열려도 대응표가 남습니다. 켜면 대응표를 이 기기에 저장하고, 앱 창을 닫거나 새로 시작하면 지웁니다.':
+    'The mapping stays even if this app gets reloaded while you are in the AI app. When this is on, the mapping is saved on this device, and it is cleared when you close the app window or start over.',
+
+  // Restoring
+  'AI 답변': 'AI answer',
+  'AI 답변을 받으면 여기에 붙여넣으세요': 'When you get the AI answer, paste it here',
+  '예시 답변 넣기': 'Use the example answer',
+  '새 답변': 'New answer',
+  '받은 그대로 보기': 'Show it as received',
+  '파일 되돌리기': 'Restore file',
+  'AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다.':
+    'Saves a copy of a file the AI made (DOCX, XLSX, PPTX, HWPX, text) with the original values in place of the placeholders. The file is not sent anywhere.',
+  되돌리기: 'Restore',
+  '되돌린 답변 복사': 'Copy restored answer',
+
+  // The state
+  '탐지 모델 준비 중': 'Getting the detection model ready',
+  '처음 한 번은 탐지 모델(14.7MB)을 받아': 'The first time, the detection model (14.7 MB) is downloaded and kept',
+  '이 브라우저에': 'in this browser',
+  '이 기기에': 'on this device',
+  '저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.':
+    '. Until then, rules still mask values with a fixed format, such as phone numbers, emails, resident registration numbers and account numbers. Names and addresses are found once the detection model is ready.',
+  설정: 'Settings',
+  '모든 개인정보를 찾지는 못합니다. 보내기 전에 한 번 확인해 주세요.': 'Hahoe looks for Korean personal data only, and it can miss some. Check the text before you send it.',
+
+  // Below the tool: when to use it
+  'Hahoe를 쓰는 때': 'When to use Hahoe',
+  'AI에게 묻고 싶은데': 'Want to ask an AI,',
+  이야기라서: 'is in the story,',
+  망설였다면: 'so you held back?',
+  '이름과 번호만 가리고 나머지는 그대로 물어보세요': 'Mask only the names and numbers, and ask the rest as it is',
+  // Korean shows its particles here. English has none, so it shows the placeholder written in several ways (setUpParticles).
+  '이름이 바뀌면': 'However the AI writes it,',
+  '조사도 바뀝니다': 'the name comes back',
+  '되돌릴 이름': 'Name to restore',
+  'AI 답변:': 'AI answer:',
+
+  // Below the tool: what it does
+  '쓰던 AI 채팅에서 그대로': 'Right in the AI chat you already use',
+  '크롬 확장': 'Chrome extension',
+  '웹과 크롬 확장': 'Web and Chrome extension',
+  '설치한 앱': 'Installed app',
+  '붙여넣으면 가려집니다': 'Paste, and it is masked',
+  'ChatGPT, Claude, Gemini에 평소처럼 붙여넣으면 사이트에 닿기 전에 가립니다.': 'Paste into ChatGPT, Claude or Gemini as usual, and the text is masked before it reaches the site.',
+  '복사하면 돌아옵니다': 'Copy, and it comes back',
+  '답변을 복사하면 원래 값으로 바꿔 클립보드에 넣습니다. 조사도 맞춥니다.': 'When you copy an answer, the original values go into the clipboard.',
+  '보내기 전에 알려 줍니다': 'Tells you before you send',
+  '직접 친 글에 개인정보가 있으면 보내기 전에 가릴지 묻습니다.': 'If text you typed has personal data in it, it asks before sending whether to mask it.',
+  '파일도 가립니다': 'Masks files too',
+  'Word, 한글(HWPX), PDF, 그림, 텍스트 파일을 가린 사본으로 바꾸고, AI가 만든 문서 파일은 되돌립니다.':
+    'Word, Hangul (HWPX), PDF, picture and text files become masked copies, and documents the AI makes are restored.',
+  '휴대폰에서도 씁니다': 'Works on a phone too',
+  '안드로이드에 앱으로 설치하면 공유 메뉴에 나타납니다. 한 번 열어 두면 인터넷이 없어도 됩니다.':
+    'Installed as an app on Android, it shows up in the share menu. Once you have opened it, it works without the internet.',
+
+  // The people made up for the page. Their names are written so that Hahoe finds them in an English text.
+  김철수: 'Kim Cheolsu',
+  이서연: 'Lee Seoyeon',
+  박지민: 'Park Jimin',
+
+  // The drawings beside it
+  '고객님(': '(',
+  ')께 보낼 안내 메일을 써 줘': ') is waiting for a refund. Write an email about it',
+  '이 요청한 환불이 끝났습니다.': '’s refund is complete.',
+  '가 요청한 환불이 끝났습니다.': '’s refund is complete.',
+  '무엇을 도와드릴까요?': 'How can I help you?',
+  씨: '’s number is',
+  '로 보낼 문자 써 줘': '. Write a text to confirm the meeting',
+  '환불 안내.docx': 'Refund notice.docx',
+  고객님께: ',',
+  '계좌로 환불 금액을 입금했습니다.': 'is where we sent your refund.',
+  '님, 예약이 확인됐습니다.': ', your booking is confirmed.',
+  'AI 채팅': 'AI chat',
+  '지어낸 값': 'Made-up values',
+  '붙여넣은 글': 'Pasted text',
+  '개인정보 2곳을 가렸습니다.': 'Masked personal data in 2 places.',
+  '[전화1]': '[PHONE1]',
+  '[계좌번호1]': '[ACCOUNT_NUMBER1]',
+  '복사한 글에서 1곳을 원래 값으로 되돌렸습니다.': 'Restored the original values in 1 place in the copied text.',
+  '클립보드에 들어간 글': 'Text in the clipboard',
+  '보내기 전에 확인': 'Check before sending',
+  '가리지 않은 개인정보 2곳이 있습니다.': 'There is unmasked personal data in 2 places.',
+  고치기: 'Edit',
+  '그대로 보내기': 'Send as it is',
+  '가려서 보내기': 'Mask and send',
+  복사했습니다: 'Copied',
+
+  // How much is missed
+  '얼마나 놓치는지도 공개합니다': 'We also show how much it misses',
+  '개인정보 906곳 가운데': 'Of 906 places with personal data,',
+  '20곳': '20',
+  '을 놓치거나 일부만 가렸습니다': ' were missed or only partly masked',
+  '다 가린 곳 886 (97.8%)': 'Fully masked: 886 (97.8%)',
+  '다 가리지 못한 곳 20': 'Not fully masked: 20',
+  '무엇을 놓쳤나': 'What it missed',
+  생년월일: 'Date of birth',
+  '8곳': '8',
+  '주로 생일이라는 말 없이 쓴 날짜': 'mostly dates written without saying they are a birthday',
+  이름: 'Name',
+  '7곳': '7',
+  '주로 ‘지민’처럼 성 없이 부른 이름': 'mostly names without the family name, like ‘지민’',
+  '혈액형·종교': 'Blood type, religion',
+  '4곳': '4',
+  '‘RH-O형’이나 ‘절’ 같은 말': 'words like ‘RH-O형’ (blood type) or ‘절’ (temple)',
+  차량번호: 'Vehicle number',
+  '1곳': '1',
+  '숫자와 글자를 띄어 쓴 번호': 'a number with its digits and letter spaced apart',
+  '무엇을 잘못 가렸나': 'What it masked by mistake',
+  '개인정보가 아닌 말': 'Not personal data',
+  '44곳': '44',
+  '주로 ‘명세서’ 같은 낱말을 이름으로 본 것': 'mostly words taken for names, like ‘명세서’ (statement)',
+  '다른 글에서는': 'On other texts',
+  '까다롭게 지어낸 문서 24개': '24 tricky made-up documents',
+  '105곳 가운데 100곳을 다 가림': '100 of 105 places fully masked',
+  '공개 한국어 대화 458개로 쟀습니다. 탐지 모델이 배운 것과 같은 종류의 대화라, 다른 글에서는 더 놓칠 수 있습니다.':
+    'Measured on 458 public Korean conversations. They are the same kind the detection model learned from, so it may miss more in other texts.',
+  '보내기 전에 생년월일과 이름을 한 번 더 확인해 주세요.': 'Check dates of birth and names once more before you send.',
+  '어떻게 쟀는지 보기': 'See how it was measured',
+
+  // The foot of the page
+  '다음 붙여넣기부터': 'From your next paste on,',
+  '바로 가려 드립니다': 'it is masked right away',
+  '크롬에 추가하면 ChatGPT, Claude, Gemini에 붙여넣는 글을 가리고, 답변을 복사할 때 원래 값으로 되돌립니다.':
+    'Once added to Chrome, Hahoe masks the text you paste into ChatGPT, Claude and Gemini, and restores the original values when you copy the answer.',
+  '홈 화면에 두면': 'On your home screen,',
+  '앱처럼 열립니다': 'it opens like an app',
+  '여기서 가린 글을 AI 앱에 붙여넣으세요. 한 번 열어 두면 인터넷이 없어도 됩니다.': 'Paste the text you masked here into the AI app. Once you have opened it, it works without the internet.',
+  '앱으로 설치': 'Install as an app',
+  '브라우저 메뉴에서 ‘홈 화면에 추가’⁠를 누르세요.': 'Choose ‘Add to Home Screen’ in the browser menu.',
+  '입력한 글은 어디에도 보내지 않습니다': 'What you type is not sent anywhere',
+  '모든 처리는 이 브라우저 안에서 합니다. 개발자 도구의 네트워크 탭에서 직접 확인할 수 있습니다.':
+    'Everything happens in this browser. You can check for yourself in the network tab of the developer tools.',
+  '모든 처리는 이 기기 안에서 합니다.': 'Everything happens on this device.',
+  '모든 처리는 이 PC 안에서 합니다.': 'Everything happens on this PC.',
+  '처음 한 번만 내려받습니다': 'Downloads only the first time',
+  '인터넷 없이도 됩니다': 'Works without the internet',
+  '탐지 모델(14.7MB)과 실행 파일을 이 사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.':
+    'The detection model (14.7 MB) and the program files come from this site and are kept in the browser. After that the page opens without the internet.',
+  '탐지 모델(14.7MB)과 실행 파일을 받아 이 기기에 저장합니다. 다음부터는 인터넷 없이도 열립니다.':
+    'The detection model (14.7 MB) and the program files are downloaded and kept on this device. After that the app opens without the internet.',
+  '탐지 모델과 실행 파일이 프로그램에 들어 있어 따로 내려받지 않습니다.': 'The detection model and everything it needs are part of the program, so nothing else is downloaded.',
+  '모든 개인정보를 찾는다고 보장하지 않습니다': 'There is no guarantee that all personal data is found',
+  '보내기 전에 가린 글을 한 번 더 확인하세요.': 'Check the masked text once more before you send it.',
+  개인정보처리방침: 'Privacy policy',
+  '제3자 라이선스': 'Third-party licenses',
+  'Rust 라이브러리 라이선스': 'Rust library licenses',
+  '문제 알리기': 'Report a problem',
+  '탐지 모델': 'Detection model',
+
+  // The installed app on a phone
+  붙여넣기: 'Paste',
+  공유: 'Share',
+  '답변 붙여넣기': 'Paste answer',
+
+  // Settings
+  닫기: 'Close',
+  '바꾸려면 위의 단축키 칸을 누르세요.': 'To change a shortcut, click its box above.',
+  '단축키를 쓸 때 알림 보기': 'Show a notice when I use a shortcut',
+  '경고와 오류 알림은 꺼도 보입니다.': 'Warnings and errors show even when this is off.',
+  '윈도우를 켤 때 함께 켜기': 'Start with Windows',
+  '창은 띄우지 않고, 작업 표시줄 오른쪽에 아이콘만 둡니다.': 'No window opens. There is only the icon at the right of the taskbar.',
+  '창을 항상 위에 두기': 'Keep the window on top',
+  '대응표도 늘 보이니, 화면을 공유할 때는 꺼 두세요.': 'The mapping is always in view too, so turn this off while you share your screen.',
+  '이름과 주소를 탐지 모델로 찾기': 'Find names and addresses with the detection model',
+  '전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.':
+    'Rules find values with a fixed format, such as phone numbers. The detection model finds names and addresses.',
+  '항상 가릴 말': 'Words to always mask',
+  '예: 새벽 프로젝트, 한빛상사': 'e.g. Project Dawn, Hanbit Trading',
+  '쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.':
+    'Separate them with commas. They are masked like [PRIVATE1]. You can also select a missed word in the text to add it.',
+  '쉼표로 나눠 적으면 [비공개1]처럼 가립니다.': 'Separate them with commas. They are masked like [PRIVATE1].',
+  '항상 가릴 말을 이 PC에 저장': 'Save the words to always mask on this PC',
+  '암호화하지 않고 저장합니다.': 'They are saved without encryption.',
+  '기본값으로 되돌리기': 'Back to the defaults',
+  업데이트: 'Update',
+  '업데이트와 삭제는 터미널에 열리는 메뉴에서 합니다.': 'You update or remove Hahoe in a menu that opens in the terminal.',
+  'Hahoe 정보와 개인정보처리방침': 'About Hahoe, privacy policy',
+  정보: 'About',
+
+  // The picture or PDF before it is saved
+  '저장할 모습': 'How it will look when saved',
+  '글자를 잘못 읽어 놓친 곳이 있을 수 있습니다. 남은 개인정보가 보이면 끌어서 칠하세요.': 'Some characters may have been read wrong and missed. If you see personal data left, drag over it to paint it.',
+  '글자가 작으면 두 손가락으로 키워 보세요.': 'If the text is small, zoom in with two fingers.',
+  'Enter로 칸을 놓고 화살표 키로 옮깁니다. Shift와 화살표 키로 크기를 바꾸고, 다시 Enter를 누르면 칠합니다.':
+    'Enter places a box and the arrow keys move it. Shift with the arrow keys changes its size, and Enter again paints it.',
+  '칠한 것 취소': 'Undo paint',
+  '이전 쪽': 'Previous page',
+  '다음 쪽': 'Next page',
+  저장: 'Save',
+
+  // Quitting the program, and its window
+  'Hahoe를 끝낼까요?': 'Quit Hahoe?',
+  '대응표의 값': 'The mapping holds',
+  '가 지워져, 이미 받은 답변을 원래 값으로 되돌릴 수 없습니다.': ', and quitting clears it. Answers you already have can then no longer be restored.',
+  끝내기: 'Quit',
+  최소화: 'Minimize',
+  최대화: 'Maximize',
+  '창 닫기': 'Close window',
+  '창 닫기 (작업 표시줄 오른쪽에 남습니다)': 'Close window (Hahoe stays at the right of the taskbar)',
+};

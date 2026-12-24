@@ -1,6 +1,7 @@
 /* Self-hosted, so the font loads under the page's CSP and is cached for offline use like everything else */
 @import 'pretendard/dist/web/variable/pretendardvariable.css';
 @import '../../../packages/theme/tokens.css';
+@import '../../../packages/theme/list.css';
 @import '../../../packages/theme/motion.css';
 
 :root {
@@ -178,6 +179,31 @@ button.danger:hover:enabled {
   height: 44px;
   padding: 0;
   border-radius: 10px;
+}
+
+/* The list of languages (src/language-choice.ts) lies unseen over an icon as large as those beside it */
+.languages {
+  position: relative;
+  grid-auto-flow: column;
+  place-content: center;
+  gap: 2px;
+}
+
+.languages select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font: inherit;
+  /* 16px, or Safari on iPhone zooms in when the list is tapped */
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.languages:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* The button shows where it goes: the moon on a light page, the sun on a dark one */
@@ -2392,6 +2418,13 @@ input[type='password'] {
   }
 }
 
+/* The words of the header are longer in English */
+@media (max-width: 880px) {
+  .top-links:lang(en) {
+    display: none;
+  }
+}
+
 /* A small touch screen has no keys to tell of, and no room to keep for them */
 @media (max-width: 860px) and (hover: none) {
   #preview-hint {
@@ -2408,6 +2441,19 @@ input[type='password'] {
 
 @media (max-width: 400px) {
   .top-actions .store {
+    display: none;
+  }
+}
+
+/* The language takes a place of its own. What gives way to it is on the page further down, too. */
+@media (max-width: 600px) {
+  .top-actions:has(.languages:not([hidden])) .github {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .top-actions:has(.languages:not([hidden])) .store {
     display: none;
   }
 }
@@ -3485,12 +3531,48 @@ kbd {
   padding-block: 10px 14px;
 }
 
+/* The language, on the page too (src/language-choice.ts) */
+:root .setting-row.language-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 56px;
+  margin-top: 20px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 550;
+}
+
+.language-row select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  background: var(--tile);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.language-row .hint {
+  flex: 1 1 200px;
+  margin: 0;
+  font-weight: 400;
+}
+
+.language-row .hint:empty {
+  display: none;
+}
+
 /* The rows of the shortcuts stand at the top of the sheet */
 :root[data-desktop] .program-settings .setting-row {
   min-height: 48px;
   border: 0;
 }
 
-:root:is([data-app], [data-desktop]) .setting-row.in-apps:not(.link-row) {
+:root:is([data-app], [data-desktop]) :not(.language-row) + .setting-row.in-apps:not(.link-row) {
   margin-top: 20px;
 }

@@ -1,0 +1,50 @@
+/*
+ * The list a select opens, on the web page, in the Windows program and on the extension pages: a round card
+ * under an arrow. Where the browser does not let a list be drawn, it opens as the lists of the system do.
+ */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+  }
+
+  select::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: 0 12px 32px var(--shade);
+    color: var(--ink);
+  }
+
+  select::picker-icon {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-inline: 3px;
+    border: solid var(--muted);
+    border-width: 0 1.6px 1.6px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  option {
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 18px 6px 12px;
+    border-radius: 12px;
+  }
+
+  option:hover {
+    background: var(--sky);
+  }
+
+  option:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+  }
+}

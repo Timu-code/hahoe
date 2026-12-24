@@ -87,6 +87,8 @@ export default defineConfig({
       },
     }),
   ],
+  // English screens are written but not offered yet (packages/texts/src/language.ts)
+  define: { __HAHOE_ENGLISH__: process.env.HAHOE_ENGLISH === '1' },
   // The model worker uses code splitting, which needs ES module output
   worker: { format: 'es' },
   resolve: {
