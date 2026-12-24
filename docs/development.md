@@ -18,7 +18,7 @@ npm run build:extension   # 확장: apps/extension/.output/chrome-mv3
 만든 확장은 `chrome://extensions`의 개발자 모드에서 "압축해제된 확장 프로그램을 로드합니다"로 불러온다.
 
 - `npm run fetch-model`은 Hugging Face의 고정된 revision에서 모델을 받아 SHA-256으로 확인한다.\
-  탐지 모델을 받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases/tag/model-hahoe-ko-pii-ner-38ce904)에 올려 둔 같은 파일을 받는다.
+  받지 못하면 이 저장소의 [릴리스](https://github.com/Timu-code/hahoe/releases?q=model)에 올려 둔 같은 파일을 받는다. 태그는 `model-`로 시작한다.
 - Linux(x64)에서는 `ONNXRUNTIME_NODE_INSTALL=skip npm install`로 onnxruntime-node의 CUDA 파일(236MB)을 건너뛰어도 된다.
 
 ## 명령

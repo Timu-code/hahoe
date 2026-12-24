@@ -15,9 +15,6 @@ const MODELS = [
   {
     id: 'Timu-code/hahoe-ko-pii-ner',
     revision: '38ce904d41e0765dd00cb835b0f0bee1cc4322d6', // must match packages/ko/src/model-id.ts
-    // Unmodified copy of the files (Apache-2.0) on this repository's releases, used when Hugging Face fails,
-    // so the build does not depend on one person's model repository staying online.
-    mirror: 'model-hahoe-ko-pii-ner-38ce904',
     files: {
       'config.json': '6eb2b024f6144b5df04be1304997765aa8518420998ab1f3151a50f570ba0f91',
       'tokenizer.json': '9bc85a2412ae3694bffac69cb152a9aafd59fd0357e540a343fa9daa62099c38',
@@ -32,6 +29,11 @@ const MODELS = [
   ...JSON.parse(readFileSync(new URL('../packages/files/src/ocr-files.json', import.meta.url), 'utf8')).map((m) => ({ ...m, folder: `${m.id}/${m.revision}` })),
 ];
 const REPO = 'Timu-code/hahoe';
+/**
+ * The release of this repository with an unmodified copy of the files (Apache-2.0), used when Hugging Face fails, so
+ * the build does not depend on the model repositories staying online. A new revision needs a new release.
+ */
+const mirrorOf = ({ id, revision }) => `model-${basename(id)}-${revision.slice(0, 7)}`;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(root, 'apps', 'web', 'public');
@@ -45,8 +47,9 @@ function fromHuggingFace(file, { id, revision }) {
 }
 
 /** Release files have no folders, so onnx/model_quantized.onnx is stored as model_quantized.onnx. */
-async function fromMirror(file, { mirror }) {
+async function fromMirror(file, model) {
   const name = basename(file);
+  const mirror = mirrorOf(model);
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   if (!token) return fetch(`https://github.com/${REPO}/releases/download/${mirror}/${name}`);
   // With a token (CI passes one), download through the API, which also works for a private repository
@@ -60,7 +63,7 @@ async function fromMirror(file, { mirror }) {
 
 /** Try each source in turn and keep the first download that matches the checksum. */
 async function download(file, hash, model) {
-  const sources = { ...(!mirrorOnly && { 'Hugging Face': fromHuggingFace }), ...(model.mirror && { mirror: fromMirror }) };
+  const sources = { ...(!mirrorOnly && { 'Hugging Face': fromHuggingFace }), mirror: fromMirror };
   const errors = [];
   for (const [source, get] of Object.entries(sources)) {
     try {
@@ -124,6 +127,6 @@ async function copyPdf() {
   console.log('copied      pdf/');
 }
 
-for (const model of MODELS.filter((m) => !mirrorOnly || m.mirror)) await fetchModel(model);
+for (const model of MODELS) await fetchModel(model);
 await copyOrt();
 await copyPdf();

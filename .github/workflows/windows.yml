@@ -27,6 +27,8 @@ env:
 
 jobs:
   build:
+    # The copies of the models (scripts/fetch-model.mjs) are releases too
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
     runs-on: windows-latest
     timeout-minutes: 45
     steps:

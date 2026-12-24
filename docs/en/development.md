@@ -18,7 +18,8 @@ npm run build:extension   # extension: apps/extension/.output/chrome-mv3
 Load the built extension with "Load unpacked" in the developer mode of `chrome://extensions`.
 
 - `npm run fetch-model` downloads the models from fixed revisions on Hugging Face and checks their SHA-256.\
-  If the detection model cannot be downloaded, the same file is taken from this repository's [release](https://github.com/Timu-code/hahoe/releases/tag/model-hahoe-ko-pii-ner-38ce904).
+  If a download fails, the same file is taken from this repository's [releases](https://github.com/Timu-code/hahoe/releases?q=model).\
+  The tags of these releases start with `model-`.
 - On Linux (x64), you can skip the CUDA files of onnxruntime-node (236 MB) with `ONNXRUNTIME_NODE_INSTALL=skip npm install`.
 
 ## Commands
