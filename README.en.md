@@ -15,7 +15,7 @@
 
 <img src="docs/assets/demo.webp" alt="The demo page: a customer inquiry is pasted and masked, its name, phone number and email move down into the mapping, and an AI answer about [이름1] comes back with the original values and matching particles" width="880">
 
-<sub>The demo, with made-up values</sub>
+<sub>The demo, with made-up values. Its screens are in Korean for now.</sub>
 
 </div>
 
