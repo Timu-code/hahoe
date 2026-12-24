@@ -92,7 +92,9 @@ test('shows nothing for pointer moves the page makes up', async ({ page }) => {
 test('shows the original value of a placeholder selected with the keyboard', async ({ page }) => {
   await chatWithAnswer(page);
   await page.locator('#editor').click();
-  await page.keyboard.press('ControlOrMeta+Home');
+  // To the start of the text, which no key does alike on a Mac
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('ArrowLeft');
   for (let i = 0; i < '[이름1]'.length; i++) await page.keyboard.press('Shift+ArrowRight');
   await expect.poll(() => peekText(page)).toBe('홍길동');
   await pageNeverSawOriginals(page);
