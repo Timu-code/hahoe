@@ -1,8 +1,8 @@
 /* Self-hosted, so the font loads under the page's CSP and is cached for offline use like everything else */
 @import 'pretendard/dist/web/variable/pretendardvariable.css';
-@import '../../../packages/theme/tokens.css';
-@import '../../../packages/theme/list.css';
-@import '../../../packages/theme/motion.css';
+@import '@hahoe/ui/tokens.css';
+@import '@hahoe/ui/list.css';
+@import '@hahoe/ui/motion.css';
 
 :root {
   --shade: rgb(60 72 130 / 0.12);

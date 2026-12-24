@@ -3,7 +3,7 @@
  * this before everything else, so that every text is already in it. Only the choice is stored.
  */
 import { languageOf, LANGUAGE, OFFERED, PROGRAM, SHARED, textsIn, type Language } from '@hahoe/texts';
-import { useLanguage } from './language';
+import { useLanguage } from '@hahoe/ui/language';
 
 const KEY = 'hahoe-language';
 

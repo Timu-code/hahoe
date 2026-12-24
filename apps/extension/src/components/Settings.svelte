@@ -6,9 +6,9 @@
   import { browser } from 'wxt/browser';
   import { DEFAULT_TYPES, LABELS, PARTIAL_TYPES, TYPE_GROUPS } from '@hahoe/ko';
   import { LANGUAGE, languageOf, OFFERED, PANEL, SHARED, textsIn } from '@hahoe/texts';
+  import { saveFile } from '@hahoe/ui/files';
+  import { KINDS } from '@hahoe/ui/language';
   import { fromSettingsFile, MAX_FILE_BYTES, toSettingsFile } from '../lib/settings-file';
-  import { saveFile } from '../../../web/src/files';
-  import { KINDS } from '../../../web/src/language';
   import { SITES } from '../lib/sites';
   import * as store from '../lib/store';
   import { setLanguageChoice, watchLanguageChoice } from '../lib/language';

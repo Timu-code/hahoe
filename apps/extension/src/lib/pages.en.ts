@@ -1,4 +1,4 @@
-/** The texts of the options and welcome pages in English, by the Korean in their HTML (translatePage in apps/web/src/language.ts) */
+/** The texts of the options and welcome pages in English, by the Korean in their HTML (translatePage in packages/ui/src/language.ts) */
 export const OPTIONS_IN_ENGLISH: Readonly<Record<string, string>> = {
   'Hahoe 설정': 'Hahoe settings',
   설정: 'Settings',

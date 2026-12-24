@@ -3,7 +3,7 @@ import 'pretendard/dist/web/variable/pretendardvariable.css';
 import '../../assets/tokens.css';
 import './welcome.css';
 import { OFFERED } from '@hahoe/texts';
-import { translatePage } from '../../../../web/src/language';
+import { translatePage } from '@hahoe/ui/language';
 import { languageReady, reopenInLanguage } from '../../lib/language';
 import { WELCOME_IN_ENGLISH } from '../../lib/pages.en';
 

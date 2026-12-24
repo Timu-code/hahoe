@@ -5,9 +5,9 @@
  */
 import type { MaskedSpan } from '@hahoe/core';
 import { PROGRAM, SHARED } from '@hahoe/texts';
+import { placeholderParts } from '@hahoe/ui/marks';
+import { calm, hop, SPRING } from '@hahoe/ui/motion';
 import { setUpSheet, useAppWording } from './app-screen';
-import { placeholderParts } from './marks';
-import { calm, hop, SPRING } from './motion';
 import { appWindow, copyText, hearShortcuts, notify, openInstaller, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
 export interface ProgramScreen {

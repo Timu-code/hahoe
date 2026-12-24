@@ -8,6 +8,10 @@
   import { MaskSession, type Span } from '@hahoe/core';
   import { DEFAULT_TYPES, TYPE_GROUPS } from '@hahoe/ko';
   import { PANEL, SHARED } from '@hahoe/texts';
+  import { restoreAiFile, saveFile } from '@hahoe/ui/files';
+  import { PACK } from '@hahoe/ui/language';
+  import { keyOf, linkTwins, spanTitle, stepMark } from '@hahoe/ui/marks';
+  import { BRING_BACK_MS, cheer, drop, glide } from '@hahoe/ui/motion';
   import Settings from '../../components/Settings.svelte';
   import ThemeButton from '../../components/ThemeButton.svelte';
   import { ask, type ModelStatus } from '../../lib/messages';
@@ -24,10 +28,6 @@
     withWord,
     type ModelState,
   } from '../../lib/panel';
-  import { restoreAiFile, saveFile } from '../../../../web/src/files';
-  import { PACK } from '../../../../web/src/language';
-  import { keyOf, linkTwins, spanTitle, stepMark } from '../../../../web/src/marks';
-  import { BRING_BACK_MS, cheer, drop, glide } from '../../../../web/src/motion';
   import { SITES } from '../../lib/sites';
   import { reopenInLanguage } from '../../lib/language';
   import * as lockFile from '../../lib/mapping-file';

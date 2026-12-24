@@ -4,8 +4,8 @@
  */
 import { LockedFileError, lockMapping, MAX_LOCKED_BYTES, MIN_PASSWORD, readLocked, unlockMapping, type Mapping } from '@hahoe/core';
 import { PAGE, PROGRAM, SHARED } from '@hahoe/texts';
+import { mappingFileName } from '@hahoe/ui/files';
 import { desktop } from './desktop';
-import { mappingFileName } from './files';
 
 export interface MappingFileHost {
   /** The mapping as it stands, and how many values it holds */

@@ -1,8 +1,8 @@
 <script lang="ts">
   // The button that switches between the light and the dark screen, in the side panel and on the options page
   import { PANEL, SHARED } from '@hahoe/texts';
+  import { fadeOver } from '@hahoe/ui/motion';
   import { onMount } from 'svelte';
-  import { fadeOver } from '../../../web/src/motion';
   import { isDark, onThemeChange, switchTheme } from '../lib/theme';
 
   let dark = $state(isDark());

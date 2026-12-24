@@ -78,7 +78,7 @@ packages/core/   the engine: overlaps, rule and dictionary detectors, masking an
 packages/ko/     the Korean pack: rules.json, validators, particle correction, connecting the detection model
 packages/files/  files: reads DOCX, HWPX, text, PDF and pictures, writes masked copies, restores files the AI made
 packages/texts/  the texts on the screens, and the screen language
-packages/theme/  the shared colors, font, list style and motion
+packages/ui/     shared by the page and the extension: colors, font, list style, motion, marking found values, saving files
 apps/web/        the demo page (Vite): screens, model worker, service worker, privacy policy
 apps/extension/  the Chrome extension (WXT, Svelte): side panel, offscreen model, pasting on AI sites
 apps/desktop/    the Windows program (Tauri 2, Rust): shortcuts, clipboard, tray, notices
@@ -96,10 +96,10 @@ docs/            documents: the logo and pictures in assets/, the English versio
   This adds a site permission, so when the web store updates the extension, Chrome turns it off and asks for permission again.
 - **Panel of the extension:** svelte-check does not run on TypeScript 7.\
   So the logic is in `src/lib/panel.ts`, and `App.svelte` only connects it to the screen.
-- **Colors and fonts:** `packages/theme/tokens.css`. Values that only the extension's screens use are in `apps/extension/src/assets/tokens.css`.
-- **Motion:** `packages/theme/motion.css` and `apps/web/src/motion.ts`. It stops when animations are turned off in the system.
+- **Colors and fonts:** `packages/ui/src/tokens.css`. Values that only the extension's screens use are in `apps/extension/src/assets/tokens.css`.
+- **Motion:** `packages/ui/src/motion.css` and `motion.ts`. It stops when animations are turned off in the system.
 - **Start over:** the cleared text and mapping stay in the memory of that screen for 10 seconds, and can be brought back (`BRING_BACK_MS` in `motion.ts`).\
-  If you change the time, also change the underline in `packages/theme/motion.css` and the privacy policy.
+  If you change the time, also change the underline in `motion.css` and the privacy policy.
 - **When it changes what text is handled or where it is kept:** `apps/web/privacy.html` (with its effective date) and the extension's welcome page (`welcome`)
 - **Third-party notices:** `third-party-notices.txt` in `apps/web/public/` and `apps/extension/src/public/`.\
   When `Cargo.lock` changes, make the notices of the Rust libraries again with `node scripts/rust-notices.mjs`.

@@ -7,7 +7,7 @@
  * parts into the app's places once, at start.
  */
 import { PAGE, SHARED } from '@hahoe/texts';
-import { calm, SPRING } from './motion';
+import { calm, SPRING } from '@hahoe/ui/motion';
 
 export type Tab = 'mask' | 'restore';
 
