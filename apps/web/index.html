@@ -404,6 +404,24 @@
             보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.
           </p>
         </div>
+        <!-- Outside the browser: the program, and the command that opens its installer (install.ps1) -->
+        <section class="for-windows on-computer web-only" aria-labelledby="h-windows">
+          <div>
+            <h2 id="h-windows">브라우저 밖에서도 가립니다</h2>
+            <p>ChatGPT와 Claude의 데스크톱 앱, 카카오톡에서는 윈도우 프로그램이 단축키로 가리고 되돌립니다.</p>
+          </div>
+          <dl>
+            <dt class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>V</kbd></dt>
+            <dd>가려서 붙여넣기</dd>
+            <dt class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></dt>
+            <dd>되돌려 복사</dd>
+          </dl>
+          <div class="command">
+            <code id="install-command">irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex</code>
+            <button type="button" id="copy-command" class="primary soft" aria-describedby="command-note">명령 복사</button>
+          </div>
+          <p id="command-note" class="note">시작 메뉴에서 PowerShell을 열어 붙여넣고 Enter를 누르면 설치 메뉴가 열립니다. 64비트 윈도우&nbsp;10 이상에서, 관리자 권한 없이 설치합니다.</p>
+        </section>
       </div>
       <p class="credits">
         <a href="https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg" target="_blank" rel="noreferrer">크롬 확장</a>

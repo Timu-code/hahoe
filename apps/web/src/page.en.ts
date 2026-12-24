@@ -229,6 +229,12 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '탐지 모델과 실행 파일이 프로그램에 들어 있어 따로 내려받지 않습니다.': 'The detection model and everything it needs are part of the program, so nothing else is downloaded.',
   '모든 개인정보를 찾는다고 보장하지 않습니다': 'There is no guarantee that all personal data is found',
   '보내기 전에 가린 글을 한 번 더 확인하세요.': 'Check the masked text once more before you send it.',
+  '브라우저 밖에서도 가립니다': 'Masks outside the browser too',
+  'ChatGPT와 Claude의 데스크톱 앱, 카카오톡에서는 윈도우 프로그램이 단축키로 가리고 되돌립니다.':
+    'In the ChatGPT and Claude desktop apps and in KakaoTalk, the Windows program masks and restores text with keyboard shortcuts.',
+  '명령 복사': 'Copy command',
+  '시작 메뉴에서 PowerShell을 열어 붙여넣고 Enter를 누르면 설치 메뉴가 열립니다. 64비트 윈도우 10 이상에서, 관리자 권한 없이 설치합니다.':
+    'Open PowerShell from the Start menu, paste the command and press Enter to open the installer menu. It installs on 64-bit Windows 10 or later, without administrator rights.',
   개인정보처리방침: 'Privacy policy',
   '제3자 라이선스': 'Third-party licenses',
   'Rust 라이브러리 라이선스': 'Rust library licenses',

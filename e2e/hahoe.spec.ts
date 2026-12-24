@@ -626,9 +626,10 @@ test('links the source code from the header, in a tab of its own', async ({ page
   await expect(link).toHaveAttribute('target', '_blank');
 });
 
-test('offers the extension on a computer, and the page as an app on a phone', async ({ page, isMobile }) => {
+test('offers the extension and the program on a computer, and the page as an app on a phone', async ({ page, isMobile }) => {
   await page.goto('/');
-  await expect(page.locator('footer .on-computer')).toBeVisible({ visible: !isMobile });
+  await expect(page.locator('.closing .on-computer')).toBeVisible({ visible: !isMobile });
+  await expect(page.locator('.for-windows')).toBeVisible({ visible: !isMobile });
   await expect(page.locator('footer .on-phone')).toBeVisible({ visible: isMobile });
   await expect(page.locator('header .store')).toBeVisible({ visible: !isMobile });
   if (!isMobile) return;
@@ -642,6 +643,31 @@ test('offers the extension on a computer, and the page as an app on a phone', as
   await expect(page.locator('#install-end')).toBeHidden();
   await expect(page.locator('#install-how')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('hands out the command that installs the program, the same one everywhere', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone is not offered the program');
+  await page.goto('/');
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async (text) => void (document.body.dataset.copied = text);
+  });
+  await page.click('#copy-command');
+  await expect(page.locator('#copy-command')).toHaveText('복사됨');
+  const command = (await page.locator('body').getAttribute('data-copied'))!;
+  expect(command).toMatch(/^irm https:\S+\/install\.ps1 \| iex$/);
+  for (const file of ['README.md', 'README.en.md', 'apps/desktop/src-tauri/src/main.rs'])
+    expect(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'), file).toContain(command);
+
+  // Not copied: the note says so, and the command can be selected with one click
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('refused'));
+    document.execCommand = () => false;
+  });
+  await expect(page.locator('#copy-command')).toHaveText('명령 복사');
+  await page.click('#copy-command');
+  await expect(page.locator('#command-note')).toHaveText('복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.');
+  await page.click('#install-command');
+  expect(await page.evaluate(() => getSelection()!.toString())).toBe(command);
 });
 
 test('says so when the browser would not copy, instead of 복사됨', async ({ page }) => {

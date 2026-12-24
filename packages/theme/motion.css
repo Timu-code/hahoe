@@ -366,6 +366,7 @@ button.copied::before {
   @supports (animation-timeline: view()) {
     .scenes :is(h2, .big, .under, .names, .received, .said, .jobs, .stage, .tally),
     .closing > *,
+    .for-windows > *,
     .promises > p {
       animation: arrive linear backwards;
       animation-timeline: view();

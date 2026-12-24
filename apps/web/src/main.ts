@@ -745,7 +745,7 @@ async function copy(text: string, button: HTMLButtonElement, done: string): Prom
   }
   if (!copied) return false;
   announce(done);
-  cheer(button, button === els.copyMasked ? els.preview.querySelectorAll('mark.on') : els.restored.querySelectorAll('.value'));
+  cheer(button, button === els.copyMasked ? els.preview.querySelectorAll('mark.on') : button === els.copyRestored ? els.restored.querySelectorAll('.value') : []);
   const old = button.textContent;
   if (old === SHARED.copied) return true;
   // The button keeps its width, so the ones beside it stay put
@@ -1534,6 +1534,12 @@ setUpLanguageChoice(
 );
 if (!app && !desktop) setUpScenes();
 offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
+
+// The command that installs the Windows program
+const copyCommand = byId<HTMLButtonElement>('copy-command');
+copyCommand.addEventListener('click', async () => {
+  if (!(await copy(byId('install-command').textContent!, copyCommand, PAGE.commandCopied))) sayNotCopied(byId('command-note'));
+});
 if (desktop) {
   const { words, standIns } = savedOptions(enabledTypes, partialTypes);
   committed.standIns = standInsBox.checked = standIns;

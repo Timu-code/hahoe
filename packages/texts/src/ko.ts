@@ -131,6 +131,7 @@ export const PAGE = {
   nextInApp: 'AI 앱에 붙여넣고, 답변을 받으면 되돌리기에 넣으세요.',
   nextInChat: 'AI 채팅에 붙여넣고, 받은 답변을 답변 칸에 넣으세요.',
   addMissed: '놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.',
+  commandCopied: '설치 명령을 복사했습니다. PowerShell에 붙여넣고 Enter를 누르세요.',
   nothingFound: '찾은 곳 없음',
   keptValue: (value: string) => `${value}\n앞에서 보낸 값입니다. 답변을 되돌릴 때 씁니다`,
   maskedValue: (value: string) => `${value}\n누르면 가리기를 끕니다`,
