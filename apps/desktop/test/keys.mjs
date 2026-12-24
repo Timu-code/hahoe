@@ -1,7 +1,8 @@
 /**
  * Masks and restores with the real shortcuts, in a window of another program:
- * `node apps/desktop/test/keys.mjs <the built program> <folder for pictures>`.
+ * `node apps/desktop/test/keys.mjs <the built program> <folder for pictures> [Hahoe.app]`.
  * It takes over the keyboard and the clipboard, so it only runs on GitHub's machines: macOS, and Linux on Xvfb.
+ * Hahoe.app is then opened as a user opens it, who has not let it press keys yet.
  */
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -12,7 +13,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 if (!process.env.GITHUB_ACTIONS) throw new Error('This takes over the keyboard and the clipboard: it only runs on GitHub');
-const [program, pictures] = process.argv.slice(2);
+const [program, pictures, bundle] = process.argv.slice(2);
 const beside = (file) => fileURLToPath(new URL(file, import.meta.url));
 const folder = mkdtempSync(join(tmpdir(), 'hahoe-'));
 const run = (command, args, input) =>
@@ -108,8 +109,8 @@ try {
   system.press('v');
   await until('The masked text is pasted', 90, typed, (text) => text !== 'ready' && text !== '');
   console.log(`after ${Date.now() - pressed} ms, with the start of the model if it was not ready`);
-  // Not while it is being written
-  await sleep(500);
+  // Until it is written to the end, and the notice stands still
+  await sleep(1_500);
   const masked = typed();
   picture('masked');
   console.log('pasted:', masked);
@@ -121,12 +122,62 @@ try {
   system.copy(`${name}님께 안내를 보냈습니다.`);
   system.press('c');
   await until('The answer is restored', 30, system.clipboard, (text) => text === `${NAME}님께 안내를 보냈습니다.`);
+  await sleep(1_000);
   picture('restored');
 
   await showWindow('window');
+  // The name for StartupWMClass in the entry that install.sh writes
+  if (process.platform === 'linux') console.log('WM_CLASS:', run('xdotool', ['search', '--name', '^Hahoe$', 'getwindowclassname']).trim());
   execFileSync(program, ['--quit'], { timeout: 30_000 });
   await until('The program ends', 15, () => ended, (code) => code === 0);
   console.log('Masked, given back, restored and ended.');
+
+  if (process.platform === 'linux') {
+    // Where the shortcuts do not work it says so, and ends
+    const refuses = spawn(program, [], { stdio: 'inherit', env: { ...process.env, WAYLAND_DISPLAY: 'nowhere' } });
+    let code;
+    refuses.on('exit', (now) => (code = now));
+    await sleep(6_000);
+    picture('wayland');
+    run('xdotool', ['key', 'Escape']);
+    await until('It ends on Wayland', 15, () => code, (now) => now === 1);
+  }
+
+  if (bundle) {
+    const pid = () => run('pgrep', ['-f', `${bundle}/Contents/MacOS/`]).trim();
+    const windows = () => Number(ask(`count windows of (first process whose unix id is ${pid()})`));
+    const front = async () => {
+      system.bringToFront(target.pid);
+      await until('The other program is in front', 15, () => system.isInFront(target.pid), (is) => is === true);
+    };
+    run('open', [bundle, '--args', '--hidden']);
+    await sleep(20_000);
+    assert.equal(windows(), 0, 'It waits in the menu bar');
+
+    // Not allowed to press keys: the masked text waits on the clipboard, and the notice says what to do
+    await front();
+    const before = typed();
+    system.copy(ORIGINAL);
+    system.press('v');
+    await until('The masked text is on the clipboard', 60, system.clipboard, (text) => text.includes('[이름'));
+    await sleep(1_500);
+    picture('not-allowed');
+    assert(!system.clipboard().includes(NAME));
+    assert.equal(typed(), before, 'Nothing is pasted');
+
+    // Opened again, as from Spotlight, it shows its window
+    run('open', [bundle]);
+    await until('The window opens', 15, windows, (count) => count === 1);
+    await sleep(1_500);
+    picture('opened-again');
+    // Command+Q asks first while the mapping holds values
+    ask('key code 12 using command down');
+    await sleep(1_500);
+    picture('asks-to-quit');
+    assert(pid(), 'It still runs');
+    execFileSync(`${bundle}/Contents/MacOS/hahoe-desktop`, ['--quit'], { timeout: 30_000 });
+    console.log('Opened as a user opens it: nothing pasted without leave, shown again, and asks before it ends.');
+  }
 } finally {
   target.kill();
   hahoe.kill();
