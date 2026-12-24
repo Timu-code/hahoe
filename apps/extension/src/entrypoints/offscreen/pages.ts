@@ -85,8 +85,7 @@ async function read(file: Held, name: string, type: string): Promise<PagesAnswer
         maxPages: MAX_PAGES,
       },
     );
-    const { text, hidden, attached } = file.pages;
-    return { text, hidden, attached };
+    return { text: file.pages.text };
   } catch (err) {
     if (err instanceof UnreadableFile) return { unreadable: err.reason };
     throw err;

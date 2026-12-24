@@ -5,7 +5,7 @@
  * models to read, so the extension's offscreen document reads and paints them. Other files go to the
  * site as they are, since Hahoe cannot read them.
  */
-import { extensionOf, isTextFile, maskedName, maskFile, maskName, MAX_FILE_BYTES, nameText, pagesType, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
+import { extensionOf, isTextFile, maskFile, maskName, MAX_FILE_BYTES, nameText, pagesType, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
 import { SHARED, SITE } from '@hahoe/texts';
 import { decodeParts, encodePart, partsOf } from './base64';
 import { ask, type PagesStep, type Requests } from './messages';
@@ -109,30 +109,20 @@ async function maskPages(
   try {
     for (let part = 0; part < partsOf(bytes); part++) await step({ do: 'put', data: encodePart(bytes, part) });
     if ((await step({ do: 'models' })).download) downloading?.();
-    const { text = '', hidden = '', attached, unreadable, failed } = await step({ do: 'read', name: file.name, fileType: type });
+    const { text = '', unreadable, failed } = await step({ do: 'read', name: file.name, fileType: type });
     if (failed) throw new UploadFailed(file.name, failed);
     if (unreadable) throw new UnreadableFile(unreadable);
     const r = text.trim() ? await mask(text) : null;
     if (r && r.model !== 'ready' && out.model === 'ready') out.model = r.model;
     const title = await maskTitle(file.name, r, mask);
-    let count = r?.count ?? 0;
-    // A comment or the author's name shows on no page, but would go along with the file
-    if (hidden) count += (await ask({ type: 'check', text: hidden })).spans?.length ?? 0;
-    if (!count && !attached && type === 'pdf') {
-      // As pictures its pages would only lose: nothing in it has to go
-      const name = title.count ? maskedName(title.name, (s) => s) : file.name;
-      out.files.push(title.count ? new File([file], name, { type: file.type, lastModified: file.lastModified }) : file);
-      out.shown.push({ name, text, marks: [] });
-      out.count += title.count;
-      return;
-    }
-    count += title.count;
+    const count = (r?.count ?? 0) + title.count;
+    // Drawn anew even with nothing to paint. All else in the file stays behind: where and when a photo was taken, or the
+    // comments, properties, attached files and earlier versions a PDF holds, in more places than can be looked into.
     const { file: saved } = await step({ do: 'save', name: title.name, spans: r?.spans ?? [] });
     const parts: string[] = [];
     for (let part = 0; part < saved!.parts; part++) parts.push((await step({ do: 'get', part })).data!);
-    // With nothing to paint the picture is drawn anew all the same, which drops where and when a photo was taken
     const same = file.type === saved!.type || type === saved!.type;
-    const name = count || attached ? saved!.name : same ? file.name : file.name.replace(/(\.[^.]*)?$/, `.${extensionOf(saved!.name)}`);
+    const name = count ? saved!.name : same ? file.name : file.name.replace(/(\.[^.]*)?$/, `.${extensionOf(saved!.name)}`);
     const painted = new File([decodeParts(parts)], name, { type: saved!.type, lastModified: file.lastModified });
     out.files.push(painted);
     if (type !== 'pdf') out.pictures.push(painted);

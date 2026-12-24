@@ -66,7 +66,9 @@ A value that was found is then masked everywhere else in the text too, except fo
   The reading happens on your device too.\
   It can misread, so the demo shows the painted page before it saves, and you can paint over anything missed by dragging.\
   A masked PDF is made anew with each page as a picture, so none of the original text is left in it.\
-  The masked text is laid in unseen, so an AI can read it.
+  The masked text is laid in unseen, so an AI can read it.\
+  The comments, attached files and properties of the original are left out.\
+  The extension uploads such a copy even of a PDF in which it found nothing to mask.
 - **File names:** personal data in a file name is found and masked too. `김민수_상담.docx` → `[이름1]_상담 (가림).docx`
 
 ## Restoring

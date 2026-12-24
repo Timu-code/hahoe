@@ -137,6 +137,8 @@ It is all in `packages/files/src/`.
 - **Masking pictures and PDFs:** each end of a painted value moves to the nearest gap between characters (`toGaps` in `page-text.ts`).\
   No stroke of the value is left, and a particle right after it is left uncovered where possible. Underlines and table lines are not taken for characters.\
   `pdf-writer.ts` writes a PDF anew. Each page is the painted picture with the masked text laid over it, invisible.\
+  The extension hands over the new PDF even if it found nothing to mask.\
+  A value can hide in too many places of the original to check them all.\
   In the extension, the content script hands the file over in parts, and the offscreen document (`offscreen/pages.ts`) reads and paints it.
 - **Restoring:** files the AI made have no notes of places, so `restored-file.ts` goes through all of the XML.\
   It joins the pieces of text in a paragraph, finds placeholders in them with `restorations`, puts the original value in the first piece and clears the rest.\

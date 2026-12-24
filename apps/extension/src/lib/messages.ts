@@ -27,9 +27,6 @@ export type PagesStep =
 
 export interface PagesAnswer {
   text?: string;
-  /** What a PDF holds besides the text on its pages (Pages in @hahoe/files/pages) */
-  hidden?: string;
-  attached?: boolean;
   unreadable?: Unreadable;
   /** The models that read it are not downloaded yet */
   download?: boolean;

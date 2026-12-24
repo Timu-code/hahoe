@@ -30,7 +30,7 @@ Leave out real personal data, and describe how to reproduce the problem with mad
 
 - Automatic masking is on, and original text that was pasted or dropped reaches an AI site.
 - Automatic masking is on, and the original of an uploaded DOCX, HWPX, PDF, picture or text file reaches an AI site.\
-  A PDF in which nothing was found, and files Hahoe cannot read such as HWP and GIF, are uploaded as they are.
+  Files Hahoe cannot read, such as HWP and GIF, are uploaded as they are.
 - An AI site or another site can read the mapping or the restored original values.
 - The extension sends a request outside itself, other than downloading the models that read pictures from the demo site the first time a picture or PDF is uploaded.
 - The mapping is written to disk, other than in a locked file the user exports.\

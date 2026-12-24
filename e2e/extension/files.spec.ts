@@ -200,7 +200,7 @@ test('paints over the personal data in a picture before the site gets it', async
 
 /** A PDF and the text of each of its pages */
 async function open(bytes: Uint8Array) {
-  const doc = await getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
+  const doc = await getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise;
   const text: string[] = [];
   for (let n = 1; n <= doc.numPages; n++) {
     const { items } = await (await doc.getPage(n)).getTextContent();
@@ -238,88 +238,60 @@ test('shows a masked picture in the preview, and uploads it only on a yes', asyn
 });
 
 /**
- * A page that says only "Weekly report", with a comment on it and whose name the file carries. The name in the
- * XMP metadata, the title in the outline, a property of the user's own and a hidden form field are apart from those.
+ * A page that says only "Weekly report". The address is in a comment, a hidden field, the choices of a drop-down, a
+ * file pinned to the page, the outline, the form data, a script, the properties, the metadata, and an object left over
+ * from an earlier save.
  */
-function pdfWith(comment: string, author: string, { creator = 'Team', bookmark = 'Weekly report', manager = 'Team', field = 'Yes' } = {}) {
-  const utf16 = (text: string) => `<FEFF${[...text].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('')}>`;
-  // Dates, ids and programs as most files have them: nothing to mask in those
-  const usual =
-    '<xmp:CreateDate>2026-12-23T10:15:30+09:00</xmp:CreateDate><xmp:CreatorTool>Adobe InDesign 18.0 (Macintosh)</xmp:CreatorTool><pdf:Producer>Microsoft® Word 2021</pdf:Producer>' +
-    '<xmpMM:DocumentID>uuid:4F0A2C1B-7D3E-4B5A-9C68-0123456789AB</xmpMM:DocumentID><xmpMM:InstanceID>uuid:91273645-0102-3456-7890-A1B2C3D4E5F6</xmpMM:InstanceID><dc:format>application/pdf</dc:format><photoshop:ICCProfile>sRGB IEC61966-2.1</photoshop:ICCProfile>';
-  const xmp = `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/">${usual}<dc:creator><rdf:Seq><rdf:li>${creator}</rdf:li></rdf:Seq></dc:creator></rdf:Description></rdf:RDF></x:xmpmeta>`;
-  const draw = 'BT /F 24 Tf 40 120 Td (Weekly report) Tj ET';
-  return Buffer.from(`%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R /Metadata 8 0 R /Outlines 9 0 R /AcroForm << /Fields [12 0 R] >> >> endobj
-2 0 obj << /Type /Pages /Count 1 /Kids [3 0 R] >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources << /Font << /F 5 0 R >> >> /Annots [6 0 R 12 0 R] >> endobj
-4 0 obj << /Length ${draw.length} >> stream
-${draw}
-endstream endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-6 0 obj << /Type /Annot /Subtype /Text /Rect [10 10 30 30] /F 2 /Contents ${utf16(comment)} >> endobj
-7 0 obj << /Author ${utf16(author)} /Manager ${utf16(manager)} /SourceModified (D:20261223101530) /ContentTypeId (0x010100A1B2C3D4E5F60718293A4B5C6D7E8F90) /GrammarlyDocumentId (f3a9c0d1e2b34c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5) >> endobj
-8 0 obj << /Type /Metadata /Subtype /XML /Length ${Buffer.byteLength(xmp)} >> stream
-${xmp}
-endstream endobj
-9 0 obj << /Type /Outlines /First 10 0 R /Last 10 0 R /Count 1 >> endobj
-10 0 obj << /Title (Weekly report) /Parent 9 0 R /First 11 0 R /Last 11 0 R /Count 1 >> endobj
-11 0 obj << /Title ${utf16(bookmark)} /Parent 10 0 R >> endobj
-12 0 obj << /Type /Annot /Subtype /Widget /FT /Tx /T (note) /V ${utf16(field)} /Rect [40 10 90 30] /F 2 >> endobj
-trailer << /Size 13 /Root 1 0 R /Info 7 0 R >>
-%%EOF
-`);
+function reportPdf() {
+  const stream = (dict: string, body: string) => `<< ${dict} /Length ${body.length} >> stream\n${body}\nendstream`;
+  const objects = [
+    `<< /Type /Catalog /Pages 2 0 R /Metadata 12 0 R /Outlines 10 0 R /AcroForm << /Fields [7 0 R 8 0 R] /XFA [(datasets) 13 0 R] >> /OpenAction << /S /JavaScript /JS (var to = "${UNSEEN}";) >> >>`,
+    '<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources << /Font << /F 5 0 R >> >> /Annots [6 0 R 7 0 R 8 0 R 9 0 R] >>',
+    stream('', 'BT /F 24 Tf 40 120 Td (Weekly report) Tj ET'),
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Type /Annot /Subtype /Text /Rect [10 10 30 30] /F 2 /Contents (${UNSEEN}) >>`,
+    `<< /Type /Annot /Subtype /Widget /FT /Tx /T (note) /V (${UNSEEN}) /Rect [40 10 90 30] /F 2 >>`,
+    `<< /Type /Annot /Subtype /Widget /FT /Ch /Ff 131072 /T (to) /V (Choose) /Opt [(Choose) (${UNSEEN})] /Rect [100 10 150 30] /F 2 >>`,
+    '<< /Type /Annot /Subtype /FileAttachment /Rect [160 10 180 30] /F 2 /FS << /Type /Filespec /F (list.txt) /EF << /F 14 0 R >> >> >>',
+    '<< /Type /Outlines /First 11 0 R /Last 11 0 R /Count 1 >>',
+    `<< /Title (${UNSEEN}) /Parent 10 0 R >>`,
+    stream('/Type /Metadata /Subtype /XML', `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><pdf:Keywords>${UNSEEN}</pdf:Keywords></rdf:Description></rdf:RDF></x:xmpmeta>`),
+    stream('', `<xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/"><xfa:data><to>${UNSEEN}</to></xfa:data></xfa:datasets>`),
+    stream('/Type /EmbeddedFile', UNSEEN),
+    `<< /Author (${UNSEEN}) >>`,
+    `<< /Contents (${UNSEEN}) >>`,
+  ];
+  return Buffer.from(`%PDF-1.7\n${objects.map((o, i) => `${i + 1} 0 obj ${o} endobj\n`).join('')}trailer << /Size 17 /Root 1 0 R /Info 15 0 R >>\n%%EOF\n`);
 }
 
-test('leaves out what a PDF holds but shows on no page, and lets one with nothing to mask through as it is', async ({ context, page, extensionId }, testInfo) => {
+test('uploads a PDF anew with nothing in it to mask too, and leaves behind what shows on no page', async ({ context, page, extensionId }, testInfo) => {
   await cacheOcrModels(context, extensionId);
   await page.goto(SITES[1]!.home);
-  const plain = pdfWith('Looks good', 'Team');
-  const [first, second] = await onDisk(testInfo, { 'note.pdf': pdfWith('담당자 010-1234-5678', 'Team'), 'plain.pdf': plain });
-  await page.locator('#upload').setInputFiles([first!]);
-  const [noted] = await received(page, 1);
-  expect(noted!.name).toBe('note (가림).pdf');
-  const { doc, text } = await open(noted!.bytes);
-  expect(text[0]).toContain('Weekly report');
+  const original = reportPdf();
+  const hidden = await open(original);
+  expect(await (await hidden.doc.getPage(1)).getAnnotations()).toHaveLength(4);
+  await hidden.doc.loadingTask.destroy();
+  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { 'report.pdf': original }));
+  const [file] = await received(page, 1);
+  await expect.poll(() => toastText(page)).toContain('가릴 개인정보를 찾지 못했습니다');
+  expect(file!.name).toBe('report.pdf');
+  expect(Buffer.from(file!.bytes).includes(UNSEEN)).toBe(false);
+  const { doc, text } = await open(file!.bytes);
+  expect(text).toEqual([expect.stringContaining('Weekly report')]);
   expect(await (await doc.getPage(1)).getAnnotations()).toEqual([]);
   await doc.loadingTask.destroy();
-  await page.locator('#upload').setInputFiles([second!]);
-  const [, same] = await received(page, 2);
-  expect(same!.name).toBe('plain.pdf');
-  expect(Buffer.from(same!.bytes).equals(plain)).toBe(true);
 });
 
-test('masks a PDF whose only personal data is in its metadata, its outline or a hidden form field', async ({ context, page, extensionId }, testInfo) => {
-  await cacheOcrModels(context, extensionId);
-  await page.goto(SITES[1]!.home);
-  const paths = await onDisk(testInfo, {
-    'metadata.pdf': pdfWith('Looks good', 'Team', { creator: 'hong@example.com' }),
-    'outline.pdf': pdfWith('Looks good', 'Team', { bookmark: '담당자 010-1234-5678' }),
-    'property.pdf': pdfWith('Looks good', 'Team', { manager: 'hong@example.com' }),
-    'field.pdf': pdfWith('Looks good', 'Team', { field: 'hong@example.com' }),
-  });
-  await page.locator('#upload').setInputFiles(paths);
-  const files = await received(page, 4);
-  expect(files.map((f) => f!.name)).toEqual(['metadata (가림).pdf', 'outline (가림).pdf', 'property (가림).pdf', 'field (가림).pdf']);
-  for (const file of files) {
-    const { doc, text } = await open(file!.bytes);
-    expect(text[0]).toContain('Weekly report');
-    expect(await doc.getOutline()).toBeNull();
-    expect((await doc.getMetadata()).metadata).toBeNull();
-    await doc.loadingTask.destroy();
-  }
-});
-
+/** An address in every place of the PDF below that shows on no page */
+const UNSEEN = 'hong@example.com';
 test('masks a name that only the file name has, and leaves the time of a screenshot in it', async ({ context, page, extensionId }, testInfo) => {
   await cacheOcrModels(context, extensionId);
   await page.goto(SITES[1]!.home);
-  const plain = pdfWith('Looks good', 'Team');
-  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '김민수_상담.txt': '내일 다시 연락드리기로 함', '박서연_보고서.pdf': plain, '캡처 2026-12-22 110203.txt': '회의록' }));
+  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '김민수_상담.txt': '내일 다시 연락드리기로 함', '박서연_보고서.pdf': reportPdf(), '캡처 2026-12-22 110203.txt': '회의록' }));
   const [text, pdf, shot] = await received(page, 3);
   expect(text!.name).toBe('[이름1]_상담 (가림).txt');
-  // Nothing in it had to go
   expect(pdf!.name).toBe('[이름2]_보고서 (가림).pdf');
-  expect(Buffer.from(pdf!.bytes).equals(plain)).toBe(true);
   expect(shot!.name).toBe('캡처 2026-12-22 110203 (가림).txt');
   await expect.poll(() => toastText(page)).toContain('파일 3개에서 개인정보 2곳을 가려 올렸습니다');
 });
@@ -340,3 +312,4 @@ test('downloads the models that read pictures the first time, and uploads nothin
   expect(await toastText(page)).toContain('inquiry.png');
   expect(await filesGot(page)).toBe(0);
 });
+  expect([await doc.getOutline(), await doc.getAttachments(), (await doc.getMetadata()).metadata]).toEqual([null, null, null]);
