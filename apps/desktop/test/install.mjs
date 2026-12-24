@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
 const program = readFileSync(process.argv[2] ?? file('../src-tauri/target/release/hahoe-desktop.exe'));
 const menu = file('../../../install.ps1');
-const root = mkdtempSync(join(tmpdir(), 'hahoe 설치’s 시험-'));
+// As the name of a user may be: with letters that the code page of a Korean Windows lacks, or that of an English one
+const root = mkdtempSync(join(tmpdir(), 'hahoe 설치’s é시험-'));
 const key = `HKCU:\\Software\\HahoeTest-${process.pid}`;
 const [dir, data, start] = ['Programs\\Hahoe', 'io.github.timu-code.hahoe', 'Menu'].map((name) => join(root, name));
 mkdirSync(start);
@@ -51,6 +52,8 @@ const setup = async (job) => {
   return said;
 };
 const value = async (path, name) => (await run(`(Get-ItemProperty -LiteralPath ${quote(`${key}\\${path}`)} -ErrorAction SilentlyContinue).${name}`)).trim();
+/** Where the link in the Start menu leads, by its full name: the folder for temporary files may be given by a short one */
+const leadsTo = async () => realpathSync.native((await run(`(New-Object -ComObject Shell.Application).NameSpace(${quote(start)}).ParseName('Hahoe.lnk').GetLink.Path`)).trim());
 const files = () => (existsSync(dir) ? readdirSync(dir, { recursive: true }).sort() : []);
 const installed = ['Hahoe.exe', 'setup', 'setup\\menu.ps1'];
 
@@ -67,6 +70,7 @@ try {
   release.digest = undefined;
   assert.match(await setup('install'), /Hahoe 0\.7\.0\s+설치를 마쳤습니다/);
   assert.deepEqual([files(), readdirSync(start)], [installed, ['Hahoe.lnk']]);
+  assert.equal(await leadsTo(), realpathSync.native(join(dir, 'Hahoe.exe')));
   assert.ok(readFileSync(join(dir, 'Hahoe.exe')).equals(program));
   assert.equal(await value('Uninstall\\Hahoe', 'DisplayVersion'), '0.7.0');
   assert.equal(await value('Run', 'Hahoe'), '', 'it never starts with Windows unasked');

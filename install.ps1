@@ -461,8 +461,11 @@ function Install([object] $Release) {
     if (Test-Path -LiteralPath $Exe) { Move-Item -LiteralPath $Exe -Destination $Old }
     Move-Item -LiteralPath $New -Destination $Exe
     Move-Item -LiteralPath "$Script.new" -Destination $Script -Force
-    $shell = New-Object -ComObject WScript.Shell
-    $made = $shell.CreateShortcut($Link); $made.TargetPath = $Exe; $made.WorkingDirectory = $Dir; $made.Description = 'AI에게 보내는 글의 개인정보 가리기'; $made.Save()
+    # Not CreateShortcut of WScript.Shell: it knows only the letters in the code page of the PC, and the name of a user may
+    # hold others. This one opens a link that is there, so a new one begins as an empty file.
+    if (-not (Test-Path -LiteralPath $Link)) { [IO.File]::Create($Link).Close() }
+    $made = (New-Object -ComObject Shell.Application).NameSpace($Menu).ParseName('Hahoe.lnk').GetLink
+    $made.Path = $Exe; $made.WorkingDirectory = $Dir; $made.Description = 'AI에게 보내는 글의 개인정보 가리기'; $made.Save()
     if (-not (Test-Path -LiteralPath $AppKey)) { New-Item -Path $AppKey -Force | Out-Null }
     $say = @{
       DisplayName = 'Hahoe'; Publisher = 'Timu-code'; DisplayIcon = $Exe; InstallLocation = $Dir
