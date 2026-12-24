@@ -3,7 +3,7 @@ import { mask, MaskSession, type Span } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { describe, expect, it } from 'vitest';
 import { textFromFile } from '../src/documents';
-import { maskFile, TextChanged } from '../src/masked-file';
+import { maskedName, maskFile, maskName, nameText, TextChanged } from '../src/masked-file';
 import { readZip, rewriteZip } from '../src/zip';
 import { hwpxParagraph, makeDocx, makeHwpx, makeZip, wordPart, wordParagraph } from './make-documents';
 
@@ -47,6 +47,8 @@ const allText = (bytes: Uint8Array<ArrayBuffer>) => [...unzip(bytes).values()].m
 const NAME: [string, string] = ['홍길동', 'NAME'];
 const PHONE: [string, string] = ['010-1234-5678', 'PHONE'];
 const EMAIL: [string, string] = ['hong@example.com', 'EMAIL'];
+
+const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
 describe('maskFile on Word files', () => {
   it('masks a value split over runs, and reads back as the masked text', async () => {
@@ -95,7 +97,6 @@ describe('maskFile on Word files', () => {
   });
 
   it('accepts tracked changes, and leaves out comments, properties, custom data and the page picture', async () => {
-    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
     const body =
       '<w:p><w:commentRangeStart w:id="0"/>' +
       '<w:ins w:id="1" w:author="홍길동" w:date="2026-01-01T00:00:00Z"><w:r><w:t>새로 넣은 글</w:t></w:r></w:ins>' +
@@ -181,6 +182,108 @@ describe('maskFile on Word files', () => {
     expect(textOf(file.bytes, '[Content_Types].xml')).not.toMatch(/comments|customXml/);
   });
 
+  it('masks a value in comments, in links that write it as %ED%99%8D, and in the names of pictures', async () => {
+    const encoded = encodeURIComponent('홍길동');
+    const rels = (...lines: string[]) =>
+      `<?xml version="1.0"?><!-- 홍길동 --><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${lines.join('')}</Relationships>`;
+    const link = (id: string, target: string) => `<Relationship Id="${id}" Type="${R}/hyperlink" Target="${target}" TargetMode="External"/>`;
+    const original = makeDocx(`<!-- 작성 홍길동 --><?memo 홍길동?><w:p><w:bookmarkStart w:id="0" w:name="홍길동"/><w:hyperlink w:anchor="홍길동"/></w:p>${wordParagraph('홍<!-- 길동 -->길동')}<w:p><w:r><w:t><![CDATA[<!-- 남는 글 -->]]></w:t></w:r></w:p>`, {
+      extra: {
+        '[Content_Types].xml':
+          '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/>' +
+          `<Override PartName="/word/media/${encoded}.png" ContentType="image/png"/></Types>`,
+        'word/_rels/document.xml.rels': rels(
+          link('rId1', `https://example.com/${encoded}?q=${encoded.toLowerCase()}`),
+          link('rId2', `https://example.com/홍${encodeURIComponent('길')}동/100%25`),
+          link('rId3', `mailto:${encodeURIComponent('hong@example.com')}`),
+          `<Relationship Id="rId4" Type="${R}/image" Target="media/${encoded}.png"/>`,
+          `<Relationship Id="rId5" Type="${R}/image" Target="media/image1.png"/>`,
+        ),
+        'word/drawings/vmlDrawing1.vml': '<xml xmlns:v="urn:schemas-microsoft-com:vml"><!-- 홍길동 --><v:shape alt="홍길동"/></xml>',
+        'word/media/홍길동.png': new Uint8Array([1, 2, 3]),
+        'word/media/image1.png': new Uint8Array([4]),
+      },
+    });
+    const { file, masked, reread } = await maskValues('보고서.docx', original, [NAME]);
+    expect(masked).toBe('[이름1]\n<!-- 남는 글 -->');
+    expect(reread).toBe(masked);
+    const files = unzip(file.bytes);
+    expect([...files.keys()].join()).not.toContain('홍길동');
+    expect([...files.get('word/media/file1.png')!.data]).toEqual([1, 2, 3]);
+    expect(files.has('word/media/image1.png')).toBe(true);
+    const all = allText(file.bytes);
+    for (const leak of ['홍길동', encoded, encoded.toLowerCase(), encodeURIComponent('길'), 'hong', 'memo']) expect(all, leak).not.toContain(leak);
+    const links = textOf(file.bytes, 'word/_rels/document.xml.rels');
+    expect(links).toMatch(/^<\?xml version="1.0"\?><Relationships/);
+    expect(links).toContain('Target="https://example.com/[이름1]?q=[이름1]"');
+    expect(links).toContain('Target="https://example.com/[이름1]/100%25"');
+    expect(links).toContain('Target="media/file1.png"');
+    expect(links).toContain('Target="media/image1.png"');
+    expect(textOf(file.bytes, '[Content_Types].xml')).toContain('PartName="/word/media/file1.png"');
+    expect(file.images).toBe(2);
+  });
+
+  it('masks a value in the titles, choices and defaults of a form, but not in the name of a style', async () => {
+    const body =
+      '<w:p><w:pPr><w:pStyle w:val="홍길동체"/></w:pPr><w:r><w:t>홍길동</w:t></w:r></w:p><w:p><w:sdt><w:sdtPr><w:alias w:val="홍길동 서명"/><w:tag w:val="홍길동"/>' +
+      '<w:dropDownList w:lastValue="홍길동"><w:listItem w:displayText="홍길동" w:value="홍길동"/></w:dropDownList></w:sdtPr><w:sdtContent><w:r><w:t>고르기</w:t></w:r></w:sdtContent></w:sdt></w:p>' +
+      '<w:p><w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="홍길동"/><w:statusText w:type="text" w:val="홍길동 적기"/><w:textInput><w:default w:val="홍길동"/></w:textInput></w:ffData></w:fldChar></w:r></w:p>';
+    const { file } = await maskValues('양식.docx', makeDocx(body), [NAME]);
+    const xml = textOf(file.bytes, 'word/document.xml');
+    expect(xml.match(/홍길동[^"<]*/g)).toEqual(['홍길동체']);
+    expect(xml).toContain('<w:listItem w:displayText="[이름1]" w:value="[이름1]"/>');
+  });
+
+  it('reads and masks what only a form holds, such as a choice nobody picked', async () => {
+    const choice = (text: string, value = text) => `<w:listItem w:displayText="${text}" w:value="${value}"/>`;
+    const body =
+      '<w:p><w:r><w:t>담당: </w:t></w:r><w:sdt><w:sdtPr><w:alias w:val="담당자"/><w:tag w:val="goog_rdk_12"/><w:dropDownList w:lastValue="홍길동">' +
+      `${choice('홍길동')}${choice('김영희', 'M12345678')}${choice('없음', '1')}</w:dropDownList></w:sdtPr><w:sdtContent><w:r><w:t>홍길동</w:t></w:r></w:sdtContent></w:sdt></w:p>` +
+      '<w:p><w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="Text1"/><w:helpText w:type="text" w:val="문의: hong@example.com"/></w:ffData></w:fldChar></w:r></w:p>';
+    const values: [string, string][] = [NAME, ['김영희', 'NAME'], ['M12345678', 'PASSPORT'], EMAIL];
+    const { text, masked, file, reread } = await maskValues('양식.docx', makeDocx(body), values);
+    expect(text).toBe('담당: 홍길동\n\n양식 항목:\n• 담당자\n• 김영희\n• M12345678\n• 없음\n• 문의: hong@example.com');
+    expect(reread).toBe(masked);
+    expect(allText(file.bytes)).not.toMatch(/홍길동|김영희|M12345678|hong@/);
+    expect(textOf(file.bytes, 'word/document.xml')).toContain('w:displayText="없음" w:value="1"');
+  });
+
+  it('reads a user name among the choices, but not a name a program gave', async () => {
+    const list = '<w:p><w:sdt><w:sdtPr><w:tag w:val="goog_rdk_12"/><w:comboBox><w:listItem w:displayText="hong1234" w:value="7"/></w:comboBox></w:sdtPr></w:sdt></w:p>';
+    const { text, file } = await maskValues('양식.docx', makeDocx(list), [['hong1234', 'USER_ID']]);
+    expect(text).toBe('양식 항목:\n• hong1234');
+    expect(allText(file.bytes)).not.toContain('hong1234');
+  });
+
+  it('drops the day a date picker keeps next to its text', async () => {
+    const date =
+      '<w:p><w:sdt><w:sdtPr><w:date w:fullDate="1988-03-05T00:00:00Z"><w:dateFormat w:val="yyyy-MM-dd"/></w:date></w:sdtPr><w:sdtContent><w:r><w:t>1988년 3월 5일</w:t></w:r></w:sdtContent></w:sdt></w:p>';
+    const { file } = await maskValues('양식.docx', makeDocx(date), [['1988년 3월 5일', 'BIRTHDATE']]);
+    expect(textOf(file.bytes, 'word/document.xml')).toContain('<w:date><w:dateFormat w:val="yyyy-MM-dd"/></w:date>');
+  });
+
+  it('masks each line of a help text when its names are taken for one value', async () => {
+    const help = '<w:p><w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:helpText w:type="text" w:val="김영희 &#10;박민수 "/></w:ffData></w:fldChar></w:r></w:p>';
+    const { file } = await maskValues('양식.docx', makeDocx(help), [['김영희\n박민수', 'NAME']]);
+    expect(allText(file.bytes)).not.toMatch(/김영희|박민수/);
+  });
+
+  it('drops the data of a citation, which holds the authors encoded', async () => {
+    const data = Buffer.from('<EndNote><Cite><Author>홍길동</Author></Cite></EndNote>').toString('base64');
+    const cite =
+      `<w:p><w:r><w:fldChar w:fldCharType="begin"><w:fldData xml:space="preserve">${data}</w:fldData></w:fldChar></w:r><w:r><w:instrText> ADDIN EN.CITE </w:instrText></w:r>` +
+      '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>(홍길동, 2020)</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>';
+    const { file, reread } = await maskValues('논문.docx', makeDocx(cite), [NAME]);
+    expect(reread).toBe('([이름1], 2020)');
+    expect(textOf(file.bytes, 'word/document.xml')).not.toContain('fldData');
+  });
+
+  it('masks each choice of a form when two are taken for one value', async () => {
+    const list = '<w:p><w:sdt><w:sdtPr><w:comboBox><w:listItem w:displayText="김영희"/><w:listItem w:displayText="박민수"/></w:comboBox></w:sdtPr></w:sdt></w:p>';
+    const { file } = await maskValues('양식.docx', makeDocx(list), [['김영희\n• 박민수', 'NAME']]);
+    expect(allText(file.bytes)).not.toMatch(/김영희|박민수/);
+  });
+
   it('copies the parts it does not change as they were, and counts the pictures and objects in it', async () => {
     const styles = wordPart('styles', '<w:style w:styleId="홍길동체"/>');
     const original = makeDocx(wordParagraph('홍길동'), {
@@ -198,7 +301,6 @@ describe('maskFile on Word files', () => {
   });
 
   it('empties mail and phone links whose address the text does not show', async () => {
-    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
     const link = (id: string, text: string) =>
       `<w:p><w:hyperlink xmlns:r="${R}" r:id="${id}"><w:r><w:t>${text}</w:t></w:r></w:hyperlink></w:p>`;
     const body =
@@ -228,7 +330,6 @@ describe('maskFile on Word files', () => {
   });
 
   it('masks the values in charts, and counts each chart as one object, with its workbook or without', async () => {
-    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
     const original = makeDocx(wordParagraph('담당 홍길동'), {
       extra: {
         'word/charts/chart1.xml':
@@ -254,6 +355,28 @@ describe('maskFile on Word files', () => {
     expect(file.name).toBe('[이름1] 이력서 (가림).docx');
   });
 
+  it('masks what is found in the file name alone', () => {
+    const name = '홍길동_계약서 v1.2.docx';
+    const { spans } = mask(nameText(name), spansOf(nameText(name), [NAME]), new MaskSession(ko));
+    expect(maskName(name, spans)).toBe('[이름1]_계약서 v1.2.docx');
+    // Not every last part is an extension
+    expect(nameText('보고서.홍길동')).toBe('보고서.홍길동');
+    expect(maskedName('상담.010-1234-5678', (s) => s.replace('010-1234-5678', '[전화1]'))).toBe('상담.[전화1] (가림)');
+    // As macOS may give it
+    expect(nameText(name.normalize('NFD'))).toBe(nameText(name));
+    expect(maskName(name.normalize('NFD'), spans)).toBe('[이름1]_계약서 v1.2.docx');
+  });
+
+  it('reads a file name as words, without the time it was made', () => {
+    expect(nameText('홍길동_계약서.docx')).toBe('홍길동 계약서');
+    for (const name of ['스크린샷 2026-12-22 110203.png', 'KakaoTalk_20261222_101500123.jpg', '캡처 2026.12.22.png']) {
+      expect(nameText(name)).toHaveLength(name.length - 4);
+      expect(nameText(name)).not.toMatch(/\d/);
+    }
+    // A number that only starts like a day stays
+    expect(nameText('2026122212345 010-1234-5678.txt')).toBe('2026122212345 010-1234-5678');
+  });
+
   it('refuses a text that is not the text of the file', async () => {
     const bytes = makeDocx(wordParagraph('홍길동'));
     await expect(maskFile({ name: 'a.docx', bytes }, '홍길동 고침', [])).rejects.toBeInstanceOf(TextChanged);
@@ -261,6 +384,16 @@ describe('maskFile on Word files', () => {
 });
 
 describe('maskFile on Hangul files', () => {
+  it('reads and masks what only a form holds: a choice, a hint, and what is written in a box', async () => {
+    const form =
+      '<hp:p><hp:run><hp:comboBox name="ComboBox1" selectedValue=""><hp:listItem displayText="김영희" value="김영희"/></hp:comboBox><hp:edit name="Edit1"><hp:text>010-1234-5678</hp:text></hp:edit>' +
+      '<hp:ctrl><hp:fieldBegin type="CLICK_HERE" name=""><hp:parameters><hp:stringParam name="Direction">홍길동 서명</hp:stringParam></hp:parameters></hp:fieldBegin></hp:ctrl></hp:run></hp:p>';
+    const { text, masked, file, reread } = await maskValues('양식.hwpx', makeHwpx({ section0: hwpxParagraph('신청서') + form }), [NAME, ['김영희', 'NAME'], PHONE]);
+    expect(text).toBe('신청서\n\n양식 항목:\n• 김영희\n• 010-1234-5678\n• 홍길동 서명');
+    expect(reread).toBe(masked);
+    expect(allText(file.bytes)).not.toMatch(/홍길동|김영희|010-/);
+  });
+
   const lines = '<hp:linesegarray><hp:lineseg textpos="0" vertpos="0" horzsize="42520"/></hp:linesegarray>';
 
   it('masks the sections and master pages, and leaves the line layout to Hangul', async () => {
@@ -327,6 +460,32 @@ describe('maskFile on Hangul files', () => {
     expect(textOf(file.bytes, 'Contents/content.hpf')).toContain('<opf:language>ko</opf:language>');
     expect(textOf(file.bytes, 'Contents/section0.xml')).toContain('mailto:[이메일1]');
     expect(file).toMatchObject({ images: 1, objects: 1 });
+  });
+
+  it('masks a value in comments and links, and gives a picture named after someone another name', async () => {
+    const original = makeHwpx(
+      {
+        section0:
+          `<!-- 홍길동 -->${hwpxParagraph('홍길동')}<hp:p><hp:run><hp:ctrl><hp:bookmark name="홍길동"/></hp:ctrl><hp:comboBox name="담당" selectedValue="홍길동"><hp:listItem displayText="홍길동" value="홍길동"/></hp:comboBox><hp:ctrl><hp:fieldBegin type="HYPERLINK" name="홍길동"><hp:parameters>` +
+          `<hp:stringParam name="Command">https\\://example.com/${encodeURIComponent('홍길동')};1;0;0;</hp:stringParam>` +
+          '</hp:parameters></hp:fieldBegin></hp:ctrl><hp:t>누리집</hp:t></hp:run></hp:p>',
+      },
+      {
+        'Contents/content.hpf':
+          '<?xml version="1.0"?><opf:package xmlns:opf="http://www.idpf.org/2007/opf/"><opf:manifest>' +
+          '<opf:item id="image1" href="BinData/홍길동 사진.png"/><opf:item id="image2" href="BinData/image2.png"/></opf:manifest></opf:package>',
+        'BinData/홍길동 사진.png': new Uint8Array([1]),
+        'BinData/image2.png': new Uint8Array([2]),
+      },
+    );
+    const { file, masked, reread } = await maskValues('공문.hwpx', original, [NAME]);
+    expect(reread).toBe(masked);
+    const files = unzip(file.bytes);
+    expect([...files.keys()].join() + allText(file.bytes)).not.toMatch(/홍길동|%ED/);
+    expect([...files.get('BinData/file1.png')!.data]).toEqual([1]);
+    expect(textOf(file.bytes, 'Contents/content.hpf')).toContain('href="BinData/file1.png"');
+    expect(textOf(file.bytes, 'Contents/content.hpf')).toContain('href="BinData/image2.png"');
+    expect(textOf(file.bytes, 'Contents/section0.xml')).toContain('example.com/[이름1];1;0;0;');
   });
 
   it('empties mail links whose address the text does not show', async () => {

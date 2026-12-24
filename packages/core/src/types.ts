@@ -24,6 +24,23 @@ export interface Replacement {
   text: string;
 }
 
+/** A value of the mapping and the made-up one written for it (김도윤 for 홍길동) */
+export interface StandIn {
+  type: string;
+  original: string;
+  shown: string;
+}
+
+/** A made-up value for the n-th value of its type, or null where there is none to give and a placeholder is written */
+export type StandInGiver = (type: string, original: string, n: number) => string | null;
+
+export interface StandInFound {
+  start: number;
+  end: number;
+  /** What it stands for: the value, or the part of it that the text names. null when that is not clear. */
+  value: string | null;
+}
+
 /** Everything that differs by language. The engine itself knows no language. */
 export interface LanguagePack {
   readonly id: string;
@@ -38,6 +55,14 @@ export interface LanguagePack {
    * 서울 마포구 of an address. 0 masks all of it.
    */
   visiblePart?(type: string, value: string): number;
+  /**
+   * Gives made-up values to write instead of placeholders, unlike each other and those in `given`. `text` holds
+   * everything they must not be like: the text they go into and the values of the mapping. It is made once for
+   * a text, as a long list asks for thousands.
+   */
+  standInsFor?(text: string, given: readonly StandIn[]): StandInGiver;
+  /** Finds these made-up values in texts, also in the forms an AI rewrites them to. In order, without overlaps. */
+  standInFinder?(entries: readonly StandIn[]): (text: string) => StandInFound[];
   /** Types masked by default */
   readonly defaultTypes: ReadonlySet<string>;
   /** Fix the text after a restored value so it stays grammatical (Korean particles, for example). null if nothing changes. */

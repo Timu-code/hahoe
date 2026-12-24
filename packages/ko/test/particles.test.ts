@@ -64,6 +64,8 @@ describe('adjustFollowing', () => {
     ['홍길동', '(이)라고 했다', '이라', 4],
     ['김민수', '(이)랑', '랑', 4],
     ['김민수', '(이)고 연락처는', '고', 4],
+    ['홍길동', '라면 좋겠다', '이라', 1],
+    ['홍길동', '로부터 받은', '으로', 1],
   ])('%s + %s → %s', (word, following, want, length) => {
     expect(adjustFollowing(word, following)).toEqual({ text: want, length });
   });
@@ -79,6 +81,9 @@ describe('adjustFollowing', () => {
     ['야 may call someone (길동아)', '홍길동', '야, 잘 지내?'],
     ['not a particle (다른)', '홍길동', '다른 사람'],
     ['not a particle (고객)', '홍길동', '고객'],
+    ['not a particle (로그인)', '홍길동', '로그인 기록'],
+    ['not a particle (라벨)', '홍길동', '라벨을 붙인다'],
+    ['not a particle (랑데부)', '홍길동', '랑데부'],
   ])('leaves it alone: %s', (_, word, following) => {
     expect(adjustFollowing(word, following)).toBeNull();
   });

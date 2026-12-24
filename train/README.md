@@ -1,5 +1,7 @@
 # 모델 미세조정
 
+한국어 · [English](../docs/en/training.md)
+
 Hahoe가 처음 쓰던 개인정보 NER 모델([atonlee/koelectra-ko-pii-ner](https://huggingface.co/atonlee/koelectra-ko-pii-ner))을 한국어 대화로 더 학습한다.\
 원래 모델은 대화에서 흔한 말을 이름으로 가리고("존심", "현타") 대화 속 개인정보를 놓쳤다.\
 이렇게 학습한 모델이 지금 Hahoe가 쓰는 [hahoe-ko-pii-ner](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)다.

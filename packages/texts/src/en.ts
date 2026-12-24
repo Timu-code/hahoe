@@ -1,0 +1,494 @@
+/**
+ * What Hahoe says on screen, in English. The same names as in ko.ts, which the type check compares.
+ * Hahoe finds Korean personal data only, whatever language its screens are in.
+ */
+import type * as ko from './ko';
+
+/** 1 place, 2 places */
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** Said in more than one place */
+export const SHARED: typeof ko.SHARED = {
+  language: 'Language (언어)',
+  languageDefault: 'Default (browser language)',
+  languageNow: 'Change now',
+  settings: 'Settings',
+  cancel: 'Cancel',
+  copy: 'Copy',
+  copied: 'Copied',
+  copyFailed: 'Could not copy. Select the text and copy it yourself.',
+  maskedCopied: 'Masked text copied',
+  restoredCopied: 'Restored answer copied',
+  answerCopied: 'Answer copied',
+  cleared: 'Text and mapping cleared',
+  bringBack: 'Bring back what was cleared',
+  broughtBack: 'Text and mapping are back',
+  dropHere: 'Drop it here',
+  toLight: 'Switch to the light screen',
+  toDark: 'Switch to the dark screen',
+  example: 'Example',
+  aiAnswer: 'AI answer',
+  restoredAnswer: 'Restored answer',
+  mapping: 'Mapping',
+  partial: 'Mask in part',
+  standIns: 'Made-up values',
+  standInsBox: 'Replace names, phone numbers and emails with made-up ones instead of [NAME1]',
+  standInsHint: 'This helps the AI write letters and documents that read more naturally. Example: 김도윤 instead of [NAME1]. If the AI writes the name in English or as a nickname, it cannot be restored. Names that are not written in Hangul are still replaced with [NAME1].',
+  typesReset: 'Types to mask reset to the defaults',
+  // Where the data stays, with the word that goes before it
+  thisBrowser: 'in this browser',
+
+  // The detection model
+  howFound: 'Rules find values with a fixed format, such as phone numbers. The detection model finds names and addresses.',
+  modelLoading: 'Getting the detection model ready',
+  modelFailed: 'Could not load the detection model',
+  readyDetail: (where) => `Rules find values with a fixed format, such as phone numbers, emails, resident registration numbers and account numbers. The detection model finds values that depend on context, such as names and addresses. All of it happens ${where}.`,
+  rulesOnlyDetail: 'Only rules are used. Values with a fixed format, such as phone numbers, emails, resident registration numbers and account numbers, are still masked, but names and addresses may be missed. Check the text yourself before you send it.',
+  loadingNote: 'The detection model is still loading, so most names, addresses and the like are missed for now. Be sure to check before you send.',
+  failedNote: 'Without the detection model only rules are used, so most names, addresses and the like are missed. Be sure to check before you send.',
+
+  // Found values
+  maskedOf: (found, masked) => `${masked} of ${count(found, 'place')} masked`,
+  alwaysMask: (word) => `Always mask ‘${word}’`,
+  alwaysAdded: (word) => `‘${word}’ is masked too. It was added to the words to always mask in the settings.`,
+  byModel: (percent) => `found by the detection model (${percent}% sure)`,
+  byRule: 'found by a rule',
+  byAlways: 'one of the words to always mask',
+  spanTitle: (value, kind, how, on) => `${value}\n${kind}, ${how}\nClick to ${on ? 'unmask' : 'mask'} every copy of this value`,
+
+  // Restoring an answer or a file the AI made
+  emptyMapping: 'The mapping is empty, so nothing could be restored.',
+  nothingToRestore: 'There are no placeholders to restore.',
+  leftAsIs: (tags) => `Placeholders that are not in the mapping were left as they are: ${tags}`,
+  fileRestored: (name, n, more) => `Restored ${count(n, 'placeholder')} in ${name} and saved it.${more}`,
+  fileNothing: (name, more) => `There are no placeholders to restore in ${name}.${more}`,
+  restorePdf: 'PDF files cannot be restored. Ask the AI to make a DOCX file instead.',
+  restoreHwp: 'HWP files cannot be restored. Save the file as HWPX in Hangul and open that.',
+  restoreDoc: 'Old Word files (DOC) cannot be restored. Save the file as DOCX in Word and open that.',
+  restoreTypes: 'Only DOCX, XLSX, PPTX, HWPX and text files can be restored.',
+  unreadable: 'Could not read the file. It may be locked with a password or damaged.',
+
+  // What a masked file still holds
+  pictures: (n) => count(n, 'picture'),
+  objects: (n) => count(n, 'embedded object'),
+  and: ' and ',
+
+  // The mapping as a file
+  mappingFile: (when) => `Hahoe mapping ${when}.json`,
+  nothingToSave: 'Copy the masked text first, then you can export',
+  saveMapping: 'Downloads the mapping as a file locked with a password. If you forget the password, nobody can open the file. It stays in your downloads folder, so delete it when you are done with it.',
+  openMapping: (name) => `Enter the password that opens this file: ${name}`,
+  download: 'Download',
+  open: 'Open',
+  replaceMapping: 'Clear and import',
+  shortPassword: (min) => `The password must have at least ${min} characters.`,
+  otherPassword: 'The two passwords are different.',
+  wrongPassword: 'The password is not correct.',
+  tooBig: (mb) => `The file is too big. Files up to ${mb} MB can be opened.`,
+  notMapping: 'This is not a mapping file exported by Hahoe.',
+  mappingSaved: 'Mapping downloaded.',
+  imported: (n) => `Imported ${count(n, 'value')} into the mapping.`,
+  importedNothing: 'Every value in the file is already in the mapping.',
+};
+
+/** The demo page, the installed app and the page in the Windows program */
+export const PAGE: typeof ko.PAGE = {
+  languageLater: 'This changes the next time you open the page. If you change it now, the text you typed and any unsaved mapping are cleared.',
+  languageNotKept: 'The language could not be changed, because the browser blocks saving.',
+  // No address in it: one written in English is not found well yet
+  example: `Write a refund notice to our customer Kim Cheolsu (010-1234-5678).
+The order was placed on March 12, and the refund goes to Kookmin Bank account 123456-78-901234.
+The sender is Lee Seoyeon from customer support.`,
+  exampleValues: ['Kim Cheolsu', '123456-78-901234', 'Lee Seoyeon'],
+  exampleAnswer: (customer, account, sender) =>
+    `Dear ${customer},\nThe refund you asked for is complete. It was paid into your account ${account}, so please check it.\nBest regards,\n${sender}, customer support`,
+  names: ['Kim Cheolsu', 'Lee Seoyeon', 'Jung Minjun', 'Choi Yuna'],
+  // English has no particles to change. What changes is how the AI writes the placeholder.
+  namesAnswer: '[NAME1]’s papers have arrived. [Name 1] will come tomorrow, so please call [name1] today.',
+  thisPc: 'on this PC',
+  thisDevice: 'on this device',
+
+  // The detection model
+  restartToLoad: 'To load it again, quit the program and start it again.',
+  refreshToLoad: 'Reload the page to load it again.',
+  modelOpening: 'Opening the detection model.',
+  modelDownload: (where) => `The first time, the detection model (14.7 MB) is downloaded and kept ${where}.`,
+  meanwhile: 'Until then, rules still mask values with a fixed format, such as phone numbers, emails, resident registration numbers and account numbers. Names and addresses are found once the detection model is ready.',
+  modelReady: 'Detection model ready',
+  modelOff: 'Detection model off',
+  modelOffDetail: 'Rules mask values with a fixed format, such as phone numbers, emails, resident registration numbers and account numbers. Most names and addresses are missed, so check the text yourself before you send it.',
+  modelStopped: 'The detection model stopped',
+  modelStoppedDetail: 'Only rules are used. Names and addresses may be missed, so check the text yourself before you send it.',
+  modelHintProgram: 'With this off, most names and addresses are missed.',
+  rulesHintProgram: 'Using only rules takes less memory, but most names and addresses are missed. Check the text yourself before you send it.',
+  rulesHint: 'Using only rules means no detection model (14.7 MB) to download and less memory, but most names and addresses are missed. Check the text yourself before you send it.',
+
+  // Masking
+  insertOwn: 'Use my own text',
+  changeText: 'Change text',
+  scanning: 'Looking for personal data in the text. You can copy it when this is done.',
+  modelOffNote: 'The detection model is off, so most names, addresses and the like are missed. Be sure to check before you send.',
+  nextInApp: 'Paste it into the AI app. When you get the answer, put it in Restore.',
+  nextInChat: 'Paste it into the AI chat, and put the answer you get in the answer box.',
+  addMissed: 'If something was missed, select it to add it.',
+  commandCopied: 'Install command copied. Paste it into PowerShell and press Enter.',
+  nothingFound: 'Nothing found',
+  keptValue: (value) => `${value}\nA value you sent earlier. It is used to restore answers`,
+  maskedValue: (value) => `${value}\nClick to unmask it`,
+  typesAndWords: (types, words) => `${count(types, 'type')} and ${count(words, 'word')} masked`,
+  types: (types) => `${count(types, 'type')} masked`,
+  withoutModel: (masked) => `${masked}, detection model off`,
+
+  // Restoring
+  showRestored: 'Show the restored answer',
+  showRaw: 'Show it as received',
+  restored: (n) => `${count(n, 'place')} restored`,
+  keepTip: 'Turn on "Keep the mapping while I switch apps" under the mapping, and you can still restore after a visit to the AI app.',
+
+  // Opening a file
+  readHwp: 'HWP files cannot be read yet. Save the file as HWPX in Hangul and open that, or copy the text and paste it.',
+  readPdf: 'Could not read the PDF file. Copy the text and paste it.',
+  readDoc: 'Old Word files (DOC) cannot be read. Save the file as DOCX in Word and open that.',
+  readTypes: 'Only DOCX, HWPX, PDF, picture and text files can be opened.',
+  tooBig: (mb) => `The file is too big. Files up to ${mb} MB can be opened, and PDFs up to 200 pages.`,
+  readingPicture: 'Reading the text in the picture.',
+  readingPdf: 'Reading the text in the PDF.',
+  readingDownload: 'The first time, the files needed for reading (about 15 MB) are downloaded.',
+  reading: (at) => `Reading the text. ${at}`,
+  pageOf: (pages, page) => `Page ${page} of ${pages}`,
+  lineOf: (lines, line) => `Line ${line} of ${lines}`,
+  noLetters: 'No text was found.',
+  noText: 'There is no text to extract. The document may be made of pictures instead of text.',
+  textTaken: (name, letters) => `Extracted ${letters} characters of text from ${name}.`,
+  longText: 'The text is long, so searching it takes a while.',
+  checkLetters: 'Some characters may have been read wrong, so check them.',
+  readFailedProgram: 'Could not read the file. Quit Hahoe and start it again.',
+  readFailed: 'Could not read the file. Check your internet connection and open it again.',
+
+  // The answer
+  copyRestored: 'Copy restored answer',
+  copyAnswer: 'Copy answer',
+
+  // Saving the masked file
+  checkAndSave: 'Check and save',
+  saveFile: 'Save as file',
+  maskedPage: (page) => `Page ${page}, masked`,
+  savedOver: 'The text changed during the save, so the earlier file was not saved.',
+  fileKept: (what) => `Masked file saved. It still contains ${what}, unchanged, and personal data in there could not be masked. Check before you send it.`,
+  fileSavedForApp: 'Masked file saved. Upload this file to the AI app.',
+  fileSavedForChat: 'Masked file saved. Upload this file to the AI chat.',
+  saveFailed: 'Could not save the file. Copy the masked text and use that.',
+
+  // The mapping
+  mappingOf: (n) => `Mapping, ${count(n, 'value')}`,
+  mappingSavedTitle: 'Mapping downloaded',
+  mappingClash: (n) =>
+    `The imported mapping and the current one do not match in ${count(n, 'place')}, where a placeholder or a value is paired differently. ` +
+    'Clear the current text and mapping and import? After that, answers you got with the current mapping cannot be restored.',
+
+  // The installed app on a phone
+  clipboardEmpty: 'The clipboard is empty.',
+  pasteByHand: 'Press and hold the text box to paste.',
+  shareFailed: 'Could not share. Copy the text and paste it.',
+};
+
+/** The side panel and the options page of the extension */
+export const PANEL: typeof ko.PANEL = {
+  languageLater: 'This changes the next time you open the side panel. If you change it now, the text you typed in the panel is cleared.',
+  example: `Hello, this is Lee Seoyeon from customer support.
+Our customer Hong Gildong (010-1234-5678, gildong.hong@example.com) asked for a refund of the order placed on March 12.
+The refund goes to Kookmin Bank account 123456-78-901234 (account holder: Hong Gildong).
+Please draft an email to Hong Gildong about it.`,
+  // The steps
+  source: 'Your text',
+  masked: 'Masked text',
+  clear: 'Clear',
+  pasteSource: 'Paste the text you want to send to the AI',
+  change: 'Change',
+  mask: 'Mask',
+  typesAndWords: (types, words) => `Masks ${count(types, 'type')} and ${count(words, 'word')} from your own list.`,
+  types: (types) => `Masks ${count(types, 'type')}.`,
+  toCheck: 'Needs a check',
+  finding: 'Searching',
+  maskedEmpty: 'Put in your text, and the masked text shows here',
+  clickHint: 'Click a value to unmask or mask it. Select anything that was missed to add it.',
+  keysHint: 'Enter unmasks or masks a value, and the arrow keys move to the next one.',
+  toAnswer: 'Add AI answer',
+  pasteAnswer: 'Paste the AI answer',
+  restoresItself: (sites) => `Answers you copy on ${sites} are restored on their own. Only put answers from elsewhere here.`,
+  restoreOff: 'Restoring on copy is off. Paste the AI answer here.',
+  restore: 'Restore',
+  restoreFile: 'Restore file',
+  restoreFileTip: 'Saves a copy of a file the AI made (DOCX, XLSX, PPTX, HWPX, text) with the original values in place of the placeholders. The file is not sent anywhere.',
+  restoredEmpty: 'Put in an AI answer, and the text with the original values shows here',
+  restoredCount: (n, some) => `${some ? 'Some left, ' : ''}${count(n, 'place')} restored`,
+  notRestored: 'Not restored',
+  newAnswer: 'New answer',
+  stays: 'Your text stays in this browser',
+
+  // The mapping
+  countUnit: ' values',
+  startOver: 'Start over',
+  askStartOver: 'Clear the text and the mapping and start over? After that, placeholders in answers you already have cannot be turned back into the original values.',
+  notBroughtBack: 'Could not bring back the mapping. Only the text is back.',
+  notCleared: 'Could not clear the mapping, so the original values are still there. Clear it again, or reopen the panel and start over.',
+  mappingEmpty: 'Nothing here yet. Values are added when you copy the masked text or paste on an AI site.',
+  mappingHint: 'It is only in the memory of this browser. It is gone when you close the browser or Hahoe is updated, so restore the answers you have before that, or export the mapping.',
+  password: 'Password (8 characters or more)',
+  passwordAgain: 'Password again',
+  exportFile: 'Export',
+  importFile: 'Import',
+  notTakenIn: 'Could not import the mapping. Reopen the panel and import it again.',
+  pickMapping: 'Mapping file to import',
+  mappingClash: (n) => `The imported mapping and the current one do not match in ${count(n, 'place')}, where a placeholder or a value is paired differently. Clear the current mapping and import? After that, answers you got with the current mapping cannot be restored.`,
+
+  // What is going on
+  rulesOnly: 'Rules only',
+  rulesOnlyDetail: 'The detection model is turned off in the settings. Rules find values with a fixed format, such as phone numbers, emails, resident registration numbers and account numbers. Most names and addresses are missed.',
+  ready: 'Ready',
+  loadingDetail: 'If you paste now, rules still mask values with a fixed format, such as phone numbers, emails, resident registration numbers and account numbers. Names and addresses are found once the detection model is ready.',
+  failed: 'Something went wrong during the search. Edit the text again or reopen the panel.',
+  findingAgain: 'Searching the changed text again. You can copy it when this is done.',
+  modelOffNote: 'The detection model is off, so only rules were used. Most names, addresses and the like are missed, so be sure to check before you send.',
+  checkNote: 'Hahoe looks for Korean personal data only, and it can miss some. Check the text, then copy and paste it into the AI chat.',
+  notStored: 'Could not save to the mapping. Answers to the text you just copied cannot be restored, so reopen the panel and copy again.',
+  copyConflict: 'The mapping changed in the meantime, so other placeholders were given. Copy again with the copy button.',
+
+  // The top and the foot
+  sourceCode: 'See the source code on GitHub',
+  darkScreen: 'Dark screen',
+  back: 'Back',
+  nothingSent: 'What you type is not sent anywhere',
+  nothingSentWhy: 'Everything happens in this browser.',
+  downloads: 'Only the models that read text in pictures are downloaded, once',
+  downloadsWhy: 'They come from the demo site the first time you upload a picture or a PDF, and no text or files are sent. The detection model and the program files are part of the extension.',
+  filesToo: 'Files you upload are masked too',
+  filesTooWhy: 'DOCX, HWPX, PDF, picture and text files are swapped for a masked copy. Text in pictures can be read wrong, so check the picture that was uploaded. Other files, such as HWP or GIF, are uploaded as they are.',
+  noPromise: 'There is no guarantee that all personal data is found',
+  noPromiseWhy: 'Check the masked text once more before you send it.',
+  privacy: 'Privacy policy',
+  licenses: 'Third-party licenses',
+  report: 'Report a problem',
+
+  // Settings
+  sites: 'Sites to use it on',
+  sitesHint: 'On a site that is off, pasted text and uploaded files are not masked, and copied text is not restored.',
+  onSites: 'On AI sites',
+  autoMask: 'Mask automatically when I paste text or upload a file',
+  autoMaskHint: 'Files that cannot be read, such as HWP or GIF, are uploaded as they are.',
+  showFirst: 'Show me the masked text before it is pasted or uploaded',
+  showFirstHint: 'You see the result before the site gets the text or file. It only goes in when you press Paste, Upload or Enter.',
+  checkTyped: 'Check text I typed myself before it is sent',
+  checkTypedHint: 'If there is unmasked personal data, Hahoe asks before sending whether to mask it.',
+  restoreOnCopy: 'Restore the original values when I copy',
+  peek: 'Show the original value when I hover over a placeholder',
+  peekHint: 'Selecting a placeholder shows it too. Turn this off while you share your screen.',
+  notices: 'Show a notice after masking or restoring',
+  noticesHint: 'Warnings and errors show even when this is off.',
+  model: 'Detection model',
+  useModel: 'Find names and addresses with the detection model',
+  rulesHint: 'Using only rules is faster and takes less memory, but most names and addresses are missed. Check the text yourself before you send it.',
+  typesTitle: 'What to mask',
+  defaults: 'Back to the defaults',
+  always: 'Words to always mask',
+  alwaysExample: 'e.g. Project Dawn, Hanbit Trading',
+  alwaysHint: 'Separate them with commas. They are masked like [PRIVATE1].',
+  keep: 'Save on this device',
+  kept: 'They stay after you close the browser. They are saved in the browser profile on this device, without encryption.',
+  notKept: 'They are cleared when you close the browser.',
+  shortcut: 'Shortcut',
+  shortcutHint: 'The shortcut that opens Hahoe is set on the browser’s page for extension shortcuts.',
+  setShortcut: 'Set the shortcut',
+  move: 'Move settings',
+  moveHint: 'Export your settings to a file to import them in another browser or on another device. Importing replaces the current settings. The dark screen is set on each device separately.',
+  withWords: 'Include the words to always mask',
+  notEncrypted: 'The file is not encrypted, so be careful where you keep it.',
+  pickSettings: 'Settings file to import',
+  settingsImported: (name, more) => `Imported the settings from ${name}.${more}`,
+  wordsImported: 'The words to always mask were replaced with those in the file too.',
+  notSettings: (name) => `${name} is not a Hahoe settings file, so it was not imported.`,
+  askDefaults: 'Set everything back to the defaults, including the sites, what to mask and the dark screen?',
+  allDefaults: 'All settings to defaults',
+  wordsStay: 'The words to always mask are not removed.',
+  settingsReset: 'Settings are back to the defaults',
+};
+
+/** What Hahoe says on the AI sites */
+export const SITE: typeof ko.SITE = {
+  reload: 'Text cannot be masked in this tab, so it was not pasted. Reload the tab and paste it again.',
+  reloadFiles: 'Files cannot be masked in this tab, so nothing was uploaded. Reload the tab and upload again.',
+  lateFiles: 'Files cannot be masked in this tab, so the upload was stopped. If a file went up anyway, remove it, then reload the tab and upload again.',
+  stray: 'Text pasted outside the message box was not put in. Click the message box and paste again.',
+  strayDrop: 'Text dropped outside the message box was not put in. Drop it on the message box.',
+  masking: 'Masking personal data…',
+  maskingPdf: 'Finding and masking personal data in the PDF. Each page takes a few seconds…',
+  downloading: 'Downloading the models that read text in pictures and PDFs, this first time only (about 15 MB)…',
+  close: 'Close',
+
+  // A paste
+  masked: (n) => (n > 0 ? `Masked personal data in ${count(n, 'place')}.` : 'Found no personal data to mask.'),
+  maskedByRules: (n) => (n > 0 ? `Rules masked ${count(n, 'place')}.` : 'Rules found nothing to mask.'),
+  pastedAsIs: 'Found no personal data to mask, so the text was pasted as it is.',
+  pastedAsIsByRules: 'Rules found nothing to mask, so the text was pasted as it is.',
+  modelOff: 'The detection model is off, so names, addresses and the like may still be there.',
+  noModel: 'The search ran without the detection model, so names, addresses and the like may still be there.',
+  noModelPasted: 'Masked with rules only, without the detection model. Names, addresses and the like may still be there, so check before you send.',
+  restoresOnCopy: 'When you copy the answer, the original values come back.',
+  restoreInPanel: 'You can restore the answer in the side panel.',
+  notPasted: 'Could not mask the text, so it was not pasted. Mask it in the side panel.',
+
+  // Uploaded files
+  filesMasked: (files, n) => (n > 0 ? `Masked personal data in ${count(n, 'place')} across ${count(files, 'file')}.` : 'Found no personal data to mask in the files.'),
+  filesMaskedByRules: (files, n) => (n > 0 ? `Rules masked ${count(n, 'place')} across ${count(files, 'file')}.` : 'Rules found nothing to mask in the files.'),
+  filesUploaded: (files, n) =>
+    n > 0 ? `Masked personal data in ${count(n, 'place')} across ${count(files, 'file')} and uploaded.` : 'Found no personal data to mask in the files.',
+  filesUploadedByRules: (files, n) => (n > 0 ? `Rules masked ${count(n, 'place')} across ${count(files, 'file')}, now uploaded.` : 'Rules found nothing to mask in the files.'),
+  noModelUploaded: 'The files were masked with rules only, without the detection model, and uploaded. Names, addresses and the like may still be there, so check before you send.',
+  notUploaded: 'Could not mask the files, so nothing was uploaded.',
+  fileFailed: (why, file) => `Could not mask the files, so nothing was uploaded. ${why} (${file})`,
+  tooBig: 'Files up to 50 MB can be masked, and PDFs up to 40 pages. Split the file, or if it does not need masking, turn off automatic masking in the settings and upload it.',
+  broken: 'The file is damaged or locked with a password, so it could not be read.',
+  hwp: 'HWP files cannot be read. Save the file as HWPX in Hangul and upload that.',
+  doc: 'Old Word files (DOC) cannot be read. Save the file as DOCX in Word and upload that.',
+  pdf: 'Could not read the PDF file.',
+  unknown: 'The contents of the file do not match its name, so it could not be read.',
+  wentWrong: 'Something went wrong during masking.',
+  noDownload: 'Could not download the models that read text in pictures and PDFs. Check your internet connection and upload again.',
+  filesKept: (names, before) => `Files that cannot be masked ${before ? 'will be' : 'were'} uploaded as they are: ${names}.`,
+  insideKept: (what, before) => `Inside the files, ${what} could not be masked and ${before ? 'will go' : 'went'} up unchanged.`,
+  checkInside: 'Check that there is no personal data in there.',
+  checkPainted: (before) => `Text in pictures and PDFs can be read wrong, so check that no personal data is left in the ${before ? 'masked' : 'uploaded'} file.`,
+
+  // A copied answer
+  copyRestored: (n) => `Restored the original values in ${count(n, 'place')} in the copied text.`,
+  copyUnknown: (n) => `${count(n, 'placeholder')} not in the mapping ${n === 1 ? 'was' : 'were'} left as ${n === 1 ? 'it is' : 'they are'}.`,
+  copyUpdated: 'Hahoe was updated, so nothing could be restored in this tab. Reload the tab.',
+  copyWatched: 'This site can read the clipboard, so the original values were not restored. Restore the answer in the side panel, or turn off the clipboard permission in the site settings.',
+  copyUnmapped: 'These placeholders are not in the mapping, so nothing could be restored. The mapping is gone when you close the browser or Hahoe is updated.',
+  copyFailed: 'Could not restore the original values in the copied text. Restore it in the side panel.',
+
+  // The preview before a paste or an upload
+  textTitle: 'Preview of the masked text',
+  textHint: 'Enter to paste, Esc to cancel',
+  textKeys: 'Press Enter to paste it, or Esc to cancel.',
+  filesTitle: 'Preview of the masked files',
+  filesHint: 'Enter to upload, Esc to cancel',
+  filesKeys: 'Press Enter to upload them, or Esc to cancel.',
+  upload: 'Upload',
+  insert: 'Paste',
+
+  // The check before a message is sent
+  checking: 'Checking for personal data before sending…',
+  checkingAgain: 'Still checking, now with your changes…',
+  sentByRules: 'Checked with rules only, without the detection model, and sent. Names, addresses and the like were not checked.',
+  maskedByRulesSent: 'Masked with rules only, without the detection model, and sent. Names, addresses and the like may still be there.',
+  notReplaced: 'Could not swap the text in the message box for the masked text, so it was not sent. Check the text.',
+  unmasked: (n) => `There is unmasked personal data in ${count(n, 'place')}.`,
+  maybeMore: 'Only rules were used, without the detection model, so there may be more names, addresses and the like.',
+  sendTitle: 'Check before sending',
+  sendHint: 'Enter to mask and send, Esc to edit',
+  sendKeys: 'Press Enter to mask it and send it, or Esc to go back without sending.',
+  edit: 'Edit',
+  sendAsIs: 'Send as it is',
+  maskAndSend: 'Mask and send',
+  uncheckedTitle: 'Could not check',
+  uncheckedHint: 'Enter to check again, Esc to edit',
+  uncheckedKeys: 'Press Enter to check again, or Esc to go back without sending.',
+  notSentYet: 'The check for personal data did not finish, so the message has not been sent yet.',
+  checkAgain: 'Check again',
+};
+
+/** The Windows program */
+export const PROGRAM: typeof ko.PROGRAM = {
+  languageDefault: 'Default (Windows language)',
+  languageLater: 'This changes once you quit Hahoe and start it again.',
+  practice: 'Write a delivery delay notice to our customer Kim Haneul (010-1234-5678). Replies go to haneul.kim@example.com.',
+  kind: (kind, n) => `${kind} × ${n}`,
+  partly: 'Masked in part',
+  nothingToSave: 'Paste or copy masked text first, then you can export',
+
+  // Why it did not paste or copy
+  moved: 'The window or the text box changed. Click where you want to paste and try again.',
+  newer: 'Other text was copied in the meantime, so it was left alone. Copy the answer again and press the shortcut.',
+  keysHeld: 'The keys are still held down. Let go of the shortcut and try again.',
+  clipboardBusy: 'Another program is using the clipboard. Try again in a moment.',
+  clipboardFailed: 'Could not write to the clipboard.',
+
+  // The notices of the two shortcuts
+  notYetPasted: 'Not pasted yet',
+  maskedWaits: 'The masked text is on the clipboard. Click the text box and paste with Ctrl+V.',
+  originalWaits: 'The original text, in which nothing to mask was found, is on the clipboard. Click the text box and paste with Ctrl+V.',
+  notPasted: 'Nothing was pasted',
+  notCopied: 'Could not copy',
+  clipboardUnread: 'Could not read the clipboard',
+  plainPaste: '. Ctrl+V pastes the original text.',
+  nothingToMask: 'There is no text to mask on the clipboard',
+  copyFirst: 'Copy the text first, then press the shortcut again.',
+  finding: 'Looking for personal data',
+  modelNotOpened: 'Could not open the detection model, so names and addresses cannot be found. Press again, and if that does not help, quit Hahoe and start it again.',
+  notChecked: 'Could not check for personal data. Press again.',
+  pasted: (n) => `Pasted with ${count(n, 'place')} masked`,
+  pastedAsIs: 'Found nothing to mask, so it was pasted as it is',
+  mayHaveMissed: 'The search ran without the detection model, so names and addresses may have been missed.',
+  checkOnce: 'Check it once before you send.',
+  notRestored: 'Could not restore',
+  unmapped: 'These placeholders are not in the mapping. After you start over or quit the program, earlier values cannot be restored.',
+  nothingToRestore: 'There are no placeholders to restore',
+  copyAnswerFirst: 'Copy the AI answer first, then press the shortcut again.',
+  restored: (n) => `Copied with ${count(n, 'place')} restored`,
+  leftAsIs: (n) => `${count(n, 'placeholder')} not in the mapping ${n === 1 ? 'was' : 'were'} left as ${n === 1 ? 'it is' : 'they are'}.`,
+  pasteAnywhere: 'Paste it wherever you want.',
+
+  // The window
+  smaller: 'Restore down',
+  larger: 'Maximize',
+  closed: 'Only the window was closed',
+  stillListening: 'The shortcuts still work. Open the window again with the Hahoe icon at the right of the taskbar.',
+  notListening: 'The shortcuts are off. Open the window again with the Hahoe icon at the right of the taskbar.',
+  values: (n) => count(n, 'value'),
+
+  // The shortcuts
+  off: 'off',
+  on: 'on',
+  oneOn: 'only one on',
+  noneOn: 'not on',
+  keysTaken: (keys) => `Could not turn on a shortcut that another program uses: ${keys}`,
+  changeInSettings: 'You can change it in the settings.',
+  keysFailed: 'Could not turn on the shortcuts',
+  keysUsed: (keys) => `Used by another program: ${keys}. You can change it in the settings.`,
+  sameAsExcel: 'This shortcut is the same as Paste Special in Excel and Word. While it is on, Hahoe gets it first.',
+  pressKeys: 'Press the new shortcut',
+  pressKeysHint: 'Press two or more of Ctrl, Alt and Shift together with a letter. Esc cancels.',
+  badKeys: (keys) => `This shortcut cannot be used: ${keys}. Press two or more of Ctrl, Alt and Shift together with a letter.`,
+  sameKeys: 'It is the same as the other shortcut. Press a different one.',
+  keysChanged: (keys) => `Changed to ${keys}`,
+
+  // Settings
+  startFailed: 'Could not change it. You can change it under Startup apps in the Windows settings.',
+  terminalFailed: 'Could not open the terminal. Paste the install command from the Hahoe repository on GitHub into PowerShell.',
+
+  // The last paste
+  now: 'Just now',
+  minutesAgo: (n) => `${n} min ago`,
+  hoursAgo: (n) => `${n} h ago`,
+  maskedCount: (n) => `${count(n, 'place')} masked`,
+  maskedNone: 'Nothing masked',
+  recopyWithout: (word) => `Copy again without masking ‘${word}’`,
+  recopyWith: (word) => `Always mask ‘${word}’ and copy again`,
+  recopied: 'Copied again. Delete the text you pasted before, and paste with Ctrl+V.',
+  recopiedWithout: (word, again) => `‘${word}’ is left unmasked. ${again} It stays unmasked until you start over.`,
+  recopiedWith: (word, again) => `‘${word}’ is masked too. ${again}`,
+  recopyFailed: 'Could not copy again. Try again in a moment.',
+
+  // The first try
+  tryAgain: 'Could not copy. Press again.',
+  tryNow: (keys) => `Copied. Press ${keys} in Notepad.`,
+  tryChange: 'Copied. Masked paste is off, so change its shortcut in the settings and press it.',
+  tryTurnOn: 'Copied. Masked paste is off, so turn it on above and press the shortcut.',
+};
+
+/** After the name of a saved copy: contract (masked).docx */
+export const FILES: typeof ko.FILES = {
+  masked: 'masked',
+  restored: 'restored',
+};

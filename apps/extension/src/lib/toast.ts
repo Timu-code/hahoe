@@ -5,6 +5,8 @@
  * element.style because a page's CSP may block <style>.
  * It never shows the pasted text, only counts and advice.
  */
+import { calm, SPRING } from '../../../web/src/motion';
+import { SITE } from '@hahoe/texts';
 import { MARK_CREAM, MARK_INDIGO, MARK_LEFT, MARK_OCHRE, MARK_RIGHT } from './mark';
 
 export type ToastKind = 'info' | 'warn' | 'error';
@@ -21,8 +23,8 @@ export const FONT_FAMILY = '"Pretendard Variable", Pretendard, -apple-system, "M
 
 const SVG = 'http://www.w3.org/2000/svg';
 const EDGE = 16;
-/** How long the notice stays after the pointer leaves it */
-const AFTER_HOVER_MS = 3000;
+/** How long the notice stays at least once the pointer leaves it, or once it is back */
+const READ_MS = 3000;
 
 let box: HTMLDivElement | null = null;
 let message: HTMLSpanElement;
@@ -30,7 +32,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let hideAfter = 0;
 /** The notice that shows, and when it goes (0: it stays) */
 let current: { text: string; kind: ToastKind; until: number; anchor?: Element | null } | null = null;
-/** A warning or error that waits for a box over it to close, with the time it had left */
+/** A warning or error that waits for a box over it to close, with the time it had left, enough to read it */
 let aside: { text: string; kind: ToastKind; left: number; anchor?: Element | null } | null = null;
 
 function svg(viewBox: string, size: number, shapes: Record<string, string>[]): SVGSVGElement {
@@ -53,18 +55,36 @@ export const logo = () =>
     { tag: 'path', d: MARK_RIGHT, fill: MARK_CREAM },
   ]);
 
+/** The notice on its way out */
+let leaving: Animation | undefined;
+
+/** Let the notice go when its time is over or the user closed it */
+function leave(): void {
+  if (!box || calm()) return hide();
+  leaving = box.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, 20px) scale(0.9)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+  leaving.onfinish = hide;
+}
+
 /** Take the notice away */
 export function hide(): void {
   clearTimeout(timer);
+  leaving?.cancel();
   current = null;
   if (box) box.style.display = 'none';
+}
+
+/** Take the notice off the page. The next one is made anew, in the language of then. */
+export function discard(): void {
+  hide();
+  if (box) (box.getRootNode() as ShadowRoot).host.remove();
+  box = null;
 }
 
 /** Make room for a box where the notice is. News goes; a warning or an error comes back with bringBack(). */
 export function setAside(): void {
   if (current && current.kind !== 'info') {
     const { text, kind, until, anchor } = current;
-    aside = { text, kind, anchor, left: until && Math.max(1, until - Date.now()) };
+    aside = { text, kind, anchor, left: until && Math.max(READ_MS, until - Date.now()) };
   }
   hide();
 }
@@ -94,8 +114,8 @@ function ensureBox(): HTMLDivElement {
     boxSizing: 'border-box',
     width: 'max-content',
     maxWidth: `min(480px, calc(100vw - ${EDGE * 2}px))`,
-    padding: '10px 8px 10px 12px',
-    borderRadius: '12px',
+    padding: '11px 12px 11px 16px',
+    borderRadius: '22px',
     boxShadow: '0 6px 24px rgba(42, 49, 88, 0.28)',
     font: `500 14px/1.55 ${FONT_FAMILY}`,
     wordBreak: 'keep-all',
@@ -125,18 +145,19 @@ function ensureBox(): HTMLDivElement {
 
   const close = document.createElement('button');
   close.type = 'button';
-  close.setAttribute('aria-label', '닫기');
-  close.title = '닫기';
+  close.setAttribute('aria-label', SITE.close);
+  close.title = SITE.close;
   Object.assign(close.style, {
     flex: 'none',
     display: 'grid',
     placeItems: 'center',
     width: '24px',
     height: '24px',
+    transition: 'transform 0.3s, opacity 0.15s',
     margin: '0',
     padding: '0',
     border: '0',
-    borderRadius: '6px',
+    borderRadius: '50%',
     background: 'transparent',
     color: 'inherit',
     opacity: '0.7',
@@ -145,14 +166,14 @@ function ensureBox(): HTMLDivElement {
   close.append(
     svg('0 0 16 16', 14, [{ tag: 'path', d: 'M4 4l8 8M12 4l-8 8', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round' }]),
   );
-  close.addEventListener('click', hide);
-  close.addEventListener('mouseenter', () => (close.style.opacity = '1'));
-  close.addEventListener('mouseleave', () => (close.style.opacity = '0.7'));
+  close.addEventListener('click', leave);
+  close.addEventListener('mouseenter', () => Object.assign(close.style, { opacity: '1', transform: calm() ? '' : 'rotate(90deg)' }));
+  close.addEventListener('mouseleave', () => Object.assign(close.style, { opacity: '0.7', transform: '' }));
 
   // Held while the pointer is on it, so a long warning can be read to the end
   box.addEventListener('mouseenter', () => clearTimeout(timer));
   box.addEventListener('mouseleave', () => {
-    if (hideAfter > 0) timer = setTimeout(hide, AFTER_HOVER_MS);
+    if (hideAfter > 0) timer = setTimeout(leave, READ_MS);
   });
 
   box.append(mark, region, close);
@@ -197,6 +218,9 @@ export function place(el: HTMLDivElement, anchor?: Element | null) {
  */
 export function notify(text: string, kind: ToastKind = 'info', ms = 5000, anchor?: Element | null): void {
   const el = ensureBox();
+  // An older copy of this script, cut off by an update, may have just said that the same file went up
+  const { host } = el.getRootNode() as ShadowRoot;
+  for (const other of document.querySelectorAll('hahoe-toast')) if (other !== host) other.remove();
   message.textContent = text;
   el.style.background = COLORS[kind].bg;
   el.style.color = COLORS[kind].ink;
@@ -208,16 +232,18 @@ export function notify(text: string, kind: ToastKind = 'info', ms = 5000, anchor
   aside = null;
   current = { text, kind, anchor, until: ms && Date.now() + ms };
   clearTimeout(timer);
-  if (ms > 0) timer = setTimeout(hide, ms);
+  leaving?.cancel();
+  if (ms > 0) timer = setTimeout(leave, ms);
   // Placed again once the pasted text is in, so a chat box that grew is measured at its new size
   requestAnimationFrame(() => place(el, anchor));
-  // A new notice rises a few pixels into place; one that replaces another just changes its words
-  if (shown || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // A new notice springs into place and its mark waves; one that replaces another just changes its words
+  if (shown || calm()) return;
+  el.firstElementChild!.animate([{ transform: 'rotate(-35deg) scale(0.6)' }, { transform: 'none' }], { duration: 700, delay: 80, easing: SPRING, fill: 'backwards' });
   el.animate(
     [
-      { opacity: 0, transform: 'translate(-50%, 4px)' },
+      { opacity: 0, transform: 'translate(-50%, 36px) scale(0.85)' },
       { opacity: 1, transform: 'translateX(-50%)' },
     ],
-    { duration: 150, easing: 'ease-out' },
+    { duration: 550, easing: SPRING },
   );
 }

@@ -1,23 +1,28 @@
 /**
  * Files uploaded on AI sites, by paste, drop or the site's file picker. Word, Hangul and text files are
  * masked like a paste before the page gets them: the content script reads each file itself, sends only
- * its text to the extension, and builds the masked copy from what comes back. Other files, such as
- * images and PDFs, go to the site as they are, since Hahoe cannot read them.
+ * its text to the extension, and builds the masked copy from what comes back. Pictures and PDFs take
+ * models to read, so the extension's offscreen document reads and paints them. Other files go to the
+ * site as they are, since Hahoe cannot read them.
  */
-import { extensionOf, isTextFile, maskFile, MAX_FILE_BYTES, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
-import type { Requests } from './messages';
+import { extensionOf, isTextFile, maskFile, maskName, MAX_FILE_BYTES, nameText, pagesType, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
+import { SHARED, SITE } from '@hahoe/texts';
+import { decodeParts, encodePart, partsOf } from './base64';
+import { ask, type PagesStep, type Requests } from './messages';
 import type { ModelState } from './panel';
 
 type Masked = Requests['paste']['res'];
 
 /** Whether Hahoe masks a file, told by its name and type before it is read */
-export const maskable = (file: File) => ['docx', 'hwpx'].includes(extensionOf(file.name)) || isTextFile(file);
+export const maskable = (file: File) =>
+  READABLE.has(extensionOf(file.name)) || isTextFile(file) || /^(application\/pdf|image\/(png|jpeg|webp|bmp))$/.test(file.type);
+const READABLE = new Set(['docx', 'hwpx', 'pdf', 'png', 'jpg', 'jpeg', 'webp', 'bmp']);
 
 /** A file Hahoe should have masked and could not, so the upload is stopped */
 export class UploadFailed extends Error {
   constructor(
     readonly file: string,
-    readonly reason: Unreadable | 'failed',
+    readonly reason: Unreadable | 'failed' | 'download',
   ) {
     super(`Could not mask ${file}`);
   }
@@ -34,14 +39,19 @@ export interface Upload {
   model: ModelState;
   /** Names of the files that go as they are */
   kept: string[];
+  /** Pictures among the files, painted where values were found. They are shown in the preview. */
+  pictures: File[];
+  /** Whether values were painted over in a picture or a PDF, whose text can be misread */
+  painted: boolean;
   /** Images and embedded objects left as they are inside the masked files */
   images: number;
   objects: number;
 }
 
 /** Mask the files Hahoe can read. Throws UploadFailed if one of them cannot be masked. */
-export async function maskUpload(files: readonly File[], mask: (text: string) => Promise<Masked>): Promise<Upload> {
-  const out: Upload = { files: [], shown: [], count: 0, model: 'ready', kept: [], images: 0, objects: 0 };
+/** downloading: called before the models that read pictures are downloaded, which takes a while the first time */
+export async function maskUpload(files: readonly File[], mask: (text: string) => Promise<Masked>, downloading?: () => void): Promise<Upload> {
+  const out: Upload = { files: [], shown: [], count: 0, model: 'ready', kept: [], pictures: [], painted: false, images: 0, objects: 0 };
   for (const file of files) {
     if (!maskable(file)) {
       out.files.push(file);
@@ -51,22 +61,77 @@ export async function maskUpload(files: readonly File[], mask: (text: string) =>
     try {
       if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
       const doc = { name: file.name, type: file.type, bytes: new Uint8Array(await file.arrayBuffer()) };
+      const type = pagesType(doc.bytes);
+      if (type) {
+        await maskPages(file, doc.bytes, type, mask, out, downloading);
+        continue;
+      }
       const { text } = await textFromFile(doc);
       // A file with no text is still cleaned: comments, tracked changes and properties go
       const r = text.trim() ? await mask(text) : null;
-      const masked = await maskFile(doc, text, r?.spans ?? []);
+      const title = await maskTitle(file.name, r, mask);
+      const masked = await maskFile({ ...doc, name: title.name }, text, r?.spans ?? []);
       out.files.push(new File([masked.bytes], masked.name, { type: file.type || masked.type, lastModified: file.lastModified }));
       out.shown.push({ name: masked.name, text: r?.masked ?? text, marks: r?.marks ?? [] });
-      out.count += r?.count ?? 0;
+      out.count += (r?.count ?? 0) + title.count;
       if (r && r.model !== 'ready' && out.model === 'ready') out.model = r.model;
       out.images += masked.images;
       out.objects += masked.objects;
     } catch (err) {
+      if (err instanceof UploadFailed) throw err;
       if (!(err instanceof UnreadableFile)) console.error(err);
       throw new UploadFailed(file.name, err instanceof UnreadableFile ? err.reason : 'failed');
     }
   }
   return out;
+}
+
+/** The file's name with what is found in it masked, and how many values it has that the text has not */
+async function maskTitle(name: string, body: Masked | null, mask: (text: string) => Promise<Masked>): Promise<{ name: string; count: number }> {
+  const title = nameText(name);
+  if (!title.trim()) return { name, count: 0 };
+  const { spans } = await mask(title);
+  const known = new Set(body?.spans.map((s) => s.tag));
+  return { name: maskName(name, spans), count: spans.filter((s) => !known.has(s.tag)).length };
+}
+
+/** Has the offscreen document read a picture or a PDF and paint over what `mask` finds in its text */
+async function maskPages(
+  file: File,
+  bytes: Uint8Array,
+  type: string,
+  mask: (text: string) => Promise<Masked>,
+  out: Upload,
+  downloading?: () => void,
+): Promise<void> {
+  const id = crypto.randomUUID();
+  const step = (step: PagesStep) => ask({ type: 'pages', id, step });
+  try {
+    for (let part = 0; part < partsOf(bytes); part++) await step({ do: 'put', data: encodePart(bytes, part) });
+    if ((await step({ do: 'models' })).download) downloading?.();
+    const { text = '', unreadable, failed } = await step({ do: 'read', name: file.name, fileType: type });
+    if (failed) throw new UploadFailed(file.name, failed);
+    if (unreadable) throw new UnreadableFile(unreadable);
+    const r = text.trim() ? await mask(text) : null;
+    if (r && r.model !== 'ready' && out.model === 'ready') out.model = r.model;
+    const title = await maskTitle(file.name, r, mask);
+    const count = (r?.count ?? 0) + title.count;
+    // Drawn anew even with nothing to paint. All else in the file stays behind: where and when a photo was taken, or the
+    // comments, properties, attached files and earlier versions a PDF holds, in more places than can be looked into.
+    const { file: saved } = await step({ do: 'save', name: title.name, spans: r?.spans ?? [] });
+    const parts: string[] = [];
+    for (let part = 0; part < saved!.parts; part++) parts.push((await step({ do: 'get', part })).data!);
+    const same = file.type === saved!.type || type === saved!.type;
+    const name = count ? saved!.name : same ? file.name : file.name.replace(/(\.[^.]*)?$/, `.${extensionOf(saved!.name)}`);
+    const painted = new File([decodeParts(parts)], name, { type: saved!.type, lastModified: file.lastModified });
+    out.files.push(painted);
+    if (type !== 'pdf') out.pictures.push(painted);
+    out.shown.push({ name, text: r?.masked ?? '', marks: r?.marks ?? [] });
+    out.count += count;
+    out.painted ||= !!r?.count;
+  } finally {
+    void step({ do: 'drop' }).catch(() => {});
+  }
 }
 
 /** The masked text of the files as one, each under its name, with where the placeholders are */
@@ -83,25 +148,27 @@ export function shownText(upload: Upload): { text: string; marks: [number, numbe
 }
 
 /** Why a file was not uploaded, to follow its name */
-const WHY: Record<UploadFailed['reason'], string> = {
-  'too-big': '50MB보다 커서 읽지 못했습니다.',
-  broken: '파일이 손상되었거나 암호가 걸려 있어 읽지 못했습니다.',
-  hwp: 'HWP 파일은 읽지 못합니다. 한글에서 HWPX로 저장해 올려 주세요.',
-  doc: '예전 Word 파일(DOC)은 읽지 못합니다. Word에서 DOCX로 저장해 올려 주세요.',
-  pdf: '이름과 달리 PDF 파일이라 읽지 못했습니다.',
-  unknown: '이름과 달리 읽을 수 없는 파일입니다.',
-  failed: '가리는 중에 문제가 생겼습니다.',
-};
+const why = (): Record<UploadFailed['reason'], string> => ({
+  'too-big': SITE.tooBig,
+  broken: SITE.broken,
+  hwp: SITE.hwp,
+  doc: SITE.doc,
+  pdf: SITE.pdf,
+  unknown: SITE.unknown,
+  failed: SITE.wentWrong,
+  download: SITE.noDownload,
+});
 
-export const failedNotice = (err: UploadFailed) => `파일을 가리지 못해서 올리지 않았습니다. ${WHY[err.reason]} (${err.file})`;
+export const failedNotice = (err: UploadFailed) => SITE.fileFailed(why()[err.reason], err.file);
 
-/** What went as it was: whole files Hahoe cannot read, and images and objects inside masked ones */
-export function keptNotice(upload: Pick<Upload, 'kept' | 'images' | 'objects'>): string {
+/** What goes as it is: whole files Hahoe cannot read, and images and objects inside masked ones. `before`: said before the upload */
+export function keptNotice(upload: Pick<Upload, 'kept' | 'images' | 'objects'> & Partial<Pick<Upload, 'painted'>>, before = false): string {
   const parts: string[] = [];
-  if (upload.kept.length) parts.push(`가리지 못하는 파일은 그대로 올렸습니다: ${upload.kept.join(', ')}.`);
-  const inside = [upload.images && `그림 ${upload.images}개`, upload.objects && `삽입한 개체 ${upload.objects}개`].filter(Boolean);
-  if (inside.length) parts.push(`파일 속 ${inside.join('와 ')}는 가리지 못하고 그대로 올렸습니다.`);
-  if (parts.length) parts.push('그 안에 개인정보가 없는지 확인하세요.');
+  if (upload.kept.length) parts.push(SITE.filesKept(upload.kept.join(', '), before));
+  const inside = [upload.images && SHARED.pictures(upload.images), upload.objects && SHARED.objects(upload.objects)].filter(Boolean);
+  if (inside.length) parts.push(SITE.insideKept(inside.join(SHARED.and), before));
+  if (parts.length) parts.push(SITE.checkInside);
+  if (upload.painted) parts.push(SITE.checkPainted(before));
   return parts.join(' ');
 }
 

@@ -5,6 +5,7 @@
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
 import type { Span } from '@hahoe/core';
+import { startThreadsFromBlob } from './blob-worker';
 import { createModelDetector, wasmThreads, type ModelDetector } from '@hahoe/ko/model';
 
 export interface InitOptions {
@@ -12,11 +13,16 @@ export interface InitOptions {
   base: string;
   /** Let transformers.js keep its own copy in Cache Storage. Off when the service worker already caches the files. */
   browserCache: boolean;
+  /** Start the runtime's threads from a blob: the window of the Windows program cannot load a script for them by its address */
+  blobThreads: boolean;
 }
 
 let detector: ModelDetector | null = null;
-/** The scan in progress. A newer text aborts it, so edits to a long text do not queue up scans. */
-let current: AbortController | null = null;
+/**
+ * The scan in progress for each channel. A newer text on the same channel aborts it, so edits to a long text
+ * do not queue up scans, while a paste from the Windows program is never cut short by them.
+ */
+const current = new Map<string, AbortController>();
 
 const api = {
   async init(opts: InitOptions): Promise<void> {
@@ -42,15 +48,16 @@ const api = {
     wasm.wasmPaths = new URL('ort/', opts.base).href;
     // Several threads once the service worker serves the page with the isolation headers (src/sw.ts)
     wasm.numThreads = wasmThreads();
+    if (opts.blobThreads) await startThreadsFromBlob(new URL('ort/ort-wasm-simd-threaded.mjs', opts.base));
     detector = await createModelDetector();
   },
 
-  /** Spans in text, or null if a newer call replaced this one before it finished. */
-  async detect(text: string): Promise<Span[] | null> {
+  /** Spans in text, or null if a newer call on the same channel replaced this one before it finished. */
+  async detect(text: string, channel: string): Promise<Span[] | null> {
     if (!detector) throw new Error('The model is not loaded yet');
-    current?.abort();
+    current.get(channel)?.abort();
     const controller = new AbortController();
-    current = controller;
+    current.set(channel, controller);
     try {
       return await detector.detect(text, { signal: controller.signal });
     } catch (err) {

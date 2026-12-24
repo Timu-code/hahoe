@@ -4,11 +4,14 @@
  *   personal data. Chrome clears it when the browser closes and when the extension is updated, reloaded
  *   or turned off. Content scripts cannot read it (its default access level).
  * - chrome.storage.local (on disk, not encrypted): settings, and the words always masked only if the
- *   user chose to keep them on this device.
+ *   user chose to keep them on this device. Also the highest number given to each type, never a value: the numbers go
+ *   on after the browser restarts, so an answer from before does not get the value of someone else.
  */
 import { browser } from 'wxt/browser';
 import { MaskSession, type Mapping } from '@hahoe/core';
-import { DEFAULT_TYPES, ko } from '@hahoe/ko';
+import { DEFAULT_TYPES } from '@hahoe/ko';
+import { PACK } from '../../../web/src/language';
+import { languageReady } from './language';
 import type { SettingsValues } from './settings-file';
 
 interface SessionData {
@@ -41,6 +44,10 @@ interface LocalData {
   enabledTypes: string[];
   /** Types masked in part only (PARTIAL_TYPES): an address down to its district, a birth date but its year */
   partialTypes: string[];
+  /** Made-up values instead of placeholders for names, phone numbers and e-mail addresses */
+  standIns: boolean;
+  /** The highest number given to each type of placeholder */
+  numbers: Record<string, number>;
 }
 
 const session = <K extends keyof SessionData>(key: K) =>
@@ -48,8 +55,17 @@ const session = <K extends keyof SessionData>(key: K) =>
 const local = <K extends keyof LocalData>(key: K) =>
   browser.storage.local.get(key) as Promise<Partial<Pick<LocalData, K>>>;
 
-export const getMapping = async () => MaskSession.fromMapping(ko, (await session('mapping')).mapping);
-export const setMapping = (s: MaskSession) => browser.storage.session.set({ mapping: s.toMapping() } satisfies Partial<SessionData>);
+export async function getMapping(): Promise<MaskSession> {
+  const [{ mapping }, { numbers }, standIns] = await Promise.all([session('mapping'), local('numbers'), getSwitch('standIns'), languageReady]);
+  const stored = MaskSession.fromMapping(PACK, mapping, numbers);
+  stored.standIns = standIns;
+  return stored;
+}
+export async function setMapping(s: MaskSession): Promise<void> {
+  // The numbers first: whoever hears of the new mapping reads both
+  await browser.storage.local.set({ numbers: s.numbers } satisfies Partial<LocalData>);
+  await browser.storage.session.set({ mapping: s.toMapping() } satisfies Partial<SessionData>);
+}
 
 export const getKeepDictionary = async () => (await local('keepDictionary')).keepDictionary === true;
 
@@ -75,7 +91,7 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
 }
 
 /** On/off settings, and what each is until the user changes it */
-const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false, placeholderPeek: true, sendCheck: true };
+const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false, placeholderPeek: true, sendCheck: true, standIns: false };
 export type Switch = keyof typeof SWITCH_DEFAULTS;
 
 export const getSwitch = async (key: Switch) => (await local(key))[key] ?? SWITCH_DEFAULTS[key];
@@ -129,9 +145,11 @@ const SETTINGS: (keyof LocalData)[] = [
   'offSites',
   'enabledTypes',
   'partialTypes',
+  'standIns',
 ];
 
-export const resetSettings = () => browser.storage.local.remove(SETTINGS);
+/** The language goes back to the browser's too, but stays out of a settings file, as the theme does */
+export const resetSettings = () => browser.storage.local.remove([...SETTINGS, 'language']);
 
 /** The settings as they apply now, for a settings file. The words always masked go in only when asked. */
 export async function getSettings(withWords: boolean): Promise<SettingsValues> {
@@ -168,7 +186,7 @@ export function onSettingsChange(cb: () => void): void {
 /** Call back with the new mapping whenever it changes, from any part of the extension. */
 export function onMappingChange(cb: (s: MaskSession) => void): void {
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === 'session' && changes.mapping) cb(MaskSession.fromMapping(ko, changes.mapping.newValue));
+    if (area === 'session' && changes.mapping) void getMapping().then(cb);
   });
 }
 

@@ -1,6 +1,7 @@
 /** The parts of the page under the tool that answer to the visitor: a name that gets masked, particles, and the jobs */
 import { MaskSession, restorations } from '@hahoe/core';
-import { ko } from '@hahoe/ko';
+import { LANGUAGE, PAGE } from '@hahoe/texts';
+import { PACK } from './language';
 import { calm } from './motion';
 
 const byId = (id: string) => document.getElementById(id)!;
@@ -12,7 +13,7 @@ function maskOpening() {
     const width = name.offsetWidth;
     name.className = 'pill goes';
     const bracket = (text: string) => Object.assign(document.createElement('i'), { textContent: text });
-    name.replaceChildren(bracket('['), '이름1', bracket(']'));
+    name.replaceChildren(bracket('['), `${PACK.label('NAME')}1`, bracket(']'));
     // The words around it make room rather than jump
     if (!calm()) name.animate([{ width: `${width}px` }, { width: `${name.offsetWidth}px` }], { duration: 350, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
   };
@@ -28,18 +29,20 @@ function maskOpening() {
   seen.observe(name);
 }
 
-const NAMES = ['김철수', '이서연', '정민준', '최유나'];
-const ANSWER = '[이름1]이 서류를 보냈고, [이름1]은 내일 옵니다.';
-
-/** Puts a name back into one answer with the real engine, so the particles are the ones Hahoe writes */
+/**
+ * Puts a name back into one answer with the real engine, so the particles are the ones Hahoe writes. In
+ * English, which has none, the placeholder is written in several ways and all of them come back.
+ */
 function setUpParticles() {
+  const ANSWER = PAGE.namesAnswer;
   byId('particles-from').textContent = ANSWER;
   const said = byId('particles-to');
   const pick = (name: string) => {
     if (said.dataset.name === name) return;
+    const first = said.dataset.name === undefined;
     said.dataset.name = name;
     for (const b of byId('names').children) b.setAttribute('aria-pressed', String(b.textContent === name));
-    const session = new MaskSession(ko);
+    const session = new MaskSession(PACK);
     session.tagFor(name, 'NAME');
     const before = [...said.querySelectorAll('u')].map((u) => u.textContent);
     said.replaceChildren();
@@ -47,43 +50,73 @@ function setUpParticles() {
     restorations(ANSWER, session).found.forEach((r, i) => {
       const who = Object.assign(document.createElement('b'), { textContent: r.value });
       said.append(ANSWER.slice(pos, r.start), who);
+      if (!first) who.className = 'comes';
+      if (LANGUAGE !== 'ko') return void (pos = r.end);
       // The particle, whether it had to change or already fitted
       const fixed = r.text.slice(r.value.length);
       const particle = document.createElement('u');
       particle.textContent = fixed || ANSWER[r.end]!;
-      // The name comes in, and then the particle turns if the new name needs another one
-      if (before.length) {
-        who.className = 'comes';
-        if (before[i] !== particle.textContent) particle.className = 'turned';
-      }
+      // Once the name has come in, the particle turns if the new name needs another one
+      if (before.length && before[i] !== particle.textContent) particle.className = 'turned';
       said.append(particle);
       pos = fixed ? r.end : r.end + 1;
     });
     said.append(ANSWER.slice(pos));
   };
-  for (const name of NAMES) {
+  for (const name of PAGE.names) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = name;
     button.addEventListener('click', () => pick(name));
     byId('names').append(button);
   }
-  pick(NAMES[0]!);
+  pick(PAGE.names[0]!);
 }
 
 /** One job is open at a time, with its drawing beside the list */
 function setUpJobs() {
   const jobs = [...byId('jobs').children];
-  const drawings = [...byId('stage').children] as HTMLElement[];
+  const stage = byId('stage');
+  const drawings = [...stage.children] as HTMLElement[];
+  const beside = stage.parentElement!;
+  // On a narrow screen the drawing opens under its job, where it can be seen (the same width as in style.css)
+  const narrow = matchMedia('(max-width: 860px)');
+  const place = () => (narrow.matches ? jobs.find((job) => job.classList.contains('open'))! : beside).append(stage);
+  place();
+  narrow.addEventListener('change', place);
   jobs.forEach((job, i) => {
-    job.querySelector('button')!.addEventListener('click', () => {
+    const button = job.querySelector('button')!;
+    button.addEventListener('click', () => {
+      const top = button.getBoundingClientRect().top;
       jobs.forEach((other, j) => {
         other.classList.toggle('open', i === j);
         other.querySelector('button')!.setAttribute('aria-expanded', String(i === j));
-        drawings[j]!.hidden = i !== j;
+        drawings[j]!.hidden = true;
       });
+      if (narrow.matches) place();
+      // Read in between, so the drawing plays again when its job is pressed once more
+      void drawings[i]!.offsetWidth;
+      drawings[i]!.hidden = false;
+      // What closed above it was tall: the pressed one stays under the finger
+      scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' });
     });
   });
+}
+
+/** Holds what plays by itself until a part of it is on the screen (.waits in style.css) */
+function playOnceSeen(scene: Element, part: Element) {
+  if (calm()) return;
+  scene.classList.add('waits');
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      scene.classList.remove('waits');
+    },
+    // Well inside the window, however low the window is
+    { rootMargin: '0px 0px -30% 0px' },
+  );
+  seen.observe(part);
 }
 
 /** As long as the brackets stay on a heading (.arrived in style.css) */
@@ -122,4 +155,6 @@ export function setUpScenes() {
   maskOpening();
   setUpParticles();
   setUpJobs();
+  playOnceSeen(byId('stage'), byId('stage'));
+  playOnceSeen(document.querySelector('.tally')!, document.querySelector('.meter')!);
 }

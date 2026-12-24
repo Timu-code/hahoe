@@ -1,0 +1,11 @@
+{
+  "name": "@hahoe/texts",
+  "private": true,
+  "version": "0.7.0",
+  "description": "데모, 확장, 윈도우 프로그램의 화면에 나오는 글",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Hahoe",
+  "identifier": "io.github.timu-code.hahoe",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "beforeBuildCommand": "npm run build -w @hahoe/web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp"
+      }
+    },
+    "windows": []
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
+}

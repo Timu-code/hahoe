@@ -1,5 +1,7 @@
 # 기여 안내
 
+한국어 · [English](docs/en/CONTRIBUTING.md)
+
 버그 제보, 규칙 추가, 코드 수정 모두 반긴다. 받아서 돌리는 방법, 명령, 폴더 구성은 [개발 문서](docs/development.md)에 있다.
 
 ## 내기 전에 돌릴 것
@@ -46,6 +48,7 @@ Why it changed, wrapped at 72 columns. Refs #12.
 | `files` | `packages/files`: 문서 파일 |
 | `web` | `apps/web`: 데모와 설치 앱 |
 | `extension` | `apps/extension`: 크롬 확장 |
+| `desktop` | `apps/desktop`: 윈도우 프로그램 |
 | `model` | `train/`: 탐지 모델 학습 |
 | `eval` | `eval/`: 평가 |
 | `e2e` | `e2e/`: 브라우저 시험 |

@@ -1,7 +1,6 @@
 /**
  * Runs the NER model off the main thread of the offscreen document.
- * The model and the WASM runtime ship inside the extension: nothing is downloaded, and the
- * extension's CSP (connect-src 'self') would block any download anyway.
+ * The model and the WASM runtime ship inside the extension: nothing is downloaded.
  */
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';

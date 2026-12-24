@@ -19,6 +19,7 @@
  * Enter while an input method is composing (Korean, for one) only ends the composition: it is left alone.
  */
 import type { Span } from '@hahoe/core';
+import { SITE } from '@hahoe/texts';
 import { ask } from './messages';
 import type { ModelState } from './panel';
 import { editableFrom, insert, realTarget } from './paste';
@@ -32,12 +33,6 @@ const TYPING_PAUSE_MS = 400;
 /** Longer texts are checked only when sent, so typing in them does not keep the model busy */
 const MAX_TYPING_CHECK = 4000;
 
-const CHECKING = '보내기 전에 개인정보를 확인하는 중입니다…';
-const CHECKING_AGAIN = '고친 글을 이어서 확인하고 있습니다…';
-const MASKING = '개인정보를 가리는 중입니다…';
-const RULES_ONLY = '탐지 모델 없이 규칙으로만 확인하고 보냈습니다. 이름·주소 등은 확인하지 못했습니다.';
-const NOT_MASKED = '입력창의 글을 가린 글로 바꾸지 못해서 보내지 않았습니다. 글을 확인해 주세요.';
-
 export interface SendCheckOptions {
   /** Whether to check now: the setting, Hahoe being on for this site, and this copy still running */
   readonly on: boolean;
@@ -45,6 +40,8 @@ export interface SendCheckOptions {
   send: string;
   /** Where the site edits a message already sent */
   edit: EditPlace;
+  /** Called once a message was masked, which may have added to the mapping */
+  masked(): void;
 }
 
 interface Send {
@@ -230,7 +227,7 @@ export function checkSends(options: SendCheckOptions): void {
     if (!busy) void decide(send, known);
     else if (box !== busy.box || text !== busy.text) {
       next = send;
-      notify(CHECKING_AGAIN, 'info', 0, box);
+      notify(SITE.checkingAgain, 'info', 0, box);
     }
   }
 
@@ -263,7 +260,7 @@ export function checkSends(options: SendCheckOptions): void {
       busy = null;
       const then = next;
       next = null;
-      dismiss(CHECKING_AGAIN);
+      dismiss(SITE.checkingAgain);
       // Unless the user typed on after it, went on to another box, or turned the check off
       const stands = then && options.on && then.box.isConnected && textIn(then.box) === then.text && then.entered === entered;
       if (stands) void decide(then, null);
@@ -283,10 +280,11 @@ export function checkSends(options: SendCheckOptions): void {
   async function checkAndSend(box: HTMLElement, text: string, known: Checked | null, movedOn: MovedOn) {
     let found = known;
     if (!found) {
-      const slow = setTimeout(() => notify(CHECKING, 'info', 0, box), 300);
+      // Not over the notice that a changed text is checked next
+      const slow = setTimeout(() => next || notify(SITE.checking, 'info', 0, box), 300);
       const r = await within(limit(text, CHECK_START), ask({ type: 'check', text })).finally(() => {
         clearTimeout(slow);
-        dismiss(CHECKING);
+        dismiss(SITE.checking);
       });
       found = { text, spans: r.spans ?? [], model: r.model };
     }
@@ -294,14 +292,14 @@ export function checkSends(options: SendCheckOptions): void {
     const rulesOnly = !settled(found.model);
     if (found.spans.length === 0) {
       const gone = await sendAgain(box, text, movedOn);
-      if (gone && rulesOnly) notify(RULES_ONLY, 'warn', 10_000, box);
+      if (gone && rulesOnly) notify(SITE.sentByRules, 'warn', 10_000, box);
       return;
     }
     const question = confirmSend({
       text,
       marks: found.spans.map((s) => [s.start, s.end] as const),
-      summary: `가리지 않은 개인정보 ${found.spans.length}곳이 있습니다.`,
-      ...(rulesOnly && { warn: '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등이 더 있을 수 있습니다.' }),
+      summary: SITE.unmasked(found.spans.length),
+      ...(rulesOnly && { warn: SITE.maybeMore }),
       anchor: box,
     });
     const choice = await asked(question);
@@ -316,11 +314,11 @@ export function checkSends(options: SendCheckOptions): void {
       return;
     }
     // Masking waits for the model, as a paste does
-    const masking = setTimeout(() => notify(MASKING, 'info', 0, box), 300);
+    const masking = setTimeout(() => notify(SITE.masking, 'info', 0, box), 300);
     const ms = limit(text, MASK_START);
-    const masked = await within(ms, ask({ type: 'paste', text, until: Date.now() + ms })).finally(() => {
+    const masked = await within(ms, ask({ type: 'paste', text, until: Date.now() + ms }).finally(options.masked)).finally(() => {
       clearTimeout(masking);
-      dismiss(MASKING);
+      dismiss(SITE.masking);
     });
     if (movedOn()) return;
     await replaceText(box, masked.masked);
@@ -329,7 +327,7 @@ export function checkSends(options: SendCheckOptions): void {
     const now = textIn(box);
     if (movedOn(now)) return;
     if (found.spans.some((s) => now.includes(text.slice(s.start, s.end)))) {
-      notify(NOT_MASKED, 'error', 10_000, box);
+      notify(SITE.notReplaced, 'error', 10_000, box);
       box.focus();
       return;
     }
@@ -340,7 +338,7 @@ export function checkSends(options: SendCheckOptions): void {
     }
     const gone = await sendAgain(box, now, movedOn);
     if (gone && masked.model !== 'ready' && masked.model !== 'off') {
-      notify('탐지 모델 없이 규칙으로만 가려서 보냈습니다. 이름·주소 등이 남아 있을 수 있습니다.', 'warn', 10_000, box);
+      notify(SITE.maskedByRulesSent, 'warn', 10_000, box);
     }
   }
 

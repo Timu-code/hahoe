@@ -12,7 +12,8 @@ export const isPasteKey = (e: KeyboardEvent) =>
   ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'KeyV' || e.key.toLowerCase() === 'v')) ||
   (e.shiftKey && e.key === 'Insert');
 
-const TEXT_INPUTS = new Set(['text', 'search', 'email', 'url', 'tel']);
+/** Kinds of input boxes that hold text */
+export const TEXT_INPUTS = new Set(['text', 'search', 'email', 'url', 'tel']);
 
 /**
  * Where an event really happened. At window level, e.target of an event inside a web component is

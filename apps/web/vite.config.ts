@@ -44,7 +44,7 @@ export default defineConfig({
       manifest: {
         name: 'Hahoe 하회',
         short_name: 'Hahoe',
-        description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
+        description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.',
         lang: 'ko',
         start_url: './',
         scope: './',
@@ -77,7 +77,9 @@ export default defineConfig({
       injectManifest: {
         // Precache the page, the NER model and the WASM runtime. Revisions come from file contents,
         // so a new model or runtime replaces the old copy after the next deploy.
-        globPatterns: ['**/*.{html,js,mjs,css,txt,json,wasm,onnx,woff2,webp}'],
+        globPatterns: ['**/*.{html,js,mjs,css,txt,json,wasm,onnx,woff2,webp}', 'models/**/*.yml', 'pdf/**/*.{bcmap,pfb,ttf}'],
+        // The program embeds the notices of its libraries; a visitor of the page has no use for them
+        globIgnores: ['program-third-party-notices.txt'],
         // The model (14.7 MB) and the WASM runtime (14.3 MB) exceed Workbox's 2 MiB default
         maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
         // One classic script: offline.ts registers it without type: 'module'
@@ -85,6 +87,8 @@ export default defineConfig({
       },
     }),
   ],
+  // English screens are written but not offered yet (packages/texts/src/language.ts)
+  define: { __HAHOE_ENGLISH__: process.env.HAHOE_ENGLISH === '1' },
   // The model worker uses code splitting, which needs ES module output
   worker: { format: 'es' },
   resolve: {

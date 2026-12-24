@@ -122,6 +122,37 @@ mark {
   font-weight: 750;
 }
 
+/* It plays once: the values are found, and what the AI sees comes up without them */
+@media (prefers-reduced-motion: no-preference) {
+  .sample .mine mark {
+    animation: mark-up 0.45s 0.5s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+
+  .sample .mine mark + mark {
+    animation-delay: 0.85s;
+  }
+
+  .sample .ai {
+    animation: ai-in 0.7s 1.3s var(--spring) backwards;
+  }
+
+  .ph {
+    display: inline-block;
+    animation: pop-up 0.5s 1.7s var(--spring) backwards;
+  }
+
+  .ph + .ph {
+    animation-delay: 1.9s;
+  }
+
+  @keyframes ai-in {
+    from {
+      transform: translateY(-48px) scale(0.96);
+      opacity: 0;
+    }
+  }
+}
+
 /* Steps: what to do, then a quieter line on why */
 .steps {
   display: grid;

@@ -8,8 +8,33 @@
  * - The side panel and the content scripts on AI sites talk to the background script.
  */
 import { browser, type Browser } from 'wxt/browser';
-import type { MaskedSpan, Span } from '@hahoe/core';
+import type { MaskedSpan, Span, StandIn } from '@hahoe/core';
+import type { Unreadable } from '@hahoe/files';
 import type { ModelState } from './panel';
+
+/**
+ * What to do with an uploaded picture or PDF, known by an id its content script made up: hand it over in
+ * parts, read its text, paint the values over, fetch the result in parts, and forget it.
+ */
+export type PagesStep =
+  | { do: 'put'; data: string }
+  /** Whether the models that read it have to be downloaded first */
+  | { do: 'models' }
+  | { do: 'read'; name: string; fileType: string }
+  | { do: 'save'; name: string; spans: MaskedSpan[] }
+  | { do: 'get'; part: number }
+  | { do: 'drop' };
+
+export interface PagesAnswer {
+  text?: string;
+  unreadable?: Unreadable;
+  /** The models that read it are not downloaded yet */
+  download?: boolean;
+  /** The models could not be downloaded */
+  failed?: 'download';
+  file?: { name: string; type: string; parts: number };
+  data?: string;
+}
 
 /** Requests to the background script, with what each one answers */
 export interface Requests {
@@ -49,10 +74,19 @@ export interface Requests {
     req: { type: 'restore'; text: string; html?: string };
     res: { text: string; html?: string; restored: number; unknown: number };
   };
+  /**
+   * The made-up values in the mapping, without what they stand for, so that a site's page can tell which
+   * text to ask about. The page's own scripts do not see them here, and have them in the chat anyway.
+   */
+  standIns: { req: { type: 'standIns' }; res: { entries: StandIn[] } };
+  /** Read and paint an uploaded picture or PDF (offscreen/pages.ts) */
+  pages: { req: { type: 'pages'; id: string; step: PagesStep }; res: PagesAnswer };
   /** Mask text with the chosen spans and add its placeholders to the stored mapping */
   commit: { req: { type: 'commit'; text: string; spans: Span[] }; res: { masked: string } };
   /** Forget the stored mapping */
   reset: { req: { type: 'reset' }; res: Record<string, never> };
+  /** Take in a mapping from a locked file (MaskSession.adopt), or start over with it. Never from a site. */
+  adopt: { req: { type: 'adopt'; mapping: unknown; replace: boolean }; res: { added: number; clashes: number } };
 }
 
 export type Request = Requests[keyof Requests]['req'];
@@ -64,11 +98,12 @@ export const PING = 'hahoe-ping';
  * The only requests content scripts on AI sites may send. They never get the mapping itself, only the
  * restored form of text the user copied.
  */
-export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste', 'check', 'restore']);
+export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste', 'check', 'restore', 'standIns', 'pages']);
 
 /** Requests from the background script to the offscreen document */
 export type OffscreenRequest =
   | { target: 'offscreen'; type: 'status' }
+  | { target: 'offscreen'; type: 'pages'; id: string; step: PagesStep }
   | { target: 'offscreen'; type: 'detect'; text: string; dictionary: string; channel: string; waitForModel: boolean };
 
 /**
@@ -94,6 +129,8 @@ const failed = (res: unknown): res is Failure => typeof res === 'object' && res 
 export async function ask<K extends keyof Requests>(req: Requests[K]['req'] & { type: K }): Promise<Requests[K]['res']> {
   const res: unknown = await browser.runtime.sendMessage(req);
   if (failed(res)) throw new Error(res.error);
+  // Chrome can run a background script from before an update next to the new scripts of a page. It does not know every request.
+  if (res === undefined) throw new Error(`The background script does not know "${req.type}". Reload the extension.`);
   return res as Requests[K]['res'];
 }
 

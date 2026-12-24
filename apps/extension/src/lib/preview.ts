@@ -11,6 +11,8 @@
  * Focus stays in the chat box, so the caret is still where the text will go: the buttons do not
  * take focus when clicked, and Enter and Escape are read from the whole window while it is open.
  */
+import { SHARED, SITE } from '@hahoe/texts';
+import { calm, SPRING } from '../../../web/src/motion';
 import { bringBack, FONT_FAMILY, logo, place, setAside } from './toast';
 
 export interface PreviewOptions {
@@ -26,23 +28,25 @@ export interface PreviewOptions {
   anchor: Element | null;
   /** Whether the text is that of uploaded files, which go to the site on a yes */
   files?: boolean;
+  /** Uploaded pictures as the site gets them, shown under the text */
+  pictures?: readonly Blob[];
 }
 
 /** What the box says, for pasted text, uploaded files and a message about to be sent */
-const WORDS = {
-  text: { title: '가린 글 미리보기', hint: 'Enter 넣기, Esc 취소', keys: 'Enter를 누르면 넣고, Esc를 누르면 넣지 않습니다.' },
-  files: { title: '가린 파일 미리보기', hint: 'Enter 올리기, Esc 취소', keys: 'Enter를 누르면 올리고, Esc를 누르면 올리지 않습니다.' },
+const words = () => ({
+  text: { title: SITE.textTitle, hint: SITE.textHint, keys: SITE.textKeys },
+  files: { title: SITE.filesTitle, hint: SITE.filesHint, keys: SITE.filesKeys },
   send: {
-    title: '보내기 전에 확인',
-    hint: 'Enter 가려서 보내기, Esc 고치기',
-    keys: 'Enter를 누르면 가려서 보내고, Esc를 누르면 보내지 않습니다.',
+    title: SITE.sendTitle,
+    hint: SITE.sendHint,
+    keys: SITE.sendKeys,
   },
   unchecked: {
-    title: '확인하지 못했습니다',
-    hint: 'Enter 다시 확인, Esc 고치기',
-    keys: 'Enter를 누르면 다시 확인하고, Esc를 누르면 보내지 않습니다.',
+    title: SITE.uncheckedTitle,
+    hint: SITE.uncheckedHint,
+    keys: SITE.uncheckedKeys,
   },
-};
+});
 
 /** A button in the box: the first one is what Escape picks, the last one what Enter picks */
 interface Choice<T> {
@@ -96,7 +100,7 @@ function button(text: string, yes: boolean, index: number): HTMLButtonElement {
     margin: '0',
     padding: '6px 16px',
     border: '0',
-    borderRadius: '9px',
+    borderRadius: '12px',
     background: rest,
     color: yes ? C.onPrimary : C.ink,
     font: `600 13px/1.5 ${FONT_FAMILY}`,
@@ -128,7 +132,7 @@ function ensureBox(): HTMLDivElement {
   root = host.attachShadow({ mode: 'closed' });
   box = document.createElement('div');
   box.setAttribute('role', 'group');
-  box.setAttribute('aria-label', '가린 글 미리보기');
+  box.setAttribute('aria-label', SITE.textTitle);
   style(box, {
     position: 'fixed',
     zIndex: '2147483647',
@@ -138,7 +142,7 @@ function ensureBox(): HTMLDivElement {
     boxSizing: 'border-box',
     width: 'min(520px, calc(100vw - 32px))',
     padding: '14px 16px',
-    borderRadius: '14px',
+    borderRadius: '22px',
     background: C.ground,
     color: C.ink,
     boxShadow: '0 8px 28px rgba(42, 49, 88, 0.32)',
@@ -170,7 +174,7 @@ function ensureBox(): HTMLDivElement {
     maxHeight: 'min(240px, 40vh)',
     overflow: 'auto',
     padding: '8px 10px',
-    borderRadius: '10px',
+    borderRadius: '14px',
     background: C.raised,
     lineHeight: '1.75',
     whiteSpace: 'pre-wrap',
@@ -178,18 +182,35 @@ function ensureBox(): HTMLDivElement {
   });
 
   const foot = document.createElement('div');
-  style(foot, { display: 'flex', alignItems: 'center', gap: '8px' });
+  style(foot, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' });
   hint = document.createElement('span');
   hint.setAttribute('aria-hidden', 'true');
-  style(hint, { marginRight: 'auto', color: C.muted, fontSize: '12px' });
+  // It breaks into lines first; where even that is too little room, the buttons go under it
+  style(hint, { flex: '1 1 100px', color: C.muted, fontSize: '12px' });
   buttons = document.createElement('div');
-  style(buttons, { display: 'flex', gap: '8px' });
+  style(buttons, { display: 'flex', flexWrap: 'wrap', gap: '8px', whiteSpace: 'nowrap' });
   foot.append(hint, buttons);
 
   box.append(head, body, foot);
   root.append(box);
   document.documentElement.append(host);
   return box;
+}
+
+/** A picture on a canvas: the site's policy may refuse an image from the script, but not a drawing */
+function drawn(picture: Blob): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  style(canvas, { display: 'block', maxWidth: '100%', margin: '8px auto 0', borderRadius: '6px' });
+  createImageBitmap(picture).then(
+    (bitmap) => {
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
+      bitmap.close();
+    },
+    () => canvas.remove(),
+  );
+  return canvas;
 }
 
 function close(index: number) {
@@ -204,19 +225,19 @@ function close(index: number) {
 export const closePreview = () => close(0);
 
 /** Show the box with text and buttons, and answer which button the user picked */
-function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>[]): Promise<T> {
+function open<T>(o: PreviewOptions, kind: keyof ReturnType<typeof words>, options: Choice<T>[]): Promise<T> {
   // A box still open gives way to the newer one, as if Escape was pressed
   close(0);
   // It sits where the notice is, and the notice's edge would show under it
   setAside();
   const el = ensureBox();
-  const words = WORDS[kind];
-  title.textContent = words.title;
-  keys.textContent = words.keys;
-  hint.textContent = restingHint = words.hint;
+  const said = words()[kind];
+  title.textContent = said.title;
+  keys.textContent = said.keys;
+  hint.textContent = restingHint = said.hint;
   buttons.replaceChildren(...options.map((c, i) => button(c.label, i === options.length - 1, i)));
   choices = options.length;
-  el.setAttribute('aria-label', words.title);
+  el.setAttribute('aria-label', said.title);
   body.replaceChildren();
   let pos = 0;
   for (const [start, end] of o.marks) {
@@ -232,6 +253,8 @@ function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>
     pos = end;
   }
   body.append(o.text.slice(pos));
+  body.style.maxHeight = o.pictures?.length ? 'min(440px, 56vh)' : 'min(240px, 40vh)';
+  for (const picture of o.pictures ?? []) body.append(drawn(picture));
   // Filled once the box shows, so screen readers hear a change rather than a region that appeared full
   summary.textContent = '';
   warning.textContent = '';
@@ -239,6 +262,7 @@ function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>
   el.style.display = 'flex';
   el.style.transform = 'translateX(-50%)';
   place(el, o.anchor);
+  if (!calm()) el.animate([{ opacity: 0, transform: 'translate(-50%, 36px) scale(0.9)' }, { opacity: 1, transform: 'translateX(-50%)' }], { duration: 500, easing: SPRING });
   body.scrollTop = 0;
   requestAnimationFrame(() => {
     summary.textContent = o.summary;
@@ -250,8 +274,8 @@ function open<T>(o: PreviewOptions, kind: keyof typeof WORDS, options: Choice<T>
 /** Show the masked text, and say whether the user put it in (Enter or 넣기) or not (Escape or 취소). */
 export function preview(o: PreviewOptions): Promise<boolean> {
   return open(o, o.files ? 'files' : 'text', [
-    { label: '취소', value: false },
-    { label: o.files ? '올리기' : '넣기', value: true },
+    { label: SHARED.cancel, value: false },
+    { label: o.files ? SITE.upload : SITE.insert, value: true },
   ]);
 }
 
@@ -261,21 +285,21 @@ export function preview(o: PreviewOptions): Promise<boolean> {
  */
 export function confirmSend(o: Omit<PreviewOptions, 'files'>): Promise<SendChoice> {
   return open<SendChoice>(o, 'send', [
-    { label: '고치기', value: 'edit' },
-    { label: '그대로 보내기', value: 'send' },
-    { label: '가려서 보내기', value: 'mask' },
+    { label: SITE.edit, value: 'edit' },
+    { label: SITE.sendAsIs, value: 'send' },
+    { label: SITE.maskAndSend, value: 'mask' },
   ]);
 }
 
 /** Say that a message could not be checked, and ask whether to try again (Enter), send it as it is, or edit it (Escape). */
 export function confirmUnchecked(text: string, anchor: Element): Promise<'again' | 'send' | 'edit'> {
   return open<'again' | 'send' | 'edit'>(
-    { text, marks: [], summary: '개인정보 확인을 마치지 못해서 아직 보내지 않았습니다.', anchor },
+    { text, marks: [], summary: SITE.notSentYet, anchor },
     'unchecked',
     [
-      { label: '고치기', value: 'edit' },
-      { label: '그대로 보내기', value: 'send' },
-      { label: '다시 확인', value: 'again' },
+      { label: SITE.edit, value: 'edit' },
+      { label: SITE.sendAsIs, value: 'send' },
+      { label: SITE.checkAgain, value: 'again' },
     ],
   );
 }

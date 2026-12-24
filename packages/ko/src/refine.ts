@@ -1,4 +1,5 @@
 import type { Span } from '@hahoe/core';
+import { addressVisible } from './partial';
 import { notPlaceholder } from './validators';
 
 /**
@@ -10,15 +11,16 @@ import { notPlaceholder } from './validators';
 export function refineModelSpans(text: string, spans: readonly Span[]): Span[] {
   const out: Span[] = [];
   for (const span of spans) {
-    const s = retype(text, cutIp(text, widen(text, trim(text, span))));
+    const s = retype(text, cutIp(text, widenLink(text, widen(text, cutEmail(text, trim(text, span))))));
     if (s.end > s.start && keep(text, s)) out.push(s);
   }
-  return joinOverlaps(out);
+  return joinAddresses(text, joinOverlaps(out));
 }
 
 /**
  * Widening can make two spans overlap (https://y + unseo-dev.example.com). They become one span with
  * the type of the more confident one, so that merging with other detectors cannot drop either half.
+ * What is in a link is a part of it, however sure the model is of it.
  */
 function joinOverlaps(spans: Span[]): Span[] {
   const sorted = [...spans].sort((a, b) => a.start - b.start);
@@ -26,8 +28,24 @@ function joinOverlaps(spans: Span[]): Span[] {
   for (const s of sorted) {
     const last = out.at(-1);
     if (last && s.start < last.end) {
-      const best = s.score > last.score ? s : last;
+      const best = s.score > last.score && !(last.type === 'URL' && s.end <= last.end) ? s : last;
       out[out.length - 1] = { ...best, start: last.start, end: Math.max(last.end, s.end) };
+    } else out.push(s);
+  }
+  return out;
+}
+
+/**
+ * The model sometimes ends an address after its city or district and finds the road as another one
+ * (서울 마포구 + 월드컵북로 396). They become one, so the address gets one placeholder, and masking it
+ * in part can leave the city and district.
+ */
+function joinAddresses(text: string, spans: Span[]): Span[] {
+  const out: Span[] = [];
+  for (const s of spans) {
+    const last = out.at(-1);
+    if (last?.type === 'ADDRESS' && s.type === 'ADDRESS' && /^[ \t]+$/.test(text.slice(last.end, s.start)) && addressVisible(text.slice(last.start, last.end)) === last.end - last.start) {
+      out[out.length - 1] = { ...last, end: s.end, score: Math.min(last.score, s.score) };
     } else out.push(s);
   }
   return out;
@@ -65,6 +83,20 @@ function widen(text: string, s: Span): Span {
     else break;
   }
   return { ...s, start, end };
+}
+
+/** A link that stops at a value in it (https://example.com/user/ + 010…) is widened to its end, up to a particle (…/minjun으로) */
+function widenLink(text: string, s: Span): Span {
+  if (s.type !== 'URL') return s;
+  const link = /^https?:\/\/[\w\-./~%?=&#+:@!$*,;]*[\w/=&#-]/.exec(text.slice(s.start, s.start + 2000));
+  return link ? { ...s, end: Math.max(s.end, s.start + link[0].length) } : s;
+}
+
+/** An email address that runs on into another line (…@\nADMIN) is cut to the line with the @ */
+function cutEmail(text: string, s: Span): Span {
+  if (s.type !== 'EMAIL') return s;
+  const line = /[^\r\n]*@[^\r\n]*/.exec(text.slice(s.start, s.end));
+  return line ? trim(text, { ...s, start: s.start + line.index, end: s.start + line.index + line[0].length }) : s;
 }
 
 /** An IPv4 address that runs on into the next word (211.36.140.77\nMAC) is cut back to the address */

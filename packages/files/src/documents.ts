@@ -1,11 +1,12 @@
 /**
  * Text out of a document file, read in the browser: Word (DOCX), Hangul (HWPX) and plain text. The file
  * never leaves the device. DOCX and HWPX are zip files of XML, so the browser's DecompressionStream and a
- * small XML reader are enough. HWP, PDF and old Word files are recognised, so the page can say what to do.
+ * small XML reader are enough. Pictures and PDFs are read by pages.ts. HWP and old Word files are recognised,
+ * so the page can say what to do.
  */
 
-import { walkXml, type Tag } from './xml';
-import { readZip, unpack, ZipTooBig, type Budget, type ZipEntry } from './zip';
+import { visit, walkXml, type Attribute, type Tag } from './xml';
+import { join, readZip, unpack, ZipTooBig, type Budget, type ZipEntry } from './zip';
 
 export type DocumentKind = 'docx' | 'hwpx' | 'text';
 export type Unreadable = 'hwp' | 'pdf' | 'doc' | 'broken' | 'too-big' | 'unknown';
@@ -59,9 +60,23 @@ export function sniff(file: DocumentFile, isText = isTextFile): 'zip' | 'text' |
   if (startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) {
     return extension === 'hwp' ? 'hwp' : extension === 'doc' ? 'doc' : 'unknown';
   }
-  if (startsWith(bytes, [...'%PDF'].map((c) => c.charCodeAt(0)))) return 'pdf';
+  if (startsWith(bytes, PDF)) return 'pdf';
   if (startsWith(bytes, [...'HWP Document File'].map((c) => c.charCodeAt(0)))) return 'hwp';
   return isText(file) ? 'text' : 'unknown';
+}
+
+const PDF = [...'%PDF'].map((c) => c.charCodeAt(0));
+const PICTURES: { type: string; bytes: (number | null)[] }[] = [
+  { type: 'image/png', bytes: [0x89, 0x50, 0x4e, 0x47] },
+  { type: 'image/jpeg', bytes: [0xff, 0xd8, 0xff] },
+  { type: 'image/webp', bytes: [0x52, 0x49, 0x46, 0x46, null, null, null, null, 0x57, 0x45, 0x42, 0x50] },
+  { type: 'image/bmp', bytes: [0x42, 0x4d] },
+];
+
+/** 'pdf' or the type of picture, from the first bytes, or undefined for any other file */
+export function pagesType(bytes: Uint8Array): string | undefined {
+  if (startsWith(bytes, PDF)) return 'pdf';
+  return PICTURES.find((p) => p.bytes.every((b, i) => b === null || bytes[i] === b))?.type;
 }
 
 function startsWith(bytes: Uint8Array, signature: number[]): boolean {
@@ -159,21 +174,21 @@ async function zipDocument(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Prom
       doc.endPart(1);
     }
   }
+  // After the text, so what is masked in them shows. They have no place in the text: maskFile finds them by value
+  const values = formValues(kind, parts.values(), doc.pieces.map((p) => p.text).join(''));
+  if (values.length) {
+    doc.endPart(2);
+    // The model takes names on lines of their own for one name, unless each has a mark in front
+    for (const line of ['양식 항목:', ...values.map((v) => FORM_MARK + v)]) {
+      doc.push(line);
+      doc.endParagraph();
+    }
+  }
   const { text, map } = tidy(doc.pieces.map((p) => p.text).join(''));
   return { kind, text, pieces: doc.pieces, map, entries, parts };
 }
 
-export const join = (...parts: ArrayLike<number>[]) => {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-};
-
-const UTF8_BOM = [0xef, 0xbb, 0xbf];
+const UTF8_BOM = Uint8Array.of(0xef, 0xbb, 0xbf);
 const hasBom = (bytes: Uint8Array) =>
   (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) ||
   (bytes[0] === 0xff && bytes[1] === 0xfe) ||
@@ -193,7 +208,7 @@ export function encodeLike(like: Uint8Array, text: string, bom = false): Uint8Ar
     return out;
   }
   const body = new TextEncoder().encode(text);
-  return bom || hasBom(like) ? join(UTF8_BOM, body) : body;
+  return bom || hasBom(like) ? join([UTF8_BOM, body]) : body;
 }
 
 export function decodeXml(bytes: Uint8Array<ArrayBuffer>): string {
@@ -347,6 +362,54 @@ const DOCX: Format = {
   character: (tag, parent) => (inRun(parent) ? WORD_CHARACTERS.get(tag.local) : undefined),
 };
 const docxText = (part: string, xml: string, doc: Builder) => readPart(part, xml, doc, DOCX);
+
+const WORD_FORM = new Set(['alias', 'tag', 'dropDownList', 'comboBox', 'listItem', 'listEntry', 'default', 'helpText', 'statusText']);
+const WORD_FORM_VALUES = new Set(['val', 'displayText', 'value', 'lastValue']);
+const HANGUL_FORM = new Set(['fieldBegin', 'btn', 'radioBtn', 'checkBtn', 'comboBox', 'listBox', 'listItem', 'edit']);
+const HANGUL_FORM_VALUES = new Set(['name', 'caption', 'displayText', 'value', 'selectedValue']);
+
+/** Whether an attribute holds a title, a choice, a default value or a help text of a form */
+export function isFormValue(kind: ZipDocument['kind'], a: Attribute, tag: Tag, parent: Tag | undefined): boolean {
+  if (kind === 'hwpx') return HANGUL_FORM.has(tag.local) && HANGUL_FORM_VALUES.has(a.local);
+  return WORD.has(tag.uri) && WORD_FORM_VALUES.has(a.local) && (WORD_FORM.has(tag.local) || (tag.local === 'name' && parent?.local === 'ffData'));
+}
+
+/** In front of each form value read */
+export const FORM_MARK = '• ';
+
+/** Short numbers, which would only fill the text */
+const NO_FORM_TEXT = /^(?:\d{1,5}|.?)$/;
+/** Names programs give: goog_rdk_12, ComboBox1. A choice written so is a user name, as hong1234. */
+const PROGRAM_GIVEN = /^[a-z_]+\d{1,4}$/i;
+
+/** What the forms of a document hold and `text` does not show, each once: the choices nobody picked, titles, help texts */
+function formValues(kind: ZipDocument['kind'], parts: Iterable<string>, text: string): string[] {
+  const found = new Set<string>();
+  const add = (value: string) => {
+    if (!NO_FORM_TEXT.test(value.trim())) found.add(value.trim());
+  };
+  for (const xml of parts) {
+    if (!/[<:](?:sdtPr|ffData|fieldBegin|btn|radioBtn|checkBtn|comboBox|listBox|edit)[\s>]/.test(xml)) continue;
+    visit(xml, {
+      open(tag, around) {
+        for (const a of tag.attributes) {
+          if (!isFormValue(kind, a, tag, around.at(-1))) continue;
+          const names = a.local === 'name' || tag.local === 'name' || tag.local === 'tag';
+          if (!names || !PROGRAM_GIVEN.test(a.value)) add(a.value);
+        }
+      },
+      text(value, _start, _end, around) {
+        const holder = around.at(-1);
+        // The hint of a field to fill in, and what is written in a box of a form
+        const hint = holder?.local === 'stringParam' && holder.attributes.some((a) => a.local === 'name' && /^(?:Direction|HelpState)$/.test(a.value));
+        if (kind === 'hwpx' && (hint || (holder?.local === 'text' && around.at(-2)?.local === 'edit'))) add(value);
+      },
+    });
+  }
+  if (!found.size) return [];
+  const shown = new Set([/\n/, /\s+/, /[^\p{L}\p{N}]+/u].flatMap((between) => text.split(between)));
+  return [...found].filter((value) => !shown.has(value));
+}
 
 const HWPX_CHARACTERS = new Map([
   ['tab', '\t'],

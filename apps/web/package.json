@@ -1,6 +1,6 @@
 {
   "name": "@hahoe/web",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "@hahoe/core": "*",
     "@hahoe/files": "*",
     "@hahoe/ko": "*",
+    "@hahoe/texts": "*",
     "@huggingface/transformers": "^4.3.2",
     "comlink": "^4.4.2",
     "pretendard": "^1.3.9"

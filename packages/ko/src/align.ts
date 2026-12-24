@@ -145,7 +145,9 @@ export function chunkText(text: string, maxChars = 300): Chunk[] {
       const cut =
         lastIndexAfter(window, /\n/g, min) ??
         lastIndexAfter(window, /[.!?。]\s/g, min) ??
-        lastIndexAfter(window, /\s/g, min);
+        lastIndexAfter(window, /\s/g, min) ??
+        // A long line of CSV or JSON without spaces: never through a name if it can be helped
+        lastIndexAfter(window, /[,;|"'<>()[\]{}]/g, min);
       if (cut !== null) e = s + cut;
     }
     if (e <= s) e = s + 1;

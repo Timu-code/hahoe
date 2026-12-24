@@ -6,6 +6,8 @@
  * public/theme.js decides which before the first paint. Both use the same markup: this moves the shared
  * parts into the app's places once, at start.
  */
+import { PAGE, SHARED } from '@hahoe/texts';
+import { calm, SPRING } from './motion';
 
 export type Tab = 'mask' | 'restore';
 
@@ -32,10 +34,11 @@ export const isAppScreen = () => document.documentElement.hasAttribute('data-app
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-/** Puts the app's wording in, where it differs: the app has no tab and no developer tools */
-function useAppWording() {
-  for (const el of document.querySelectorAll<HTMLElement>('[data-app-text]')) {
-    el.textContent = el.dataset.appText!;
+/** Puts the app's wording in, where it differs: the app has no tab and no developer tools. The Windows program stays on when its window closes. */
+export function useAppWording(program = false) {
+  for (const el of document.querySelectorAll<HTMLElement>('[data-app-text], [data-program-text]')) {
+    const text = (program && el.dataset.programText) || el.dataset.appText;
+    if (text) el.textContent = text;
   }
 }
 
@@ -121,8 +124,11 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
   }
 
   function show(tab: Tab) {
-    if (tab !== current) window.scrollTo(0, 0);
+    const turned = tab !== current;
+    if (turned) window.scrollTo(0, 0);
     select(tab);
+    // Its panel comes from the side of the tab
+    if (turned && !calm()) panels[tab].animate([{ transform: `translateX(${tab === 'mask' ? -40 : 40}px)`, opacity: 0 }, { transform: 'none' }], { duration: 450, easing: SPRING });
     say('');
   }
 
@@ -148,7 +154,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     const n = shelf.childElementCount;
     mappingCount.textContent = String(n);
     mappingCount.hidden = n === 0;
-    openMapping.setAttribute('aria-label', n ? `대응표, ${n}개` : '대응표');
+    openMapping.setAttribute('aria-label', n ? PAGE.mappingOf(n) : SHARED.mapping);
   }
 
   /** A line over the buttons for a few seconds, read out as it shows */
@@ -165,7 +171,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     try {
       const text = await navigator.clipboard.readText();
       if (!text.trim()) {
-        say('클립보드가 비어 있습니다.');
+        say(PAGE.clipboardEmpty);
         return;
       }
       box.value = text;
@@ -174,7 +180,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
       hooks.pasted(tab);
     } catch {
       box.focus();
-      say('글 상자를 길게 눌러 붙여넣으세요.');
+      say(PAGE.pasteByHand);
     }
   }
   pasteSource.addEventListener('click', () => void paste(source, 'mask'));
@@ -187,7 +193,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     try {
       await navigator.share({ text });
     } catch (err) {
-      if ((err as DOMException).name !== 'AbortError') say('공유하지 못했습니다. 복사해서 붙여넣으세요.');
+      if ((err as DOMException).name !== 'AbortError') say(PAGE.shareFailed);
     }
   });
 

@@ -6,36 +6,32 @@
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
   import { MaskSession, type Span } from '@hahoe/core';
-  import { DEFAULT_TYPES, ko, TYPE_GROUPS } from '@hahoe/ko';
+  import { DEFAULT_TYPES, TYPE_GROUPS } from '@hahoe/ko';
+  import { PANEL, SHARED } from '@hahoe/texts';
   import Settings from '../../components/Settings.svelte';
   import ThemeButton from '../../components/ThemeButton.svelte';
   import { ask, type ModelStatus } from '../../lib/messages';
   import {
-    COPY_CONFLICT,
+    copyConflict,
     isOn,
-    keyOf,
+    mappingRows,
     maskDraft,
     maskedNote,
     missedWord,
     modelStatus,
-    restoreAiFile,
     restoreAnswer,
-    saveFile,
     segments,
-    spanTitle,
-    stepMark,
     withWord,
     type ModelState,
   } from '../../lib/panel';
-  import { glide } from '../../../../web/src/motion';
+  import { restoreAiFile, saveFile } from '../../../../web/src/files';
+  import { PACK } from '../../../../web/src/language';
+  import { keyOf, linkTwins, spanTitle, stepMark } from '../../../../web/src/marks';
+  import { BRING_BACK_MS, cheer, drop, glide } from '../../../../web/src/motion';
   import { SITES } from '../../lib/sites';
+  import { reopenInLanguage } from '../../lib/language';
+  import * as lockFile from '../../lib/mapping-file';
   import * as store from '../../lib/store';
-
-  const EXAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
-홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
-환불 계좌: 국민은행 123456-78-901234 (예금주: 홍길동)
-배송지: 서울특별시 마포구 독막로 999 3층
-홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
   const SHOWN_TYPES = TYPE_GROUPS.flatMap(([, types]) => types);
   /**
@@ -93,12 +89,13 @@
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
   const overrides = new SvelteMap<string, boolean>();
   const partial = new SvelteSet<string>();
+  let standIns = $state(false);
   /** The stored mapping, shared with paste masking on AI sites */
-  let committed = $state.raw(new MaskSession(ko));
+  let committed = $state.raw(new MaskSession(PACK));
   /** The last change added values to it */
   let grew = $state(false);
 
-  const draft = $derived(maskDraft(scanned, spans, { enabled, overrides, partial }, committed));
+  const draft = $derived(maskDraft(scanned, spans, { enabled, overrides, partial, standIns }, committed));
   /** Nothing is shown of a text that is still to be scanned, so it cannot be copied before it is masked */
   const current = $derived(source === scanned);
   const segs = $derived(current ? segments(scanned, spans, draft.spans) : []);
@@ -119,7 +116,8 @@
   /** What screen readers hear after an action that only changes a button for a moment */
   let announcement = $state('');
   let resetButton: HTMLButtonElement | undefined = $state();
-  let conflict = $state(false);
+  /** Why the copied text could not be restored later: its placeholders are not in the mapping, or not the same */
+  let conflict = $state('');
 
   /** A later answer never takes a model state back to loading */
   function setModel(next: ModelState) {
@@ -174,7 +172,7 @@
     document.getSelection()?.removeAllRanges();
     picked = '';
     await store.setDictionary(withWord(dictionary, word)); // the change finds it in this text, too
-    announce(`‘${word}’도 가립니다. 설정의 항상 가릴 말에 넣었습니다.`);
+    announce(SHARED.alwaysAdded(word));
   }
 
   /** The found value that holds the masked text's one stop in the tab order */
@@ -194,9 +192,22 @@
     return masked;
   }
 
+  /** The background script did not answer, so what was asked for did not happen. Say so. */
+  function notStored(err: unknown) {
+    console.error(err);
+    conflict = PANEL.notStored;
+    step = 'masked'; // where the note is
+    announce(conflict);
+  }
+
   async function copyMasked() {
-    const masked = await commit();
-    conflict = false;
+    let masked: string;
+    try {
+      masked = await commit();
+    } catch (err) {
+      return notStored(err);
+    }
+    conflict = '';
     sent = await copy(masked, 'masked');
   }
 
@@ -204,15 +215,19 @@
   async function onManualCopy() {
     const shown = draft.masked;
     notCopied = '';
-    conflict = (await commit()) !== shown;
+    try {
+      conflict = (await commit()) !== shown ? copyConflict() : '';
+    } catch (err) {
+      notStored(err);
+    }
   }
 
   /** Closed, the step with the masked text still says that its note has a warning */
-  const toCheck = $derived(step !== 'masked' && (note.warn || conflict));
+  const toCheck = $derived(step !== 'masked' && (note.warn || !!conflict));
 
   /** The step whose text the browser would not copy: what was copied before is still on the clipboard */
   let notCopied = $state('');
-  const COPY_FAILED = '복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.';
+  const COPY_FAILED = SHARED.copyFailed;
 
   async function copy(text: string, which: 'masked' | 'restored'): Promise<boolean> {
     notCopied = '';
@@ -235,14 +250,16 @@
       }
     }
     copied = which;
+    void tick().then(() => cheer(main?.querySelector('.copied'), main?.querySelectorAll(which === 'masked' ? 'mark.on' : '.value')));
     setTimeout(() => (copied = ''), 1200);
-    announce(which === 'masked' ? '가린 글을 복사했습니다' : '되돌린 답변을 복사했습니다');
+    announce(which === 'masked' ? SHARED.maskedCopied : SHARED.restoredCopied);
     return true;
   }
 
   /** Save a copy of a file the AI made with the original values back, and say how that went */
   async function restoreFile(file: File) {
-    const r = await restoreAiFile(file, committed, draft.session);
+    // Before the first copy, with the draft mapping shown on screen, as in the answer box
+    const r = await restoreAiFile(file, committed.size > 0 ? committed : draft.session);
     if (r.file) saveFile(r.file);
     fileNote = { note: r.note, warn: r.warn };
     step = 'answer';
@@ -257,29 +274,142 @@
 
   /** Asking before all is cleared: answers that use the mapping could no longer be restored */
   let confirmingReset = $state(false);
+  /** The mapping could not be cleared: the question stays open and says so */
+  let resetFailed = $state(false);
 
-  /** Starts over, as on the web page: the text, the mapping and the answer all go */
-  async function reset() {
-    confirmingReset = false;
-    // The text first, so nothing is left to copy, which would put its values in the mapping again
+  /** Clears all but the mapping. A new piece of state that shows any of the text goes here too. */
+  function clearTexts() {
     overrides.clear();
     setSource('');
     scanned = '';
     spans = [];
     answer = '';
     fileNote = null;
-    conflict = false;
+    conflict = '';
     sent = false;
-    await ask({ type: 'reset' });
-    announce('글과 대응표를 지웠습니다');
+  }
+
+  /** What starting over took away, held for a moment so it can be brought back, until something new comes in */
+  let gone: { mapping: ReturnType<MaskSession['toMapping']>; source: string; answer: string; overrides: [string, boolean][] } | null = $state.raw(null);
+  $effect(() => {
+    if (!gone) return;
+    if (source || answer) return void (gone = null);
+    const timer = setTimeout(() => (gone = null), BRING_BACK_MS);
+    return () => clearTimeout(timer);
+  });
+
+  async function bringBack() {
+    if (!gone) return;
+    const was = gone;
+    gone = null;
+    for (const [key, on] of was.overrides) overrides.set(key, on);
+    setSource(was.source);
+    answer = was.answer;
+    let back = true;
+    try {
+      // Beside what an AI site may have added since
+      back = (await ask({ type: 'adopt', mapping: was.mapping, replace: false })).clashes === 0;
+    } catch (err) {
+      console.error(err);
+      back = false;
+    }
+    if (!back) lockNote = PANEL.notBroughtBack;
+    announce(back ? SHARED.broughtBack : PANEL.notBroughtBack);
+    await go(back && was.source ? 'masked' : 'mapping');
+  }
+
+  /** Starts over, as on the web page: the text, the mapping and the answer all go */
+  async function reset() {
+    resetFailed = false;
+    // A mapping file being opened is not taken in after this
+    if (locking && locking.do !== 'save') {
+      locking = null;
+      lockPassword = lockError = '';
+    }
+    const fall = drop(main?.querySelectorAll('.tile') ?? []);
+    const was = { mapping: committed.toMapping(), source, answer, overrides: [...overrides] };
+    // The text first, so nothing is left to copy, which would put its values in the mapping again
+    clearTexts();
+    try {
+      await ask({ type: 'reset' });
+    } catch (err) {
+      console.error(err);
+      resetFailed = true;
+      return;
+    }
+    confirmingReset = false;
+    fall();
+    gone = was;
+    announce(SHARED.cleared);
     await go('source');
   }
 
   /** The question took focus, so it goes back to the button that asked it */
   async function cancelReset() {
-    confirmingReset = false;
+    confirmingReset = resetFailed = false;
     await tick();
     resetButton?.focus();
+  }
+
+  /** The mapping saved to a file locked with a password, and taken back (#60) */
+  let locking: lockFile.LockAsk | null = $state.raw(null);
+  let lockPassword = $state('');
+  let lockAgain = $state('');
+  let lockError = $state('');
+  let lockBusy = $state(false);
+  let lockNote = $state('');
+  let lockPicker: HTMLInputElement | undefined = $state();
+  let importButton: HTMLButtonElement | undefined = $state();
+
+  function askLock(next: lockFile.LockAsk) {
+    locking = next;
+    lockPassword = lockAgain = lockError = lockNote = '';
+  }
+
+  async function closeLock(note = '') {
+    locking = null;
+    lockPassword = lockAgain = '';
+    lockNote = note;
+    if (note) announce(note);
+    await tick();
+    importButton?.focus();
+  }
+
+  async function pickLocked(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const r = await lockFile.picked(file);
+    if ('note' in r) lockNote = r.note;
+    else askLock(r.ask);
+  }
+
+  async function submitLock(e: SubmitEvent) {
+    e.preventDefault();
+    if (!locking || lockBusy) return;
+    lockBusy = true;
+    const asked = locking;
+    try {
+      const r = await lockFile.answer(asked, lockPassword, lockAgain, {
+        mapping: () => committed.toMapping(),
+        stopped: () => locking !== asked,
+        adopt: (mapping, replace) => ask({ type: 'adopt', mapping, replace }),
+        save: (name, text) => saveFile({ name, type: 'application/json', bytes: new TextEncoder().encode(text) }),
+      });
+      if (!r || locking !== asked) return;
+      if ('error' in r) lockError = r.error;
+      else if ('next' in r) askLock(r.next);
+      else {
+        // Starting over with the file also clears the text, as 새로 시작 does
+        if (asked.do === 'replace') clearTexts();
+        await closeLock(r.done);
+      }
+    } catch (err) {
+      console.error(err);
+      if (locking === asked) lockError = PANEL.notTakenIn;
+    } finally {
+      lockBusy = false;
+    }
   }
 
   /** What the settings mask, said under the source text, so a changed setting is not out of sight */
@@ -309,12 +439,13 @@
   let choiceLoads = 0;
   async function loadChoices() {
     const id = ++choiceLoads;
-    const [words, types, restore, off, partly] = await Promise.all([
+    const [words, types, restore, off, partly, madeUp] = await Promise.all([
       store.getDictionary(),
       store.getEnabledTypes(),
       store.getSwitch('autoRestore'),
       store.getOffSites(),
       store.getPartialTypes(),
+      store.getSwitch('standIns'),
     ]);
     if (id !== choiceLoads) return; // a later load has started
     autoRestore = restore;
@@ -328,10 +459,13 @@
     enabled.add('CUSTOM');
     partial.clear();
     for (const t of partly) partial.add(t);
+    standIns = madeUp;
     if (wordsChanged && source.trim()) onEdit();
   }
 
   onMount(() => {
+    reopenInLanguage(() => (source.trim() !== '' && source !== PANEL.example) || answer.trim() !== '');
+    linkTwins();
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as ModelStatus | null)?.type !== 'model-status') return;
       modelState = (msg as ModelStatus).model;
@@ -381,16 +515,16 @@
     href="https://github.com/Timu-code/hahoe"
     target="_blank"
     rel="noreferrer"
-    aria-label="GitHub에서 소스 코드 보기"
-    title="GitHub에서 소스 코드 보기"
+    aria-label={PANEL.sourceCode}
+    title={PANEL.sourceCode}
     ><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg></a
   >
   <ThemeButton />
   <button
     type="button"
-    class="icon-button"
-    aria-label="설정"
-    title="설정"
+    class="icon-button gear"
+    aria-label={SHARED.settings}
+    title={SHARED.settings}
     aria-expanded={settingsOpen}
     aria-controls="settings"
     bind:this={gearButton}
@@ -412,35 +546,35 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <section id="settings" class="settings-view" aria-labelledby="h-settings" onkeydown={(e) => e.key === 'Escape' && closeSettings()}>
     <div class="settings-head">
-      <button type="button" class="icon-button" aria-label="돌아가기" title="돌아가기" onclick={closeSettings}
+      <button type="button" class="icon-button" aria-label={PANEL.back} title={PANEL.back} onclick={closeSettings}
         ><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"
           ><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg
         ></button
       >
-      <h2 id="h-settings" tabindex="-1">설정</h2>
+      <h2 id="h-settings" tabindex="-1">{SHARED.settings}</h2>
     </div>
     <Settings level={3} />
     <footer>
       <p>
-        <strong>입력한 글은 어디에도 보내지 않습니다</strong>
-        모든 처리는 이&nbsp;브라우저 안에서 합니다.
+        <strong>{PANEL.nothingSent}</strong>
+        {PANEL.nothingSentWhy}
       </p>
       <p>
-        <strong>따로 내려받는 것이 없습니다</strong>
-        탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일이 확장 안에 들어 있습니다.
+        <strong>{PANEL.downloads}</strong>
+        {PANEL.downloadsWhy}
       </p>
       <p>
-        <strong>그림과 PDF는 가리지 않습니다</strong>
-        AI 사이트에 올리는 DOCX, HWPX, 텍스트 파일은 가리지만, 그림이나 PDF 같은 파일은 그대로 올라갑니다.
+        <strong>{PANEL.filesToo}</strong>
+        {PANEL.filesTooWhy}
       </p>
       <p>
-        <strong>모든 개인정보를 찾는다고 보장하지 않습니다</strong>
-        보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.
+        <strong>{PANEL.noPromise}</strong>
+        {PANEL.noPromiseWhy}
       </p>
       <p class="colophon">
-        <a href="https://timu-code.github.io/hahoe/privacy.html" target="_blank" rel="noreferrer">개인정보처리방침</a>
-        <a href="/third-party-notices.txt" target="_blank">제3자 라이선스</a>
-        <a href="https://github.com/Timu-code/hahoe/issues/new/choose" target="_blank" rel="noreferrer">문제 알리기</a>
+        <a href="https://timu-code.github.io/hahoe/privacy.html" target="_blank" rel="noreferrer">{PANEL.privacy}</a>
+        <a href="/third-party-notices.txt" target="_blank">{PANEL.licenses}</a>
+        <a href="https://github.com/Timu-code/hahoe/issues/new/choose" target="_blank" rel="noreferrer">{PANEL.report}</a>
       </p>
     </footer>
   </section>
@@ -449,11 +583,15 @@
 <main class="steps" hidden={settingsOpen} bind:this={main}>
   <section class="step" data-open={step === 'source' || undefined} aria-labelledby="h-source">
     <div class="step-head">
-      {@render title('source', '원문', 1)}
+      {@render title('source', PANEL.source, 1)}
       {#if step === 'source'}
         <div class="actions">
-          <button type="button" class="ghost" onclick={() => setSource(EXAMPLE)}>예시</button>
-          <button type="button" class="ghost" disabled={!source} onclick={() => setSource('')}>지우기</button>
+          {#if gone}
+            <button type="button" class="ghost undo" onclick={() => void bringBack()}>{SHARED.bringBack}</button>
+          {:else}
+            <button type="button" class="ghost" onclick={() => setSource(PANEL.example)}>{SHARED.example}</button>
+            <button type="button" class="ghost" disabled={!source} onclick={() => setSource('')}>{PANEL.clear}</button>
+          {/if}
         </div>
       {/if}
     </div>
@@ -470,37 +608,38 @@
         }}
         aria-labelledby="h-source"
         spellcheck="false"
-        placeholder="AI에게 보낼 글을 붙여넣으세요"
+        placeholder={PANEL.pasteSource}
       ></textarea>
       <div class="step-foot">
         <p class="choices">
-          {wordCount ? `${typesOn}종류와 항상 가릴 말 ${wordCount}개를 가립니다.` : `${typesOn}종류를 가립니다.`}
-          <button type="button" class="link" onclick={() => openSettings('settings-types')}>바꾸기</button>
+          {wordCount ? PANEL.typesAndWords(typesOn, wordCount) : PANEL.types(typesOn)}
+          <button type="button" class="link" onclick={() => openSettings('settings-types')}>{PANEL.change}</button>
         </p>
-        <button type="button" class="primary" disabled={!source.trim()} onclick={() => void go('masked')}>가리기</button>
+        <button type="button" class="primary" disabled={!source.trim()} onclick={() => void go('masked')}>{PANEL.mask}</button>
       </div>
     </div>
   </section>
 
   <section class="step ai" data-open={step === 'masked' || undefined} aria-labelledby="h-masked">
     <div class="step-head">
-      {@render title('masked', '가린 글', 2)}
+      {@render title('masked', PANEL.masked, 2)}
       <!-- Closed, the step still says that its note has a warning -->
       <span class="count" id="count-masked" aria-live="polite" data-warn={toCheck || undefined}
-        >{toCheck ? '확인 필요' : segs.length && spans.length ? `${spans.length}곳 중 ${draft.spans.length}곳 가림` : ''}</span
+        >{toCheck ? PANEL.toCheck : segs.length && spans.length ? SHARED.maskedOf(spans.length, draft.spans.length) : ''}</span
       >
       <button
         type="button"
-        class={step === 'masked' && !sent ? 'primary' : 'soft'}
+        class={[step === 'masked' && !sent ? 'primary' : 'soft', { copied: copied === 'masked' }]}
         aria-describedby="h-masked count-masked"
         disabled={scanning || failed || !draft.masked}
-        onclick={() => void copyMasked()}>{copied === 'masked' ? '복사됨' : '복사'}</button
+        onclick={() => void copyMasked()}>{copied === 'masked' ? SHARED.copied : SHARED.copy}</button
       >
     </div>
     <div class="step-body" id="step-masked" tabindex="-1" hidden={step !== 'masked'}>
       <!-- One line on purpose: the view keeps white space, so template indentation would show -->
-      <div class="view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={() => void onManualCopy()}>{#if segs.length === 0}<span class="placeholder">{source.trim() ? (failed ? '' : '찾는 중입니다') : '원문을 넣으면 가린 글이 여기에 나옵니다'}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
+      <div class="view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={() => void onManualCopy()}>{#if segs.length === 0}<span class="placeholder">{source.trim() ? (failed ? '' : PANEL.finding) : PANEL.maskedEmpty}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
             class={seg.on ? 'on' : 'off'}
+            data-twin={scanned.slice(s.start, s.end)}
             role="button"
             tabindex={seg.span === roving ? 0 : -1}
             aria-pressed={seg.on}
@@ -518,56 +657,79 @@
                 e.preventDefault();
                 next.focus();
               }
-            }}>{#if seg.on}<i>{seg.text.slice(0, 1)}</i>{seg.text.slice(1, -1)}<i>{seg.text.slice(-1)}</i>{:else}{seg.text}{/if}</mark
+            }}>{#if seg.on && seg.text.startsWith('[')}<i>{seg.text.slice(0, 1)}</i>{seg.text.slice(1, -1)}<i>{seg.text.slice(-1)}</i>{:else}{seg.text}{/if}</mark
           >{/if}{/each}</div>
-      <p class="note" data-warn={note.warn || conflict || notCopied === 'masked'}>{notCopied === 'masked' ? `${COPY_FAILED} ` : ''}{conflict ? COPY_CONFLICT : notCopied === 'masked' && !note.warn ? '' : note.text}</p>
+      <p class="note" data-warn={note.warn || !!conflict || notCopied === 'masked'}>{notCopied === 'masked' ? `${COPY_FAILED} ` : ''}{conflict ? conflict : notCopied === 'masked' && !note.warn ? '' : note.text}</p>
       {#if spans.length}
-        <p class="hint" id="preview-hint"><span class="hint-pointer">누르면 가리기를 끄거나 켭니다. 놓친 말은 선택해 더합니다.</span><span class="hint-keys">Enter로 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</span></p>
+        <p class="hint" id="preview-hint"><span class="hint-pointer">{PANEL.clickHint}</span><span class="hint-keys">{PANEL.keysHint}</span></p>
       {/if}
       <div class="step-foot">
         <!-- Pressing the button must not clear the selection before the click -->
-        {#if picked}<button type="button" class="add" onpointerdown={(e) => e.preventDefault()} onclick={() => void addWord()}>‘{picked}’ 항상 가리기</button>{/if}
-        <button type="button" class={sent ? 'primary next' : 'ghost next'} onclick={() => void go('answer')}>AI 답변 넣기</button>
+        {#if picked}<button type="button" class="add" onpointerdown={(e) => e.preventDefault()} onclick={() => void addWord()}>{SHARED.alwaysMask(picked)}</button>{/if}
+        <button type="button" class={sent ? 'primary next' : 'ghost next'} onclick={() => void go('answer')}>{PANEL.toAnswer}</button>
       </div>
     </div>
   </section>
 
   <section class="step mapping" data-open={step === 'mapping' || undefined} aria-labelledby="h-mapping">
     <div class="step-head">
-      {@render title('mapping', '대응표')}
-      {#if committed.size > 0}{#key committed.size}<span class="badge" class:more={grew}>{committed.size}<span class="sr-only">개</span></span>{/key}{/if}
+      {@render title('mapping', SHARED.mapping)}
+      {#if committed.size > 0}{#key committed.size}<span class="badge" class:more={grew}>{committed.size}<span class="sr-only">{PANEL.countUnit}</span></span>{/key}{/if}
       {#if step === 'mapping'}
         <button
           type="button"
           class="ghost"
           bind:this={resetButton}
           onclick={() => (confirmingReset = true)}
-          disabled={confirmingReset || !(committed.size > 0 || source || answer || fileNote)}>새로 시작</button
+          disabled={confirmingReset || !(committed.size > 0 || source || answer || fileNote)}>{PANEL.startOver}</button
         >
       {/if}
     </div>
     <div class="step-body" id="step-mapping" tabindex="-1" hidden={step !== 'mapping'}>
       {#if confirmingReset}
         <div class="confirm" role="alert">
-          <p>글과 대응표를 지우고 새로 시작할까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
+          <p>{resetFailed ? PANEL.notCleared : PANEL.askStartOver}</p>
           <div class="actions">
-            <button type="button" class="danger" onclick={() => void reset()}>지우기</button>
-            <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>취소</button>
+            <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>{SHARED.cancel}</button>
+            <button type="button" class="danger" onclick={() => void reset()}>{PANEL.clear}</button>
           </div>
         </div>
       {/if}
+      {#if locking}
+        <form class="confirm lock" onsubmit={(e) => void submitLock(e)} onkeydown={(e) => e.key === 'Escape' && !lockBusy && void closeLock()}>
+          <p>{lockFile.lockText(locking)}</p>
+          {#if locking.do !== 'replace'}
+            <label for="lock-password">{PANEL.password}</label>
+            <input type="password" id="lock-password" bind:value={lockPassword} autocomplete={locking.do === 'save' ? 'new-password' : 'current-password'} {@attach (el) => el.focus()} />
+            {#if locking.do === 'save'}
+              <label for="lock-again">{PANEL.passwordAgain}</label>
+              <input type="password" id="lock-again" bind:value={lockAgain} autocomplete="new-password" />
+            {/if}
+          {/if}
+          {#if lockError}<p class="lock-error" role="alert">{lockError}</p>{/if}
+          <div class="actions">
+            <button type="button" class="ghost" disabled={lockBusy} onclick={() => void closeLock()}>{SHARED.cancel}</button>
+            <button type="submit" class={locking.do === 'replace' ? 'danger' : 'primary'} disabled={lockBusy}>{lockFile.lockButton(locking)}</button>
+          </div>
+        </form>
+      {/if}
       {#if committed.size > 0}
         <ul class="shelf">
-          {#each committed.entries as e (e.tag)}
+          {#each mappingRows(committed, standIns) as e (e.tag)}
             <li class="tile"><span>{e.original}</span> <small>{e.tag}</small></li>
           {/each}
         </ul>
       {:else}
-        <p class="note">아직 없습니다. 가린 글을 복사하거나 AI 사이트에 붙여넣으면 여기에 쌓입니다.</p>
+        <p class="note">{PANEL.mappingEmpty}</p>
       {/if}
+      <div class="lock-actions">
+        <button type="button" class="ghost" title={committed.size === 0 ? SHARED.nothingToSave : undefined} disabled={committed.size === 0 || !!locking} onclick={() => askLock({ do: 'save' })}>{PANEL.exportFile}</button>
+        <button type="button" class="ghost" bind:this={importButton} disabled={!!locking} onclick={() => ((lockNote = ''), lockPicker?.click())}>{PANEL.importFile}</button>
+        <input type="file" accept=".json,application/json" hidden aria-label={PANEL.pickMapping} bind:this={lockPicker} onchange={(e) => void pickLocked(e.currentTarget)} />
+        <p class="note" aria-live="polite">{lockNote}</p>
+      </div>
       <p class="hint">
-        이&nbsp;브라우저의 메모리에만 있습니다. 브라우저를 닫거나 Hahoe가 업데이트되면 사라지니, 받은 답변은 그&nbsp;전에
-        되돌려 두세요.
+        {PANEL.mappingHint}
       </p>
     </div>
   </section>
@@ -576,7 +738,7 @@
   <section
     class="step ai"
     data-open={step === 'answer' || undefined}
-    data-drop={dropping || undefined}
+    data-drop={dropping ? SHARED.dropHere : undefined}
     aria-labelledby="h-answer"
     ondragover={(e) => {
       if (!e.dataTransfer?.types.includes('Files')) return;
@@ -595,13 +757,13 @@
     }}
   >
     <div class="step-head">
-      {@render title('answer', 'AI 답변', 3)}
+      {@render title('answer', SHARED.aiAnswer, 3)}
       {#if step === 'answer'}
         <button
           type="button"
           class="ghost"
-          title="AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다."
-          onclick={() => restoreInput?.click()}>파일 되돌리기</button
+          title={PANEL.restoreFileTip}
+          onclick={() => restoreInput?.click()}>{PANEL.restoreFile}</button
         >
       {/if}
       <input
@@ -622,7 +784,7 @@
         autocomplete="off"
         aria-labelledby="h-answer"
         spellcheck="false"
-        placeholder="AI 답변을 붙여넣으세요"
+        placeholder={PANEL.pasteAnswer}
         onbeforeinput={onBeforeInput}
         oninput={() => {
           fileNote = null;
@@ -634,31 +796,31 @@
       {#if fileNote}<p class="note" data-warn={fileNote.warn}>{fileNote.note}</p>{/if}
       <p class="hint">
         {restoringOn.length
-          ? `${restoringOn.join(', ')}에서 복사하면 저절로 되돌아갑니다. 다른 곳의 답변만 여기에 넣으세요.`
-          : '복사할 때 되돌리기가 꺼져 있습니다. AI 답변을 여기에 붙여넣으세요.'}
+          ? PANEL.restoresItself(restoringOn.join(', '))
+          : PANEL.restoreOff}
       </p>
       <div class="step-foot">
-        <button type="button" class="primary next" disabled={!answer.trim()} onclick={() => void go('restored')}>되돌리기</button>
+        <button type="button" class="primary next" disabled={!answer.trim()} onclick={() => void go('restored')}>{PANEL.restore}</button>
       </div>
     </div>
   </section>
 
   <section class="step" data-open={step === 'restored' || undefined} aria-labelledby="h-restored">
     <div class="step-head">
-      {@render title('restored', '되돌린 답변', 4)}
+      {@render title('restored', SHARED.restoredAnswer, 4)}
       <span class="count" id="count-restored" aria-live="polite" data-warn={restored.warn || undefined}
-        >{restored.count ? `${restored.warn ? '일부 남음, ' : ''}${restored.count}곳 되돌림` : restored.warn ? '되돌리지 못함' : ''}</span
+        >{restored.count ? PANEL.restoredCount(restored.count, restored.warn) : restored.warn ? PANEL.notRestored : ''}</span
       >
       <button
         type="button"
-        class={step === 'restored' ? 'primary' : 'soft'}
+        class={[step === 'restored' ? 'primary' : 'soft', { copied: copied === 'restored' }]}
         aria-describedby="h-restored count-restored"
         disabled={!restored.text}
-        onclick={() => void copy(restored.text, 'restored')}>{copied === 'restored' ? '복사됨' : '복사'}</button
+        onclick={() => void copy(restored.text, 'restored')}>{copied === 'restored' ? SHARED.copied : SHARED.copy}</button
       >
     </div>
     <div class="step-body" id="step-restored" tabindex="-1" hidden={step !== 'restored'}>
-      <div class="view" role="group" aria-labelledby="h-restored">{#if !answer}<span class="placeholder">AI 답변을 넣으면 원래 값으로 되돌린 글이 여기에 나옵니다</span>{/if}{#each restored.parts as part, i (i)}{#if part.value === undefined}{part.text}{:else}<span class="value">{part.value}</span>{#if part.text !== part.value}<u>{part.text.slice(part.value.length)}</u>{/if}{/if}{/each}</div>
+      <div class="view" role="group" aria-labelledby="h-restored">{#if !answer}<span class="placeholder">{PANEL.restoredEmpty}</span>{/if}{#each restored.parts as part, i (i)}{#if part.value === undefined}{part.text}{:else}<span class="value" data-twin={part.value}>{part.value}</span>{#if part.text !== part.value}<u>{part.text.slice(part.value.length)}</u>{/if}{/if}{/each}</div>
       <p class="note" data-warn={restored.warn || notCopied === 'restored'}>{notCopied === 'restored' ? `${COPY_FAILED} ` : ''}{restored.note}</p>
       <div class="step-foot">
         <button
@@ -670,7 +832,7 @@
             fileNote = null;
             notCopied = '';
             void go('answer');
-          }}>새 답변</button
+          }}>{PANEL.newAnswer}</button
         >
       </div>
     </div>
@@ -692,7 +854,7 @@
     </p>
     <p class="status-tip" id="status-tip" role="tooltip">{status.detail}</p>
   </div>
-  <p>글은 이&nbsp;브라우저에만 있습니다</p>
+  <p>{PANEL.stays}</p>
 </div>
 
 <svelte:document

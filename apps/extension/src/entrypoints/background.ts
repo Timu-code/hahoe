@@ -5,17 +5,19 @@
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type Span } from '@hahoe/core';
-import { ko } from '@hahoe/ko';
-import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type Request, type Requests } from '../lib/messages';
+import { PACK } from '../../../web/src/language';
+import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type PagesAnswer, type Request, type Requests } from '../lib/messages';
+import { followLanguage, languageReady } from '../lib/language';
 import { markRanges } from '../lib/marks';
 import { SITES } from '../lib/sites';
 import * as store from '../lib/store';
 
 const OFFSCREEN = 'offscreen.html';
-/** Where WXT puts src/entrypoints/ai.content.ts and ai-clipboard.content.ts. PublicPath fails the type check if they move. */
+/** Where WXT puts src/entrypoints/ai.content.ts, and the two that run in the page's own world. PublicPath fails the type check if they move. */
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
-const CLIPBOARD_SCRIPT = '/content-scripts/ai-clipboard.js' satisfies PublicPath;
-const KINDS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'detect', 'paste', 'check', 'restore', 'commit', 'reset']);
+const PAGE_SCRIPTS = ['/content-scripts/ai-clipboard.js', '/content-scripts/ai-files.js'] satisfies PublicPath[];
+/** Every kind of request, as a record so that the type check misses none */
+const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, paste: 0, check: 0, restore: 0, standIns: 0, commit: 0, reset: 0, pages: 0, adopt: 0 } satisfies Record<keyof Requests, 0>));
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -47,7 +49,7 @@ async function ensureOffscreen(): Promise<void> {
     .createDocument({
       url,
       reasons: ['WORKERS'],
-      justification: 'Runs the personal data detection model in a worker for the side panel and for pasting on AI sites.',
+      justification: 'Runs the personal data detection model in a worker for the side panel and for pasting on AI sites, and reads uploaded pictures and PDFs.',
     })
     .finally(() => (creating = null));
   await creating;
@@ -115,11 +117,12 @@ function commit(text: string, spans: readonly Span[], until = Infinity): Promise
 }
 
 async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
+  await languageReady;
   switch (req.type) {
     case 'warmup':
       return viaOffscreen<Requests['warmup']['res']>({ target: 'offscreen', type: 'status' });
-    case 'detect':
-      return viaOffscreen<Requests['detect']['res']>({
+    case 'detect': {
+      const r = await viaOffscreen<Requests['detect']['res']>({
         target: 'offscreen',
         type: 'detect',
         text: req.text,
@@ -127,6 +130,8 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         channel: `panel:${req.channel}`,
         waitForModel: false,
       });
+      return { ...r, spans: r.spans && (await store.getMapping()).notOwn(req.text, r.spans) };
+    }
     case 'paste': {
       const [dictionary, types] = await Promise.all([store.getDictionary(), store.getEnabledTypes()]);
       const found = await viaOffscreen<Requests['detect']['res']>({
@@ -138,7 +143,7 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         channel: `paste:${crypto.randomUUID()}`,
         waitForModel: true,
       });
-      const spans = (found.spans ?? []).filter((s) => types.has(s.type));
+      const spans = (await store.getMapping()).notOwn(req.text, found.spans ?? []).filter((s) => types.has(s.type));
       return { ...(await commit(req.text, spans, req.until)), count: spans.length, model: found.model };
     }
     case 'check': {
@@ -154,9 +159,15 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
       if (!found.spans) return found;
       // What was masked before is in the text as placeholders, which are not personal data
       const held = findPlaceholders(req.text);
-      const spans = found.spans.filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
+      const spans = (await store.getMapping()).notOwn(req.text, found.spans).filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
       return { spans, model: found.model };
     }
+    case 'standIns': {
+      const { entries } = await store.getMapping();
+      return { entries: entries.flatMap(({ type, shown }) => (shown ? [{ type, original: shown, shown }] : [])) };
+    }
+    case 'pages':
+      return viaOffscreen<PagesAnswer>({ target: 'offscreen', type: 'pages', id: req.id, step: req.step });
     case 'restore': {
       const session = await store.getMapping();
       const r = restore(req.text, session);
@@ -168,17 +179,30 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
     case 'commit':
       return { masked: (await commit(req.text, req.spans)).masked };
     case 'reset':
-      await serial(() => store.setMapping(new MaskSession(ko)));
+      await serial(() => store.setMapping(new MaskSession(PACK)));
       return {};
+    case 'adopt':
+      return serial(async () => {
+        if (req.replace) {
+          const session = MaskSession.fromMapping(PACK, req.mapping);
+          await store.setMapping(session);
+          return { added: session.size, clashes: 0 };
+        }
+        const session = await store.getMapping();
+        const r = session.adopt(req.mapping);
+        // Nothing added can still be made-up names for values that are here
+        if (r.clashes === 0) await store.setMapping(session);
+        return r;
+      });
   }
 }
 
 /**
  * Add the paste script to an AI site tab that has no live copy of it. Chrome only adds content
  * scripts to pages loaded after the extension was installed, enabled or updated, so without this a
- * paste in a tab that was already open would go through unmasked. Added this late, after the page's
- * own scripts, the paste script cannot mask safely, so the flag makes it block pastes and ask for
- * the tab to be reloaded (see ai.content.ts).
+ * paste or file in a tab that was already open would go through unmasked. Added this late, after the
+ * page's own scripts, the paste script cannot mask safely, so the flag makes it block pastes and
+ * uploads and ask for the tab to be reloaded (see ai.content.ts).
  */
 async function coverTab(tabId: number): Promise<void> {
   const live = await browser.tabs.sendMessage(tabId, { type: PING }, { frameId: 0 }).then(
@@ -194,7 +218,7 @@ async function coverTab(tabId: number): Promise<void> {
       },
     });
     await browser.scripting.executeScript({ target: { tabId }, files: [PASTE_SCRIPT] });
-    await browser.scripting.executeScript({ target: { tabId }, world: 'MAIN', files: [CLIPBOARD_SCRIPT] });
+    await browser.scripting.executeScript({ target: { tabId }, world: 'MAIN', files: PAGE_SCRIPTS });
   } catch (err) {
     console.warn(`Could not add the paste script to tab ${tabId}`, err);
   }
@@ -202,7 +226,7 @@ async function coverTab(tabId: number): Promise<void> {
 
 const SITE_URLS = SITES.flatMap((s) => s.matches);
 
-/** Whether the tab finished loading within about 30 seconds */
+/** Waits until the tab finished loading, 30 seconds at most. False if the tab is gone. */
 async function loaded(tabId: number): Promise<boolean> {
   for (let i = 0; i < 60; i++) {
     const tab = await browser.tabs.get(tabId).catch(() => null);
@@ -210,7 +234,7 @@ async function loaded(tabId: number): Promise<boolean> {
     if (tab.status === 'complete') return true;
     await new Promise((r) => setTimeout(r, 500));
   }
-  return false;
+  return true;
 }
 
 /**
@@ -237,6 +261,7 @@ function allowed(req: Request, sender: Browser.runtime.MessageSender): boolean {
 }
 
 export default defineBackground(() => {
+  followLanguage();
   // The toolbar button opens the side panel instead of a popup
   void browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   // Say what text Hahoe handles and where it stays, once, on install (not on updates)

@@ -3,6 +3,7 @@ import type { BrowserContext } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import {
   box,
+  cacheOcrModels,
   clickInPreview,
   drop,
   expect,
@@ -13,6 +14,7 @@ import {
   previewText,
   received,
   sayIdleFromOffscreen,
+  scriptReady,
   seen,
   serveSites,
   openStep,
@@ -27,10 +29,6 @@ const ORIGINALS = ['이서연', '홍길동', '010-1234-5678', 'gildong.hong@exam
 
 /** The part of the extension API these tests call in the panel page and the background script */
 declare const chrome: {
-  tabs: {
-    query(q: { url: string }): Promise<{ id?: number }[]>;
-    sendMessage(tabId: number, msg: unknown): Promise<unknown>;
-  };
   runtime: {
     getContexts(filter: { contextTypes: string[] }): Promise<{ documentUrl?: string }[]>;
     sendMessage(msg: unknown): Promise<unknown>;
@@ -109,7 +107,8 @@ test('masks a paste that carries only rich text', async ({ page }) => {
   for (const value of ['홍길동', '010-1234-5678']) expect(pasted).not.toContain(value);
 });
 
-test('says that files it cannot read go to the site as they are', async ({ page }) => {
+test('reads a pasted picture, and lets one without personal data through', async ({ page, context, extensionId }) => {
+  await cacheOcrModels(context, extensionId);
   await page.goto(SITES[0]!.home);
   // An image pasted from the clipboard
   await page.evaluate(async () => {
@@ -120,7 +119,7 @@ test('says that files it cannot read go to the site as they are', async ({ page 
   });
   await page.click('#editor');
   await page.keyboard.press('ControlOrMeta+V');
-  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: image.png');
+  await expect.poll(() => toastText(page), { timeout: 30_000 }).toContain('파일에서 가릴 개인정보를 찾지 못했습니다.');
 
   // Text that comes with an image, as from a spreadsheet, is masked and put in alone
   await page.reload();
@@ -178,6 +177,45 @@ test('stops text dropped outside the chat box where the site takes drops', async
   const [got] = await received(page, 1);
   expect(got!.name).toBe('customer (가림).txt');
   expect(await seen(page)).toHaveLength(1);
+});
+
+test('leaves what is dragged from the page itself to it, and masks what comes from outside after a drag without an end', async ({ page }, testInfo) => {
+  const file = testInfo.outputPath('customer.txt');
+  await writeFile(file, '연락처 010-1234-5678');
+  /** Drags a row of the page onto a button of it */
+  const dragRow = async (meanwhile: 'nothing' | 'cancelled' | 'removed') => {
+    await page.goto(SITES[2]!.home);
+    await page.evaluate((what) => {
+      (window as unknown as { takeStrayDrops: boolean }).takeStrayDrops = true;
+      const row = Object.assign(document.createElement('div'), { id: 'row', draggable: true, textContent: 'a chat' });
+      row.addEventListener('dragstart', (e) => {
+        e.dataTransfer!.setData('text/plain', 'a chat');
+        if (what === 'cancelled') e.preventDefault();
+        if (what === 'removed') setTimeout(() => row.remove());
+      });
+      document.body.prepend(row);
+    }, meanwhile);
+    const [from, to] = [(await page.locator('#row').boundingBox())!, (await page.locator('#copy-text').boundingBox())!];
+    await page.mouse.move(from.x + 5, from.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 5, to.y + 5, { steps: 5 });
+    await page.mouse.up();
+  };
+  await dragRow('nothing');
+  await expect.poll(() => seen(page)).toEqual(['a chat']);
+  expect(await toastText(page)).toBe('');
+
+  // Neither of these drags ends with a dragend the script could hear
+  for (const meanwhile of ['cancelled', 'removed'] as const) {
+    await dragRow(meanwhile);
+    await drop(page, '#copy-text', '', [file]);
+    const [got] = await received(page, 1);
+    expect(got!.name).toBe('customer (가림).txt');
+    await page.mouse.move(300, 300);
+    await drop(page, '#copy-text', '연락처 010-1234-5678');
+    await expect.poll(() => toastText(page)).toContain('입력란 위에 놓아 주세요');
+    expect((await seen(page)).join()).not.toContain('010-1234-5678');
+  }
 });
 
 test('masks a paste that the site moves into its chat box', async ({ page }) => {
@@ -311,11 +349,11 @@ test('keeps quiet after masking when done notices are off, but still warns', asy
   await page.waitForTimeout(500);
   expect(await toastText(page)).toBe('');
 
-  // One white pixel, which Hahoe cannot read
-  const file = testInfo.outputPath('dot.png');
-  await writeFile(file, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP4//8/AAX+Av4zEpUUAAAAAElFTkSuQmCC', 'base64'));
+  // One pixel in a format Hahoe does not read
+  const file = testInfo.outputPath('dot.gif');
+  await writeFile(file, Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'));
   await drop(page, '#editor', '', [file]);
-  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: dot.png');
+  await expect.poll(() => toastText(page)).toContain('가리지 못하는 파일은 그대로 올렸습니다: dot.gif');
 });
 
 test('shows a masked paste first when previews are on, and puts it in only on a yes', async ({ context, page, extensionId }) => {
@@ -367,20 +405,6 @@ test('blocks pastes in tabs open before an install or update until they are relo
     const page = await context.newPage();
     await page.goto(SITES[0]!.home);
 
-    /** Wait until a paste script answers in the site tab */
-    const scriptReady = async (extensionId: string) => {
-      const panel = await context.newPage();
-      await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
-      await expect
-        .poll(() =>
-          panel.evaluate(async () => {
-            const [tab] = await chrome.tabs.query({ url: 'https://chatgpt.com/*' });
-            return chrome.tabs.sendMessage(tab!.id!, { type: 'hahoe-ping' }).catch(() => false);
-          }),
-        )
-        .toBe(true);
-      await panel.close();
-    };
     const clear = () =>
       page.evaluate(() => {
         document.getElementById('editor')!.textContent = '';
@@ -402,28 +426,29 @@ test('blocks pastes in tabs open before an install or update until they are relo
       // Refused while dragging, so there was no drop event to read
       expect(await seen(page)).toEqual([]);
     };
-    const pasteIsMasked = async () => {
+    const pasteIsMasked = async (tag: string) => {
       await clear();
       await paste(page, '#editor', '연락처 010-1234-5678');
-      await expect(page.locator('#editor')).toHaveText('연락처 [전화1]');
-      expect(await seen(page)).toEqual(['연락처 [전화1]']);
+      await expect(page.locator('#editor')).toHaveText(`연락처 ${tag}`);
+      expect(await seen(page)).toEqual([`연락처 ${tag}`]);
     };
 
     // Installed with the tab already open: the background script adds the script late, after the
     // page's own paste listeners, so it blocks pastes until the tab is reloaded
-    await scriptReady(await install());
+    await scriptReady(context, await install());
     await pasteIsBlocked();
     await dropIsBlocked();
     await page.reload();
-    await pasteIsMasked();
+    await pasteIsMasked('[전화1]');
 
     // An update leaves the old script cut off from the extension. It is still first in line, so it
     // stops the paste, and the script added late stops keyboard pastes before that.
-    await scriptReady(await install());
+    await scriptReady(context, await install());
     await pasteIsBlocked();
     await dropIsBlocked();
     await page.reload();
-    await pasteIsMasked();
+    // The update cleared the mapping, but the numbers go on: an answer from before never gets a new value
+    await pasteIsMasked('[전화2]');
   } finally {
     await close();
   }

@@ -1,0 +1,538 @@
+/*
+ * What moves on the web page, in the Windows program and on the extension pages. It is playful on purpose:
+ * things spring, and what is pointed at is marked. Nothing waits for it, and nothing
+ * moves when the system asks for no motion. What script moves, such as a value going from the text to the
+ * mapping, is in apps/web/src/motion.ts.
+ */
+
+:root {
+  /* Past its end and back, as a spring. SPRING in motion.ts is the same. */
+  --spring: linear(0, 0.3 6%, 0.78 14%, 1.06 21%, 1.17 28%, 1.16 33%, 1.06 43%, 0.985 54%, 0.97 62%, 0.995 75%, 1.005 85%, 1);
+}
+
+.bracket {
+  display: inline-block;
+}
+
+/* A value and its placeholders, while the pointer or the keyboard is on one of them (linkTwins in marks.ts) */
+.twin[data-twin] {
+  --marked: var(--butter);
+
+  background-image: linear-gradient(var(--marked), var(--marked));
+  background-position: 50%;
+  background-repeat: no-repeat;
+  color: var(--butter-ink);
+}
+
+.twin[data-twin] i {
+  color: inherit;
+}
+
+/* Butter already: the marker is a step deeper */
+.twin[data-twin]:is(.tile, .value) {
+  --marked: color-mix(in srgb, var(--butter), var(--bracket) 55%);
+}
+
+/* A tick before 복사됨 */
+button.copied::before {
+  content: '';
+  display: inline-block;
+  width: 0.36em;
+  height: 0.68em;
+  margin: 0 0.5em 0.12em 0.1em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  vertical-align: middle;
+  transform: rotate(42deg);
+}
+
+/* Without motion everything shows how it ends */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Buttons give under a press and spring back. Those of the window are left as Windows has them. */
+  :is(button, .store, .icon-button):not(.window-bar *) {
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      box-shadow 0.15s,
+      transform 0.5s var(--spring);
+  }
+
+  :is(button:enabled, .store, a.icon-button):not(.window-bar *, .link-row, .jobs *):active {
+    transform: scale(0.92);
+    transition-duration: 0.15s, 0.15s, 0.15s, 0.08s;
+  }
+
+  /* Colour spreads over a button from where the pointer came in, and draws back to where it left (fillFrom in motion.ts) */
+  :where(button:is(.primary, .soft, .ghost, .add, .danger), .store) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  :is(button:is(.primary, .soft, .ghost, .add, .danger), .store)::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--stroke, var(--sky-deep));
+    clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+    transition: clip-path 0.35s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* One step on from the colour the button takes when pointed at */
+  button.primary,
+  .closing .store {
+    --stroke: color-mix(in srgb, var(--primary-hover), var(--ink) 45%);
+  }
+
+  button.soft,
+  .ai button.ghost {
+    --stroke: color-mix(in srgb, var(--sky-deep), var(--primary) 22%);
+  }
+
+  button.add,
+  .mapping button.ghost {
+    --stroke: color-mix(in srgb, var(--butter), var(--bracket) 25%);
+  }
+
+  /* Light words stand on it in the dark */
+  :root[data-theme='dark'] .mapping button.ghost {
+    --stroke: color-mix(in srgb, var(--cream), var(--bracket) 30%);
+  }
+
+  button.danger {
+    --stroke: color-mix(in srgb, var(--danger-hover), #000 22%);
+  }
+
+  @media (hover: hover) {
+    /* An animation, as a transition would start from where the last one ended */
+    :is(button:enabled, .store):hover::after {
+      clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+      animation: spill 0.5s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    :is(button:is(.primary, .soft, .ghost, .add, .danger):enabled, .store):hover:not(:active) {
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    /* A value is picked up a little */
+    button.tile:hover:not(:active) {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px var(--shade);
+    }
+
+    .names button:hover:not(:active) {
+      transform: translateY(-4px);
+    }
+
+    .wordmark:hover .bracket:first-of-type,
+    mark.on:hover i:first-child {
+      transform: translateX(-0.18em);
+    }
+
+    .wordmark:hover .bracket:not(:first-of-type),
+    mark.on:hover i:last-child {
+      transform: translateX(0.18em);
+    }
+
+    /* One word of the headline pulls the other along */
+    .intro h1:has(.pill:hover) .stays {
+      transform: rotate(-5deg) scale(1.06);
+    }
+
+    .intro h1:has(.pill:hover) .goes {
+      transform: rotate(4deg) scale(1.06);
+    }
+
+    .turn:hover svg {
+      transform: rotate(-30deg) scale(1.12);
+    }
+
+    /* The rays of the sun go on to the next place, so it ends as it began */
+    .turn[aria-pressed='true']:hover svg {
+      transform: rotate(90deg) scale(1.12);
+    }
+
+    .gear:hover svg {
+      transform: rotate(135deg) scale(1.08);
+    }
+
+    .sheet-close:hover svg {
+      transform: rotate(90deg);
+    }
+
+    a.icon-button:hover svg {
+      animation: wag 0.6s ease-in-out;
+    }
+
+    .install:hover svg,
+    .languages:hover svg:first-child {
+      animation: hop 0.5s ease-out;
+    }
+
+    .jobs li:not(.open) button:hover {
+      transform: translateX(10px);
+    }
+
+    .step-title[aria-expanded='false']:hover .step-n {
+      animation: hop 0.45s ease-out;
+    }
+
+    button:hover .knob:first-child {
+      d: path('M4 7h4M12 7h8M10 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z');
+    }
+
+    button:hover .knob:last-child {
+      d: path('M4 17h8M16 17h4M14 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z');
+    }
+  }
+
+  [data-twin] {
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s,
+      transform 0.5s var(--spring);
+  }
+
+  .twin[data-twin] {
+    animation: marker 0.35s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  .bracket,
+  mark i,
+  .icon-button svg {
+    transition: transform 0.5s var(--spring);
+  }
+
+  .knob {
+    transition: d 0.45s var(--spring);
+  }
+
+  /* Pressed, the other of the two icons turns in */
+  @starting-style {
+    .turn:hover svg {
+      opacity: 0;
+      transform: rotate(-180deg) scale(0.4);
+    }
+  }
+
+  button.copied {
+    animation: jump 0.5s var(--spring);
+  }
+
+  button.copied::before {
+    animation: draw 0.24s 0.04s ease-out backwards;
+  }
+
+  input[type='checkbox']:not([role='switch'], .switch *):checked {
+    animation: jump 0.4s var(--spring);
+  }
+
+  /* The model is ready: its light spreads once */
+  .status[data-state='ready']::before {
+    animation: spread 0.9s ease-out;
+  }
+
+  /* The headline shows what it says: the name is marked and stays, and what stands for it slides out from under it */
+  .intro .pill.stays {
+    position: relative;
+    z-index: 1;
+    animation: mark-up 0.45s 0.15s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+
+  .intro .pill.goes {
+    transform-origin: 0 50%;
+    animation: slide-out 0.7s 0.55s cubic-bezier(0.5, 0, 0.1, 1) backwards;
+  }
+
+  /* What was cleared can be brought back until the line has run out (BRING_BACK_MS in motion.ts) */
+  .undo::before {
+    content: '';
+    position: absolute;
+    right: 12px;
+    bottom: 3px;
+    left: 12px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--bracket);
+    transform-origin: left;
+    animation: run-out 10s linear forwards;
+  }
+
+  /* A file is held over the place that takes it */
+  [data-drop]::after {
+    animation: held-over 0.45s var(--spring);
+  }
+
+  /* A warning comes in from the side and stays lit for a moment */
+  :is(.note[data-warn='true'], .lock-error):not([hidden]) {
+    border-radius: 6px;
+    animation: heed 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  /* The answer is next */
+  .panel.next {
+    animation: beckon 1s ease-out;
+  }
+
+  .step-body {
+    animation: open-up 0.4s var(--spring);
+  }
+
+  /* A question drops in where it is asked, and a sheet over what it is about */
+  .confirm {
+    animation: open-up 0.45s var(--spring);
+  }
+
+  /* A list comes down from what opens it, whose arrow turns over */
+  select:open::picker(select) {
+    animation: open-up 0.4s var(--spring);
+  }
+
+  .languages:has(select:open) .opens {
+    transform: rotate(180deg);
+  }
+
+  select::picker-icon {
+    transition: transform 0.5s var(--spring);
+  }
+
+  select:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  dialog[open] {
+    animation: rise 0.5s var(--spring);
+  }
+
+  dialog[open]::backdrop {
+    animation: fade 0.2s;
+  }
+
+  /* Closed, it stays drawn until it has gone, and takes no clicks */
+  dialog,
+  dialog::backdrop {
+    transition:
+      display 0.18s allow-discrete,
+      overlay 0.18s allow-discrete,
+      opacity 0.18s,
+      transform 0.18s ease-in;
+  }
+
+  dialog:not([open]) {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    pointer-events: none;
+  }
+
+  dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+
+  /* The buttons of the window are in the open sheet, and stay where they are */
+  :root[data-desktop] dialog[open] {
+    animation: none;
+  }
+
+  :root[data-desktop] dialog[open] > :not(.window-bar) {
+    animation: rise 0.5s var(--spring);
+  }
+
+  :root[data-desktop] dialog:not([open]) {
+    transform: none;
+  }
+
+  /* The old screen fades into the new one (fadeOver in motion.ts) */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.25s;
+  }
+
+  /* What is under the tool comes up as the page is scrolled to it */
+  @supports (animation-timeline: view()) {
+    .scenes :is(h2, .big, .under, .names, .received, .said, .jobs, .stage, .tally),
+    .closing > *,
+    .for-windows > *,
+    .promises > p {
+      animation: arrive linear backwards;
+      animation-timeline: view();
+      /* Done early for what is tall, so it does not move while it is used */
+      animation-range: entry 0% entry min(80%, 240px);
+    }
+  }
+}
+
+@keyframes hop {
+  30% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+
+  60% {
+    transform: translateY(1px) rotate(2deg);
+  }
+
+  80% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes wag {
+  20%,
+  60% {
+    transform: rotate(-16deg);
+  }
+
+  40%,
+  80% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes jump {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+/* From the short end, around the corner and up. The box is turned, so its bottom left is where the tick starts. */
+@keyframes draw {
+  from {
+    clip-path: polygon(-20% 120%, -20% 120%, -20% 120%, -20% 120%);
+  }
+
+  40% {
+    clip-path: polygon(-20% 120%, -20% 70%, 120% 70%, 120% 120%);
+  }
+
+  to {
+    clip-path: polygon(-20% 120%, -20% -20%, 120% -20%, 120% 120%);
+  }
+}
+
+@keyframes spread {
+  from {
+    box-shadow: 0 0 0 0 var(--ok);
+  }
+
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+@keyframes pop-up {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes held-over {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+
+@keyframes heed {
+  from {
+    transform: translateX(-14px);
+    background-color: color-mix(in srgb, var(--warn) 30%, transparent);
+  }
+}
+
+@keyframes marker {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@keyframes spill {
+  from {
+    clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+  }
+}
+
+/* The name is there from the start; the marker goes over it */
+@keyframes mark-up {
+  from {
+    background: linear-gradient(var(--butter), var(--butter)) 0 0 / 0% 100% no-repeat transparent;
+    color: var(--ink);
+  }
+
+  to {
+    background: linear-gradient(var(--butter), var(--butter)) 0 0 / 100% 100% no-repeat transparent;
+  }
+}
+
+@keyframes slide-out {
+  /* Smaller than the name, so nothing of it shows before it moves */
+  from {
+    transform: translateY(-1.36em) scale(0.7, 0.8);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+}
+
+@keyframes beckon {
+  from {
+    box-shadow:
+      0 0 0 3px var(--butter),
+      0 0 0 3px var(--butter);
+  }
+
+  to {
+    box-shadow:
+      0 0 0 3px var(--butter),
+      0 0 0 24px transparent;
+  }
+}
+
+@keyframes open-up {
+  from {
+    transform: translateY(-14px) scale(0.97);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(36px) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: translateY(56px) scale(0.96);
+    opacity: 0;
+  }
+}

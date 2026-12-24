@@ -1,6 +1,8 @@
-export type { Detector, LanguagePack, Replacement, Source, Span } from './types';
+export type { Detector, LanguagePack, Replacement, Source, Span, StandIn, StandInFound, StandInGiver } from './types';
 export { detectAll, mergeSpans, spreadSpans } from './detect';
 export { createDictionaryDetector, createRuleDetector } from './rules';
 export type { DictionaryEntry, RuleSpec, Validator } from './rules';
-export { findPlaceholders, mask, MaskSession, placeholdersIn, restorations, restore } from './session';
+export { escapeRe, findPlaceholders, mask, MaskSession, placeholdersIn, restorations, restore } from './session';
+export { LOCKED_FORMAT, LockedFileError, lockMapping, MAX_LOCKED_BYTES, MIN_PASSWORD, readLocked, unlockMapping } from './locked';
+export type { LockedMapping } from './locked';
 export type { Entry, Mapping, MaskedSpan, MaskOptions, MaskResult, PlaceholderAt, Restoration, RestoreOptions, RestoreResult, TaggedEntry } from './session';

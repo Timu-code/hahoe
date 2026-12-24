@@ -10,12 +10,15 @@
  * This only holds when the script starts before the page's own scripts, which register paste
  * listeners of their own (ChatGPT has one on window). Chrome starts it that way in pages loaded after
  * the extension was installed. In a tab that was already open, the background script adds it late
- * (coverOpenTabs), and it then blocks pastes and asks for the tab to be reloaded.
+ * (coverOpenTabs), and it then blocks pastes and uploads and asks for the tab to be reloaded.
  */
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
-import { placeholdersIn } from '@hahoe/core';
+import { findPlaceholders } from '@hahoe/core';
+import { standInFinder } from '@hahoe/ko/stand-ins';
+import { SITE } from '@hahoe/texts';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
+import { followLanguage } from '../lib/language';
 import { ask, PING } from '../lib/messages';
 import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
 import { disconnectPicker, PICKER } from '../lib/picker';
@@ -24,7 +27,7 @@ import { preview, previewKeys } from '../lib/preview';
 import { checkSends } from '../lib/send-check';
 import { siteOf, SITES } from '../lib/sites';
 import { watchSite, watchSwitch } from '../lib/store';
-import { dismiss, notify } from '../lib/toast';
+import { discard, dismiss, notify } from '../lib/toast';
 import {
   dropFiles,
   endDrag,
@@ -44,13 +47,8 @@ const GESTURE_MS = 2000;
 /** At most one warmup request this often (see warmup below) */
 const WARMUP_EVERY_MS = 30_000;
 
-const RELOAD = '이\u00a0탭에서는 글을 가릴 수 없어서 넣지 않았습니다. 탭을 새로고침한 뒤 다시 넣어 주세요.';
-const RELOAD_FILES = '이\u00a0탭에서는 파일을 가릴 수 없어서 올리지 않았습니다. 탭을 새로고침한 뒤 다시 올려 주세요.';
-const LATE_FILES = '이\u00a0탭에서는 파일을 가릴 수 없어서 그대로 올렸습니다. 탭을 새로고침한 뒤 올리면 가립니다.';
-const STRAY = '입력란 밖에서 붙여넣은 글은 넣지 않았습니다. 입력란을 누른 뒤 다시 붙여넣어 주세요.';
-const STRAY_DROP = '입력란 밖에 놓은 글은 넣지 않았습니다. 입력란 위에 놓아 주세요.';
-/** Shown while a paste waits for the model; the notice of what was masked replaces it */
-const MASKING = '개인정보를 가리는 중입니다…';
+/** Takes down what is shown while a paste or an upload waits; the notice of what was masked replaces it */
+const notBusy = () => [SITE.masking, SITE.maskingPdf, SITE.downloading].forEach(dismiss);
 
 /** True once the extension was updated, reloaded or removed: this copy can no longer reach it. */
 const orphaned = () => browser.runtime?.id == null;
@@ -67,6 +65,8 @@ export default defineContentScript({
   // Before the page's own scripts, so this paste listener runs first
   runAt: 'document_start',
   main() {
+    // A notice that waits is taken down by its words (dismiss), so none stays in the old language
+    followLanguage(discard);
     /** Set by the background script when it adds this script to a tab that was already open */
     const late = (globalThis as { hahoeLate?: boolean }).hahoeLate === true;
 
@@ -86,15 +86,32 @@ export default defineContentScript({
     const doneNotices = watchSwitch('doneNotices');
     const done = (text: string, editor?: HTMLElement | null) => {
       if (doneNotices.on) notify(text, 'info', 5000, editor);
-      else dismiss(MASKING);
+      else notBusy();
     };
     /** Show masked pastes before they go in, if the user asked for it */
     const previewing = watchSwitch('pastePreview');
     window.addEventListener('keydown', previewKeys, true);
+    /** Made-up values in the mapping, asked for when the user comes back to the page and after each paste, upload or message masked here */
+    let findMadeUp = standInFinder([]);
+    let loadingMadeUp = Promise.resolve();
+    const loadMadeUp = () => {
+      if (orphaned()) return;
+      loadingMadeUp = ask({ type: 'standIns' }).then(
+        (r) => void (findMadeUp = standInFinder(r.entries)),
+        (err: unknown) => console.warn('Could not get the made-up values', err),
+      );
+    };
+    loadMadeUp();
+    window.addEventListener('focus', loadMadeUp);
+    /** What Hahoe wrote in a text: placeholders and made-up values, in order */
+    const findWritten = (text: string): { start: number; end: number }[] => {
+      return [...findPlaceholders(text), ...findMadeUp(text)].sort((a, b) => a.start - b.start);
+    };
     // Original values in a bubble over the page (lib/peek.ts). They come from the background script
     // one placeholder at a time, as a copy of that placeholder alone would be restored.
     const peeking = watchSwitch('placeholderPeek');
     watchPlaceholders({
+      find: findWritten,
       get on() {
         return peeking.on && siteOn.on && !orphaned();
       },
@@ -113,6 +130,7 @@ export default defineContentScript({
         },
         send: site.send,
         edit: site.edit,
+        masked: loadMadeUp,
       });
     }
     /** Counts copies, so a slow restore of an earlier copy never overwrites a later one */
@@ -155,41 +173,31 @@ export default defineContentScript({
       if (copied) void restoreCopy(id, copied);
     });
 
-    /**
-     * Where a drag that started on this page began. Text moved within the chat box is already in it,
-     * so that drop is left alone; text from anywhere else is masked like a paste.
-     */
+    /** Where the drag under way began, if on this page */
     let dragSource: Node | null = null;
-    /** Whether the drag under way started on this page. Unlike dragSource, it lasts until the drag ends. */
-    let pageDrag = false;
     window.addEventListener(
       'dragstart',
       (e) => {
         const from = realTarget(e);
-        if (!e.isTrusted) return;
-        dragSource = from instanceof Node ? from : null;
-        pageDrag = true;
+        if (e.isTrusted) dragSource = from instanceof Node ? from : null;
       },
       true,
     );
-    window.addEventListener(
-      'dragend',
-      () => {
-        dragSource = null;
-        pageDrag = false;
-      },
-      true,
-    );
+    // A drag the page cancels has no dragend, nor one whose element it took away. The pointer moves again
+    // only once a drag is over.
+    for (const type of ['dragend', 'pointermove']) window.addEventListener(type, () => (dragSource = null), true);
+    /** dragSource, but null for files alone, which come from outside: an image of the page has its address with it */
+    const draggedFrom = (e: DragEvent): Node | null => (e.dataTransfer?.types.some((type) => type !== 'Files') ? dragSource : null);
     /**
-     * The text a drop hands to the page, or '' if the drop is not ours to stop.
+     * The text a drop hands to the page, or '' if the drop is not ours to stop. Text moved within the
+     * chat box is already in it, so that drop is left alone; text from anywhere else is masked like a paste.
      * Outside a text box there is only a drop where the page takes it, and then the page could read
      * the text (Gemini takes drops anywhere), so it is stopped there too. Text dragged from the page
-     * itself and files (see noteFiles) are left to the page.
+     * itself and files (see takeFiles) are left to the page.
      */
     const dropped = (e: DragEvent): string => {
-      const from = dragSource;
-      dragSource = null;
       if (!e.isTrusted) return '';
+      const from = draggedFrom(e);
       const editor = editableFrom(realTarget(e));
       if (editor ? from && editor.contains(from) : from || e.dataTransfer?.types.includes('Files')) return '';
       return textOf(e.dataTransfer);
@@ -207,31 +215,55 @@ export default defineContentScript({
           const editor = editableFrom(at);
           if (!editor && at instanceof HTMLInputElement) return;
           e.preventDefault();
-          notify(RELOAD, 'error', 10_000, editor);
+          notify(SITE.reload, 'error', 10_000, editor);
         },
         true,
       );
       // Pastes from the context menu have no key press to stop
       window.addEventListener('paste', (e) => void block(e, clipboardText(e)), true);
-      // Drops are refused while the text is still being dragged: the page only gets to read dragged
-      // text in the drop event, which then never comes
+      window.addEventListener(
+        'paste',
+        (e) => {
+          if (!masking.on || !e.isTrusted || !e.clipboardData?.types.includes('Files')) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          notify(SITE.lateFiles, 'error', 10_000, editableFrom(realTarget(e)));
+        },
+        true,
+      );
+      // Drops are refused while still being dragged: the page only gets to read what is dragged in the
+      // drop event, which then never comes. Text is refused over a text box, files wherever they are.
       window.addEventListener(
         'dragover',
         (e) => {
           const data = e.dataTransfer;
-          const text = data?.types.includes('text/plain') || data?.types.includes('text/html');
-          if (!masking.on || !e.isTrusted || dragSource || !data || !text) return;
+          if (!masking.on || !e.isTrusted || !data || draggedFrom(e)) return;
           const editor = editableFrom(realTarget(e));
-          if (!editor) return;
+          const files = data.types.includes('Files');
+          const text = data.types.includes('text/plain') || data.types.includes('text/html');
+          if (!files && !(text && editor)) return;
           e.preventDefault();
           e.stopImmediatePropagation();
           data.dropEffect = 'none';
-          notify(RELOAD, 'error', 10_000, editor);
+          notify(files ? SITE.reloadFiles : SITE.reload, 'error', 10_000, editor);
         },
         true,
       );
       window.addEventListener('drop', (e) => void block(e, dropped(e)), true);
-      noteFiles();
+      // File pickers are refused at the click that opens them, which most sites make themselves
+      window.addEventListener(
+        'click',
+        (e) => {
+          const input = realTarget(e);
+          if (!masking.on || !(input instanceof HTMLInputElement) || input.type !== 'file') return;
+          e.preventDefault();
+          notify(SITE.reloadFiles, 'error', 10_000, editableFrom(deepActiveElement()));
+          setTimeout(() => disconnectPicker(input));
+        },
+        true,
+      );
+      // And one opened without a click (showPicker), once something is picked
+      takePicks();
       return;
     }
 
@@ -248,23 +280,11 @@ export default defineContentScript({
     window.addEventListener('paste', (e) => void putMasked(e, clipboardText(e)), true);
     window.addEventListener('drop', (e) => void putMasked(e, dropped(e)), true);
     takeFiles();
+    takePicks();
 
     /**
-     * In a tab the script came to late, files pasted or dropped reach the page before this script sees
-     * them, so it can only say they went unmasked.
-     */
-    function noteFiles() {
-      const note = (e: Event, data: DataTransfer | null) => {
-        if (masking.on && e.isTrusted && data?.types.includes('Files')) notify(LATE_FILES, 'warn', 10_000, editableFrom(realTarget(e)));
-      };
-      window.addEventListener('paste', (e) => note(e, e.clipboardData), true);
-      window.addEventListener('drop', (e) => note(e, e.dataTransfer), true);
-    }
-
-    /**
-     * Files pasted, dropped or picked with the site's file picker. Added after the listeners above, so
-     * a paste or drop of text they stopped never gets here: text that comes with an image, as from a
-     * spreadsheet, goes in alone, masked.
+     * Files pasted or dropped. Added after the listeners above, so a paste or drop of text they stopped
+     * never gets here: text that comes with an image, as from a spreadsheet, goes in alone, masked.
      */
     function takeFiles() {
       // Read now: the files are gone from the event once it is over
@@ -287,7 +307,7 @@ export default defineContentScript({
         'drop',
         (e) => {
           // Files dragged from the page itself, such as an image in an answer, are on it already
-          if (!e.isTrusted || pageDrag) return;
+          if (!e.isTrusted || draggedFrom(e)) return;
           const at = realTarget(e);
           const spot = () => still(at, () => document.elementFromPoint(e.clientX, e.clientY));
           let handed = false;
@@ -312,7 +332,10 @@ export default defineContentScript({
         },
         true,
       );
+    }
 
+    /** Files picked with the site's file picker */
+    function takePicks() {
       // A file input put into the page only for its picker goes once the pick is over (lib/picker.ts).
       // Before the listener below, which may stop the change event.
       for (const type of ['change', 'cancel']) {
@@ -348,10 +371,11 @@ export default defineContentScript({
             held.add(input);
             input.files = new DataTransfer().files;
             if (root instanceof ShadowRoot) root.addEventListener('change', stopChange, true);
-          },
-          () => {
-            held.delete(input);
-            root.removeEventListener('change', stopChange, true);
+            // Until the change is through: files picked while these are masked are an upload of their own
+            setTimeout(() => {
+              held.delete(input);
+              root.removeEventListener('change', stopChange, true);
+            });
           },
         );
       };
@@ -390,23 +414,25 @@ export default defineContentScript({
       e.preventDefault();
       e.stopImmediatePropagation();
       if (late || orphaned()) {
-        notify(RELOAD, 'error', 10_000, editor);
+        notify(SITE.reload, 'error', 10_000, editor);
         return null;
       }
-      if (!editor) notify(e.type === 'paste' ? STRAY : STRAY_DROP, 'warn', 10_000);
+      if (!editor) notify(e.type === 'paste' ? SITE.stray : SITE.strayDrop, 'warn', 10_000);
       return editor;
     }
 
     async function restoreCopy(id: number, copied: Copied) {
-      if (!restoring.on || placeholdersIn(copied.text).size === 0) return;
+      if (!restoring.on) return;
+      await loadingMadeUp;
+      if (id !== copies || findWritten(copied.text).length === 0) return;
       if (orphaned()) {
         // The newer copy restores it
-        if (!replaced) notify('Hahoe가 업데이트되어 이\u00a0탭에서는 되돌리지 못했습니다. 탭을 새로고침해 주세요.', 'warn', 10_000);
+        if (!replaced) notify(SITE.copyUpdated, 'warn', 10_000);
         return;
       }
       if (await siteMayReadClipboard()) {
         notify(
-          '이\u00a0사이트는 클립보드를 읽을 수 있어서 원래 값으로 되돌리지 않았습니다. 사이드 패널에서 되돌리거나, 사이트 설정에서 클립보드 권한을 꺼 주세요.',
+          SITE.copyWatched,
           'warn',
           10_000,
         );
@@ -418,17 +444,17 @@ export default defineContentScript({
         if (id !== copies) return;
         if (r.restored === 0) {
           if (r.unknown > 0) {
-            notify('대응표에 없는 자리표시자라 되돌리지 못했습니다. 대응표는 브라우저를 닫거나 Hahoe가 업데이트되면 사라집니다.', 'warn', 10_000);
+            notify(SITE.copyUnmapped, 'warn', 10_000);
           }
           return;
         }
         await writeClipboard({ text: r.text, html: r.html });
-        const back = `복사한 글에서 ${r.restored}곳을 원래 값으로 되돌렸습니다.`;
-        if (r.unknown > 0) notify(`${back} 대응표에 없는 자리표시자 ${r.unknown}곳은 그대로 두었습니다.`, 'warn', 10_000);
+        const back = SITE.copyRestored(r.restored);
+        if (r.unknown > 0) notify(`${back} ${SITE.copyUnknown(r.unknown)}`, 'warn', 10_000);
         else done(back);
       } catch (err) {
         console.error(err);
-        notify('복사한 글을 원래 값으로 되돌리지 못했습니다. 사이드 패널에서 되돌려 주세요.', 'warn', 10_000);
+        notify(SITE.copyFailed, 'warn', 10_000);
       }
     }
 
@@ -441,22 +467,22 @@ export default defineContentScript({
       const target = where instanceof Element && editableFrom(where) === editor ? where : editor;
       if (e instanceof DragEvent) caretAt(editor, e.clientX, e.clientY);
       const caret = saveCaret(editor);
-      const slow = setTimeout(() => notify(MASKING, 'info', 0, editor), 300);
+      const slow = setTimeout(() => notify(SITE.masking, 'info', 0, editor), 300);
       try {
         const r = await ask({ type: 'paste', text });
+        loadMadeUp();
         clearTimeout(slow);
         if (previewing.on) {
-          dismiss(MASKING);
-          const found = r.count > 0 ? `${r.count}곳을 가렸습니다.` : '가릴 곳을 찾지 못했습니다.';
+          notBusy();
           const yes = await preview({
             text: r.masked,
             marks: r.marks,
             anchor: editor,
             ...(r.model === 'ready'
-              ? { summary: r.count > 0 ? `개인정보 ${found}` : '가릴 개인정보를 찾지 못했습니다.' }
+              ? { summary: SITE.masked(r.count) }
               : r.model === 'off'
-                ? { summary: `규칙으로 ${found} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.` }
-                : { summary: `규칙으로 ${found}`, warn: '탐지 모델 없이 찾아서 이름·주소 등이 남아 있을 수 있습니다.' }),
+                ? { summary: `${SITE.maskedByRules(r.count)} ${SITE.modelOff}` }
+                : { summary: SITE.maskedByRules(r.count), warn: SITE.noModel }),
           });
           // The user saw what was masked, so no notice follows
           if (!yes) return;
@@ -467,20 +493,20 @@ export default defineContentScript({
         insert(editor, target, r.masked);
         if (r.model === 'off') {
           // The user turned the model off and knows what that means, so this is news, not a warning
-          const what = r.count > 0 ? `규칙으로 ${r.count}곳을 가렸습니다.` : '규칙으로 가릴 곳을 찾지 못해 그대로 붙여넣었습니다.';
-          done(`${what} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.`, editor);
+          const what = r.count > 0 ? SITE.maskedByRules(r.count) : SITE.pastedAsIsByRules;
+          done(`${what} ${SITE.modelOff}`, editor);
         } else if (r.model !== 'ready') {
-          notify('탐지 모델 없이 규칙으로만 가렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.', 'warn', 10_000, editor);
+          notify(SITE.noModelPasted, 'warn', 10_000, editor);
         } else if (r.count > 0) {
-          const back = restoring.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
-          done(`개인정보 ${r.count}곳을 가렸습니다. ${back}`, editor);
+          const back = restoring.on ? SITE.restoresOnCopy : SITE.restoreInPanel;
+          done(`${SITE.masked(r.count)} ${back}`, editor);
         } else {
-          done('가릴 개인정보를 찾지 못해 그대로 붙여넣었습니다.', editor);
+          done(SITE.pastedAsIs, editor);
         }
       } catch (err) {
         clearTimeout(slow);
         console.error(err);
-        notify('가리지 못해서 넣지 않았습니다. 사이드 패널에서 가려 주세요.', 'error', 10_000, editor);
+        notify(SITE.notPasted, 'error', 10_000, editor);
       }
     }
 
@@ -488,7 +514,7 @@ export default defineContentScript({
      * Mask uploaded files and give them to the page with `hand`, the files Hahoe cannot read among
      * them as they are. If it can read none of them, the upload goes on untouched, with a warning.
      * `hold` runs as the upload is stopped, and `release` once it is handed over or dropped.
-     * If a file Hahoe can read fails to mask, none of the files go.
+     * If a file Hahoe can read fails to mask, none of the files go. Nor do they where this copy cannot mask.
      */
     async function putFiles(
       e: Event,
@@ -507,34 +533,40 @@ export default defineContentScript({
       e.stopImmediatePropagation();
       hold?.();
       try {
-        if (orphaned()) {
-          notify(RELOAD_FILES, 'error', 10_000, anchor);
+        if (late || orphaned()) {
+          notify(SITE.reloadFiles, 'error', 10_000, anchor);
           return;
         }
-        const slow = setTimeout(() => notify(MASKING, 'info', 0, anchor), 300);
+        const busy = files.some((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf') ? SITE.maskingPdf : SITE.masking;
+        let downloading = false;
+        const slow = setTimeout(() => downloading || notify(busy, 'info', 0, anchor), 300);
         let upload: Upload;
         try {
-          upload = await maskUpload(files, (text) => ask({ type: 'paste', text }));
+          upload = await maskUpload(
+            files,
+            (text) => ask({ type: 'paste', text }).finally(loadMadeUp),
+            () => {
+              downloading = true;
+              notify(SITE.downloading, 'info', 0, anchor);
+            },
+          );
         } finally {
           clearTimeout(slow);
         }
         const { count, model } = upload;
         const n = upload.shown.length;
-        const kept = keptNotice(upload);
+        const kept = keptNotice(upload, previewing.on);
         if (previewing.on) {
-          dismiss(MASKING);
-          const found = count > 0 ? `파일 ${n}개에서 ${count}곳을 가렸습니다.` : '파일에서 가릴 곳을 찾지 못했습니다.';
+          notBusy();
           const summary =
             model === 'ready'
-              ? count > 0
-                ? `파일 ${n}개에서 개인정보 ${count}곳을 가렸습니다.`
-                : '파일에서 가릴 개인정보를 찾지 못했습니다.'
+              ? SITE.filesMasked(n, count)
               : model === 'off'
-                ? `규칙으로 ${found} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.`
-                : `규칙으로 ${found}`;
-          const noModel = model === 'ready' || model === 'off' ? '' : '탐지 모델 없이 찾아서 이름·주소 등이 남아 있을 수 있습니다.';
+                ? `${SITE.filesMaskedByRules(n, count)} ${SITE.modelOff}`
+                : SITE.filesMaskedByRules(n, count);
+          const noModel = model === 'ready' || model === 'off' ? '' : SITE.noModel;
           const warn = [noModel, kept].filter(Boolean).join(' ');
-          const yes = await preview({ ...shownText(upload), anchor, files: true, summary, ...(warn && { warn }) });
+          const yes = await preview({ ...shownText(upload), anchor, files: true, pictures: upload.pictures, summary, ...(warn && { warn }) });
           if (yes) hand(upload.files);
           return;
         }
@@ -542,22 +574,22 @@ export default defineContentScript({
         let what: string;
         let warn = kept !== '';
         if (model === 'off') {
-          what = `${count > 0 ? `규칙으로 파일 ${n}개에서 ${count}곳을 가려 올렸습니다.` : '규칙으로 파일에서 가릴 곳을 찾지 못했습니다.'} 탐지 모델을 꺼 두어 이름·주소 등이 남아 있을 수 있습니다.`;
+          what = `${SITE.filesUploadedByRules(n, count)} ${SITE.modelOff}`;
         } else if (model !== 'ready') {
-          what = '탐지 모델 없이 규칙으로만 파일을 가려 올렸습니다. 이름·주소 등이 남아 있을 수 있으니 보내기 전에 확인하세요.';
+          what = SITE.noModelUploaded;
           warn = true;
         } else if (count > 0) {
-          const back = restoring.on ? '답변을 복사하면 원래 값으로 되돌아갑니다.' : '답변은 사이드 패널에서 되돌릴 수 있습니다.';
-          what = `파일 ${n}개에서 개인정보 ${count}곳을 가려 올렸습니다. ${back}`;
+          const back = restoring.on ? SITE.restoresOnCopy : SITE.restoreInPanel;
+          what = `${SITE.filesUploaded(n, count)} ${back}`;
         } else {
-          what = '파일에서 가릴 개인정보를 찾지 못했습니다.';
+          what = SITE.filesUploaded(n, 0);
         }
         const text = kept ? `${what} ${kept}` : what;
         if (warn) notify(text, 'warn', 10_000, anchor);
         else done(text, anchor);
       } catch (err) {
         if (!(err instanceof UploadFailed)) console.error(err);
-        notify(err instanceof UploadFailed ? failedNotice(err) : '파일을 가리지 못해서 올리지 않았습니다.', 'error', 10_000, anchor);
+        notify(err instanceof UploadFailed ? failedNotice(err) : SITE.notUploaded, 'error', 10_000, anchor);
       } finally {
         release?.();
       }

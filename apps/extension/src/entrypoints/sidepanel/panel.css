@@ -122,7 +122,6 @@ button {
   line-height: 1.5;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s;
 }
 
 button:disabled {
@@ -234,8 +233,23 @@ button.link {
 }
 
 .step[data-drop] {
-  outline: 2px dashed var(--primary);
-  outline-offset: -2px;
+  position: relative;
+}
+
+/* A file is held over the step: where it goes, over all that is in it */
+.step[data-drop]::after {
+  content: attr(data-drop);
+  position: absolute;
+  z-index: 6;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--primary);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  color: var(--link);
+  font-weight: 650;
+  pointer-events: none;
 }
 
 .step-head {
@@ -308,12 +322,12 @@ button.link {
 
 /* The count gives a small jump when a value is kept, also while the mapping is closed */
 .badge.more {
-  animation: more 0.32s cubic-bezier(0.2, 0, 0, 1);
+  animation: more 0.5s var(--spring);
 }
 
 @keyframes more {
-  40% {
-    transform: scale(1.25);
+  from {
+    transform: scale(1.6);
   }
 }
 
@@ -336,13 +350,6 @@ button.link {
   /* In a low window what does not fit scrolls here, under the title and its copy button */
   overflow-y: auto;
   outline: none;
-  animation: show 0.2s ease-out;
-}
-
-@keyframes show {
-  from {
-    opacity: 0;
-  }
 }
 
 /* The box a text is written in, and the view that shows it masked or restored */
@@ -390,7 +397,8 @@ input::placeholder,
   transition: opacity 0.15s 0.3s;
 }
 
-input[type='text'] {
+input[type='text'],
+input[type='password'] {
   display: block;
   width: 100%;
   padding: 8px 12px;
@@ -399,6 +407,25 @@ input[type='text'] {
   background: var(--panel);
   color: inherit;
   font: inherit;
+}
+
+select {
+  padding: 7px 10px;
+  border: 1px solid var(--field);
+  border-radius: 9px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+
+.setting select {
+  justify-self: start;
+  max-width: 100%;
+  font-size: 13px;
+}
+
+.setting .hint:empty {
+  display: none;
 }
 
 /* A value, and the placeholder it leaves behind. Either moves to the next line whole rather than
@@ -437,11 +464,11 @@ mark:hover {
 
 /* The brackets close on a value as it is masked, as in the mark */
 mark.on i:first-child {
-  animation: close-left 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: close-left 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 mark.on i:last-child {
-  animation: close-right 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: close-right 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 @keyframes close-left {
@@ -602,6 +629,43 @@ mark.on i:last-child {
   background: var(--panel);
 }
 
+/* The next thing to do is last, at the right, as everywhere else */
+.confirm .actions {
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* The mapping saved to a locked file and taken back */
+.lock {
+  gap: 6px;
+}
+
+.lock .actions {
+  margin-top: 6px;
+}
+
+.lock label {
+  font-weight: 550;
+}
+
+.lock-error {
+  color: var(--danger);
+  font-weight: 550;
+}
+
+:root[data-theme='dark'] .lock-error {
+  color: #ff9d94;
+}
+
+.lock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  /* The words of the first button start where the hint below does */
+  margin-left: -8px;
+}
+
 /* The model's state: a mark for the state, what is going on, and in the tip what it means for finding.
    While the model loads the mark turns; once it is ready it settles into a dot. */
 
@@ -748,7 +812,7 @@ mark.on i:last-child {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 2px rgb(42 49 88 / 0.3);
-  transition: transform 0.15s;
+  transition: transform 0.4s var(--spring);
 }
 
 .switch input:checked {
@@ -1019,13 +1083,5 @@ footer strong {
 
   .step-head > :last-child:not(h2) {
     margin-left: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before {
-    transition: none !important;
-    animation: none !important;
   }
 }

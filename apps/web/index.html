@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fcfcfe" />
-    <meta name="description" content="AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다." />
+    <meta name="description" content="AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다." />
     <!-- Inline so the icon never costs a request: the page must work offline and send nothing it does not need -->
     <link
       rel="icon"
@@ -21,13 +21,19 @@
   </head>
   <body>
     <a class="skip web-only" href="#panel-mask">본문으로 건너뛰기</a>
-    <header class="top">
+    <header class="top" data-tauri-drag-region="deep">
       <p class="wordmark"><span class="bracket" aria-hidden="true">[</span>하회<span class="bracket" aria-hidden="true">]</span> <span class="latin">Hahoe</span></p>
       <nav class="top-links web-only" aria-label="이 페이지">
         <a href="#how">쓰는 법</a>
         <a href="#numbers">정확도</a>
       </nav>
+      <!-- The window of the Windows program (src/program-screen.ts): at the bottom of a narrow one -->
+      <div class="program-tabs program-only" role="group" aria-label="화면">
+        <button type="button" id="tab-recent" aria-pressed="true">방금 한 일</button>
+        <button type="button" id="tab-manual" aria-pressed="false">직접 가리기</button>
+      </div>
       <div class="top-actions">
+        <label class="program-switch program-only"><span id="switch-label"><span class="switch-name">단축키 </span><span id="switch-state">켜짐</span></span><input type="checkbox" role="switch" id="shortcuts-on" aria-label="단축키" checked /></label>
         <!-- The installed app on a phone (src/app-screen.ts): the mapping comes up from the bottom, and so do the settings -->
         <button type="button" id="open-mapping" class="ghost app-only" aria-haspopup="dialog" aria-controls="mapping-sheet">대응표<span id="mapping-count" class="badge" hidden></span></button>
         <!-- Icons first, then what can be installed, so words and icons do not mix -->
@@ -35,7 +41,18 @@
         <a class="icon-button github web-only" href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer" aria-label="GitHub에서 소스 코드 보기" title="GitHub에서 소스 코드 보기">
           <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>
         </a>
-        <button type="button" id="theme" class="icon-button" aria-pressed="false" aria-label="어두운 화면" title="어두운 화면으로 바꾸기">
+        <!-- Only in a build with more than one language (src/language-choice.ts) -->
+        <span class="icon-button languages web-only" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M3.5 12h17M12 3.5c-5 5-5 12 0 17M12 3.5c5 5 5 12 0 17" />
+            </g>
+          </svg>
+          <svg class="opens" viewBox="0 0 10 10" width="8" height="8" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <select id="page-language"></select>
+        </span>
+        <button type="button" id="theme" class="icon-button turn" aria-pressed="false" aria-label="어두운 화면" title="어두운 화면으로 바꾸기">
           <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
           </svg>
@@ -64,11 +81,45 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="intro">
           <h1 id="hero-title"><span class="pill stays">김철수</span>는 여기 두고<br /><span class="pill goes">[이름1]</span>만 보내세요</h1>
-          <p class="lede">AI 답변이 오면 이름도 조사도 원래대로 되돌립니다. <br />입력한 글은 <span data-app-text="이&nbsp;기기">이&nbsp;브라우저</span> 밖으로 나가지 않습니다.</p>
+          <p class="lede">AI 답변이 오면 이름도 조사도 원래대로 되돌립니다. <br />입력한 글은 <span data-app-text="이&nbsp;기기" data-program-text="이&nbsp;PC">이&nbsp;브라우저</span> 밖으로 나가지 않습니다.</p>
         </div>
 
         <!-- Text, mapping, answer, in the order the values travel. The wide page sets the mapping under both. -->
         <div class="tool">
+          <section id="recent" class="recent program-only" aria-labelledby="h-recent">
+            <div id="recent-start">
+              <h2>단축키 두 개로 씁니다</h2>
+              <dl>
+                <dt>가려서 붙여넣기<small>글을 복사하고 AI 입력란에서</small></dt>
+                <dd class="keys" data-keys="mask"></dd>
+                <dt>되돌려 복사<small>AI 답변을 복사한 뒤 어디서나</small></dt>
+                <dd class="keys" data-keys="restore"></dd>
+              </dl>
+              <div class="first-try">
+                <button type="button" id="practice" class="add" aria-describedby="practice-note">연습용 글 복사</button>
+                <p id="practice-note" class="note" role="status">지어낸 글로 먼저 해 보세요.</p>
+              </div>
+              <p class="note always">그냥 Ctrl+V를 누르면 원문이 그대로 붙습니다. <br />다 찾지는 못하니 보내기 전에 확인해 주세요.</p>
+              <!-- Open in a window with room for it (src/program-screen.ts) -->
+              <details id="good-to-know" class="note">
+                <summary>알아 둘 것</summary>
+                <ul>
+                  <li>창을 닫아도 단축키는 켜져 있습니다. 끝내기는 작업 표시줄 오른쪽 아이콘에 있습니다.</li>
+                  <li>끝내면 대응표가 지워져, 그&nbsp;전에 받은 답변은 되돌릴 수 없습니다.</li>
+                </ul>
+              </details>
+            </div>
+            <div id="recent-last" hidden>
+              <div class="panel-head">
+                <h2 id="h-recent">방금 붙여넣은 글</h2>
+                <span id="recent-when" class="count"></span>
+              </div>
+              <div id="recent-text" class="text" role="group" aria-labelledby="h-recent" tabindex="0"></div>
+              <p id="recent-note" class="note" role="status">놓친 말은 끌어서 고르고, 잘못 가린 값은 누르세요.</p>
+              <button type="button" id="recent-add" class="add" hidden></button>
+            </div>
+          </section>
+
           <section class="panel" id="panel-mask" aria-labelledby="h-source">
             <div class="panel-head">
               <h2 id="h-source">AI에게 보낼 글</h2>
@@ -79,6 +130,8 @@
             <textarea id="source" class="text" autocomplete="off" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요"></textarea>
             <div id="preview" class="text" role="group" aria-labelledby="h-source" aria-describedby="preview-hint" hidden></div>
             <p id="source-note" class="note" hidden></p>
+            <!-- How far a picture or a PDF has been read; the note above says the same in words -->
+            <progress id="reading" max="1" aria-hidden="true" hidden></progress>
             <div class="notes">
               <p id="masked-note" class="note" hidden></p>
               <p id="preview-hint" class="note">Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</p>
@@ -90,8 +143,8 @@
               <button type="button" id="edit-source" class="ghost">글 바꾸기</button>
               <button type="button" id="clear-source" class="ghost">지우기</button>
               <button type="button" id="example" class="ghost">예시</button>
-              <button type="button" id="open-file" class="ghost" title="DOCX, HWPX, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.">파일 열기</button>
-              <!-- No accept list, so an HWP or PDF file can still be picked and the page can say how to open it -->
+              <button type="button" id="open-file" class="ghost" title="DOCX, HWPX, PDF, 그림, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.">파일 열기</button>
+              <!-- No accept list, so an HWP file can still be picked and the page can say how to open it -->
               <input type="file" id="file-input" hidden />
               <!-- Shown while the panel holds the text of the file opened last -->
               <button type="button" id="save-masked" class="ghost" title="연 파일과 같은 형식으로 가린 사본을 저장합니다. 이&nbsp;기기 안에서 만듭니다." hidden>파일로 저장</button>
@@ -103,21 +156,44 @@
           <section class="mapping" aria-labelledby="h-mapping">
             <div class="mapping-head">
               <h2 id="h-mapping">대응표</h2>
-              <p data-app-text="이&nbsp;기기에만 남고, 앱을 닫으면 사라집니다">이&nbsp;탭에만 남고, 닫으면 사라집니다</p>
+              <p data-app-text="이&nbsp;기기에만 남고, 앱을&nbsp;닫으면&nbsp;사라집니다" data-program-text="이&nbsp;PC에만 남고, 프로그램을 끝내면 사라집니다">이&nbsp;탭에만 남고, 닫으면 사라집니다</p>
               <p id="mapping-hint" hidden>값을 누르면 가리기를 끕니다</p>
             </div>
             <div class="mapping-body">
               <ul id="shelf" class="shelf" aria-labelledby="h-mapping"></ul>
-              <p id="mapping-empty" class="mapping-empty">가린 값이 여기에 모입니다. 누르면 가리기를 끕니다.</p>
+              <p id="mapping-empty" class="mapping-empty" data-app-text="가린 값이 여기에 모입니다. 누르면 가리기를 끕니다." data-program-text="가린 값이 여기에 모입니다.">가린 값이 여기에 모입니다. 누르면 가리기를 끕니다.</p>
             </div>
             <button type="button" id="reset" class="ghost" hidden>새로 시작</button>
+            <!-- In its place for a moment after everything was cleared -->
+            <button type="button" id="bring-back" class="ghost undo" hidden>지운 것 되살리기</button>
             <div class="confirm" id="reset-confirm" role="alert" hidden>
               <p>글과 대응표를 지우고 새로 시작할까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
               <div class="actions">
-                <button type="button" id="reset-yes" class="danger">지우기</button>
                 <button type="button" id="reset-no" class="ghost">취소</button>
+                <button type="button" id="reset-yes" class="danger">지우기</button>
               </div>
             </div>
+            <!-- The mapping in a file locked with a password (src/mapping-file.ts) -->
+            <div class="mapping-file">
+              <button type="button" id="export-mapping" class="ghost" disabled>내보내기</button>
+              <button type="button" id="import-mapping" class="ghost">가져오기</button>
+              <input type="file" id="import-mapping-file" accept=".json,application/json" hidden />
+              <p id="mapping-file-note" aria-live="polite"></p>
+            </div>
+            <form class="confirm mapping-lock" id="mapping-lock" hidden>
+              <p id="mapping-lock-text"></p>
+              <div id="mapping-lock-fields" class="lock-fields">
+                <label for="mapping-password">암호 (8자 이상)</label>
+                <input type="password" id="mapping-password" autocomplete="new-password" />
+                <label for="mapping-password-again" id="mapping-password-again-label">암호 다시 입력</label>
+                <input type="password" id="mapping-password-again" autocomplete="new-password" />
+                <p id="mapping-lock-error" class="lock-error" role="alert" hidden></p>
+              </div>
+              <div class="actions">
+                <button type="button" id="mapping-lock-no" class="ghost">취소</button>
+                <button type="submit" id="mapping-lock-yes" class="primary">내려받기</button>
+              </div>
+            </form>
             <!-- Installed app only (src/keep.ts): a phone may close the app while the user is in an AI app -->
             <div class="keep-mapping" id="keep-mapping-wrap" hidden>
               <input id="keep-mapping" type="checkbox" aria-describedby="keep-mapping-hint" />
@@ -147,6 +223,12 @@
           </section>
         </div>
       </section>
+
+      <p id="shortcut-note" class="note program-only" role="status" data-warn="true" hidden></p>
+      <p id="program-keys" class="program-keys program-only" hidden>
+        <span><span class="keys" data-keys="mask"></span> 가려서 붙여넣기</span>
+        <span><span class="keys" data-keys="restore"></span> 되돌려 복사</span>
+      </p>
 
       <div class="state">
         <!-- The state in a few words; what it means for finding is in the tip, on hover, focus or a tap -->
@@ -193,7 +275,7 @@
               </li>
               <li>
                 <button type="button" aria-expanded="false" aria-controls="job-4">파일도 가립니다</button>
-                <p id="job-4"><em>웹과 크롬 확장</em>Word, 한글(HWPX), 텍스트 파일은 가린 사본으로 바꾸고, AI가 만든 파일은 되돌립니다. 그림과 PDF는 가리지 않습니다.</p>
+                <p id="job-4"><em>웹과 크롬 확장</em>Word, 한글(HWPX), PDF, 그림, 텍스트 파일을 가린 사본으로 바꾸고, AI가 만든 문서 파일은 되돌립니다.</p>
               </li>
               <li>
                 <button type="button" aria-expanded="false" aria-controls="job-5">휴대폰에서도 씁니다</button>
@@ -234,7 +316,7 @@
                 <div class="ask last">
                   <p><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span><strong>보내기 전에 확인</strong><br />가리지 않은 개인정보 2곳이 있습니다.</span></p>
                   <p><span class="value">박지민</span> 씨 <span class="value">010-1234-5678</span>로 보낼 문자 써 줘</p>
-                  <p><span>고치기</span><span>그대로 보내기</span><span>가려서 보내기</span></p>
+                  <p><span class="drawn-button">고치기</span><span class="drawn-button">그대로 보내기</span><span class="drawn-button">가려서 보내기</span></p>
                 </div>
               </div>
             </div>
@@ -243,14 +325,15 @@
               <div class="chat">
                 <div><b>[이름1]</b> 고객님께</div>
                 <div><b>[계좌번호1]</b> 계좌로 환불 금액을 입금했습니다.</div>
-                <span class="press last">파일로 저장</span>
+                <span class="press drawn-button last">파일로 저장</span>
               </div>
             </div>
             <div class="phone" hidden>
               <p>[하회] Hahoe</p>
               <div class="bubble"><span class="value">이서연</span> 님, 예약이 확인됐습니다.</div>
               <div class="bubble sent"><b>[이름1]</b> 님, 예약이 확인됐습니다.</div>
-              <span class="press last">가린 글 복사</span>
+              <span class="chip last">복사했습니다</span>
+              <span class="press drawn-button">가린 글 복사</span>
             </div>
           </div>
         </section>
@@ -310,22 +393,41 @@
         <div class="promises">
           <p>
             <strong>입력한 글은 어디에도 보내지 않습니다</strong>
-            <span data-app-text="모든 처리는 이&nbsp;기기 안에서 합니다.">모든 처리는 이&nbsp;브라우저 안에서 합니다. 개발자&nbsp;도구의 네트워크&nbsp;탭에서 직접 확인할&nbsp;수&nbsp;있습니다.</span>
+            <span data-app-text="모든 처리는 이&nbsp;기기 안에서 합니다." data-program-text="모든 처리는 이&nbsp;PC 안에서 합니다.">모든 처리는 이&nbsp;브라우저 안에서 합니다. 개발자&nbsp;도구의 네트워크&nbsp;탭에서 직접 확인할&nbsp;수&nbsp;있습니다.</span>
           </p>
           <p>
-            <strong>처음 한&nbsp;번만 내려받습니다</strong>
-            <span data-app-text="탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 받아 이&nbsp;기기에 저장합니다. 다음부터는 인터넷 없이도 열립니다.">탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 이&nbsp;사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.</span>
+            <strong data-app-text="처음 한&nbsp;번만 내려받습니다" data-program-text="인터넷 없이도 됩니다">처음 한&nbsp;번만 내려받습니다</strong>
+            <span data-program-text="탐지&nbsp;모델과 실행&nbsp;파일이 프로그램에 들어 있어 따로 내려받지 않습니다." data-app-text="탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 받아 이&nbsp;기기에 저장합니다. 다음부터는 인터넷 없이도 열립니다.">탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 이&nbsp;사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.</span>
           </p>
           <p>
             <strong>모든 개인정보를 찾는다고 보장하지 않습니다</strong>
             보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.
           </p>
         </div>
+        <!-- Outside the browser: the program, and the command that opens its installer (install.ps1) -->
+        <section class="for-windows on-computer web-only" aria-labelledby="h-windows">
+          <div>
+            <h2 id="h-windows">브라우저 밖에서도 가립니다</h2>
+            <p>ChatGPT와 Claude의 데스크톱 앱, 카카오톡에서는 윈도우 프로그램이 단축키로 가리고 되돌립니다.</p>
+          </div>
+          <dl>
+            <dt class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>V</kbd></dt>
+            <dd>가려서 붙여넣기</dd>
+            <dt class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></dt>
+            <dd>되돌려 복사</dd>
+          </dl>
+          <div class="command">
+            <code id="install-command">irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex</code>
+            <button type="button" id="copy-command" class="primary soft" aria-describedby="command-note">명령 복사</button>
+          </div>
+          <p id="command-note" class="note">시작 메뉴에서 PowerShell을 열어 붙여넣고 Enter를 누르면 설치 메뉴가 열립니다. 64비트 윈도우&nbsp;10 이상에서, 관리자 권한 없이 설치합니다.</p>
+        </section>
       </div>
       <p class="credits">
         <a href="https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg" target="_blank" rel="noreferrer">크롬 확장</a>
         <a href="privacy.html" target="_blank" rel="noreferrer">개인정보처리방침</a>
         <a href="third-party-notices.txt" target="_blank" rel="noreferrer">제3자 라이선스</a>
+        <a class="program-only" href="program-third-party-notices.txt" target="_blank" rel="noreferrer">Rust 라이브러리 라이선스</a>
         <a href="https://github.com/Timu-code/hahoe/issues/new/choose" target="_blank" rel="noreferrer">문제 알리기</a>
         <a href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer">GitHub</a>
         <span>탐지 모델 <a href="https://huggingface.co/Timu-code/hahoe-ko-pii-ner" target="_blank" rel="noreferrer">hahoe-ko-pii-ner</a> (Apache-2.0)</span>
@@ -358,6 +460,27 @@
         <h2 id="h-settings">설정</h2>
         <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
       </div>
+      <!-- The Windows program only (src/program-screen.ts) -->
+      <div class="program-only program-settings">
+        <div class="setting-row"><span id="key-mask-label">가려서 붙여넣기</span><button type="button" id="key-mask" class="ghost keys" data-keys="mask" aria-describedby="key-mask-label key-note"></button></div>
+        <div class="setting-row"><span id="key-restore-label">되돌려 복사</span><button type="button" id="key-restore" class="ghost keys" data-keys="restore" aria-describedby="key-restore-label key-note"></button></div>
+        <p id="key-note" class="hint" role="status">바꾸려면 위의 단축키 칸을 누르세요.</p>
+        <div class="model-switch">
+          <input id="notices" type="checkbox" checked aria-describedby="notices-hint" />
+          <label for="notices">단축키를 쓸 때 알림 보기</label>
+          <p id="notices-hint" class="hint">경고와 오류 알림은 꺼도 보입니다.</p>
+        </div>
+        <div class="model-switch">
+          <input id="start-with-windows" type="checkbox" aria-describedby="start-hint" />
+          <label for="start-with-windows">윈도우를 켤 때 함께 켜기</label>
+          <p id="start-hint" class="hint">창은 띄우지 않고, 작업 표시줄 오른쪽에 아이콘만 둡니다.</p>
+        </div>
+        <div class="model-switch">
+          <input id="on-top" type="checkbox" aria-describedby="on-top-hint" />
+          <label for="on-top">창을 항상 위에 두기</label>
+          <p id="on-top-hint" class="hint">대응표도 늘 보이니, 화면을 공유할 때는 꺼 두세요.</p>
+        </div>
+      </div>
       <div class="model-switch">
         <input id="use-model" type="checkbox" checked aria-describedby="model-hint" />
         <label for="use-model">이름과 주소를 탐지 모델로 찾기</label>
@@ -374,13 +497,23 @@
           aria-describedby="dictionary-hint"
         />
       </label>
-      <p id="dictionary-hint" class="hint">쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.</p>
+      <p id="dictionary-hint" class="hint" data-program-text="쉼표로 나눠 적으면 [비공개1]처럼 가립니다.">쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.</p>
+      <div class="model-switch program-only">
+        <input id="keep-words" type="checkbox" aria-describedby="keep-words-hint" />
+        <label for="keep-words">항상 가릴 말을 이 PC에 저장</label>
+        <p id="keep-words-hint" class="hint">암호화하지 않고 저장합니다.</p>
+      </div>
       <div id="types" class="types"></div>
       <button type="button" id="types-default" class="ghost types-default" hidden>기본값으로 되돌리기</button>
-      <div class="setting-row app-only">
+      <div class="setting-row in-apps">
         <span id="theme-label">어두운 화면</span>
       </div>
-      <button type="button" id="open-info" class="setting-row link-row app-only" aria-haspopup="dialog" aria-controls="info-sheet">
+      <div class="setting-row program-only install-row">
+        <span id="program-version">Hahoe</span>
+        <button type="button" id="open-installer" class="ghost" aria-describedby="install-note">업데이트</button>
+        <p id="install-note" class="hint" role="status">업데이트와 삭제는 터미널에 열리는 메뉴에서 합니다.</p>
+      </div>
+      <button type="button" id="open-info" class="setting-row link-row in-apps" aria-haspopup="dialog" aria-controls="info-sheet">
         Hahoe 정보와 개인정보처리방침
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
@@ -400,6 +533,47 @@
         <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
       </div>
     </dialog>
+
+    <!-- The picture or PDF as it will be saved. Dragging over it paints what the reading missed (src/pages-sheet.ts) -->
+    <dialog id="pages-sheet" class="sheet" aria-labelledby="h-pages" aria-describedby="pages-hint">
+      <div class="sheet-head">
+        <h2 id="h-pages">저장할 모습</h2>
+        <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
+      </div>
+      <div class="notes">
+        <p id="pages-hint" class="hint">글자를 잘못 읽어 놓친 곳이 있을 수 있습니다. 남은 개인정보가 보이면 끌어서 칠하세요. <span class="on-touch">글자가 작으면 두&nbsp;손가락으로 키워 보세요.</span></p>
+        <p id="pages-keys" class="hint">Enter로 칸을 놓고 화살표 키로 옮깁니다. Shift와 화살표 키로 크기를 바꾸고, 다시 Enter를 누르면 칠합니다.</p>
+      </div>
+      <div id="page-view" class="page-view" role="group" tabindex="0" aria-labelledby="h-pages" aria-describedby="pages-keys"></div>
+      <div class="actions">
+        <button type="button" id="page-undo" class="ghost" hidden>칠한 것 취소</button>
+        <span id="page-turn" class="page-turn">
+          <button type="button" id="page-before" class="ghost">이전 쪽</button>
+          <span id="page-count" role="status"></span>
+          <button type="button" id="page-after" class="ghost">다음 쪽</button>
+        </span>
+        <button type="button" id="page-save" class="primary">저장</button>
+      </div>
+    </dialog>
+
+    <!-- The Windows program only: its tray asked to end it while the mapping holds values -->
+    <dialog id="quit-sheet" class="sheet" aria-labelledby="h-quit" aria-describedby="quit-text">
+      <h2 id="h-quit">Hahoe를 끝낼까요?</h2>
+      <p id="quit-text">대응표의 값 <b id="quit-count"></b>가 지워져, 이미 받은 답변을 원래 값으로 되돌릴 수 없습니다.</p>
+      <div class="actions">
+        <button type="button" id="quit-no" class="ghost" autofocus>취소</button>
+        <button type="button" id="quit-yes" class="danger">끝내기</button>
+      </div>
+    </dialog>
+
+    <!-- The Windows program has no title bar of its own: these buttons and the header are it -->
+    <div id="window-bar" class="window-bar program-only" data-tauri-drag-region>
+      <button type="button" id="window-smallest" aria-label="최소화" title="최소화"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5h9" /></svg></button>
+      <button type="button" id="window-largest" aria-label="최대화" title="최대화"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect class="one" x="3.5" y="3.5" width="9" height="9" rx="2" /><path class="two" d="M6 3.5h4.5a2 2 0 0 1 2 2V10M5 5.5h4A1.5 1.5 0 0 1 10.5 7v4A1.5 1.5 0 0 1 9 12.5H5A1.5 1.5 0 0 1 3.5 11V7A1.5 1.5 0 0 1 5 5.5Z" /></svg></button>
+      <button type="button" id="window-close" aria-label="창 닫기" title="창 닫기 (작업 표시줄 오른쪽에 남습니다)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg></button>
+    </div>
+
+    <svg id="settings-icon" class="program-only" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="knob" d="M4 7h9M17 7h3M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path class="knob" d="M4 17h3M11 17h9M9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /></g></svg>
 
     <p id="announce" class="sr-only" aria-live="polite"></p>
 

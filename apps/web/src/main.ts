@@ -1,3 +1,4 @@
+import { setUpLanguageChoice } from './language-choice';
 import {
   createDictionaryDetector,
   detectAll,
@@ -7,39 +8,47 @@ import {
   type Detector,
   type MaskedSpan,
   type Restoration,
-  type Source,
   type Span,
 } from '@hahoe/core';
 import {
   maskFile,
+  maskName,
+  nameText,
   MAX_FILE_BYTES,
-  restoreFile,
   TextChanged,
+  pagesType,
   textFromFile,
   UnreadableFile,
   type DocumentFile,
   type MaskedFile,
   type Unreadable,
 } from '@hahoe/files';
+import type { PageBox, Pages } from '@hahoe/files/pages';
 import {
   createKoRuleDetector,
   DEFAULT_TYPES,
-  ko,
-  label,
-  PARTIAL_HINT,
-  PARTIAL_LABELS,
   PARTIAL_TYPES,
-  TYPE_GROUPS,
-  TYPE_HINTS,
 } from '@hahoe/ko';
+import { PAGE, SHARED } from '@hahoe/texts';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
+import { copyText, desktop, NoModel } from './desktop';
+import { restoreAiFile, saveFile } from './files';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
-import { loadModelDetector } from './model-client';
-import { calm, flyIn, glide, hop, oneByOne, placeOf } from './motion';
+import { KINDS, PACK, translatePage } from './language';
+import { keyOf, linkTwins, placeholderParts, spanTitle, stepMark } from './marks';
+import { loadModelDetector, type PageModel } from './model-client';
+import { reviewPages } from './pages-sheet';
+import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyIn, glide, hop, oneByOne, placeOf, pop } from './motion';
 import { offlineReady } from './offline';
+import { setUpMappingFile } from './mapping-file';
+import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
+import { PAGE_IN_ENGLISH } from './page.en';
+import { setUpProgramScreen } from './program-screen';
 import { setUpScenes } from './scenes';
 import { sharedText } from './share';
+
+translatePage(PAGE_IN_ENGLISH);
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -57,6 +66,7 @@ const els = {
   openFile: byId<HTMLButtonElement>('open-file'),
   fileInput: byId<HTMLInputElement>('file-input'),
   sourceNote: byId('source-note'),
+  reading: byId<HTMLProgressElement>('reading'),
   maskedNote: byId('masked-note'),
   fileNote: byId('file-note'),
   showMasked: byId<HTMLButtonElement>('show-masked'),
@@ -86,6 +96,7 @@ const els = {
   mappingEmpty: byId('mapping-empty'),
   mappingHint: byId('mapping-hint'),
   reset: byId<HTMLButtonElement>('reset'),
+  bringBack: byId<HTMLButtonElement>('bring-back'),
   keepWrap: byId('keep-mapping-wrap'),
   keep: byId<HTMLInputElement>('keep-mapping'),
   resetConfirm: byId('reset-confirm'),
@@ -104,24 +115,38 @@ const app = isAppScreen()
       refresh: () => syncButtons(),
     })
   : null;
+/** The window of the Windows program (src/program-screen.ts) */
+const program = desktop
+  ? setUpProgramScreen({
+      mask: maskForShortcut,
+      restore: restoreForShortcut,
+      startOver: () => els.reset.click(),
+      missed: (word, { source, spans: found }) => canAdd(word, source, found),
+      always: alwaysMask,
+      values: () => committed.size,
+      turned: () => render(),
+    })
+  : null;
 /** Where the data stays, in the words of a page or of an app */
-const here = app ? '이\u00a0기기' : '이\u00a0브라우저';
+const here = desktop ? PAGE.thisPc : app ? PAGE.thisDevice : SHARED.thisBrowser;
 
-const EXAMPLE = `김철수 고객님(010-1234-5678)께 보낼 환불 안내 메일을 써 줘.
-주문일은 3월 12일, 환불 계좌는 국민은행 123456-78-901234.
-보내는 사람은 고객지원팀 이서연.`;
+/** How to load the model again once it failed. The program refuses a refresh, which would clear the mapping. */
+const again = desktop ? PAGE.restartToLoad : PAGE.refreshToLoad;
+
+const EXAMPLE = PAGE.example;
 /** The names in it. A first visitor sees the example before the model has arrived, masked as the model masks it. */
 const exampleNames: Detector = {
-  ...createDictionaryDetector(['김철수', '이서연'].map((text) => ({ text, type: 'NAME' }))),
+  ...createDictionaryDetector([PAGE.exampleValues[0]!, PAGE.exampleValues[2]!].map((text) => ({ text, type: 'NAME' }))),
   name: 'example',
 };
 
 const rules = createKoRuleDetector();
-let model: Detector | null = null;
+let model: PageModel | null = null;
 /** Names, addresses and other free-form data are only found while the model is on and ready. */
 let modelState: 'loading' | 'ready' | 'failed' | 'off' = 'loading';
 /** Stops the model that is loading or running */
 let modelStop: AbortController | null = null;
+let modelLoading: Promise<void> = Promise.resolve();
 
 /** The text panel is a box to write in, or shows the text with its values masked */
 let editing = true;
@@ -149,9 +174,11 @@ let picked = '';
 let sent = false;
 
 /** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
-let committed = MaskSession.fromMapping(ko, savedMapping());
+let committed = desktop ? new MaskSession(PACK, savedNumbers()) : MaskSession.fromMapping(PACK, savedMapping());
 /** Mapping behind the masked text on screen: the fixed one and what this text adds */
 let pending = committed.clone();
+/** The buttons that save the mapping to a file and take it back */
+let mappingFile: ReturnType<typeof setUpMappingFile> | undefined;
 
 /** The answer panel is a box to paste in, or shows the answer restored */
 let answering = true;
@@ -165,7 +192,14 @@ let returning: { nodes: Node[]; value: Restoration }[] = [];
 let stopReturning = () => {};
 
 /** The file opened last, with the text read from it, which the source box may still hold */
-let opened: (DocumentFile & { text: string }) | null = null;
+type Opened = DocumentFile & { text: string; pages?: Pages; painted?: PageBox[] };
+let opened: Opened | null = null;
+
+function setOpened(file: Opened | null) {
+  // One being saved is closed once that is done
+  if (!saving) opened?.pages?.close();
+  opened = file;
+}
 /** A masked copy of it is being made */
 let saving = false;
 const enabledTypes = new Set(DEFAULT_TYPES);
@@ -175,7 +209,6 @@ const partialTypes = new Set<string>();
 const overrides = new Map<string, boolean>();
 let runId = 0;
 
-const keyOf = (text: string, s: Span) => `${s.type}\u0000${text.slice(s.start, s.end)}`;
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
 /** A text too long for its panel scrolls inside it, where a moving value would be cut off */
 const isLong = (text: string) => text.length > 600 || text.split('\n').length > 12;
@@ -203,6 +236,7 @@ function setScanning(on: boolean) {
 
 /** Which buttons show, for the step each panel is at. The filled one is the next thing to do. */
 function syncButtons() {
+  mappingFile?.sync();
   const text = els.source.value;
   const hasText = text.trim() !== '';
   els.source.hidden = !editing;
@@ -213,14 +247,15 @@ function syncButtons() {
   els.showMasked.disabled = !hasText;
   els.editSource.hidden = editing;
   // The example is not the visitor's own text: this button is where their own goes in
-  els.editSource.textContent = text === EXAMPLE ? '내 글 넣기' : '글 바꾸기';
+  els.editSource.textContent = text === EXAMPLE ? PAGE.insertOwn : PAGE.changeText;
   els.copyMasked.hidden = editing;
   els.copyMasked.disabled = scanning || !maskedText;
   els.addWord.hidden = editing || !picked;
-  els.addWord.textContent = picked ? `‘${picked}’ 항상 가리기` : '';
+  els.addWord.textContent = picked ? SHARED.alwaysMask(picked) : '';
   // A file can be saved masked while the panel still holds its text, once that text is scanned
   els.saveMasked.hidden = editing || !opened || text !== opened.text;
   els.saveMasked.disabled = scanning || saving || scanned !== opened?.text;
+  els.saveMasked.textContent = opened?.pages ? PAGE.checkAndSave : PAGE.saveFile;
 
   const hasAnswer = els.answer.value.trim() !== '';
   els.answer.hidden = !answering;
@@ -235,7 +270,7 @@ function syncButtons() {
   els.copyMasked.classList.toggle('soft', sent || !answering);
   els.restorePanel.classList.toggle('next', sent && answering && !hasAnswer);
 
-  els.reset.hidden = pending.size === 0 && answering && !hasAnswer;
+  els.reset.hidden = pending.size === 0 && answering && !hasAnswer && !program?.holds();
   app?.sync();
 }
 
@@ -245,12 +280,12 @@ function updateMaskedNote() {
   const warn = !editing && !scanning && modelState !== 'ready' && !(modelState === 'loading' && els.source.value === EXAMPLE);
   let note = '';
   if (editing) note = '';
-  else if (scanning) note = '글에서 개인정보를 찾는 중입니다. 끝나면 복사할 수 있습니다.';
-  else if (warn && modelState === 'loading') note = '탐지 모델을 불러오는 중이라 이름·주소 등은 아직 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
-  else if (warn && modelState === 'failed') note = '탐지 모델 없이 규칙으로만 찾아서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
-  else if (warn) note = '탐지 모델을 꺼서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.';
-  else if (sent) note = app ? 'AI 앱에 붙여넣고, 답변을 받으면 되돌리기에 넣으세요.' : 'AI 채팅에 붙여넣고, 받은 답변을 답변 칸에 넣으세요.';
-  else note = '놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.';
+  else if (scanning) note = PAGE.scanning;
+  else if (warn && modelState === 'loading') note = SHARED.loadingNote;
+  else if (warn && modelState === 'failed') note = SHARED.failedNote;
+  else if (warn) note = PAGE.modelOffNote;
+  else if (sent) note = app ? PAGE.nextInApp : PAGE.nextInChat;
+  else note = PAGE.addMissed;
   els.maskedNote.textContent = note;
   els.maskedNote.dataset.warn = String(warn);
   els.maskedNote.hidden = !note;
@@ -265,7 +300,7 @@ async function runDetection() {
   const text = els.source.value;
   setScanning(true);
   if (!editing && text !== scanned) drawPreview();
-  const found = await findSpans(text);
+  const found = committed.notOwn(text, await findSpans(text));
   if (id !== runId) return; // a newer scan has started, or the text has changed
   const settled = drawn === text && sameSpans(spans, found);
   // Values still on their way are not there yet, so they go on moving
@@ -289,48 +324,16 @@ async function findSpans(text: string): Promise<Span[]> {
     modelStop?.abort();
     model = null;
     modelState = 'failed';
-    setStatus('탐지 모델이 멈춤', '규칙으로만 찾습니다. 이름과 주소는 놓칠 수 있으니 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
+    setStatus(PAGE.modelStopped, PAGE.modelStoppedDetail + ' ' + again, 'error');
     return detectAll(text, base);
   }
 }
 
 /** The tooltip on a found value: what it is, how it was found, and what a click does to every copy of it */
-function spanTitle(value: string, kind: string, source: Source, score: number, on: boolean): string {
-  const how =
-    scanned === EXAMPLE && source === 'user'
-      ? '예시'
-      : source === 'model'
-        ? `탐지 모델이 찾음 (확신도 ${Math.round(score * 100)}%)`
-        : source === 'rule'
-          ? '규칙으로 찾음'
-          : '항상 가릴 말에 넣은 말';
-  return `${value}\n${kind}, ${how}\n누르면 같은 값을 모두 ${on ? '가리지 않습니다' : '가립니다'}`;
-}
-
-/**
- * The found value an arrow, Home or End key moves to. The values are one stop in the tab order, so a
- * long text does not take dozens of Tab presses to get past.
- */
-function stepMark(root: Element, from: EventTarget | null, key: string): HTMLElement | undefined {
-  const marks = [...root.querySelectorAll<HTMLElement>('mark')];
-  const at = marks.indexOf(from as HTMLElement);
-  if (at < 0) return undefined;
-  const steps: Record<string, number> = {
-    ArrowRight: at + 1,
-    ArrowDown: at + 1,
-    ArrowLeft: at - 1,
-    ArrowUp: at - 1,
-    Home: 0,
-    End: marks.length - 1,
-  };
-  const to = steps[key];
-  return to === undefined ? undefined : marks[Math.max(0, Math.min(to, marks.length - 1))];
-}
-
-/** A placeholder as it is written, so selecting and copying it gives [이름1]; its brackets are coloured apart */
-function placeholder(tag: string): Node[] {
-  const bracket = (text: string) => Object.assign(document.createElement('i'), { textContent: text });
-  return [bracket(tag.slice(0, 1)), document.createTextNode(tag.slice(1, -1)), bracket(tag.slice(-1))];
+function titleOf(value: string, s: Span, on: boolean): string {
+  const kind = KINDS.name(s.type);
+  if (scanned === EXAMPLE && s.source === 'user') return SHARED.spanTitle(value, kind, SHARED.example, on);
+  return spanTitle(value, kind, s.source, s.score, on);
 }
 
 /** The found value that holds the preview's one stop in the tab order */
@@ -343,6 +346,7 @@ function drawPreview() {
   els.preview.replaceChildren();
   els.preview.classList.toggle('long', isLong(text));
   drawn = null;
+  const count = els.count.textContent;
   els.count.textContent = '';
   if (editing) return;
   if (text !== scanned) {
@@ -363,13 +367,14 @@ function drawPreview() {
     const m = document.createElement('mark');
     if (on && !waiting.has(key)) {
       m.className = 'on';
-      m.append(...placeholder(on.tag));
+      m.append(...placeholderParts(on.tag));
     } else {
       m.className = on ? 'held' : 'off';
       m.textContent = value;
     }
     m.dataset.i = String(i);
-    m.title = spanTitle(value, label(s.type), s.source, s.score, !!on);
+    m.dataset.twin = text.slice(s.start, s.end);
+    m.title = titleOf(value, s, !!on);
     m.tabIndex = i === rove ? 0 : -1;
     m.setAttribute('role', 'button');
     m.setAttribute('aria-pressed', String(!!on));
@@ -377,7 +382,8 @@ function drawPreview() {
     pos = s.end;
   });
   if (pos < text.length) els.preview.append(text.slice(pos));
-  els.count.textContent = spans.length ? `${spans.length}곳 중 ${masks.size}곳 가림` : '찾은 곳 없음';
+  els.count.textContent = spans.length ? SHARED.maskedOf(spans.length, masks.size) : PAGE.nothingFound;
+  if (els.count.textContent !== count) pop(els.count);
   if (focused !== undefined) els.preview.querySelector<HTMLElement>(`mark[data-i="${focused}"]`)?.focus();
 }
 
@@ -392,13 +398,14 @@ function makeTile(tag: string, original: string, key: string | undefined): HTMLL
   const tile = document.createElement(key === undefined ? 'span' : 'button');
   tile.className = key === undefined ? 'tile kept' : 'tile';
   tile.dataset.tag = tag;
+  tile.dataset.twin = original;
   const value = Object.assign(document.createElement('span'), { className: 'tile-value', textContent: original });
   tile.append(value, ' ', Object.assign(document.createElement('small'), { textContent: tag }));
-  if (key === undefined) tile.title = `${original}\n앞에서 보낸 값입니다. 답변을 되돌릴 때 씁니다`;
+  if (key === undefined) tile.title = PAGE.keptValue(original);
   else {
     (tile as HTMLButtonElement).type = 'button';
     tile.dataset.key = key;
-    tile.title = `${original}\n누르면 가리기를 끕니다`;
+    tile.title = PAGE.maskedValue(original);
   }
   const li = document.createElement('li');
   li.append(tile);
@@ -415,7 +422,8 @@ const MOST_GLIDING = 60;
  */
 function drawMapping() {
   const current = new Map<string, string>();
-  if (drawn !== null) {
+  // Over the last paste of the program, the mapping only shows what was sent
+  if (drawn !== null && !program?.recent()) {
     for (const s of spans) {
       const m = masks.get(s.end);
       if (m) current.set(m.tag, keyOf(drawn, s));
@@ -439,9 +447,12 @@ function drawMapping() {
   const stay = new Set(items);
   const settle = old.size <= MOST_GLIDING && placeOf(els.shelf) ? glide(old.values()) : () => {};
   for (const li of old.values()) if (!stay.has(li)) li.remove();
-  items.forEach((li, i) => {
-    if (els.shelf.children[i] !== li) els.shelf.insertBefore(li, els.shelf.children[i] ?? null);
-  });
+  // Walks along rather than asking for the i-th child, which is counted from the start again after each change
+  let at = els.shelf.firstElementChild;
+  for (const li of items) {
+    if (at === li) at = li.nextElementSibling;
+    else els.shelf.insertBefore(li, at);
+  }
   settle();
   els.mappingEmpty.hidden = els.shelf.childElementCount > 0;
   els.mappingHint.hidden = !els.shelf.querySelector('button');
@@ -489,7 +500,7 @@ function closeOn(keys: ReadonlySet<string>) {
     const on = s && masks.get(s.end);
     if (!on || !keys.has(keyOf(scanned, s))) continue;
     m.className = 'on fresh';
-    m.replaceChildren(...placeholder(on.tag));
+    m.replaceChildren(...placeholderParts(on.tag));
   }
 }
 
@@ -497,11 +508,12 @@ function closeOn(keys: ReadonlySet<string>) {
 function toggle(s: Span) {
   const key = keyOf(scanned, s);
   const on = isOn(scanned, s);
-  const from = placeOf(on ? tileOf(key) : markOf(key));
+  // In a long text nothing flies: finding the two places has the browser lay out all of it twice
+  const from = isLong(scanned) ? null : placeOf(on ? tileOf(key) : markOf(key));
   overrides.set(key, !on);
   render();
   if (!on) closeOn(new Set([key]));
-  flyIn(on ? markOf(key) : tileOf(key), from, on ? -3 : 3);
+  if (from) flyIn(on ? markOf(key) : tileOf(key), from, on ? -3 : 3);
 }
 
 /** Shows the text with its values masked, in place of the box it was written in */
@@ -532,6 +544,7 @@ function editSource() {
 
 /** Puts a text in the panel and shows it masked */
 function takeText(text: string) {
+  forget();
   els.source.value = text;
   scanDue = true;
   showMasked();
@@ -549,16 +562,18 @@ function clearSource() {
 }
 
 /** Whether text holds Hahoe's placeholders, in any language, as an AI answer to masked text does */
-const holdsPlaceholders = (text: string) => restorations(text, new MaskSession(ko)).unknown.length > 0;
+const holdsPlaceholders = (text: string) => restorations(text, new MaskSession(PACK)).unknown.length > 0;
 
 /**
  * Whether shared text is an AI answer. A text of the user's own may hold the same forms, such as [URL1] for a source:
- * with none of them in the mapping and personal data in the text, it is taken for one to mask.
+ * with none of them in the mapping and personal data in the text, it is taken for one to mask. So is one that has a
+ * made-up name of the mapping in it, which may as well be a real person.
  */
 async function isAnswer(text: string): Promise<boolean> {
-  if (!holdsPlaceholders(text)) return false;
-  if (restorations(text, committed).found.length > 0) return true;
-  const found = await detectAll(text, [dictionaryDetector(), rules]);
+  const marked = holdsPlaceholders(text);
+  if (!marked && committed.standInsIn(text).length === 0) return false;
+  if (marked && restorations(text, committed).found.length > 0) return true;
+  const found = committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules]));
   return !found.some((s) => enabledTypes.has(s.type));
 }
 
@@ -569,9 +584,10 @@ function drawRestored() {
   returning = [];
   els.restoredCount.textContent = '';
   els.restoreNote.textContent = '';
-  els.answerTitle.textContent = answering || raw ? 'AI 답변' : '되돌린 답변';
-  els.rawAnswer.textContent = raw ? '되돌린 답변 보기' : '받은 그대로 보기';
   const { found, unknown } = restorations(answer, pending);
+  els.answerTitle.textContent = answering || raw || !found.length ? SHARED.aiAnswer : SHARED.restoredAnswer;
+  els.rawAnswer.textContent = raw ? PAGE.showRestored : PAGE.showRaw;
+  if (els.copyRestored.textContent !== SHARED.copied) els.copyRestored.textContent = found.length ? PAGE.copyRestored : PAGE.copyAnswer;
   restoredText = '';
   if (!answering) {
     let pos = 0;
@@ -579,7 +595,7 @@ function drawRestored() {
       const between = answer.slice(pos, r.start);
       restoredText += between + r.text;
       if (!raw) {
-        const nodes = i < landed ? restoredParts(r) : waitingParts(answer.slice(r.start, r.end));
+        const nodes = i < landed ? restoredParts(r) : waitingParts(r.written, answer.slice(r.start + r.written.length, r.end));
         els.restored.append(between, ...nodes);
         if (i >= landed) returning.push({ nodes, value: r });
       }
@@ -595,9 +611,9 @@ function drawRestored() {
     if (pending.size === 0 && holdsPlaceholders(answer)) {
       // The mapping is gone: the page was opened again, by a share or after the phone closed it
       warn = true;
-      note = '대응표가 비어 있어 되돌리지 못했습니다.' + keepTip();
-    } else if (left.length) note = `대응표에 없는 자리표시자는 그대로 두었습니다: ${left.join(' ')}`;
-    else if (!found.length) note = '되돌릴 자리표시자가 없습니다.';
+      note = SHARED.emptyMapping + keepTip();
+    } else if (left.length) note = SHARED.leftAsIs(left.join(' '));
+    else if (!found.length) note = SHARED.nothingToRestore;
     els.restoreNote.textContent = note;
     els.restoreNote.dataset.warn = String(warn);
     if (found.length && landed >= found.length && !raw) sayRestored(found.length);
@@ -605,21 +621,21 @@ function drawRestored() {
   els.restoreNote.hidden = !els.restoreNote.textContent;
 }
 
-const sayRestored = (n: number) => (els.restoredCount.textContent = `${n}곳을 되돌렸습니다`);
+const sayRestored = (n: number) => (els.restoredCount.textContent = PAGE.restored(n));
 
 const keepTip = () =>
-  installed() && !keepOn() ? ' 대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.' : '';
+  installed() && !keepOn() ? ' ' + PAGE.keepTip : '';
 
 function restoredParts(r: Restoration): Node[] {
   const value = Object.assign(document.createElement('span'), { className: 'value', textContent: r.value });
+  value.dataset.twin = r.value;
   const particle = r.text.slice(r.value.length);
   return particle ? [value, Object.assign(document.createElement('u'), { textContent: particle })] : [value];
 }
 
 /** A placeholder whose value has not come back yet, with the particle the AI wrote after it */
-function waitingParts(text: string): Node[] {
-  const end = text.search(/[\]］】]/) + 1;
-  return [Object.assign(document.createElement('b'), { textContent: text.slice(0, end) }), document.createTextNode(text.slice(end))];
+function waitingParts(written: string, particle: string): Node[] {
+  return [Object.assign(document.createElement('b'), { textContent: written }), document.createTextNode(particle)];
 }
 
 /** Shows the answer restored: each value rises from the mapping into its place */
@@ -672,16 +688,24 @@ function newAnswer() {
 /** An answer to try with the example, written with the placeholders its values have now, while all are masked */
 function exampleAnswer(): string | null {
   if (editing || scanned !== EXAMPLE) return null;
-  const tags = ['김철수', '123456-78-901234', '이서연'].map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
+  const tags = PAGE.exampleValues.map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
   if (tags.some((t) => !t)) return null;
   const [customer, account, sender] = tags;
-  return `${customer} 고객님, 안녕하세요.\n${customer}이 요청한 환불이 끝났습니다. ${account} 계좌로 입금했으니 확인해 주세요.\n고객지원팀 ${sender} 드림`;
+  return PAGE.exampleAnswer(customer!, account!, sender!);
+}
+
+/** Puts another mapping in the place of the fixed one, and keeps what outlasts the page */
+function setCommitted(session: MaskSession) {
+  forget();
+  session.standIns = standInsBox.checked;
+  committed = session;
+  if (desktop) keepNumbers(session.numbers);
+  else saveMapping(session.toMapping());
 }
 
 /** Fixes the mapping behind the masked text once it goes to the AI */
 function commitSession() {
-  committed = pending.clone();
-  saveMapping(committed.toMapping());
+  setCommitted(pending.clone());
   sent = true;
   updateMaskedNote();
   drawMapping();
@@ -694,7 +718,7 @@ function announce(message: string) {
   setTimeout(() => (els.announce.textContent = message), 100);
 }
 
-const NOT_COPIED = '복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.';
+const NOT_COPIED = SHARED.copyFailed;
 
 /** Says that nothing was copied, before any warning already in the note: what was copied earlier is still on the clipboard */
 function sayNotCopied(note: HTMLElement) {
@@ -708,8 +732,10 @@ function sayNotCopied(note: HTMLElement) {
 async function copy(text: string, button: HTMLButtonElement, done: string): Promise<boolean> {
   let copied = true;
   try {
-    await navigator.clipboard.writeText(text);
+    await (program ? copyText(text) : navigator.clipboard.writeText(text));
   } catch {
+    // The other way to copy would put the text in the clipboard history of Windows
+    if (program) return false;
     const box = Object.assign(document.createElement('textarea'), { className: 'sr-only', value: text });
     document.body.append(box);
     box.select();
@@ -719,12 +745,17 @@ async function copy(text: string, button: HTMLButtonElement, done: string): Prom
   }
   if (!copied) return false;
   announce(done);
+  cheer(button, button === els.copyMasked ? els.preview.querySelectorAll('mark.on') : button === els.copyRestored ? els.restored.querySelectorAll('.value') : []);
   const old = button.textContent;
-  if (old === '복사됨') return true;
+  if (old === SHARED.copied) return true;
   // The button keeps its width, so the ones beside it stay put
   button.style.minWidth = `${button.offsetWidth}px`;
-  button.textContent = '복사됨';
-  setTimeout(() => (button.textContent = old), 1200);
+  button.textContent = SHARED.copied;
+  button.classList.add('copied');
+  setTimeout(() => {
+    button.textContent = old;
+    button.classList.remove('copied');
+  }, 1200);
   return true;
 }
 
@@ -739,28 +770,47 @@ document.addEventListener('selectionchange', () => {
   if (editing || scanning || waiting.size > 0) return setPicked('');
   const s = getSelection();
   const word = s?.rangeCount && els.preview.contains(s.anchorNode) && els.preview.contains(s.focusNode) ? s.toString().trim() : '';
-  // A comma separates the words in the settings. What is found already has its own switch.
-  const fits = word.length > 1 && word.length <= 30 && !/[,，\n]/.test(word) && scanned.includes(word);
-  const known = spans.some((f) => {
-    const value = scanned.slice(f.start, f.end);
+  setPicked(canAdd(word, scanned, spans) ? word : '');
+});
+
+/** Whether a selected word can be masked from now on: a comma separates the words in the settings, and nothing found it yet */
+function canAdd(word: string, text: string, found: readonly Span[]): boolean {
+  if (word.length < 2 || word.length > 30 || /[,，\n]/.test(word) || !text.includes(word)) return false;
+  return !found.some((f) => {
+    const value = text.slice(f.start, f.end);
     return value.includes(word) || word.includes(value);
   });
-  setPicked(fits && !known ? word : '');
-});
+}
+
+function alwaysMask(word: string) {
+  // Found, but left as it is on the user's word: that word is taken back
+  for (const [key, on] of overrides) {
+    if (on || !key.endsWith(`\u0000${word}`)) continue;
+    overrides.delete(key);
+    render();
+    if (enabledTypes.has(key.slice(0, key.indexOf('\u0000')))) return;
+  }
+  els.dictionary.value = [...dictionaryWords().map((w) => w.trim()), word].join(', ');
+  syncOptions();
+  void runDetection();
+}
+
 // Pressing the button must not clear the selection before the click
 els.addWord.addEventListener('pointerdown', (e) => e.preventDefault());
 els.addWord.addEventListener('click', () => {
   const word = picked;
-  els.dictionary.value = [...dictionaryWords().map((w) => w.trim()), word].join(', ');
   getSelection()?.removeAllRanges();
   setPicked('');
-  syncOptions();
-  void runDetection();
-  announce(`‘${word}’도 가립니다. 설정의 항상 가릴 말에 넣었습니다.`);
+  alwaysMask(word);
+  announce(SHARED.alwaysAdded(word));
 });
 
+/** The program only: whether the words stay on this PC once it ends */
+const keepWords = byId<HTMLInputElement>('keep-words');
 const typeBoxes = new Map<string, HTMLInputElement>();
 const partialBoxes = new Map<string, HTMLInputElement>();
+/** Made-up values instead of placeholders, off until the user turns it on */
+const standInsBox = Object.assign(document.createElement('input'), { type: 'checkbox' });
 
 /** A box per type that adds it to the set or takes it out */
 function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>, text: string) {
@@ -793,35 +843,45 @@ function typeGroup(title: string, labels: HTMLElement[], wide = false) {
 }
 
 function buildTypeOptions() {
-  for (const [title, types] of TYPE_GROUPS) {
-    const group = typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, label(t))));
+  for (const [title, types] of KINDS.groups) {
+    const group = typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, KINDS.name(t))));
     // In view rather than in a tooltip, which a phone never shows
     const hints = document.createElement('ul');
     hints.className = 'hint type-hints';
     for (const t of types) {
-      if (!TYPE_HINTS[t]) continue;
+      if (!KINDS.hints[t]) continue;
       const line = document.createElement('li');
-      line.textContent = `${label(t)}: ${TYPE_HINTS[t]}`;
+      line.textContent = `${KINDS.name(t)}: ${KINDS.hints[t]}`;
       hints.append(line);
     }
     group.append(hints);
     els.types.append(group);
   }
-  const partial = typeGroup('일부만 가리기', PARTIAL_TYPES.map((t) => typeBox(t, partialTypes, partialBoxes, PARTIAL_LABELS[t]!)), true);
+  const partial = typeGroup(SHARED.partial, PARTIAL_TYPES.map((t) => typeBox(t, partialTypes, partialBoxes, KINDS.partial[t]!)), true);
   const hint = document.createElement('p');
   hint.className = 'hint';
-  hint.textContent = PARTIAL_HINT;
+  hint.textContent = KINDS.partialHint;
   partial.append(hint);
-  els.types.append(partial);
+  const box = document.createElement('label');
+  box.append(standInsBox, SHARED.standInsBox);
+  const standIns = typeGroup(SHARED.standIns, [box], true);
+  standIns.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: SHARED.standInsHint }));
+  standInsBox.addEventListener('change', () => {
+    committed.standIns = standInsBox.checked;
+    syncOptions();
+    render();
+  });
+  els.types.append(partial, standIns);
 }
 
 /** The closed options still say what they hold, and the way back to the defaults shows once they differ */
 function syncOptions() {
+  if (desktop) keepOptions(enabledTypes, partialTypes, standInsBox.checked, keepWords.checked ? els.dictionary.value : null);
   const on = [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
   const words = dictionaryWords().length;
-  const masked = words ? `${on}종류와 말 ${words}개 가림` : `${on}종류 가림`;
-  els.optionsMeta.textContent = els.useModel.checked ? masked : `${masked}, 탐지 모델 끔`;
-  els.typesDefault.hidden = partialTypes.size === 0 && [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+  const masked = words ? PAGE.typesAndWords(on, words) : PAGE.types(on);
+  els.optionsMeta.textContent = els.useModel.checked ? masked : PAGE.withoutModel(masked);
+  els.typesDefault.hidden = !standInsBox.checked && partialTypes.size === 0 && [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
   // Masking a type in part means nothing while it is not masked
   for (const [t, box] of partialBoxes) box.disabled = !enabledTypes.has(t);
 }
@@ -834,11 +894,12 @@ els.typesDefault.addEventListener('click', () => {
   }
   for (const box of partialBoxes.values()) box.checked = false;
   partialTypes.clear();
+  committed.standIns = standInsBox.checked = false;
   syncOptions();
   render();
   // The button hides itself, so focus goes back to the list it changed
   typeBoxes.values().next().value?.focus();
-  announce('가릴 종류를 기본값으로 되돌렸습니다');
+  announce(SHARED.typesReset);
 });
 
 function debounce(fn: () => void, ms: number) {
@@ -862,8 +923,12 @@ function modelSwitchOn(): boolean {
 
 function syncModelHint() {
   els.modelHint.textContent = els.useModel.checked
-    ? '전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.'
-    : '규칙으로만 찾아서 탐지 모델(14.7MB)을 받지 않고 메모리도 덜 쓰지만, 이름과 주소는 대부분 놓칩니다. 보내기 전에 직접 확인하세요.';
+    ? desktop
+      ? PAGE.modelHintProgram
+      : SHARED.howFound
+    : desktop
+      ? PAGE.rulesHintProgram
+      : PAGE.rulesHint;
 }
 
 /** The model runs in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. */
@@ -871,25 +936,90 @@ async function loadModel() {
   const stop = new AbortController();
   modelStop = stop;
   modelState = 'loading';
-  setStatus('탐지 모델 준비 중', `처음 한\u00a0번은 탐지 모델(14.7MB)을 받아 ${here}에 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.`, 'busy');
+  const coming = desktop ? PAGE.modelOpening : PAGE.modelDownload(here);
+  setStatus(SHARED.modelLoading, `${coming} ${PAGE.meanwhile}`, 'busy');
   updateMaskedNote();
   try {
     // The service worker saves the model as the page loads it, so it must control the page first
     const offline = await offlineReady();
     // No progress callback: with one, transformers.js 4 requests every model file once more to size the
     // total, and without a service worker that downloads the model twice.
-    const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline }, stop.signal);
+    const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline && !desktop, blobThreads: desktop }, stop.signal);
     model = loaded;
     modelState = 'ready';
-    setStatus('탐지 모델 준비됨', `전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소처럼 문맥을 봐야 하는 값은 탐지 모델로 찾습니다. 모두 ${here} 안에서 처리합니다.`, 'ready');
+    setStatus(PAGE.modelReady, SHARED.readyDetail(here), 'ready');
     void runDetection();
   } catch (err) {
     if (stop.signal.aborted) return; // turned off while loading
     console.error(err);
     modelState = 'failed';
-    setStatus('탐지 모델을 불러오지 못함', '규칙으로만 찾습니다. 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 그대로 가리지만 이름과 주소는 놓칠 수 있으니, 보내기 전에 직접 확인하세요. 새로고침하면 다시 불러옵니다.', 'error');
+    setStatus(SHARED.modelFailed, SHARED.rulesOnlyDetail + ' ' + again, 'error');
     updateMaskedNote();
   }
+}
+
+/** Done once the last text masked for the program went out or was taken back */
+let settled = Promise.resolve();
+
+/** Masks a text for the program and fixes the mapping, apart from the text in the panel */
+async function maskForShortcut(text: string) {
+  const begun = starts;
+  const current = () => begun === starts;
+  const last = settled;
+  let settle!: () => void;
+  settled = new Promise((done) => (settle = done));
+  await last;
+  try {
+    return await maskNext(text, settle, current);
+  } catch (err) {
+    settle();
+    throw err;
+  }
+}
+
+async function maskNext(text: string, settle: () => void, current: () => boolean) {
+  // Pressed right after the program opened: the names would be missed without the model
+  await modelLoading;
+  // Failed before: once more, since the program cannot be refreshed. Without it nothing is pasted, unless the user turned it off.
+  if (modelState === 'failed') await (modelLoading = loadModel());
+  if (modelState === 'failed') throw new NoModel();
+  const found = committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]));
+  if (!current()) throw new Error('Started over while the text was checked');
+  const before = committed;
+  const session = committed.clone();
+  const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
+  setCommitted(session);
+  // The text in the panel may have given a number away that is now taken
+  render();
+  const undo = () => {
+    settle();
+    // Started over, or a text in the panel was copied since: that mapping stays
+    if (committed !== session) return;
+    setCommitted(before);
+    render();
+  };
+  const leave = ({ end }: MaskedSpan) => {
+    // A value masked in part ends where all of it does
+    const key = keyOf(text, found.find((s) => s.end === end)!);
+    const before = overrides.get(key);
+    overrides.set(key, false);
+    return () => {
+      // Starting over took every choice back already
+      if (current()) void (before === undefined ? overrides.delete(key) : overrides.set(key, before));
+    };
+  };
+  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model, keep: settle, undo, leave, current };
+}
+
+function restoreForShortcut(text: string) {
+  const { found, unknown } = restorations(text, committed);
+  let restored = '';
+  let pos = 0;
+  for (const r of found) {
+    restored += text.slice(pos, r.start) + r.text;
+    pos = r.end;
+  }
+  return { text: restored + text.slice(pos), found: found.length, left: unknown.length };
 }
 
 /** Stop the model and free its memory. The rules keep finding what has a fixed form. */
@@ -898,7 +1028,7 @@ function stopModel() {
   modelStop = null;
   model = null;
   modelState = 'off';
-  setStatus('탐지 모델 꺼 둠', '전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값을 규칙으로 가립니다. 이름과 주소는 대부분 놓치니 보내기 전에 직접 확인하세요.', 'off');
+  setStatus(PAGE.modelOff, PAGE.modelOffDetail, 'off');
   void runDetection();
 }
 
@@ -912,7 +1042,7 @@ els.useModel.addEventListener('change', () => {
   }
   syncModelHint();
   syncOptions();
-  if (on) void loadModel();
+  if (on) modelLoading = loadModel();
   else stopModel();
 });
 
@@ -955,6 +1085,8 @@ els.example.addEventListener('click', () => {
   noteFile('');
   takeText(EXAMPLE);
 });
+linkTwins();
+fillFrom();
 els.preview.addEventListener('click', (e) => {
   const m = (e.target as HTMLElement).closest('mark');
   // A click that ends a selection is not a press on the value under it
@@ -989,7 +1121,7 @@ els.preview.addEventListener('copy', (e) => {
 });
 els.copyMasked.addEventListener('click', () => {
   commitSession();
-  void copy(maskedText, els.copyMasked, '가린 글을 복사했습니다').then((ok) => {
+  void copy(maskedText, els.copyMasked, SHARED.maskedCopied).then((ok) => {
     if (ok) return;
     sent = false;
     updateMaskedNote();
@@ -1029,7 +1161,7 @@ els.copyRestored.addEventListener('click', () => {
     landed = Infinity;
     drawRestored();
   }
-  void copy(restoredText, els.copyRestored, '되돌린 답변을 복사했습니다').then((ok) => {
+  void copy(restoredText, els.copyRestored, els.copyRestored.textContent === PAGE.copyAnswer ? SHARED.answerCopied : SHARED.restoredCopied).then((ok) => {
     const failedBefore = els.restoreNote.textContent!.startsWith(NOT_COPIED);
     if (ok && !failedBefore) return;
     // Show the restored answer, which is what the user would select and copy by hand, with its own note
@@ -1043,12 +1175,12 @@ els.copyRestored.addEventListener('click', () => {
 
 /** What the note under the source box says when a file gives no text */
 const UNREADABLE: Record<Unreadable, string> = {
-  hwp: 'HWP 파일은 아직 읽지 못합니다. 한글에서 HWPX로 저장해 열거나, 글을 복사해 붙여넣으세요.',
-  pdf: 'PDF 파일은 아직 읽지 못합니다. 글을 복사해 붙여넣으세요.',
-  doc: '예전 Word 파일(DOC)은 읽지 못합니다. Word에서 DOCX로 저장해 여세요.',
-  broken: '파일을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일일 수 있습니다.',
-  'too-big': `파일이 너무 큽니다. ${MAX_FILE_BYTES / 1024 / 1024}MB까지 열 수 있습니다.`,
-  unknown: 'DOCX, HWPX, 텍스트 파일만 열 수 있습니다.',
+  hwp: PAGE.readHwp,
+  pdf: PAGE.readPdf,
+  doc: PAGE.readDoc,
+  broken: SHARED.unreadable,
+  'too-big': PAGE.tooBig(MAX_FILE_BYTES / 1024 / 1024),
+  unknown: PAGE.readTypes,
 };
 /** Long texts take the model a while; above this many characters the note says so */
 const LONG_TEXT = 20_000;
@@ -1058,26 +1190,63 @@ function noteSource(message: string, warn = false) {
   els.sourceNote.textContent = message;
   els.sourceNote.dataset.warn = String(warn);
   els.sourceNote.hidden = !message;
+  els.reading.hidden = true;
   if (message) announce(message);
+}
+
+/** How often a file was opened or the text changed, so a file that took long to read does not replace newer text */
+let openings = 0;
+
+/** Reads the text of a picture or a PDF, saying how far it is */
+async function readPages(file: DocumentFile, current: () => boolean): Promise<Pages> {
+  const picture = !file.type?.includes('pdf') && !/\.pdf$/i.test(file.name);
+  noteSource((picture ? PAGE.readingPicture : PAGE.readingPdf) + (desktop ? '' : ' ' + PAGE.readingDownload));
+  const { open } = await import('./pages');
+  return open(file, {
+    base: new URL('./', document.baseURI).href,
+    blobThreads: desktop,
+    // Shown but not read out: it changes every moment
+    progress: ({ page, pages, done, total }) => {
+      if (!current()) return;
+      const at = pages > 1 ? PAGE.pageOf(pages, page + 1) : total ? PAGE.lineOf(total, Math.min(done + 1, total)) : '';
+      if (at) els.sourceNote.textContent = PAGE.reading(at);
+      els.reading.value = (page + (total ? done / total : 0)) / pages;
+      els.reading.hidden = false;
+    },
+  });
 }
 
 /** Reads the text out of a document in this browser and masks it like pasted text */
 async function openFile(file: File) {
+  forget();
+  const opening = ++openings;
+  const begun = starts;
+  const current = () => begun === starts && opening === openings;
   try {
     if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const { text } = await textFromFile({ name: file.name, type: file.type, bytes });
-    if (!text.trim()) return noteSource('꺼낼 글이 없습니다. 글자 대신 그림으로 된 문서일 수 있습니다.', true);
+    const doc = { name: file.name, type: file.type, bytes };
+    const pages = pagesType(bytes) ? await readPages(doc, current) : undefined;
+    const { text } = pages ?? (await textFromFile(doc));
+    // Started over meanwhile, or something newer is in the box: nothing from before comes back
+    if (!current()) return pages?.close();
+    if (!text.trim()) {
+      pages?.close();
+      return noteSource(pages ? PAGE.noLetters : PAGE.noText, true);
+    }
     els.source.value = text;
-    opened = { name: file.name, type: file.type, bytes, text: els.source.value };
+    setOpened({ ...doc, text: els.source.value, pages });
     noteFile('');
     app?.show('mask');
     takeText(text);
-    const long = text.length > LONG_TEXT ? ' 글이 길어 찾는 데 시간이 걸립니다.' : '';
-    noteSource(`${file.name}에서 글 ${text.length.toLocaleString('ko-KR')}자를 꺼냈습니다.${long}`);
+    const long = text.length > LONG_TEXT ? ' ' + PAGE.longText : '';
+    const unsure = pages?.kind === 'image' ? ' ' + PAGE.checkLetters : '';
+    noteSource(PAGE.textTaken(file.name, text.length.toLocaleString('ko-KR')) + unsure + long);
   } catch (err) {
     if (!(err instanceof UnreadableFile)) console.error(err);
-    noteSource(UNREADABLE[err instanceof UnreadableFile ? err.reason : 'broken'], true);
+    if (!current()) return;
+    if (err instanceof UnreadableFile) noteSource(UNREADABLE[err.reason], true);
+    else noteSource(desktop ? PAGE.readFailedProgram : PAGE.readFailed, true);
   }
 }
 
@@ -1088,6 +1257,8 @@ els.fileInput.addEventListener('change', () => {
   if (file) void openFile(file);
 });
 els.source.addEventListener('input', () => {
+  forget();
+  openings++;
   noteSource('');
   noteFile('');
 });
@@ -1102,20 +1273,8 @@ function noteFile(message: string, warn = false) {
 
 /** What stayed in a saved file as it was, for the note: "그림 2개와 삽입한 개체 1개" */
 function keptAsIs(file: MaskedFile): string {
-  const kept = [file.images ? `그림 ${file.images}개` : '', file.objects ? `삽입한 개체 ${file.objects}개` : ''];
-  return kept.filter(Boolean).join('와 ');
-}
-
-function download(file: { name: string; type: string; bytes: Uint8Array<ArrayBuffer> }) {
-  const url = URL.createObjectURL(new Blob([file.bytes], { type: file.type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.hidden = true;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  const kept = [file.images ? SHARED.pictures(file.images) : '', file.objects ? SHARED.objects(file.objects) : ''];
+  return kept.filter(Boolean).join(SHARED.and);
 }
 
 /**
@@ -1126,35 +1285,44 @@ async function saveMaskedFile() {
   if (!opened || scanning || saving || scanned !== opened.text) return;
   const text = scanned;
   const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes });
+  const begun = starts;
+  const file = opened;
+  const { pages } = file;
   saving = true;
   syncButtons();
   try {
-    const file = await maskFile(opened, text, masked);
+    if (pages) {
+      // Reading a picture can go wrong, so the user looks at what goes out, and paints over what was missed
+      file.painted ??= [];
+      if (!(await reviewPages(pages, masked, file.painted))) return;
+    }
+    const title = nameText(file.name);
+    const found = (await findSpans(title)).filter((s) => isOn(title, s));
+    const inName = () => maskName(file.name, mask(title, found, pending, { partial: partialTypes }).spans);
+    const name = inName();
+    const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
+    if (begun !== starts) return;
+    // The placeholders at hand are those of the new text by now, and the mapping would miss this file's
+    if (opened !== file || els.source.value !== file.text) return noteFile(PAGE.savedOver, true);
+    // The placeholders at hand may have been made anew meanwhile, without those of the name
+    inName();
     commitSession();
-    download(file);
-    const kept = keptAsIs(file);
-    if (kept) noteFile(`가린 파일을 저장했습니다. ${kept}는 그대로 들어 있어 그 안의 개인정보는 가리지 못했습니다. 보내기 전에 확인하세요.`, true);
-    else noteFile(`가린 파일을 저장했습니다. ${app ? 'AI 앱에' : 'AI 채팅에'} 이\u00a0파일을 올리세요.`);
+    saveFile(copy);
+    const kept = keptAsIs(copy);
+    if (kept) noteFile(PAGE.fileKept(kept), true);
+    else noteFile(app ? PAGE.fileSavedForApp : PAGE.fileSavedForChat);
   } catch (err) {
     if (!(err instanceof UnreadableFile || err instanceof TextChanged)) console.error(err);
     if (err instanceof UnreadableFile) noteFile(UNREADABLE[err.reason], true);
-    else noteFile('파일을 저장하지 못했습니다. 가린 글을 복사해 쓰세요.', true);
+    else noteFile(PAGE.saveFailed, true);
   } finally {
     saving = false;
+    // Another file was opened meanwhile, which left this one open for the save
+    if (opened !== file) pages?.close();
     syncButtons();
   }
 }
 els.saveMasked.addEventListener('click', () => void saveMaskedFile());
-
-/** What the note under the AI answer says when a file cannot be restored */
-const UNRESTORABLE: Record<Unreadable, string> = {
-  pdf: 'PDF 파일은 되돌리지 못합니다. AI에게 DOCX 파일로 만들어 달라고 하세요.',
-  hwp: 'HWP 파일은 되돌리지 못합니다. 한글에서 HWPX로 저장해 여세요.',
-  doc: '예전 Word 파일(DOC)은 되돌리지 못합니다. Word에서 DOCX로 저장해 여세요.',
-  broken: UNREADABLE.broken,
-  'too-big': UNREADABLE['too-big'],
-  unknown: 'DOCX, XLSX, PPTX, HWPX, 텍스트 파일만 되돌릴 수 있습니다.',
-};
 
 /** The note under the AI answer about the file restored last. Editing the answer clears it. */
 function noteAnswer(message: string, warn = false) {
@@ -1165,33 +1333,25 @@ function noteAnswer(message: string, warn = false) {
 }
 
 /** Saves a copy of a file the AI made, with its placeholders back to the original values */
-async function restoreAiFile(file: File) {
+async function restoreFromAi(file: File) {
   // The mapping the restore pane uses
   const session = pending;
-  try {
-    if (file.size > MAX_FILE_BYTES) throw new UnreadableFile('too-big');
-    if (session.size === 0) {
-      return noteAnswer(`대응표가 비어 있어 되돌리지 못했습니다.${keepTip()}`, true);
-    }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const restored = await restoreFile({ name: file.name, type: file.type, bytes }, session);
-    const unknown = restored.unknown.length ? ` 대응표에 없는 자리표시자는 그대로 두었습니다: ${restored.unknown.join(' ')}` : '';
-    if (!restored.restored) return noteAnswer(`${file.name}에 되돌릴 자리표시자가 없습니다.${unknown}`, true);
-    download(restored);
-    noteAnswer(`${file.name}의 자리표시자 ${restored.restored}곳을 되돌려 저장했습니다.${unknown}`, unknown !== '');
-  } catch (err) {
-    if (!(err instanceof UnreadableFile)) console.error(err);
-    noteAnswer(UNRESTORABLE[err instanceof UnreadableFile ? err.reason : 'broken'], true);
-  }
+  if (session.size === 0) return noteAnswer(SHARED.emptyMapping + keepTip(), true);
+  const begun = starts;
+  const r = await restoreAiFile(file, session);
+  if (begun !== starts) return;
+  if (r.file) saveFile(r.file);
+  noteAnswer(r.note, r.warn);
 }
 
 els.restoreFile.addEventListener('click', () => els.restoreInput.click());
 els.restoreInput.addEventListener('change', () => {
   const file = els.restoreInput.files?.[0];
   els.restoreInput.value = ''; // so the same file can be restored again
-  if (file) void restoreAiFile(file);
+  if (file) void restoreFromAi(file);
 });
 els.answer.addEventListener('input', () => {
+  forget();
   noteAnswer('');
   syncButtons();
 });
@@ -1200,9 +1360,12 @@ function takeDrops(panel: HTMLElement, take: (file: File) => void) {
   panel.addEventListener('dragover', (e) => {
     if (!e.dataTransfer?.types.includes('Files')) return;
     e.preventDefault();
-    panel.dataset.drop = '';
+    panel.dataset.drop = SHARED.dropHere;
   });
-  for (const type of ['dragleave', 'dragend']) panel.addEventListener(type, () => delete panel.dataset.drop);
+  panel.addEventListener('dragleave', (e) => {
+    // Over another part of the panel it is still over the panel
+    if (!panel.contains(e.relatedTarget as Node | null)) delete panel.dataset.drop;
+  });
   panel.addEventListener('drop', (e) => {
     delete panel.dataset.drop;
     const file = e.dataTransfer?.files[0];
@@ -1212,18 +1375,71 @@ function takeDrops(panel: HTMLElement, take: (file: File) => void) {
   });
 }
 takeDrops(els.maskPanel, (file) => void openFile(file));
-takeDrops(els.restorePanel, (file) => void restoreAiFile(file));
+takeDrops(els.restorePanel, (file) => void restoreFromAi(file));
+
+/** How often the user started over */
+let starts = 0;
+
+/** What starting over took away. It can be brought back for a moment, until something new comes in; then nothing holds it. */
+let gone: { committed: MaskSession; overrides: Map<string, boolean>; source: string; editing: boolean; sent: boolean; answer: string; answering: boolean; opened: Opened | null } | null = null;
+let forgetTimer: ReturnType<typeof setTimeout> | undefined;
+
+function forget() {
+  if (!gone) return;
+  clearTimeout(forgetTimer);
+  gone.opened?.pages?.close();
+  gone = null;
+  els.bringBack.hidden = true;
+}
+
+function bringBack() {
+  if (!gone) return;
+  const was = gone;
+  // Its file is in use again, so it is not closed
+  gone = { ...was, opened: null };
+  forget();
+  setCommitted(was.committed);
+  for (const [key, on] of was.overrides) overrides.set(key, on);
+  opened = was.opened;
+  els.answer.value = was.answer;
+  answering = was.answering;
+  landed = Infinity;
+  raw = false;
+  if (was.editing) {
+    els.source.value = was.source;
+    editing = true;
+    void runDetection();
+  } else takeText(was.source);
+  sent = was.sent;
+  updateMaskedNote();
+  render();
+  els.reset.focus();
+  announce(SHARED.broughtBack);
+}
 
 /** Starts over: the text, the mapping and the answer all go */
 function resetAll() {
-  committed = new MaskSession(ko);
-  saveMapping(committed.toMapping());
+  const fall = dropTiles(els.shelf.querySelectorAll('.tile'));
+  forget();
+  const was = { committed, overrides: new Map(overrides), source: els.source.value, editing, sent, answer: els.answer.value, answering, opened: saving ? null : opened };
+  starts++;
+  mappingFile?.cancel();
+  if (saving) setOpened(null);
+  else opened = null;
+  setCommitted(new MaskSession(PACK));
   overrides.clear();
   scanned = '';
   spans = [];
+  program?.clear();
   newAnswer();
   clearSource();
+  fall();
+  if (was.committed.size === 0 && !was.answer.trim() && (!was.source.trim() || was.source === EXAMPLE)) return was.opened?.pages?.close();
+  gone = was;
+  els.bringBack.hidden = false;
+  forgetTimer = setTimeout(forget, BRING_BACK_MS);
 }
+els.bringBack.addEventListener('click', bringBack);
 
 function closeResetConfirm() {
   els.resetConfirm.hidden = true;
@@ -1244,9 +1460,31 @@ els.resetYes.addEventListener('click', () => {
   resetAll();
   // In the app the box is behind the sheet
   if (document.activeElement !== els.source) document.querySelector<HTMLElement>('dialog[open] .sheet-close')?.focus();
-  announce('글과 대응표를 지웠습니다');
+  announce(SHARED.cleared);
 });
 els.resetNo.addEventListener('click', closeResetConfirm);
+
+mappingFile = setUpMappingFile({
+  mapping: () => committed.toMapping(),
+  size: () => committed.size,
+  adopt(data) {
+    const next = committed.clone();
+    const result = next.adopt(data);
+    // Nothing added can still be made-up names for values that are here
+    if (result.clashes === 0) {
+      setCommitted(next);
+      render();
+    }
+    return result;
+  },
+  replace(data) {
+    resetAll();
+    setCommitted(MaskSession.fromMapping(PACK, data));
+    render();
+  },
+  download: saveFile,
+  announce,
+});
 
 // Only the installed app offers to keep the mapping; a browser tab keeps it in memory only
 els.keepWrap.hidden = !installed();
@@ -1264,11 +1502,11 @@ const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 const syncThemeButton = () => {
   const dark = root.dataset.theme === 'dark';
   els.theme.setAttribute('aria-pressed', String(dark));
-  els.theme.title = dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기';
+  els.theme.title = dark ? SHARED.toLight : SHARED.toDark;
 };
 els.theme.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
+  fadeOver(() => (root.dataset.theme = next));
   try {
     // Choosing what the system shows means following the system again
     if ((next === 'dark') === systemDark.matches) localStorage.removeItem(THEME_KEY);
@@ -1281,8 +1519,34 @@ new MutationObserver(syncThemeButton).observe(root, { attributes: true, attribut
 syncThemeButton();
 
 setUpSheet(byId<HTMLDialogElement>('settings-sheet'), byId('open-settings'));
-if (!app) setUpScenes();
+const VISITED = 'hahoe-visited';
+setUpLanguageChoice(
+  desktop,
+  () => {
+    const text = els.source.value.trim();
+    return (text !== '' && text !== EXAMPLE) || els.answer.value.trim() !== '' || (committed.size > 0 && !keepOn());
+  },
+  () => {
+    // The example comes again in the new language, as on the first visit
+    if (!app && els.source.value === EXAMPLE) localStorage.removeItem(VISITED);
+    location.reload();
+  },
+);
+if (!app && !desktop) setUpScenes();
 offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
+
+// The command that installs the Windows program
+const copyCommand = byId<HTMLButtonElement>('copy-command');
+copyCommand.addEventListener('click', async () => {
+  if (!(await copy(byId('install-command').textContent!, copyCommand, PAGE.commandCopied))) sayNotCopied(byId('command-note'));
+});
+if (desktop) {
+  const { words, standIns } = savedOptions(enabledTypes, partialTypes);
+  committed.standIns = standInsBox.checked = standIns;
+  els.dictionary.value = words ?? '';
+  keepWords.checked = words !== null;
+  keepWords.addEventListener('change', syncOptions);
+}
 buildTypeOptions();
 els.useModel.checked = modelSwitchOn();
 syncModelHint();
@@ -1296,7 +1560,6 @@ document.addEventListener('keydown', (e) => {
 for (const type of ['mouseleave', 'focusout']) statusWrap.addEventListener(type, () => delete statusWrap.dataset.dismissed);
 /** Whether this is the first visit on this device. Only that it happened is stored. */
 function firstVisit(): boolean {
-  const VISITED = 'hahoe-visited';
   try {
     if (localStorage.getItem(VISITED)) return false;
     localStorage.setItem(VISITED, 'yes');
@@ -1308,14 +1571,14 @@ function firstVisit(): boolean {
 
 const fromShare = location.hash === '#shared';
 render();
-if (els.useModel.checked) void loadModel();
+if (els.useModel.checked) modelLoading = loadModel();
 else {
   // Still register the service worker, so the page opens offline
   void offlineReady();
   stopModel();
 }
 // A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
-if (!app && !fromShare && firstVisit()) takeText(EXAMPLE);
+if (!app && !desktop && !fromShare && firstVisit()) takeText(EXAMPLE);
 // Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
 // text is masked, and the page shows the result and its copy button.
 void sharedText().then(async (text) => {

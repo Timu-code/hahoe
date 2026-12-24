@@ -113,7 +113,7 @@ async function inflate(data: Uint8Array<ArrayBuffer>, budget: Budget): Promise<U
   return join(parts, size);
 }
 
-function join(parts: Uint8Array[], size = parts.reduce((n, p) => n + p.length, 0)): Uint8Array<ArrayBuffer> {
+export function join(parts: Uint8Array[], size = parts.reduce((n, p) => n + p.length, 0)): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(size);
   let at = 0;
   for (const part of parts) {
@@ -153,6 +153,7 @@ export async function rewriteZip(
   entries: Map<string, ZipEntry>,
   changed: Map<string, Uint8Array<ArrayBuffer>>,
   removed: ReadonlySet<string> = new Set(),
+  renamed: ReadonlyMap<string, string> = new Map(),
 ): Promise<Uint8Array<ArrayBuffer>> {
   const parts: Uint8Array[] = [];
   const directory: Uint8Array[] = [];
@@ -160,6 +161,8 @@ export async function rewriteZip(
   const kept = [...entries.values()].filter((e) => !removed.has(e.name)).sort((a, b) => a.offset - b.offset);
   for (const entry of kept) {
     const contents = changed.get(entry.name);
+    const newName = renamed.get(entry.name);
+    const rawName = newName === undefined ? entry.rawName : new TextEncoder().encode(newName);
     let { method, crc, size, flags } = entry;
     let data: Uint8Array<ArrayBuffer>;
     if (contents) {
@@ -183,8 +186,8 @@ export async function rewriteZip(
     local.setUint32(14, crc, true);
     local.setUint32(18, data.length, true);
     local.setUint32(22, size, true);
-    local.setUint16(26, entry.rawName.length, true);
-    parts.push(new Uint8Array(local.buffer), entry.rawName, data);
+    local.setUint16(26, rawName.length, true);
+    parts.push(new Uint8Array(local.buffer), rawName, data);
 
     const central = new DataView(new ArrayBuffer(46));
     central.setUint32(0, 0x02014b50, true);
@@ -197,12 +200,12 @@ export async function rewriteZip(
     central.setUint32(16, crc, true);
     central.setUint32(20, data.length, true);
     central.setUint32(24, size, true);
-    central.setUint16(28, entry.rawName.length, true);
+    central.setUint16(28, rawName.length, true);
     central.setUint16(36, entry.internal, true);
     central.setUint32(38, entry.external, true);
     central.setUint32(42, offset, true);
-    directory.push(new Uint8Array(central.buffer), entry.rawName);
-    offset += 30 + entry.rawName.length + data.length;
+    directory.push(new Uint8Array(central.buffer), rawName);
+    offset += 30 + rawName.length + data.length;
   }
   const directorySize = directory.reduce((n, p) => n + p.length, 0);
   const end = new DataView(new ArrayBuffer(22));

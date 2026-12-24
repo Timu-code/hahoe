@@ -1,14 +1,16 @@
 {
   "name": "@hahoe/ko",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Hahoe 한국어 팩: 규칙, 조사 보정, 탐지 모델 연결",
   "type": "module",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
     "./model": "./src/model.ts",
-    "./model-id": "./src/model-id.ts"
+    "./stand-ins": "./src/stand-ins.ts",
+    "./model-id": "./src/model-id.ts",
+    "./threads": "./src/threads.ts"
   },
   "dependencies": {
     "@hahoe/core": "*"

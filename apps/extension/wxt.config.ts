@@ -7,21 +7,23 @@ import { MODEL_ID } from '@hahoe/ko/model-id';
 import { SITES } from './src/lib/sites';
 
 /**
- * The NER model and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
+ * The NER model, PDF.js's files and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
  * theme before the first paint, shared with the web page.
- * Only the shipped model: models/ may also hold models being tried out (train/export.py).
+ * Only the shipped model: models/ may also hold models being tried out (train/export.py). The models that read
+ * pictures are downloaded when first needed (src/lib/ocr-files.ts).
  */
 const webPublic = fileURLToPath(new URL('../web/public/', import.meta.url));
-const SHARED = [`models/${MODEL_ID}`, 'ort', 'onnxruntime-third-party-notices.txt', 'theme.js'];
+const SHARED = [`models/${MODEL_ID}`, 'ort', 'pdf', 'onnxruntime-third-party-notices.txt', 'theme.js'];
 
 /**
- * Extension pages may only load files from the extension itself: no request leaves the browser.
+ * Extension pages load files from the extension itself. The one request out is for the models that read
+ * pictures, from the demo site (OCR_SITE in src/lib/ocr-files.ts), and it carries nothing of the user.
  * 'wasm-unsafe-eval' lets ONNX Runtime compile its WASM, nothing more.
  */
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  "connect-src 'self'",
+  "connect-src 'self' https://timu-code.github.io",
   "style-src 'self'",
   "img-src 'self' data:",
   "worker-src 'self'",
@@ -55,11 +57,11 @@ export default defineConfig({
   imports: false,
   manifest: {
     name: 'Hahoe',
-    description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 원래대로 되돌립니다.',
+    description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.',
     action: { default_title: 'Hahoe 열기' },
-    // runtime.getContexts, which finds the offscreen document, came in Chrome 116
-    // (the side panel in 114, scripts in the page's own world in 111)
-    minimum_chrome_version: '116',
+    // Promise.withResolvers, which PDF.js needs, came in Chrome 119
+    // (runtime.getContexts, which finds the offscreen document, in 116, the side panel in 114)
+    minimum_chrome_version: '119',
     // offscreen: one document runs the detection model for the whole browser
     // storage: the mapping (session storage, memory only), the settings, and the words always
     // masked (memory only, or on disk if the user chose to keep them on this device)
@@ -69,7 +71,8 @@ export default defineConfig({
     host_permissions: SITES.flatMap((s) => s.matches),
     content_security_policy: { extension_pages: CSP },
     // Cross-origin isolation for the extension's own pages, so ONNX Runtime may share memory across
-    // threads (SharedArrayBuffer). Every file these pages load comes from the extension itself.
+    // threads (SharedArrayBuffer). Every file these pages load comes from the extension itself, but for the
+    // reading models, which the demo site serves with CORS.
     cross_origin_embedder_policy: { value: 'require-corp' },
     cross_origin_opener_policy: { value: 'same-origin' },
   },
@@ -81,6 +84,7 @@ export default defineConfig({
     },
   },
   vite: () => ({
+    define: { __HAHOE_ENGLISH__: process.env.HAHOE_ENGLISH === '1' },
     // Same model setup as apps/web/vite.config.ts: see the comments there
     worker: { format: 'es' },
     resolve: {
