@@ -1513,7 +1513,7 @@ test('saves the mapping to a file locked with a password, and takes it back afte
   const downloading = page.waitForEvent('download');
   await page.click('#mapping-lock-yes');
   const download = await downloading;
-  expect(download.suggestedFilename()).toMatch(/^Hahoe 대응표 \d{4}-\d{2}-\d{2} \d{4}\.json$/);
+  expect(download.suggestedFilename().normalize('NFC')).toMatch(/^Hahoe 대응표 \d{4}-\d{2}-\d{2} \d{4}\.json$/);
   const path = testInfo.outputPath('mapping.json');
   await download.saveAs(path);
   const saved = await readFile(path, 'utf8');
