@@ -219,8 +219,10 @@ const ROOM: f64 = 16.0;
 fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
     let n = jobs.notices.fetch_add(1, Ordering::SeqCst) + 1;
     let window = app.get_webview_window("notice").ok_or("no notice window")?;
+    // On Linux the page does not know how wide it is before the first notice shows, and would break the lines too early
+    let width = if cfg!(target_os = "linux") { format!("{NOTICE_WIDTH}px") } else { String::new() };
     let say = format!(
-        "((n) => {{ const b = document.body; b.dataset.kind = n.kind; b.toggleAttribute('data-dark', n.dark); title.textContent = n.title; detail.textContent = n.detail; return card.offsetHeight; }})({})",
+        "((n) => {{ const b = document.body; b.dataset.kind = n.kind; b.toggleAttribute('data-dark', n.dark); title.textContent = n.title; detail.textContent = n.detail; card.style.width = '{width}'; return card.offsetHeight; }})({})",
         serde_json::to_string(&note).map_err(|e| e.to_string())?
     );
     let (tell, height) = mpsc::channel();
