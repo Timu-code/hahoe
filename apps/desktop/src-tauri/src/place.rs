@@ -1,0 +1,65 @@
+//! Where the window was and how large, so it opens there the next time: for the systems where Tauri's own calls do.
+
+use std::{
+    fs,
+    path::PathBuf,
+    sync::atomic::{AtomicBool, Ordering},
+};
+use tauri::{Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
+
+/// left, top, width, height, and whether it fills the screen
+type Place = (i32, i32, u32, u32, bool);
+
+fn file(window: &WebviewWindow) -> Option<PathBuf> {
+    // A build under development leaves the place of the installed one alone
+    let name = if cfg!(debug_assertions) { "window-debug.json" } else { "window.json" };
+    Some(window.app_handle().path().app_local_data_dir().ok()?.join(name))
+}
+
+fn kept(window: &WebviewWindow) -> Option<Place> {
+    serde_json::from_str(&fs::read_to_string(file(window)?).ok()?).ok()
+}
+
+/// The window has been put where it was. One that only waits in the tray has no place of its own yet.
+static PLACED: AtomicBool = AtomicBool::new(false);
+
+pub fn keep(window: &WebviewWindow) {
+    let place = || -> Option<Place> {
+        if window.is_maximized().ok()? {
+            // Where it goes back to is the last place it had before
+            let (left, top, width, height, _) = kept(window)?;
+            return Some((left, top, width, height, true));
+        }
+        let (at, size) = (window.outer_position().ok()?, window.inner_size().ok()?);
+        Some((at.x, at.y, size.width, size.height, false))
+    };
+    if !PLACED.load(Ordering::SeqCst) {
+        return;
+    }
+    if let (Some(file), Some(place)) = (file(window), place()) {
+        // Without it the window opens where the system puts it
+        let _ = file.parent().map(fs::create_dir_all);
+        let _ = fs::write(file, serde_json::to_string(&place).expect("only numbers"));
+    }
+}
+
+/// Puts the window where it was, the first time it shows
+pub fn restore(window: &WebviewWindow) {
+    if PLACED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let Some((left, top, width, height, full)) = kept(window) else { return };
+    let (x, y) = (left + width as i32 / 2, top + height as i32 / 2);
+    let holds = |screen: &Monitor| {
+        let (at, size) = (screen.position(), screen.size());
+        (at.x..at.x + size.width as i32).contains(&x) && (at.y..at.y + size.height as i32).contains(&y)
+    };
+    // A screen that is gone would take the window with it
+    if window.available_monitors().is_ok_and(|screens| screens.iter().any(holds)) {
+        let _ = window.set_size(PhysicalSize::new(width, height));
+        let _ = window.set_position(PhysicalPosition::new(left, top));
+    }
+    if full {
+        let _ = window.maximize();
+    }
+}
