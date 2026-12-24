@@ -3,7 +3,7 @@ import { lockMapping, MaskSession } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 
 /**
- * The page's side of the Windows program (apps/web/src/desktop.ts) and its window (program-screen.ts), with a
+ * The page's side of the desktop program (apps/web/src/desktop.ts) and its window (program-screen.ts), with a
  * stand-in for the program: the tests hand it the text of a clipboard and read what it asks the program to do.
  * No real clipboard, and no shortcut of the system.
  */
@@ -570,11 +570,11 @@ test('text copied by hand also stays out of the clipboard history', async ({ pag
   await expect(page.locator('#restored')).toContainText('강하늘');
   await asked(page);
   await page.locator('#restored').selectText();
-  await page.keyboard.press('Control+C');
+  await page.keyboard.press('ControlOrMeta+C');
   expect(await asked(page)).toEqual([['copy', { text: expect.stringContaining('강하늘') }]]);
   await page.fill('#source', '새벽 프로젝트');
   await page.locator('#source').selectText();
-  await page.keyboard.press('Control+X');
+  await page.keyboard.press('ControlOrMeta+X');
   await expect(page.locator('#source')).toHaveValue('');
   expect(await asked(page)).toContainEqual(['copy', { text: '새벽 프로젝트' }]);
 });
@@ -624,3 +624,61 @@ test('pastes nothing while the model cannot be loaded, unless the user turned it
   await page.uncheck('#use-model');
   expect((await press(page, 'mask', '최민호(010-4444-5555)'))[1]).toEqual(notice('warn', '1곳을 가려 붙여넣었습니다', expect.stringContaining('탐지 모델 없이')));
 });
+
+for (const [name, userAgent, notThere] of [
+  ['macOS', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)', /Ctrl|Alt|PC|윈도우|작업 표시줄|PowerShell|메모장|Excel|트레이/],
+  ['Linux', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)', /윈도우|작업 표시줄|PowerShell|메모장|Excel|메뉴 막대|⌘/],
+] as const) {
+  test.describe(name, () => {
+    test.use({ userAgent });
+
+    test('names things as they are called there', async ({ page }) => {
+      const shown: string[] = [];
+      /** What can be read now, on the screen and in the notices since the last look */
+      const look = async () => {
+        shown.push(await page.evaluate(() => document.body.innerText + [...document.querySelectorAll('[title]')].map((el) => `\n${(el as HTMLElement).title}`).join('')));
+        for (const [, args] of await asked(page)) if (args?.note) shown.push(args.note.title, args.note.detail);
+      };
+      await page.locator('#good-to-know').evaluate((el: HTMLDetailsElement) => (el.open = true));
+      await page.click('#practice');
+      await expect(page.locator('#practice-note')).toContainText(name === 'macOS' ? 'Control + Option + V' : 'Ctrl + Alt + V');
+      await look();
+      for (const paste of ['unread', 'not allowed', 'moved']) {
+        for (const text of ['010-2222-3333', '안녕하세요']) await press(page, 'mask', text, { paste });
+        await look();
+      }
+      await press(page, 'mask', '010-2222-3333');
+      await page.evaluate(() => (window as unknown as { fake: Fake }).fake.hear.hidden!({ payload: null }));
+      await look();
+      await page.click('#open-settings');
+      await page.click('#key-mask');
+      await look();
+      await page.keyboard.press('Control+K');
+      await look();
+      await page.keyboard.press('Control+Alt+K');
+      await expect(page.locator('#key-note')).toContainText('바꿨습니다');
+      await look();
+      await page.click('#open-info');
+      await look();
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await page.click('#tab-manual');
+      await look();
+
+      const all = shown.join('\n');
+      expect(all.split('\n').filter((line) => notThere.test(line))).toEqual([]);
+      for (const said of name === 'macOS' ? ['⌘V', '손쉬운 사용', '메뉴 막대', '이 Mac', '로그인할 때'] : ['Ctrl+V', '트레이', '로그인할 때']) expect(all.replaceAll('\u00a0', ' ')).toContain(said);
+    });
+
+    test('has the window buttons of the system', async ({ page }) => {
+      const mac = name === 'macOS';
+      const wordmark = () => page.locator('.wordmark').evaluate((el) => el.getBoundingClientRect().left);
+      await expect(page.locator('#window-close')).toBeVisible({ visible: !mac });
+      expect(await wordmark()).toBe(mac ? 88 : 16);
+      // The window can still be moved by its top while a sheet is open
+      await page.click('#open-settings');
+      const bar = await page.locator('dialog[open] #window-bar').boundingBox();
+      expect([bar!.width, bar!.height]).toEqual([404, 48]);
+    });
+  });
+}

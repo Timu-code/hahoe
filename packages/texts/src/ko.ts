@@ -1,7 +1,7 @@
 /**
- * What Hahoe says on screen, in Korean: the demo page and app, the browser extension and the Windows program.
+ * What Hahoe says on screen, in Korean: the demo page and app, the browser extension and the desktop program.
  * One place for all of it, so a language can be added by writing this file once more. Texts that stand in
- * the HTML pages, and what the Windows program says without its page (main.rs), are still where they are shown.
+ * the HTML pages, and what the program says without its page (main.rs), are still where they are shown.
  * \u00a0 is a space the line does not break at.
  */
 
@@ -91,7 +91,7 @@ export const SHARED = {
   importedNothing: '가져온 값이 모두 대응표에 있습니다.',
 };
 
-/** The demo page, the installed app and the page in the Windows program */
+/** The demo page, the installed app and the page in the desktop program */
 export const PAGE = {
   languageLater: '이 페이지를 다음에 열 때 바뀝니다. 지금 바꾸면 적은 글이 지워지고, 저장하지 않은 대응표도 사라집니다.',
   languageNotKept: '브라우저가 저장을 막아 언어를 바꾸지 못했습니다.',
@@ -105,7 +105,6 @@ export const PAGE = {
   /** Names to put back into one answer: the particles after them change */
   names: ['김철수', '이서연', '정민준', '최유나'],
   namesAnswer: '[이름1]이 서류를 보냈고, [이름1]은 내일 옵니다.',
-  thisPc: '이\u00a0PC',
   thisDevice: '이\u00a0기기',
 
   // The detection model
@@ -404,8 +403,9 @@ export const SITE = {
   checkAgain: '다시 확인',
 };
 
-/** The Windows program */
+/** The desktop program, in the words of Windows */
 export const PROGRAM = {
+  thisPc: '이\u00a0PC',
   languageDefault: '기본값 (윈도우 언어)',
   languageLater: 'Hahoe를 끝내고 다시 켜면 바뀝니다.',
   /** Made up, for a first try */
@@ -426,6 +426,8 @@ export const PROGRAM = {
   notYetPasted: '아직 붙여넣어지지 않았습니다',
   maskedWaits: '가린 글은 클립보드에 있습니다. 입력란을 누르고 Ctrl+V로 붙여넣어 보세요.',
   originalWaits: '가릴 것을 찾지 못한 원문이 클립보드에 있습니다. 입력란을 누르고 Ctrl+V로 붙여넣어 보세요.',
+  /** Before one of the two above, on a Mac only: it lets no program press keys until the user says so */
+  allowKeys: '시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용에서 Hahoe를 켜야 바로 붙습니다.',
   notPasted: '붙여넣지 않았습니다',
   notCopied: '복사하지 못했습니다',
   clipboardUnread: '클립보드를 읽지 못했습니다',
@@ -450,6 +452,7 @@ export const PROGRAM = {
   // The window
   smaller: '이전 크기로',
   larger: '최대화',
+  closeWindow: '창 닫기 (작업 표시줄 오른쪽에 남습니다)',
   closed: '창만 닫았습니다',
   stillListening: '단축키는 계속 듣습니다. 작업 표시줄 오른쪽 Hahoe 아이콘으로 다시 엽니다.',
   notListening: '단축키는 꺼져 있습니다. 작업 표시줄 오른쪽 Hahoe 아이콘으로 다시 엽니다.',
@@ -493,6 +496,37 @@ export const PROGRAM = {
   tryNow: (keys: string) => `복사했습니다. 메모장에서 ${keys}를 눌러 보세요.`,
   tryChange: '복사했습니다. 가려서 붙여넣기가 꺼져 있으니 설정에서 단축키를 바꾸고 눌러 보세요.',
   tryTurnOn: '복사했습니다. 가려서 붙여넣기가 꺼져 있으니 위에서 켜고 눌러 보세요.',
+};
+
+/** What is called something else on macOS and Linux than on Windows, or is not there */
+export const PROGRAM_ON: Record<'mac' | 'linux', Partial<typeof PROGRAM>> = {
+  mac: {
+    thisPc: '이\u00a0Mac',
+    languageDefault: '기본값 (시스템 언어)',
+    maskedWaits: '가린 글은 클립보드에 있습니다. 입력란을 누르고 ⌘V로 붙여넣어 보세요.',
+    originalWaits: '가릴 것을 찾지 못한 원문이 클립보드에 있습니다. 입력란을 누르고 ⌘V로 붙여넣어 보세요.',
+    plainPaste: '. ⌘V로는 원문이 붙습니다.',
+    closeWindow: '창 닫기 (메뉴 막대에 남습니다)',
+    stillListening: '단축키는 계속 듣습니다. 메뉴 막대의 Hahoe 아이콘으로 다시 엽니다.',
+    notListening: '단축키는 꺼져 있습니다. 메뉴 막대의 Hahoe 아이콘으로 다시 엽니다.',
+    sameAsExcel: '',
+    pressKeysHint: 'Control, Option, Shift 가운데 둘 이상과 글자를 함께 누르세요. Esc로 그만둡니다.',
+    badKeys: (keys) => `쓸 수 없는 단축키입니다: ${keys}. Control, Option, Shift 가운데 둘 이상과 글자를 함께 누르세요.`,
+    startFailed: '바꾸지 못했습니다. 잠시 뒤 다시 해 보세요.',
+    terminalFailed: '터미널을 열지 못했습니다. GitHub의 Hahoe 저장소에 있는 설치 명령을 터미널에 붙여넣으세요.',
+    recopied: '다시 복사했습니다. 앞에 붙여넣은 글을 지우고 ⌘V로 붙여넣으세요.',
+    tryNow: (keys) => `복사했습니다. 메모 앱에서 ${keys}를 눌러 보세요.`,
+  },
+  linux: {
+    languageDefault: '기본값 (시스템 언어)',
+    closeWindow: '창 닫기 (트레이에 남습니다)',
+    stillListening: '단축키는 계속 듣습니다. 트레이의 Hahoe 아이콘으로 다시 엽니다.',
+    notListening: '단축키는 꺼져 있습니다. 트레이의 Hahoe 아이콘으로 다시 엽니다.',
+    sameAsExcel: '',
+    startFailed: '바꾸지 못했습니다. 잠시 뒤 다시 해 보세요.',
+    terminalFailed: '터미널을 열지 못했습니다. GitHub의 Hahoe 저장소에 있는 설치 명령을 터미널에 붙여넣으세요.',
+    tryNow: (keys) => `복사했습니다. 텍스트 편집기에서 ${keys}를 눌러 보세요.`,
+  },
 };
 
 /** After the name of a saved copy: 계약서 (가림).docx */

@@ -10,7 +10,7 @@ import { desktop } from './desktop';
  *
  * On the first visit this waits until the service worker has saved the page and taken over, so the
  * model the page loads next goes through it and is saved.
- * Resolves false when no service worker will control the page: in the Windows program, in dev, without browser support,
+ * Resolves false when no service worker will control the page: in the desktop program, in dev, without browser support,
  * when the install fails, or after a hard reload that bypasses the service worker.
  */
 export async function offlineReady(): Promise<boolean> {

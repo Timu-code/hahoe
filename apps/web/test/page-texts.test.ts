@@ -18,7 +18,7 @@ function pieces(file: string): Set<string> {
     .join('')
     .replaceAll('&nbsp;', '\u00a0')
     .replaceAll('&#8288;', '\u2060');
-  const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|aria-label|title|placeholder|data-app-text|data-program-text)="([^"]*)"/g)];
+  const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|aria-label|title|placeholder|data-(?:app|program|mac|linux)-text)="([^"]*)"/g)];
   return new Set(found.map((m) => keyOfText(m[1]!)).filter((t) => /[가-힣]/.test(t)));
 }
 
@@ -51,6 +51,21 @@ it('is in Korean for a browser that asks for Korean before English', () => {
   expect(pickLanguage([])).toBe('en');
 });
 
+it('gives the program the words of macOS and Linux, in either language', async () => {
+  const windows = /Windows|윈도우|taskbar|작업 표시줄|PowerShell|Notepad|메모장|Excel/;
+  for (const { PROGRAM, PROGRAM_ON } of [ko, en]) {
+    for (const [on, notThere] of [['mac', new RegExp(`Ctrl|Alt\\b|PC\\b|${windows.source}`)], ['linux', windows]] as const) {
+      const said = Object.entries({ ...PROGRAM, ...PROGRAM_ON[on] }).map(([key, text]) => [key, typeof text === 'function' ? (text as (...args: string[]) => string)('V', 'V') : text]);
+      expect(said.filter(([, text]) => notThere.test(text!))).toEqual([]);
+    }
+  }
+  vi.resetModules();
+  const texts = await import('@hahoe/texts');
+  texts.useSystem('mac');
+  expect([texts.PROGRAM.plainPaste, texts.PROGRAM.notPasted]).toEqual([ko.PROGRAM_ON.mac.plainPaste, ko.PROGRAM.notPasted]);
+  vi.resetModules();
+});
+
 describe('the chosen language', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -77,6 +92,13 @@ describe('the chosen language', () => {
     expect([texts.LANGUAGE, texts.SHARED.cancel, page.KINDS.name('NAME'), page.PACK.label('NAME')]).toEqual(['en', 'Cancel', 'Name', 'NAME']);
     page.useLanguage('ko');
     expect([texts.LANGUAGE, texts.SHARED.cancel, page.KINDS.name('NAME'), page.PACK.label('NAME')]).toEqual(['ko', '취소', '이름', '이름']);
+  });
+
+  it('keeps the words of the system', async () => {
+    const { texts, page } = await offered('ko-KR');
+    texts.useSystem('mac');
+    page.useLanguage('en');
+    expect([texts.PROGRAM.plainPaste, texts.PROGRAM.notPasted]).toEqual([en.PROGRAM_ON.mac.plainPaste, en.PROGRAM.notPasted]);
   });
 
   it('changes nothing in a build that offers Korean only', async () => {

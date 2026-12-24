@@ -2584,7 +2584,7 @@ input[type='password'] {
 }
 
 /*
- * The window of the Windows program (src/program-screen.ts). data-desktop is the tab in front: the last paste
+ * The window of the desktop program (src/program-screen.ts). data-desktop is the tab in front: the last paste
  * over the mapping (recent), or the page's own panels (manual). The window itself never scrolls, its parts do.
  */
 :root[data-desktop] :is(.scene, .particles, .options-meta) {
@@ -2653,6 +2653,19 @@ input[type='password'] {
 
 :root:not([data-maximized]) .window-bar .two,
 :root[data-maximized] .window-bar .one {
+  display: none;
+}
+
+/* On a Mac the system's own buttons lie over the start of the header (build_windows in main.rs), so these are only a handle to move the window by */
+:root[data-desktop][data-system='mac'] .top {
+  padding: 0 16px 0 88px;
+}
+
+:root[data-system='mac'] .window-bar {
+  height: 48px;
+}
+
+:root[data-system='mac'] .window-bar button {
   display: none;
 }
 

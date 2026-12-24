@@ -13,14 +13,14 @@ export interface InitOptions {
   base: string;
   /** Let transformers.js keep its own copy in Cache Storage. Off when the service worker already caches the files. */
   browserCache: boolean;
-  /** Start the runtime's threads from a blob: the window of the Windows program cannot load a script for them by its address */
+  /** Start the runtime's threads from a blob: the window of the desktop program cannot load a script for them by its address */
   blobThreads: boolean;
 }
 
 let detector: ModelDetector | null = null;
 /**
  * The scan in progress for each channel. A newer text on the same channel aborts it, so edits to a long text
- * do not queue up scans, while a paste from the Windows program is never cut short by them.
+ * do not queue up scans, while a paste from the desktop program is never cut short by them.
  */
 const current = new Map<string, AbortController>();
 

@@ -29,7 +29,7 @@ import {
   DEFAULT_TYPES,
   PARTIAL_TYPES,
 } from '@hahoe/ko';
-import { PAGE, SHARED } from '@hahoe/texts';
+import { PAGE, PROGRAM, SHARED } from '@hahoe/texts';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
 import { copyText, desktop, NoModel } from './desktop';
 import { restoreAiFile, saveFile } from './files';
@@ -115,7 +115,7 @@ const app = isAppScreen()
       refresh: () => syncButtons(),
     })
   : null;
-/** The window of the Windows program (src/program-screen.ts) */
+/** The window of the desktop program (src/program-screen.ts) */
 const program = desktop
   ? setUpProgramScreen({
       mask: maskForShortcut,
@@ -128,7 +128,7 @@ const program = desktop
     })
   : null;
 /** Where the data stays, in the words of a page or of an app */
-const here = desktop ? PAGE.thisPc : app ? PAGE.thisDevice : SHARED.thisBrowser;
+const here = desktop ? PROGRAM.thisPc : app ? PAGE.thisDevice : SHARED.thisBrowser;
 
 /** How to load the model again once it failed. The program refuses a refresh, which would clear the mapping. */
 const again = desktop ? PAGE.restartToLoad : PAGE.refreshToLoad;

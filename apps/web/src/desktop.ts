@@ -1,10 +1,10 @@
 /**
- * The page's side of the Windows program (apps/desktop). The program sends the text on the clipboard when a
+ * The page's side of the desktop program (apps/desktop). The program sends the text on the clipboard when a
  * shortcut is pressed; the page masks or restores it with the mapping and the settings it already has, and
  * sends it back to be pasted or copied. Nothing here runs in a browser. The window is src/program-screen.ts.
  */
 import type { MaskedSpan } from '@hahoe/core';
-import { PROGRAM } from '@hahoe/texts';
+import { PROGRAM, useSystem } from '@hahoe/texts';
 
 interface Tauri {
   core: { invoke<T>(command: string, args?: object): Promise<T> };
@@ -75,8 +75,12 @@ export interface Shortcuts {
   restore: string;
 }
 
-/** Whether this page runs in the window of the Windows program rather than in a browser */
+/** Whether this page runs in the window of the desktop program rather than in a browser */
 export const desktop = '__TAURI_INTERNALS__' in window;
+
+/** What the program runs on */
+export const system = /Mac/.test(navigator.userAgent) ? 'mac' : /Linux/.test(navigator.userAgent) ? 'linux' : 'windows';
+if (desktop && system !== 'windows') useSystem(system);
 
 const tauri = () => (window as unknown as { __TAURI__: Tauri }).__TAURI__;
 
@@ -89,16 +93,12 @@ export function setShortcuts(keys: Shortcuts, on: boolean): Promise<string[]> {
 }
 let asked: Promise<unknown> = Promise.resolve();
 
-/** Copies through the program, so the text stays out of the clipboard history of Windows */
+/** Copies through the program, so the text stays out of the clipboard history */
 export const copyText = (text: string) => tauri().core.invoke<void>('copy', { text });
 
 /** Why the program did not paste or copy (paste and copy in apps/desktop/src-tauri/src/main.rs) */
-const WHY: Record<string, string> = {
-  moved: PROGRAM.moved,
-  newer: PROGRAM.newer,
-  keys: PROGRAM.keysHeld,
-  clipboard: PROGRAM.clipboardBusy,
-};
+const why = (reason: unknown): string =>
+  ({ moved: PROGRAM.moved, newer: PROGRAM.newer, keys: PROGRAM.keysHeld, clipboard: PROGRAM.clipboardBusy })[String(reason)] ?? PROGRAM.clipboardFailed;
 
 /** The colour and the sign of a notice: what goes to the AI, what stays here, and what went wrong */
 type Kind = 'mask' | 'restore' | 'info' | 'busy' | 'warn' | 'fail';
@@ -113,7 +113,7 @@ export const version = () => tauri().app.getVersion();
 /** Opens the menu that updates and removes the program, in a terminal of its own */
 export const openInstaller = () => tauri().core.invoke<void>('open_installer');
 
-/** Whether the program starts with Windows. Given a value, sets it first. */
+/** Whether the program starts when the user signs in. Given a value, sets it first. */
 export const startsWithWindows = (on?: boolean) => tauri().core.invoke<boolean>('starts_with_windows', { on });
 
 /** Ends the program, or shows its window to ask the user first */
@@ -139,13 +139,14 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
     try {
       await core.invoke(command, { id, text });
       return 'done';
-    } catch (why) {
-      if (why === 'unread') {
-        say('fail', PROGRAM.notYetPasted, masked ? PROGRAM.maskedWaits : PROGRAM.originalWaits);
+    } catch (reason) {
+      if (reason === 'unread' || reason === 'not allowed') {
+        const waits = masked ? PROGRAM.maskedWaits : PROGRAM.originalWaits;
+        say('fail', PROGRAM.notYetPasted, reason === 'unread' ? waits : `${PROGRAM.allowKeys} ${waits}`);
         return 'left';
       }
       // A newer press of the shortcut has its own notice
-      if (why !== 'replaced') say('fail', command === 'paste' ? PROGRAM.notPasted : PROGRAM.notCopied, WHY[String(why)] ?? PROGRAM.clipboardFailed);
+      if (reason !== 'replaced') say('fail', command === 'paste' ? PROGRAM.notPasted : PROGRAM.notCopied, why(reason));
       return 'not';
     }
   };
@@ -158,7 +159,7 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
 
   await event.listen<Job>('mask', async ({ payload: { id, text, busy } }) => {
     heard(id);
-    if (busy) return say('fail', PROGRAM.clipboardUnread, WHY.clipboard);
+    if (busy) return say('fail', PROGRAM.clipboardUnread, PROGRAM.clipboardBusy);
     if (!text.trim()) return say('fail', PROGRAM.nothingToMask, PROGRAM.copyFirst);
     const slow = setTimeout(() => say('busy', PROGRAM.finding), 700);
     let result;
@@ -194,7 +195,7 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
 
   await event.listen<Job>('restore', async ({ payload: { id, text, busy } }) => {
     heard(id);
-    if (busy) return say('fail', PROGRAM.clipboardUnread, WHY.clipboard);
+    if (busy) return say('fail', PROGRAM.clipboardUnread, PROGRAM.clipboardBusy);
     const { text: restored, found, left } = hooks.restore(text);
     if (found === 0) {
       return left > 0

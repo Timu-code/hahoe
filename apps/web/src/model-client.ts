@@ -4,7 +4,7 @@ import type { InitOptions, ModelWorkerApi } from './model.worker';
 import { startWorker } from './blob-worker';
 import workerUrl from './model.worker.ts?worker&url';
 
-/** The model for the page, and for the shortcuts of the Windows program, whose text must be scanned whole or not at all */
+/** The model for the page, and for the shortcuts of the desktop program, whose text must be scanned whole or not at all */
 export interface PageModel extends Detector {
   forShortcut: Detector;
 }

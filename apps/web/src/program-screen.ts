@@ -1,5 +1,5 @@
 /**
- * The window of the Windows program. It shows what the last shortcut pasted, over the mapping, so a value that
+ * The window of the desktop program. It shows what the last shortcut pasted, over the mapping, so a value that
  * was missed is seen before the text is sent. Masking by hand is on a second tab: the page's own panels.
  * Like the phone app (src/app-screen.ts), it moves the page's shared parts into its places once, at start.
  */
@@ -8,7 +8,7 @@ import { PROGRAM, SHARED } from '@hahoe/texts';
 import { setUpSheet, useAppWording } from './app-screen';
 import { placeholderParts } from './marks';
 import { calm, hop, SPRING } from './motion';
-import { appWindow, copyText, hearShortcuts, notify, openInstaller, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
+import { appWindow, copyText, hearShortcuts, notify, openInstaller, quit, setShortcuts, startsWithWindows, system, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
 export interface ProgramScreen {
   /** The tab with the last paste is in front, where the mapping only shows what was sent */
@@ -68,10 +68,11 @@ function pressed(e: KeyboardEvent): string | null {
   return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key[1] ?? key[2] ?? key[3]].filter(Boolean).join('+');
 }
 
-/** The header is the title bar, with buttons for the window at its end */
+/** The header is the title bar, with buttons for the window at its end. On a Mac the system lays its own over the start. */
 function setUpTitleBar() {
   const bar = byId('window-bar');
   const largest = byId<HTMLButtonElement>('window-largest');
+  byId('window-close').title = PROGRAM.closeWindow;
   byId('window-smallest').addEventListener('click', () => void appWindow().minimize());
   largest.addEventListener('click', () => void appWindow().toggleMaximize());
   byId('window-close').addEventListener('click', () => void appWindow().close());
@@ -89,13 +90,17 @@ function setUpTitleBar() {
   }
 }
 
+/** A shortcut as the keys are named on this keyboard */
+const named = (shortcut: string) => (system === 'mac' ? shortcut.replace('Ctrl', 'Control').replace('Alt', 'Option') : shortcut);
+
 function keycaps(shortcut: string): HTMLElement[] {
-  return shortcut.split('+').map((key) => Object.assign(document.createElement('kbd'), { textContent: key }));
+  return named(shortcut).split('+').map((key) => Object.assign(document.createElement('kbd'), { textContent: key }));
 }
 
 export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   document.documentElement.dataset.desktop = '';
-  useAppWording(true);
+  document.documentElement.dataset.system = system;
+  useAppWording(system);
 
   // The wordmark names the window, as the first heading did on the page
   const wordmark = document.querySelector('.wordmark')!;
@@ -158,7 +163,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   function drawKeys() {
     for (const el of document.querySelectorAll<HTMLElement>('[data-keys]')) el.replaceChildren(...keycaps(keys[el.dataset.keys as keyof Shortcuts]));
   }
-  const takenNote = (taken: string[]) => PROGRAM.keysTaken(taken.join(', '));
+  const takenNote = (taken: string[]) => PROGRAM.keysTaken(taken.map(named).join(', '));
   let listening = false;
   let masks = false;
   /** Hands the shortcuts to the program. Returns the ones that could not be had. */
@@ -209,7 +214,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       const next = pressed(e);
       if (!next) return;
       const other = which === 'mask' ? 'restore' : 'mask';
-      if (!VALID.test(next)) keyNote.textContent = PROGRAM.badKeys(next);
+      if (!VALID.test(next)) keyNote.textContent = PROGRAM.badKeys(named(next));
       else if (next === keys[other]) keyNote.textContent = PROGRAM.sameKeys;
       else {
         const before = keys;
@@ -221,7 +226,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
           keyNote.textContent = takenNote([next]);
         } else {
           store(KEYS_KEY, JSON.stringify(keys));
-          keyNote.textContent = PROGRAM.keysChanged(next);
+          keyNote.textContent = PROGRAM.keysChanged(named(next));
         }
         await apply();
       }
@@ -280,7 +285,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     }
   });
 
-  // Copied by hand, a restored answer or a value would be listed in the clipboard history of Windows
+  // Copied by hand, a restored answer or a value would be listed in the clipboard history
   for (const type of ['copy', 'cut'] as const) {
     document.addEventListener(type, (e) => {
       const box = document.activeElement;
@@ -436,7 +441,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     byId('practice-note').textContent = !copied
       ? PROGRAM.tryAgain
       : masks
-        ? PROGRAM.tryNow(keys.mask.replaceAll('+', '\u00a0+\u00a0'))
+        ? PROGRAM.tryNow(named(keys.mask).replaceAll('+', '\u00a0+\u00a0'))
         : on.checked ? PROGRAM.tryChange : PROGRAM.tryTurnOn;
   });
 
@@ -481,7 +486,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     // The shortcuts work once the page listens
     .then(apply)
     .then((taken) => {
-      if (taken.length > 0) notify('fail', PROGRAM.keysFailed, PROGRAM.keysUsed(taken.join(', ')));
+      if (taken.length > 0) notify('fail', PROGRAM.keysFailed, PROGRAM.keysUsed(taken.map(named).join(', ')));
     });
 
   return {

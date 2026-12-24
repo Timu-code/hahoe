@@ -27,7 +27,7 @@
         <a href="#how">쓰는 법</a>
         <a href="#numbers">정확도</a>
       </nav>
-      <!-- The window of the Windows program (src/program-screen.ts): at the bottom of a narrow one -->
+      <!-- The window of the desktop program (src/program-screen.ts): at the bottom of a narrow one -->
       <div class="program-tabs program-only" role="group" aria-label="화면">
         <button type="button" id="tab-recent" aria-pressed="true">방금 한 일</button>
         <button type="button" id="tab-manual" aria-pressed="false">직접 가리기</button>
@@ -81,7 +81,7 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="intro">
           <h1 id="hero-title"><span class="pill stays">김철수</span>는 여기 두고<br /><span class="pill goes">[이름1]</span>만 보내세요</h1>
-          <p class="lede">AI 답변이 오면 이름도 조사도 원래대로 되돌립니다. <br />입력한 글은 <span data-app-text="이&nbsp;기기" data-program-text="이&nbsp;PC">이&nbsp;브라우저</span> 밖으로 나가지 않습니다.</p>
+          <p class="lede">AI 답변이 오면 이름도 조사도 원래대로 되돌립니다. <br />입력한 글은 <span data-app-text="이&nbsp;기기" data-program-text="이&nbsp;PC" data-mac-text="이&nbsp;Mac">이&nbsp;브라우저</span> 밖으로 나가지 않습니다.</p>
         </div>
 
         <!-- Text, mapping, answer, in the order the values travel. The wide page sets the mapping under both. -->
@@ -99,12 +99,12 @@
                 <button type="button" id="practice" class="add" aria-describedby="practice-note">연습용 글 복사</button>
                 <p id="practice-note" class="note" role="status">지어낸 글로 먼저 해 보세요.</p>
               </div>
-              <p class="note always">그냥 Ctrl+V를 누르면 원문이 그대로 붙습니다. <br />다 찾지는 못하니 보내기 전에 확인해 주세요.</p>
+              <p class="note always"><span data-mac-text="그냥 ⌘V를 누르면 원문이 그대로 붙습니다.">그냥 Ctrl+V를 누르면 원문이 그대로 붙습니다.</span> <br />다 찾지는 못하니 보내기 전에 확인해 주세요.</p>
               <!-- Open in a window with room for it (src/program-screen.ts) -->
               <details id="good-to-know" class="note">
                 <summary>알아 둘 것</summary>
                 <ul>
-                  <li>창을 닫아도 단축키는 켜져 있습니다. 끝내기는 작업 표시줄 오른쪽 아이콘에 있습니다.</li>
+                  <li data-mac-text="창을 닫아도 단축키는 켜져 있습니다. 끝내기는 메뉴 막대의 Hahoe 아이콘에 있습니다." data-linux-text="창을 닫아도 단축키는 켜져 있습니다. 끝내기는 트레이의 Hahoe 아이콘에 있습니다.">창을 닫아도 단축키는 켜져 있습니다. 끝내기는 작업 표시줄 오른쪽 아이콘에 있습니다.</li>
                   <li>끝내면 대응표가 지워져, 그&nbsp;전에 받은 답변은 되돌릴 수 없습니다.</li>
                 </ul>
               </details>
@@ -156,7 +156,7 @@
           <section class="mapping" aria-labelledby="h-mapping">
             <div class="mapping-head">
               <h2 id="h-mapping">대응표</h2>
-              <p data-app-text="이&nbsp;기기에만 남고, 앱을&nbsp;닫으면&nbsp;사라집니다" data-program-text="이&nbsp;PC에만 남고, 프로그램을 끝내면 사라집니다">이&nbsp;탭에만 남고, 닫으면 사라집니다</p>
+              <p data-app-text="이&nbsp;기기에만 남고, 앱을&nbsp;닫으면&nbsp;사라집니다" data-program-text="이&nbsp;PC에만 남고, 프로그램을 끝내면 사라집니다" data-mac-text="이&nbsp;Mac에만 남고, 프로그램을 끝내면 사라집니다">이&nbsp;탭에만 남고, 닫으면 사라집니다</p>
               <p id="mapping-hint" hidden>값을 누르면 가리기를 끕니다</p>
             </div>
             <div class="mapping-body">
@@ -393,7 +393,7 @@
         <div class="promises">
           <p>
             <strong>입력한 글은 어디에도 보내지 않습니다</strong>
-            <span data-app-text="모든 처리는 이&nbsp;기기 안에서 합니다." data-program-text="모든 처리는 이&nbsp;PC 안에서 합니다.">모든 처리는 이&nbsp;브라우저 안에서 합니다. 개발자&nbsp;도구의 네트워크&nbsp;탭에서 직접 확인할&nbsp;수&nbsp;있습니다.</span>
+            <span data-app-text="모든 처리는 이&nbsp;기기 안에서 합니다." data-program-text="모든 처리는 이&nbsp;PC 안에서 합니다." data-mac-text="모든 처리는 이&nbsp;Mac 안에서 합니다.">모든 처리는 이&nbsp;브라우저 안에서 합니다. 개발자&nbsp;도구의 네트워크&nbsp;탭에서 직접 확인할&nbsp;수&nbsp;있습니다.</span>
           </p>
           <p>
             <strong data-app-text="처음 한&nbsp;번만 내려받습니다" data-program-text="인터넷 없이도 됩니다">처음 한&nbsp;번만 내려받습니다</strong>
@@ -460,7 +460,7 @@
         <h2 id="h-settings">설정</h2>
         <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
       </div>
-      <!-- The Windows program only (src/program-screen.ts) -->
+      <!-- The desktop program only (src/program-screen.ts). data-mac-text and data-linux-text: how a thing is called there -->
       <div class="program-only program-settings">
         <div class="setting-row"><span id="key-mask-label">가려서 붙여넣기</span><button type="button" id="key-mask" class="ghost keys" data-keys="mask" aria-describedby="key-mask-label key-note"></button></div>
         <div class="setting-row"><span id="key-restore-label">되돌려 복사</span><button type="button" id="key-restore" class="ghost keys" data-keys="restore" aria-describedby="key-restore-label key-note"></button></div>
@@ -472,8 +472,8 @@
         </div>
         <div class="model-switch">
           <input id="start-with-windows" type="checkbox" aria-describedby="start-hint" />
-          <label for="start-with-windows">윈도우를 켤 때 함께 켜기</label>
-          <p id="start-hint" class="hint">창은 띄우지 않고, 작업 표시줄 오른쪽에 아이콘만 둡니다.</p>
+          <label for="start-with-windows" data-mac-text="로그인할 때 함께 켜기" data-linux-text="로그인할 때 함께 켜기">윈도우를 켤 때 함께 켜기</label>
+          <p id="start-hint" class="hint" data-mac-text="창은 띄우지 않고, 메뉴 막대에 아이콘만 둡니다." data-linux-text="창은 띄우지 않고, 트레이에 아이콘만 둡니다.">창은 띄우지 않고, 작업 표시줄 오른쪽에 아이콘만 둡니다.</p>
         </div>
         <div class="model-switch">
           <input id="on-top" type="checkbox" aria-describedby="on-top-hint" />
@@ -500,7 +500,7 @@
       <p id="dictionary-hint" class="hint" data-program-text="쉼표로 나눠 적으면 [비공개1]처럼 가립니다.">쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.</p>
       <div class="model-switch program-only">
         <input id="keep-words" type="checkbox" aria-describedby="keep-words-hint" />
-        <label for="keep-words">항상 가릴 말을 이 PC에 저장</label>
+        <label for="keep-words" data-mac-text="항상 가릴 말을 이 Mac에 저장">항상 가릴 말을 이 PC에 저장</label>
         <p id="keep-words-hint" class="hint">암호화하지 않고 저장합니다.</p>
       </div>
       <div id="types" class="types"></div>
@@ -556,7 +556,7 @@
       </div>
     </dialog>
 
-    <!-- The Windows program only: its tray asked to end it while the mapping holds values -->
+    <!-- The desktop program only: its tray asked to end it while the mapping holds values -->
     <dialog id="quit-sheet" class="sheet" aria-labelledby="h-quit" aria-describedby="quit-text">
       <h2 id="h-quit">Hahoe를 끝낼까요?</h2>
       <p id="quit-text">대응표의 값 <b id="quit-count"></b>가 지워져, 이미 받은 답변을 원래 값으로 되돌릴 수 없습니다.</p>
@@ -566,11 +566,11 @@
       </div>
     </dialog>
 
-    <!-- The Windows program has no title bar of its own: these buttons and the header are it -->
+    <!-- The desktop program has no title bar of its own: these buttons and the header are it -->
     <div id="window-bar" class="window-bar program-only" data-tauri-drag-region>
       <button type="button" id="window-smallest" aria-label="최소화" title="최소화"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5h9" /></svg></button>
       <button type="button" id="window-largest" aria-label="최대화" title="최대화"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect class="one" x="3.5" y="3.5" width="9" height="9" rx="2" /><path class="two" d="M6 3.5h4.5a2 2 0 0 1 2 2V10M5 5.5h4A1.5 1.5 0 0 1 10.5 7v4A1.5 1.5 0 0 1 9 12.5H5A1.5 1.5 0 0 1 3.5 11V7A1.5 1.5 0 0 1 5 5.5Z" /></svg></button>
-      <button type="button" id="window-close" aria-label="창 닫기" title="창 닫기 (작업 표시줄 오른쪽에 남습니다)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg></button>
+      <button type="button" id="window-close" aria-label="창 닫기"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg></button>
     </div>
 
     <svg id="settings-icon" class="program-only" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="knob" d="M4 7h9M17 7h3M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /><path class="knob" d="M4 17h3M11 17h9M9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" /></g></svg>

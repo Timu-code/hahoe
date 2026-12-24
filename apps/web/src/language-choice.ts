@@ -1,5 +1,5 @@
 /**
- * The language chosen in the settings of the page, the installed app and the Windows program. main.ts imports
+ * The language chosen in the settings of the page, the installed app and the desktop program. main.ts imports
  * this before everything else, so that every text is already in it. Only the choice is stored.
  */
 import { languageOf, LANGUAGE, OFFERED, PROGRAM, SHARED, textsIn, type Language } from '@hahoe/texts';

@@ -91,7 +91,7 @@ export const SHARED: typeof ko.SHARED = {
   importedNothing: 'Every value in the file is already in the mapping.',
 };
 
-/** The demo page, the installed app and the page in the Windows program */
+/** The demo page, the installed app and the page in the desktop program */
 export const PAGE: typeof ko.PAGE = {
   languageLater: 'This changes the next time you open the page. If you change it now, the text you typed and any unsaved mapping are cleared.',
   languageNotKept: 'The language could not be changed, because the browser blocks saving.',
@@ -105,7 +105,6 @@ The sender is Lee Seoyeon from customer support.`,
   names: ['Kim Cheolsu', 'Lee Seoyeon', 'Jung Minjun', 'Choi Yuna'],
   // English has no particles to change. What changes is how the AI writes the placeholder.
   namesAnswer: '[NAME1]’s papers have arrived. [Name 1] will come tomorrow, so please call [name1] today.',
-  thisPc: 'on this PC',
   thisDevice: 'on this device',
 
   // The detection model
@@ -398,8 +397,9 @@ export const SITE: typeof ko.SITE = {
   checkAgain: 'Check again',
 };
 
-/** The Windows program */
+/** The desktop program, in the words of Windows */
 export const PROGRAM: typeof ko.PROGRAM = {
+  thisPc: 'on this PC',
   languageDefault: 'Default (Windows language)',
   languageLater: 'This changes once you quit Hahoe and start it again.',
   practice: 'Write a delivery delay notice to our customer Kim Haneul (010-1234-5678). Replies go to haneul.kim@example.com.',
@@ -418,6 +418,7 @@ export const PROGRAM: typeof ko.PROGRAM = {
   notYetPasted: 'Not pasted yet',
   maskedWaits: 'The masked text is on the clipboard. Click the text box and paste with Ctrl+V.',
   originalWaits: 'The original text, in which nothing to mask was found, is on the clipboard. Click the text box and paste with Ctrl+V.',
+  allowKeys: 'To let Hahoe paste by itself, turn it on in System Settings > Privacy & Security > Accessibility.',
   notPasted: 'Nothing was pasted',
   notCopied: 'Could not copy',
   clipboardUnread: 'Could not read the clipboard',
@@ -442,6 +443,7 @@ export const PROGRAM: typeof ko.PROGRAM = {
   // The window
   smaller: 'Restore down',
   larger: 'Maximize',
+  closeWindow: 'Close window (Hahoe stays at the right of the taskbar)',
   closed: 'Only the window was closed',
   stillListening: 'The shortcuts still work. Open the window again with the Hahoe icon at the right of the taskbar.',
   notListening: 'The shortcuts are off. Open the window again with the Hahoe icon at the right of the taskbar.',
@@ -485,6 +487,36 @@ export const PROGRAM: typeof ko.PROGRAM = {
   tryNow: (keys) => `Copied. Press ${keys} in Notepad.`,
   tryChange: 'Copied. Masked paste is off, so change its shortcut in the settings and press it.',
   tryTurnOn: 'Copied. Masked paste is off, so turn it on above and press the shortcut.',
+};
+
+export const PROGRAM_ON: typeof ko.PROGRAM_ON = {
+  mac: {
+    thisPc: 'on this Mac',
+    languageDefault: 'Default (system language)',
+    maskedWaits: 'The masked text is on the clipboard. Click the text box and paste with ⌘V.',
+    originalWaits: 'The original text, in which nothing to mask was found, is on the clipboard. Click the text box and paste with ⌘V.',
+    plainPaste: '. ⌘V pastes the original text.',
+    closeWindow: 'Close window (Hahoe stays in the menu bar)',
+    stillListening: 'The shortcuts still work. Open the window again with the Hahoe icon in the menu bar.',
+    notListening: 'The shortcuts are off. Open the window again with the Hahoe icon in the menu bar.',
+    sameAsExcel: '',
+    pressKeysHint: 'Press two or more of Control, Option and Shift together with a letter. Esc cancels.',
+    badKeys: (keys) => `This shortcut cannot be used: ${keys}. Press two or more of Control, Option and Shift together with a letter.`,
+    startFailed: 'Could not change it. Try again in a moment.',
+    terminalFailed: 'Could not open the terminal. Paste the install command from the Hahoe repository on GitHub into a terminal.',
+    recopied: 'Copied again. Delete the text you pasted before, and paste with ⌘V.',
+    tryNow: (keys) => `Copied. Press ${keys} in Notes.`,
+  },
+  linux: {
+    languageDefault: 'Default (system language)',
+    closeWindow: 'Close window (Hahoe stays in the system tray)',
+    stillListening: 'The shortcuts still work. Open the window again with the Hahoe icon in the system tray.',
+    notListening: 'The shortcuts are off. Open the window again with the Hahoe icon in the system tray.',
+    sameAsExcel: '',
+    startFailed: 'Could not change it. Try again in a moment.',
+    terminalFailed: 'Could not open the terminal. Paste the install command from the Hahoe repository on GitHub into a terminal.',
+    tryNow: (keys) => `Copied. Press ${keys} in a text editor.`,
+  },
 };
 
 /** After the name of a saved copy: contract (masked).docx */

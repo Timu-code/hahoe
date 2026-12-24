@@ -15,7 +15,7 @@ export function useLanguage(language: Language): void {
   PACK = language === 'en' ? koInEnglish : ko;
 }
 
-const ATTRIBUTES = ['content', 'aria-label', 'title', 'placeholder', 'data-app-text', 'data-program-text'];
+const ATTRIBUTES = ['content', 'aria-label', 'title', 'placeholder', 'data-app-text', 'data-program-text', 'data-mac-text', 'data-linux-text'];
 export const keyOfText = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /**
