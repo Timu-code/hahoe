@@ -1,5 +1,6 @@
-//! Hahoe for Windows. The page of the web demo runs in the window and does the masking and restoring; this
-//! side only has what a page cannot do: the tray, the two shortcuts, the clipboard and the paste.
+//! Hahoe on the desktop. The page of the web demo runs in the window and does the masking and restoring; this
+//! side only has what a page cannot do: the tray, the two shortcuts, the clipboard and the paste. What differs
+//! between the systems is in a folder for each of them, under the same names.
 //!
 //! Mask (Ctrl+Alt+V): the text on the clipboard goes to the page, comes back masked and is pasted where the user is.
 //! Restore (Ctrl+Alt+C): the answer on the clipboard is replaced by the restored one.
@@ -7,14 +8,12 @@
 // No console window beside the program in a release build
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod clipboard;
-mod keys;
-mod place;
-mod sign_in;
+#[cfg_attr(windows, path = "windows/mod.rs")]
+#[cfg_attr(target_os = "macos", path = "macos/mod.rs")]
+#[cfg_attr(target_os = "linux", path = "linux/mod.rs")]
+mod system;
 
 use std::{
-    os::windows::process::CommandExt,
-    process::Command,
     sync::{
         atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
         mpsc, Mutex,
@@ -28,19 +27,10 @@ use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     webview::NewWindowResponse,
-    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
 };
+use system::{clipboard, keys, owner, place, sign_in};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
-use windows::{
-    core::{w, HSTRING, PCWSTR},
-    Win32::{
-        Foundation::HWND,
-        UI::{
-            Shell::ShellExecuteW,
-            WindowsAndMessaging::{MessageBoxW, IDYES, MB_ICONWARNING, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO, SW_SHOWNORMAL},
-        },
-    },
-};
 
 /// What a shortcut asked the page for
 #[derive(Clone, serde::Serialize)]
@@ -66,10 +56,6 @@ struct Jobs {
 
 fn main_window(app: &AppHandle) -> WebviewWindow {
     app.get_webview_window("main").expect("the main window lives as long as the program")
-}
-
-fn owner(app: &AppHandle) -> HWND {
-    main_window(app).hwnd().unwrap_or_default()
 }
 
 fn show(app: &AppHandle) {
@@ -124,23 +110,16 @@ fn heard(jobs: State<Jobs>, id: u64) {
     jobs.heard.fetch_max(id, Ordering::SeqCst);
 }
 
-/// The page stands still or is gone, and with it every shortcut. A box of Windows says so: the notices are pages too.
-/// Without it a user who sees nothing happen may press Ctrl+V, which pastes the original.
+/// The page stands still or is gone, and with it every shortcut. A box of the system says so: the notices are pages
+/// too. Without it a user who sees nothing happen may press Ctrl+V, which pastes the original.
 fn offer_restart(app: &AppHandle) {
     static OPEN: AtomicBool = AtomicBool::new(false);
     if OPEN.swap(true, Ordering::SeqCst) {
         return;
     }
-    let answer = unsafe {
-        MessageBoxW(
-            None,
-            w!("Hahoe가 응답하지 않아 아무것도 붙여넣거나 복사하지 않았습니다.\n지금 Ctrl+V를 누르면 원문이 그대로 붙습니다.\n\nHahoe를 다시 켤까요? 대응표는 지워집니다."),
-            w!("Hahoe"),
-            MB_YESNO | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST,
-        )
-    };
+    let yes = system::ask_restart(app);
     OPEN.store(false, Ordering::SeqCst);
-    if answer == IDYES {
+    if yes {
         app.restart();
     }
 }
@@ -178,15 +157,14 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     check(target.is_here())?;
     let lending = app.state::<Lending>();
     let _until_given_back = lending.0.lock().unwrap();
-    let owner = owner(app);
-    let (before, ours, read) = clipboard::lend_text(owner, text).ok_or("clipboard")?;
+    let (before, ours, read) = clipboard::lend_text(owner(app), text).ok_or("clipboard")?;
     // The last look, right before the keys: they go to whatever window is in front
     if let Err(why) = check(target.is_here()) {
-        clipboard::give_back(owner, &before, ours);
+        clipboard::give_back(owner(app), &before, ours);
         return Err(why);
     }
-    // Windows keeps the keys from a program that runs as administrator, and does not always say so. Either way the
-    // text is not read, and the user can paste it.
+    // Windows keeps the keys from a program that runs as administrator, and does not always say so. macOS keeps them
+    // until the user allows them. Either way the text is not read, and the user can paste it.
     if !keys::press_paste() {
         return Err("unread");
     }
@@ -194,16 +172,16 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     // the original would be pasted if it reads it after all.
     let reader = read.recv_timeout(Duration::from_secs(3)).map_err(|_| "unread")?;
     let _ = tell.send(Ok(()));
-    // Some programs read it twice. When it was another program that read it, such as a clipboard manager, it is not
-    // known when the one in front does: it gets more time, and must at least answer.
-    let theirs = reader == target.process();
+    // Some programs read it twice. When it was another program that read it, such as a clipboard manager, or the system
+    // does not tell which one, it is not known when the one in front does: it gets more time, and must at least answer.
+    let theirs = reader != 0 && reader == target.process();
     if theirs || target.answers() {
         // Over at once when the user copies something else: the next shortcut waits for this
         let until = Instant::now() + Duration::from_millis(if theirs { 1000 } else { 4000 });
         while Instant::now() < until && clipboard::sequence() == ours {
             thread::sleep(Duration::from_millis(50));
         }
-        clipboard::give_back(owner, &before, ours);
+        clipboard::give_back(owner(app), &before, ours);
     }
     Ok(())
 }
@@ -250,7 +228,9 @@ fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
     window.eval_with_callback(say, move |height| drop(tell.send(height))).map_err(|e| e.to_string())?;
     let height = height.recv_timeout(Duration::from_millis(500)).ok().and_then(|h| h.parse().ok()).unwrap_or(68.0);
 
-    let screen = keys::front_middle().and_then(|(x, y)| app.monitor_from_point(x, y).ok().flatten()).or(app.primary_monitor().ok().flatten());
+    // Where the window in front is not known, the pointer tells the screen the user looks at
+    let at = keys::front_middle().or_else(|| app.cursor_position().ok().map(|p| (p.x, p.y)));
+    let screen = at.and_then(|(x, y)| app.monitor_from_point(x, y).ok().flatten()).or(app.primary_monitor().ok().flatten());
     if let Some(screen) = screen {
         let (area, scale) = (screen.work_area(), screen.scale_factor());
         let (w, h) = (((NOTICE_WIDTH + 2.0 * ROOM) * scale) as i32, ((height + 2.0 * ROOM) * scale).ceil() as i32);
@@ -272,7 +252,7 @@ fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
     Ok(())
 }
 
-/// Whether Hahoe starts with Windows. Given a value, sets it first.
+/// Whether Hahoe starts when the user signs in. Given a value, sets it first.
 #[tauri::command(async)]
 fn starts_with_windows(on: Option<bool>) -> Result<bool, String> {
     if let Some(on) = on {
@@ -325,24 +305,19 @@ fn show_state(app: &AppHandle, on: bool, works: bool, tip: String) -> tauri::Res
 /// GitHub for anything; this runs the command from the README, once the user presses the button.
 #[tauri::command(async)]
 fn open_installer() -> Result<(), String> {
-    const CREATE_NEW_CONSOLE: u32 = 0x10;
-    const MENU: &str = "try { irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex } \
-        catch { Write-Host '설치 메뉴를 열지 못했습니다. 인터넷 연결을 확인해 주세요.'; Write-Host $_.Exception.Message } \
-        $null = Read-Host 'Enter를 누르면 창을 닫습니다'";
-    let windows = std::env::var("SystemRoot").map_err(|e| e.to_string())?;
-    Command::new(format!(r"{windows}\System32\WindowsPowerShell\v1.0\powershell.exe"))
-        .args(["-NoProfile", "-Command", MENU])
-        .creation_flags(CREATE_NEW_CONSOLE)
-        .spawn()
-        .map(drop)
-        .map_err(|e| e.to_string())
+    system::open_installer()
 }
 
 /// Links of the page open in the user's browser: only web addresses, never a file or a program
 fn open_in_browser(url: &str) {
     if url.starts_with("https://") {
-        unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(url), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL) };
+        system::open(url);
     }
+}
+
+/// The address of the page: http://tauri.localhost on Windows, tauri://localhost elsewhere
+fn is_page(url: &Url) -> bool {
+    matches!((url.scheme(), url.host_str()), ("http", Some("tauri.localhost")) | ("tauri", Some("localhost")))
 }
 
 fn build_windows(app: &AppHandle) -> tauri::Result<()> {
@@ -358,13 +333,13 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         // Shown below, once it is where it was
         .visible(false)
         // Only the first load: a refresh would clear the mapping, and then no answer could be restored
-        .on_navigation(move |url| url.host_str() == Some("tauri.localhost") && !opened.swap(true, Ordering::SeqCst))
+        .on_navigation(move |url| is_page(url) && !opened.swap(true, Ordering::SeqCst))
         .on_new_window(|url, _| {
             open_in_browser(url.as_str());
             NewWindowResponse::Deny
         })
         .build()?;
-    clipboard::hand_over(window.hwnd()?);
+    system::set_up(&window)?;
     // Closing only puts the window away: the shortcuts need the page
     window.clone().on_window_event(move |event| match event {
         WindowEvent::CloseRequested { api, .. } => {
@@ -373,7 +348,7 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
             let _ = window.hide();
             let _ = window.emit("hidden", ());
         }
-        // Also before Windows shuts down, when nothing asks the window
+        // Also before the computer shuts down, when nothing asks the window
         WindowEvent::Focused(false) => place::keep(&window),
         _ => {}
     });
