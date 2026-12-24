@@ -1,0 +1,100 @@
+# Does the desktop program work on macOS and Linux, and the extension on a Mac? The program is not released for them.
+# Actions are pinned to a commit, as in ci.yml.
+name: Other systems
+
+on:
+  push:
+    branches: [other-systems]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: other-systems
+  cancel-in-progress: true
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  program:
+    name: Program on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install what the program and the check need on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev xvfb xauth openbox dbus-x11 xdotool xclip scrot python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
+      - name: Install
+        run: npm ci
+      - name: Cache the NER model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/public/models
+          key: model-${{ runner.os }}-${{ hashFiles('scripts/fetch-model.mjs', 'packages/files/src/ocr-files.json') }}
+      - name: Fetch the NER model and WASM runtime
+        run: npm run fetch-model
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Build
+        working-directory: apps/desktop
+        run: npx tauri build --debug --no-bundle -- --locked
+      - name: Test its parts
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Mask and restore with the shortcuts, in a window of another program
+        shell: bash
+        run: |
+          check="node apps/desktop/test/keys.mjs apps/desktop/src-tauri/target/debug/hahoe-desktop pictures"
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- bash -c "openbox & sleep 2; $check"
+          else
+            $check
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures
+          if-no-files-found: ignore
+          retention-days: 3
+
+  extension:
+    name: Extension on macos-latest
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Cache the NER model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/public/models
+          key: model-${{ runner.os }}-${{ hashFiles('scripts/fetch-model.mjs', 'packages/files/src/ocr-files.json') }}
+      - name: Fetch the NER model and WASM runtime
+        run: npm run fetch-model
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Build the page and the extension
+        run: |
+          npm run build
+          npm run build:extension
+      - name: Install Chromium
+        run: npx playwright install --no-shell chromium
+      - name: End-to-end test (Chrome, extension)
+        run: npx playwright test --project=chrome --project=extension
