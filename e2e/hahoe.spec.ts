@@ -268,17 +268,22 @@ test('tiles still moving go on from where they are when the mapping changes agai
   await expect(page.locator('#shelf li:not([inert])')).toHaveCount(4);
   const { way, jump } = await page.evaluate(async () => {
     const last = document.querySelector('#shelf li:last-child')!;
-    const marks = document.querySelectorAll<HTMLElement>('#preview mark');
+    // Looked up each time, since a click draws the marks anew
+    const mark = (i: number) => document.querySelectorAll<HTMLElement>('#preview mark')[i]!;
     const at = () => last.getBoundingClientRect();
     const from = (b: DOMRect) => Math.round(Math.hypot(at().left - b.left, at().top - b.top));
-    marks[0]!.click();
-    await new Promise((r) => setTimeout(r, 60));
+    mark(0).click();
+    // Held on its way, so a slow machine finds the tile in the same place
+    const move = last.getAnimations().at(-1)!;
+    move.pause();
+    move.currentTime = 30;
     const before = at();
-    marks[1]!.click();
+    mark(1).click();
     const jump = from(before);
     await new Promise((r) => setTimeout(r, 600));
     return { way: from(before), jump };
   });
+  await expect(page.locator('#shelf li')).toHaveCount(2);
   expect(way).toBeGreaterThan(20);
   expect(jump).toBeLessThan(2);
 });
