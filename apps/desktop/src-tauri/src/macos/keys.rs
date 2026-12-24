@@ -18,6 +18,11 @@ extern "C" {
     fn CGRequestPostEventAccess() -> bool;
 }
 
+#[link(name = "ApplicationServices", kind = "framework")]
+extern "C" {
+    fn AXIsProcessTrusted() -> bool;
+}
+
 #[link(name = "CoreFoundation", kind = "framework")]
 extern "C" {
     fn CFRelease(object: *const c_void);
@@ -76,26 +81,27 @@ pub fn wait_until_released() -> bool {
 /// Only Windows moves to a menu when Alt is let go
 pub fn keep_menu_shut() {}
 
-/// False without the user's leave (Privacy & Security, Accessibility), which the system then asks for once
-pub fn press_paste() -> bool {
+/// Needs the user's leave (Privacy & Security, Accessibility), which the system then asks for once
+pub fn press_paste() -> Result<(), &'static str> {
     /// The key of V, whatever the layout writes with it
     const V: u16 = 9;
     const COMMAND: u64 = 1 << 20;
     const KEYBOARD: u32 = 0;
     unsafe {
-        if !CGPreflightPostEventAccess() {
+        // The second one also notices a leave that was given while the program runs
+        if !CGPreflightPostEventAccess() && !AXIsProcessTrusted() {
             CGRequestPostEventAccess();
-            return false;
+            return Err("not allowed");
         }
         for down in [true, false] {
             let event = CGEventCreateKeyboardEvent(null(), V, down);
             if event.is_null() {
-                return false;
+                return Err("unread");
             }
             CGEventSetFlags(event, COMMAND);
             CGEventPost(KEYBOARD, event);
             CFRelease(event);
         }
     }
-    true
+    Ok(())
 }

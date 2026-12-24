@@ -2,7 +2,7 @@
 //! what was there before.
 
 use super::{on_main, x11};
-use gtk::{gdk::Atom, prelude::*, Clipboard, SelectionData, TargetEntry, TargetFlags};
+use gtk::{gdk::Atom, Clipboard, SelectionData, TargetEntry, TargetFlags};
 use std::{
     error::Error,
     sync::{

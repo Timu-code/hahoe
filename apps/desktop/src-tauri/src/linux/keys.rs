@@ -80,8 +80,7 @@ pub fn wait_until_released() -> bool {
 /// Only Windows moves to a menu when Alt is let go
 pub fn keep_menu_shut() {}
 
-/// False when the X server would not take the keys
-pub fn press_paste() -> bool {
+pub fn press_paste() -> Result<(), &'static str> {
     const CONTROL: u32 = 0xffe3;
     const V: u32 = 0x76;
     let press = || -> Result<(), Box<dyn Error>> {
@@ -92,7 +91,8 @@ pub fn press_paste() -> bool {
         }
         Ok(())
     };
-    press().is_ok()
+    // The X server would not take the keys
+    press().map_err(|_| "unread")
 }
 
 /// The key that writes this sign, whatever the layout

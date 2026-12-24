@@ -2,6 +2,8 @@
 //! nor the keys are given to a program that is not in front.
 
 pub mod clipboard;
+#[path = "../installer.rs"]
+mod installer;
 pub mod keys;
 #[path = "../place.rs"]
 pub mod place;
@@ -9,7 +11,8 @@ pub mod sign_in;
 
 use gtk::{prelude::*, ButtonsType, DialogFlags, MessageDialog, MessageType, ResponseType};
 use std::{
-    process::Command,
+    env,
+    process::{exit, Command},
     sync::{mpsc::channel, OnceLock},
 };
 use tauri::{AppHandle, WebviewWindow};
@@ -20,9 +23,16 @@ pub fn owner(app: &AppHandle) -> AppHandle {
     app.clone()
 }
 
-/// Once, when the window is there. An error keeps the program from starting where it could do nothing.
+/// Once, when the window is there. The program ends where it could do nothing: who counts on a shortcut that does not
+/// work pastes the original.
 pub fn set_up(_: &WebviewWindow) -> tauri::Result<()> {
-    clipboard::watch().map_err(|why| std::io::Error::other(why.to_string()).into())
+    let wayland = env::var("XDG_SESSION_TYPE").is_ok_and(|kind| kind == "wayland") || env::var_os("WAYLAND_DISPLAY").is_some_and(|name| !name.is_empty());
+    if wayland || clipboard::watch().is_err() {
+        let text = "이 화면에서는 Hahoe를 쓸 수 없습니다.\n\n다른 창에서 누른 단축키와 클립보드는 X11에서만 알 수 있습니다. 로그인 화면에서 X11(Xorg) 세션을 고르거나, 크롬 확장을 쓰세요.";
+        MessageDialog::new(None::<&gtk::Window>, DialogFlags::empty(), MessageType::Error, ButtonsType::Close, text).run();
+        exit(1);
+    }
+    Ok(())
 }
 
 /// A connection of its own to the X server, for what GTK has no calls for, and the window of the whole screen
@@ -62,6 +72,11 @@ pub fn open(url: &str) {
     let _ = Command::new("xdg-open").arg(url).spawn();
 }
 
-pub fn open_installer() -> Result<(), String> {
-    Err("there is no installer for Linux yet".into())
+/// Runs the command from the README in a terminal of its own, whichever is there
+pub fn open_installer(app: &AppHandle) -> Result<(), String> {
+    const TERMINALS: [(&str, &str); 6] =
+        [("x-terminal-emulator", "-e"), ("gnome-terminal", "--"), ("konsole", "-e"), ("xfce4-terminal", "-x"), ("mate-terminal", "-x"), ("xterm", "-e")];
+    let script = installer::script(app)?;
+    let opened = TERMINALS.iter().any(|(name, run)| Command::new(name).arg(run).arg(&script).spawn().is_ok());
+    opened.then_some(()).ok_or("no terminal was found".into())
 }

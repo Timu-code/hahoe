@@ -48,7 +48,7 @@ pub fn open(url: &str) {
 }
 
 /// Runs the command from the README in a terminal of its own
-pub fn open_installer() -> Result<(), String> {
+pub fn open_installer(_: &AppHandle) -> Result<(), String> {
     const CREATE_NEW_CONSOLE: u32 = 0x10;
     const MENU: &str = "try { irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex } \
         catch { Write-Host '설치 메뉴를 열지 못했습니다. 인터넷 연결을 확인해 주세요.'; Write-Host $_.Exception.Message } \

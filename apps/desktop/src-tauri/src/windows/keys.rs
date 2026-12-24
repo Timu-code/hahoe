@@ -103,8 +103,8 @@ pub fn keep_menu_shut() {
     send(&[(UNASSIGNED, DOWN), (UNASSIGNED, KEYEVENTF_KEYUP)]);
 }
 
-pub fn press_paste() -> bool {
-    send(&[(VK_CONTROL, DOWN), (VK_V, DOWN), (VK_V, KEYEVENTF_KEYUP), (VK_CONTROL, KEYEVENTF_KEYUP)])
+pub fn press_paste() -> Result<(), &'static str> {
+    send(&[(VK_CONTROL, DOWN), (VK_V, DOWN), (VK_V, KEYEVENTF_KEYUP), (VK_CONTROL, KEYEVENTF_KEYUP)]).then_some(()).ok_or("unread")
 }
 
 const DOWN: KEYBD_EVENT_FLAGS = KEYBD_EVENT_FLAGS(0);

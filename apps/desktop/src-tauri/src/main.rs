@@ -166,9 +166,7 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     }
     // Windows keeps the keys from a program that runs as administrator, and does not always say so. macOS keeps them
     // until the user allows them. Either way the text is not read, and the user can paste it.
-    if !keys::press_paste() {
-        return Err("unread");
-    }
+    keys::press_paste()?;
     // Not read: the program stands still, or has nowhere to put a text. The masked text stays on the clipboard, since
     // the original would be pasted if it reads it after all.
     let reader = read.recv_timeout(Duration::from_secs(3)).map_err(|_| "unread")?;
@@ -281,6 +279,8 @@ fn set_shortcuts(app: AppHandle, now: State<Shortcuts>, mask: String, restore: S
         if on && shortcuts.register(shortcut).is_err() {
             taken.push(name);
         } else if on {
+            // As the keys are named on this keyboard
+            let name = if cfg!(target_os = "macos") { name.replace("Ctrl", "Control").replace("Alt", "Option") } else { name };
             tip += &format!("\n{what} {name}");
         }
     }
@@ -305,8 +305,8 @@ fn show_state(app: &AppHandle, on: bool, works: bool, tip: String) -> tauri::Res
 /// Opens the menu of the installer in a terminal: it updates and removes the program. The program itself never asks
 /// GitHub for anything; this runs the command from the README, once the user presses the button.
 #[tauri::command(async)]
-fn open_installer() -> Result<(), String> {
-    system::open_installer()
+fn open_installer(app: AppHandle) -> Result<(), String> {
+    system::open_installer(&app)
 }
 
 /// Links of the page open in the user's browser: only web addresses, never a file or a program
@@ -327,8 +327,6 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .title("Hahoe")
         .inner_size(420.0, 700.0)
         .min_inner_size(360.0, 520.0)
-        // The header of the page is the title bar (apps/web/src/program-screen.ts)
-        .decorations(false)
         // Files dropped on the panels are for the page
         .disable_drag_drop_handler()
         // Shown below, once it is where it was
@@ -340,8 +338,13 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .on_new_window(|url, _| {
             open_in_browser(url.as_str());
             NewWindowResponse::Deny
-        })
-        .build()?;
+        });
+    // The header of the page is the title bar (apps/web/src/program-screen.ts), on a Mac with the system's own buttons on it
+    #[cfg(not(target_os = "macos"))]
+    let window = window.decorations(false);
+    #[cfg(target_os = "macos")]
+    let window = window.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true).traffic_light_position(tauri::LogicalPosition::new(16.0, 24.0));
+    let window = window.build()?;
     system::set_up(&window)?;
     // Closing only puts the window away: the shortcuts need the page
     window.clone().on_window_event(move |event| match event {
@@ -373,6 +376,8 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .focusable(false)
         .decorations(false)
         .always_on_top(true)
+        // Also over a program that fills the screen, which has a space of its own on a Mac
+        .visible_on_all_workspaces(true)
         .skip_taskbar(true)
         .on_navigation(move |url| {
             if url.path() == "/open" {
@@ -411,11 +416,11 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         .icon(app.default_window_icon().expect("the program has an icon").clone())
         .tooltip("Hahoe")
         .menu(&menu)
-        .show_menu_on_left_click(false)
-        .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
-                show(tray.app_handle());
-            }
+        // As the icons beside it do on each system. Linux only knows the menu.
+        .show_menu_on_left_click(cfg!(target_os = "macos"))
+        .on_tray_icon_event(|tray, event| match event {
+            TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } if !cfg!(target_os = "macos") => show(tray.app_handle()),
+            _ => {}
         })
         .on_menu_event(|app, event| match event.id.as_ref() {
             "open" => show_last(app),
@@ -444,14 +449,19 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-/// For the installer (install.ps1): ends the program that runs, as the tray does
+/// For the installers (install.ps1 and install.sh): ends the program that runs, as the tray does
 const QUIT: &str = "--quit";
 /// And whether this file starts at all on this PC
 const CHECK: &str = "--check";
+/// And, for install.sh, starting at sign-in: --sign-in=on or --sign-in=off
+const SIGN_IN: &str = "--sign-in=";
 
 fn main() {
     if std::env::args().any(|a| a == CHECK) {
         return;
+    }
+    if let Some(on) = std::env::args().find_map(|a| a.strip_prefix(SIGN_IN).map(|on| on == "on")) {
+        return sign_in::set(on).expect("starting at sign-in could not be changed");
     }
     tauri::Builder::default()
         // Opening it again shows the one that runs
@@ -495,6 +505,13 @@ fn main() {
             build_tray(app.handle())?;
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("Hahoe could not start");
+        .build(tauri::generate_context!())
+        .expect("Hahoe could not start")
+        .run(|_app, _event| {
+            // Opened again while it runs: macOS does not start it once more, as the first plugin above expects
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                show(_app);
+            }
+        });
 }

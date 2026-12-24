@@ -43,12 +43,23 @@ pub fn keep(window: &WebviewWindow) {
     }
 }
 
+/// The first time ever: in the middle of the screen, and no higher than the bars of the system leave room for
+fn centre(window: &WebviewWindow) {
+    let screen = window.current_monitor().ok().flatten().or(window.primary_monitor().ok().flatten());
+    let (Some(screen), Ok(size)) = (screen, window.inner_size()) else { return };
+    let (at, room) = (screen.work_area().position, screen.work_area().size);
+    let height = size.height.min(room.height);
+    let _ = window.set_size(PhysicalSize::new(size.width, height));
+    let _ = window.set_position(PhysicalPosition::new(at.x + (room.width as i32 - size.width as i32) / 2, at.y + (room.height - height) as i32 / 2));
+}
+
 /// Puts the window where it was, the first time it shows
 pub fn restore(window: &WebviewWindow) {
     if PLACED.swap(true, Ordering::SeqCst) {
         return;
     }
     let Some((left, top, width, height, full)) = kept(window) else {
+        centre(window);
         // Kept from the start: a window that is made to fill the screen at once has a place to go back to
         return keep(window);
     };
