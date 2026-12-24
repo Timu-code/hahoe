@@ -182,12 +182,13 @@ function ensureBox(): HTMLDivElement {
   });
 
   const foot = document.createElement('div');
-  style(foot, { display: 'flex', alignItems: 'center', gap: '8px' });
+  style(foot, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' });
   hint = document.createElement('span');
   hint.setAttribute('aria-hidden', 'true');
-  style(hint, { marginRight: 'auto', color: C.muted, fontSize: '12px' });
+  // It breaks into lines first; where even that is too little room, the buttons go under it
+  style(hint, { flex: '1 1 100px', color: C.muted, fontSize: '12px' });
   buttons = document.createElement('div');
-  style(buttons, { display: 'flex', gap: '8px' });
+  style(buttons, { display: 'flex', flexWrap: 'wrap', gap: '8px', whiteSpace: 'nowrap' });
   foot.append(hint, buttons);
 
   box.append(head, body, foot);
