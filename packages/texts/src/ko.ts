@@ -152,7 +152,7 @@ export const PAGE = {
   tooBig: (mb: number) => `파일이 너무 큽니다. ${mb}MB까지, PDF는 200쪽까지 열 수 있습니다.`,
   readingPicture: '그림에서 글자를 읽는 중입니다.',
   readingPdf: 'PDF에서 글자를 읽는 중입니다.',
-  readingDownload: '처음 한\u00a0번은 읽는 데 필요한 파일(약 20MB)을 받습니다.',
+  readingDownload: '처음 한\u00a0번은 읽는 데 필요한 파일(약 15MB)을 받습니다.',
   reading: (at: string) => `글자를 읽는 중입니다. ${at}`,
   pageOf: (pages: number, page: number) => `${pages}쪽 중 ${page}쪽`,
   lineOf: (lines: number, line: number) => `${lines}줄 중 ${line}줄`,
