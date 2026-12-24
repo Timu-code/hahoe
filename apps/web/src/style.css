@@ -2442,13 +2442,14 @@ input[type='password'] {
 /*
  * The installed app on a phone (src/app-screen.ts). public/theme.js sets data-app before the first paint.
  * The page in a browser tab never shows these parts, and the app leaves out what only the page needs.
+ * !important: a rule that lays such a part out must not show it where it does not belong.
  */
 
 :root:not([data-app]) .app-only,
 :root:not([data-desktop]) .program-only,
 :root:not([data-app], [data-desktop]) .in-apps,
 :root:is([data-app], [data-desktop]) .web-only {
-  display: none;
+  display: none !important;
 }
 
 /*

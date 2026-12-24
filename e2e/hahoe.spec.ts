@@ -1197,6 +1197,8 @@ test.describe('the installed app on a phone', () => {
     await page.tap('#open-settings');
     await expect(page.locator('#use-model')).toBeVisible();
     await expect(page.locator('#dictionary')).toBeVisible();
+    // What only the page or the Windows program has, such as its button to update, stays out of the app
+    await expect(page.locator('.web-only:visible, .program-only:visible')).toHaveCount(0);
     await page.tap('#theme');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.tap('#open-info');
