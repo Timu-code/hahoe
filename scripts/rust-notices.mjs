@@ -70,7 +70,7 @@ The Rust standard library is compiled in too: MIT OR Apache-2.0, https://github.
 So is Microsoft's WebView2 loader: BSD-3-Clause, https://www.nuget.org/packages/Microsoft.Web.WebView2
 
 ${libraries.map((l) => `${l.name} ${l.version}: ${l.license ?? 'see below'}\n  ${l.repository ?? `https://crates.io/crates/${l.name}`}`).join('\n')}
-${without.length ? `\nThese come without a license file of their own, and are under the license named above:\n${without.map((l) => `${l.name} ${l.version}${l.authors.length ? ` (${l.authors.map((a) => a.replace(/ *<[^>]*>/, '')).join(', ')})` : ''}`).join('\n')}\n` : ''}
+${without.length ? `\nThese come without a license file of their own, and are under the license named above:\n${without.map((l) => `${l.name} ${l.version}${l.authors.length ? ` (${l.authors.map((a) => a.split('<')[0].trim()).join(', ')})` : ''}`).join('\n')}\n` : ''}
 ${[...texts].map(([text, names]) => `${line}\n${names.join(', ')}\n${line}\n\n${text}\n`).join('\n')}`;
 
 if (process.argv.includes('--check')) {
