@@ -58,19 +58,22 @@ npx playwright install --no-shell chromium
 확장은 세 AI 사이트 주소에 띄운 `e2e/extension/ai-site.html`에서 실제 클립보드로 시험한다.\
 시험에서는 데모 사이트에 닿지 않게 막고, 그림을 읽는 시험은 글자 읽는 모델을 확장의 캐시에 먼저 넣는다.
 
-### 윈도우 프로그램
+### 데스크톱 프로그램
 
-[Rust](https://rustup.rs)와 Visual Studio의 C++ 빌드 도구가 필요하다.
+[Rust](https://rustup.rs)와 함께 윈도우는 Visual Studio의 C++ 빌드 도구, macOS는 Xcode의 명령줄 도구가 필요하다.\
+Linux는 [Tauri가 적어 둔 라이브러리](https://v2.tauri.app/start/prerequisites/#linux)가 필요하고, 프로그램은 X11에서만 돈다.
 
 ```
 cd apps/desktop
-npx tauri build --debug --no-bundle    # src-tauri/target/debug/hahoe-desktop.exe
-npx tauri build --no-bundle            # 배포용: src-tauri/target/release/hahoe-desktop.exe
+npx tauri build --debug    # src-tauri/target/debug/hahoe-desktop, macOS에서는 bundle/macos/Hahoe.app도
+npx tauri build            # 배포용: src-tauri/target/release/
 cargo test --manifest-path src-tauri/Cargo.toml
-node test/install.mjs                  # 설치 도구 시험 (배포용 실행 파일을 만든 뒤)
+node test/install.mjs                                      # 윈도우의 설치 도구 시험 (배포용을 만든 뒤)
+python3 test/install-unix.py <Hahoe.app이나 실행 파일>     # macOS와 Linux의 설치 도구 시험
 ```
 
-설치 도구는 임시 폴더와 시험용 레지스트리 키에서 설치, 업데이트, 삭제를 해 본다.
+설치 도구의 시험은 임시 폴더에서 설치, 업데이트, 삭제를 해 본다. 윈도우에서는 시험용 레지스트리 키를 쓴다.\
+단축키와 클립보드의 시험(`test/keys.mjs`)은 키보드를 직접 누르므로 GitHub의 macOS와 Linux에서만 돌린다.
 
 ## 폴더
 
@@ -82,7 +85,7 @@ packages/texts/  화면에 나오는 글과 화면 언어
 packages/theme/  함께 쓰는 색, 글꼴, 목록 모양, 움직임
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
-apps/desktop/    윈도우 프로그램 (Tauri 2, Rust): 단축키, 클립보드, 트레이, 알림
+apps/desktop/    데스크톱 프로그램 (Tauri 2, Rust): 단축키, 클립보드, 트레이, 알림
 train/           탐지 모델 미세조정: 데이터 준비, 학습, ONNX 변환 (train/README.md)
 eval/            평가 세트, 채점, 결과
 e2e/             Playwright 테스트

@@ -57,19 +57,22 @@ npx playwright install --no-shell chromium
 The extension is tested with the real clipboard on `e2e/extension/ai-site.html`, served at the addresses of the three AI sites.\
 The tests cannot reach the demo site, and those that read pictures put the reading models in the extension's cache first.
 
-### Windows program
+### Desktop program
 
-It needs [Rust](https://rustup.rs) and the C++ build tools of Visual Studio.
+It needs [Rust](https://rustup.rs), and the C++ build tools of Visual Studio on Windows or the command line tools of Xcode on macOS.\
+Linux needs [the libraries that Tauri lists](https://v2.tauri.app/start/prerequisites/#linux), and the program runs on X11 only.
 
 ```
 cd apps/desktop
-npx tauri build --debug --no-bundle    # src-tauri/target/debug/hahoe-desktop.exe
-npx tauri build --no-bundle            # for release: src-tauri/target/release/hahoe-desktop.exe
+npx tauri build --debug    # src-tauri/target/debug/hahoe-desktop, on macOS also bundle/macos/Hahoe.app
+npx tauri build            # for release: src-tauri/target/release/
 cargo test --manifest-path src-tauri/Cargo.toml
-node test/install.mjs                  # test the installer (after building the release program)
+node test/install.mjs                                      # test the installer for Windows (after building for release)
+python3 test/install-unix.py <Hahoe.app or executable>     # test the installer for macOS and Linux
 ```
 
-The installer test installs, updates and removes the program in a temporary folder and a registry key made for the test.
+The installer tests install, update and remove the program in a temporary folder. On Windows they use a registry key made for the test.\
+The test of the keyboard shortcuts and the clipboard (`test/keys.mjs`) presses real keys, so it runs only on GitHub's own macOS and Linux machines.
 
 ## Folders
 
@@ -81,7 +84,7 @@ packages/texts/  the texts on the screens, and the screen language
 packages/theme/  the shared colors, font, list style and motion
 apps/web/        the demo page (Vite): screens, model worker, service worker, privacy policy
 apps/extension/  the Chrome extension (WXT, Svelte): side panel, offscreen model, pasting on AI sites
-apps/desktop/    the Windows program (Tauri 2, Rust): shortcuts, clipboard, tray, notices
+apps/desktop/    the desktop program (Tauri 2, Rust): shortcuts, clipboard, tray, notices
 train/           fine-tuning the detection model: data preparation, training, ONNX export (docs/en/training.md)
 eval/            evaluation sets, scoring, results
 e2e/             Playwright tests
