@@ -14,7 +14,8 @@ const KOREAN = ['하회', '[하회] Hahoe'];
 /** Every piece of text in a page with Korean in it, as translatePage() looks it up */
 function pieces(file: string): Set<string> {
   const html = readFileSync(new URL(file, import.meta.url), 'utf8')
-    .replace(/<!--[\s\S]*?-->/g, '')
+    .split(/<!--[\s\S]*?-->/)
+    .join('')
     .replaceAll('&nbsp;', '\u00a0')
     .replaceAll('&#8288;', '\u2060');
   const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|aria-label|title|placeholder|data-app-text|data-program-text)="([^"]*)"/g)];

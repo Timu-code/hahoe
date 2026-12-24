@@ -1,11 +1,11 @@
-import { mask, MaskSession, restore, type Span } from '@hahoe/core';
+import { escapeRe, mask, MaskSession, restore, type Span } from '@hahoe/core';
 import { describe, expect, it } from 'vitest';
 import { finalSound, ko } from '../src/index';
 
 /** Every place the values are in, as a detector would give them */
 const spans = (text: string, values: Record<string, string>, source: Span['source'] = 'model'): Span[] =>
   Object.entries(values).flatMap(([value, type]) =>
-    [...text.matchAll(new RegExp(value.replace(/[.+()]/g, '\\$&'), 'gu'))].map((m) => ({ start: m.index, end: m.index + value.length, type, source, score: 0.9 })),
+    [...text.matchAll(new RegExp(escapeRe(value), 'gu'))].map((m) => ({ start: m.index, end: m.index + value.length, type, source, score: 0.9 })),
   );
 
 function session() {
