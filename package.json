@@ -33,6 +33,9 @@
   "overrides": {
     "workbox-build": {
       "glob": "^15.0.3"
+    },
+    "htmlparser2": {
+      "domutils": "^4.1.0"
     }
   },
   "allowScripts": {
