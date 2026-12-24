@@ -1482,9 +1482,10 @@ test('opens the drawing of a job under it on a narrow screen, with the job where
   await job.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   await job.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForTimeout(300);
-  const top = (await job.boundingBox())!.y;
+  // Where it is as it is pressed: when a try misses, Playwright scrolls before it presses again
+  await job.evaluate((el) => addEventListener('click', () => (el.dataset.top = String(el.getBoundingClientRect().top)), { capture: true, once: true }));
   await job.click();
-  expect(Math.abs((await job.boundingBox())!.y - top)).toBeLessThan(3);
+  expect(Math.abs((await job.boundingBox())!.y - Number(await job.getAttribute('data-top')))).toBeLessThan(3);
   await expect(page.locator('#jobs li.open #stage .ask')).toBeVisible();
   // One line, and not a letter to a line
   expect((await page.locator('#open-settings').boundingBox())!.height).toBeLessThan(80);
