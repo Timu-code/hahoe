@@ -63,7 +63,7 @@ body:
     attributes:
       label: 브라우저와 운영체제
       description: 확장이라면 Hahoe 버전도 적어 주세요. chrome://extensions 에서 Hahoe의 "세부정보"를 누르면, 윈도우 프로그램은 설정 아래쪽에 보입니다. 버전을 모르면 이름만 적어도 됩니다.
-      placeholder: 예) Chrome, Windows 11, Hahoe 0.6.0
+      placeholder: 예) Chrome, Windows 11, Hahoe 0.7.0
     validations:
       required: true
 
