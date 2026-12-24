@@ -109,8 +109,8 @@ try {
   system.press('v');
   await until('The masked text is pasted', 90, typed, (text) => text !== 'ready' && text !== '');
   console.log(`after ${Date.now() - pressed} ms, with the start of the model if it was not ready`);
-  // Until it is written to the end, and the notice stands still
-  await sleep(1_500);
+  // Until it is written to the end, and the notice, which comes later the first time, stands still
+  await sleep(2_500);
   const masked = typed();
   picture('masked');
   console.log('pasted:', masked);
@@ -125,9 +125,23 @@ try {
   await sleep(1_000);
   picture('restored');
 
+  // Another program, such as a clipboard manager, reads the text while the one in front stands still: what was copied
+  // is not given back before that one has pasted
+  const before = typed();
+  system.copy(ORIGINAL);
+  target.kill('SIGSTOP');
+  system.press('v');
+  await until('The masked text is lent', 30, system.clipboard, (text) => text.includes('[이름'));
+  await sleep(7_000);
+  assert(!system.clipboard().includes(NAME), 'The original came back before the paste');
+  target.kill('SIGCONT');
+  await until('It is pasted after all', 15, typed, (text) => text.length > before.length);
+  assert(!typed().includes(NAME), 'The original was pasted');
+  await until('The clipboard is given back', 15, system.clipboard, (text) => text === ORIGINAL);
+
   await showWindow('window');
   // The name for StartupWMClass in the entry that install.sh writes
-  if (process.platform === 'linux') console.log('WM_CLASS:', run('xdotool', ['search', '--name', '^Hahoe$', 'getwindowclassname']).trim());
+  if (process.platform === 'linux') console.log(run('xprop', ['-name', 'Hahoe', 'WM_CLASS']).trim());
   execFileSync(program, ['--quit'], { timeout: 30_000 });
   await until('The program ends', 15, () => ended, (code) => code === 0);
   console.log('Masked, given back, restored and ended.');
@@ -179,6 +193,7 @@ try {
     console.log('Opened as a user opens it: nothing pasted without leave, shown again, and asks before it ends.');
   }
 } finally {
-  target.kill();
+  // It may stand still
+  target.kill('SIGKILL');
   hahoe.kill();
 }

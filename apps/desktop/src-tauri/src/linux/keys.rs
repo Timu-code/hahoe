@@ -9,8 +9,9 @@ use std::{
 use x11rb::{
     connection::Connection,
     protocol::{
-        xproto::{AtomEnum, ConnectionExt as _, Window, KEY_PRESS_EVENT, KEY_RELEASE_EVENT},
+        xproto::{AtomEnum, ChangeWindowAttributesAux, ClientMessageEvent, ConnectionExt as _, EventMask, Window, KEY_PRESS_EVENT, KEY_RELEASE_EVENT},
         xtest::ConnectionExt as _,
+        Event,
     },
     rust_connection::RustConnection,
     CURRENT_TIME,
@@ -54,9 +55,34 @@ impl Place {
         0
     }
 
-    /// Not known without waiting for its answer. The clipboard is then given back after the longer wait.
+    /// Waits until the program answers what window managers ask to find one that stands still. False when it does not
+    /// in a long while. One that does not know the question counts as one that answers.
     pub fn answers(&self) -> bool {
-        true
+        let ask = || -> Result<bool, Box<dyn Error>> {
+            // A connection of its own: the events of the other one are about the clipboard
+            let (server, screen) = x11rb::connect(None)?;
+            let root = server.setup().roots[screen].root;
+            let (protocols, ping) = (server.intern_atom(false, b"WM_PROTOCOLS")?.reply()?.atom, server.intern_atom(false, b"_NET_WM_PING")?.reply()?.atom);
+            let known = server.get_property(false, self.window, protocols, AtomEnum::ATOM, 0, 64)?.reply()?;
+            if !known.value32().is_some_and(|mut all| all.any(|one| one == ping)) {
+                return Ok(true);
+            }
+            // The answer is the question, sent on to the window of the whole screen
+            server.change_window_attributes(root, &ChangeWindowAttributesAux::new().event_mask(EventMask::SUBSTRUCTURE_NOTIFY))?.check()?;
+            let question = ClientMessageEvent::new(32, self.window, protocols, [ping, CURRENT_TIME, self.window, 0, 0]);
+            server.send_event(false, self.window, EventMask::NO_EVENT, question)?.check()?;
+            let end = Instant::now() + Duration::from_secs(10);
+            while Instant::now() < end {
+                while let Some(event) = server.poll_for_event()? {
+                    if matches!(event, Event::ClientMessage(answer) if answer.type_ == protocols && matches!(answer.data.as_data32(), [what, _, who, ..] if what == ping && who == self.window)) {
+                        return Ok(true);
+                    }
+                }
+                thread::sleep(Duration::from_millis(50));
+            }
+            Ok(false)
+        };
+        ask().unwrap_or(true)
     }
 
     /// The shortcut leaves the focus where it was

@@ -1,6 +1,7 @@
 //! The keyboard of macOS: wait for the shortcut to be let go, then press Command+V in the program the user is in.
 
 use objc2_app_kit::NSWorkspace;
+use objc2_foundation::NSString;
 use std::{
     ffi::c_void,
     ptr::null,
@@ -21,6 +22,9 @@ extern "C" {
 #[link(name = "ApplicationServices", kind = "framework")]
 extern "C" {
     fn AXIsProcessTrusted() -> bool;
+    fn AXUIElementCreateApplication(process: i32) -> *const c_void;
+    fn AXUIElementSetMessagingTimeout(program: *const c_void, seconds: f32) -> i32;
+    fn AXUIElementCopyAttributeValue(program: *const c_void, name: &NSString, value: *mut *const c_void) -> i32;
 }
 
 #[link(name = "CoreFoundation", kind = "framework")]
@@ -53,9 +57,26 @@ impl Place {
         self.program as u32
     }
 
-    /// Not known without more rights. The clipboard is then given back after the longer wait.
+    /// Waits until the program answers. False when it does not in a long while. Without the leave to ask, it counts as
+    /// one that answers.
     pub fn answers(&self) -> bool {
-        true
+        /// kAXErrorCannotComplete
+        const NO_ANSWER: i32 = -25204;
+        unsafe {
+            if !AXIsProcessTrusted() {
+                return true;
+            }
+            let program = AXUIElementCreateApplication(self.program);
+            AXUIElementSetMessagingTimeout(program, 10.0);
+            // Any question will do
+            let mut role = null();
+            let said = AXUIElementCopyAttributeValue(program, &NSString::from_str("AXRole"), &mut role);
+            if !role.is_null() {
+                CFRelease(role);
+            }
+            CFRelease(program);
+            said != NO_ANSWER
+        }
     }
 
     /// The shortcut leaves the focus where it was
