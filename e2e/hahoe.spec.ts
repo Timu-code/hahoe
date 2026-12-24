@@ -1337,6 +1337,24 @@ test('masks a picture: reads it, shows it painted, and saves it with what the us
   expect(again).not.toMatch(/1234|example|고객 문의/);
 });
 
+test('says what a picture had in it, also when its progress arrives after the text', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  // Progress comes over a port. WebKit is slow to deliver those; here every browser is.
+  await page.addInitScript(() => {
+    const add = MessagePort.prototype.addEventListener;
+    MessagePort.prototype.addEventListener = function (type: string, listener: EventListenerOrEventListenerObject, ...rest: unknown[]) {
+      const late = (e: Event) => setTimeout(() => (typeof listener === 'function' ? listener.call(this, e) : listener.handleEvent(e)), 500);
+      return add.call(this, type, late, ...(rest as []));
+    };
+  });
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles('e2e/fixtures/inquiry.png');
+  await expect(page.locator('#preview')).toContainText('고객 연락처는 [전화1]입니다.', { timeout: 30_000 });
+  await page.waitForTimeout(1000);
+  await expect(page.locator('#source-note')).toHaveText(/^inquiry\.png에서 글 \d+자를 꺼냈습니다\. 잘못 읽은 글자가 있을 수 있으니 확인하세요\.$/, { timeout: 1000 });
+  await expect(page.locator('#reading')).toBeHidden();
+});
+
 test('masks a PDF, with text it only shows, and leaves none of the values in the saved file', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');

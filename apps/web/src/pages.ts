@@ -34,7 +34,16 @@ export async function open(file: DocumentFile, opts: { base: string; blobThreads
       async read(image, known, progress) {
         reader ??= startReader(opts.base, opts.blobThreads);
         const { api } = await reader;
-        return api.read(image, known, proxy(progress));
+        // Progress comes over a channel of its own. In Safari it can arrive after the text, and would then stay on the screen.
+        let reading = true;
+        const show = (done: number, total: number) => {
+          if (reading) progress(done, total);
+        };
+        try {
+          return await api.read(image, known, proxy(show));
+        } finally {
+          reading = false;
+        }
       },
       pdfWorker: () => pdfWorker(opts.base),
       pdfFiles: new URL('pdf/', opts.base).href,
