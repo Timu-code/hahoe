@@ -48,7 +48,10 @@ pub fn restore(window: &WebviewWindow) {
     if PLACED.swap(true, Ordering::SeqCst) {
         return;
     }
-    let Some((left, top, width, height, full)) = kept(window) else { return };
+    let Some((left, top, width, height, full)) = kept(window) else {
+        // Kept from the start: a window that is made to fill the screen at once has a place to go back to
+        return keep(window);
+    };
     let (x, y) = (left + width as i32 / 2, top + height as i32 / 2);
     let holds = |screen: &Monitor| {
         let (at, size) = (screen.position(), screen.size());

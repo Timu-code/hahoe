@@ -2,16 +2,12 @@
 //! what was there before.
 
 use super::{on_main, x11};
-use gtk::{
-    gdk::{self, Atom},
-    prelude::*,
-    Clipboard, SelectionData, TargetEntry, TargetFlags,
-};
+use gtk::{gdk::Atom, prelude::*, Clipboard, SelectionData, TargetEntry, TargetFlags};
 use std::{
     error::Error,
     sync::{
-        atomic::{AtomicU32, Ordering},
         mpsc::{channel, Receiver, Sender},
+        Mutex,
     },
 };
 use tauri::AppHandle;
@@ -57,17 +53,19 @@ pub fn watch() -> Result<(), Box<dyn Error>> {
 
 /// Changes with every change of the clipboard, by any program
 pub fn sequence() -> u32 {
-    static CHANGES: AtomicU32 = AtomicU32::new(0);
+    static CHANGES: Mutex<u32> = Mutex::new(0);
+    // One thread at a time: a change that another one has just taken must be counted before this one answers
+    let mut changes = CHANGES.lock().unwrap();
     if let Some((server, _)) = x11() {
         // Once this is answered, everything that came before it is here
         let _ = server.get_input_focus().map(|asked| asked.reply());
         while let Ok(Some(event)) = server.poll_for_event() {
             if matches!(event, Event::XfixesSelectionNotify(_)) {
-                CHANGES.fetch_add(1, Ordering::SeqCst);
+                *changes += 1;
             }
         }
     }
-    CHANGES.load(Ordering::SeqCst)
+    *changes
 }
 
 /// The clipboard could not be reached

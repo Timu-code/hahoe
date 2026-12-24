@@ -26,6 +26,7 @@ use tauri::{
     image::Image,
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    utils::config::BackgroundThrottlingPolicy,
     webview::NewWindowResponse,
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
 };
@@ -332,6 +333,8 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .disable_drag_drop_handler()
         // Shown below, once it is where it was
         .visible(false)
+        // macOS stops a page that cannot be seen, and the shortcuts need this one while only the tray is there
+        .background_throttling(BackgroundThrottlingPolicy::Disabled)
         // Only the first load: a refresh would clear the mapping, and then no answer could be restored
         .on_navigation(move |url| is_page(url) && !opened.swap(true, Ordering::SeqCst))
         .on_new_window(|url, _| {
@@ -364,6 +367,8 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .transparent(true)
         .shadow(false)
         .visible(false)
+        // It is measured before it shows
+        .background_throttling(BackgroundThrottlingPolicy::Disabled)
         .focused(false)
         .focusable(false)
         .decorations(false)
