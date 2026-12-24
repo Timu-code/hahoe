@@ -48,7 +48,7 @@ Detection models and screens for English, Japanese and other languages are plann
 
 Paste into ChatGPT, Claude or Gemini and copy the answers as usual.\
 The extension does the masking and restoring.\
-Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) (Chrome 116 or later).\
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) (Chrome 119 or later).\
 Edge and Naver Whale can install it from the same page.
 
 | Feature | What it does |

@@ -112,7 +112,7 @@ async function copyOrt() {
 }
 
 // What PDF.js loads as a file needs it: Korean, Chinese and Japanese character tables, the standard fonts, picture
-// decoders, and its worker. The builds for older browsers are used, as the extension runs on Chrome 116.
+// decoders, and its worker. The builds for older browsers are used, as the extension runs on Chrome 119.
 async function copyPdf() {
   const require = createRequire(join(root, 'packages', 'files', 'package.json'));
   const from = dirname(require.resolve('pdfjs-dist/package.json'));

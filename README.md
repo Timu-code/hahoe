@@ -45,7 +45,7 @@ Hahoe(하회)는 안동 하회탈에서 따온 이름이다.\
 ## 크롬 확장
 
 ChatGPT, Claude, Gemini에 평소처럼 붙여넣고 답변을 복사하면 된다. 가리고 되돌리는 일은 확장이 한다.\
-[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 116 이상). Edge와 네이버 웨일에서도 같은 페이지에서 설치할 수 있다.
+[크롬 웹 스토어](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)에서 설치한다(Chrome 119 이상). Edge와 네이버 웨일에서도 같은 페이지에서 설치할 수 있다.
 
 | 기능 | 하는 일 |
 |---|---|

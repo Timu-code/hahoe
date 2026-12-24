@@ -59,9 +59,9 @@ export default defineConfig({
     name: 'Hahoe',
     description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.',
     action: { default_title: 'Hahoe 열기' },
-    // runtime.getContexts, which finds the offscreen document, came in Chrome 116
-    // (the side panel in 114, scripts in the page's own world in 111)
-    minimum_chrome_version: '116',
+    // Promise.withResolvers, which PDF.js needs, came in Chrome 119
+    // (runtime.getContexts, which finds the offscreen document, in 116, the side panel in 114)
+    minimum_chrome_version: '119',
     // offscreen: one document runs the detection model for the whole browser
     // storage: the mapping (session storage, memory only), the settings, and the words always
     // masked (memory only, or on disk if the user chose to keep them on this device)
