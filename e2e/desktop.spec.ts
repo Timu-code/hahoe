@@ -19,11 +19,12 @@ interface Fake {
   startsWithWindows: boolean;
 }
 
-test.use({ viewport: { width: 404, height: 661 } });
+// The words are those of Windows, unless a test asks for another system
+test.use({ viewport: { width: 404, height: 661 }, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
 
 test.beforeEach(async ({ page }, { project }) => {
-  // The program runs on Chromium only, in a window on a computer
-  test.skip(project.name !== 'chrome');
+  // The program is a window on a computer, drawn by Chromium on Windows and by WebKit on macOS and Linux
+  test.skip(!['chrome', 'webkit'].includes(project.name));
   await page.addInitScript(() => {
     const fake: Fake = { calls: [], hear: {}, refuse: {}, taken: [], maximized: false, startsWithWindows: false };
     const invoke = async (command: string, args?: object) => {
@@ -623,6 +624,28 @@ test('pastes nothing while the model cannot be loaded, unless the user turned it
   await page.click('#open-settings');
   await page.uncheck('#use-model');
   expect((await press(page, 'mask', '최민호(010-4444-5555)'))[1]).toEqual(notice('warn', '1곳을 가려 붙여넣었습니다', expect.stringContaining('탐지 모델 없이')));
+});
+
+test('nothing in the window scrolls sideways', async ({ page }) => {
+  // Looked at in every frame for a while: what moves in must not make a scrollbar flash either
+  const sideways = () =>
+    page.evaluate(async () => {
+      const found = new Set<string>();
+      for (const end = performance.now() + 700; performance.now() < end; await new Promise(requestAnimationFrame))
+        for (const el of document.querySelectorAll<HTMLElement>('body *'))
+          if (el.scrollWidth > el.clientWidth && el.checkVisibility() && /auto|scroll/.test(getComputedStyle(el).overflowX)) found.add(el.id || el.className);
+      return [...found];
+    });
+  expect(await sideways()).toEqual([]);
+  await press(page, 'mask', '담당자는 강하늘(010-2222-3333)이고, 받는 곳은 서울특별시 마포구 독막로 999 하늘아파트 101동 1203호입니다.');
+  await expect(page.locator('#shelf')).toContainText('강하늘');
+  await page.hover('#shelf .tile');
+  expect(await sideways()).toEqual([]);
+  await page.click('#open-settings');
+  expect(await sideways()).toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.click('#tab-manual');
+  expect(await sideways()).toEqual([]);
 });
 
 for (const [name, userAgent, notThere] of [

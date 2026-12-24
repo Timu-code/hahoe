@@ -2170,6 +2170,8 @@ footer {
   background: var(--panel);
   color: var(--ink);
   box-shadow: 0 16px 48px var(--shade);
+  /* What springs up in it is a little too wide for a moment */
+  overflow: hidden auto;
   overscroll-behavior: contain;
 }
 
@@ -2783,7 +2785,8 @@ input[role='switch']:checked::before {
   margin: 0 12px;
   padding: 12px 12px 0;
   border-radius: 20px;
-  overflow: auto;
+  /* The panels of the other tab come in from the side */
+  overflow: hidden auto;
   scrollbar-width: thin;
 }
 
@@ -3153,7 +3156,8 @@ kbd {
   padding: 14px 16px;
   border-radius: 20px;
   background: color-mix(in srgb, var(--cream) 90%, var(--page));
-  overflow: auto;
+  /* WebKit would scroll sideways by the room the button at its end takes from the padding */
+  overflow: hidden auto;
   scrollbar-width: thin;
 }
 
