@@ -9,9 +9,9 @@
 
 [한국어](README.md) · English
 
-**Masks Korean personal data in the text and files you send to an AI chat, inside your browser,<br>and puts it back in the answer with the right grammar.**
+**Masks the Korean personal data in the text and files you send to an AI chat<br>and puts it back in the answer with the right grammar, all on your own device.**
 
-**[Open the demo](https://timu-code.github.io/hahoe/)** · [Chrome extension](#chrome-extension) · [How it works](docs/en/how-it-works.md) · [Evaluation](docs/en/evaluation.md) · [Changelog](CHANGELOG.md) · [Roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
+**[Open the demo](https://timu-code.github.io/hahoe/)** · [Chrome extension](#chrome-extension) · [Windows program](#windows-program) · [How it works](docs/en/how-it-works.md) · [Evaluation](docs/en/evaluation.md) · [Changelog](CHANGELOG.md) · [Roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
 
 <img src="docs/assets/demo.webp" alt="The demo page: a customer inquiry is pasted and masked, its name, phone number and email move down into the mapping, and an AI answer about [이름1] comes back with the original values and matching particles" width="880">
 
@@ -35,10 +35,14 @@ It puts a mask on the personal data in your text so you can ask an AI freely, an
 
 - **Restores with the right grammar.** Korean particles change with the sound before them.\
   `[이름1]이` comes back as 김철수**가**, not 김철수이. Placeholders the AI rewrote, like `[이름 1]` or `[NAME1]`, are still recognized.
-- **No server.** Finding, masking and restoring all happen in the browser, and no usage data is collected.
+- **No server.** Finding, masking and restoring all happen on your device, and no usage data is collected.
 - **Finds names and addresses too.** Rules find numbers.\
   A 14.7 MB [Korean NER model](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) finds names and addresses.
 - **Works on files.** DOCX, HWPX, PDF, picture and text files become masked copies, and documents the AI makes are restored.
+- **Can use made-up values instead.** If you turn it on in the settings, names, phone numbers\
+  and emails get made-up values, such as 김도윤 instead of `[이름1]`.
+- **Restores later too.** Export the mapping to a password-protected file,\
+  and you can restore answers on another day or another device.
 - **Says how much it misses.** The [evaluation](#evaluation) on public data comes with the mistakes it made.
 
 Hahoe finds Korean personal data only for now, and its screens are in Korean.\
@@ -64,6 +68,30 @@ Edge and Naver Whale can install it from the same page.
   Hahoe cannot mask in them until then, so it blocks pasting and uploading files.
 - The first time you upload a picture or PDF, the extension downloads the models that read text in pictures from the demo site.\
   They are about 15 MB and are downloaded only once.
+
+## Windows program
+
+Use it to send text outside the browser, such as in the ChatGPT and Claude desktop apps or KakaoTalk.\
+One shortcut masks the text, and another restores the answer.
+
+| Shortcut | What it does |
+|---|---|
+| Ctrl+Alt+V | Pastes the text you copied with its personal data masked, then puts the clipboard back as it was |
+| Ctrl+Alt+C | Restores the AI answer you copied and puts it back on the clipboard |
+
+Open PowerShell from the Start menu, paste this command and press Enter to open the installer menu.\
+The same menu updates and removes the program. The menu and the program are in Korean.
+
+```powershell
+irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
+```
+
+- It needs 64-bit Windows 10 (1809) or later and Microsoft Edge WebView2, but no administrator rights.
+- The program has no code signature, so Windows or an antivirus may block it.\
+  The installer then tells you why and installs nothing.
+- Everything it needs is inside, including the detection model, so it also works offline.\
+  It never sends your text or files off the PC.
+- A plain Ctrl+V still pastes the original text. The shortcuts can be changed in the settings.
 
 ## Demo and app
 
@@ -108,7 +136,8 @@ Results for each set and the mistakes are in the [evaluation](docs/en/evaluation
 - Text in pictures and scanned PDFs can be misread and so missed, more so in small print, handwriting and tilted photos.
 - HWP and GIF files, and pictures inside documents, are not masked.
 - Copying a restored answer puts the original personal data into the clipboard.\
-  If Windows clipboard history (Win+V) or sync is on, the system keeps a copy or sends it to your other devices.
+  If Windows clipboard history (Win+V) or sync is on, the system keeps a copy or sends it to your other devices.\
+  Text that the Windows program puts on the clipboard is left out of both the history and the sync.
 
 ## Documents
 
@@ -131,7 +160,7 @@ Results for each set and the mistakes are in the [evaluation](docs/en/evaluation
 
 - Code: [MIT](LICENSE)
 - The detection model (Apache-2.0) and libraries bundled with Hahoe: [NOTICE](NOTICE)
-- Full license texts: third-party notices of the [demo](apps/web/public/third-party-notices.txt) and the [extension](apps/extension/src/public/third-party-notices.txt)
+- Full license texts: third-party notices of the [demo](apps/web/public/third-party-notices.txt), the [extension](apps/extension/src/public/third-party-notices.txt) and the [Windows program](apps/web/public/program-third-party-notices.txt)
 
 ChatGPT, Claude and Gemini are trademarks of their owners.\
 Hahoe is a personal project and is not affiliated with these companies.

@@ -9,9 +9,9 @@
 
 한국어 · [English](README.en.md)
 
-**AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고,<br>답변은 조사까지 맞춰 되돌린다.**
+**AI 채팅에 보내는 글과 파일의 한국어 개인정보를 내 기기 안에서 가리고,<br>답변은 조사까지 맞춰 되돌린다.**
 
-**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [동작 원리](docs/how-it-works.md) · [평가](docs/evaluation.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
+**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](#크롬-확장) · [윈도우 프로그램](#윈도우-프로그램) · [동작 원리](docs/how-it-works.md) · [평가](docs/evaluation.md) · [변경 기록](CHANGELOG.md) · [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
 
 <img src="docs/assets/demo.webp" alt="데모 페이지에 고객 문의를 붙여넣고 가리기를 누르자 이름, 전화번호, 이메일이 대응표로 내려가고, [이름1]로 온 AI 답변이 원래 값과 맞는 조사로 되돌아오는 화면" width="880">
 
@@ -35,9 +35,11 @@ Hahoe(하회)는 안동 하회탈에서 따온 이름이다.\
 
 - **조사까지 맞춰 되돌린다.** `[이름1]이`는 받침에 맞춰 김철수**가**로 돌아온다.\
   AI가 `[이름 1]`이나 `[NAME1]`처럼 바꿔 써도 알아본다.
-- **서버가 없다.** 찾기, 가리기, 되돌리기를 모두 브라우저 안에서 하고, 이용 통계도 모으지 않는다.
+- **서버가 없다.** 찾기, 가리기, 되돌리기를 모두 내 기기 안에서 하고, 이용 통계도 모으지 않는다.
 - **이름과 주소도 찾는다.** 번호는 규칙이, 이름과 주소는 14.7MB짜리 [한국어 NER 모델](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)이 찾는다.
 - **파일도 된다.** DOCX, HWPX, PDF, 그림, 텍스트 파일은 가린 사본으로 바꾸고, AI가 만든 문서 파일은 되돌린다.
+- **가명으로도 바꾼다.** 설정에서 고르면 이름, 전화번호, 이메일에 `[이름1]` 대신 김도윤 같은 지어낸 값을 넣는다.
+- **나중에도 되돌린다.** 대응표를 암호 건 파일로 내보내 두면 다른 날, 다른 기기에서도 답변을 되돌린다.
 - **얼마나 놓치는지 공개한다.** 공개 데이터로 잰 [평가](#평가)와 틀린 곳을 함께 적는다.
 
 지금은 한국어 개인정보만 찾고, 화면도 한국어다. 앞으로 영어, 일본어 등의 탐지 모델과 화면을 더할 예정이다.
@@ -59,6 +61,28 @@ ChatGPT, Claude, Gemini에 평소처럼 붙여넣고 답변을 복사하면 된�
 - 설치나 업데이트 전부터 열려 있던 AI 사이트 탭은 새로고침해야 한다.\
   그 전에는 가릴 수 없어서 붙여넣기와 파일 올리기를 막는다.
 - 그림이나 PDF를 처음 올릴 때는 글자를 읽는 모델 약 15MB를 데모 사이트에서 한 번 받는다.
+
+## 윈도우 프로그램
+
+ChatGPT·Claude 데스크톱 앱이나 카카오톡처럼 브라우저 밖에서 글을 보낼 때 쓴다.\
+단축키 두 개로 가리고 되돌린다.
+
+| 단축키 | 하는 일 |
+|---|---|
+| Ctrl+Alt+V | 복사해 둔 글을 가려서 붙여넣고, 클립보드는 원래대로 돌려놓는다 |
+| Ctrl+Alt+C | 복사한 AI 답변을 원래 값으로 되돌려 클립보드에 넣는다 |
+
+시작 메뉴에서 PowerShell을 열어 이 명령을 붙여넣고 Enter를 누르면 설치 메뉴가 열린다.\
+업데이트와 삭제도 같은 메뉴에서 한다.
+
+```powershell
+irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
+```
+
+- 64비트 윈도우 10(1809) 이상과 Microsoft Edge WebView2가 필요하다. 관리자 권한은 필요 없다.
+- 코드 서명이 없어 윈도우나 백신이 실행을 막을 수 있다. 그때는 설치하지 않고 이유를 알려 준다.
+- 탐지 모델까지 모두 들어 있어 인터넷 없이도 된다. 글과 파일은 이 PC 밖으로 보내지 않는다.
+- 그냥 Ctrl+V를 누르면 원문이 그대로 붙는다. 단축키는 설정에서 바꿀 수 있다.
 
 ## 데모와 앱
 
@@ -99,7 +123,8 @@ Hahoe로 가린 부분은 대화가 남거나 유출돼도 자리표시자뿐이
 - 그림과 스캔한 PDF는 글자를 잘못 읽어 놓칠 수 있다. 작은 글씨, 손글씨, 기울어진 사진에서 더 그렇다.
 - HWP, GIF 파일과 문서 속 그림은 가리지 못한다.
 - 되돌린 글을 복사하면 원래 개인정보가 클립보드에 들어간다.\
-  Windows 클립보드 기록(Win+V)이나 동기화를 켜 두었다면 운영체제가 따로 보관하거나 다른 기기로 보낸다.
+  Windows 클립보드 기록(Win+V)이나 동기화를 켜 두었다면 운영체제가 따로 보관하거나 다른 기기로 보낸다.\
+  윈도우 프로그램이 클립보드에 넣은 글은 기록과 동기화에서 빠진다.
 
 ## 문서
 
@@ -121,6 +146,6 @@ Hahoe로 가린 부분은 대화가 남거나 유출돼도 자리표시자뿐이
 
 - 코드: [MIT](LICENSE)
 - 함께 담은 탐지 모델(Apache-2.0)과 라이브러리: [NOTICE](NOTICE)
-- 라이선스 전문: 제3자 고지 [데모](apps/web/public/third-party-notices.txt) · [확장](apps/extension/src/public/third-party-notices.txt)
+- 라이선스 전문: 제3자 고지 [데모](apps/web/public/third-party-notices.txt) · [확장](apps/extension/src/public/third-party-notices.txt) · [윈도우 프로그램](apps/web/public/program-third-party-notices.txt)
 
 ChatGPT, Claude, Gemini는 각 회사의 상표이며, Hahoe는 이 회사들과 관계없는 개인 프로젝트다.
