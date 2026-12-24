@@ -163,12 +163,13 @@ test('shows uploaded files masked first when previews are on, and uploads them o
   await openSettings(panel);
   await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
   await page.goto(SITES[0]!.home);
-  const path = testInfo.outputPath('고객.txt');
-  await writeFile(path, '연락처 010-1234-5678');
+  const [path, image] = (await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678', '점.gif': GIF })) as [string, string];
 
-  await drop(page, '#editor', '', [path]);
+  await drop(page, '#editor', '', [path, image]);
   await expect.poll(() => previewText(page)).toContain('가린 파일 미리보기');
   expect(await previewText(page)).toContain('고객 (가림).txt');
+  // Nothing has gone up yet
+  await expect.poll(() => previewText(page)).toContain('가리지 못하는 파일은 그대로 올라갑니다: 점.gif');
   expect(await previewText(page)).toContain('연락처 [전화1]');
   expect(await previewText(page)).not.toContain('010-1234-5678');
   await clickInPreview(page, '취소');
@@ -304,6 +305,7 @@ test('shows a masked picture in the preview, and uploads it only on a yes', asyn
   await page.goto(SITES[0]!.home);
   await drop(page, '#editor', '', [PICTURE]);
   await expect.poll(() => previewText(page), { timeout: 30_000 }).toContain('[전화1]');
+  await expect.poll(() => previewText(page)).toContain('가린 파일에 남은 개인정보가 없는지 확인하세요');
   expect(await filesGot(page)).toBe(0);
   await clickInPreview(page, '올리기');
   const [file] = await received(page, 1);

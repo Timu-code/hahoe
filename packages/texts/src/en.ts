@@ -353,10 +353,10 @@ export const SITE: typeof ko.SITE = {
   unknown: 'The contents of the file do not match its name, so it could not be read.',
   wentWrong: 'Something went wrong during masking.',
   noDownload: 'Could not download the models that read text in pictures and PDFs. Check your internet connection and upload again.',
-  filesKept: (names) => `Files that cannot be masked were uploaded as they are: ${names}.`,
-  insideKept: (what) => `Inside the files, ${what} could not be masked and went up unchanged.`,
+  filesKept: (names, before) => `Files that cannot be masked ${before ? 'will be' : 'were'} uploaded as they are: ${names}.`,
+  insideKept: (what, before) => `Inside the files, ${what} could not be masked and ${before ? 'will go' : 'went'} up unchanged.`,
   checkInside: 'Check that there is no personal data in there.',
-  checkPainted: 'Text in pictures and PDFs can be read wrong, so check that no personal data is left in the uploaded file.',
+  checkPainted: (before) => `Text in pictures and PDFs can be read wrong, so check that no personal data is left in the ${before ? 'masked' : 'uploaded'} file.`,
 
   // A copied answer
   copyRestored: (n) => `Restored the original values in ${count(n, 'place')} in the copied text.`,

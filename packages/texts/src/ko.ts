@@ -358,10 +358,11 @@ export const SITE = {
   unknown: '이름과 달리 읽을 수 없는 파일입니다.',
   wentWrong: '가리는 중에 문제가 생겼습니다.',
   noDownload: '그림과 PDF의 글자를 읽는 모델을 받지 못했습니다. 인터넷 연결을 확인하고 다시 올려 주세요.',
-  filesKept: (names: string) => `가리지 못하는 파일은 그대로 올렸습니다: ${names}.`,
-  insideKept: (what: string) => `파일 속 ${what}는 가리지 못하고 그대로 올렸습니다.`,
+  /** before: in the preview, where nothing has gone up yet */
+  filesKept: (names: string, before: boolean) => `가리지 못하는 파일은 그대로 ${before ? '올라갑니다' : '올렸습니다'}: ${names}.`,
+  insideKept: (what: string, before: boolean) => `파일 속 ${what}는 ${before ? '가리지 못해 그대로 올라갑니다' : '가리지 못하고 그대로 올렸습니다'}.`,
   checkInside: '그 안에 개인정보가 없는지 확인하세요.',
-  checkPainted: '그림과 PDF의 글자는 잘못 읽을 수 있으니, 올린 파일에 남은 개인정보가 없는지 확인하세요.',
+  checkPainted: (before: boolean) => `그림과 PDF의 글자는 잘못 읽을 수 있으니, ${before ? '가린' : '올린'} 파일에 남은 개인정보가 없는지 확인하세요.`,
 
   // A copied answer
   copyRestored: (n: number) => `복사한 글에서 ${n}곳을 원래 값으로 되돌렸습니다.`,

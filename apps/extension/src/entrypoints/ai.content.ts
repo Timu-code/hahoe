@@ -555,7 +555,7 @@ export default defineContentScript({
         }
         const { count, model } = upload;
         const n = upload.shown.length;
-        const kept = keptNotice(upload);
+        const kept = keptNotice(upload, previewing.on);
         if (previewing.on) {
           notBusy();
           const summary =

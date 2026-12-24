@@ -161,14 +161,14 @@ const why = (): Record<UploadFailed['reason'], string> => ({
 
 export const failedNotice = (err: UploadFailed) => SITE.fileFailed(why()[err.reason], err.file);
 
-/** What went as it was: whole files Hahoe cannot read, and images and objects inside masked ones */
-export function keptNotice(upload: Pick<Upload, 'kept' | 'images' | 'objects'> & Partial<Pick<Upload, 'painted'>>): string {
+/** What goes as it is: whole files Hahoe cannot read, and images and objects inside masked ones. `before`: said before the upload */
+export function keptNotice(upload: Pick<Upload, 'kept' | 'images' | 'objects'> & Partial<Pick<Upload, 'painted'>>, before = false): string {
   const parts: string[] = [];
-  if (upload.kept.length) parts.push(SITE.filesKept(upload.kept.join(', ')));
+  if (upload.kept.length) parts.push(SITE.filesKept(upload.kept.join(', '), before));
   const inside = [upload.images && SHARED.pictures(upload.images), upload.objects && SHARED.objects(upload.objects)].filter(Boolean);
-  if (inside.length) parts.push(SITE.insideKept(inside.join(SHARED.and)));
+  if (inside.length) parts.push(SITE.insideKept(inside.join(SHARED.and), before));
   if (parts.length) parts.push(SITE.checkInside);
-  if (upload.painted) parts.push(SITE.checkPainted);
+  if (upload.painted) parts.push(SITE.checkPainted(before));
   return parts.join(' ');
 }
 
