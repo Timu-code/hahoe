@@ -58,7 +58,7 @@ export function glide(els: Iterable<Element>): () => void {
   };
 }
 
-/** Past its end and back, as --spring in packages/theme/motion.css */
+/** Past its end and back, as --spring in motion.css */
 export const SPRING = 'linear(0, 0.3 6%, 0.78 14%, 1.06 21%, 1.17 28%, 1.16 33%, 1.06 43%, 0.985 54%, 0.97 62%, 0.995 75%, 1.005 85%, 1)';
 
 /** A tile hops as its value leaves for the answer */

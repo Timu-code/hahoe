@@ -5,8 +5,8 @@
  */
 import { mask, MaskSession, restorations, type MaskedSpan, type Span, type TaggedEntry } from '@hahoe/core';
 import { PANEL, SHARED } from '@hahoe/texts';
-import { KINDS } from '../../../web/src/language';
-import { keyOf } from '../../../web/src/marks';
+import { KINDS } from '@hahoe/ui/language';
+import { keyOf } from '@hahoe/ui/marks';
 
 /** off: the user turned the model off in the settings, so only the rules run */
 export type ModelState = 'loading' | 'ready' | 'failed' | 'off';

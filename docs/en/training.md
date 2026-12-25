@@ -3,7 +3,7 @@
 [한국어](../../train/README.md) · English
 
 The scripts here train the PII NER model Hahoe started with ([atonlee/koelectra-ko-pii-ner](https://huggingface.co/atonlee/koelectra-ko-pii-ner)) further on Korean dialogue.\
-The original model masked common spoken words as names ("존심", "현타") and missed personal data in dialogue.\
+The original model masked common spoken words as names, such as the slang words 존심 ("pride") and 현타 ("reality check"), and missed personal data in dialogue.\
 The result is [hahoe-ko-pii-ner](https://huggingface.co/Timu-code/hahoe-ko-pii-ner), the model Hahoe uses now.
 
 ## Data
@@ -16,7 +16,8 @@ The result is [hahoe-ko-pii-ner](https://huggingface.co/Timu-code/hahoe-ko-pii-n
 
 - 5,067 windows of 300 characters are drawn from each of the three and mixed.
 - From KDPII, dates of birth, majors, nicknames, height, weight and gender are left out of training.\
-  So is a surname with a title (박 팀장) that is not labeled as a name. The comments in [kdpii.py](../../train/kdpii.py) say why.
+  A surname with a title, such as 박 팀장 ("Team Leader Park"), is left out too when it is not labeled as a name.\
+  The comments in [kdpii.py](../../train/kdpii.py) say why.
 - KDPII v2 has sentences from the test set in it and is not used.
 - All three are under CC BY 4.0.
 
@@ -70,5 +71,5 @@ The settings were chosen on KDPII valid alone, and test was run once at the end.
 v0 and v1 show how it does on other text.
 
 Trained on KDPII alone, the model masks fewer common words as names.\
-But it misses given names on their own ("준서야") and forgets the forms and numbers it learned first.\
+But it misses given names on their own, as in 준서야 ("Hey, Junseo"), and forgets the forms and numbers it learned first.\
 That is why townboy and BCCard are mixed in, and name tokens count eight times in the loss (`--name-weight 8`).

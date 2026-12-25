@@ -4,7 +4,7 @@
  */
 import { LockedFileError, lockMapping, MAX_LOCKED_BYTES, MIN_PASSWORD, readLocked, unlockMapping, type Mapping } from '@hahoe/core';
 import { PANEL, SHARED } from '@hahoe/texts';
-import { mappingFileName } from '../../../web/src/files';
+import { mappingFileName } from '@hahoe/ui/files';
 
 /** What the box in the mapping step asks for */
 export type LockAsk = { do: 'save' } | { do: 'open'; name: string; text: string } | { do: 'replace'; data: unknown; clashes: number };

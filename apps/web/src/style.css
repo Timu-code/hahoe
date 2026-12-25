@@ -1,8 +1,8 @@
 /* Self-hosted, so the font loads under the page's CSP and is cached for offline use like everything else */
 @import 'pretendard/dist/web/variable/pretendardvariable.css';
-@import '../../../packages/theme/tokens.css';
-@import '../../../packages/theme/list.css';
-@import '../../../packages/theme/motion.css';
+@import '@hahoe/ui/tokens.css';
+@import '@hahoe/ui/list.css';
+@import '@hahoe/ui/motion.css';
 
 :root {
   --shade: rgb(60 72 130 / 0.12);
@@ -874,14 +874,15 @@ button.tile:hover {
   background: var(--butter-hover);
 }
 
-/* The place kept for a value still on its way from the text */
-[inert] > .tile {
+/* The place kept for a value still on its way from the text. The tile is hidden: without its background
+   only, it would fade in while it already flies, with the text under it showing through. */
+.shelf [inert] {
+  border-radius: 10px;
   outline: 1.5px dashed color-mix(in srgb, var(--bracket) 60%, transparent);
   outline-offset: -1.5px;
-  background: none;
 }
 
-[inert] > .tile > * {
+[inert] > .tile {
   visibility: hidden;
 }
 

@@ -3,8 +3,8 @@
  * the AI sites' scripts and the background script can read too.
  */
 import { LANGUAGE, languageOf, OFFERED } from '@hahoe/texts';
+import { useLanguage } from '@hahoe/ui/language';
 import { browser } from 'wxt/browser';
-import { useLanguage } from '../../../web/src/language';
 
 const KEY = 'language';
 

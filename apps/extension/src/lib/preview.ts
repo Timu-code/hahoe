@@ -12,7 +12,7 @@
  * take focus when clicked, and Enter and Escape are read from the whole window while it is open.
  */
 import { SHARED, SITE } from '@hahoe/texts';
-import { calm, SPRING } from '../../../web/src/motion';
+import { calm, SPRING } from '@hahoe/ui/motion';
 import { bringBack, FONT_FAMILY, logo, place, setAside } from './toast';
 
 export interface PreviewOptions {

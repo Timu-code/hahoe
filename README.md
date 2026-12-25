@@ -15,22 +15,23 @@
 
 </div>
 
-| | 글 |
-|---|---|
-| 내가 쓴 글 | 김철수 고객님(010-1234-5678)께서 환불을 요청하셨습니다. |
-| AI가 받는 글 | **[이름1]** 고객님(**[전화1]**)께서 환불을 요청하셨습니다. |
-| AI의 답변 | [이름1]이 환불을 요청했습니다. 연락처는 [전화1]입니다. |
-| 되돌린 답변 | 김철수**가** 환불을 요청했습니다. 연락처는 010-1234-5678입니다. |
+<p align="center">
+<picture>
+  <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.svg">
+  <img src="docs/assets/example.svg" width="880" alt="내가 쓴 글: 김철수 고객님(010-1234-5678)께서 환불을 요청하셨습니다. AI가 받는 글: [이름1] 고객님([전화1])께서 환불을 요청하셨습니다. AI의 답변: [이름1]이 환불을 요청했습니다. 연락처는 [전화1]입니다. 되돌린 답변: 김철수가 환불을 요청했습니다. 연락처는 010-1234-5678입니다.">
+</picture>
+</p>
 
 Hahoe(하회)는 안동 하회탈에서 따온 이름이다. 개인정보에 탈을 씌워 AI에게 묻고, 답이 오면 탈을 벗긴다.
 
 ## 시작하기
 
-| 쓰는 곳 | 고를 것 | 쓰는 방법 |
-|---|---|---|
-| ChatGPT, Claude, Gemini 웹 | [크롬 확장](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) | 평소처럼 붙여넣고, 답변을 복사한다 |
-| 데스크톱 앱, 카카오톡 | [윈도우 프로그램](#윈도우-프로그램) | Ctrl+Alt+V로 가려서 붙여넣고, Ctrl+Alt+C로 되돌려 복사한다 |
-| 휴대폰, 다른 AI 서비스 | [데모](https://timu-code.github.io/hahoe/) | 설치 없이 페이지에서 가리고 되돌린다. 앱으로 설치해도 된다 |
+| 쓰는 곳 | 쓰는 방법 |
+|---|---|
+| ChatGPT, Claude, Gemini 웹 | **[크롬 확장](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>평소처럼 붙여넣고, 답변을 복사한다 |
+| 데스크톱 앱, 카카오톡 | **[윈도우 프로그램](#윈도우-프로그램)**<br>Ctrl+Alt+V로 가려서 붙여넣고, Ctrl+Alt+C로 되돌려 복사한다 |
+| 휴대폰, 다른 AI 서비스 | **[데모](https://timu-code.github.io/hahoe/)**<br>설치 없이 페이지에서 가리고 되돌린다. 앱으로 설치해도 된다 |
 
 파일 올리기, 설정, 알아 둘 것은 [쓰는 법](docs/usage.md)에 있다.
 

@@ -82,7 +82,7 @@ packages/core/   엔진: 겹침 정리, 규칙·사전 탐지기, 가리기·되
 packages/ko/     한국어 팩: rules.json, 검증 함수, 조사 고치기, 탐지 모델 연결
 packages/files/  파일: DOCX·HWPX·텍스트·PDF·그림 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기
 packages/texts/  화면에 나오는 글과 화면 언어
-packages/theme/  함께 쓰는 색, 글꼴, 목록 모양, 움직임
+packages/ui/     웹과 확장이 함께 쓰는 색, 글꼴, 목록 모양, 움직임, 찾은 값 표시, 파일 저장
 apps/web/        데모 페이지 (Vite): 화면, 모델 워커, 서비스 워커, 개인정보처리방침
 apps/extension/  크롬 확장 (WXT, Svelte): 사이드 패널, offscreen 모델, AI 사이트 붙여넣기
 apps/desktop/    데스크톱 프로그램 (Tauri 2, Rust): 단축키, 클립보드, 트레이, 알림
@@ -100,14 +100,16 @@ docs/            문서. assets/에 로고와 문서의 그림, en/에 영어판
   사이트 접근 권한이 늘어서, 웹 스토어 업데이트 때 Chrome이 확장을 멈추고 권한을 다시 묻는다.
 - **확장의 패널:** TypeScript 7에서는 svelte-check가 돌지 않는다.\
   그래서 로직은 `src/lib/panel.ts`에 두고, `App.svelte`는 화면 연결만 맡는다.
-- **색과 글꼴:** `packages/theme/tokens.css`. 확장 화면에만 쓰는 값은 `apps/extension/src/assets/tokens.css`에 있다.
-- **움직임:** `packages/theme/motion.css`와 `apps/web/src/motion.ts`. 시스템에서 애니메이션을 끄면 멈춘다.
+- **색과 글꼴:** `packages/ui/src/tokens.css`. 확장 화면에만 쓰는 값은 `apps/extension/src/assets/tokens.css`에 있다.
+- **움직임:** `packages/ui/src/motion.css`와 `motion.ts`. 시스템에서 애니메이션을 끄면 멈춘다.
 - **새로 시작:** 지운 글과 대응표는 10초 동안 그 화면의 메모리에 남아 되살릴 수 있다(`motion.ts`의 `BRING_BACK_MS`).\
-  시간을 바꾸면 `packages/theme/motion.css`의 밑줄과 개인정보처리방침도 함께 고친다.
+  시간을 바꾸면 `motion.css`의 밑줄과 개인정보처리방침도 함께 고친다.
 - **다루는 글과 두는 곳이 바뀔 때:** `apps/web/privacy.html`(시행일 포함)과 확장의 설치 안내(`welcome`)
 - **제3자 고지:** `apps/web/public/`과 `apps/extension/src/public/`의 `third-party-notices.txt`.\
   Rust 라이브러리의 고지는 `Cargo.lock`이 바뀌면 `node scripts/rust-notices.mjs`로 다시 만든다.
-- **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.
+- **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.\
+  다른 언어로는 그 언어를 쓰는 사람에게 맞춰 쓴다.\
+  카카오톡은 Slack과 WhatsApp으로 바꾸고, HWPX나 조사처럼 한국에만 있는 것은 짧게 풀어 쓴다.
 
 ### 화면의 글
 
@@ -122,7 +124,7 @@ docs/            문서. assets/에 로고와 문서의 그림, en/에 영어판
 | 코드에서 쓰는 글 | `packages/texts/src/ko.ts` | `packages/texts/src/en.ts` |
 | 웹 페이지 | `apps/web/index.html` | `apps/web/src/page.en.ts` |
 | 확장의 설정, 설치 안내 | 각 페이지의 `index.html` | `apps/extension/src/lib/pages.en.ts` |
-| 종류의 이름 | `packages/ko/src/labels.ts` | `packages/ko/src/english.ts` |
+| 개인정보 종류의 이름과 설명 | `packages/ko/src/labels.ts`, `packages/ko/src/partial.ts` | `packages/ko/src/english.ts` |
 
 - 영어에 빠진 글이 있으면 타입 검사(`en.ts`)나 단위 테스트(나머지)가 실패한다.
 - 언어는 화면이 열린 뒤에도 바뀌므로, 글을 모듈의 상수에 담아 두지 않고 보여 줄 때 읽는다.

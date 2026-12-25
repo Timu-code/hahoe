@@ -7,8 +7,8 @@
  * measure it either: its width would tell how long the value is.
  * Only real pointer moves, clicks and key presses show it, so the page cannot call it up by itself.
  */
+import { calm, SPRING } from '@hahoe/ui/motion';
 import { TEXT_INPUTS } from './paste';
-import { calm, SPRING } from '../../../web/src/motion';
 import { FONT_FAMILY } from './toast';
 
 /** How long the pointer rests on a placeholder before its value shows, so passing over one shows nothing */

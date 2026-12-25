@@ -58,11 +58,12 @@ The demo and the app installed on a phone or a PC are the same page, `apps/web`.
 It is all in `packages/files/src`, and the three apps share it.
 
 - **Opening:** `documents.ts` unpacks the zip of a DOCX or HWPX with `DecompressionStream` and collects only the text from the XML.\
+  HWPX is the document format of Hancom Office, a Korean office suite, and HWP is its older one.\
   It notes where in the XML each character came from. For HWP and old DOC files it only explains how to open them.
 - **Saving a masked copy:** `masked-file.ts` puts placeholders only in the places noted, and masks values in field codes, links and charts too.\
   Mail and phone links whose address is not in the text are emptied, and a chart counts as an object left as it is.\
   Properties, comments, tracked changes, the preview of the first page, alt text and XML comments are emptied or removed.\
-  A picture with a name that a person gave it, such as `홍길동.png`, becomes `file1.png`.\
+  A picture with a name that a person gave it, such as `홍길동.png` (Hong Gildong), becomes `file1.png`.\
   When `zip.ts` packs the file again, entries that did not change are copied as they were compressed.
 - **Opening pictures and PDFs:** `pages.ts` opens them. It is loaded with PDF.js and the reading models only when the first such file is opened.\
   `ocr.ts` finds and reads lines with two PP-OCR models, and notes where in the picture each character is.\
@@ -113,7 +114,7 @@ The scripts on AI sites can send only a fixed set of requests (`SITE_REQUESTS` i
 - **Check before sending:** `lib/send-check.ts` gets Enter in the chat box and the send button (`send` in `sites.ts`) first.\
   It checks ahead with a `check` request whenever typing stops, and asks in the preview window only if there is personal data.\
   If the check fails or takes too long, nothing is sent, and it asks whether to check again or send as it is.\
-  It leaves alone text boxes without a send button nearby, Enter during Korean composition, and events made up by the page.
+  It leaves alone text boxes without a send button nearby, Enter while a Korean syllable is still being typed, and events made up by the page.
 - **Copying:** `ai-clipboard.content.ts`, on the page's side, reports what the site's copy button wrote, without seeing original values.\
   Only a copy within two seconds of a real click or key press is restored, and nothing is restored if the site has permission to read the clipboard.
 - **Showing originals:** `lib/peek.ts` finds placeholders under real mouse movements and selections.\

@@ -243,6 +243,20 @@ test('values moving to the mapping and back are never cut off by the next one', 
   expect(cut).toBe(0);
 });
 
+test('a value has its background from the moment it leaves the text', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.evaluate(() => {
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+    new MutationObserver((changes) => {
+      for (const li of changes.map((c) => c.target as HTMLElement)) if (!li.inert) seen.push(getComputedStyle(li.firstElementChild!).backgroundColor);
+    }).observe(document.querySelector('#shelf')!, { subtree: true, attributeFilter: ['inert'] });
+  });
+  await maskText(page, '번호 010-1234-5678');
+  await expect(page.locator('#shelf li:not([inert])')).toHaveCount(1);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['rgb(246, 223, 167)']);
+});
+
 test('unmasking a value while others come back leaves the answer and its count as the mapping has them', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');

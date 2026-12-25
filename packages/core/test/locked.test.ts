@@ -18,7 +18,8 @@ describe('a mapping locked with a password', () => {
     const mapping = sessionWith(['NAME', '김철수'], ['PHONE', '010-1234-5678']).toMapping();
     const file = await lockMapping(mapping, 'correct horse', FAST);
     expect(file).not.toContain('김철수');
-    expect(file).not.toContain('010');
+    // Three digits alone turn up in the locked bytes by chance
+    expect(file).not.toContain('010-1234-5678');
     expect(JSON.parse(file)).toMatchObject({ format: 'hahoe-mapping-locked', version: 1, kdf: { iterations: FAST } });
     expect(await unlockMapping(file, 'correct horse')).toEqual(mapping);
     await expect(unlockMapping(file, 'correct horsf')).rejects.toEqual(new LockedFileError('wrong-password'));

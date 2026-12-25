@@ -10,7 +10,7 @@
 import { browser } from 'wxt/browser';
 import { MaskSession, type Mapping } from '@hahoe/core';
 import { DEFAULT_TYPES } from '@hahoe/ko';
-import { PACK } from '../../../web/src/language';
+import { PACK } from '@hahoe/ui/language';
 import { languageReady } from './language';
 import type { SettingsValues } from './settings-file';
 
