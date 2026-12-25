@@ -508,6 +508,8 @@ export const PROGRAM_ON: typeof ko.PROGRAM_ON = {
     tryNow: (keys) => `Copied. Press ${keys} in Notes.`,
   },
   linux: {
+    keysTaken: (keys) => `Could not register these shortcuts: ${keys}`,
+    allowKeys: 'Turn shortcuts off and back on, then allow remote control so Hahoe can press Ctrl+V for you.',
     languageDefault: 'Default (system language)',
     closeWindow: 'Close window (Hahoe stays in the system tray)',
     stillListening: 'The shortcuts still work. Open the window again with the Hahoe icon in the system tray.',

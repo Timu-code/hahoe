@@ -424,8 +424,11 @@ fits() {
     return
   fi
   if [ "${XDG_SESSION_TYPE:-}" = wayland ] || [ "${WAYLAND_DISPLAY:-}" ]; then
-    fail '지금 화면은 Wayland로 돕니다. Wayland는 다른 창에서 누른 단축키와 클립보드를 Hahoe에 알려 주지 않습니다. 로그인 화면에서 X11(Xorg) 세션을 골라 다시 하거나, 크롬 확장을 쓰세요.'
-    return
+    case ":${XDG_CURRENT_DESKTOP:-}:" in
+      *:GNOME:*) [ -n "${DISPLAY:-}" ] || { fail 'GNOME에서 XWayland를 켜고 다시 해 주세요.'; return; } ;;
+      *) fail 'Wayland에서는 GNOME이 필요합니다. X11(Xorg) 세션을 고르거나 크롬 확장을 쓰세요.'; return ;;
+    esac
+    say '  처음 켜면 단축키 추가와 원격 제어를 차례로 묻습니다. 원격 제어는 가린 글을 붙여넣을 때 Ctrl+V를 누르는 데 씁니다.'
   fi
   # The program does not say what it lacks: without the first it does not start, without the second, of either name,
   # it stops at once
@@ -441,7 +444,7 @@ fits() {
 $lacks"
     return
   done
-  finish 'X11, 필요한 라이브러리 있음'
+  finish '필요한 라이브러리 있음'
 }
 
 fetch() {

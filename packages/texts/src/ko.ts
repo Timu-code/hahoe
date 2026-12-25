@@ -518,6 +518,8 @@ export const PROGRAM_ON: Record<'mac' | 'linux', Partial<typeof PROGRAM>> = {
     tryNow: (keys) => `복사했습니다. 메모 앱에서 ${keys}를 눌러 보세요.`,
   },
   linux: {
+    keysTaken: (keys) => `단축키를 등록하지 못했습니다: ${keys}`,
+    allowKeys: '단축키를 껐다 켠 뒤 원격 제어를 허용하면 Hahoe가 Ctrl+V를 눌러 줍니다.',
     languageDefault: '기본값 (시스템 언어)',
     closeWindow: '창 닫기 (트레이에 남습니다)',
     stillListening: '단축키는 계속 듣습니다. 트레이의 Hahoe 아이콘으로 다시 엽니다.',

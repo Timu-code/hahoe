@@ -148,13 +148,13 @@ try {
 
   if (process.platform === 'linux') {
     // Where the shortcuts do not work it says so, and ends
-    const refuses = spawn(program, [], { stdio: 'inherit', env: { ...process.env, WAYLAND_DISPLAY: 'nowhere' } });
+    const refuses = spawn(program, [], { stdio: 'inherit', env: { ...process.env, WAYLAND_DISPLAY: 'nowhere', XDG_CURRENT_DESKTOP: 'unsupported' } });
     let code;
     refuses.on('exit', (now) => (code = now));
     await sleep(6_000);
     picture('wayland');
     run('xdotool', ['key', 'Escape']);
-    await until('It ends on Wayland', 15, () => code, (now) => now === 1);
+    await until('It ends on an unsupported Wayland desktop', 15, () => code, (now) => now === 1);
   }
 
   if (bundle) {
