@@ -13,7 +13,7 @@ const CSP = [
   "connect-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
-  // blob: for the model worker, which inherits this policy (see src/model-client.ts)
+  // blob: for the model worker, which inherits this policy (see src/blob-worker.ts)
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

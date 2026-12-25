@@ -1,6 +1,6 @@
 /**
  * Runs the NER model off the main thread, so typing stays smooth while long text is scanned.
- * main.ts starts it inside a blob worker (see startModelWorker) so the page's CSP still applies here.
+ * main.ts starts it inside a blob worker (see startWorker) so the page's CSP still applies here.
  */
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';

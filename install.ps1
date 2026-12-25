@@ -1,5 +1,6 @@
 # Hahoe for Windows: install, update, remove.
 #   irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
+# In use as soon as it is on main, also by programs already installed (open_installer in main.rs).
 #
 # For the user who runs it only: no administrator, no change to the execution policy. It talks to GitHub, and only to
 # list the releases and fetch one file. Runs in Windows PowerShell 5.1 and in PowerShell 7, inside the user's own

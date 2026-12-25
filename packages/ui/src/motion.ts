@@ -152,7 +152,10 @@ export function fillFrom() {
   document.addEventListener('pointerout', tell);
 }
 
-/** How long what was cleared can be brought back, as the line under the button runs out (.undo in motion.css) */
+/**
+ * How long what was cleared can be brought back, as the line under the button runs out (.undo in motion.css).
+ * The privacy policy names the time too (apps/web/privacy.html).
+ */
 export const BRING_BACK_MS = 10_000;
 
 /** Changes the whole screen, such as to the dark one: the old screen fades into the new one (motion.css) */
