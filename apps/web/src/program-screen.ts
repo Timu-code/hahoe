@@ -193,6 +193,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       void apply();
     };
     button.addEventListener('click', () => {
+      // On a Mac a press alone gives a button no focus, and so no keys
+      button.focus();
       button.dataset.waiting = '';
       button.textContent = PROGRAM.pressKeys;
       keyNote.textContent = PROGRAM.pressKeysHint;
