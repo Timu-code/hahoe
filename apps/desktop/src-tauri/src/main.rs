@@ -55,6 +55,13 @@ struct Jobs {
     notices: AtomicU64,
 }
 
+/// Says the steps of a shortcut in the log of a test, and nothing in a program that is released. Never a value.
+fn step(what: impl std::fmt::Display) {
+    if cfg!(debug_assertions) {
+        eprintln!("Hahoe: {what}");
+    }
+}
+
 fn main_window(app: &AppHandle) -> WebviewWindow {
     app.get_webview_window("main").expect("the main window lives as long as the program")
 }
@@ -83,7 +90,8 @@ fn ask_page(app: &AppHandle, event: &'static str) {
     if event == "mask" {
         if let Some(portal) = system::portal::get() {
             thread::spawn(move || {
-                let _ = portal.keys();
+                let opened = portal.keys().map(drop);
+                step(format_args!("keyboard for {id}: {opened:?}"));
             });
         }
     }
@@ -106,6 +114,7 @@ fn ask_page(app: &AppHandle, event: &'static str) {
             app.state::<Jobs>().read.store(clipboard::sequence(), Ordering::SeqCst);
             clipboard::read_text(owner(&app))
         };
+        step(format_args!("{event} {id}: clipboard {}", text.as_ref().map_or("busy", |text| if text.is_empty() { "without a text" } else { "read" })));
         let _ = app.emit_to("main", event, Job { id, busy: text.is_err(), text: text.unwrap_or_default() });
         thread::sleep(PATIENCE);
         // A newer press looks after itself
@@ -122,6 +131,7 @@ const PATIENCE: Duration = Duration::from_secs(5);
 #[tauri::command]
 fn heard(jobs: State<Jobs>, id: u64) {
     jobs.heard.fetch_max(id, Ordering::SeqCst);
+    step(format_args!("heard {id}"));
 }
 
 /// The page stands still or is gone, and with it every shortcut. A box of the system says so: the notices are pages
@@ -148,8 +158,10 @@ fn paste(app: AppHandle, id: u64, text: String) -> Result<(), &'static str> {
     let (tell, told) = mpsc::channel();
     // The answer comes once the text is read, while the clipboard is given back a moment later
     thread::spawn(move || {
-        if let Err(why) = lend(&app, id, &text, &tell) {
-            let _ = tell.send(Err(why));
+        let done = lend(&app, id, &text, &tell);
+        step(format_args!("paste {id}: {done:?}"));
+        if done.is_err() {
+            let _ = tell.send(done);
         }
     });
     told.recv().unwrap_or(Err("clipboard"))
@@ -257,6 +269,7 @@ const ROOM: f64 = 16.0;
 #[tauri::command(async)]
 fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
     let n = jobs.notices.fetch_add(1, Ordering::SeqCst) + 1;
+    step(format_args!("notice: {}. {}", note.title, note.detail));
     let window = app.get_webview_window("notice").ok_or("no notice window")?;
     // On Linux the page does not know how wide it is before the first notice shows, and would break the lines too early
     let width = if cfg!(target_os = "linux") { format!("{NOTICE_WIDTH}px") } else { String::new() };

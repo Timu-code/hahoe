@@ -20,7 +20,6 @@ def wait_for(what, look, timeout=30):
         if look():
             return
         time.sleep(0.25)
-    explain()
     raise TimeoutError(what)
 
 
@@ -46,7 +45,7 @@ def picture(name):
 
 def gnome(script):
     """Runs a script in GNOME Shell, which --unsafe-mode allows."""
-    done, answer = dbus.Interface(bus.get_object("org.gnome.Shell", "/org/gnome/Shell"), "org.gnome.Shell").Eval(script)
+    done, answer = dbus.Interface(bus.get_object("org.gnome.Shell", "/org/gnome/Shell"), "org.gnome.Shell").Eval(script, timeout=10)
     if not done:
         raise RuntimeError(answer)
     return json.loads(answer or "null")
@@ -62,24 +61,36 @@ def clipboard():
 
 
 def copy(text):
-    subprocess.run(["wl-copy", text], check=True)
+    subprocess.run(["wl-copy", text], check=True, timeout=10)
     wait_for(f"{text} on the clipboard", lambda: clipboard() == text)
     wait_for("Editor in front again", lambda: in_front() == "Target")
 
 
 def explain():
     """Says what happened until now. The permission that the desktop gave is left out."""
-    if not bus.name_has_owner("org.gnome.Shell"):
-        return
-    picture("wayland-failed")
-    print("Shortcuts held:", gnome("this._grabbedAccelerators.size"), "in mode", gnome("Main.actionMode"))
-    print("Windows:", gnome("global.get_window_actors().map((actor) => actor.meta_window.title)"))
-    print("Front window of X11:", subprocess.run(["xprop", "-root", "_NET_ACTIVE_WINDOW"], capture_output=True, text=True).stdout.strip())
-    print("Permission:", "not asked" if not kept.exists() else "given" if kept.stat().st_size else "refused")
-    print(*gnome("globalThis.seen ?? []"), sep="\n")
-    print(re.sub(r'(string "restore_token"\s+variant\s+string ")[^"]*', r"\1...", said.read_text(errors="replace")), flush=True)
+
+    def tell(what, look):
+        # One that cannot be had hides none of the others
+        try:
+            print(f"{what}: {look()}", flush=True)
+        except Exception as error:
+            print(f"{what}: unknown, {error!r}", flush=True)
+
+    def bare(text):
+        return re.sub(r'(string "restore_token"\s+variant\s+string ")[^"]*', r"\1...", text)
+
+    tell("Picture", lambda: picture("wayland-failed"))
+    tell("Program", lambda: "\n" + steps.read_text(errors="replace"))
+    tell("Text in the editor", lambda: repr(written.read_text()))
+    tell("Shortcuts held", lambda: gnome("this._grabbedAccelerators.size"))
+    tell("Mode of the shell", lambda: gnome("Main.actionMode"))
+    tell("Windows", lambda: gnome("global.get_window_actors().map((actor) => actor.meta_window.title)"))
+    tell("Front window of X11", lambda: subprocess.run(["xprop", "-root", "_NET_ACTIVE_WINDOW"], capture_output=True, text=True, timeout=5).stdout.strip())
+    tell("Permission", lambda: "not asked" if not kept.exists() else "given" if kept.stat().st_size else "refused")
+    tell("Seen", lambda: "\n" + "\n".join(gnome("globalThis.seen ?? []")))
+    tell("Bus", lambda: "\n" + bare(said.read_text(errors="replace")))
     # Last, since it takes the keys from the front window
-    print("Clipboard:", clipboard(), flush=True)
+    tell("Clipboard", clipboard)
 
 
 if os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted" or os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY"):
@@ -88,6 +99,9 @@ if os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("RUNNER_ENVIRONMENT") != "
 program = Path(sys.argv[1]).resolve()
 runtime = Path(os.environ["XDG_RUNTIME_DIR"])
 said = runtime / "bus.txt"
+# The steps that a test build of the program tells (step in main.rs)
+steps = runtime / "steps.txt"
+written = runtime / "typed.txt"
 kept = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share", "io.github.timu-code.hahoe/keyboard")
 entry = Path.home() / ".local/share/applications/io.github.timu-code.hahoe.desktop"
 entry.parent.mkdir(parents=True, exist_ok=True)
@@ -148,13 +162,31 @@ with ExitStack() as cleanup:
         if written.read_text() != "ready":
             break
         time.sleep(1)
-        picture(f"wayland-mask-{second}")
-    wait_for("Masked paste", lambda: written.read_text() not in ("", "ready"))
-    assert written.read_text() == "연락처 [전화1]", written.read_text()
-    wait_for("Original returned", lambda: clipboard() == original)
-    copy("[전화1]")
-    chord(ctrl, alt, ord("c"))
-    wait_for("Restored copy", lambda: clipboard() == "010-1234-5678")
-    picture("wayland-masked")
-    subprocess.run([program, "--quit"], check=True, timeout=15)
-    assert hahoe.wait(timeout=15) == 0
+        picture("wayland-keys")
+        chord(alt, ord("i"))
+        picture("wayland-keys-on")
+        chord(alt, ord("s"))
+        wait_for("Permission for the keys", lambda: kept.exists() and kept.stat().st_size)
+        start(sys.executable, Path(__file__).with_name("target.py"), written, env={**os.environ, "GDK_BACKEND": "wayland"})
+        wait_for("Native text editor", lambda: written.exists() and written.read_text() == "ready")
+        original = "연락처 010-1234-5678"
+        copy(original)
+        chord(ctrl, alt, ord("v"))
+        # A notice says why nothing was pasted, and does not stay
+        for second in range(1, 6):
+            if written.read_text() != "ready":
+                break
+            time.sleep(1)
+            picture(f"wayland-mask-{second}")
+        wait_for("Masked paste", lambda: written.read_text() not in ("", "ready"))
+        assert written.read_text() == "연락처 [전화1]", written.read_text()
+        wait_for("Original returned", lambda: clipboard() == original)
+        copy("[전화1]")
+        chord(ctrl, alt, ord("c"))
+        wait_for("Restored copy", lambda: clipboard() == "010-1234-5678")
+        picture("wayland-masked")
+        subprocess.run([program, "--quit"], check=True, timeout=15)
+        assert hahoe.wait(timeout=15) == 0
+    except BaseException:
+        explain()
+        raise
