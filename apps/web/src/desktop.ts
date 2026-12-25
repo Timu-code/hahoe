@@ -62,6 +62,8 @@ export interface ShortcutHooks {
   startOver(): void;
   /** The tray's menu turned the shortcuts on or off */
   turn(on: boolean): void;
+  /** The keys the user has given the shortcuts on GNOME: maybe others than the page asked for, or none */
+  chosen(keys: Partial<Shortcuts>): void;
   /** The tray or a notice asked for what was done last */
   showLast(): void;
   /** The tray asked to end the program. The page answers with quit. */
@@ -212,4 +214,5 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
   await event.listen('hidden', () => hooks.hidden());
   await event.listen('quit', () => hooks.quit());
   await event.listen<boolean>('switch', ({ payload }) => hooks.turn(payload));
+  await event.listen<Partial<Shortcuts>>('keys', ({ payload }) => hooks.chosen(payload));
 }

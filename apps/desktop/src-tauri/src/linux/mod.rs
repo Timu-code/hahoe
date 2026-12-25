@@ -43,11 +43,13 @@ pub fn set_up(window: &WebviewWindow) -> tauri::Result<()> {
             return false;
         }
         let Ok(folder) = app.path().app_local_data_dir() else { return false };
-        portal::set_up(folder.join("keyboard"), move |id| match id {
+        let here = app.clone();
+        let hear = move |name: &str| match name {
             "mask" => crate::ask_page(&app, "mask"),
             "restore" => crate::ask_page(&app, "restore"),
             _ => {}
-        }).is_ok()
+        };
+        portal::set_up(folder.join("keyboard"), hear, move |keys| drop(crate::show_keys(&here, &keys))).is_ok()
     };
     if clipboard::watch().is_err() || !ready() {
         let text = "이 화면에서는 Hahoe를 쓸 수 없습니다.\n\nWayland에서는 GNOME과 XWayland, 단축키와 원격 제어를 지원하는 포털이 필요합니다. 로그인 화면에서 X11(Xorg) 세션을 고르거나 크롬 확장을 쓰세요.";

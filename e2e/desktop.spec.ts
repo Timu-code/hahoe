@@ -494,6 +494,31 @@ for (const [system, width] of [['Windows', 360], ['macOS', 400], ['Linux', 360]]
   });
 }
 
+test('shows the keys that the user has given the shortcuts on GNOME', async ({ page }) => {
+  // Each key is drawn as a cap of its own
+  const caps = (which: string) => page.locator(`#recent-start [data-keys="${which}"]`);
+  const given = (keys: object) => page.evaluate((keys) => (window as unknown as { fake: Fake }).fake.hear.keys!({ payload: keys }), keys);
+  const state = page.locator('#switch-state');
+  await expect(caps('mask')).toHaveText('CtrlAltV');
+  await given({ mask: 'Super+B', restore: 'Ctrl+Alt+C' });
+  await expect(caps('mask')).toHaveText('SuperB');
+  await expect(caps('restore')).toHaveText('CtrlAltC');
+  await expect(state).toHaveText('켜짐');
+  await page.click('#practice');
+  await expect(page.locator('#practice-note')).toContainText('Super\u00a0+\u00a0B');
+  // One of them has none: what was asked for is shown with the reason
+  await given({ restore: 'Ctrl+Alt+C' });
+  await expect(state).toHaveText('하나만 켜짐');
+  await expect(caps('mask')).toHaveText('CtrlAltV');
+  await expect(page.locator('#shortcut-note')).toContainText('Ctrl+Alt+V');
+  await given({});
+  await expect(state).toHaveText('안 켜짐');
+  // Changed while they are on, it takes the place of what was shown
+  await given({ mask: 'Super+B', restore: 'Ctrl+Alt+C' });
+  await expect(state).toHaveText('켜짐');
+  await expect(page.locator('#shortcut-note')).toBeHidden();
+});
+
 test('the buttons of the window never cover the settings, whatever the switch says', async ({ page }) => {
   for (const taken of [[], ['Ctrl+Alt+C'], ['Ctrl+Alt+V', 'Ctrl+Alt+C']]) {
     await page.evaluate((taken) => void ((window as unknown as { fake: Fake }).fake.taken = taken), taken);

@@ -122,45 +122,35 @@ with ExitStack() as cleanup:
     os.environ["DISPLAY"] = f":{display}"
     os.environ["XAUTHORITY"] = str(next(runtime.glob(".mutter-Xwaylandauth.*")))
     subprocess.run(["dbus-update-activation-environment", "WAYLAND_DISPLAY", "DISPLAY", "XAUTHORITY"], check=True)
-    remote = "org.gnome.Mutter.RemoteDesktop"
-    desktop = dbus.Interface(bus.get_object(remote, "/org/gnome/Mutter/RemoteDesktop"), remote)
-    session = dbus.Interface(bus.get_object(remote, desktop.CreateSession()), remote + ".Session")
-    session.Start()
-    cleanup.callback(session.Stop)
-    alt, ctrl = 0xFFE9, 0xFFE3
-    chord(0xFF1B)
-    # What explain() prints: the front window, the shortcuts and the portals, each with its time
-    gnome("""
-        globalThis.seen = [];
-        const note = (what) => seen.push(`${(Date.now() / 1000).toFixed(3)} ${what}`);
-        global.display.connect('notify::focus-window', () => note(`front: ${global.display.focus_window?.title}`));
-        global.display.connect('accelerator-activated', (_, action) => note(`shortcut ${action}`));
-    """)
-    portals = [f"interface='org.freedesktop.portal.{name}'" for name in ("GlobalShortcuts", "RemoteDesktop", "Request", "Session")]
-    with said.open("w") as file:
-        start("stdbuf", "-oL", "dbus-monitor", "--session", *portals, stdout=file)
-    hahoe = start(program, "--hidden")
-    wait_for("Dialog for the shortcuts", in_front)
-    time.sleep(1)
-    picture("wayland-shortcuts")
-    chord(alt, ord("a"))
-    wait_for("Dialog for the keys", lambda: in_front() == "Remote Desktop")
-    time.sleep(1)
-    picture("wayland-keys")
-    chord(alt, ord("i"))
-    picture("wayland-keys-on")
-    chord(alt, ord("s"))
-    wait_for("Permission for the keys", lambda: kept.exists() and kept.stat().st_size)
-    written = runtime / "typed.txt"
-    start(sys.executable, Path(__file__).with_name("target.py"), written, env={**os.environ, "GDK_BACKEND": "wayland"})
-    wait_for("Native text editor", lambda: written.exists() and written.read_text() == "ready")
-    original = "연락처 010-1234-5678"
-    copy(original)
-    chord(ctrl, alt, ord("v"))
-    # A notice says why nothing was pasted, and does not stay
-    for second in range(1, 6):
-        if written.read_text() != "ready":
-            break
+    try:
+        remote = "org.gnome.Mutter.RemoteDesktop"
+        desktop = dbus.Interface(bus.get_object(remote, "/org/gnome/Mutter/RemoteDesktop"), remote)
+        session = dbus.Interface(bus.get_object(remote, desktop.CreateSession()), remote + ".Session")
+        session.Start()
+        cleanup.callback(session.Stop)
+        alt, ctrl = 0xFFE9, 0xFFE3
+        chord(0xFF1B)
+        # What explain() prints: the front window, the shortcuts and the portals, each with its time
+        gnome("""
+            globalThis.seen = [];
+            const note = (what) => seen.push(`${(Date.now() / 1000).toFixed(3)} ${what}`);
+            global.display.connect('notify::focus-window', () => note(`front: ${global.display.focus_window?.title}`));
+            global.display.connect('accelerator-activated', (_, action) => note(`shortcut ${action} in mode ${Main.actionMode}`));
+        """)
+        portals = [f"interface='org.freedesktop.portal.{name}'" for name in ("GlobalShortcuts", "RemoteDesktop", "Request", "Session")]
+        with said.open("w") as file:
+            # An answer that is an error does not say which interface it belongs to
+            start("stdbuf", "-oL", "dbus-monitor", "--session", *portals, "type='error'", stdout=file)
+        time.sleep(1)
+        with steps.open("w") as file:
+            hahoe = start(program, "--hidden", stderr=file)
+        wait_for("Dialog for the shortcuts", in_front)
+        time.sleep(1)
+        picture("wayland-shortcuts")
+        chord(alt, ord("a"))
+        wait_for("Dialog for the keys", lambda: in_front() == "Remote Desktop")
+        # What GNOME says about them, read before the user has answered
+        assert '"mask": "Ctrl+Alt+V"' in steps.read_text() and '"restore": "Ctrl+Alt+C"' in steps.read_text(), steps.read_text()
         time.sleep(1)
         picture("wayland-keys")
         chord(alt, ord("i"))

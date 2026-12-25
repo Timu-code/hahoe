@@ -153,6 +153,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
 
   // The shortcuts: on or off here and in the tray, and changed in the settings
   let keys = savedKeys();
+  /** The ones they have, where the user can give them others than were asked for (GNOME) */
+  let given: Partial<Shortcuts> = {};
   const on = byId<HTMLInputElement>('shortcuts-on');
   try {
     on.checked = localStorage.getItem(OFF_KEY) !== 'yes';
@@ -161,8 +163,9 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   }
   const note = byId('shortcut-note');
   function drawKeys() {
-    for (const el of document.querySelectorAll<HTMLElement>('[data-keys]')) el.replaceChildren(...keycaps(keys[el.dataset.keys as keyof Shortcuts]));
+    for (const el of document.querySelectorAll<HTMLElement>('[data-keys]')) el.replaceChildren(...keycaps(shown(el.dataset.keys as keyof Shortcuts)));
   }
+  const shown = (which: keyof Shortcuts) => given[which] ?? keys[which];
   const takenNote = (taken: string[]) => PROGRAM.keysTaken(taken.map(named).join(', '));
   let listening = false;
   let masks = false;
@@ -171,12 +174,15 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     drawKeys();
     store(OFF_KEY, on.checked ? null : 'yes');
     const taken = await setShortcuts(keys, on.checked);
+    drawState(taken);
+    return taken;
+  }
+  function drawState(taken: string[]) {
     listening = on.checked && taken.length < 2;
     masks = on.checked && !taken.includes(keys.mask);
     byId('switch-state').textContent = !on.checked ? PROGRAM.off : [PROGRAM.on, PROGRAM.oneOn, PROGRAM.noneOn][taken.length]!;
     note.hidden = taken.length === 0;
     note.textContent = taken.length ? `${takenNote(taken)}. ${PROGRAM.changeInSettings}` : '';
-    return taken;
   }
   on.addEventListener('change', () => void apply());
 
@@ -217,20 +223,18 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       if (!next) return;
       const other = which === 'mask' ? 'restore' : 'mask';
       if (!VALID.test(next)) keyNote.textContent = PROGRAM.badKeys(named(next));
-      else if (next === keys[other]) keyNote.textContent = PROGRAM.sameKeys;
+      else if (next === shown(other)) keyNote.textContent = PROGRAM.sameKeys;
       else {
         const before = keys;
         keys = { ...keys, [which]: next };
+        given = {};
         delete button.dataset.waiting;
         // Tried even while the shortcuts are off, so one that cannot be had is never kept
-        if ((await setShortcuts(keys, true)).includes(next)) {
-          keys = before;
-          keyNote.textContent = takenNote([next]);
-        } else {
-          store(KEYS_KEY, JSON.stringify(keys));
-          keyNote.textContent = PROGRAM.keysChanged(named(next));
-        }
+        const taken = (await setShortcuts(keys, true)).includes(next);
+        if (taken) keys = before;
+        else store(KEYS_KEY, JSON.stringify(keys));
         await apply();
+        keyNote.textContent = taken ? takenNote([next]) : PROGRAM.keysChanged(named(shown(which)));
       }
     });
   }
@@ -443,7 +447,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     byId('practice-note').textContent = !copied
       ? PROGRAM.tryAgain
       : masks
-        ? PROGRAM.tryNow(named(keys.mask).replaceAll('+', '\u00a0+\u00a0'))
+        ? PROGRAM.tryNow(named(shown('mask')).replaceAll('+', '\u00a0+\u00a0'))
         : on.checked ? PROGRAM.tryChange : PROGRAM.tryTurnOn;
   });
 
@@ -468,6 +472,11 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     turn(next) {
       on.checked = next;
       void apply();
+    },
+    chosen(now) {
+      given = now;
+      drawKeys();
+      drawState((['mask', 'restore'] as const).filter((which) => !now[which]).map((which) => keys[which]));
     },
     showLast() {
       show('recent');

@@ -38,6 +38,8 @@ const ALWAYS: u32 = 2;
 
 type Options<'a> = HashMap<&'a str, Value<'a>>;
 type Answer = HashMap<String, OwnedValue>;
+/// The keys of the shortcuts by their names, "Ctrl+Alt+V". One that has none is left out.
+pub type Chosen = HashMap<String, String>;
 
 /// Why the desktop did not give what was asked for
 #[derive(Debug)]
@@ -75,8 +77,9 @@ struct Keyboard {
     used: Instant,
 }
 
-/// Looks for the portals of the desktop. `hear` is told the name of a shortcut each time it is pressed.
-pub fn set_up(kept: PathBuf, hear: impl Fn(&str) + Send + 'static) -> Result<(), No> {
+/// Looks for the portals of the desktop. `hear` is told the name of a shortcut each time it is pressed, and `follow` the
+/// keys each time the user gives them others.
+pub fn set_up(kept: PathBuf, hear: impl Fn(&str) + Send + 'static, follow: impl Fn(Chosen) + Send + 'static) -> Result<(), No> {
     let portal = Portal { bus: Connection::session()?, kept, shortcuts: Mutex::default(), keyboard: Mutex::default() };
     // Before anything else is asked for. Portals that do not know this go by how the program was started.
     let registry = Proxy::new(&portal.bus, DESKTOP, PATH, "org.freedesktop.host.portal.Registry")?;
@@ -89,9 +92,47 @@ pub fn set_up(kept: PathBuf, hear: impl Fn(&str) + Send + 'static) -> Result<(),
         return Err(No::Failed("the portal for keys is too old".into()));
     }
     let pressed = shortcuts.receive_signal("Activated")?;
+    let changed = shortcuts.receive_signal("ShortcutsChanged")?;
     PORTAL.set(portal).map_err(|_| No::Failed("set up twice".into()))?;
     thread::spawn(move || listen(pressed, hear));
+    thread::spawn(move || {
+        for signal in changed {
+            let Ok((session, list)) = signal.body().deserialize::<(OwnedObjectPath, Vec<(String, Answer)>)>() else { continue };
+            // Of the shortcuts that are on, not of ones that were turned off meanwhile
+            if get().is_some_and(|portal| portal.shortcuts.lock().unwrap().as_ref() == Some(&session)) {
+                follow(chosen(list));
+            }
+        }
+    });
     Ok(())
+}
+
+/// The names are in front of the keys that were asked for (set_shortcuts)
+fn chosen(list: Vec<(String, Answer)>) -> Chosen {
+    let one = |(id, mut told): (String, Answer)| {
+        let said = String::try_from(told.remove("trigger_description")?).ok()?;
+        Some((id.split(' ').next()?.to_owned(), keys_in(&said)))
+    };
+    list.into_iter().filter_map(one).collect()
+}
+
+/// GNOME says the keys in a sentence of the user's language, "Press <Control><Alt>v": here as the page writes them, and
+/// the first ones when there are two. Anything else is shown as it is said.
+fn keys_in(said: &str) -> String {
+    const HELD: [(&str, &str); 4] = [("Control", "Ctrl"), ("Alt", "Alt"), ("Shift", "Shift"), ("Super", "Super")];
+    let mut rest = &said[said.find('<').unwrap_or(said.len())..];
+    let mut held = vec![];
+    while let Some((name, after)) = rest.strip_prefix('<').and_then(|rest| rest.split_once('>')) {
+        held.push(name);
+        rest = after;
+    }
+    let key: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+    let mut parts: Vec<_> = HELD.iter().filter(|(name, _)| held.contains(name)).map(|(_, name)| name.to_string()).collect();
+    if held.is_empty() || parts.len() < held.len() || key.is_empty() {
+        return said.to_owned();
+    }
+    parts.push(if key.len() == 1 { key.to_uppercase() } else { key });
+    parts.join("+")
 }
 
 /// Until the connection ends
@@ -111,14 +152,14 @@ fn listen(pressed: impl Iterator<Item = Message>, hear: impl Fn(&str)) {
 impl Portal {
     /// Turns these shortcuts on in the place of the ones before, or with none only turns those off. Each has a name,
     /// its keys ("Ctrl+Alt+V") and what it does. The desktop asks the user about the ones it does not know yet, who may
-    /// choose other keys, and answers once they have.
-    pub fn set_shortcuts(&self, wanted: &[(&str, &str, &str)]) -> Result<(), No> {
+    /// choose other keys, and answers once they have. Returns the keys they have now.
+    pub fn set_shortcuts(&self, wanted: &[(&str, &str, &str)]) -> Result<Chosen, No> {
         let mut now = self.shortcuts.lock().unwrap();
         if let Some(before) = now.take() {
             self.close(&before);
         }
         if wanted.is_empty() {
-            return Ok(());
+            return Ok(Chosen::new());
         }
         let shortcuts = self.interface("GlobalShortcuts")?;
         let session = self.open(&shortcuts)?;
@@ -129,13 +170,17 @@ impl Portal {
                 (format!("{name} {keys}"), Options::from([("description", Value::from(*what)), ("preferred_trigger", trigger(keys).into())]))
             })
             .collect();
-        let bound = self.ask(&shortcuts, "BindShortcuts", Options::new(), |options| (&session, list, "", options));
-        if let Err(why) = bound {
-            self.close(&session);
-            return Err(why);
-        }
+        let mut answer = match self.ask(&shortcuts, "BindShortcuts", Options::new(), |options| (&session, list, "", options)) {
+            Ok(answer) => answer,
+            Err(why) => {
+                self.close(&session);
+                return Err(why);
+            }
+        };
         *now = Some(session);
-        Ok(())
+        let told = answer.remove("shortcuts").and_then(|list| Vec::<(String, Answer)>::try_from(list).ok());
+        // A desktop that does not say them has given the ones it was asked for
+        Ok(told.map_or_else(|| wanted.iter().map(|(name, keys, _)| (name.to_string(), keys.to_string())).collect(), chosen))
     }
 
     /// Asks the user whether this program may press keys, unless they have answered before
@@ -301,5 +346,17 @@ mod tests {
         assert_eq!(trigger("Ctrl+Alt+V"), "CTRL+ALT+v");
         assert_eq!(trigger("Ctrl+Alt+Shift+F5"), "CTRL+ALT+SHIFT+F5");
         assert_eq!(trigger("Alt+Shift+1"), "ALT+SHIFT+1");
+    }
+
+    #[test]
+    fn reads_the_keys_the_user_has_chosen() {
+        assert_eq!(keys_in("Press <Control><Alt>v"), "Ctrl+Alt+V");
+        assert_eq!(keys_in("<Control><Alt>v 키를 누르십시오"), "Ctrl+Alt+V");
+        assert_eq!(keys_in("按 <Control><Shift><Alt>F5"), "Ctrl+Alt+Shift+F5");
+        assert_eq!(keys_in("Press <Super>b or <Control><Alt>v"), "Super+B");
+        // Keys that the page has no names for, or that nothing sets apart from the words
+        assert_eq!(keys_in("Press <Hyper>b"), "Press <Hyper>b");
+        assert_eq!(keys_in("Press F8"), "Press F8");
+        assert_eq!(keys_in("Ctrl+Alt+V"), "Ctrl+Alt+V");
     }
 }

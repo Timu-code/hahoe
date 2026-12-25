@@ -194,6 +194,12 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     }
     let (before, ours, read) = clipboard::lend_text(owner(app), text).ok_or("clipboard")?;
     #[cfg(target_os = "linux")]
+    if system::gnome() && !clipboard::is_handed_over(&read, system::wayland()) {
+        // Never left there: the user would be told to press Ctrl+V, which may still paste the original
+        clipboard::give_back(owner(app), &before, ours);
+        return Err("clipboard");
+    }
+    #[cfg(target_os = "linux")]
     if clipboard::sequence() != ours {
         return Err("newer");
     }
@@ -206,12 +212,6 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     // until the user allows them. Either way the text is not read, and the user can paste it.
     #[cfg(target_os = "linux")]
     match keyboard {
-    if system::gnome() && !clipboard::is_handed_over(&read, system::wayland()) {
-        // Never left there: the user would be told to press Ctrl+V, which may still paste the original
-        clipboard::give_back(owner(app), &before, ours);
-        return Err("clipboard");
-    }
-    #[cfg(target_os = "linux")]
         Some(Ok(keyboard)) => keys::press_with(&keyboard)?,
         Some(Err(_)) => return Err("not allowed"),
         None => keys::press_paste()?,
@@ -326,15 +326,18 @@ fn set_shortcuts(app: AppHandle, now: State<Shortcuts>, mask: String, restore: S
     #[cfg(target_os = "linux")]
     if let Some(portal) = system::portal::get() {
         let wanted = [("mask", mask.as_str(), "가려서 붙여넣기"), ("restore", restore.as_str(), "되돌려 복사")];
-        let works = portal.set_shortcuts(if on { &wanted } else { &[] }).is_ok() && on;
         if !on {
+            let _ = portal.set_shortcuts(&[]);
             portal.forget_the_no();
-        } else if works {
+            show_state(&app, false, false, "Hahoe\n단축키 꺼짐".into()).map_err(|e| e.to_string())?;
+            return Ok(vec![]);
+        }
+        let keys = portal.set_shortcuts(&wanted).unwrap_or_default();
+        show_keys(&app, &keys).map_err(|e| e.to_string())?;
+        if !keys.is_empty() {
             portal.ask_for_keys();
         }
-        let tip = if works { format!("Hahoe\n가려서 붙여넣기 {mask}\n되돌려 복사 {restore}") } else { "Hahoe\n단축키 꺼짐".into() };
-        show_state(&app, on, works, tip).map_err(|e| e.to_string())?;
-        return Ok(if on && !works { vec![mask, restore] } else { vec![] });
+        return Ok(wanted.iter().filter(|(name, ..)| !keys.contains_key(*name)).map(|(_, asked, _)| asked.to_string()).collect());
     }
     // Set before they are registered, and not held meanwhile: that waits for the main thread, which reads it on a press
     *now.0.lock().unwrap() = Some((m, r));
@@ -354,6 +357,21 @@ fn set_shortcuts(app: AppHandle, now: State<Shortcuts>, mask: String, restore: S
     let works = on && taken.len() < 2;
     show_state(&app, on, works, if works { tip } else { "Hahoe\n단축키 꺼짐".into() }).map_err(|e| e.to_string())?;
     Ok(taken)
+}
+
+/// On GNOME the user decides which keys the shortcuts have, when it asks and at any time in its settings
+#[cfg(target_os = "linux")]
+fn show_keys(app: &AppHandle, keys: &system::portal::Chosen) -> tauri::Result<()> {
+    step(format_args!("keys {keys:?}"));
+    let mut tip = String::from("Hahoe");
+    for (name, what) in [("mask", "가려서 붙여넣기"), ("restore", "되돌려 복사")] {
+        if let Some(keys) = keys.get(name) {
+            tip += &format!("\n{what} {keys}");
+        }
+    }
+    let works = !keys.is_empty();
+    show_state(app, true, works, if works { tip } else { "Hahoe\n단축키 꺼짐".into() })?;
+    app.emit_to("main", "keys", keys)
 }
 
 /// The tray tells whether the shortcuts are on: a tick in its menu, and a faded icon while none works
