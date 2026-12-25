@@ -67,6 +67,10 @@ def in_front():
     return gnome("global.display.focus_window?.title ?? ''")
 
 
+def front_of_x11():
+    return subprocess.run(["xprop", "-root", "_NET_ACTIVE_WINDOW"], capture_output=True, text=True, timeout=5).stdout.strip()
+
+
 def go_to(title):
     gnome(f"global.get_window_actors().map((actor) => actor.meta_window).find((window) => window.title === '{title}').activate(global.display.get_current_time_roundtrip())")
     wait_for(f"{title} in front", lambda: in_front() == title)
@@ -109,7 +113,7 @@ def explain():
     tell("Shortcuts held", lambda: gnome("this._grabbedAccelerators.size"))
     tell("Mode of the shell", mode)
     tell("Windows", lambda: gnome("global.get_window_actors().map((actor) => actor.meta_window.title)"))
-    tell("Front window of X11", lambda: subprocess.run(["xprop", "-root", "_NET_ACTIVE_WINDOW"], capture_output=True, text=True, timeout=5).stdout.strip())
+    tell("Front window of X11", front_of_x11)
     tell("Permission", lambda: "not asked" if not kept.exists() else "given" if kept.stat().st_size else "refused")
     tell("Seen", lambda: "\n" + "\n".join(gnome("globalThis.seen ?? []")))
     tell("Bus", lambda: "\n" + bare(said.read_text(errors="replace")))
@@ -198,9 +202,11 @@ with ExitStack() as cleanup:
             time.sleep(1)
             picture(f"wayland-mask-{second}")
         wait_for("Masked paste", lambda: written.read_text() not in ("", "ready"))
-        assert written.read_text() == "연락처 [전화1]", written.read_text()
+        # Any number: the program gives none twice, and the test on X11 has run before with the same home
+        masked = written.read_text()
+        assert re.fullmatch(r"연락처 \[전화\d+\]", masked), masked
         wait_for("Original returned", lambda: clipboard() == original)
-        copy("[전화1]")
+        copy(masked.split()[1])
         chord(ctrl, alt, key=ord("c"))
         wait_for("Restored copy", lambda: clipboard() == "010-1234-5678")
         picture("wayland-masked")
@@ -214,9 +220,12 @@ with ExitStack() as cleanup:
             wait_for("Shortcut heard", lambda: "mask 3: clipboard read" in steps.read_text(), 2)
             go_to("Other")
 
+        pressed, before = time.monotonic(), front_of_x11()
         chord(ctrl, alt, key=ord("v"), meanwhile=leave)
         wait_for("No paste", lambda: "paste 3: " in steps.read_text())
         assert 'paste 3: Err("moved")' in steps.read_text() and other.read_text() == "ready", other.read_text()
+        # X11 takes both for one window, and the ten seconds are not over (Place::matches): GNOME has told it
+        assert front_of_x11() == before and time.monotonic() - pressed < 10, front_of_x11()
         assert clipboard() == original
         subprocess.run([program, "--quit"], check=True, timeout=15)
         assert hahoe.wait(timeout=15) == 0
