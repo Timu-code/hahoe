@@ -5,11 +5,9 @@
   <img src="docs/assets/wordmark-on-light.svg" alt="하회 Hahoe" width="240">
 </picture>
 
-**AI 채팅에 보내는 글과 파일의 한국어 개인정보를 내 기기 안에서 가리고,<br>답변은 조사까지 맞춰 되돌린다.**
+**AI에게 보낼 글에서 이름, 전화번호 같은 개인정보를 가리고,<br>받은 답변은 원래 이름과 번호로 되돌린다. 모두 내 기기 안에서 한다.**
 
-**[데모 열기](https://timu-code.github.io/hahoe/)** · [크롬 확장](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [윈도우 프로그램](#윈도우-프로그램) · [쓰는 법](docs/usage.md) · [English](README.en.md)
-
-[![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![탐지 모델](https://img.shields.io/badge/%ED%83%90%EC%A7%80%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+**[설치 없이 써 보기](https://timu-code.github.io/hahoe/)** · [크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [윈도우 프로그램](#윈도우-프로그램) · [쓰는 법](docs/usage.md) · [English](README.en.md)
 
 <img src="docs/assets/demo.webp" alt="데모 페이지에 고객 문의를 붙여넣고 가리기를 누르자 이름, 전화번호, 이메일이 대응표로 내려가고, [이름1]로 온 AI 답변이 원래 값과 맞는 조사로 되돌아오는 화면" width="880">
 
@@ -23,22 +21,20 @@
 </picture>
 </p>
 
-Hahoe(하회)는 안동 하회탈에서 따온 이름이다. 개인정보에 탈을 씌워 AI에게 묻고, 답이 오면 탈을 벗긴다.
+Hahoe(하회)라는 이름은 안동 하회탈에서 따왔다. 개인정보에 탈을 씌워 보낸다는 뜻이다.
 
 ## 시작하기
 
-| 쓰는 곳 | 쓰는 방법 |
+| 쓰는 곳 | 필요한 것 |
 |---|---|
-| ChatGPT, Claude, Gemini 웹 | **[크롬 확장](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>평소처럼 붙여넣고, 답변을 복사한다 |
-| 데스크톱 앱, 카카오톡 | **[윈도우 프로그램](#윈도우-프로그램)**<br>Ctrl+Alt+V로 가려서 붙여넣고, Ctrl+Alt+C로 되돌려 복사한다 |
-| 휴대폰, 다른 AI 서비스 | **[데모](https://timu-code.github.io/hahoe/)**<br>설치 없이 페이지에서 가리고 되돌린다. 앱으로 설치해도 된다 |
-
-파일 올리기, 설정, 알아 둘 것은 [쓰는 법](docs/usage.md)에 있다.
+| 브라우저로 여는<br>ChatGPT, Claude, Gemini | **[크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>평소처럼 붙여넣으면 가려지고, 답변을 복사하면 원래대로 돌아온다 |
+| ChatGPT·Claude 데스크톱 앱,<br>카카오톡 | **[윈도우 프로그램](#윈도우-프로그램)**<br>복사한 글을 Ctrl+Alt+V로 가려서 붙여넣고, 답변은 Ctrl+Alt+C로 되돌린다 |
+| 휴대폰, 다른 AI 서비스 | **[데모](https://timu-code.github.io/hahoe/)**<br>설치하지 않고 웹 페이지에서 가리고 되돌린다 |
 
 ### 윈도우 프로그램
 
-시작 메뉴에서 PowerShell을 열어 이 명령을 붙여넣고 Enter를 누르면 설치 메뉴가 열린다.\
-업데이트와 삭제도 같은 메뉴에서 한다.
+시작 메뉴에서 PowerShell을 열어 이 명령을 붙여넣고 Enter를 누른다. 메뉴가 나오면 설치를 고른다.\
+64비트 윈도우 10 이상에서 되고, 관리자 권한은 필요 없다. 업데이트하거나 지울 때도 같은 명령을 쓴다.
 
 ```powershell
 irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
@@ -46,33 +42,27 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## 특징
 
-- **조사까지 맞춰 되돌린다.** `[이름1]이`는 김철수**가**로 돌아온다. AI가 `[NAME1]`처럼 바꿔 써도 알아본다.
-- **서버가 없다.** 찾기, 가리기, 되돌리기를 모두 내 기기 안에서 하고, 이용 통계도 모으지 않는다.
-- **이름과 주소도 찾는다.** 번호는 규칙이, 이름과 주소는 14.7MB짜리 [한국어 NER 모델](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)이 찾는다.
-- **파일도 된다.** DOCX, HWPX, PDF, 그림, 텍스트 파일은 가린 사본으로 바꾸고, AI가 만든 문서는 되돌린다.
-- **AI 서비스의 설정과 다르다.** 학습에 쓰지 않기, 임시 채팅은 글이 서버에 닿은 뒤를, Hahoe는 닿기 전을 맡는다.
+- **'이/가' 같은 조사까지 맞춘다.** 답변에 `[이름1]이`라고 와도 `김철수가`로 바꾼다.
+- **서버가 없다.** 찾고 가리고 되돌리는 일을 모두 내 기기에서 하고, 이용 통계도 모으지 않는다.
+- **이름과 주소도 찾는다.**\
+  번호는 정해진 형식을 보고 찾고, 이름과 주소는 내 기기에서 도는 [한국어 AI 모델](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)로 찾는다.
+- **파일도 가린다.** Word(DOCX), 한글(HWPX), PDF, 그림, 텍스트 파일에서 개인정보를 가린 사본을 만든다.
 
-## 정확도와 한계
+## 알아 둘 것
 
-공개 한국어 대화 458개([KDPII](https://zenodo.org/records/10968609) test)의 개인정보 906곳 가운데 **97.8%를 다 가렸고**, 개인정보가 아닌 44곳도 가렸다.\
-탐지 모델이 배운 것과 같은 종류의 대화라, 다른 글에서는 더 놓칠 수 있다. 자세한 결과는 [평가](docs/evaluation.md)에 있다.
+- **보내기 전에 가린 글을 직접 확인해야 한다.** 모두 찾아 준다고 보장하지 않는다.\
+  공개된 한국어 대화로 재 보니, 개인정보 906곳 가운데 886곳(97.8%)을 다 가리고 13곳을 놓쳤다.\
+  7곳은 일부만 가렸다. 개인정보가 아닌 말도 44곳 가렸다([평가](docs/evaluation.md)).
+- **엑셀, HWP, DOC, GIF 파일은 가리지 못한다.** 확장 프로그램이 있어도 원본이 그대로 올라간다.\
+  엑셀은 CSV로, HWP는 HWPX로, DOC는 DOCX로 저장하면 가릴 수 있다.\
+  문서에 넣은 그림은 가려지지 않고 남는다.
+- 지금은 한국어 글에 맞춰져 있고, 화면도 한국어다. 영어, 일본어 등은 앞으로 더한다.
 
-- **모든 개인정보를 찾는다고 보장하지 않는다.** 보내기 전에 가린 글을 직접 확인해야 한다.
-- 그림과 스캔한 PDF는 글자를 잘못 읽어 놓칠 수 있다. HWP, GIF 파일과 문서 속 그림은 가리지 못한다.
-- 지금은 한국어 개인정보만 찾고, 화면도 한국어다. 앞으로 영어, 일본어 등의 탐지 모델과 화면을 더할 예정이다.
+## 더 보기
 
-## 문서
-
-- [쓰는 법](docs/usage.md): 확장, 윈도우 프로그램, 데모와 앱, 설정, 대응표
-- [동작 원리](docs/how-it-works.md): 찾는 개인정보, 자리표시자, 대응표를 두는 곳
-- [평가](docs/evaluation.md): 데이터, 숫자 읽는 법, 남은 약점
-- [개발](docs/development.md), [규칙 더하기](docs/rules.md), [탐지 모델 학습](train/README.md)
-- [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html), [보안 정책](SECURITY.md), [변경 기록](CHANGELOG.md), [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
-
-## 이슈와 기여
-
-놓친 곳, 잘못 가린 곳, 버그는 [이슈](https://github.com/Timu-code/hahoe/issues/new/choose)로 알려 주면 된다. **실제 개인정보 대신 같은 꼴의 가짜 값으로 적어 주기 바란다.**\
-보안 문제는 공개 이슈 대신 [보안 정책](SECURITY.md)에 적힌 대로 알려 주고, 코드나 규칙을 보내려면 [기여 안내](CONTRIBUTING.md)를 먼저 본다.
+- [쓰는 법](docs/usage.md), [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html), [변경 기록](CHANGELOG.md), [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
+- 놓친 곳이나 버그는 [이슈](https://github.com/Timu-code/hahoe/issues/new/choose)에 적고, 보안 문제는 [비공개로](SECURITY.md) 알려 주면 된다.
+- 직접 고치거나 보태고 싶다면 [기여 안내](CONTRIBUTING.md)와 [탐지 모델 학습](train/README.md)을 본다.
 
 ## 라이선스
 
