@@ -513,7 +513,7 @@ stop_program() {
 # What macOS knows the program by. Without a certificate it is another one with every build.
 known_by() { codesign -d -r- "$1" 2>/dev/null; }
 # The leave to press keys that the user gave to a build before is of no use to the next, but would look as if it were
-forget() { for what in Accessibility PostEvent; do tccutil reset $what $ID >/dev/null 2>&1; done; }
+forget() { tccutil reset Accessibility $ID >/dev/null 2>&1; }
 
 put() {
   if [ $system = mac ]; then

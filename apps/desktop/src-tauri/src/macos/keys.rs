@@ -1,10 +1,11 @@
 //! The keyboard of macOS: wait for the shortcut to be let go, then press Command+V in the program the user is in.
 
 use objc2_app_kit::NSWorkspace;
-use objc2_foundation::NSString;
+use objc2_foundation::{NSDictionary, NSNumber, NSString};
 use std::{
     ffi::c_void,
     ptr::null,
+    sync::Once,
     thread,
     time::{Duration, Instant},
 };
@@ -15,13 +16,12 @@ extern "C" {
     fn CGEventCreateKeyboardEvent(source: *const c_void, key: u16, down: bool) -> *const c_void;
     fn CGEventSetFlags(event: *const c_void, flags: u64);
     fn CGEventPost(tap: u32, event: *const c_void);
-    fn CGPreflightPostEventAccess() -> bool;
-    fn CGRequestPostEventAccess() -> bool;
 }
 
 #[link(name = "ApplicationServices", kind = "framework")]
 extern "C" {
     fn AXIsProcessTrusted() -> bool;
+    fn AXIsProcessTrustedWithOptions(options: &NSDictionary<NSString, NSNumber>) -> bool;
     fn AXUIElementCreateApplication(process: i32) -> *const c_void;
     fn AXUIElementSetMessagingTimeout(program: *const c_void, seconds: f32) -> i32;
     fn AXUIElementCopyAttributeValue(program: *const c_void, name: &NSString, value: *mut *const c_void) -> i32;
@@ -57,15 +57,11 @@ impl Place {
         self.program as u32
     }
 
-    /// Waits until the program answers. False when it does not in a long while. Without the leave to ask, it counts as
-    /// one that answers.
+    /// Waits until the program answers. False when it does not in a long while.
     pub fn answers(&self) -> bool {
         /// kAXErrorCannotComplete
         const NO_ANSWER: i32 = -25204;
         unsafe {
-            if !AXIsProcessTrusted() {
-                return true;
-            }
             let program = AXUIElementCreateApplication(self.program);
             AXUIElementSetMessagingTimeout(program, 10.0);
             // Any question will do
@@ -102,16 +98,20 @@ pub fn wait_until_released() -> bool {
 /// Only Windows moves to a menu when Alt is let go
 pub fn keep_menu_shut() {}
 
-/// Needs the user's leave (Privacy & Security, Accessibility), which the system then asks for once
+/// Needs the user's leave (Privacy & Security, Accessibility), which the system asks for, once while the program runs.
+/// There is a narrower one, for the keys alone, but with it nobody says whether a program answers.
 pub fn press_paste() -> Result<(), &'static str> {
     /// The key of V, whatever the layout writes with it
     const V: u16 = 9;
     const COMMAND: u64 = 1 << 20;
     const KEYBOARD: u32 = 0;
+    static ASKED: Once = Once::new();
     unsafe {
-        // The second one also notices a leave that was given while the program runs
-        if !CGPreflightPostEventAccess() && !AXIsProcessTrusted() {
-            CGRequestPostEventAccess();
+        if !AXIsProcessTrusted() {
+            ASKED.call_once(|| {
+                let ask = NSDictionary::from_slices(&[&*NSString::from_str("AXTrustedCheckOptionPrompt")], &[&*NSNumber::new_bool(true)]);
+                AXIsProcessTrustedWithOptions(&ask);
+            });
             return Err("not allowed");
         }
         for down in [true, false] {
