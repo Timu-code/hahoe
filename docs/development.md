@@ -104,7 +104,9 @@ docs/            문서. assets/에 로고와 문서의 그림, en/에 영어판
 - **다루는 글과 두는 곳이 바뀔 때:** `apps/web/privacy.html`(시행일 포함)과 확장의 설치 안내(`welcome`)
 - **제3자 고지:** `apps/web/public/`과 `apps/extension/src/public/`의 `third-party-notices.txt`.\
   Rust 라이브러리의 고지는 `Cargo.lock`이 바뀌면 `node scripts/rust-notices.mjs`로 다시 만든다.
-- **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.
+- **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.\
+  다른 언어로는 그 언어를 쓰는 사람에게 맞춰 쓴다.\
+  카카오톡은 Slack과 WhatsApp으로 바꾸고, HWPX나 조사처럼 한국에만 있는 것은 짧게 풀어 쓴다.
 
 ### 화면의 글
 
@@ -119,7 +121,7 @@ docs/            문서. assets/에 로고와 문서의 그림, en/에 영어판
 | 코드에서 쓰는 글 | `packages/texts/src/ko.ts` | `packages/texts/src/en.ts` |
 | 웹 페이지 | `apps/web/index.html` | `apps/web/src/page.en.ts` |
 | 확장의 설정, 설치 안내 | 각 페이지의 `index.html` | `apps/extension/src/lib/pages.en.ts` |
-| 종류의 이름 | `packages/ko/src/labels.ts` | `packages/ko/src/english.ts` |
+| 개인정보 종류의 이름과 설명 | `packages/ko/src/labels.ts`, `packages/ko/src/partial.ts` | `packages/ko/src/english.ts` |
 
 - 영어에 빠진 글이 있으면 타입 검사(`en.ts`)나 단위 테스트(나머지)가 실패한다.
 - 언어는 화면이 열린 뒤에도 바뀌므로, 글을 모듈의 상수에 담아 두지 않고 보여 줄 때 읽는다.

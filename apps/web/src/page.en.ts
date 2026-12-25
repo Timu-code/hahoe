@@ -136,7 +136,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '직접 친 글에 개인정보가 있으면 보내기 전에 가릴지 묻습니다.': 'If text you typed has personal data in it, it asks before sending whether to mask it.',
   '파일도 가립니다': 'Masks files too',
   'Word, 한글(HWPX), PDF, 그림, 텍스트 파일을 가린 사본으로 바꾸고, AI가 만든 문서 파일은 되돌립니다.':
-    'Word, Hangul (HWPX), PDF, picture and text files become masked copies, and documents the AI makes are restored.',
+    'Word, PDF, picture, text and Hancom Office (HWPX) files become masked copies, and documents the AI makes are restored.',
   '휴대폰에서도 씁니다': 'Works on a phone too',
   '안드로이드에 앱으로 설치하면 공유 메뉴에 나타납니다. 한 번 열어 두면 인터넷이 없어도 됩니다.':
     'Installed as an app on Android, it shows up in the share menu. Once you have opened it, it works without the internet.',
@@ -186,7 +186,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '주로 생일이라는 말 없이 쓴 날짜': 'mostly dates written without saying they are a birthday',
   이름: 'Name',
   '7곳': '7',
-  '주로 ‘지민’처럼 성 없이 부른 이름': 'mostly names without the family name, like ‘지민’',
+  '주로 ‘지민’처럼 성 없이 부른 이름': 'mostly names without the family name, like ‘지민’ (Jimin)',
   '혈액형·종교': 'Blood type, religion',
   '4곳': '4',
   '‘RH-O형’이나 ‘절’ 같은 말': 'words like ‘RH-O형’ (blood type) or ‘절’ (temple)',
@@ -231,7 +231,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '보내기 전에 가린 글을 한 번 더 확인하세요.': 'Check the masked text once more before you send it.',
   '브라우저 밖에서도 가립니다': 'Masks outside the browser too',
   'ChatGPT와 Claude의 데스크톱 앱, 카카오톡에서는 윈도우 프로그램이 단축키로 가리고 되돌립니다.':
-    'In the ChatGPT and Claude desktop apps and in KakaoTalk, the Windows program masks and restores text with keyboard shortcuts.',
+    'In the ChatGPT and Claude desktop apps, Slack and WhatsApp, the Windows program masks and restores text with keyboard shortcuts.',
   '명령 복사': 'Copy command',
   '시작 메뉴에서 PowerShell을 열어 붙여넣고 Enter를 누르면 설치 메뉴가 열립니다. 64비트 윈도우 10 이상에서, 관리자 권한 없이 설치합니다.':
     'Open PowerShell from the Start menu, paste the command and press Enter to open the installer menu. It installs on 64-bit Windows 10 or later, without administrator rights.',

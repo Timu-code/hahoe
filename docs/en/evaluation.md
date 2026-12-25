@@ -31,8 +31,8 @@ The results for each set, with a list of the mistakes, are in [eval/results/](..
 ## Weak spots left
 
 - **Masked by mistake:** mostly common words the model took for names, such as `명세서` (statement), `노안` (presbyopia) and `제수` (sister-in-law).
-- **Missed:** mostly dates of birth without a word saying so, and short given names without a surname (`명수`, `수미`).
-- **Other kinds of text (v1):** names of religions (`불교`, `기독교`) that are not about a person are sometimes masked.\
+- **Missed:** mostly dates of birth without a word saying so, and short given names without a surname, such as `명수` (Myeongsu) and `수미` (Sumi).
+- **Other kinds of text (v1):** names of religions, such as `불교` (Buddhism) and `기독교` (Christianity), are sometimes masked although they are not about a person.\
   Numbers with a label before them that says what they are, such as order, invoice and version numbers and commit hashes, are dropped even if the model finds them.
 - **Code and settings (v2):** rules find every key and token, and on their own mask nothing by mistake.\
   All 12 places masked by mistake come from the model.\
@@ -89,10 +89,10 @@ The keys in v2 are [joined at run time](../../eval/data/v2.ts), so they do not t
 <details>
 <summary><b>Converting the KDPII labels</b>: which are counted and which are not</summary>
 
-- **As they are:** name, user ID, email, phone, card, account, resident, foreigner, passport, license and vehicle numbers, IP address, date of birth
+- **As they are:** name, user ID, email, IP address and date of birth, and phone, card, account, resident registration, foreigner registration, passport, license and vehicle numbers
 - **As attributes:** blood type, religion
 - **Addresses:** only those with a building or lot number.\
-  Hahoe takes an area such as `부산` for a place and does not mask it.
+  Hahoe takes an area such as `부산` (Busan) for a place and does not mask it.
 - **Numbers:** only the digits, without the names of banks, card companies or regions around them
 - **Not counted:** labels that are not masked by default, such as workplace, school, major, age and height, and passwords, which KDPII does not label.\
   Masking these is not counted as a mistake.

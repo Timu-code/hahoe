@@ -103,7 +103,8 @@ docs/            documents: the logo and pictures in assets/, the English versio
 - **When it changes what text is handled or where it is kept:** `apps/web/privacy.html` (with its effective date) and the extension's welcome page (`welcome`)
 - **Third-party notices:** `third-party-notices.txt` in `apps/web/public/` and `apps/extension/src/public/`.\
   When `Cargo.lock` changes, make the notices of the Rust libraries again with `node scripts/rust-notices.mjs`.
-- **Documents:** each Korean document has an English version (`README.en.md`, `docs/en/`). Change both.
+- **Documents:** each Korean document has an English version (`README.en.md`, `docs/en/`). Change both.\
+  Another language is written for the people who read it: KakaoTalk becomes Slack and WhatsApp, and what only Korea has, such as HWPX or particles, is explained in a few words.
 
 ### Texts on screen
 
@@ -118,7 +119,7 @@ docs/            documents: the logo and pictures in assets/, the English versio
 | Texts used in the code | `packages/texts/src/ko.ts` | `packages/texts/src/en.ts` |
 | Web page | `apps/web/index.html` | `apps/web/src/page.en.ts` |
 | The extension's options and welcome pages | the `index.html` of each page | `apps/extension/src/lib/pages.en.ts` |
-| Names of the kinds | `packages/ko/src/labels.ts` | `packages/ko/src/english.ts` |
+| Names and descriptions of the kinds of personal data | `packages/ko/src/labels.ts`, `packages/ko/src/partial.ts` | `packages/ko/src/english.ts` |
 
 - If a text is missing in English, the type check (`en.ts`) or a unit test (the others) fails.
 - The language can change after a screen has opened, so a text is read when it is shown, not kept in a constant of a module.

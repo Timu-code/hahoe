@@ -874,14 +874,15 @@ button.tile:hover {
   background: var(--butter-hover);
 }
 
-/* The place kept for a value still on its way from the text */
-[inert] > .tile {
+/* The place kept for a value still on its way from the text. The tile is hidden: without its background
+   only, it would fade in while it already flies, with the text under it showing through. */
+.shelf [inert] {
+  border-radius: 10px;
   outline: 1.5px dashed color-mix(in srgb, var(--bracket) 60%, transparent);
   outline-offset: -1.5px;
-  background: none;
 }
 
-[inert] > .tile > * {
+[inert] > .tile {
   visibility: hidden;
 }
 

@@ -17,21 +17,24 @@
 
 </div>
 
-| | Text | In English |
-|---|---|---|
-| What you write | 김철수 고객님(010-1234-5678)께서 환불을 요청하셨습니다. | Customer Kim Cheolsu (010-1234-5678) asked for a refund. |
-| What the AI gets | **[이름1]** 고객님(**[전화1]**)께서 환불을 요청하셨습니다. | Customer **[Name1]** (**[Phone1]**) asked for a refund. |
-| What the AI answers | [이름1]이 환불을 요청했습니다. 연락처는 [전화1]입니다. | [Name1] asked for a refund. The number is [Phone1]. |
-| What you read | 김철수**가** 환불을 요청했습니다. 연락처는 010-1234-5678입니다. | Kim Cheolsu asked for a refund. The number is 010-1234-5678. |
+<p align="center">
+<picture>
+  <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.en.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.en.svg">
+  <img src="docs/assets/example.en.svg" width="880" alt="What you write: Our customer Kim Cheolsu (010-1234-5678) asked for a refund. What the AI gets: Our customer [Name1] ([Phone1]) asked for a refund. What the AI answers: [Name1] asked for a refund. The phone number is [Phone1]. What you read: Kim Cheolsu asked for a refund. The phone number is 010-1234-5678. The sentences are in Korean, and the particle 이 changes to 가 to fit the name.">
+</picture>
+</p>
 
-Hahoe (하회, "ha-hweh") is named after the wooden masks of Hahoe village in Andong, Korea. It puts a mask on your personal data to ask the AI, and takes the mask off when the answer comes back.
+Hahoe (하회, "ha-hweh") is named after a village in Andong, Korea, known for its centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal).\
+Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
+Hahoe puts a mask on your personal data to ask the AI, and takes the mask off when the answer comes back.
 
 ## Getting started
 
 | Where you use AI | What to pick | How to use it |
 |---|---|---|
 | ChatGPT, Claude, Gemini on the web | [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) | Paste as usual, and copy the answer |
-| Desktop apps, KakaoTalk | [Windows program](#windows-program) | Ctrl+Alt+V masks and pastes, Ctrl+Alt+C restores and copies |
+| Desktop apps, such as Slack or WhatsApp | [Windows program](#windows-program) | Ctrl+Alt+V masks and pastes, Ctrl+Alt+C restores and copies |
 | Phones, other AI services | [Demo](https://timu-code.github.io/hahoe/) | Mask and restore on the page without installing anything. It can also be installed as an app |
 
 Uploading files, the settings and things to know are in the [user guide](docs/en/usage.md).
@@ -47,10 +50,10 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## Features
 
-- **Restores with the right grammar.** Korean particles change with the sound before them: `[이름1]이` comes back as 김철수**가**. Placeholders the AI rewrote, like `[NAME1]`, are still recognized.
+- **Restores with the right grammar.** Korean particles (noun endings) change with the sound before them, much as "a" becomes "an" before a vowel: `[이름1]이` comes back as 김철수**가**. Placeholders the AI rewrote, like `[NAME1]`, are still recognized.
 - **No server.** Finding, masking and restoring all happen on your device, and no usage data is collected.
 - **Finds names and addresses too.** Rules find numbers, and a 14.7 MB [Korean NER model](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) finds names and addresses.
-- **Works on files.** DOCX, HWPX, PDF, picture and text files become masked copies, and documents the AI makes are restored.
+- **Works on files.** DOCX, PDF, picture and text files become masked copies, and so do HWPX files from Hancom Office, a Korean office suite. Documents the AI makes are restored.
 - **Not the same as an AI service's own settings.** Opting out of training and temporary chats take over after your text has reached the server. Hahoe works before that.
 
 ## Accuracy and limits
@@ -59,7 +62,7 @@ Of the 906 pieces of personal data in 458 public Korean dialogues ([KDPII](https
 The detection model learned from the same kind of dialogue, so it may miss more in other text. The full results are in the [evaluation](docs/en/evaluation.md).
 
 - **It does not promise to find all personal data.** Check the masked text yourself before you send it.
-- Text in pictures and scanned PDFs can be misread and so missed. HWP and GIF files, and pictures inside documents, are not masked.
+- Text in pictures and scanned PDFs can be misread and so missed. GIF files, HWP files (the older format of Hancom Office) and pictures inside documents are not masked.
 - For now Hahoe finds Korean personal data only, and its screens are in Korean. Detection models and screens for English, Japanese and other languages are planned.
 
 ## Documents
