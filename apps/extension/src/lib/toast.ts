@@ -5,8 +5,8 @@
  * element.style because a page's CSP may block <style>.
  * It never shows the pasted text, only counts and advice.
  */
-import { calm, SPRING } from '../../../web/src/motion';
 import { SITE } from '@hahoe/texts';
+import { calm, SPRING } from '@hahoe/ui/motion';
 import { MARK_CREAM, MARK_INDIGO, MARK_LEFT, MARK_OCHRE, MARK_RIGHT } from './mark';
 
 export type ToastKind = 'info' | 'warn' | 'error';

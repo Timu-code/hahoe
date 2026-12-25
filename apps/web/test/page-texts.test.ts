@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { pickLanguage } from '@hahoe/texts';
 import { ENGLISH_KINDS, KOREAN_KINDS } from '@hahoe/ko';
+import { keyOfText } from '@hahoe/ui/language';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as en from '../../../packages/texts/src/en';
 import * as ko from '../../../packages/texts/src/ko';
 import { OPTIONS_IN_ENGLISH, WELCOME_IN_ENGLISH } from '../../extension/src/lib/pages.en';
-import { keyOfText } from '../src/language';
 import { PAGE_IN_ENGLISH } from '../src/page.en';
 
 /** Stays Korean on an English screen: the name */
@@ -61,7 +61,7 @@ describe('the chosen language', () => {
     vi.resetModules();
     vi.stubGlobal('__HAHOE_ENGLISH__', true);
     vi.stubGlobal('navigator', { languages });
-    return { texts: await import('@hahoe/texts'), page: await import('../src/language') };
+    return { texts: await import('@hahoe/texts'), page: await import('@hahoe/ui/language') };
   }
 
   it('comes before the browser’s, which anything else goes back to', async () => {

@@ -1,0 +1,23 @@
+{
+  "name": "@hahoe/ui",
+  "private": true,
+  "version": "0.7.0",
+  "description": "웹 페이지와 확장이 함께 쓰는 모양과 동작: 색, 글꼴, 움직임, 화면 언어, 파일 저장",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./files": "./src/files.ts",
+    "./language": "./src/language.ts",
+    "./list.css": "./src/list.css",
+    "./marks": "./src/marks.ts",
+    "./motion": "./src/motion.ts",
+    "./motion.css": "./src/motion.css",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "dependencies": {
+    "@hahoe/core": "*",
+    "@hahoe/files": "*",
+    "@hahoe/ko": "*",
+    "@hahoe/texts": "*"
+  }
+}

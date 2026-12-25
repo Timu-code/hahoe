@@ -2,7 +2,7 @@
  * What moves on the web page, in the Windows program and on the extension pages. It is playful on purpose:
  * things spring, and what is pointed at is marked. Nothing waits for it, and nothing
  * moves when the system asks for no motion. What script moves, such as a value going from the text to the
- * mapping, is in apps/web/src/motion.ts.
+ * mapping, is in motion.ts.
  */
 
 :root {

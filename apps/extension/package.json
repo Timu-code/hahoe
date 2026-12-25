@@ -14,6 +14,7 @@
     "@hahoe/files": "*",
     "@hahoe/ko": "*",
     "@hahoe/texts": "*",
+    "@hahoe/ui": "*",
     "@huggingface/transformers": "^4.3.2",
     "comlink": "^4.4.2",
     "pretendard": "^1.3.9",

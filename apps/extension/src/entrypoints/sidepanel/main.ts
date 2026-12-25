@@ -3,8 +3,8 @@ import 'pretendard/dist/web/variable/pretendardvariable.css';
 import '../../assets/tokens.css';
 import './panel.css';
 import { mount } from 'svelte';
-import { fillFrom } from '../../../../web/src/motion';
-import { translatePage } from '../../../../web/src/language';
+import { translatePage } from '@hahoe/ui/language';
+import { fillFrom } from '@hahoe/ui/motion';
 import { languageReady } from '../../lib/language';
 import App from './App.svelte';
 

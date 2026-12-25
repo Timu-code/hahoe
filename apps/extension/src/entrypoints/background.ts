@@ -5,7 +5,7 @@
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type Span } from '@hahoe/core';
-import { PACK } from '../../../web/src/language';
+import { PACK } from '@hahoe/ui/language';
 import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type PagesAnswer, type Request, type Requests } from '../lib/messages';
 import { followLanguage, languageReady } from '../lib/language';
 import { markRanges } from '../lib/marks';

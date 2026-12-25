@@ -1,8 +1,8 @@
 /** The parts of the page under the tool that answer to the visitor: a name that gets masked, particles, and the jobs */
 import { MaskSession, restorations } from '@hahoe/core';
 import { LANGUAGE, PAGE } from '@hahoe/texts';
-import { PACK } from './language';
-import { calm } from './motion';
+import { PACK } from '@hahoe/ui/language';
+import { calm } from '@hahoe/ui/motion';
 
 const byId = (id: string) => document.getElementById(id)!;
 
