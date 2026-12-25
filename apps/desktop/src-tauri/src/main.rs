@@ -328,7 +328,8 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Hahoe")
         .inner_size(420.0, 700.0)
-        .min_inner_size(360.0, 520.0)
+        // The names of the keys are longer on a Mac
+        .min_inner_size(if cfg!(target_os = "macos") { 400.0 } else { 360.0 }, 520.0)
         // Files dropped on the panels are for the page
         .disable_drag_drop_handler()
         // Shown below, once it is where it was

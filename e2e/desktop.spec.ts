@@ -19,8 +19,14 @@ interface Fake {
   startsWithWindows: boolean;
 }
 
+const AGENTS = {
+  Windows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+  macOS: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+  Linux: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+};
+
 // The words are those of Windows, unless a test asks for another system
-test.use({ viewport: { width: 404, height: 661 }, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+test.use({ viewport: { width: 404, height: 661 }, userAgent: AGENTS.Windows });
 
 test.beforeEach(async ({ page }, { project }) => {
   // The program is a window on a computer, drawn by Chromium on Windows and by WebKit on macOS and Linux
@@ -459,22 +465,31 @@ test('keeps what to mask for the next time, and the words only when asked', asyn
   expect(await page.evaluate(() => localStorage.getItem('hahoe-options'))).not.toContain('새벽프로젝트');
 });
 
-test('fits the start screen in the smallest window, with the rest a press away', async ({ page }) => {
-  const notes = page.locator('#good-to-know');
-  await page.setViewportSize({ width: 360, height: 520 });
-  await expect(notes).not.toHaveAttribute('open');
-  await page.click('#practice');
-  expect(await page.locator('#recent-start').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
-  // Never folded away: what would send the plain text
-  await expect(page.getByText('원문이 그대로 붙습니다')).toBeInViewport({ ratio: 1 });
-  await expect(notes.locator('summary')).toBeInViewport({ ratio: 1 });
-  await notes.locator('summary').click();
-  await expect(notes).toHaveAttribute('open');
-  await page.setViewportSize({ width: 420, height: 700 });
-  await expect(notes).toHaveAttribute('open');
-  await page.setViewportSize({ width: 360, height: 520 });
-  await expect(notes).not.toHaveAttribute('open');
-});
+// The names of the keys are longer on a Mac, and its smallest window is wider (main.rs)
+for (const [system, width] of [['Windows', 360], ['macOS', 400], ['Linux', 360]] as const) {
+  test.describe(system, () => {
+    test.use({ userAgent: AGENTS[system] });
+
+    test('fits the start screen in the smallest window, with the rest a press away', async ({ page }) => {
+      const notes = page.locator('#good-to-know');
+      await page.setViewportSize({ width, height: 520 });
+      await expect(notes).not.toHaveAttribute('open');
+      await page.click('#practice');
+      await expect(page.locator('#practice-note')).toContainText('복사했습니다');
+      expect(await page.locator('#recent-start').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+      // Never folded away: what would send the plain text
+      await expect(page.getByText('원문이 그대로 붙습니다')).toBeInViewport({ ratio: 1 });
+      // WebKit cuts off less than a pixel
+      await expect(notes.locator('summary')).toBeInViewport({ ratio: 0.95 });
+      await notes.locator('summary').click();
+      await expect(notes).toHaveAttribute('open');
+      await page.setViewportSize({ width: 420, height: 700 });
+      await expect(notes).toHaveAttribute('open');
+      await page.setViewportSize({ width, height: 520 });
+      await expect(notes).not.toHaveAttribute('open');
+    });
+  });
+}
 
 test('the buttons of the window never cover the settings, whatever the switch says', async ({ page }) => {
   for (const taken of [[], ['Ctrl+Alt+C'], ['Ctrl+Alt+V', 'Ctrl+Alt+C']]) {
@@ -648,12 +663,12 @@ test('nothing in the window scrolls sideways', async ({ page }) => {
   expect(await sideways()).toEqual([]);
 });
 
-for (const [name, userAgent, notThere] of [
-  ['macOS', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)', /Ctrl|Alt|PC|윈도우|작업 표시줄|PowerShell|메모장|Excel|트레이/],
-  ['Linux', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)', /윈도우|작업 표시줄|PowerShell|메모장|Excel|메뉴 막대|⌘/],
+for (const [name, notThere] of [
+  ['macOS', /Ctrl|Alt|PC|윈도우|작업 표시줄|PowerShell|메모장|Excel|트레이/],
+  ['Linux', /윈도우|작업 표시줄|PowerShell|메모장|Excel|메뉴 막대|⌘/],
 ] as const) {
   test.describe(name, () => {
-    test.use({ userAgent });
+    test.use({ userAgent: AGENTS[name] });
 
     test('names things as they are called there', async ({ page }) => {
       const shown: string[] = [];
