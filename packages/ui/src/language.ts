@@ -31,7 +31,7 @@ export function translatePage(texts: Readonly<Record<string, string>>): void {
     if (to === undefined) continue;
     // A full stop and an ’s go right after the element before them
     const before = /^[.,’]/.test(to) ? '' : node.data.match(/^\s*/)![0];
-    node.data = before + to + node.data.match(/\s*$/)![0];
+    node.data = before + to + node.data.slice(node.data.trimEnd().length);
   }
   for (const name of ATTRIBUTES) {
     for (const el of document.querySelectorAll(`[${name}]`)) {
