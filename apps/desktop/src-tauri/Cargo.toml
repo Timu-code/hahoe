@@ -37,6 +37,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.19"
 x11rb = { version = "0.13", features = ["xfixes", "xtest"] }
+zbus = { version = "5", features = ["blocking-api"] }
 
 [target.'cfg(windows)'.dev-dependencies]
 windows = { version = "0.62", features = ["Win32_Security", "Win32_System_StationsAndDesktops"] }

@@ -1,7 +1,8 @@
-//! What only Linux has: its clipboard, its keys and its boxes. All of it speaks X11. On Wayland neither the clipboard
-//! nor the keys are given to a program that is not in front.
+//! The clipboard uses X11 even on GNOME Wayland, where the portals handle shortcuts and key presses.
 
 pub mod clipboard;
+mod ei;
+pub mod portal;
 #[path = "../installer.rs"]
 mod installer;
 pub mod keys;
@@ -15,7 +16,7 @@ use std::{
     process::{exit, Command},
     sync::{mpsc::channel, OnceLock},
 };
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Manager, WebviewWindow};
 use x11rb::{connection::Connection, protocol::xproto::Window, rust_connection::RustConnection};
 
 /// The clipboard belongs to the main thread, the only one that may speak to GTK
@@ -23,12 +24,29 @@ pub fn owner(app: &AppHandle) -> AppHandle {
     app.clone()
 }
 
-/// Once, when the window is there. The program ends where it could do nothing: who counts on a shortcut that does not
-/// work pastes the original.
-pub fn set_up(_: &WebviewWindow) -> tauri::Result<()> {
-    let wayland = env::var("XDG_SESSION_TYPE").is_ok_and(|kind| kind == "wayland") || env::var_os("WAYLAND_DISPLAY").is_some_and(|name| !name.is_empty());
-    if wayland || clipboard::watch().is_err() {
-        let text = "이 화면에서는 Hahoe를 쓸 수 없습니다.\n\n다른 창에서 누른 단축키와 클립보드는 X11에서만 알 수 있습니다. 로그인 화면에서 X11(Xorg) 세션을 고르거나, 크롬 확장을 쓰세요.";
+pub fn wayland() -> bool {
+    env::var("XDG_SESSION_TYPE").is_ok_and(|kind| kind == "wayland") || env::var_os("WAYLAND_DISPLAY").is_some_and(|name| !name.is_empty())
+}
+
+pub fn set_up(window: &WebviewWindow) -> tauri::Result<()> {
+    let app = window.app_handle().clone();
+    let ready = || {
+        if !wayland() {
+            return true;
+        }
+        // Other compositors can withhold the native clipboard from XWayland.
+        if !env::var("XDG_CURRENT_DESKTOP").is_ok_and(|name| name.split(':').any(|part| part == "GNOME")) {
+            return false;
+        }
+        let Ok(folder) = app.path().app_local_data_dir() else { return false };
+        portal::set_up(folder.join("keyboard"), move |id| match id {
+            "mask" => crate::ask_page(&app, "mask"),
+            "restore" => crate::ask_page(&app, "restore"),
+            _ => {}
+        }).is_ok()
+    };
+    if clipboard::watch().is_err() || !ready() {
+        let text = "이 화면에서는 Hahoe를 쓸 수 없습니다.\n\nWayland에서는 GNOME과 XWayland, 단축키와 원격 제어를 지원하는 포털이 필요합니다. 로그인 화면에서 X11(Xorg) 세션을 고르거나 크롬 확장을 쓰세요.";
         MessageDialog::new(None::<&gtk::Window>, DialogFlags::empty(), MessageType::Error, ButtonsType::Close, text).run();
         exit(1);
     }
@@ -69,7 +87,15 @@ pub fn ask_restart(app: &AppHandle) -> bool {
 
 /// Opens a web address in the user's browser
 pub fn open(url: &str) {
-    let _ = Command::new("xdg-open").arg(url).spawn();
+    let _ = external("xdg-open").arg(url).spawn();
+}
+
+fn external(name: &str) -> Command {
+    let mut command = Command::new(name);
+    if wayland() {
+        command.env_remove("GDK_BACKEND");
+    }
+    command
 }
 
 /// Runs the command from the README in a terminal of its own, whichever is there
@@ -77,6 +103,6 @@ pub fn open_installer(app: &AppHandle) -> Result<(), String> {
     const TERMINALS: [(&str, &str); 6] =
         [("x-terminal-emulator", "-e"), ("gnome-terminal", "--"), ("konsole", "-e"), ("xfce4-terminal", "-x"), ("mate-terminal", "-x"), ("xterm", "-e")];
     let script = installer::script(app)?;
-    let opened = TERMINALS.iter().any(|(name, run)| Command::new(name).arg(run).arg(&script).spawn().is_ok());
+    let opened = TERMINALS.iter().any(|(name, run)| external(name).arg(run).arg(&script).spawn().is_ok());
     opened.then_some(()).ok_or("no terminal was found".into())
 }

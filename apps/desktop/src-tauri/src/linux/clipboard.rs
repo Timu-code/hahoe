@@ -105,6 +105,11 @@ pub fn lend_text(app: Owner, text: &str) -> Option<(Snapshot, u32, Receiver<u32>
     let (tell, read) = channel();
     let text = text.to_owned();
     let (before, ours) = on_main(&app, move || replace(text, Some(tell), None))?.ok()?;
+    // GNOME reads a new selection immediately, before the destination has seen Ctrl+V.
+    if super::wayland() || std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|name| name.split(':').any(|part| part == "GNOME")) {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        while read.try_recv().is_ok() {}
+    }
     Some((before, ours, read))
 }
 

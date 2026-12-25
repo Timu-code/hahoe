@@ -79,10 +79,23 @@ fn ask_page(app: &AppHandle, event: &'static str) {
     let id = jobs.last.fetch_add(1, Ordering::SeqCst) + 1;
     let target = keys::Place::now();
     *jobs.target.lock().unwrap() = target;
+    #[cfg(target_os = "linux")]
+    if event == "mask" {
+        if let Some(portal) = system::portal::get() {
+            thread::spawn(move || {
+                let _ = portal.keys();
+            });
+        }
+    }
     let app = app.clone();
     // The program that has the clipboard may be slow to give it
     thread::spawn(move || {
-        if keys::wait_until_released() {
+        // On Wayland a permission dialog can still be open. Read the text without waiting for it.
+        #[cfg(target_os = "linux")]
+        let wait = !system::wayland();
+        #[cfg(not(target_os = "linux"))]
+        let wait = true;
+        if wait && keys::wait_until_released() {
             target.return_to();
         }
         // Pressed twice in a row: the first paste gives the clipboard back before it is read again
@@ -152,13 +165,26 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
         if there { Ok(()) } else { Err("moved") }
     };
     check(true)?;
+    #[cfg(target_os = "linux")]
+    let keyboard = system::portal::get().map(|portal| portal.keys());
     if !keys::wait_until_released() {
         return Err("keys");
     }
     check(target.is_here())?;
     let lending = app.state::<Lending>();
     let _until_given_back = lending.0.lock().unwrap();
+    #[cfg(target_os = "linux")]
+    if keyboard.is_some() {
+        check(target.is_here())?;
+        if clipboard::sequence() != jobs.read.load(Ordering::SeqCst) {
+            return Err("newer");
+        }
+    }
     let (before, ours, read) = clipboard::lend_text(owner(app), text).ok_or("clipboard")?;
+    #[cfg(target_os = "linux")]
+    if clipboard::sequence() != ours {
+        return Err("newer");
+    }
     // The last look, right before the keys: they go to whatever window is in front
     if let Err(why) = check(target.is_here()) {
         clipboard::give_back(owner(app), &before, ours);
@@ -166,6 +192,13 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     }
     // Windows keeps the keys from a program that runs as administrator, and does not always say so. macOS keeps them
     // until the user allows them. Either way the text is not read, and the user can paste it.
+    #[cfg(target_os = "linux")]
+    match keyboard {
+        Some(Ok(keyboard)) => keys::press_with(&keyboard)?,
+        Some(Err(_)) => return Err("not allowed"),
+        None => keys::press_paste()?,
+    }
+    #[cfg(not(target_os = "linux"))]
     keys::press_paste()?;
     // Not read: the program stands still, or has nowhere to put a text. The masked text stays on the clipboard, since
     // the original would be pasted if it reads it after all.
@@ -271,6 +304,19 @@ struct Shortcuts(Mutex<Option<(Shortcut, Shortcut)>>);
 fn set_shortcuts(app: AppHandle, now: State<Shortcuts>, mask: String, restore: String, on: bool) -> Result<Vec<String>, String> {
     let read = |s: &str| s.parse::<Shortcut>().map_err(|e| e.to_string());
     let (m, r) = (read(&mask)?, read(&restore)?);
+    #[cfg(target_os = "linux")]
+    if let Some(portal) = system::portal::get() {
+        let wanted = [("mask", mask.as_str(), "가려서 붙여넣기"), ("restore", restore.as_str(), "되돌려 복사")];
+        let works = portal.set_shortcuts(if on { &wanted } else { &[] }).is_ok() && on;
+        if !on {
+            portal.forget_the_no();
+        } else if works {
+            portal.ask_for_keys();
+        }
+        let tip = if works { format!("Hahoe\n가려서 붙여넣기 {mask}\n되돌려 복사 {restore}") } else { "Hahoe\n단축키 꺼짐".into() };
+        show_state(&app, on, works, tip).map_err(|e| e.to_string())?;
+        return Ok(if on && !works { vec![mask, restore] } else { vec![] });
+    }
     // Set before they are registered, and not held meanwhile: that waits for the main thread, which reads it on a press
     *now.0.lock().unwrap() = Some((m, r));
     let shortcuts = app.global_shortcut();
@@ -465,6 +511,10 @@ fn main() {
     }
     if let Some(on) = std::env::args().find_map(|a| a.strip_prefix(SIGN_IN).map(|on| on == "on")) {
         return sign_in::set(on).expect("starting at sign-in could not be changed");
+    }
+    #[cfg(target_os = "linux")]
+    if system::wayland() {
+        std::env::set_var("GDK_BACKEND", "x11");
     }
     tauri::Builder::default()
         // Opening it again shows the one that runs

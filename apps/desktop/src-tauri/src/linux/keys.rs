@@ -27,10 +27,11 @@ pub fn front_middle() -> Option<(f64, f64)> {
 }
 
 /// Where the user is: the window in front and the part of it that has the keys, 0 when there is none
-#[derive(Clone, Copy, Default, PartialEq)]
+#[derive(Clone, Copy, Default)]
 pub struct Place {
     window: Window,
     focus: Window,
+    started: Option<Instant>,
 }
 
 impl Place {
@@ -40,14 +41,23 @@ impl Place {
             let name = server.intern_atom(false, b"_NET_ACTIVE_WINDOW")?.reply()?.atom;
             let front = server.get_property(false, *root, name, AtomEnum::WINDOW, 0, 1)?.reply()?;
             let window = front.value32().and_then(|mut value| value.next()).unwrap_or(0);
-            Ok(Place { window, focus: server.get_input_focus()?.reply()?.focus })
+            Ok(Place { window, focus: server.get_input_focus()?.reply()?.focus, started: Some(Instant::now()) })
         };
         look().unwrap_or_default()
     }
 
     /// The keys still go to the window where the user pressed the shortcut
     pub fn is_here(&self) -> bool {
-        self.window != 0 && Place::now() == *self
+        self.matches(Place::now(), super::wayland())
+    }
+
+    fn matches(&self, here: Place, wayland: bool) -> bool {
+        let Some(started) = self.started else { return false };
+        if here.started.is_none() || self.window != here.window || self.focus != here.focus {
+            return false;
+        }
+        // Native windows share the same XWayland identity. Never send delayed keys after a long prompt.
+        if wayland { started.elapsed() < Duration::from_secs(10) } else { self.window != 0 }
     }
 
     /// Not asked for: X11 does not say either which process reads the clipboard
@@ -91,6 +101,9 @@ impl Place {
 
 /// Waits until no key is down: Ctrl+V with Alt still held is another shortcut
 pub fn wait_until_released() -> bool {
+    if let Some(portal) = super::portal::get() {
+        return portal.open_keys().is_none_or(|keys| keys.wait_until_released(Duration::from_secs(3)));
+    }
     let Some((server, _)) = x11() else { return true };
     let held = || Some(server.query_keymap().ok()?.reply().ok()?.keys.iter().any(|eight| *eight != 0));
     let end = Instant::now() + Duration::from_secs(3);
@@ -105,6 +118,13 @@ pub fn wait_until_released() -> bool {
 
 /// Only Windows moves to a menu when Alt is let go
 pub fn keep_menu_shut() {}
+
+pub fn press_with(keys: &super::ei::Keys) -> Result<(), &'static str> {
+    let (server, _) = x11().ok_or("unread")?;
+    // X keycodes start eight above the Linux input codes used by EI.
+    let code = |sign| key_of(server, sign).ok().and_then(|key| key.checked_sub(8)).map(u32::from).ok_or("unread");
+    keys.press(&[code(0xffe3)?, code(0x76)?], || gtk::glib::monotonic_time() as u64).map_err(|_| "unread")
+}
 
 pub fn press_paste() -> Result<(), &'static str> {
     const CONTROL: u32 = 0xffe3;
@@ -127,4 +147,24 @@ fn key_of(server: &RustConnection, sign: u32) -> Result<u8, Box<dyn Error>> {
     let map = server.get_keyboard_mapping(first, last - first + 1)?.reply()?;
     let at = map.keysyms.chunks(map.keysyms_per_keycode.max(1).into()).position(|signs| signs.contains(&sign));
     Ok(first + at.ok_or("no key writes it")? as u8)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn distinguishes_native_windows_from_failed_queries_and_times_out() {
+        let now = Instant::now();
+        let native = Place { window: 0, focus: 1, started: Some(now) };
+        let old = Place { started: Some(now - Duration::from_secs(11)), ..native };
+        assert!(native.matches(native, true));
+        assert!(!native.matches(native, false));
+        assert!(!old.matches(native, true));
+        assert!(!native.matches(Place::default(), true));
+        assert!(!native.matches(Place { focus: 2, ..native }, true));
+        let x11 = Place { window: 5, ..old };
+        assert!(x11.matches(x11, false));
+        assert!(!x11.matches(native, true));
+    }
 }
