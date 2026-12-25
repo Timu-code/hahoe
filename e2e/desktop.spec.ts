@@ -173,6 +173,8 @@ test('keeps the text of the other tab apart from the last paste', async ({ page 
   await page.click('#tab-manual');
   await page.fill('#source', '윤서진 님 번호는 010-2222-3333입니다.');
   await page.click('#show-masked');
+  // The button is off for a moment while the text is searched again with the model
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'ready');
   await expect(page.locator('#preview')).toHaveText('[이름2] 님 번호는 [전화1]입니다.');
   await page.click('#copy-masked');
   // Through the program, so it stays out of the clipboard history
@@ -191,6 +193,7 @@ test('a copy that fails is not made in another way', async ({ page }) => {
   await page.click('#tab-manual');
   await page.fill('#source', '윤서진 님 번호는 010-2222-3333입니다.');
   await page.click('#show-masked');
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'ready');
   await page.click('#copy-masked');
   await expect(page.locator('#announce')).toContainText('복사');
   await expect(page.locator('#copy-masked')).not.toHaveText('복사됨');
