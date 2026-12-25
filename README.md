@@ -27,11 +27,11 @@ Hahoe(하회)는 안동 하회탈에서 따온 이름이다. 개인정보에 탈
 
 ## 시작하기
 
-| 쓰는 곳 | 고를 것 | 쓰는 방법 |
-|---|---|---|
-| ChatGPT, Claude, Gemini 웹 | [크롬 확장](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) | 평소처럼 붙여넣고, 답변을 복사한다 |
-| 데스크톱 앱, 카카오톡 | [윈도우 프로그램](#윈도우-프로그램) | Ctrl+Alt+V로 가려서 붙여넣고, Ctrl+Alt+C로 되돌려 복사한다 |
-| 휴대폰, 다른 AI 서비스 | [데모](https://timu-code.github.io/hahoe/) | 설치 없이 페이지에서 가리고 되돌린다. 앱으로 설치해도 된다 |
+| 쓰는 곳 | 쓰는 방법 |
+|---|---|
+| ChatGPT, Claude, Gemini 웹 | **[크롬 확장](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>평소처럼 붙여넣고, 답변을 복사한다 |
+| 데스크톱 앱, 카카오톡 | **[윈도우 프로그램](#윈도우-프로그램)**<br>Ctrl+Alt+V로 가려서 붙여넣고, Ctrl+Alt+C로 되돌려 복사한다 |
+| 휴대폰, 다른 AI 서비스 | **[데모](https://timu-code.github.io/hahoe/)**<br>설치 없이 페이지에서 가리고 되돌린다. 앱으로 설치해도 된다 |
 
 파일 올리기, 설정, 알아 둘 것은 [쓰는 법](docs/usage.md)에 있다.
 

@@ -31,11 +31,11 @@ Hahoe puts a mask on your personal data to ask the AI, and takes the mask off wh
 
 ## Getting started
 
-| Where you use AI | What to pick | How to use it |
-|---|---|---|
-| ChatGPT, Claude, Gemini on the web | [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) | Paste as usual, and copy the answer |
-| Desktop apps, such as Slack or WhatsApp | [Windows program](#windows-program) | Ctrl+Alt+V masks and pastes, Ctrl+Alt+C restores and copies |
-| Phones, other AI services | [Demo](https://timu-code.github.io/hahoe/) | Mask and restore on the page without installing anything. It can also be installed as an app |
+| Where you use AI | How to use it |
+|---|---|
+| ChatGPT, Claude, Gemini on the web | **[Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>Paste as usual, and copy the answer |
+| Desktop apps, such as Slack or WhatsApp | **[Windows program](#windows-program)**<br>Ctrl+Alt+V masks and pastes, Ctrl+Alt+C restores and copies |
+| Phones, other AI services | **[Demo](https://timu-code.github.io/hahoe/)**<br>Mask and restore on the page without installing anything. It can also be installed as an app |
 
 Uploading files, the settings and things to know are in the [user guide](docs/en/usage.md).
 
