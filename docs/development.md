@@ -119,6 +119,7 @@ docs/            문서. assets/에 로고와 문서의 그림, en/에 영어판
 | 글 | 한국어 | 영어 |
 |---|---|---|
 | 코드에서 쓰는 글 | `packages/texts/src/ko.ts` | `packages/texts/src/en.ts` |
+| 개인정보 종류의 이름과 설명 | `packages/ko/src/labels.ts`, `packages/ko/src/partial.ts` | `packages/ko/src/english.ts` |
 | 웹 페이지 | `apps/web/index.html` | `apps/web/src/page.en.ts` |
 | 확장의 설정, 설치 안내 | 각 페이지의 `index.html` | `apps/extension/src/lib/pages.en.ts` |
 | 종류의 이름 | `packages/ko/src/labels.ts` | `packages/ko/src/english.ts` |

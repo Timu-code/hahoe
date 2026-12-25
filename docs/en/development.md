@@ -117,6 +117,7 @@ docs/            documents: the logo and pictures in assets/, the English versio
 | Texts | Korean | English |
 |---|---|---|
 | Texts used in the code | `packages/texts/src/ko.ts` | `packages/texts/src/en.ts` |
+| Names and descriptions of the kinds of personal data | `packages/ko/src/labels.ts`, `packages/ko/src/partial.ts` | `packages/ko/src/english.ts` |
 | Web page | `apps/web/index.html` | `apps/web/src/page.en.ts` |
 | The extension's options and welcome pages | the `index.html` of each page | `apps/extension/src/lib/pages.en.ts` |
 | Names of the kinds | `packages/ko/src/labels.ts` | `packages/ko/src/english.ts` |

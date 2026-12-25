@@ -61,13 +61,13 @@ export const ENGLISH_KINDS: KindTexts = {
   name: (type) => (Object.hasOwn(LABELS, type) && NAMES[type]) || 'Private',
   groups: /* @__PURE__ */ TYPE_GROUPS.map(([, types], i) => [TITLES[i]!, types]),
   hints: {
-    IPIN: 'i-PIN numbers and connecting information (CI)',
+    IPIN: 'Korean online ID numbers, and the code services use to recognize the same person (CI)',
     SECRET: 'passwords, API keys, tokens and other credentials',
     GENERIC_ID: 'numbers given to a person, such as an employee or member number',
     URL: 'links that hold a value that can identify a person',
     ADDRESS: 'addresses down to the building or unit number',
     ATTRIBUTE: 'blood type, religion',
-    PLACE: 'place names without a building number, e.g. 강릉시',
+    PLACE: 'place names without a building number, e.g. 강릉시 (the city of Gangneung)',
     ORGANIZATION: 'institutions, companies, groups',
     QUANTITY: 'figures such as ratios and counts',
   },
@@ -75,5 +75,5 @@ export const ENGLISH_KINDS: KindTexts = {
     ADDRESS: 'Keep addresses down to the city, county or district',
     BIRTHDATE: 'Keep the year of birth',
   },
-  partialHint: 'The AI sees the part that is kept as it is. Example: 서울\u00a0마포구\u00a0[ADDRESS1], 1990년\u00a0[BIRTHDATE1]',
+  partialHint: 'The AI sees the part that is kept as it is. Examples: 서울\u00a0마포구\u00a0[ADDRESS1] (Mapo-gu, Seoul), 1990년\u00a0[BIRTHDATE1] (born in 1990)',
 };
