@@ -2,7 +2,8 @@
  * AI chat sites where pasted text is masked and copied text restored. Both work the same on every
  * site, so a site needs little more than its addresses here: the manifest (content scripts and host
  * permissions), the side panel, the open-tab check and the end-to-end tests all read this list.
- * Code for one site only goes in its entry.
+ * Code for one site only goes in its entry. The privacy policy and the welcome page name the sites themselves.
+ * A new site is a new permission: with that update Chrome turns the extension off until the user accepts it.
  */
 export interface Site {
   id: string;
