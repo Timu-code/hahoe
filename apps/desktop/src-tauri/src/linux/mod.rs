@@ -24,6 +24,10 @@ pub fn owner(app: &AppHandle) -> AppHandle {
     app.clone()
 }
 
+pub fn gnome() -> bool {
+    env::var("XDG_CURRENT_DESKTOP").is_ok_and(|name| name.split(':').any(|part| part == "GNOME"))
+}
+
 pub fn wayland() -> bool {
     env::var("XDG_SESSION_TYPE").is_ok_and(|kind| kind == "wayland") || env::var_os("WAYLAND_DISPLAY").is_some_and(|name| !name.is_empty())
 }
@@ -35,7 +39,7 @@ pub fn set_up(window: &WebviewWindow) -> tauri::Result<()> {
             return true;
         }
         // Other compositors can withhold the native clipboard from XWayland.
-        if !env::var("XDG_CURRENT_DESKTOP").is_ok_and(|name| name.split(':').any(|part| part == "GNOME")) {
+        if !gnome() {
             return false;
         }
         let Ok(folder) = app.path().app_local_data_dir() else { return false };

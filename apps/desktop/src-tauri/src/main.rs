@@ -194,6 +194,12 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
     // until the user allows them. Either way the text is not read, and the user can paste it.
     #[cfg(target_os = "linux")]
     match keyboard {
+    if system::gnome() && !clipboard::is_handed_over(&read, system::wayland()) {
+        // Never left there: the user would be told to press Ctrl+V, which may still paste the original
+        clipboard::give_back(owner(app), &before, ours);
+        return Err("clipboard");
+    }
+    #[cfg(target_os = "linux")]
         Some(Ok(keyboard)) => keys::press_with(&keyboard)?,
         Some(Err(_)) => return Err("not allowed"),
         None => keys::press_paste()?,

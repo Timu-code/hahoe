@@ -9,6 +9,8 @@ use std::{
         mpsc::{channel, Receiver, Sender},
         Mutex,
     },
+    thread,
+    time::Duration,
 };
 use tauri::AppHandle;
 use x11rb::{
@@ -105,12 +107,19 @@ pub fn lend_text(app: Owner, text: &str) -> Option<(Snapshot, u32, Receiver<u32>
     let (tell, read) = channel();
     let text = text.to_owned();
     let (before, ours) = on_main(&app, move || replace(text, Some(tell), None))?.ok()?;
-    // GNOME reads a new selection immediately, before the destination has seen Ctrl+V.
-    if super::wayland() || std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|name| name.split(':').any(|part| part == "GNOME")) {
-        std::thread::sleep(std::time::Duration::from_millis(100));
-        while read.try_recv().is_ok() {}
-    }
     Some((before, ours, read))
+}
+
+/// GNOME reads a new clipboard for itself, which is not the paste. On Wayland it hands the text to the windows right
+/// before that: with Ctrl+V pressed any earlier they would paste the original. False when it has not read it.
+pub fn is_handed_over(read: &Receiver<u32>, wayland: bool) -> bool {
+    if read.recv_timeout(Duration::from_secs(1)).is_err() && wayland {
+        return false;
+    }
+    // Another program that watches the clipboard reads it at about the same time
+    thread::sleep(Duration::from_millis(100));
+    while read.try_recv().is_ok() {}
+    true
 }
 
 fn replace(text: String, tell: Option<Sender<u32>>, since: Option<u32>) -> Result<(Snapshot, u32), Refused> {
@@ -180,7 +189,17 @@ fn snapshot() -> Snapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Duration;
+
+    #[test]
+    fn waits_until_gnome_has_the_text() {
+        let (tell, read) = channel();
+        assert!(!is_handed_over(&read, true), "the windows may still have the original");
+        assert!(is_handed_over(&read, false), "X11 programs ask this one");
+        tell.send(0).unwrap();
+        tell.send(0).unwrap();
+        assert!(is_handed_over(&read, true));
+        assert!(read.try_recv().is_err(), "that was not the paste");
+    }
 
     fn has(kind: &str) -> bool {
         clipboard().wait_for_targets().unwrap_or_default().iter().any(|k| k.name() == kind)
