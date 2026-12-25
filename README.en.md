@@ -24,7 +24,9 @@
 | What the AI answers | [이름1]이 환불을 요청했습니다. 연락처는 [전화1]입니다. | [Name1] asked for a refund. The number is [Phone1]. |
 | What you read | 김철수**가** 환불을 요청했습니다. 연락처는 010-1234-5678입니다. | Kim Cheolsu asked for a refund. The number is 010-1234-5678. |
 
-Hahoe (하회, "ha-hweh") is named after the wooden masks of Hahoe village in Andong, Korea. It puts a mask on your personal data to ask the AI, and takes the mask off when the answer comes back.
+Hahoe (하회, "ha-hweh") is named after a village in Andong, Korea, known for its centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal).\
+Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
+Hahoe puts a mask on your personal data to ask the AI, and takes the mask off when the answer comes back.
 
 ## Getting started
 
