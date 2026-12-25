@@ -62,7 +62,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 - **Check the masked text yourself before you send it.** Hahoe does not promise to find everything.\
   On public Korean dialogues, it fully masks 886 of 906 pieces of personal data, or 97.8% ([evaluation](docs/en/evaluation.md)).
-- **Excel, DOC, GIF and HWP files cannot be masked.** Even with the extension, the original is uploaded as it is.\
+- **Excel, DOC, GIF and HWP files cannot be masked.** Even with the Chrome extension, the original is uploaded as it is.\
   Save Excel as CSV, DOC as DOCX, and HWP (the older Hancom Office format) as HWPX, and they can be masked.\
   Pictures inside a document cannot be masked.
 - **For now Hahoe is made for Korean text.** Its screens are in Korean too.\
