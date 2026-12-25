@@ -17,12 +17,13 @@
 
 </div>
 
-| | Text | In English |
-|---|---|---|
-| What you write | 김철수 고객님(010-1234-5678)께서 환불을 요청하셨습니다. | Customer Kim Cheolsu (010-1234-5678) asked for a refund. |
-| What the AI gets | **[이름1]** 고객님(**[전화1]**)께서 환불을 요청하셨습니다. | Customer **[Name1]** (**[Phone1]**) asked for a refund. |
-| What the AI answers | [이름1]이 환불을 요청했습니다. 연락처는 [전화1]입니다. | [Name1] asked for a refund. The number is [Phone1]. |
-| What you read | 김철수**가** 환불을 요청했습니다. 연락처는 010-1234-5678입니다. | Kim Cheolsu asked for a refund. The number is 010-1234-5678. |
+<p align="center">
+<picture>
+  <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.en.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.en.svg">
+  <img src="docs/assets/example.en.svg" width="880" alt="What you write: Our customer Kim Cheolsu (010-1234-5678) asked for a refund. What the AI gets: Our customer [Name1] ([Phone1]) asked for a refund. What the AI answers: [Name1] asked for a refund. The number is [Phone1]. What you read: Kim Cheolsu asked for a refund. The number is 010-1234-5678. The sentences are in Korean, and the particle 이 changes to 가 to fit the name.">
+</picture>
+</p>
 
 Hahoe (하회, "ha-hweh") is named after a village in Andong, Korea, known for its centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal).\
 Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
