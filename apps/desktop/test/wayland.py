@@ -132,15 +132,16 @@ with ExitStack() as cleanup:
     os.environ["XAUTHORITY"] = str(next(runtime.glob(".mutter-Xwaylandauth.*")))
     subprocess.run(["dbus-update-activation-environment", "WAYLAND_DISPLAY", "DISPLAY", "XAUTHORITY"], check=True)
     try:
+        # A session opens with the overview. Escape before that has come up stops the start of the shell half way, and
+        # then it takes no shortcut as long as it runs.
+        wait_for("Start of GNOME", mode)
         remote = "org.gnome.Mutter.RemoteDesktop"
+        wait_for("Remote control of GNOME", lambda: bus.name_has_owner(remote))
         desktop = dbus.Interface(bus.get_object(remote, "/org/gnome/Mutter/RemoteDesktop"), remote)
         session = dbus.Interface(bus.get_object(remote, desktop.CreateSession()), remote + ".Session")
         session.Start()
         cleanup.callback(session.Stop)
         alt, ctrl = 0xFFE9, 0xFFE3
-        # A session opens with the overview. Escape before that has come up stops the start of the shell half way, and
-        # then it takes no shortcut as long as it runs.
-        wait_for("Start of GNOME", mode)
         chord(0xFF1B)
         wait_for("Windows of GNOME", lambda: mode() == 1)
         # What explain() prints: the front window, the shortcuts and the portals, each with its time
