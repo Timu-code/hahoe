@@ -4,13 +4,13 @@ name: Other systems
 
 on:
   push:
-    branches: [other-systems]
+    branches: [other-systems, wayland]
 
 permissions:
   contents: read
 
 concurrency:
-  group: other-systems
+  group: other-systems-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -25,6 +25,9 @@ jobs:
         # Both chips of the Mac with the oldest macOS that will do, and the oldest Ubuntu: what is built there also
         # starts on newer ones
         os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-22.04]
+        include:
+          - os: ubuntu-26.04
+            wayland: true
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -38,6 +41,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libegl1 libgl1-mesa-dri x11-utils xvfb xauth openbox dbus-x11 xdotool xclip scrot python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
+      - name: Install the GNOME desktop and its portals
+        if: matrix.wayland
+        run: |
+          sudo apt-get install -y --no-install-recommends gnome-shell gnome-settings-daemon gnome-control-center xwayland xdg-desktop-portal xdg-desktop-portal-gnome python3-dbus wl-clipboard
       - name: Install
         run: npm ci
       - name: Cache the NER model
@@ -65,6 +72,13 @@ jobs:
           else
             $check $built/bundle/macos/Hahoe.app
           fi
+      - name: Mask and restore in a native Wayland window on GNOME
+        if: matrix.wayland
+        timeout-minutes: 5
+        run: |
+          export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland
+          export LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1
+          dbus-run-session -- /usr/bin/python3 apps/desktop/test/wayland.py apps/desktop/src-tauri/target/debug/hahoe-desktop
       - name: Install, update and remove with install.sh
         if: "!cancelled()"
         shell: bash
