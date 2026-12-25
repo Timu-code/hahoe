@@ -16,11 +16,13 @@ Only the demo, the latest release and the latest version of the Chrome extension
 ## What counts as a security problem
 
 - Masking is on, but the original text reaches an AI site.
-- The original text, the mapping or restored values go somewhere else, or a website can read them.
+- The original text, the mapping or restored values leave the device, or a website can read them.
 - The original text or the mapping stays on the disk although the user did not choose that.
 - An exported mapping file can be opened without its password.
 - The installer installs a file whose SHA-256 is not the one GitHub gives.
 
-When you upload a file that Hahoe cannot read, such as HWP or GIF, the AI site gets the original.\
-This is a known limit, and Hahoe says so on the screen when it happens.\
-Personal data that was missed, or text masked by mistake, is a matter of accuracy, so report it as an [issue](https://github.com/Timu-code/hahoe/issues/new?template=detection.yml).
+## What does not count as a security problem
+
+- A file that Hahoe cannot read, such as HWP or GIF, is uploaded as it is.\
+  This is a known limit, and Hahoe says so on the screen when it happens.
+- Personal data is missed, or other text is masked by mistake. Report it as an [issue](https://github.com/Timu-code/hahoe/issues/new?template=detection.yml).

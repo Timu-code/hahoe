@@ -11,7 +11,7 @@ The original model masked common words as names, such as the slang words 존심 
 | Data | What it is for |
 |---|---|
 | [KDPII](https://zenodo.org/records/10968609) v1 train | Learning dialogue |
-| [townboy/korean-pii-dataset](https://huggingface.co/datasets/townboy/korean-pii-dataset) | Not forgetting filled-in forms |
+| [townboy/korean-pii-dataset](https://huggingface.co/datasets/townboy/korean-pii-dataset) | Not forgetting form documents |
 | [BCCard/privacy-filter-openpii-masking](https://huggingface.co/datasets/BCCard/privacy-filter-openpii-masking) validation | Not forgetting work and developer documents |
 
 Cut into pieces of about 300 characters, KDPII gives 5,067 pieces.\
@@ -42,8 +42,8 @@ Only the training needs a GPU. A CPU is enough for the rest. The commands are wr
    ```
 
 4. On a machine with a GPU, PyTorch and transformers, unpack `train/out/hahoe-kdpii.zip` and train.\
-   `--name-weight 8` makes a mistake in a name count eight times in the loss.\
-   Without it, the model misses given names on their own, as in 준서야 ("Hey, Junseo").
+   `--name-weight 8` gives mistakes in names eight times the weight in the loss.\
+   Without it, the model misses people called by their given name alone, as in 준서야 ("Hey, Junseo").
 
    ```sh
    python train.py --init init --data data --out out/w8 --name-weight 8
@@ -58,5 +58,11 @@ Only the training needs a GPU. A CPU is enough for the rest. The commands are wr
 
 ## Results
 
-With the same rules on KDPII test, places missed went from 26 with the original model to 13, and places masked by mistake from 62 to 36.\
+These are the results of both models on KDPII test, with the same rules.
+
+| Model | Missed | Masked by mistake |
+|---|---:|---:|
+| Original model | 26 | 62 |
+| Trained model | 13 | 36 |
+
 The rules have changed since. The numbers now are in the [evaluation](evaluation.md).

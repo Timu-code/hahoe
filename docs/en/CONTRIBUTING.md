@@ -3,7 +3,7 @@
 [한국어](../../CONTRIBUTING.md) · English
 
 Report missed data, text masked by mistake and bugs as an [issue](https://github.com/Timu-code/hahoe/issues/new/choose).\
-**Please use made-up values of the same shape, never real personal data.**\
+**Please use made-up values in the same format, never real personal data.**\
 Report security problems, such as original text leaving the device, in private as the [security policy](SECURITY.md) says.\
 You can write in English.
 
@@ -15,64 +15,71 @@ Node.js 22.12 or later is needed.
 git clone https://github.com/Timu-code/hahoe.git
 cd hahoe
 npm install
-npm run fetch-model       # download the detection model and more (once)
-npm run dev               # demo: http://localhost:5173
-npm run build:extension   # extension: apps/extension/.output/chrome-mv3
+npm run fetch-model   # download the detection model and more (once)
 ```
 
-Turn on developer mode at `chrome://extensions` and load the built extension with "Load unpacked".\
-For the Windows program, install [Rust](https://rustup.rs) and the C++ build tools of Visual Studio, and run `npx tauri build --no-bundle` in `apps/desktop`.
+- **Demo:** run `npm run dev` and open [localhost:5173](http://localhost:5173).
+- **Extension:** build it with `npm run build:extension`.\
+  Turn on developer mode at `chrome://extensions`, press "Load unpacked" and choose the folder `apps/extension/.output/chrome-mv3`.
+- **Windows program:** install [Rust](https://rustup.rs) and the C++ build tools of Visual Studio.\
+  Build it with `npx tauri build --no-bundle` in `apps/desktop`.
 
 ## Folders
 
-The demo, the extension and the Windows program all find, mask and restore with the same code in `packages/`.
+The code that finds, masks and restores is in `packages`. The demo, the extension and the Windows program share it.
 
-```
-packages/core/    masking and restoring (the part that knows no language)
-packages/ko/      Korean: rules (rules.json), particle correction, connecting the detection model
-packages/files/   reading files, making masked copies, restoring files
-packages/texts/   the texts on the screens
-packages/ui/      shared colors, font and motion
-apps/web/         the demo, which is also the screen of the Windows program
-apps/extension/   the Chrome extension (WXT, Svelte)
-apps/desktop/     the shortcuts and clipboard of the Windows program (Tauri, Rust)
-train/            training the detection model
-eval/             measuring the accuracy
-e2e/              browser tests
-```
+| Folder | What it does |
+|---|---|
+| [packages/core](../../packages/core) | Masking and restoring, for text in any language |
+| [packages/ko](../../packages/ko) | Korean: rules, particle correction, connecting the detection model |
+| [packages/files](../../packages/files) | Reading files, making masked copies, restoring files |
+| [packages/texts](../../packages/texts) | The texts on the screens |
+| [packages/ui](../../packages/ui) | Shared colors, font and motion |
+| [apps/web](../../apps/web) | The demo, which is also the screen of the Windows program |
+| [apps/extension](../../apps/extension) | The Chrome extension (WXT, Svelte) |
+| [apps/desktop](../../apps/desktop) | The shortcuts and clipboard of the Windows program (Tauri, Rust) |
+| [train](../../train) | Training the detection model |
+| [eval](../../eval) | Measuring the accuracy |
+| [e2e](../../e2e) | Browser tests |
 
 ## Adding rules
 
-Values with a fixed format, such as phone numbers, are found with the regular expressions in [rules.json](../../packages/ko/src/rules.json).\
-Most new number formats need only one more entry there.\
-This one finds the registration numbers of Korean businesses.
+Values with a fixed format, such as phone numbers, are found with regular expressions.\
+Most new number formats need only one more rule.
 
-```json
-{
-  "id": "brn",
-  "type": "BRN",
-  "pattern": "(?<!\\d)\\d{3}-\\d{2}-\\d{5}(?!\\d)",
-  "validate": "brn",
-  "score": 0.95
-}
-```
+1. Add an entry to [rules.json](../../packages/ko/src/rules.json). This one finds the registration numbers of Korean businesses.
 
-- `type` is the kind. For a new kind, add its name to [labels.ts](../../packages/ko/src/labels.ts) and [english.ts](../../packages/ko/src/english.ts).
-- `score` is a score from 0 to 1. When several rules find the same place, the one with the higher score is used.
-- `validate` takes the name of a function that checks a checksum ([validators.ts](../../packages/ko/src/validators.ts)), and `context` the words that must come before or after the value.\
-  Both can be left out.
-- Add examples that match and examples that do not to [rules.test.ts](../../packages/ko/test/rules.test.ts).
-- Run `npm run eval` and check that no more is missed or masked by mistake than before ([evaluation](evaluation.md)).
+   ```json
+   {
+     "id": "brn",
+     "type": "BRN",
+     "pattern": "(?<!\\d)\\d{3}-\\d{2}-\\d{5}(?!\\d)",
+     "validate": "brn",
+     "score": 0.95
+   }
+   ```
+
+   | Name | What to write |
+   |---|---|
+   | `id` | The name of the rule, different from all the others |
+   | `type` | The kind. Use one from [labels.ts](../../packages/ko/src/labels.ts). If none fits, add one there and to [english.ts](../../packages/ko/src/english.ts) |
+   | `pattern` | A JavaScript regular expression |
+   | `score` | A score from 0 to 1. When several rules find the same place, the one with the higher score is used |
+   | `validate` | The name of a function that checks a checksum ([validators.ts](../../packages/ko/src/validators.ts)). Can be left out |
+   | `context` | Words that must be near the value. Can be left out.<br>Example: `{ "window": 12, "before": ["보안코드"] }` finds a value only if 보안코드 (security code) is within the 12 characters before it |
+
+2. Add examples that must be found and examples that must not, such as a number with one digit more, to [rules.test.ts](../../packages/ko/test/rules.test.ts).
+3. Run the [evaluation](evaluation.md#measuring-it-yourself) before and after the change, and check that the number of missed and wrongly masked places does not go up.
 
 ## Pull requests
 
-Run these commands before you send one.\
-The browser tests need Google Chrome, and Chromium downloaded once with `npx playwright install --no-shell chromium`.
+Run these commands before you send one. The browser tests also need Google Chrome.
 
 ```
 npm run typecheck
 npm test
 npm run build && npm run build:extension
+npx playwright install --no-shell chromium   # once
 npm run e2e -- --project=chrome --project=extension
 ```
 
