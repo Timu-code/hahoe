@@ -103,7 +103,8 @@ docs/            documents: the logo and pictures in assets/, the English versio
 - **When it changes what text is handled or where it is kept:** `apps/web/privacy.html` (with its effective date) and the extension's welcome page (`welcome`)
 - **Third-party notices:** `third-party-notices.txt` in `apps/web/public/` and `apps/extension/src/public/`.\
   When `Cargo.lock` changes, make the notices of the Rust libraries again with `node scripts/rust-notices.mjs`.
-- **Documents:** each Korean document has an English version (`README.en.md`, `docs/en/`). Change both.
+- **Documents:** each Korean document has an English version (`README.en.md`, `docs/en/`). Change both.\
+  Another language is written for the people who read it: KakaoTalk becomes Slack and WhatsApp, and what only Korea has, such as HWPX or particles, is explained in a few words.
 
 ### Texts on screen
 

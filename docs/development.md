@@ -104,7 +104,9 @@ docs/            문서. assets/에 로고와 문서의 그림, en/에 영어판
 - **다루는 글과 두는 곳이 바뀔 때:** `apps/web/privacy.html`(시행일 포함)과 확장의 설치 안내(`welcome`)
 - **제3자 고지:** `apps/web/public/`과 `apps/extension/src/public/`의 `third-party-notices.txt`.\
   Rust 라이브러리의 고지는 `Cargo.lock`이 바뀌면 `node scripts/rust-notices.mjs`로 다시 만든다.
-- **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.
+- **문서:** 한국어 문서마다 영어판이 있다(`README.en.md`, `docs/en/`). 함께 고친다.\
+  다른 언어로는 그 언어를 쓰는 사람에게 맞춰 쓴다.\
+  카카오톡은 Slack과 WhatsApp으로 바꾸고, HWPX나 조사처럼 한국에만 있는 것은 짧게 풀어 쓴다.
 
 ### 화면의 글
 
