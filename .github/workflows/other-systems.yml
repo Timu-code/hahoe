@@ -65,12 +65,6 @@ jobs:
           else
             $check $built/bundle/macos/Hahoe.app
           fi
-      - name: What macOS noted when the program asked to press keys
-        if: runner.os == 'macOS' && !cancelled()
-        run: |
-          for one in "/Library/Application Support/com.apple.TCC/TCC.db" "$HOME/Library/Application Support/com.apple.TCC/TCC.db"; do
-            sudo sqlite3 "$one" "select service, client, auth_value, auth_reason from access where client like '%hahoe%'" || true
-          done
       - name: Install, update and remove with install.sh
         if: "!cancelled()"
         shell: bash
