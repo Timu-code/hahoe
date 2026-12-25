@@ -13,7 +13,7 @@ def write(now):
         file.write(now)
 
 
-window = Gtk.Window(title="Target")
+window = Gtk.Window(title=sys.argv[2] if len(sys.argv) > 2 else "Target")
 window.set_default_size(520, 240)
 window.connect("destroy", Gtk.main_quit)
 text = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)

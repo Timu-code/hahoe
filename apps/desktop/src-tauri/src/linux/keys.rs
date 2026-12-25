@@ -31,6 +31,8 @@ pub fn front_middle() -> Option<(f64, f64)> {
 pub struct Place {
     window: Window,
     focus: Window,
+    /// Of the windows of Wayland X11 only knows that one is in front: this tells when it is another (portal::moves)
+    moves: u32,
     started: Option<Instant>,
 }
 
@@ -41,7 +43,8 @@ impl Place {
             let name = server.intern_atom(false, b"_NET_ACTIVE_WINDOW")?.reply()?.atom;
             let front = server.get_property(false, *root, name, AtomEnum::WINDOW, 0, 1)?.reply()?;
             let window = front.value32().and_then(|mut value| value.next()).unwrap_or(0);
-            Ok(Place { window, focus: server.get_input_focus()?.reply()?.focus, started: Some(Instant::now()) })
+            let focus = server.get_input_focus()?.reply()?.focus;
+            Ok(Place { window, focus, moves: super::portal::moves(), started: Some(Instant::now()) })
         };
         look().unwrap_or_default()
     }
@@ -53,10 +56,10 @@ impl Place {
 
     fn matches(&self, here: Place, wayland: bool) -> bool {
         let Some(started) = self.started else { return false };
-        if here.started.is_none() || self.window != here.window || self.focus != here.focus {
+        if here.started.is_none() || (self.window, self.focus, self.moves) != (here.window, here.focus, here.moves) {
             return false;
         }
-        // Native windows share the same XWayland identity. Never send delayed keys after a long prompt.
+        // Two windows of one program cannot be told apart on Wayland. Never send delayed keys after a long prompt.
         if wayland { started.elapsed() < Duration::from_secs(10) } else { self.window != 0 }
     }
 
@@ -156,13 +159,14 @@ mod tests {
     #[test]
     fn distinguishes_native_windows_from_failed_queries_and_times_out() {
         let now = Instant::now();
-        let native = Place { window: 0, focus: 1, started: Some(now) };
+        let native = Place { window: 0, focus: 1, moves: 7, started: Some(now) };
         let old = Place { started: Some(now - Duration::from_secs(11)), ..native };
         assert!(native.matches(native, true));
         assert!(!native.matches(native, false));
         assert!(!old.matches(native, true));
         assert!(!native.matches(Place::default(), true));
         assert!(!native.matches(Place { focus: 2, ..native }, true));
+        assert!(!native.matches(Place { moves: 8, ..native }, true), "another program of Wayland came to the front");
         let x11 = Place { window: 5, ..old };
         assert!(x11.matches(x11, false));
         assert!(!x11.matches(native, true));

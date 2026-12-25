@@ -30,11 +30,14 @@ def start(*args, **kwargs):
     return process
 
 
-def chord(*keys):
-    for key in keys:
-        session.NotifyKeyboardKeysym(dbus.UInt32(key), True)
-    for key in reversed(keys):
-        session.NotifyKeyboardKeysym(dbus.UInt32(key), False)
+def chord(*held, key, meanwhile=None):
+    for down in (*held, key):
+        session.NotifyKeyboardKeysym(dbus.UInt32(down), True)
+    session.NotifyKeyboardKeysym(dbus.UInt32(key), False)
+    if meanwhile:
+        meanwhile()
+    for down in reversed(held):
+        session.NotifyKeyboardKeysym(dbus.UInt32(down), False)
     time.sleep(0.6)
 
 
@@ -64,6 +67,11 @@ def in_front():
     return gnome("global.display.focus_window?.title ?? ''")
 
 
+def go_to(title):
+    gnome(f"global.get_window_actors().map((actor) => actor.meta_window).find((window) => window.title === '{title}').activate(global.display.get_current_time_roundtrip())")
+    wait_for(f"{title} in front", lambda: in_front() == title)
+
+
 def clipboard():
     """Opens a window for a moment, since GNOME gives the clipboard only to the one with the keys."""
     return subprocess.run(["wl-paste", "--no-newline"], capture_output=True, text=True, timeout=5).stdout
@@ -73,6 +81,12 @@ def copy(text):
     subprocess.run(["wl-copy", text], check=True, timeout=10)
     wait_for(f"{text} on the clipboard", lambda: clipboard() == text)
     wait_for("Editor in front again", lambda: in_front() == "Target")
+
+
+def edit(file, title):
+    """Opens a native editor, which keeps its text in this file."""
+    start(sys.executable, Path(__file__).with_name("target.py"), file, title, env={**os.environ, "GDK_BACKEND": "wayland"})
+    wait_for(f"{title} open", lambda: file.exists() and file.read_text() == "ready" and in_front() == title)
 
 
 def explain():
@@ -91,6 +105,7 @@ def explain():
     tell("Picture", lambda: picture("wayland-failed"))
     tell("Program", lambda: "\n" + steps.read_text(errors="replace"))
     tell("Text in the editor", lambda: repr(written.read_text()))
+    tell("Text in the other editor", lambda: repr(other.read_text()))
     tell("Shortcuts held", lambda: gnome("this._grabbedAccelerators.size"))
     tell("Mode of the shell", mode)
     tell("Windows", lambda: gnome("global.get_window_actors().map((actor) => actor.meta_window.title)"))
@@ -111,6 +126,7 @@ said = runtime / "bus.txt"
 # The steps that a test build of the program tells (step in main.rs)
 steps = runtime / "steps.txt"
 written = runtime / "typed.txt"
+other = runtime / "other.txt"
 kept = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share", "io.github.timu-code.hahoe/keyboard")
 entry = Path.home() / ".local/share/applications/io.github.timu-code.hahoe.desktop"
 entry.parent.mkdir(parents=True, exist_ok=True)
@@ -142,7 +158,7 @@ with ExitStack() as cleanup:
         session.Start()
         cleanup.callback(session.Stop)
         alt, ctrl = 0xFFE9, 0xFFE3
-        chord(0xFF1B)
+        chord(key=0xFF1B)
         wait_for("Windows of GNOME", lambda: mode() == 1)
         # What explain() prints: the front window, the shortcuts and the portals, each with its time
         gnome("""
@@ -154,28 +170,27 @@ with ExitStack() as cleanup:
         portals = [f"interface='org.freedesktop.portal.{name}'" for name in ("GlobalShortcuts", "RemoteDesktop", "Request", "Session")]
         with said.open("w") as file:
             # An answer that is an error does not say which interface it belongs to
-            start("stdbuf", "-oL", "dbus-monitor", "--session", *portals, "type='error'", stdout=file)
+            start("stdbuf", "-oL", "dbus-monitor", "--session", *portals, "interface='org.gnome.Shell.Introspect'", "type='error'", stdout=file)
         time.sleep(1)
         with steps.open("w") as file:
             hahoe = start(program, "--hidden", stderr=file)
         wait_for("Dialog for the shortcuts", in_front)
         time.sleep(1)
         picture("wayland-shortcuts")
-        chord(alt, ord("a"))
+        chord(alt, key=ord("a"))
         wait_for("Dialog for the keys", lambda: in_front() == "Remote Desktop")
         # What GNOME says about them, read before the user has answered
         assert '"mask": "Ctrl+Alt+V"' in steps.read_text() and '"restore": "Ctrl+Alt+C"' in steps.read_text(), steps.read_text()
         time.sleep(1)
         picture("wayland-keys")
-        chord(alt, ord("i"))
+        chord(alt, key=ord("i"))
         picture("wayland-keys-on")
-        chord(alt, ord("s"))
+        chord(alt, key=ord("s"))
         wait_for("Permission for the keys", lambda: kept.exists() and kept.stat().st_size)
-        start(sys.executable, Path(__file__).with_name("target.py"), written, env={**os.environ, "GDK_BACKEND": "wayland"})
-        wait_for("Native text editor", lambda: written.exists() and written.read_text() == "ready")
+        edit(written, "Target")
         original = "연락처 010-1234-5678"
         copy(original)
-        chord(ctrl, alt, ord("v"))
+        chord(ctrl, alt, key=ord("v"))
         # A notice says why nothing was pasted, and does not stay
         for second in range(1, 6):
             if written.read_text() != "ready":
@@ -186,9 +201,23 @@ with ExitStack() as cleanup:
         assert written.read_text() == "연락처 [전화1]", written.read_text()
         wait_for("Original returned", lambda: clipboard() == original)
         copy("[전화1]")
-        chord(ctrl, alt, ord("c"))
+        chord(ctrl, alt, key=ord("c"))
         wait_for("Restored copy", lambda: clipboard() == "010-1234-5678")
         picture("wayland-masked")
+
+        # The user goes to another program while the text is being masked: nothing is pasted there
+        edit(other, "Other")
+        go_to("Target")
+        copy(original)
+
+        def leave():
+            wait_for("Shortcut heard", lambda: "mask 3: clipboard read" in steps.read_text(), 2)
+            go_to("Other")
+
+        chord(ctrl, alt, key=ord("v"), meanwhile=leave)
+        wait_for("No paste", lambda: "paste 3: " in steps.read_text())
+        assert 'paste 3: Err("moved")' in steps.read_text() and other.read_text() == "ready", other.read_text()
+        assert clipboard() == original
         subprocess.run([program, "--quit"], check=True, timeout=15)
         assert hahoe.wait(timeout=15) == 0
     except BaseException:

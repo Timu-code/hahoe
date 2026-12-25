@@ -62,6 +62,14 @@ pub fn get() -> Option<&'static Portal> {
     PORTAL.get()
 }
 
+/// How often another program has come to the front, on Wayland
+static MOVES: AtomicU32 = AtomicU32::new(0);
+
+/// Another number than before says that the user has gone to another program, also when they are back by now
+pub fn moves() -> u32 {
+    MOVES.load(Ordering::SeqCst)
+}
+
 pub struct Portal {
     bus: Connection,
     /// The permission to press keys: what the desktop gave to show it next time, or nothing after the user said no
@@ -93,8 +101,16 @@ pub fn set_up(kept: PathBuf, hear: impl Fn(&str) + Send + 'static, follow: impl 
     }
     let pressed = shortcuts.receive_signal("Activated")?;
     let changed = shortcuts.receive_signal("ShortcutsChanged")?;
+    // GNOME tells every program, though not which one is in front now. It needs no permission.
+    const SHELL: &str = "org.gnome.Shell.Introspect";
+    let moved = Proxy::new(&portal.bus, SHELL, "/org/gnome/Shell/Introspect", SHELL)?.receive_signal("RunningApplicationsChanged")?;
     PORTAL.set(portal).map_err(|_| No::Failed("set up twice".into()))?;
     thread::spawn(move || listen(pressed, hear));
+    thread::spawn(move || {
+        for _ in moved {
+            MOVES.fetch_add(1, Ordering::SeqCst);
+        }
+    });
     thread::spawn(move || {
         for signal in changed {
             let Ok((session, list)) = signal.body().deserialize::<(OwnedObjectPath, Vec<(String, Answer)>)>() else { continue };
