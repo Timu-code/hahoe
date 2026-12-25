@@ -51,6 +51,15 @@ def gnome(script):
     return json.loads(answer or "null")
 
 
+def mode():
+    """What GNOME Shell takes keys for (Shell.ActionMode): 0 nothing yet, 1 the windows, 2 its overview."""
+    try:
+        return gnome("Main.actionMode")
+    except dbus.DBusException:
+        # It cannot be asked yet
+        return 0
+
+
 def in_front():
     return gnome("global.display.focus_window?.title ?? ''")
 
@@ -83,7 +92,7 @@ def explain():
     tell("Program", lambda: "\n" + steps.read_text(errors="replace"))
     tell("Text in the editor", lambda: repr(written.read_text()))
     tell("Shortcuts held", lambda: gnome("this._grabbedAccelerators.size"))
-    tell("Mode of the shell", lambda: gnome("Main.actionMode"))
+    tell("Mode of the shell", mode)
     tell("Windows", lambda: gnome("global.get_window_actors().map((actor) => actor.meta_window.title)"))
     tell("Front window of X11", lambda: subprocess.run(["xprop", "-root", "_NET_ACTIVE_WINDOW"], capture_output=True, text=True, timeout=5).stdout.strip())
     tell("Permission", lambda: "not asked" if not kept.exists() else "given" if kept.stat().st_size else "refused")
@@ -129,7 +138,11 @@ with ExitStack() as cleanup:
         session.Start()
         cleanup.callback(session.Stop)
         alt, ctrl = 0xFFE9, 0xFFE3
+        # A session opens with the overview. Escape before that has come up stops the start of the shell half way, and
+        # then it takes no shortcut as long as it runs.
+        wait_for("Start of GNOME", mode)
         chord(0xFF1B)
+        wait_for("Windows of GNOME", lambda: mode() == 1)
         # What explain() prints: the front window, the shortcuts and the portals, each with its time
         gnome("""
             globalThis.seen = [];
