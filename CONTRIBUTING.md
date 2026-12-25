@@ -2,58 +2,88 @@
 
 한국어 · [English](docs/en/CONTRIBUTING.md)
 
-버그 제보, 규칙 추가, 코드 수정 모두 반긴다.
-
-## 이슈
-
-놓친 곳, 잘못 가린 곳, 버그는 [이슈 양식](https://github.com/Timu-code/hahoe/issues/new/choose)으로 알려 주면 된다.\
-**실제 개인정보 대신 같은 꼴의 가짜 값으로 적어 주기 바란다.**\
+놓친 곳, 잘못 가린 곳, 버그는 [이슈](https://github.com/Timu-code/hahoe/issues/new/choose)로 알려 주면 된다. **실제 개인정보 대신 같은 꼴의 가짜 값으로 적어 주기 바란다.**\
 원문이 기기 밖으로 나가는 것 같은 보안 문제는 [보안 정책](SECURITY.md)에 적힌 대로 비공개로 알려 주기 바란다.
+
+## 받아서 돌리기
+
+Node.js 22.12 이상이 필요하다.
+
+```
+git clone https://github.com/Timu-code/hahoe.git
+cd hahoe
+npm install
+npm run fetch-model   # 탐지 모델 등 받기 (처음 한 번)
+```
+
+- **데모:** `npm run dev`를 돌리고 [localhost:5173](http://localhost:5173)을 연다.
+- **확장:** `npm run build:extension`으로 만든다.\
+  `chrome://extensions`에서 개발자 모드를 켜고 "압축해제된 확장 프로그램을 로드합니다"를 누른 뒤,\
+  `apps/extension/.output/chrome-mv3` 폴더를 고른다.
+- **데스크톱 프로그램:** 어느 운영체제에서나 [Rust](https://rustup.rs)를 설치한다.\
+  윈도우에는 Visual Studio의 C++ 빌드 도구, Mac에는 Xcode의 명령줄 도구, Linux에는 [Tauri에 필요한 라이브러리](https://v2.tauri.app/start/prerequisites/#linux)도 있어야 한다.\
+  그다음 `apps/desktop`에서 `npx tauri build`로 만든다.
+
+## 폴더
+
+찾고 가리고 되돌리는 코드는 `packages`에 있다. 데모, 확장 프로그램, 데스크톱 프로그램이 이 코드를 함께 쓴다.
+
+| 폴더 | 하는 일 |
+|---|---|
+| [packages/core](packages/core) | 가리기와 되돌리기 (언어와 상관없는 부분) |
+| [packages/ko](packages/ko) | 한국어: 규칙, 조사 맞추기, 탐지 모델 연결 |
+| [packages/files](packages/files) | 파일 읽기, 가린 사본 만들기, 파일 되돌리기 |
+| [packages/texts](packages/texts) | 화면에 나오는 글 |
+| [packages/ui](packages/ui) | 함께 쓰는 색, 글꼴, 움직임 |
+| [apps/web](apps/web) | 데모. 데스크톱 프로그램의 화면도 이것이다 |
+| [apps/extension](apps/extension) | 크롬 확장 (WXT, Svelte) |
+| [apps/desktop](apps/desktop) | 데스크톱 프로그램의 단축키와 클립보드 (Tauri, Rust) |
+| [train](train) | 탐지 모델 학습 |
+| [eval](eval) | 정확도 평가 |
+| [e2e](e2e) | 브라우저 테스트 |
+
+## 규칙 더하기
+
+전화번호처럼 꼴이 정해진 값은 정규식으로 찾는다. 새로운 번호 형식은 대부분 규칙 하나만 더하면 된다.
+
+1. [rules.json](packages/ko/src/rules.json)에 항목을 더한다. 이것은 사업자등록번호를 찾는 항목이다.
+
+   ```json
+   {
+     "id": "brn",
+     "type": "BRN",
+     "pattern": "(?<!\\d)\\d{3}-\\d{2}-\\d{5}(?!\\d)",
+     "validate": "brn",
+     "score": 0.95
+   }
+   ```
+
+   | 이름 | 적을 것 |
+   |---|---|
+   | `id` | 규칙의 이름. 다른 규칙과 겹치지 않게 짓는다 |
+   | `type` | 종류. [labels.ts](packages/ko/src/labels.ts)에 있는 것을 쓴다. 맞는 것이 없으면 여기와 [english.ts](packages/ko/src/english.ts)에 더한다 |
+   | `pattern` | JavaScript 정규식 |
+   | `score` | 0에서 1 사이의 점수. 여러 규칙이 같은 곳을 찾으면 점수가 높은 것을 쓴다 |
+   | `validate` | 체크섬을 보는 함수의 이름([validators.ts](packages/ko/src/validators.ts)). 없어도 된다 |
+   | `context` | 값 가까이에 있어야 하는 낱말. 없어도 된다.<br>예: `{ "window": 12, "before": ["보안코드"] }`는 앞 12글자 안에 "보안코드"가 있을 때만 찾는다 |
+
+2. 찾아야 할 예와, 숫자가 하나 더 붙은 번호처럼 찾으면 안 되는 예를 [rules.test.ts](packages/ko/test/rules.test.ts)에 더한다.
+3. 고치기 전과 뒤에 [평가](docs/evaluation.md#직접-재-보기)를 돌려, 놓치거나 잘못 가린 곳이 늘지 않았는지 견준다.
 
 ## PR
 
-받아서 돌리는 방법은 [개발 문서](docs/development.md)에, 규칙을 더하는 방법은 [규칙 더하기](docs/rules.md)에 있다. 내기 전에 이 명령을 돌린다.
+내기 전에 이 명령을 돌린다. 브라우저 테스트에는 Google Chrome도 필요하다.
 
 ```
 npm run typecheck
 npm test
 npm run build && npm run build:extension
+npx playwright install --no-shell chromium   # 처음 한 번
 npm run e2e -- --project=chrome --project=extension
 ```
 
-- 규칙이나 탐지 모델을 바꿨다면 `npm run eval`로 숫자가 나빠지지 않았는지도 본다([평가](docs/evaluation.md)).
 - 하나의 PR에는 한 가지 주제만 담는다.
-- 제목은 커밋 메시지와 같은 형식으로 쓰고, 본문에는 바뀐 것, 돌려 본 명령, 아직 안 되는 것을 적는다.
-- 사용자에게 보이는 변경은 [변경 기록](CHANGELOG.md) 맨 위의 "다음 판"에 한 줄씩 더한다. 없으면 만든다.
-
-## 커밋 메시지
-
-[Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 형식으로, 영어로 쓴다.
-
-```
-fix(extension): require Chrome 119
-
-PDF.js calls Promise.withResolvers, which Chrome has since 119. In 116
-to 118 no PDF could be read, so uploading one always failed.
-```
-
-- 제목은 `type(scope): summary` 꼴의 명령문으로, 72자 이하, 마침표 없이 쓴다.\
-  고유명사가 아니면 소문자로 시작한다.
-- 무엇을 바꿨는지는 제목에, 왜 바꿨는지는 본문에 72칸마다 줄을 바꿔 적는다. 뻔한 변경이면 본문은 없어도 된다.
-- 한 커밋에는 한 가지 변경만 담고, 커밋마다 타입 검사와 단위 테스트가 통과하게 한다.
-- 병합 커밋의 제목은 PR 제목 뒤에 `(#번호)`를 붙여 만든다.
-
-| type | 쓰는 때 |
-|---|---|
-| `feat` | 사용자가 쓸 수 있는 기능을 더할 때 |
-| `fix` | 버그를 고칠 때 |
-| `perf` | 결과는 같고 더 빠르거나 가벼워질 때 |
-| `refactor` | 동작은 그대로 두고 코드를 정리할 때 |
-| `test`, `docs` | 테스트만, 또는 문서·주석·이슈 양식만 바꿀 때 |
-| `build`, `ci` | 빌드 설정과 모델 받기 스크립트, GitHub Actions 워크플로 |
-| `chore` | 의존성 업데이트, 판 올리기, 그 밖의 손질 |
-
-scope는 바꾼 폴더다. 여러 곳에 걸치면 가장 중심이 되는 곳을 쓰고, 하나로 정하기 어려우면 뺀다.
-
-- **폴더 이름 그대로:** `core`, `ko`, `files`, `web`, `extension`, `desktop`, `eval`, `e2e`
-- **그 밖:** `model`(`train/`), `github`(`.github/`), `deps`(의존성), `release`(판 올리기)
+- 사용자에게 보이는 변경은 [변경 기록](CHANGELOG.md) 맨 위의 "다음 판"에 한 줄 더한다. 없으면 만든다.
+- 한국어 문서를 고치면 영어판(`README.en.md`, `docs/en/`)도 함께 고친다.
+- PR 제목과 커밋 메시지는 [Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 형식의 영어로, 72자 이하로 쓴다. 괄호에는 바꾼 폴더를 적는다.\
+  예: `fix(extension): require Chrome 119`

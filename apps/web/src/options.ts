@@ -2,6 +2,7 @@
  * What the user chose to mask, for the desktop program: it is ended and started again with the PC, and a kind turned
  * off would come back each day. Only what differs from the defaults is kept, so a kind added later starts as it should.
  * The words that are always masked can be personal data, and are kept only when the user asks.
+ * The privacy policy tells the user what is kept (apps/web/privacy.html, with its date).
  */
 import { DEFAULT_TYPES, PARTIAL_TYPES, TYPE_GROUPS } from '@hahoe/ko';
 

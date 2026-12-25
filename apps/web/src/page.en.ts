@@ -236,8 +236,8 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '모든 개인정보를 찾는다고 보장하지 않습니다': 'There is no guarantee that all personal data is found',
   '보내기 전에 가린 글을 한 번 더 확인하세요.': 'Check the masked text once more before you send it.',
   '브라우저 밖에서도 가립니다': 'Masks outside the browser too',
-  'ChatGPT와 Claude의 데스크톱 앱, 카카오톡에서는 윈도우 프로그램이 단축키로 가리고 되돌립니다.':
-    'In the ChatGPT and Claude desktop apps, Slack and WhatsApp, the Windows program masks and restores text with keyboard shortcuts.',
+  '윈도우 프로그램은 글을 붙여넣는 곳이면 어디서나 단축키로 가리고 되돌립니다. ChatGPT 앱, 카카오톡, 메일에서도 됩니다.':
+    'The Windows program masks and restores with keyboard shortcuts anywhere you paste text, including the ChatGPT app, Slack and email.',
   '명령 복사': 'Copy command',
   '시작 메뉴에서 PowerShell을 열어 붙여넣고 Enter를 누르면 설치 메뉴가 열립니다. 64비트 윈도우 10 이상에서, 관리자 권한 없이 설치합니다.':
     'Open PowerShell from the Start menu, paste the command and press Enter to open the installer menu. It installs on 64-bit Windows 10 or later, without administrator rights.',

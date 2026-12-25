@@ -11,7 +11,7 @@
 - [ ] `npm run build && npm run build:extension`
 - [ ] `npm run e2e -- --project=chrome --project=extension`
 - [ ] 규칙이나 탐지 모델을 바꿨다면 `npm run eval`
-- [ ] 사용자에게 보이는 변경이면 [CHANGELOG](../CHANGELOG.md)의 "다음 판"에 한 줄
+- [ ] 사용자에게 보이는 변경이면 `CHANGELOG.md`의 "다음 판"에 한 줄
 
 ## 한계
 

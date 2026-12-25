@@ -2,135 +2,133 @@
 
 [한국어](../usage.md) · English
 
-Pick the one that fits where you use AI. All three find, mask and restore in the same way.\
-The screens are in Korean for now, so button names are given in Korean here.
+Hahoe replaces personal data with words such as `[이름1]` ([Name1]), called placeholders, and writes down what it replaced in a table, the **mapping**.\
+It uses this table to put the original values back into the answer.\
+The mapping never leaves your device, and it is [gone](#the-mapping) when you close the browser or quit the program.
 
-| Where you use AI | What to pick |
-|---|---|
-| ChatGPT, Claude, Gemini on the web | [Chrome extension](#chrome-extension) |
-| ChatGPT and Claude desktop apps, Slack, WhatsApp | [Windows program](#windows-program) |
-| Phones, other AI services | [Demo and app](#demo-and-app) |
+You only need the part for where you use it. The screens are in Korean for now, so buttons are named in Korean here.
+
+- ChatGPT, Claude, Gemini in the browser: [Chrome extension](#chrome-extension)
+- Anywhere you paste on Windows (ChatGPT app, Slack, email, etc.): [Windows program](#windows-program)
+- Phones, any other AI service, or without installing: [Demo](#demo)
 
 ## Chrome extension
 
-Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) (Chrome 119 or later). Edge can install it from the same page.\
-Reload AI tabs that were open before an install or update. Until then the extension blocks pasting and uploading files in them.
+1. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg). It also works in Edge. Reload any AI site you already have open.
+2. Paste into the input box as usual. 김철수 (Kim Cheolsu) goes in as `[이름1]`.\
+   Check that nothing was missed, then send it.
+3. Copy the answer, with the site's copy button or by selecting the text. In the copied text `[이름1]` is 김철수 again.\
+   On the page it stays `[이름1]`, and hovering over it shows 김철수.
 
-### Text
+### Check before sending
 
-1. Paste into the input box of the AI site as usual. Personal data goes in as placeholders such as `[이름1]` ([Name1]).
-2. Copy the answer. It goes into the clipboard with the original values in place of the placeholders.
-
-If a message you typed has personal data in it, the extension asks before sending whether to mask it.
+If there is unmasked personal data in the input box, the extension asks before sending whether to mask it.
 
 <img src="../assets/usage/send.png" alt="The window that asks before sending. It shows the unmasked name and phone number in yellow, with buttons to edit, to send as it is, and to mask and send" width="640">
 
-- Hover over or select a placeholder in an answer to see the original value in a bubble.
-- If you have allowed the site to read the clipboard, copying does not restore the answer. Restore it in the side panel instead.
+### Uploading files
 
-### Files
+When you upload a DOCX, PDF, HWPX, picture or text file, a masked copy is uploaded in its place.\
+Personal data in the file name is masked too.
 
-When you upload a file, a masked copy goes up in its place. Personal data in the file name is masked too.
+**Other files, such as Excel, DOC, GIF and HWP, cannot be masked, so the original is uploaded as it is.**\
+Hahoe tells you but does not stop it. Save Excel as CSV, DOC as DOCX and HWP as HWPX, and those can be masked.\
+HWP is the older format of Hancom Office, a Korean office suite, and HWPX is the newer one.
 
-| File | What is uploaded |
+| File | The copy that is uploaded |
 |---|---|
-| DOCX, text, HWPX | A masked copy with its layout kept. Pictures inside a document cannot be masked |
-| PNG, JPG, WebP, BMP | The picture with personal data painted over and placeholders written there |
-| PDF | A PDF made again with each page as a picture. Up to 40 pages |
-| GIF, HWP and others | Cannot be masked, so the original goes up as it is, and Hahoe tells you so |
+| DOCX, HWPX, text files | A file with only the personal data masked and the formatting kept. Pictures inside a document stay unmasked |
+| PNG, JPG, WebP, BMP | The picture with the personal data painted over |
+| PDF | A PDF with each page turned into a picture and the personal data painted over |
 
-- Files it can mask are masked up to 50 MB. If such a file is larger or damaged, it is not uploaded, and Hahoe tells you why.
-- An old Word file (DOC) can be masked once it is saved as DOCX in Word.\
-  HWPX and the older HWP are the document formats of Hancom Office, a Korean office suite.\
-  An HWP file can be masked once it is saved as HWPX in Hancom Office.
-- The first time you upload a picture or PDF, the models that read text in pictures, about 15 MB, are downloaded once from the demo site.
-- Text can be misread, so check that no personal data is left in the picture or PDF you uploaded.
-
-### Side panel
-
-The Hahoe icon in the toolbar opens it. This is where you mask text by hand, restore files the AI made, and change the settings.
-
-## Windows program
-
-Use it when you send text in an app outside the browser, such as the ChatGPT and Claude desktop apps, Slack or WhatsApp.\
-Everything it needs is inside, including the detection model, so it also works offline.
-
-| Shortcut | What it does |
-|---|---|
-| Ctrl+Alt+V | Pastes the text you copied with its personal data masked, then puts the clipboard back as it was |
-| Ctrl+Alt+C | Restores the AI answer you copied and puts it back on the clipboard |
-
-- A plain Ctrl+V still pastes the original text.
-- The window shows the text you just pasted and the mapping. Drag over a word that was missed to select it, click a value that was masked by mistake to unmask it, and then copy the text again.
-- Under "직접 가리기" (mask by hand) you open text and files and mask them as in the demo.
-- When you close the window, the program stays in the system tray and waits for its shortcuts. To end it, use the menu of its tray icon.
-- In the settings you can change the shortcuts and the notices, and have the program start with Windows.
-
-### Install, update, remove
-
-It needs 64-bit Windows 10 (1809) or later and Microsoft Edge WebView2, but no administrator rights.\
-Open PowerShell from the Start menu, paste this command and press Enter to open a menu with all three.
-
-```powershell
-irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
-```
-
-The program has no code signature, so Windows or an antivirus may block it. The installer then installs nothing and tells you why.
-
-## Demo and app
-
-The [demo](https://timu-code.github.io/hahoe/) opens without installing anything. The first visit downloads about 17 MB, and after that it works offline.
-
-1. Paste text or open a file, and check the masked text. Click a value to unmask or mask it again, and select anything that was missed to add it.
-2. Copy the masked text and paste it into the AI chat. For a file, save the masked copy and upload that.
-3. Paste the AI's answer and copy the restored one. Open a file the AI made with "파일 되돌리기" (restore a file).
-
-Before you save a picture or PDF, the page shows you the painted result. Drag over anything that was missed to paint it too.
-
-| Original | Masked copy |
+| Original | Uploaded copy |
 |---|---|
 | <img src="../assets/usage/slip.png" alt="A picture of a refund form in Korean with a made-up name, contact, address and bank account" width="400"> | <img src="../assets/usage/slip-masked.png" alt="The same form with the four values painted over and placeholders written there" width="400"> |
 
-PDFs open up to 200 pages. The first time you open a picture or PDF, the models that read text in pictures are downloaded, about 15 MB more.
+- If a PDF has more than 40 pages, or a file to mask is larger than 50 MB, it is not uploaded and Hahoe tells you.
+- Text in pictures and PDFs can be misread and so missed.\
+  Turn on "넣거나 올리기 전에 가린 글 보기" (show the masked text before pasting or uploading) in the settings to see the result before it is uploaded.
 
-### Installing it as an app
+### Side panel
 
-- Chrome, Edge: press the install button (앱 설치) at the top of the page.
-- iPhone, iPad: choose Add to Home Screen from the share menu in Safari.
-- Android: the installed app shows up in the share menu. It masks text shared from other apps and restores answers shared from AI apps.
+The Hahoe icon to the right of the address bar opens it. If you do not see the icon, it is under the puzzle-piece button.\
+This is where you see the mapping, change the settings, and turn `[이름1]` back into 김철수 in files the AI made.
 
-To keep the mapping while you switch between apps on a phone, turn on "앱을 오가도 대응표 유지" (keep the mapping when switching apps) in the app's mapping.
+## Windows program
 
-## Settings
+Use it in any program you can paste text into, for example the ChatGPT and Claude apps, Slack, WhatsApp and email.\
+It can also mask what you send to a person rather than an AI.
 
-| Setting | What it does |
-|---|---|
-| Kinds to mask | Chooses for each kind, such as names or phone numbers, whether it is masked |
-| Words always masked | Masks words you list, such as a project or a client, as `[비공개1]` ([Private1]) |
-| Masking only a part | Leaves the city, county or district of an address and the year of a birth date as they are, and masks the rest |
-| Made-up values | Puts made-up values such as 김도윤 (Kim Doyun) in place of names, phone numbers and emails, instead of placeholders |
-| Detection model | When it is off, only the rules search, and most names and addresses are missed |
+1. Install it with [one command](../../README.en.md#windows-program). Use the same command to update or remove it.
+2. Copy the text you want to send, and press **Ctrl+Alt+V** in the input box. The masked text is pasted.\
+   A plain Ctrl+V pastes the text unmasked.
+3. Copy the answer with Ctrl+C, then press **Ctrl+Alt+C**. The copied text is restored. Now paste it where you need it.
 
-In the extension you can also choose the sites it works on, and have it show you the masked result before it is pasted or uploaded.
+- **If something was missed or masked by mistake:** fix it in the program's window.\
+  Copy the text again in that window, and paste it with Ctrl+V.
+- **To quit:** the shortcuts keep working when you close the window.\
+  To end the program, right-click the Hahoe icon at the right end of the taskbar and choose "끝내기" (quit).
+- **If the installation is blocked:** the program has no code signature, which proves who made it, so Windows or an antivirus may block it.\
+  Use the demo in that case.
+
+## Demo
+
+The [demo](https://timu-code.github.io/hahoe/) is a web page you use without installing anything.\
+If you are new, press "예시" (example). You can go through all the steps with a made-up text and answer.
+
+1. Paste text and press "가리기" (mask), or open a file.\
+   Check the masked text: click anything that was masked by mistake to unmask it, and select anything that was missed to mask it.
+2. Copy the masked text and paste it into the AI chat. For a file, save the masked copy and upload that.\
+   Do not close or reload the demo tab until you have restored the answer.
+3. Paste the AI's answer into the demo and press "되돌리기" (restore). Copy the restored answer.
+
+### On a phone
+
+- **Install it as an app:** on Android, press the install button (앱 설치) at the top of the page.\
+  On an iPhone, choose "Add to Home Screen" from the share menu in Safari.
+- **Keep the mapping:** when you switch to the AI app, the phone may close Hahoe, and the mapping is gone with it.\
+  To prevent this, turn on "앱을 오가도 대응표 유지" (keep the mapping when switching apps).\
+  You find it below the mapping in the installed app.
+- **Mask from the share menu:** on Android, choose Hahoe in the share menu of another app to mask or restore text right away.
 
 ## The mapping
 
-This is the table that ties each placeholder to its original value. An answer can be restored only while the table is still there.
+**Once the mapping is gone, answers you got before that can no longer be restored.**
 
-- It is gone when you close the tab of the demo, close the browser for the extension, or end the Windows program.
-- To restore on another day or another device, use "내보내기" (export) to put it in a password-protected file, and "가져오기" (import) to open that file.\
-  If you forget the password, nobody can open it.
-- "새로 시작" (start over) clears the text and the mapping. For 10 seconds you can get them back with "지운 것 되살리기" (bring back what was cleared).
+| Where you use it | When the mapping is gone |
+|---|---|
+| Chrome extension | When you close the browser or the extension is updated |
+| Windows program | When you quit the program. Closing only the window keeps it |
+| Demo | When you close or reload the tab |
 
-Where it is kept and when it is deleted are described in [How it works](how-it-works.md#the-mapping).
+To restore answers later, save the mapping as a password-protected file with "내보내기" (export).\
+When you want to restore an answer, open that file with "가져오기" (import).\
+If you forget the password, the file cannot be opened.
+
+## What is masked
+
+| Group | Masked by default |
+|---|---|
+| Person | Name, date of birth, blood type, religion |
+| Contact | Phone number, email, address, postal code, links that show who someone is |
+| ID numbers | Resident and foreigner registration numbers (Korea's national IDs), passport numbers, driver's license numbers, vehicle and business registration numbers |
+| Money | Card number, expiry date and CVC, bank account number |
+| Accounts | User ID, password, member number, IP address, API keys and tokens |
+
+### What you can change in the settings
+
+- **Kinds to mask:** names of companies and organizations, departments, positions, places and dates are masked only if you turn them on.\
+  You can turn off kinds you do not want masked.
+- **Words always masked:** list the names of projects or business partners, and they are masked as `[비공개1]` ([Private1]).
+- **Masking only a part:** keeps an address down to its city, county or district and only the year of a birth date, and masks the rest.
+- **Made-up values:** replaces names, phone numbers and emails with made-up ones instead of placeholders, such as 김도윤 (Kim Doyun) instead of `[이름1]`.
 
 ## Good to know
 
-- **Check before you send.** Names in Latin letters and birth dates without a cue are easily missed, and a common word is sometimes masked as a name.\
-  In pictures, more is missed in small print, handwriting and tilted photos.
-- **The original values go into the clipboard.** That is what happens when you copy a restored text.\
-  If the clipboard history of Windows (Win+V) or its sync is on, the system keeps a copy or sends it to your other devices.\
-  Text that the Windows program puts on the clipboard is left out of both.
-- **Use it together with the AI service's own settings.** Opting out of training, temporary chats and deleting a chat take over after your text has reached the server.\
-  Whichever setting you choose, what you send still goes to the server, and may be kept for safety checks or legal reasons.\
-  What Hahoe masked is only a placeholder there, even if the chat is kept or leaks.
+- **Check it yourself before you send.**\
+  Names in Latin letters, and birth dates given as a bare date without a word such as "birthday", are easily missed.\
+  A common word is sometimes taken for a name and masked.
+- **Restored text has the real personal data in it.**\
+  If Windows clipboard history (Win+V) is on, it also keeps what you copy from the extension or the demo.
+- **Temporary chats and opting out of training do not keep your text from the AI company's servers.**\
+  That is why it is masked before you send it.

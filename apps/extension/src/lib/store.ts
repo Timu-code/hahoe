@@ -2,10 +2,12 @@
  * What the extension keeps, and where.
  * - chrome.storage.session (memory only): the mapping and the words always masked, since both hold
  *   personal data. Chrome clears it when the browser closes and when the extension is updated, reloaded
- *   or turned off. Content scripts cannot read it (its default access level).
+ *   or turned off. It is not kept over an update on purpose: that would write the values to disk.
+ *   Content scripts cannot read it (its default access level).
  * - chrome.storage.local (on disk, not encrypted): settings, and the words always masked only if the
  *   user chose to keep them on this device. Also the highest number given to each type, never a value: the numbers go
  *   on after the browser restarts, so an answer from before does not get the value of someone else.
+ * The privacy policy (apps/web/privacy.html, with its date) and the welcome page tell the user all of this.
  */
 import { browser } from 'wxt/browser';
 import { MaskSession, type Mapping } from '@hahoe/core';

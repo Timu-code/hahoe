@@ -1,5 +1,6 @@
 // Put the models, the onnxruntime-web runtime and the files PDF.js needs under apps/web/public/.
 // The page then loads these files from its own site and makes no external requests.
+// Their versions are named by hand in the third-party-notices.txt of apps/web/public and apps/extension/src/public.
 //   node scripts/fetch-model.mjs           skip files that are already there and intact
 //   node scripts/fetch-model.mjs --force   download again
 //   node scripts/fetch-model.mjs --mirror  download again from the mirror only, to check that it still works

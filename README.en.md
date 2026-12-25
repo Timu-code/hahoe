@@ -5,13 +5,13 @@
   <img src="docs/assets/wordmark-on-light.svg" alt="하회 Hahoe" width="240">
 </picture>
 
-**Masks the Korean personal data in the text and files you send to an AI chat<br>and puts it back in the answer with the right grammar, all on your own device.**
+**Masks the names, phone numbers and other personal data in Korean text you send to an AI,<br>and puts the real ones back in the answer. All on your own device.**
 
-**[Open the demo](https://timu-code.github.io/hahoe/)** · [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [Windows program](#windows-program) · [User guide](docs/en/usage.md) · [한국어](README.md)
+**[Try the demo without installing](https://timu-code.github.io/hahoe/)** · [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [Windows program](#windows-program) · [User guide](docs/en/usage.md) · [한국어](README.md)
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![Detection model](https://img.shields.io/badge/model-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<img src="docs/assets/demo.webp" alt="The demo page: a customer inquiry is pasted and masked, its name, phone number and email move down into the mapping, and an AI answer about [이름1] comes back with the original values and matching particles" width="880">
+<img src="docs/assets/demo.webp" alt="The demo page: a customer inquiry is pasted and masked, its name, phone number and email move down into the mapping, and an AI answer with [이름1] in it comes back with the original values and matching particles" width="880">
 
 <sub>The demo, with made-up values. Its screens are in Korean for now.</sub>
 
@@ -25,24 +25,23 @@
 </picture>
 </p>
 
-Hahoe (하회, "ha-hweh") is named after a village in Andong, Korea, known for its centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal).\
+Hahoe (하회, "ha-hweh") takes its name from the centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal) of Hahoe, a village in Andong, Korea.\
 Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
-Hahoe puts a mask on your personal data to ask the AI, and takes the mask off when the answer comes back.
+Hahoe puts a mask on your personal data in the same way.
 
 ## Getting started
 
-| Where you use AI | How to use it |
+| Where you use it | What you need |
 |---|---|
-| ChatGPT, Claude, Gemini on the web | **[Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>Paste as usual, and copy the answer |
-| Desktop apps, such as Slack or WhatsApp | **[Windows program](#windows-program)**<br>Ctrl+Alt+V masks and pastes, Ctrl+Alt+C restores and copies |
-| Phones, other AI services | **[Demo](https://timu-code.github.io/hahoe/)**<br>Mask and restore on the page without installing anything. It can also be installed as an app |
-
-Uploading files, the settings and things to know are in the [user guide](docs/en/usage.md).
+| ChatGPT, Claude, Gemini<br>in the browser | **[Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>Text you paste is masked, and an answer you copy is restored |
+| Anywhere you paste on Windows<br>(ChatGPT app, Slack, email, etc.) | **[Windows program](#windows-program)**<br>Ctrl+Alt+V pastes what you copied, masked. Ctrl+Alt+C restores an answer |
+| Phones, any other AI service,<br>or without installing | **[Demo](https://timu-code.github.io/hahoe/)**<br>Paste text into a web page to mask it, and restore the answer there |
 
 ### Windows program
 
-Open PowerShell from the Start menu, paste this command and press Enter to open the installer menu.\
-You can also update or remove the program from the same menu. The menu and the program are in Korean.
+Open PowerShell, the command window of Windows, from the Start menu. Paste this command and press Enter.\
+In the menu that opens, choose 설치 (install). Use the same command to update or remove the program.\
+It runs on 64-bit Windows 10 or later, without administrator rights. The menu and the program are in Korean.
 
 ```powershell
 irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
@@ -50,36 +49,35 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## Features
 
-- **Restores with the right grammar.** Korean particles (noun endings) change with the sound before them, much as "a" becomes "an" before a vowel: `[이름1]이` comes back as 김철수**가**. Placeholders the AI rewrote, like `[NAME1]`, are still recognized.
-- **No server.** Finding, masking and restoring all happen on your device, and no usage data is collected.
-- **Finds names and addresses too.** Rules find numbers, and a 14.7 MB [Korean NER model](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) finds names and addresses.
-- **Works on files.** DOCX, PDF, picture and text files become masked copies, and so do HWPX files from Hancom Office, a Korean office suite. Documents the AI makes are restored.
-- **Not the same as an AI service's own settings.** Opting out of training and temporary chats take over after your text has reached the server. Hahoe works before that.
+- **Adjusts Korean particles.**\
+  These noun endings change with the sound before them, much as "a" becomes "an" before a vowel.\
+  When an answer says `[이름1]이`, it comes back as `김철수가`.
+- **No server.** Finding, masking and restoring all happen on your device, and no usage statistics are collected.
+- **Finds names and addresses too.** Values with a fixed format, such as phone numbers, are found with rules.\
+  Names and addresses are found with a [Korean AI model](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) that runs on your device.
+- **Masks files.** It makes masked copies of Word (DOCX), PDF, picture and text files.\
+  HWPX files from Hancom Office, a Korean office suite, work too. Some files [cannot be masked](#good-to-know).
 
-## Accuracy and limits
+## Good to know
 
-Of the 906 pieces of personal data in 458 public Korean dialogues ([KDPII](https://zenodo.org/records/10968609) test), Hahoe **fully masked 97.8%**. It also masked 44 pieces of text that were not personal data.\
-The detection model learned from the same kind of dialogue, so it may miss more in other text. The full results are in the [evaluation](docs/en/evaluation.md).
+- **Check the masked text yourself before you send it.** Hahoe does not promise to find everything.\
+  On public Korean dialogues, it fully masks 886 of 906 pieces of personal data, or 97.8% ([evaluation](docs/en/evaluation.md)).
+- **Excel, DOC, GIF and HWP files cannot be masked.** Even with the Chrome extension, the original is uploaded as it is.\
+  Save Excel as CSV, DOC as DOCX, and HWP (the older Hancom Office format) as HWPX, and they can be masked.\
+  Pictures inside a document cannot be masked.
+- **For now Hahoe is made for Korean text.** Its screens are in Korean too.\
+  English, Japanese and other languages will be added.
 
-- **It does not promise to find all personal data.** Check the masked text yourself before you send it.
-- Text in pictures and scanned PDFs can be misread and so missed. GIF files, HWP files (the older format of Hancom Office) and pictures inside documents are not masked.
-- For now Hahoe finds Korean personal data only, and its screens are in Korean. Detection models and screens for English, Japanese and other languages are planned.
+## More
 
-## Documents
-
-- [User guide](docs/en/usage.md): the extension, the Windows program, the demo and the app, settings, and the mapping
-- [How it works](docs/en/how-it-works.md): what it finds, placeholders, and where the mapping is kept
-- [Evaluation](docs/en/evaluation.md): the data, how to read the numbers, and the weak spots left
-- [Development](docs/en/development.md), [adding rules](docs/en/rules.md), [training the detection model](docs/en/training.md)
-- [Security policy](docs/en/SECURITY.md), [roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
-- In Korean only: [privacy policy](https://timu-code.github.io/hahoe/privacy.html), [changelog](CHANGELOG.md)
-
-## Issues and contributing
-
-Report missed values, text masked by mistake and bugs as an [issue](https://github.com/Timu-code/hahoe/issues/new/choose). English is fine. **Please use made-up values of the same shape, never real personal data.**\
-Report security problems as the [security policy](docs/en/SECURITY.md) says, not in a public issue. To send code or rules, read [contributing](docs/en/CONTRIBUTING.md) first.
+- **To learn more:** [user guide](docs/en/usage.md), [evaluation](docs/en/evaluation.md), and in Korean only, [changelog](CHANGELOG.md), [roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc) and [privacy policy](https://timu-code.github.io/hahoe/privacy.html)
+- **If you find a problem:** report missed data and bugs as an [issue](https://github.com/Timu-code/hahoe/issues/new/choose), in English or Korean.\
+  Report security problems [in private](docs/en/SECURITY.md).
+- **To change something yourself:** [Contributing](docs/en/CONTRIBUTING.md), [Training the detection model](docs/en/training.md)
 
 ## License
 
-The code is under the [MIT](LICENSE) license. The licenses of the bundled detection model (Apache-2.0) and libraries are in the [NOTICE](NOTICE).\
-ChatGPT, Claude and Gemini are trademarks of their owners. Hahoe is a personal project and is not affiliated with these companies.
+The code is under the [MIT](LICENSE) license.\
+The licenses of the bundled detection model (Apache-2.0) and libraries are in the [NOTICE](NOTICE).\
+ChatGPT, Claude and Gemini are trademarks of their owners.\
+Hahoe is a personal project and is not affiliated with these companies.
