@@ -61,6 +61,7 @@ jobs:
         run: |
           npm run eval
           npm run eval -- v1
+          npm run eval -- v2
       - name: Compare evaluation results with the committed ones
         # The evaluation runs the model in the WASM runtime of the app (eval/runtime.ts), which gives the
         # same answers on every system. A difference is then a real change, and the scores in the
