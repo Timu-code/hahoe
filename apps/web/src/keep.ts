@@ -45,12 +45,12 @@ export function savedMapping(pack: LanguagePack): MaskSession {
 }
 
 /**
- * Saves the mapping while keeping is on. Otherwise, and for an empty mapping, removes what was saved. The numbers are
- * saved with it, as they also go past placeholders that a text held without a value.
+ * Saves the mapping while keeping is on, and otherwise removes what was saved. The numbers are saved with it, as they
+ * also go past placeholders that a text held without a value.
  */
 export function saveMapping(session: MaskSession): void {
   try {
-    if (keepOn() && session.size > 0) sessionStorage.setItem(MAPPING, JSON.stringify({ ...session.toMapping(), numbers: session.numbers }));
+    if (keepOn() && Object.keys(session.numbers).length) sessionStorage.setItem(MAPPING, JSON.stringify({ ...session.toMapping(), numbers: session.numbers }));
     else sessionStorage.removeItem(MAPPING);
   } catch {
     // Storage can be blocked; the mapping then lives in memory only

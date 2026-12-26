@@ -46,4 +46,9 @@ it('goes on after the numbers of the app before it was closed, also after one th
   saveMapping(session);
   expect(savedMapping(ko).entries).toEqual(session.entries);
   expect(savedMapping(ko).tagFor('홍길동', 'NAME')).toBe('[이름2]');
+  // Also when nothing was masked yet
+  const empty = new MaskSession(ko);
+  mask('[이름1]에 적어 주세요', [], empty);
+  saveMapping(empty);
+  expect(savedMapping(ko).tagFor('홍길동', 'NAME')).toBe('[이름2]');
 });
