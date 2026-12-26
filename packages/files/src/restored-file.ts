@@ -69,13 +69,16 @@ function restoredName(name: string, session: MaskSession): string {
 }
 
 /** A value that was masked in such a file is written that way already: ?a=1&amp;b=2 */
-const markup = (v: string) => escapeXml(v, true).replace(/&amp;(#\d+|#x[\da-fA-F]+|amp|lt|gt|quot|apos);/g, '&$1;');
+const markup = (written: RegExp) => (v: string) => escapeXml(v, true).replace(written, '&$1;');
+const html = markup(/&amp;(#\d+|#x[\da-f]+|[a-z]\w*);/gi);
+// XML knows only these five by name
+const xml = markup(/&amp;(#\d+|#x[\da-fA-F]+|amp|lt|gt|quot|apos);/g);
 
 /** How a value is written into text of each kind */
 const ESCAPES: Record<string, (value: string) => string> = {
-  html: markup,
-  htm: markup,
-  xml: markup,
+  html,
+  htm: html,
+  xml,
   json: (v) => JSON.stringify(v).slice(1, -1),
 };
 

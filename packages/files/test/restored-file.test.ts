@@ -162,6 +162,9 @@ describe('restoreFile on text files', () => {
     expect(decode(xml.bytes)).toBe('<p>&amp;copy; a&quot;b&quot;&quot;c</p>');
     const csv = await restoreFile({ name: 'a.csv', bytes: encode(`"${tag}",1`) }, session);
     expect(decode(csv.bytes)).toBe('\ufeff"&copy; a""b""""c",1');
+    // HTML does, so there the value was masked as it is written
+    const html = await restoreFile({ name: 'a.html', bytes: encode(`<p>${tag}</p>`) }, session);
+    expect(decode(html.bytes)).toBe('<p>&copy; a&quot;b&quot;&quot;c</p>');
   });
 
   it('quotes a CSV field when its value holds a comma, and keeps the other columns', async () => {
