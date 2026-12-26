@@ -42,7 +42,7 @@ export const WELCOME_IN_ENGLISH: Readonly<Record<string, string>> = {
     'They are kept on this device’s disk only when you turn on "Save on this device" in the side panel (not encrypted).',
   '읽지 못하는 파일은 그대로 올라갑니다': 'Files it cannot read are uploaded as they are',
   'DOCX, HWPX, PDF, 그림, 텍스트 파일은 가린 사본으로 바꿔 올리지만, HWP나 GIF 같은 다른 파일은 가리지 않습니다.':
-    'DOCX, HWPX, PDF, picture and text files are swapped for a masked copy, but other files, such as HWP or GIF, are not masked.',
+    'DOCX, PDF, picture, text and HWPX (Korea’s Hancom Office) files are swapped for a masked copy, but other files, such as GIF or the older HWP, are not masked.',
   '자세한 내용은': 'You can read more in the',
   개인정보처리방침: 'privacy policy',
   '에 있습니다.': '.',
