@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromSettingsFile, toSettingsFile } from '../src/lib/settings-file';
+import { fromSettingsFile, MAX_FILE_BYTES, toSettingsFile } from '../src/lib/settings-file';
 
 const known = { sites: ['chatgpt', 'claude', 'gemini'], types: ['NAME', 'PHONE', 'CUSTOM'] };
 
@@ -14,6 +14,11 @@ describe('settings file', () => {
       dictionary: '하회, 탈춤',
     };
     expect(fromSettingsFile(toSettingsFile(settings), known)).toEqual(settings);
+  });
+
+  it('may hold thousands of words', () => {
+    const file = toSettingsFile({ dictionary: Array.from({ length: 12_000 }, (_, i) => `거래처 ${i}`).join('\n') });
+    expect(new TextEncoder().encode(file).length).toBeLessThan(MAX_FILE_BYTES);
   });
 
   it('turns down a file that is not a Hahoe settings file', () => {
