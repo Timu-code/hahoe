@@ -7,7 +7,7 @@
  * title (탁 고객님).
  */
 import { escapeRe, type StandIn, type StandInFound, type StandInGiver } from '@hahoe/core';
-import { finalSound, type FinalSound } from './particles';
+import { finalSound, PARTICLES, type FinalSound } from './particles';
 
 /**
  * Each entry gets the next one, so people in one text can be told apart by surname. They are names few people have:
@@ -32,10 +32,11 @@ const TITLES = [
   '팀장', '실장', '본부장', '센터장', '지점장', '점장', '원장', '소장', '사장', '회장', '교수', '박사', '변호사', '의원', '매니저',
 ];
 
-/** What can follow a name and leave it a name. Several may follow each other: 도윤+님+에게+는 */
+/** What can follow a name and leave it a name. Several may follow each other: 도윤+님+에게+는, 도윤+이었+다 */
 const AFTER = [
-  '씨', '님', '이랑', '랑', '에게서', '에게', '한테서', '한테', '께서', '께', '으로', '로', '이라고', '라고', '이라는', '라는', '이라', '라',
-  '입니다', '이에요', '예요', '이고', '이며', '이나', '이다', '처럼', '보다', '부터', '까지', '마저', '조차', '밖에', '하고', '의', '이', '가', '은', '는', '을', '를', '과', '와', '도', '만', '아', '야', '에',
+  ...['씨', '님', '쌤', '네', '에게서', '에게', '한테서', '한테', '께서', '께', '이라고', '라고', '이라는', '라는', '입니다'],
+  ...['처럼', '보다', '부터', '까지', '마저', '조차', '밖에', '하고', '의', '도', '만', '아', '에'],
+  ...PARTICLES,
 ];
 
 const HANGUL_NAME = /^[가-힣]{2,4}$/u;
@@ -71,6 +72,8 @@ function namesFor(text: string, given: readonly StandIn[]): (original: string, n
   const realSurnames = new Set<string>();
   const usedSurnames = new Set<string>();
   const usedGivens = new Set<string>();
+  /** Given names written on their own. Shared with someone else, one could not be told apart. */
+  const alone = new Set<string>();
   const whole = new Set<string>();
   const add = (original: string, shown: string) => {
     const [real, fake] = [nameParts(original), nameParts(shown)];
@@ -78,6 +81,7 @@ function namesFor(text: string, given: readonly StandIn[]): (original: string, n
     realSurnames.add(real.surname);
     usedSurnames.add(fake.surname);
     usedGivens.add(fake.given);
+    if (!fake.surname) alone.add(fake.given);
     whole.add(fake.surname + fake.given);
   };
   for (const e of given) if (e.type === 'NAME') add(e.original, e.shown);
@@ -100,8 +104,8 @@ function namesFor(text: string, given: readonly StandIn[]): (original: string, n
     const surnames = from(SURNAMES, n).filter((s) => s !== surname && !realSurnames.has(s));
     const ordered = [...surnames.filter((s) => !usedSurnames.has(s)), ...surnames.filter((s) => usedSurnames.has(s))];
     // When every given name is used, one comes again under another surname. It is then only found as a whole.
-    for (const g of first ? [first, ...givens] : givens) {
-      for (const s of ordered) if (!whole.has(s + g) && (g === first || free(g)) && fits(s)) return s + g;
+    for (const g of [...(first ? [first] : []), ...givens.filter((g) => !alone.has(g) && free(g))]) {
+      for (const s of ordered) if (!whole.has(s + g) && fits(s)) return s + g;
     }
     if (!same) none.add(surname + sound);
     return null;

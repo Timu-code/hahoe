@@ -163,13 +163,20 @@ export class MaskSession {
     return entry;
   }
 
-  private show(e: Entry, shown: string): void {
-    e.shown = shown;
+  /** Gives a value its made-up one, or takes it away again */
+  show(e: Entry, shown: string | undefined): void {
+    if (shown) e.shown = shown;
+    else delete e.shown;
     this.finder = null;
   }
 
-  private tagOf(e: Entry): string {
-    return (this.standIns && e.shown) || `[${this.pack.label(e.type)}${e.n}]`;
+  placeholderOf(e: Entry): string {
+    return `[${this.pack.label(e.type)}${e.n}]`;
+  }
+
+  /** What is written for a value: its placeholder, or its made-up value while standIns is on */
+  tagOf(e: Entry): string {
+    return (this.standIns && e.shown) || this.placeholderOf(e);
   }
 
   /** Every type the pack or the mapping knows */
@@ -178,7 +185,7 @@ export class MaskSession {
   }
 
   /** The values that ever got a made-up one */
-  private get named(): StandIn[] {
+  get named(): (Entry & StandIn)[] {
     return this.list.filter((e): e is Entry & StandIn => !!e.shown);
   }
 
@@ -230,18 +237,23 @@ export class MaskSession {
   }
 
   /**
-   * What to write for a value: its placeholder, or its made-up value while standIns is on, which `give`
+   * The entry of a value, made if it has none, with a made-up value while standIns is on, which `give`
    * (standInsFor) makes for the text it goes into. A new placeholder skips the numbers in `taken` (label +
    * number, as placeholdersIn returns them) under any name of its type, so it never looks like one that is
    * already in the text, in whatever language that one was written.
    */
-  tagFor(original: string, type: string, taken: ReadonlySet<string> = new Set(), give = this.standInsFor(original)): string {
+  entryFor(original: string, type: string, taken: ReadonlySet<string> = new Set(), give = this.standInsFor(original)): Entry {
     const entry = this.byValue.get(`${type}\u0000${original}`) ?? this.number(original, type, taken);
     if (this.standIns && !entry.shown) {
       const shown = give?.(type, original, entry.n);
       if (shown) this.show(entry, shown);
     }
-    return this.tagOf(entry);
+    return entry;
+  }
+
+  /** What to write for a value (entryFor, tagOf) */
+  tagFor(original: string, type: string): string {
+    return this.tagOf(this.entryFor(original, type));
   }
 
   /**
@@ -337,15 +349,20 @@ export interface MaskOptions {
 /**
  * Replace each span with a placeholder. Numbers follow the order of appearance in the text and skip
  * placeholders the text already holds, so restoring cannot mix the two up.
+ *
+ * A made-up value is only written if restoring finds it again in each of its places. 수빈 in 수빈아빠 gets its
+ * placeholder, as 도윤아빠 is not taken for 도윤.
  */
 export function mask(text: string, spans: readonly Span[], session: MaskSession, options: MaskOptions = {}): MaskResult {
   const taken = placeholdersIn(text);
   session.goPast(text);
   const give = session.standInsFor(text);
+  /** Those that had a made-up value before, which an answer may still have */
+  const before = new Set<Entry>(session.named);
   const sorted = session.notOwn(text, spans).sort((a, b) => a.start - b.start);
-  let out = '';
   let pos = 0;
   const used: MaskedSpan[] = [];
+  const entries: Entry[] = [];
   for (const s of sorted) {
     if (s.start < pos) continue; // overlaps should already be resolved by mergeSpans
     let start = s.start;
@@ -354,12 +371,34 @@ export function mask(text: string, spans: readonly Span[], session: MaskSession,
       // All of the value staying visible would mask nothing: then it is masked whole
       if (keep > 0 && keep < s.end - s.start) start += keep;
     }
-    const tag = session.tagFor(text.slice(start, s.end), s.type, taken, give);
-    out += text.slice(pos, start) + tag;
+    const entry = session.entryFor(text.slice(start, s.end), s.type, taken, give);
+    entries.push(entry);
+    used.push({ ...s, start, tag: session.tagOf(entry) });
     pos = s.end;
-    used.push({ ...s, start, tag });
   }
-  return { masked: out + text.slice(pos), spans: used };
+  for (;;) {
+    let masked = '';
+    pos = 0;
+    const at = used.map((s) => {
+      masked += text.slice(pos, s.start) + s.tag;
+      pos = s.end;
+      return masked.length;
+    });
+    masked += text.slice(pos);
+    if (!session.standIns) return { masked, spans: used };
+    const found = new Map(session.standInsIn(masked).map((f) => [f.end, f]));
+    const lost = new Set(
+      entries.filter((e, i) => {
+        const f = found.get(at[i]!);
+        return used[i]!.tag === e.shown && !(f?.value === e.original && f.end - f.start === e.shown.length);
+      }),
+    );
+    if (!lost.size) return { masked, spans: used };
+    for (const e of lost) if (!before.has(e)) session.show(e, undefined);
+    entries.forEach((e, i) => {
+      if (lost.has(e)) used[i]!.tag = session.placeholderOf(e);
+    });
+  }
 }
 
 export interface RestoreResult {
