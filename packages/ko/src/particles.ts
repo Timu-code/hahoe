@@ -1,4 +1,4 @@
-import type { Replacement } from '@hahoe/core';
+import { asRead, type Replacement } from '@hahoe/core';
 
 /** Final sound of a word. none: no final consonant (받침), rieul: final ㄹ, other: any other final consonant */
 export type FinalSound = 'none' | 'rieul' | 'other';
@@ -25,8 +25,7 @@ function latinFinal(text: string): FinalSound {
 
 /** Final sound of a word, skipping trailing brackets and punctuation. null if unknown. */
 export function finalSound(value: string): FinalSound | null {
-  // Full-width digits as plain ones, and letters written in pieces as one
-  const word = value.normalize('NFKC');
+  const word = (asRead(value)?.text ?? value).normalize('NFC');
   if (DATE.test(word)) return 'rieul';
   for (let i = word.length - 1; i >= 0; i--) {
     const ch = word[i]!;

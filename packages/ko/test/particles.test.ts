@@ -81,6 +81,8 @@ describe('adjustFollowing', () => {
     ['김민수', '(이)고 연락처는', '고', 4],
     ['홍길동', '라면 좋겠다', '이라', 1],
     ['홍길동', '로부터 받은', '으로', 1],
+    ['홍길수™', '이 왔다', '가', 1],
+    ['1990\u201103\u201105', '는 생일', '은', 1],
   ])('%s + %s → %s', (word, following, want, length) => {
     expect(adjustFollowing(word, following)).toEqual({ text: want, length });
   });
