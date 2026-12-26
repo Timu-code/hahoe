@@ -84,8 +84,7 @@ npm run e2e -- --project=chrome --project=extension
 ```
 
 - Keep each pull request to one topic.
-- Changes that people can see get a line each under "다음 판" (next version) at the top of the [changelog](../../CHANGELOG.md).\
-  If there is no such heading, add one. If you do not write Korean, write the line in English in the pull request.
+- Leave the [changelog](CHANGELOG.md) out of the pull request. The maintainer writes it in each language after the merge.
 - When you change a Korean document, change its English version (`README.en.md`, `docs/en/`) too.
 - Write the title of the pull request and the commit messages in English, in the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format and in 72 characters or fewer.\
   The part in parentheses is the folder you changed. Example: `fix(extension): require Chrome 119`

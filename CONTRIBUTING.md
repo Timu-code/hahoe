@@ -82,7 +82,7 @@ npm run e2e -- --project=chrome --project=extension
 ```
 
 - 하나의 PR에는 한 가지 주제만 담는다.
-- 사용자에게 보이는 변경은 [변경 기록](CHANGELOG.md) 맨 위의 "다음 판"에 한 줄 더한다. 없으면 만든다.
+- [변경 기록](CHANGELOG.md)은 PR에 넣지 않는다. 병합한 뒤 저장소 관리자가 언어마다 쓴다.
 - 한국어 문서를 고치면 영어판(`README.en.md`, `docs/en/`)도 함께 고친다.
 - PR 제목과 커밋 메시지는 [Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 형식의 영어로, 72자 이하로 쓴다. 괄호에는 바꾼 폴더를 적는다.\
   예: `fix(extension): require Chrome 119`
