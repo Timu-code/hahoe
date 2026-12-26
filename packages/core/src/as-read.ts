@@ -1,5 +1,11 @@
 import type { Span } from './types';
 
+/** Not seen at all: zero-width spaces, soft hyphens, marks of direction, variation selectors. The model drops � too. */
+const UNSEEN = '[\\p{Cf}\\p{VS}\\ufffd]';
+
+/** Two words with only such a character between them (담당자\u200b홍길동). Read without it, they are one. */
+export const PARTED = new RegExp(`[\\p{L}\\p{N}]${UNSEEN}+[\\p{L}\\p{N}]`, 'u');
+
 /**
  * Characters that a reader does not see, or takes for a plainer one. A name with a zero-width space in it, or in the
  * loose letters a Mac writes in file names, looks like any other. But no rule matches it, and the model drops what it
@@ -7,8 +13,7 @@ import type { Span } from './types';
  */
 const LOOK_ALIKES = new RegExp(
   [
-    // Not seen at all: zero-width spaces, soft hyphens, marks of direction, variation selectors. The model drops � too.
-    '[\\p{Cf}\\p{VS}\\ufffd]',
+    UNSEEN,
     // Full-width letters, digits and marks: ０１０－１２３４
     '[\\uff01-\\uff5e]',
     // Hyphens, the en dash and the minus sign

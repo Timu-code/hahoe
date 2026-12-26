@@ -1,4 +1,4 @@
-import { asRead } from './as-read';
+import { asRead, PARTED } from './as-read';
 import { occurrences } from './occurrences';
 import type { Detector, Source, Span } from './types';
 
@@ -111,11 +111,12 @@ export async function detectAll(text: string, detectors: readonly Detector[]): P
   const read = asRead(text);
   if (!read) return find(text, detectors);
   const found = (await find(read.text, detectors)).map(read.back);
-  // What the user's words and the rules find in the text as it is stays masked too. A word may hold any character, a
-  // zero-width space may part two values, which are one without it, and a password may have a symbol in it.
-  const asIs = await find(text, detectors.filter((d) => d.source !== 'model'));
-  /** For each character, the end of the value that has it in the text as it is */
+  // What is found in the text as it is stays masked too. A word of the user may hold any character, a password a symbol,
+  // and a zero-width space may part two values. The model takes time, so it looks twice only where one parts two words:
+  // it finds no name that starts inside a word.
+  const asIs = await find(text, PARTED.test(text) ? detectors : detectors.filter((d) => d.source !== 'model'));
+  /** For each character, the end of the value that a rule or a word finds there in the text as it is */
   const ends = new Uint32Array(text.length);
-  for (const s of asIs) ends.fill(s.end, s.start, s.end);
+  for (const s of asIs) if (s.source !== 'model') ends.fill(s.end, s.start, s.end);
   return mergeSpans(text, asIs, found.filter((s) => s.source === 'user' || s.end > ends[s.start]!));
 }

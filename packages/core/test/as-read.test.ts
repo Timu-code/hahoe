@@ -67,6 +67,16 @@ describe('detectAll on characters a reader does not see', () => {
     expect(await found('kim@b.kr\u200blee@b.kr', rules)).toEqual(['kim@b.kr\u200blee', 'b.kr']);
   });
 
+  it('looks for a name inside a word and right after one, and asks the model twice only then', async () => {
+    let asked = 0;
+    // The model finds no name that starts inside a word
+    const model: Detector = { ...finds('(?<![가-힣])홍길동'), detect: (text) => (asked++, finds('(?<![가-힣])홍길동').detect(text)) };
+    expect(await found('담당자\u200b홍길동, 부서 홍\u200b길동', model)).toEqual(['홍길동', '홍\u200b길동']);
+    expect(asked).toBe(2);
+    expect(await found('📞홍길동\u200b, ０１０', model)).toEqual(['홍길동']);
+    expect(asked).toBe(3);
+  });
+
   it('masks what is found only in the text as it is, wherever it appears, and leaves a password whole', async () => {
     const label = createRuleDetector([{ id: 'label', type: 'NAME', pattern: '(?<=성명: )[가-힣]{3}(?![가-힣])' }]);
     // Read without the zero-width space, the first name goes on into the next word

@@ -69,6 +69,8 @@ async function detect(req: Extract<OffscreenRequest, { type: 'detect' }>): Promi
       name: 'hahoe-ko-pii-ner',
       source: 'model',
       detect: async (text) => {
+        // detectAll may look at a text twice, and a second look would stop the scan of the newer one
+        if (replaced) return [];
         const found = await ner.detect(text, req.channel);
         replaced = found === null;
         return found ?? [];

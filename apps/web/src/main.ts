@@ -316,9 +316,13 @@ async function runDetection() {
 async function findSpans(text: string): Promise<Span[]> {
   if (!text.trim()) return [];
   const base = [dictionaryDetector(), rules];
-  if (!model) return detectAll(text, modelState === 'loading' && text === EXAMPLE ? [...base, exampleNames] : base);
+  const ner = model;
+  if (!ner) return detectAll(text, modelState === 'loading' && text === EXAMPLE ? [...base, exampleNames] : base);
+  const id = runId;
+  // detectAll may look at a text twice, and a second look would stop the scan of a newer one
+  const fromModel: Detector = { ...ner, detect: async (t) => (id === runId ? ner.detect(t) : []) };
   try {
-    return await detectAll(text, [...base, model]);
+    return await detectAll(text, [...base, fromModel]);
   } catch (err) {
     console.error(err);
     modelStop?.abort();
