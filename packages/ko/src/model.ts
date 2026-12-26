@@ -12,6 +12,8 @@ export interface ModelDetectorOptions {
   modelId?: string;
   /** q8: onnx/model_quantized.onnx(14.7MB, uint8) */
   dtype?: 'q8' | 'int8' | 'uint8' | 'fp16' | 'fp32' | 'q4f16';
+  /** Left out, transformers.js decides (WASM in a browser). 'auto' is for a runtime given to it, as eval/runtime.ts does. */
+  device?: 'auto';
   /** Characters fed to the model at once */
   maxChars?: number;
   /** Entities scoring below this are dropped */
@@ -51,6 +53,7 @@ export async function createModelDetector(opts: ModelDetectorOptions = {}): Prom
   const tokenizer: any = await AutoTokenizer.from_pretrained(id, { progress_callback: opts.progress as any });
   const model: any = await AutoModelForTokenClassification.from_pretrained(id, {
     dtype: opts.dtype ?? 'q8',
+    device: opts.device,
     progress_callback: opts.progress as any,
   });
   const id2label: Record<string, string> = model.config.id2label;
