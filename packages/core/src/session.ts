@@ -6,7 +6,7 @@ export interface Entry {
   /** Number in the placeholder, counted per type from 1 */
   n: number;
   original: string;
-  /** The made-up value written for it, if it ever got one (탁도윤). Its placeholder still restores. */
+  /** The made-up value written for it, if it ever got one (탁도헌). Its placeholder still restores. */
   shown?: string;
 }
 
@@ -221,8 +221,8 @@ export class MaskSession {
   /**
    * The spans without this mapping's own made-up values, which are in a text masked before, such as a
    * draft of the AI or the chat box. They are not anyone's data, unless the user says so. A real person
-   * who has the very same name cannot be told apart, and is left as well. But a 도윤 is masked once the text or
-   * the mapping has a real 박도윤.
+   * who has the very same name cannot be told apart, and is left as well. But a 도헌 is masked once the text or
+   * the mapping has a real 박도헌.
    */
   notOwn<S extends Span>(text: string, spans: readonly S[]): S[] {
     const own = this.standInsIn(text);
@@ -351,7 +351,7 @@ export interface MaskOptions {
  * placeholders the text already holds, so restoring cannot mix the two up.
  *
  * A made-up value is only written if restoring finds it again in each of its places. 수빈 in 수빈아빠 gets its
- * placeholder, as 도윤아빠 is not taken for 도윤.
+ * placeholder, as 도헌아빠 is not taken for 도헌.
  */
 export function mask(text: string, spans: readonly Span[], session: MaskSession, options: MaskOptions = {}): MaskResult {
   const taken = placeholdersIn(text);
