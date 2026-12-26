@@ -172,6 +172,11 @@ export class MaskSession {
     return (this.standIns && e.shown) || `[${this.pack.label(e.type)}${e.n}]`;
   }
 
+  /** Every type the pack or the mapping knows */
+  private get types(): Set<string> {
+    return new Set([...(this.pack.types ?? []), ...this.list.map((e) => e.type)]);
+  }
+
   /** The values that ever got a made-up one */
   private get named(): StandIn[] {
     return this.list.filter((e): e is Entry & StandIn => !!e.shown);
@@ -188,14 +193,14 @@ export class MaskSession {
 
   /**
    * Finds placeholders by every name of every type, also in the forms an AI rewrites them to (restorations).
-   * In any case: an AI may write [Name1] for [NAME1].
+   * In any case: an AI may write [Name1] for [NAME1]. A backslash in front belongs to it only if the closing
+   * bracket has one too, as Markdown writes them. Otherwise it is of the text: C:\Users\[이름1]
    */
   get placeholders(): RegExp {
     if (!this.pattern) {
-      const types = new Set([...(this.pack.types ?? []), ...this.list.map((e) => e.type)]);
-      const labels = [...new Set([...types].flatMap((t) => this.labelsOf(t)))].sort((a, b) => b.length - a.length);
+      const labels = [...new Set([...this.types].flatMap((t) => this.labelsOf(t)))].sort((a, b) => b.length - a.length);
       const names = labels.length ? labels.map(escapeRe).join('|') : '(?!)';
-      this.pattern = new RegExp(`\\\\?[\\[［【]\\s*(${names})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'giu');
+      this.pattern = new RegExp(`(?:\\\\(?=[^\\\\\\]］】]*\\\\[\\]］】]))?[\\[［【]\\s*(${names})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'giu');
     }
     return this.pattern;
   }
@@ -237,6 +242,22 @@ export class MaskSession {
       if (shown) this.show(entry, shown);
     }
     return this.tagOf(entry);
+  }
+
+  /**
+   * New placeholders also go on after those in a text that this mapping does not have, up to 1000 further: typed by the
+   * user, or of an earlier mapping. A later value with the same number would come back in their place.
+   */
+  goPast(text: string): void {
+    const others = [...text.matchAll(this.placeholders)].filter((m) => !this.lookup(m[1]!, Number(m[2])));
+    if (!others.length) return;
+    for (const type of this.types) {
+      const names = new Set(this.labelsOf(type).map((l) => l.toLowerCase()));
+      const now = this.counters.get(type) ?? 0;
+      const numbers = others.filter((m) => names.has(m[1]!.toLowerCase())).map((m) => Number(m[2]));
+      const last = numbers.reduce((a, n) => (n > a && n <= now + 1000 ? n : a), now);
+      if (last > now) this.counters.set(type, last);
+    }
   }
 
   private number(original: string, type: string, taken: ReadonlySet<string>): Entry {
@@ -319,6 +340,7 @@ export interface MaskOptions {
  */
 export function mask(text: string, spans: readonly Span[], session: MaskSession, options: MaskOptions = {}): MaskResult {
   const taken = placeholdersIn(text);
+  session.goPast(text);
   const give = session.standInsFor(text);
   const sorted = session.notOwn(text, spans).sort((a, b) => a.start - b.start);
   let out = '';
