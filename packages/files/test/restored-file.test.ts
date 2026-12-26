@@ -153,6 +153,17 @@ describe('restoreFile on text files', () => {
     expect(JSON.parse(decode(json.bytes))).toEqual({ name: 'A&B "회사"' });
   });
 
+  it('escapes what only looks escaped', async () => {
+    const session = new MaskSession(ko);
+    mask('&copy; a"b""c', [{ start: 0, end: 13, type: 'CUSTOM', source: 'user', score: 1 }], session);
+    const tag = session.entries[0]!.tag;
+    // XML does not know &copy;
+    const xml = await restoreFile({ name: 'a.xml', bytes: encode(`<p>${tag}</p>`) }, session);
+    expect(decode(xml.bytes)).toBe('<p>&amp;copy; a&quot;b&quot;&quot;c</p>');
+    const csv = await restoreFile({ name: 'a.csv', bytes: encode(`"${tag}",1`) }, session);
+    expect(decode(csv.bytes)).toBe('\ufeff"&copy; a""b""""c",1');
+  });
+
   it('quotes a CSV field when its value holds a comma, and keeps the other columns', async () => {
     const csv = '이름,주소,메모\r\n[이름1],[주소1],"말하길 ""[이름1]"""\r\n[이름1]님,"[전화1]",끝';
     const { text, restored } = await restoreText('명단.csv', csv);

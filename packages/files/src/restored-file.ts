@@ -68,8 +68,8 @@ function restoredName(name: string, session: MaskSession): string {
   return `${restore(base.replace(/ \((?:가림|masked)\)$/, ''), session).text} (${FILES.restored})${extension}`;
 }
 
-/** One that was masked in such a file is written that way already: ?a=1&amp;b=2 */
-const markup = (v: string) => escapeXml(v, true).replace(/&amp;(#\w+|[a-z]\w*);/gi, '&$1;');
+/** A value that was masked in such a file is written that way already: ?a=1&amp;b=2 */
+const markup = (v: string) => escapeXml(v, true).replace(/&amp;(#\d+|#x[\da-fA-F]+|amp|lt|gt|quot|apos);/g, '&$1;');
 
 /** How a value is written into text of each kind */
 const ESCAPES: Record<string, (value: string) => string> = {
@@ -89,8 +89,8 @@ function restoreText(bytes: Uint8Array<ArrayBuffer>, extension: string, session:
   return { bytes: encodeLike(bytes, r.text, delimited), restored: r.restored, unknown: [...new Set(r.unknown)] };
 }
 
-/** A quote in a quoted field is written twice, as it already is in a value that was masked in such a file */
-const inQuotes = (v: string) => v.replace(/""?/g, '""');
+/** A quote in a quoted field is written twice, unless all of them are: the value was masked in such a file */
+const inQuotes = (v: string) => (/(?<!")(?:"")*"(?!")/.test(v) ? v.replaceAll('"', '""') : v);
 
 /**
  * A CSV or TSV file, restored field by field. A value with a delimiter, quote or line break in it gets
