@@ -9,16 +9,24 @@ const DIGIT: Record<string, FinalSound> = {
   '5': 'none', '6': 'other', '7': 'rieul', '8': 'rieul', '9': 'none',
 };
 
-/** Guess from the last Latin letter. e.g. .com (컴) → final consonant, Mike (마이크) → none */
-function latinFinal(lastLetter: string): FinalSound {
-  const c = lastLetter.toLowerCase();
-  if (c === 'l') return 'rieul';
-  if ('mnkptbg'.includes(c)) return 'other';
-  return 'none';
+/** A date in digits is read with 일 at its end: 1990.03.05 (오일) */
+const DATE = /^(?:19|20)?\d\d([.\-/]) ?(?:0?[1-9]|1[0-2])\1 ?(?:0?[1-9]|[12]\d|3[01])\.?$/;
+
+/** Guess from the last letters of a word in Latin letters, as it is written in Hangul: Jack (잭), Mark (마크), Jane (제인) */
+function latinFinal(text: string): FinalSound {
+  const word = /[a-z]+$/i.exec(text)![0];
+  // Read letter by letter: LG (엘지), HR (에이치알), .kr (케이알)
+  if (/^[A-Z]{2,3}$/.test(word) || !/[aeiouy]/i.test(word) || /\.[a-z]{2}$/.test(text)) {
+    return /[lr]$/i.test(word) ? 'rieul' : /[mn]$/i.test(word) ? 'other' : 'none';
+  }
+  if (/le?$/i.test(word)) return 'rieul';
+  return /(?:[mn][eh]?|ng|mb|ck|[aeiouy][bckpt]|([bckpt])\1|park)$/i.test(word) ? 'other' : 'none';
 }
 
 /** Final sound of a word, skipping trailing brackets and punctuation. null if unknown. */
-export function finalSound(word: string): FinalSound | null {
+export function finalSound(value: string): FinalSound | null {
+  if (DATE.test(value)) return 'rieul';
+  const word = value.normalize('NFC');
   for (let i = word.length - 1; i >= 0; i--) {
     const ch = word[i]!;
     const code = ch.charCodeAt(0);
@@ -27,7 +35,7 @@ export function finalSound(word: string): FinalSound | null {
       return jong === 0 ? 'none' : jong === 8 ? 'rieul' : 'other';
     }
     if (ch >= '0' && ch <= '9') return DIGIT[ch]!;
-    if (/[A-Za-z]/.test(ch)) return latinFinal(ch);
+    if (/[A-Za-z]/.test(ch)) return latinFinal(word.slice(0, i + 1));
   }
   return null;
 }
@@ -43,7 +51,8 @@ interface Pair {
   rieulTakesWithout?: boolean;
   /**
    * The copula 이 may stay after a vowel (김철수이고 and 김철수고 are both fine), so the long form is
-   * left as it is there. After a final consonant it cannot drop (홍길동고 is wrong).
+   * left as it is there. After a final consonant it cannot drop (홍길동고 is wrong). 이나 may be the copula too
+   * (신청인은 김철수이나 연락처가 없다), where 김철수나 would mean 'or'.
    */
   keepLongAfterVowel?: boolean;
   /** The short form has another meaning (야 also calls someone: 길동아), so only the long form is fixed */
@@ -70,12 +79,15 @@ const PAIRS: readonly Pair[] = [
   { withFinal: '이다', withoutFinal: '다', needsBoundary: true, keepLongAfterVowel: true },
   { withFinal: '이란', withoutFinal: '란', needsBoundary: true },
   { withFinal: '이야', withoutFinal: '야', needsBoundary: true, fixLongOnly: true },
-  { withFinal: '이나', withoutFinal: '나', needsBoundary: true },
+  { withFinal: '이나', withoutFinal: '나', needsBoundary: true, keepLongAfterVowel: true },
   { withFinal: '은', withoutFinal: '는', needsBoundary: true },
   { withFinal: '이', withoutFinal: '가', needsBoundary: true },
   { withFinal: '을', withoutFinal: '를', needsBoundary: true },
   { withFinal: '과', withoutFinal: '와', needsBoundary: true },
 ];
+
+/** Every form of these particles */
+export const PARTICLES: readonly string[] = PAIRS.flatMap((p) => [p.withFinal, p.withoutFinal]);
 
 /**
  * Words that start like a particle but are not one: [이름1]로그인. Left out are 라면 and 로마, which can be one
