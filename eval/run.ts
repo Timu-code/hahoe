@@ -6,6 +6,7 @@
  * Writes eval/results/<set>.md and .json. Get the model files with npm run fetch-model.
  * Scoring is described in score.ts. KDPII, a public dataset, has its own script (kdpii.ts).
  */
+import './runtime';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { env } from '@huggingface/transformers';
@@ -72,7 +73,7 @@ function keysCut(r: ModeResult): ModeResult {
 }
 
 const rules = createKoRuleDetector();
-const model = await createModelDetector({ modelId });
+const model = await createModelDetector({ modelId, device: 'auto' });
 const results = [
   await runMode('규칙만', evalDocs, [rules]),
   await runMode('모델만', evalDocs, [model]),

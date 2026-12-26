@@ -323,13 +323,6 @@
       },
       {
         "doc": "curl-request",
-        "type": "NAME",
-        "value": "Bearer",
-        "start": 104,
-        "end": 110
-      },
-      {
-        "doc": "curl-request",
         "type": "GENERIC_ID",
         "value": "TS-2024-BLK",
         "start": 290,
@@ -577,13 +570,6 @@
         "value": "https://…",
         "start": 40,
         "end": 80
-      },
-      {
-        "doc": "curl-request",
-        "type": "NAME",
-        "value": "Bearer",
-        "start": 104,
-        "end": 110
       },
       {
         "doc": "curl-request",
