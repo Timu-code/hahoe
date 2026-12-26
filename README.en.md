@@ -70,7 +70,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## More
 
-- **To learn more:** [user guide](docs/en/usage.md), [evaluation](docs/en/evaluation.md), and in Korean only, [changelog](CHANGELOG.md), [roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc) and [privacy policy](https://timu-code.github.io/hahoe/privacy.html)
+- **To learn more:** [user guide](docs/en/usage.md), [evaluation](docs/en/evaluation.md), [changelog](docs/en/CHANGELOG.md), and in Korean only, [roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc) and [privacy policy](https://timu-code.github.io/hahoe/privacy.html)
 - **If you find a problem:** report missed data and bugs as an [issue](https://github.com/Timu-code/hahoe/issues/new/choose), in English or Korean.\
   Report security problems [in private](docs/en/SECURITY.md).
 - **To change something yourself:** [Contributing](docs/en/CONTRIBUTING.md), [Training the detection model](docs/en/training.md)

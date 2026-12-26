@@ -1,5 +1,7 @@
 # 변경 기록
 
+한국어 · [English](docs/en/CHANGELOG.md)
+
 판마다 바뀐 것을 한 줄에 하나씩 적는다. 자세한 내용과 평가 숫자는 판마다 이어 둔 릴리스 노트에 있다.
 
 ## [0.7.1](https://github.com/Timu-code/hahoe/releases/tag/v0.7.1) (2026-12-26)
