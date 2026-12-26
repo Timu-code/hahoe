@@ -1,3 +1,4 @@
+import { asRead } from './as-read';
 import { occurrences } from './occurrences';
 import type { Detector, Source, Span } from './types';
 
@@ -15,8 +16,9 @@ const HOLDS = /[\p{L}\p{N}]/u;
  * A stronger find may cover only a part of a longer value, as a word always masked in an address. What is left of
  * that value stays masked, in pieces. But two finds of one source, or of one type, are two readings of the same
  * value: the weaker one goes whole. The words of the user are no reading, so they never take a value away.
+ * `settled` spans, which do not overlap, stay as they are, and the others add only what those leave of them.
  */
-export function mergeSpans(text: string, spans: readonly Span[]): Span[] {
+export function mergeSpans(text: string, spans: readonly Span[], settled: readonly Span[] = []): Span[] {
   const sorted = spans
     .filter((s) => s.end > s.start)
     .sort(
@@ -26,12 +28,13 @@ export function mergeSpans(text: string, spans: readonly Span[]): Span[] {
         b.end - b.start - (a.end - a.start) ||
         a.start - b.start,
     );
-  const kept: Span[] = [];
+  const kept: Span[] = [...settled];
   /** For each character, the place in `kept` of the span that covers it, counted from 1 */
   const covered = new Uint32Array(text.length);
+  kept.forEach((s, i) => covered.fill(i + 1, s.start, s.end));
   for (const s of sorted) {
     const under = covered.slice(s.start, s.end);
-    const over = [...new Set(under)].filter(Boolean).map((i) => kept[i - 1]!);
+    const over = [...new Set(under)].filter((i) => i > settled.length).map((i) => kept[i - 1]!);
     if (over.some((k) => k.source !== 'user' && (k.source === s.source || k.type === s.type))) continue;
     for (let i = 0; i < under.length; ) {
       const from = under.indexOf(0, i);
@@ -91,11 +94,25 @@ export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
   return [...spans, ...copies].sort((a, b) => a.start - b.start);
 }
 
-/** Run every detector, resolve overlaps, then mask each found value everywhere it appears. */
-export async function detectAll(text: string, detectors: readonly Detector[]): Promise<Span[]> {
+async function find(text: string, detectors: readonly Detector[]): Promise<Span[]> {
   const all = (await Promise.all(detectors.map((d) => d.detect(text)))).flat();
   const words = all.filter((s) => s.source === 'user');
   // The user's words are found everywhere already. They come last, so that a value they cut is still copied whole.
   const found = spreadSpans(text, mergeSpans(text, all.filter((s) => s.source !== 'user')));
   return words.length ? mergeSpans(text, [...words, ...found]) : found;
+}
+
+/**
+ * Run every detector, resolve overlaps, then mask each found value everywhere it appears. The detectors get the text as
+ * a reader takes it (as-read.ts), and the spans are those of the text as it is.
+ */
+export async function detectAll(text: string, detectors: readonly Detector[]): Promise<Span[]> {
+  const read = asRead(text);
+  if (!read) return find(text, detectors);
+  const found = (await find(read.text, detectors)).map(read.back);
+  // What the user's words and the rules find in the text as it is comes on top. A word may hold any character, and a
+  // zero-width space may part two values, which are one without it.
+  const asIs = (await Promise.all(detectors.filter((d) => d.source !== 'model').map((d) => d.detect(text)))).flat();
+  const [words, rules] = [asIs.filter((s) => s.source === 'user'), asIs.filter((s) => s.source !== 'user')];
+  return mergeSpans(text, mergeSpans(text, rules), mergeSpans(text, [...words, ...found]));
 }

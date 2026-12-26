@@ -71,6 +71,13 @@ test('masks a paste into a plain text box', async ({ page }) => {
   expect(await seen(page)).toEqual([]);
 });
 
+test('masks values that hold characters a reader does not see', async ({ page }) => {
+  await page.goto(SITES[0]!.home);
+  // A zero-width space, the loose letters of a Mac file name and an emoji right before a name
+  await paste(page, '#plain', `최\u200b수빈 고객님과 ${'홍길동'.normalize('NFD')} 고객님, 📞이서연 고객님의 번호는 010-12\u200b34-5678입니다.`);
+  await expect(page.locator('#plain')).toHaveValue('[이름1] 고객님과 [이름2] 고객님, 📞[이름3] 고객님의 번호는 [전화1]입니다.');
+});
+
 test('masks a paste into a box inside a web component', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   // At window level the paste looks like it happened on the component, not the box inside it
