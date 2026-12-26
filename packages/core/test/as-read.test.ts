@@ -67,6 +67,17 @@ describe('detectAll on characters a reader does not see', () => {
     expect(await found('kim@b.kr\u200blee@b.kr', rules)).toEqual(['kim@b.kr\u200blee', 'b.kr']);
   });
 
+  it('masks what is found only in the text as it is, wherever it appears, and leaves a password whole', async () => {
+    const label = createRuleDetector([{ id: 'label', type: 'NAME', pattern: '(?<=성명: )[가-힣]{3}(?![가-힣])' }]);
+    // Read without the zero-width space, the first name goes on into the next word
+    expect(await found('성명: 홍길동\u200b입니다. 홍길동', label)).toEqual(['홍길동', '홍길동']);
+    const rules = createRuleDetector([
+      { id: 'secret', type: 'SECRET', pattern: '(?<=pw: )\\S+' },
+      { id: 'phone', type: 'PHONE', pattern: '(?<!\\d)010-\\d{4}-\\d{4}(?!\\d)' },
+    ]);
+    expect(await found('pw: 𠮷📞010-1234-5678', rules)).toEqual(['𠮷📞010-1234-5678']);
+  });
+
   it('finds the words of the user in either form', async () => {
     const words = createDictionaryDetector([{ text: '★하회★' }, { text: '비밀' }]);
     expect(await found('이번 ★하회★ 행사의 비\u200b밀', words)).toEqual(['★하회★', '비\u200b밀']);

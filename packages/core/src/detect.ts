@@ -7,8 +7,8 @@ const PRIORITY: Record<Source, number> = { user: 3, rule: 2, model: 1 };
 /** Above this many values × characters, one pass over the text beats one search per value */
 const ONE_PASS = 10_000_000;
 
-/** What can hold a value, so not the spaces and marks at the edge of what is left of one */
-const HOLDS = /[\p{L}\p{N}]/u;
+/** From the first letter or digit to the last, so what is left of a value without the spaces and marks at its edges */
+const HELD = /[\p{L}\p{N}](?:.*[\p{L}\p{N}])?/su;
 
 /**
  * Keep one span wherever spans overlap.
@@ -43,9 +43,10 @@ export function mergeSpans(text: string, spans: readonly Span[], settled: readon
       while (i < under.length && under[i] === 0) i++;
       let [start, end] = [s.start + from, s.start + i];
       if (end - start < s.end - s.start) {
-        while (start < end && !HOLDS.test(text[start]!)) start++;
-        while (start < end && !HOLDS.test(text[end - 1]!)) end--;
-        if (start === end) continue;
+        const held = HELD.exec(text.slice(start, end));
+        if (!held) continue;
+        start += held.index;
+        end = start + held[0].length;
       }
       kept.push({ ...s, start, end });
       covered.fill(kept.length, start, end);
@@ -110,9 +111,11 @@ export async function detectAll(text: string, detectors: readonly Detector[]): P
   const read = asRead(text);
   if (!read) return find(text, detectors);
   const found = (await find(read.text, detectors)).map(read.back);
-  // What the user's words and the rules find in the text as it is comes on top. A word may hold any character, and a
-  // zero-width space may part two values, which are one without it.
-  const asIs = (await Promise.all(detectors.filter((d) => d.source !== 'model').map((d) => d.detect(text)))).flat();
-  const [words, rules] = [asIs.filter((s) => s.source === 'user'), asIs.filter((s) => s.source !== 'user')];
-  return mergeSpans(text, mergeSpans(text, rules), mergeSpans(text, [...words, ...found]));
+  // What the user's words and the rules find in the text as it is stays masked too. A word may hold any character, a
+  // zero-width space may part two values, which are one without it, and a password may have a symbol in it.
+  const asIs = await find(text, detectors.filter((d) => d.source !== 'model'));
+  /** For each character, the end of the value that has it in the text as it is */
+  const ends = new Uint32Array(text.length);
+  for (const s of asIs) ends.fill(s.end, s.start, s.end);
+  return mergeSpans(text, asIs, found.filter((s) => s.source === 'user' || s.end > ends[s.start]!));
 }

@@ -1,4 +1,4 @@
-import { createDictionaryDetector, detectAll, escapeRe, lockMapping, mask, MaskSession, restore, unlockMapping, type Span } from '@hahoe/core';
+import { createDictionaryDetector, detectAll, escapeRe, lockMapping, mask, MaskSession, mergeSpans, restore, spreadSpans, unlockMapping, type Span } from '@hahoe/core';
 import { describe, expect, it } from 'vitest';
 import { adjustFollowing, createKoRuleDetector, DEFAULT_TYPES, ko, koInEnglish } from '../src/index';
 import { build, madeParts, random } from './made-texts';
@@ -20,7 +20,9 @@ const MODES: [string, Mode][] = [
   ['made-up values for what the rules find, in part', { standIns: true, partial: true, found: 'rules' }],
 ];
 
-const detectors = [createDictionaryDetector(['하회전자', '하회', '수빈', '비밀 [과제] 1'].map((text) => ({ text }))), createKoRuleDetector()];
+const words = createDictionaryDetector(['하회전자', '하회', '수빈', '비밀 [과제] 1'].map((text) => ({ text })));
+const rules = createKoRuleDetector();
+const detectors = [words, rules];
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const PASSWORD = 'made-up password';
 
@@ -70,6 +72,18 @@ describe('round trip', () => {
     }
     // The texts must hold something to mask, or this would say nothing
     expect(values).toBeGreaterThan(200);
+  });
+
+  it('masks all that the rules and the words of the user find in the text as it is written', async () => {
+    for (let seed = 1; seed <= 1000; seed++) {
+      const { text } = build(madeParts(random(seed)));
+      // Without the text as a reader takes it, which detectAll looks through as well
+      const asIs = mergeSpans(text, [...(await words.detect(text)), ...spreadSpans(text, mergeSpans(text, await rules.detect(text)))]);
+      const covered = new Uint8Array(text.length);
+      for (const s of await detectAll(text, detectors)) covered.fill(1, s.start, s.end);
+      const left = asIs.flatMap((s) => [...text.slice(s.start, s.end).matchAll(/[\p{L}\p{N}]/gu)].filter((m) => !covered[s.start + m.index]));
+      expect(left.map((m) => m[0]).join(''), `seed ${seed}`).toBe('');
+    }
   });
 
   it('changes nothing but the particle after a value, wherever the value is', () => {

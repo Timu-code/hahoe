@@ -54,7 +54,7 @@ export const PIECES = {
   lines: [
     '- {NAME}: {PHONE}', '• {NAME} ({EMAIL})', '1) {NAME}', '| {NAME} | {PHONE} | {ADDRESS} |', '{NAME}\t{PHONE}\t{EMAIL}', '{NAME}  {PHONE}    {ACCOUNT_NUMBER}',
     '{NAME},{PHONE},"{ADDRESS}",{EMAIL}', '"{NAME}","{PHONE}",,1', '{"name": "{NAME}", "phone": "{PHONE}", "tags": [1, "{CUSTOM}"]}', "const owner = '{NAME}'; // {NAME}(이) 고침",
-    'login ok user={USER_ID} ip={IP_ADDRESS}', '> **{NAME}** 님: `{SECRET}`', '# {NAME}(과) {NAME}', '/home/{NAME}/문서/{CUSTOM}.txt', '<td>{NAME}</td><td>{PHONE}</td>', '***', '',
+    'login ok user={USER_ID} ip={IP_ADDRESS}', 'redis://:{SECRET}📞{PHONE}@example.com', '성명: {NAME}\u200b입니다. {NAME}', '> **{NAME}** 님: `{SECRET}`', '# {NAME}(과) {NAME}', '/home/{NAME}/문서/{CUSTOM}.txt', '<td>{NAME}</td><td>{PHONE}</td>', '***', '',
   ],
   /** Right next to a value: marks, emoji and others outside the BMP, combining and zero-width characters, full-width digits */
   around: [
