@@ -252,6 +252,9 @@ describe('stand-ins', () => {
     for (const odd of [entry(1, '서울 마포구', '김도윤', 'ADDRESS'), entry(1, '홍길동', '.*'), entry(1, '홍길동', '김')]) {
       expect(restore('김도윤 씨와 김 부장', MaskSession.fromMapping(ko, mapping(odd))).restored).toBe(0);
     }
+    const same = MaskSession.fromMapping(ko, mapping(entry(1, '홍길동', '[이름1]')));
+    same.standIns = true;
+    expect(mask('홍길동', [{ start: 0, end: 3, type: 'NAME', source: 'model', score: 1 }], same).masked).toBe('[이름1]');
   });
 
   it('leaves everyday words before and around titles and particles', () => {

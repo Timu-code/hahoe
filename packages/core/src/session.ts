@@ -389,8 +389,9 @@ export function mask(text: string, spans: readonly Span[], session: MaskSession,
     const found = new Map(session.standInsIn(masked).map((f) => [f.end, f]));
     const lost = new Set(
       entries.filter((e, i) => {
+        const { tag } = used[i]!;
         const f = found.get(at[i]!);
-        return used[i]!.tag === e.shown && !(f?.value === e.original && f.end - f.start === e.shown.length);
+        return tag !== session.placeholderOf(e) && !(f?.value === e.original && f.end - f.start === tag.length);
       }),
     );
     if (!lost.size) return { masked, spans: used };
