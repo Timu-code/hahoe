@@ -6,7 +6,7 @@ export interface Entry {
   /** Number in the placeholder, counted per type from 1 */
   n: number;
   original: string;
-  /** The made-up value written for it, if it ever got one (김도윤). Its placeholder still restores. */
+  /** The made-up value written for it, if it ever got one (탁도윤). Its placeholder still restores. */
   shown?: string;
 }
 
@@ -209,11 +209,19 @@ export class MaskSession {
   /**
    * The spans without this mapping's own made-up values, which are in a text masked before, such as a
    * draft of the AI or the chat box. They are not anyone's data, unless the user says so. A real person
-   * who has the very same name cannot be told apart, and is left as well.
+   * who has the very same name cannot be told apart, and is left as well. But a 도윤 is masked once the text or
+   * the mapping has a real 박도윤.
    */
   notOwn<S extends Span>(text: string, spans: readonly S[]): S[] {
     const own = this.standInsIn(text);
-    return spans.filter((s) => s.source === 'user' || !own.some((o) => o.start <= s.start && s.end <= o.end));
+    const made = new Set(spans.filter((s) => s.source !== 'user' && own.some((o) => o.start <= s.start && s.end <= o.end)));
+    if (!made.size) return [...spans];
+    const valueOf = (s: S) => text.slice(s.start, s.end);
+    /** The real values of each type, one on a line */
+    const real = new Map<string, string>();
+    const others = spans.filter((s) => !made.has(s)).map((s) => ({ type: s.type, original: valueOf(s) }));
+    for (const { type, original } of [...this.list, ...others]) real.set(type, `${real.get(type) ?? ''}\n${original}`);
+    return spans.filter((s) => !made.has(s) || real.get(s.type)?.includes(valueOf(s)));
   }
 
   /**

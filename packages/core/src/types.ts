@@ -24,7 +24,7 @@ export interface Replacement {
   text: string;
 }
 
-/** A value of the mapping and the made-up one written for it (김도윤 for 홍길동) */
+/** A value of the mapping and the made-up one written for it (탁도윤 for 홍길동) */
 export interface StandIn {
   type: string;
   original: string;
