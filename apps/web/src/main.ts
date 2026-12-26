@@ -174,7 +174,7 @@ let picked = '';
 let sent = false;
 
 /** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
-let committed = desktop ? new MaskSession(PACK, savedNumbers()) : MaskSession.fromMapping(PACK, savedMapping());
+let committed = desktop ? new MaskSession(PACK, savedNumbers()) : savedMapping(PACK);
 /** Mapping behind the masked text on screen: the fixed one and what this text adds */
 let pending = committed.clone();
 /** The buttons that save the mapping to a file and take it back */
@@ -700,7 +700,7 @@ function setCommitted(session: MaskSession) {
   session.standIns = standInsBox.checked;
   committed = session;
   if (desktop) keepNumbers(session.numbers);
-  else saveMapping(session.toMapping());
+  else saveMapping(session);
 }
 
 /** Fixes the mapping behind the masked text once it goes to the AI */
@@ -1489,7 +1489,7 @@ mappingFile = setUpMappingFile({
 // Only the installed app offers to keep the mapping; a browser tab keeps it in memory only
 els.keepWrap.hidden = !installed();
 els.keep.checked = keepOn();
-els.keep.addEventListener('change', () => setKeep(els.keep.checked, committed.toMapping()));
+els.keep.addEventListener('change', () => setKeep(els.keep.checked, committed));
 els.resetConfirm.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeResetConfirm();
 });

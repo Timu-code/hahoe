@@ -4,7 +4,7 @@
  * again; either way the mapping in memory is gone. sessionStorage lasts until the app window closes,
  * but the browser writes it to disk, so it stays off until asked for (SECURITY.md).
  */
-import type { Mapping } from '@hahoe/core';
+import { MaskSession, type LanguagePack } from '@hahoe/core';
 
 const SETTING = 'hahoe-keep-mapping';
 const MAPPING = 'hahoe-mapping';
@@ -24,30 +24,33 @@ export function keepOn(): boolean {
 }
 
 /** Turns keeping on or off, and saves or removes the mapping to match */
-export function setKeep(on: boolean, mapping: Mapping): void {
+export function setKeep(on: boolean, session: MaskSession): void {
   try {
     if (on) localStorage.setItem(SETTING, 'on');
     else localStorage.removeItem(SETTING);
   } catch {
     // Storage can be blocked; then nothing is kept
   }
-  saveMapping(mapping);
+  saveMapping(session);
 }
 
-/** The kept mapping as stored, for MaskSession.fromMapping, or nothing while keeping is off */
-export function savedMapping(): unknown {
-  if (!keepOn()) return null;
+/** The kept mapping, or an empty one while keeping is off */
+export function savedMapping(pack: LanguagePack): MaskSession {
   try {
-    return JSON.parse(sessionStorage.getItem(MAPPING) ?? 'null');
+    const saved = keepOn() ? JSON.parse(sessionStorage.getItem(MAPPING) ?? 'null') : null;
+    return MaskSession.fromMapping(pack, saved, saved?.numbers);
   } catch {
-    return null;
+    return new MaskSession(pack);
   }
 }
 
-/** Saves the mapping while keeping is on. Otherwise, and for an empty mapping, removes what was saved. */
-export function saveMapping(mapping: Mapping): void {
+/**
+ * Saves the mapping while keeping is on. Otherwise, and for an empty mapping, removes what was saved. The numbers are
+ * saved with it, as they also go past placeholders that a text held without a value.
+ */
+export function saveMapping(session: MaskSession): void {
   try {
-    if (keepOn() && mapping.entries.length > 0) sessionStorage.setItem(MAPPING, JSON.stringify(mapping));
+    if (keepOn() && session.size > 0) sessionStorage.setItem(MAPPING, JSON.stringify({ ...session.toMapping(), numbers: session.numbers }));
     else sessionStorage.removeItem(MAPPING);
   } catch {
     // Storage can be blocked; the mapping then lives in memory only

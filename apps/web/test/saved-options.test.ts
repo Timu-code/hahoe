@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
-import { MaskSession, restore } from '@hahoe/core';
+import { mask, MaskSession, restore } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { savedMapping } from '../src/keep';
+import { savedMapping, saveMapping } from '../src/keep';
 import { savedNumbers, savedOptions } from '../src/options';
 
 let kept: Record<string, string> = {};
 let window: Record<string, string> = {};
-const storage = (stored: () => Record<string, string>) => ({ getItem: (key: string) => stored()[key] ?? null });
+const storage = (stored: () => Record<string, string>) => ({
+  getItem: (key: string) => stored()[key] ?? null,
+  setItem: (key: string, value: string) => void (stored()[key] = value),
+});
 beforeEach(() => {
   kept = {};
   window = {};
@@ -31,7 +34,16 @@ it('opens the choices and the numbers that the program kept in 0.7.0', () => {
 it.each(['0.5.4', '0.6.0', '0.7.0'])('opens the mapping that the installed app kept in %s', (version) => {
   kept = { 'hahoe-keep-mapping': 'on' };
   window = { 'hahoe-mapping': readFileSync(new URL(`../../../packages/ko/test/fixtures/mapping-${version}.json`, import.meta.url), 'utf8') };
-  const mapping = MaskSession.fromMapping(ko, savedMapping());
+  const mapping = savedMapping(ko);
   expect(mapping.size).toBe(7);
   expect(restore('[이름1], [이름2], [전화1]', mapping).text).toBe('홍길동, 길동, 010-1234-5678');
+});
+
+it('goes on after the numbers of the app before it was closed, also after one that a text held without a value', () => {
+  kept = { 'hahoe-keep-mapping': 'on' };
+  const session = new MaskSession(ko);
+  mask('[이름1]에 적을 번호는 010-1234-5678', [{ start: 13, end: 26, type: 'PHONE', source: 'rule', score: 1 }], session);
+  saveMapping(session);
+  expect(savedMapping(ko).entries).toEqual(session.entries);
+  expect(savedMapping(ko).tagFor('홍길동', 'NAME')).toBe('[이름2]');
 });
