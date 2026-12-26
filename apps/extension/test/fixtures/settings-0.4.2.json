@@ -1,0 +1,23 @@
+{
+  "app": "hahoe",
+  "kind": "settings",
+  "version": 1,
+  "settings": {
+    "autoMask": false,
+    "autoRestore": true,
+    "useModel": false,
+    "doneNotices": true,
+    "pastePreview": true,
+    "offSites": [
+      "claude"
+    ],
+    "enabledTypes": [
+      "NAME",
+      "PHONE",
+      "EMAIL",
+      "ORGANIZATION",
+      "CUSTOM"
+    ],
+    "dictionary": "하회 🎭, 탈춤\n\"별신굿\""
+  }
+}

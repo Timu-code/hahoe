@@ -1,0 +1,5 @@
+{
+  "hahoe-options": "{\"types\":{\"ORGANIZATION\":true,\"URL\":false},\"partial\":[\"BIRTHDATE\"],\"standIns\":true,\"words\":\"하회 🎭, 탈춤\\n\\\"별신굿\\\"\"}",
+  "hahoe-numbers": "{\"NAME\":2,\"PHONE\":1,\"EMAIL\":1,\"ADDRESS\":1,\"SECRET\":1,\"CUSTOM\":1}",
+  "hahoe-keep-mapping": "on"
+}

@@ -35,6 +35,13 @@ describe('refineModelSpans', () => {
     expect(refined(text, span(text, '김정민 ', 'NAME'))).toEqual([{ type: 'NAME', value: '김정민' }]);
   });
 
+  it('leaves the emoji or the symbol beside a name or an address out of it', () => {
+    const text = '📞홍길동 👍🏻, ①최수빈^^, 김○○ 씨, 서울 마포구 독막로 396 📍, qwer📞';
+    const parts = [['📞홍길동 👍🏻', 'NAME'], ['①최수빈^^', 'NAME'], ['김○○', 'NAME'], ['서울 마포구 독막로 396 📍', 'ADDRESS'], ['qwer📞', 'SECRET']] as const;
+    expect(refined(text, ...parts.map(([part, type]) => span(text, part, type))).map((s) => s.value)).toEqual(['홍길동', '최수빈', '김○○', '서울 마포구 독막로 396', 'qwer📞']);
+    expect(refined(text, span(text, '📍', 'ADDRESS'))).toEqual([]);
+  });
+
   it('joins spans that overlap after widening', () => {
     const text = '블로그 https://yunseo-dev.example.com';
     const out = refined(text, span(text, 'https://y', 'URL', 0.7), span(text, 'unseo-dev.example.com', 'EMAIL', 0.95));

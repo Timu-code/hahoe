@@ -184,6 +184,25 @@ describe('stand-ins', () => {
     expect(mask(masked, spans(masked, { [name]: 'CUSTOM' }, 'user'), s).masked).toContain('[비공개1]');
   });
 
+  it('masks others in a later text, who have a common family name or the given name that was made up', () => {
+    const s = session();
+    // Every made-up family name in use
+    for (let i = 0; i < 40; i++) s.tagFor(`${'이한전'[i % 3]}${String.fromCharCode(0xac00 + i * 28)}${'가각갈'[i % 3]}`, 'NAME');
+    for (const surname of '김이박최정강조윤장임한오서신권황안송전홍') {
+      const later = `${surname} 부장님도 왔다`;
+      const { masked } = mask(later, spans(later, { [surname]: 'NAME' }), s);
+      expect(masked, later).not.toContain(later);
+      expect(restore(masked, s).text).toBe(later);
+    }
+    const given = s.entries[0]!.shown!.slice(1);
+    const later = `박${given} 과장이 왔다. ${given} 씨는 웃었다.`;
+    const at = [later.indexOf(given) - 1, later.lastIndexOf(given)];
+    const found = at.map((start, i): Span => ({ start, end: start + given.length + 1 - i, type: 'NAME', source: 'model', score: 0.9 }));
+    const { masked } = mask(later, found, s);
+    expect(masked).not.toContain(given);
+    expect(restore(masked, s).text).toBe(later);
+  });
+
   it('puts a name back over the lines it was written on, and keeps a space out as before', () => {
     const s = session();
     mask(text, spans(text, values), s);
@@ -233,6 +252,9 @@ describe('stand-ins', () => {
     for (const odd of [entry(1, '서울 마포구', '김도윤', 'ADDRESS'), entry(1, '홍길동', '.*'), entry(1, '홍길동', '김')]) {
       expect(restore('김도윤 씨와 김 부장', MaskSession.fromMapping(ko, mapping(odd))).restored).toBe(0);
     }
+    const same = MaskSession.fromMapping(ko, mapping(entry(1, '홍길동', '[이름1]')));
+    same.standIns = true;
+    expect(mask('홍길동', [{ start: 0, end: 3, type: 'NAME', source: 'model', score: 1 }], same).masked).toBe('[이름1]');
   });
 
   it('leaves everyday words before and around titles and particles', () => {
@@ -242,7 +264,8 @@ describe('stand-ins', () => {
     for (const answer of [
       '정회원과 준회원, 조 대표와 전 대표', '이 고객님은 신 고객입니다', '한 고객이 두 회원에게', '정교수와 조교수', '예나 지금이나',
       '최고의 선택', '지우고 다시 쓰세요', '임원은 회의에', '서 있는 사람', '오이 씨를 심고', '강사장비', '문 이사와 배 부장',
-      '심사원이 심사장에 왔다', '박사 학위를 받았다', '임대리점과 오전무료',
+      '심사원이 심사장에 왔다', '박사 학위를 받았다', '임대리점과 오전무료', '표 대리 구매', '우리 편 대표가 봉사원에게', '연회장에서', '어린이 용 고객 안내',
+      '통화 함 고객 부재', '하지 마 대리님', '추석과 태도, 엄마와 탁자', '옥상과 맹물, 염려와 곽티슈', '류머티즘 환자와 빙판', '제갈량과 독고다이',
     ]) {
       expect(restore(answer, s).text, answer).toBe(answer);
     }

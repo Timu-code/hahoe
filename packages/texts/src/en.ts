@@ -33,7 +33,7 @@ export const SHARED: typeof ko.SHARED = {
   partial: 'Mask in part',
   standIns: 'Made-up values',
   standInsBox: 'Replace names, phone numbers and emails with made-up ones instead of [NAME1]',
-  standInsHint: 'This helps the AI write letters and documents that read more naturally. Example: 김도윤 (Kim Doyun) instead of [NAME1]. If the AI writes the name in English or as a nickname, it cannot be restored. Names that are not written in Hangul, the Korean alphabet, are still replaced with [NAME1].',
+  standInsHint: 'This helps the AI write letters and documents that read more naturally. Example: 탁도헌 (Tak Doheon) instead of [NAME1]. If the AI writes the name in English or as a nickname, it cannot be restored. Names that are not written in Hangul, the Korean alphabet, are still replaced with [NAME1].',
   typesReset: 'Types to mask reset to the defaults',
   // Where the data stays, with the word that goes before it
   thisBrowser: 'in this browser',

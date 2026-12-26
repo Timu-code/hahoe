@@ -113,6 +113,8 @@ describe('mergeSpans', () => {
     expect(pieces(address, [span(0, address.length, 'ADDRESS', 'model'), span(3, 5, 'CUSTOM', 'user')])).toEqual(['ADDRESS 서울', 'CUSTOM 마포', 'ADDRESS 구 월드컵북로 396']);
     const link = 'https://example.com/01012345678/minjun';
     expect(pieces(link, [span(0, link.length, 'URL', 'model'), span(20, 31, 'PHONE', 'rule')])).toEqual(['URL https://example.com', 'PHONE 01012345678', 'URL minjun']);
+    // A letter that takes two code units is one as well
+    expect(pieces('(𠮷)하회', [span(0, 6, 'NAME', 'model'), span(4, 6, 'CUSTOM', 'user')])).toEqual(['NAME 𠮷', 'CUSTOM 하회']);
   });
 
   it('leaves nothing of a weaker reading of the same value', () => {

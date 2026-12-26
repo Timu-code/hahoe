@@ -3,38 +3,44 @@
  * writes reads naturally. Names, phone numbers and e-mail addresses have them; the rest stay placeholders.
  *
  * A stand-in ends in the same kind of sound as the value where it can, so the particles after it stay right.
- * Names are found again when the AI shortens them: the given name alone (도윤 씨) and the surname before a
- * title (김 고객님).
+ * Names are found again when the AI shortens them: the given name alone (도헌 씨) and the surname before a
+ * title (탁 고객님).
  */
 import { escapeRe, type StandIn, type StandInFound, type StandInGiver } from '@hahoe/core';
-import { finalSound, type FinalSound } from './particles';
+import { finalSound, PARTICLES, type FinalSound } from './particles';
 
 /**
- * Each entry gets the next one, so people in one text can be told apart by surname. Left out are those
- * that are also a word before a title: 이 고객 (this), 한 고객 (one), 전 대표 (former), 조 대표 (of a team), 정회원 (full
- * member), 심사원 (examiner).
+ * Each entry gets the next one, so people in one text can be told apart by surname. They are names few people have:
+ * with a made-up 김, a real 김 부장 in a later text would be taken for it, and one in five Koreans is a 김. Left out are
+ * those that are also a word before a title: 표 대리 구매 (buying tickets for someone), 우리 편 대표 (of our side), 봉사원
+ * (volunteer), 연회장 (banquet hall), 하지 마 대리님 (don't), 통화 함 고객 부재 (called).
  */
-const SURNAMES = ['김', '박', '최', '강', '윤', '장', '임', '오', '권', '황', '송', '홍', '서', '류', '곽', '엄'];
+const SURNAMES = ['탁', '옥', '맹', '추', '염', '태', '엄', '곽', '류', '남궁', '황보', '제갈', '빙', '팽', '독고'];
 
-/** Given names that are not words, and stay that way with a particle on (out are 지우: 지우고, 예나: 예나 지금이나, 해인: a seal) */
+/**
+ * Given names that are not words, and stay that way with a particle on. Out are 지우 (지우고), 예나 (예나 지금이나),
+ * 해인 (a seal), 현서 (현서면, a township) and 서하 (서하로, a street), and, as with the family names, those that
+ * many people have: 도윤, 서준, 지훈, 민서.
+ */
 const GIVEN: Readonly<Record<FinalSound, readonly string[]>> = {
-  none: ['서우', '민서', '지호', '윤서', '은우', '태오', '현서', '시우', '세아', '준서', '연우', '도아', '윤재', '리호', '수아', '서아'],
-  rieul: ['하율', '은솔', '지율', '예슬', '도율', '은설', '소율', '서율', '다솔'],
-  other: ['도윤', '채원', '서준', '시윤', '다현', '예준', '세빈', '재윤', '규민', '하윤', '태민', '지훈', '은찬', '준혁', '유찬'],
+  none: ['태오', '규하', '리호', '찬희', '세아', '은재', '태하', '재희', '도아', '민채', '윤재', '태희', '은호', '서휘', '연우', '규호'],
+  rieul: ['태율', '이솔', '도율', '나율', '은설', '시율', '다솔', '채율', '미솔', '서율', '은솔', '지율', '하율'],
+  other: ['도헌', '은겸', '채린', '태겸', '세빈', '지헌', '해린', '규빈', '은찬', '태린', '도빈', '재윤', '유찬', '시윤', '다현', '규민'],
 };
 
 const TWO_LETTER_SURNAMES = ['남궁', '황보', '제갈', '사공', '선우', '독고', '서문'];
 
-/** What follows a surname that stands for the person: 김 씨, 김 고객님, 김 부장 */
+/** What follows a surname that stands for the person: 탁 씨, 탁 고객님, 탁 부장 */
 const TITLES = [
   '씨', '고객', '회원', '환자', '선생', '대표', '이사', '상무', '전무', '부장', '차장', '과장', '대리', '주임', '사원',
   '팀장', '실장', '본부장', '센터장', '지점장', '점장', '원장', '소장', '사장', '회장', '교수', '박사', '변호사', '의원', '매니저',
 ];
 
-/** What can follow a name and leave it a name. Several may follow each other: 도윤+님+에게+는 */
+/** What can follow a name and leave it a name. Several may follow each other: 도헌+님+에게+는, 도헌+이었+다 */
 const AFTER = [
-  '씨', '님', '이랑', '랑', '에게서', '에게', '한테서', '한테', '께서', '께', '으로', '로', '이라고', '라고', '이라는', '라는', '이라', '라',
-  '입니다', '이에요', '예요', '이고', '이며', '이나', '이다', '처럼', '보다', '부터', '까지', '마저', '조차', '밖에', '하고', '의', '이', '가', '은', '는', '을', '를', '과', '와', '도', '만', '아', '야', '에',
+  ...['씨', '님', '쌤', '네', '에게서', '에게', '한테서', '한테', '께서', '께', '이라고', '라고', '이라는', '라는', '입니다'],
+  ...['처럼', '보다', '부터', '까지', '마저', '조차', '밖에', '하고', '의', '도', '만', '아', '에'],
+  ...PARTICLES,
 ];
 
 const HANGUL_NAME = /^[가-힣]{2,4}$/u;
@@ -70,6 +76,8 @@ function namesFor(text: string, given: readonly StandIn[]): (original: string, n
   const realSurnames = new Set<string>();
   const usedSurnames = new Set<string>();
   const usedGivens = new Set<string>();
+  /** Given names written on their own. Shared with someone else, one could not be told apart. */
+  const alone = new Set<string>();
   const whole = new Set<string>();
   const add = (original: string, shown: string) => {
     const [real, fake] = [nameParts(original), nameParts(shown)];
@@ -77,6 +85,7 @@ function namesFor(text: string, given: readonly StandIn[]): (original: string, n
     realSurnames.add(real.surname);
     usedSurnames.add(fake.surname);
     usedGivens.add(fake.given);
+    if (!fake.surname) alone.add(fake.given);
     whole.add(fake.surname + fake.given);
   };
   for (const e of given) if (e.type === 'NAME') add(e.original, e.shown);
@@ -99,8 +108,8 @@ function namesFor(text: string, given: readonly StandIn[]): (original: string, n
     const surnames = from(SURNAMES, n).filter((s) => s !== surname && !realSurnames.has(s));
     const ordered = [...surnames.filter((s) => !usedSurnames.has(s)), ...surnames.filter((s) => usedSurnames.has(s))];
     // When every given name is used, one comes again under another surname. It is then only found as a whole.
-    for (const g of first ? [first, ...givens] : givens) {
-      for (const s of ordered) if (!whole.has(s + g) && (g === first || free(g)) && fits(s)) return s + g;
+    for (const g of [...(first ? [first] : []), ...givens.filter((g) => !alone.has(g) && free(g))]) {
+      for (const s of ordered) if (!whole.has(s + g) && fits(s)) return s + g;
     }
     if (!same) none.add(surname + sound);
     return null;
@@ -201,7 +210,7 @@ export function standInFinder(entries: readonly StandIn[]): (text: string) => St
     }
   }
   const any = (forms: Forms) => `(?:${[...forms.keys()].map(escapeRe).join('|')})`;
-  // Right after a word (담당김도윤), but not after one letter, which may be a surname of its own
+  // Right after a word (담당탁도헌), but not after one letter, which may be a surname of its own
   const wholeName = new RegExp(`(?<!${NOT_BEFORE}[가-힣])${any(surnames)}(?:\\r\\n|\\s)?${any(givens)}`, 'gu');
   const givenName = new RegExp(NOT_BEFORE + any(givens) + NAME_ENDS, 'gu');
   const surname = new RegExp(NOT_BEFORE + any(surnames) + TITLE_FOLLOWS, 'gu');
@@ -226,7 +235,7 @@ export function standInFinder(entries: readonly StandIn[]): (text: string) => St
     }
     look(givenName, givens, (m) => m[0]);
     look(surname, surnames, (m) => m[0]);
-    // Of two that overlap, the longer one: 김도윤 over 도윤
+    // Of two that overlap, the longer one: 탁도헌 over 도헌
     found.sort((a, b) => a.start - b.start || b.end - a.end);
     let end = 0;
     return found.filter((f) => f.start >= end && ((end = f.end), true));
