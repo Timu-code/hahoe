@@ -54,11 +54,17 @@ function joinAddresses(text: string, spans: Span[]): Span[] {
 const isAlnum = (c: string | undefined) => c !== undefined && /[A-Za-z0-9]/.test(c);
 const isHangul = (c: string | undefined) => c !== undefined && c >= '가' && c <= '힣';
 
+const NO_SPACE = /\S(?:.*\S)?/su;
+/**
+ * A name or an address does not hold the emoji or the symbol beside it (홍길동📞, ①홍길동): with it, one person would
+ * get two placeholders. But a shape may stand for a letter (김○○).
+ */
+const NO_SYMBOL = /[\p{L}\p{M}\p{Nd}\p{Nl}\p{P}○●◯□■△▲×](?:.*[\p{L}\p{M}\p{Nd}\p{Nl}\p{P}○●◯□■△▲×])?/su;
+
 function trim(text: string, s: Span): Span {
-  let { start, end } = s;
-  while (start < end && /\s/.test(text[start]!)) start++;
-  while (end > start && /\s/.test(text[end - 1]!)) end--;
-  return { ...s, start, end };
+  const held = (s.type === 'NAME' || s.type === 'ADDRESS' ? NO_SYMBOL : NO_SPACE).exec(text.slice(s.start, s.end));
+  const start = s.start + (held?.index ?? 0);
+  return { ...s, start, end: start + (held?.[0].length ?? 0) };
 }
 
 /** Types whose value is a number written in groups (2000 1619 3762 3226) */
