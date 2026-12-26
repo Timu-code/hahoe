@@ -1,0 +1,15 @@
+{
+  "format": "hahoe-mapping-locked",
+  "version": 1,
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000,
+    "salt": "EMNrMf/dLwLgSOTJC89lJg=="
+  },
+  "cipher": {
+    "name": "AES-GCM",
+    "iv": "wInkc4QRlNoyCD2p"
+  },
+  "data": "hIzVnU4wTd1g240pBf5J92D9K38t8ZgemnePwwNNhKOWDbYyhKGQwJjnQkOhSntd4WX83qb7XJxwpN+nBKbuQ9rp7xVMc0Pq6SYrZ/9QYzeOKL5hNH5gVMD5hyJgokYLQ+npWItbnofZTP1a1VuRTwPb5wHzaDAuI+/L5tppBrjkxg/acl4vjiljRTITvW9uGTP0bOHtTcyJF2c51HtiM4I5I3avgbKS8kgvWamX6iE/5JEydKCwPxPPNy152u37vCdKGigZF6qfu5tkA7ULB4JynZbthYXSX8V8yBivhFtgHtrLwbkIrnEW6/925B9PCL8dXeiby6S04X/V8ugGbrID+0jKkKvXMj3nV6iDY2whevJau91JFOkEqvZSUW49+XkLwbrriSUeExzQh5tOi8+bKuzc7QcBAynbFo/fLKICz+gqrENnLsGjmJvz78i+5cONvZEKWe42BoD+Nnr2DBkbS/Vc43zETDlriwTAU4s5vmMx/3kquwqDlT5/HNcBNhQXuCc6DTaNJ5V4tSU6W+VGkoRSogaTLD6CiCKaLiPjCai4Ew75Sa/p2kw4GUomkQhM83pMiLfPmQ1QnL9Ipn/zUjOc92QmoPpJQ/wihSY8+FF4R3DYcuPY3RYGszO01TyMsbAhuQbtyKY2ZaIGkGHe1UrHtnrNPapsLZnw+huoWBIJB5QkzeqAYn/f1ZY/zQ=="
+}
