@@ -193,6 +193,15 @@ test('the drawings and the numbers wait until they are seen, and then show every
   await expect(page.locator('.waits')).toHaveCount(0);
 });
 
+test('the numbers are there when coming up from the bottom, before the bar above them is on the screen', async ({ page }) => {
+  await page.goto('/');
+  const rows = page.locator('.tally dl div');
+  await page.locator('footer').evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await rows.last().evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(page.locator('.meter')).not.toBeInViewport();
+  await expect.poll(() => rows.evaluateAll((all) => all.every((el) => getComputedStyle(el).opacity === '1')), { timeout: 10_000 }).toBe(true);
+});
+
 test('moves nothing when the system asks for no motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

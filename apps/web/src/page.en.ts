@@ -19,8 +19,8 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   켜짐: 'on',
   대응표: 'Mapping',
   'GitHub에서 소스 코드 보기': 'See the source code on GitHub',
-  '어두운 화면': 'Dark screen',
-  '어두운 화면으로 바꾸기': 'Switch to the dark screen',
+  '어두운 화면': 'Dark mode',
+  '어두운 화면으로 바꾸기': 'Switch to dark mode',
   '이 페이지를 앱으로 설치하기': 'Install this page as an app',
   '앱 설치': 'Install app',
   '크롬에 추가': 'Add to Chrome',
@@ -62,7 +62,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   예시: 'Example',
   '파일 열기': 'Open file',
   'DOCX, HWPX, PDF, 그림, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.':
-    'Extracts the text from a DOCX, HWPX, PDF, picture or text file. The file is not sent anywhere.',
+    'Copies the text of a DOCX, PDF, picture, text or HWPX (Korea’s Hancom Office) file into the box. The file is not sent anywhere.',
   '파일로 저장': 'Save as file',
   '연 파일과 같은 형식으로 가린 사본을 저장합니다. 이 기기 안에서 만듭니다.': 'Saves a masked copy in the same format as the opened file. It is made on this device.',
   가리기: 'Mask',
@@ -97,7 +97,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '받은 그대로 보기': 'Show it as received',
   '파일 되돌리기': 'Restore file',
   'AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다.':
-    'Saves a copy of a file the AI made (DOCX, XLSX, PPTX, HWPX, text) with the original values in place of the placeholders. The file is not sent anywhere.',
+    'Saves a copy of a file the AI made (DOCX, XLSX, PPTX, text, or HWPX from Korea’s Hancom Office) with the original values in place of the placeholders. The file is not sent anywhere.',
   되돌리기: 'Restore',
   '되돌린 답변 복사': 'Copy restored answer',
 
@@ -107,7 +107,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '이 브라우저에': 'in this browser',
   '이 기기에': 'on this device',
   '저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.':
-    '. Until then, rules still mask values with a fixed format, such as phone numbers, emails, resident registration numbers and account numbers. Names and addresses are found once the detection model is ready.',
+    '. Until then, rules still mask values with a fixed format, such as phone numbers, emails, Korean resident registration numbers and bank account numbers. Names and addresses are found once the detection model is ready.',
   설정: 'Settings',
   '모든 개인정보를 찾지는 못합니다. 보내기 전에 한 번 확인해 주세요.': 'Hahoe looks for Korean personal data only, and it can miss some. Check the text before you send it.',
 
@@ -116,9 +116,9 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   'AI에게 묻고 싶은데': 'Want to ask an AI,',
   이야기라서: 'is in the story,',
   망설였다면: 'so you held back?',
-  '이름과 번호만 가리고 나머지는 그대로 물어보세요': 'Mask only the names and numbers, and ask the rest as it is',
+  '이름과 번호만 가리고 나머지는 그대로 물어보세요': 'Mask only the names and numbers, and send the rest as it is',
   // Korean shows its particles here. English has none, so it shows the placeholder written in several ways (setUpParticles).
-  '이름이 바뀌면': 'However the AI writes it,',
+  '이름이 바뀌면': 'Even if the AI writes [name 1],',
   '조사도 바뀝니다': 'the name comes back',
   '되돌릴 이름': 'Name to restore',
   'AI 답변:': 'AI answer:',
@@ -131,7 +131,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '붙여넣으면 가려집니다': 'Paste, and it is masked',
   'ChatGPT, Claude, Gemini에 평소처럼 붙여넣으면 사이트에 닿기 전에 가립니다.': 'Paste into ChatGPT, Claude or Gemini as usual, and the text is masked before it reaches the site.',
   '복사하면 돌아옵니다': 'Copy, and it comes back',
-  '답변을 복사하면 원래 값으로 바꿔 클립보드에 넣습니다. 조사도 맞춥니다.': 'When you copy an answer, the original values go into the clipboard.',
+  '답변을 복사하면 원래 값으로 바꿔 클립보드에 넣습니다. 조사도 맞춥니다.': 'When you copy an answer, the placeholders in it turn back into the original values.',
   '보내기 전에 알려 줍니다': 'Tells you before you send',
   '직접 친 글에 개인정보가 있으면 보내기 전에 가릴지 묻습니다.': 'If text you typed has personal data in it, it asks before sending whether to mask it.',
   '파일도 가립니다': 'Masks files too',
@@ -190,7 +190,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '혈액형·종교': 'Blood type, religion',
   '4곳': '4',
   '‘RH-O형’이나 ‘절’ 같은 말': 'words like ‘RH-O형’ (blood type) or ‘절’ (temple)',
-  차량번호: 'Vehicle number',
+  차량번호: 'License plate number',
   '1곳': '1',
   '숫자와 글자를 띄어 쓴 번호': 'a number with its digits and letter spaced apart',
   '무엇을 잘못 가렸나': 'What it masked by mistake',
@@ -273,11 +273,11 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
 
   // The picture or PDF before it is saved
   '저장할 모습': 'How it will look when saved',
-  '글자를 잘못 읽어 놓친 곳이 있을 수 있습니다. 남은 개인정보가 보이면 끌어서 칠하세요.': 'Some characters may have been read wrong and missed. If you see personal data left, drag over it to paint it.',
+  '글자를 잘못 읽어 놓친 곳이 있을 수 있습니다. 남은 개인정보가 보이면 끌어서 칠하세요.': 'Text can be misread, so some personal data may have been missed. If you see any left, drag over it to cover it.',
   '글자가 작으면 두 손가락으로 키워 보세요.': 'If the text is small, zoom in with two fingers.',
   'Enter로 칸을 놓고 화살표 키로 옮깁니다. Shift와 화살표 키로 크기를 바꾸고, 다시 Enter를 누르면 칠합니다.':
-    'Enter places a box and the arrow keys move it. Shift with the arrow keys changes its size, and Enter again paints it.',
-  '칠한 것 취소': 'Undo paint',
+    'Press Enter to place a box, move it with the arrow keys, and resize it with Shift + arrow keys. Press Enter again to cover what is in it.',
+  '칠한 것 취소': 'Undo last box',
   '이전 쪽': 'Previous page',
   '다음 쪽': 'Next page',
   저장: 'Save',

@@ -113,8 +113,9 @@ function playOnceSeen(scene: Element, part: Element) {
       seen.disconnect();
       scene.classList.remove('waits');
     },
-    // Well inside the window, however low the window is
-    { rootMargin: '0px 0px -30% 0px' },
+    // Well inside the window, however low the window is. What lies above the window counts as seen: after
+    // a jump past it, the rest of the scene is on the screen before it when coming back up.
+    { rootMargin: '99999px 0px -30% 0px' },
   );
   seen.observe(part);
 }
