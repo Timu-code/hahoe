@@ -13,6 +13,7 @@ describe('finalSound', () => {
     ['홍길동(대리)', 'none'], // brackets skipped, ends in 리
     ['1990.03.02', 'rieul'], // a date ends in 일
     ['1990. 3. 5.', 'rieul'],
+    ['１９９０．０３．０５', 'rieul'],
     ['---', null],
   ])('%s → %s', (word, want) => {
     expect(finalSound(word)).toBe(want);

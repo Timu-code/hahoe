@@ -25,8 +25,9 @@ function latinFinal(text: string): FinalSound {
 
 /** Final sound of a word, skipping trailing brackets and punctuation. null if unknown. */
 export function finalSound(value: string): FinalSound | null {
-  if (DATE.test(value)) return 'rieul';
-  const word = value.normalize('NFC');
+  // Full-width digits as plain ones, and letters written in pieces as one
+  const word = value.normalize('NFKC');
+  if (DATE.test(word)) return 'rieul';
   for (let i = word.length - 1; i >= 0; i--) {
     const ch = word[i]!;
     const code = ch.charCodeAt(0);
