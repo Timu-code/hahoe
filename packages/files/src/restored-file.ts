@@ -68,20 +68,29 @@ function restoredName(name: string, session: MaskSession): string {
   return `${restore(base.replace(/ \((?:가림|masked)\)$/, ''), session).text} (${FILES.restored})${extension}`;
 }
 
+/** One that was masked in such a file is written that way already: ?a=1&amp;b=2 */
+const markup = (v: string) => escapeXml(v, true).replace(/&amp;(#\w+|[a-z]\w*);/gi, '&$1;');
+
 /** How a value is written into text of each kind */
 const ESCAPES: Record<string, (value: string) => string> = {
-  html: (v) => escapeXml(v, true),
-  htm: (v) => escapeXml(v, true),
-  xml: (v) => escapeXml(v, true),
+  html: markup,
+  htm: markup,
+  xml: markup,
   json: (v) => JSON.stringify(v).slice(1, -1),
 };
 
 function restoreText(bytes: Uint8Array<ArrayBuffer>, extension: string, session: MaskSession) {
   const text = decodeText(bytes);
   const delimited = extension === 'csv' || extension === 'tsv';
-  const r = delimited ? restoreDelimited(text, extension === 'tsv' ? '\t' : ',', session) : restore(text, session, { escape: ESCAPES[extension] });
+  // A value over two lines gets the line ends of the file. A cell of a table has its own.
+  const windows = text.includes('\r\n') && !/(?<!\r)\n/.test(text);
+  const escape = ESCAPES[extension] ?? (windows ? (v: string) => v.replace(/\r?\n/g, '\r\n') : undefined);
+  const r = delimited ? restoreDelimited(text, extension === 'tsv' ? '\t' : ',', session) : restore(text, session, { escape });
   return { bytes: encodeLike(bytes, r.text, delimited), restored: r.restored, unknown: [...new Set(r.unknown)] };
 }
+
+/** A quote in a quoted field is written twice, as it already is in a value that was masked in such a file */
+const inQuotes = (v: string) => v.replace(/""?/g, '""');
 
 /**
  * A CSV or TSV file, restored field by field. A value with a delimiter, quote or line break in it gets
@@ -92,38 +101,29 @@ function restoreDelimited(text: string, delimiter: string, session: MaskSession)
   let pos = 0;
   let restored = 0;
   const unknown = new Set<string>();
-  const needsQuotes = (v: string) => v.includes(delimiter) || /["\r\n]/.test(v);
   let i = 0;
   for (;;) {
     const start = i;
-    let value = '';
-    let quoted = false;
-    if (text[i] === '"') {
-      quoted = true;
-      for (i++; i < text.length; ) {
-        const q = text.indexOf('"', i);
-        if (q < 0) {
-          value += text.slice(i);
-          i = text.length;
-        } else if (text[q + 1] === '"') {
-          value += text.slice(i, q + 1);
-          i = q + 2;
-        } else {
-          value += text.slice(i, q);
-          i = q + 1;
-          break;
-        }
-      }
+    const quoted = text[i] === '"';
+    if (quoted) {
+      let q = text.indexOf('"', i + 1);
+      while (q >= 0 && text[q + 1] === '"') q = text.indexOf('"', q + 2);
+      i = q < 0 ? text.length : q + 1;
     }
-    // Up to the next delimiter or line end. Text after a closing quote leaves the field as written.
+    // Up to the next delimiter or line end
     let end = i;
     while (end < text.length && text[end] !== delimiter && text[end] !== '\n' && text[end] !== '\r') end++;
-    if (!quoted) value = text.slice(start, end);
-    const r = restore(value, session);
+    const field = text.slice(start, end);
+    let toQuote = false;
+    const asIs = (v: string) => {
+      toQuote ||= v.includes(delimiter) || /["\r\n]/.test(v);
+      return v;
+    };
+    const r = restore(field, session, { escape: quoted ? inQuotes : asIs });
     for (const u of r.unknown) unknown.add(u);
-    if (r.restored && (!quoted || end === i)) {
+    if (r.restored) {
       restored += r.restored;
-      out += text.slice(pos, start) + (quoted || needsQuotes(r.text) ? `"${r.text.replace(/"/g, '""')}"` : r.text);
+      out += text.slice(pos, start) + (toQuote ? `"${restore(field.replace(/"/g, '""'), session, { escape: inQuotes }).text}"` : r.text);
       pos = end;
     }
     if (end >= text.length) break;
