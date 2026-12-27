@@ -1,16 +1,10 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { clickInPreview, expect, openPanel, openSettings, previewText, sent, serveSites, test, toastText } from './fixtures';
+import { clickInPreview, expect, openPanel, openSettings, previewText, sent, serveSites, test, toastText, typeInto } from './fixtures';
 
 const MESSAGE = '홍길동 고객님께 010-1234-5678로 전화해 달라고 전해 주세요.';
 
 test.beforeEach(async ({ context }) => serveSites(context));
-
-/** Type a message into a chat box of the stand-in page, as a user would */
-async function typeInto(page: Page, selector: string, text: string) {
-  await page.locator(selector).click();
-  await page.keyboard.type(text);
-}
 
 test('a message with personal data in it is masked before it is sent', async ({ context }) => {
   const page = await context.newPage();
@@ -197,7 +191,7 @@ const holdChecks = (context: BrowserContext) =>
     const gone = new Promise<void>((r) => (w.letGo = r));
     w.chrome.runtime.sendMessage = async () => {
       await gone;
-      return { spans: [], model: 'ready' };
+      return { spans: [], models: { ko: 'ready' } };
     };
   });
 const letGo = (context: BrowserContext) => context.serviceWorkers()[0]!.evaluate(() => (self as unknown as { letGo: () => void }).letGo());
@@ -419,7 +413,7 @@ test('warns after sending when the model failed, since names were not looked for
   await page.goto(SITES[0]!.home);
   await context.serviceWorkers()[0]!.evaluate(() => {
     const { runtime } = (self as unknown as { chrome: { runtime: { sendMessage: (m: unknown) => Promise<unknown> } } }).chrome;
-    runtime.sendMessage = async () => ({ spans: [], model: 'failed' });
+    runtime.sendMessage = async () => ({ spans: [], models: { ko: 'failed' } });
   });
   await typeInto(page, '#editor', '이번 주 회의록을 세 줄로 줄여 주세요.');
   await page.keyboard.press('Enter');

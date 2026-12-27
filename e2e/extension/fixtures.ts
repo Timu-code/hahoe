@@ -22,12 +22,12 @@ declare const chrome: {
 const extensionDir = fileURLToPath(new URL('../../apps/extension/.output/chrome-mv3', import.meta.url));
 const webPublic = fileURLToPath(new URL('../../apps/web/public/', import.meta.url));
 
-/** The demo site the extension downloads the reading models from (lib/ocr-files.ts) */
-const OCR_SITE = 'https://timu-code.github.io/hahoe/';
+/** The demo site the extension downloads models from (packages/ui/src/site-files.ts) */
+const DEMO_SITE = 'https://timu-code.github.io/hahoe/';
 /**
  * The tests never reach the demo site: its name leads to a server here that hangs up after a moment, which
  * leaves the notice of the download on screen long enough to be read. Playwright cannot route requests of the
- * offscreen document, so a test that reads pictures puts the models in the extension's cache first.
+ * offscreen document, so a test that needs one of the models puts it in the extension's cache first.
  */
 const hangUp = createServer((socket) => {
   socket.on('error', () => {});
@@ -35,40 +35,48 @@ const hangUp = createServer((socket) => {
 });
 await new Promise<void>((resolve) => hangUp.listen(0, '127.0.0.1', resolve));
 hangUp.unref();
-const NO_OCR_SITE = `--host-resolver-rules=MAP timu-code.github.io 127.0.0.1:${(hangUp.address() as AddressInfo).port}`;
+const NO_DEMO_SITE = `--host-resolver-rules=MAP timu-code.github.io 127.0.0.1:${(hangUp.address() as AddressInfo).port}`;
 
-/** Put the reading models of this checkout where the extension keeps those it downloaded */
-export async function cacheOcrModels(context: BrowserContext, extensionId: string) {
+/** Put files of this checkout, by their path under the site, where the extension keeps those it downloaded */
+async function cacheFiles(context: BrowserContext, extensionId: string, paths: string[]) {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/welcome.html`);
-  const { default: files } = await import('../../packages/files/src/ocr-files.json', { with: { type: 'json' } });
-  for (const { id, revision, files: names } of files) {
-    for (const name of Object.keys(names)) {
-      const path = `models/${id}/${revision}/${name}`;
-      const bytes = await readFile(join(webPublic, path));
-      await page.evaluate(() => ((window as unknown as { parts: string[] }).parts = []));
-      for (let at = 0; at < bytes.length; at += 4 << 20) {
-        const part = bytes.subarray(at, at + (4 << 20)).toString('base64');
-        await page.evaluate((p) => (window as unknown as { parts: string[] }).parts.push(p), part);
-      }
-      await page.evaluate(
-        async ({ url }) => {
-          const parts = (window as unknown as { parts: string[] }).parts;
-          const bytes = parts.map((p) => Uint8Array.from(atob(p), (c) => c.charCodeAt(0)));
-          await (await caches.open('hahoe-ocr-models')).put(url, new Response(new Blob(bytes)));
-        },
-        { url: OCR_SITE + path },
-      );
+  for (const path of paths) {
+    const bytes = await readFile(join(webPublic, path));
+    await page.evaluate(() => ((window as unknown as { parts: string[] }).parts = []));
+    for (let at = 0; at < bytes.length; at += 4 << 20) {
+      const part = bytes.subarray(at, at + (4 << 20)).toString('base64');
+      await page.evaluate((p) => (window as unknown as { parts: string[] }).parts.push(p), part);
     }
+    await page.evaluate(
+      async ({ url }) => {
+        const parts = (window as unknown as { parts: string[] }).parts;
+        const bytes = parts.map((p) => Uint8Array.from(atob(p), (c) => c.charCodeAt(0)));
+        await (await caches.open('hahoe-ocr-models')).put(url, new Response(new Blob(bytes)));
+      },
+      { url: DEMO_SITE + path },
+    );
   }
   await page.close();
+}
+
+/** The models that read pictures */
+export async function cacheOcrModels(context: BrowserContext, extensionId: string) {
+  const { default: models } = await import('../../packages/files/src/ocr-files.json', { with: { type: 'json' } });
+  await cacheFiles(context, extensionId, models.flatMap(({ id, revision, files }) => Object.keys(files).map((name) => `models/${id}/${revision}/${name}`)));
+}
+
+/** The model for English texts, which only a build with English asks for */
+export async function cacheEnglishModel(context: BrowserContext, extensionId: string) {
+  const { default: model } = await import('../../packages/en/src/model-files.json', { with: { type: 'json' } });
+  await cacheFiles(context, extensionId, Object.keys(model.files).map((name) => `models/${model.id}-${model.revision.slice(0, 7)}/${name}`));
 }
 
 export const test = base.extend<{ context: BrowserContext; extensionId: string }>({
   context: async ({}, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
-      args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`, NO_OCR_SITE],
+      args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`, NO_DEMO_SITE],
     });
     // Out of the way of the tabs the tests open
     await (await welcomePage(context)).close();
@@ -134,7 +142,7 @@ export async function launchWithoutExtension({ keepWelcome = false } = {}) {
   const profile = await mkdtemp(join(tmpdir(), 'hahoe-e2e-'));
   const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
-    args: ['--enable-unsafe-extension-debugging', '--remote-debugging-port=0', NO_OCR_SITE],
+    args: ['--enable-unsafe-extension-debugging', '--remote-debugging-port=0', NO_DEMO_SITE],
     // Playwright turns extensions off unless it loads them itself
     ignoreDefaultArgs: ['--disable-extensions'],
   });
@@ -319,18 +327,32 @@ export const previewText = (page: Page) => shown(page, 'HAHOE-PREVIEW', async (e
 /** The text of the bubble with original values, or '' while none shows */
 export const peekText = (page: Page) => shown(page, 'HAHOE-PEEK', async (el) => (el ? textIn(el) : ''));
 
+/** Type a message into a chat box of the stand-in page, as a user would */
+export async function typeInto(page: Page, selector: string, text: string) {
+  await page.locator(selector).click();
+  await page.keyboard.type(text);
+}
+
 /** Every message the stand-in page sent */
 export const sent = (page: Page) => page.evaluate(() => window.sent);
 
 /** Click one of the paste preview's buttons with the mouse, as a user would */
 export async function clickInPreview(page: Page, label: string) {
-  const at = await shown(page, 'HAHOE-PREVIEW', async (el, cdp) => {
-    const button = el && findNode(el, (n) => n.nodeName === 'BUTTON' && textIn(n) === label);
-    if (!button) throw new Error(`The preview shows no ${label} button`);
-    const { model } = (await cdp.send('DOM.getBoxModel', { nodeId: button.nodeId })) as { model: { content: number[] } };
-    const [x1, y1, , , x2, y2] = model.content as [number, number, number, number, number, number];
-    return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
-  });
+  const find = () =>
+    shown(page, 'HAHOE-PREVIEW', async (el, cdp) => {
+      const button = el && findNode(el, (n) => n.nodeName === 'BUTTON' && textIn(n) === label);
+      if (!button) throw new Error(`The preview shows no ${label} button`);
+      const { model } = (await cdp.send('DOM.getBoxModel', { nodeId: button.nodeId })) as { model: { content: number[] } };
+      const [x1, y1, , , x2, y2] = model.content as [number, number, number, number, number, number];
+      return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+    });
+  let at = await find();
+  // It slides in, and a click on the place where it was a moment ago misses it
+  for (let before; before?.x !== at.x || before.y !== at.y; ) {
+    before = at;
+    await page.waitForTimeout(100);
+    at = await find();
+  }
   await page.mouse.click(at.x, at.y);
 }
 
