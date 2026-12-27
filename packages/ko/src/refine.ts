@@ -1,5 +1,6 @@
 import type { Span } from '@hahoe/core';
 import { addressVisible } from './partial';
+import { NAME_ENDS } from './stand-ins';
 import { notPlaceholder } from './validators';
 
 /**
@@ -14,7 +15,22 @@ export function refineModelSpans(text: string, spans: readonly Span[]): Span[] {
     const s = retype(text, cutIp(text, widenLink(text, widen(text, cutEmail(text, trim(text, span))))));
     if (s.end > s.start && keep(text, s)) out.push(s);
   }
-  return joinAddresses(text, joinOverlaps(out));
+  return joinAddresses(text, wholeNames(text, joinOverlaps(out)));
+}
+
+/**
+ * The model may take the last syllable of a name for a title or a particle: 이태 + 양, 김송 + 이. A surname with one
+ * syllable is hardly ever a whole name, so the 양, 군 or 이 behind it is given back to the name where WHOLE_NAME says so.
+ * Not where the text also has the name without the syllable, alone or after a surname (민지양 with 김민지): it is whole
+ * then, and the places the model missed are found by it. Nor where the syllable begins the next find (김민 + 양천구).
+ */
+function wholeNames(text: string, spans: Span[]): Span[] {
+  return spans.map((s, i) => {
+    const name = text.slice(s.start, s.end);
+    if (s.type !== 'NAME' || name.length !== 2 || spans[i + 1]?.start === s.end || !WHOLE_NAME.test(text.slice(s.start, s.end + 16))) return s;
+    const without = new RegExp(`(?<![\\p{L}\\p{N}])[가-힣]{0,2}${name}(?!${text[s.end]})`, 'u');
+    return without.test(text) ? s : { ...s, end: s.end + 1 };
+  });
 }
 
 /**
@@ -115,6 +131,28 @@ function cutIp(text: string, s: Span): Span {
 /** Titles that may follow a surname on its own (김 대리, 박팀장) */
 const TITLE =
   /^\s?(?:씨|군|양|대리|과장|차장|부장|팀장|실장|사장|주임|계장|사원|상무|전무|이사|대표|회장|선생|교수|원장|소장|국장|반장|기자|작가|감독|코치|선배|후배|형사|순경|경장|경사|경위|경감|상사|중사|하사|원사|이병|일병|상병|병장|소위|중위|대위|소령|중령|대령|박사|변호사|판사|검사|의사|간호사|약사|기사|목사|신부|집사|권사|장로|여사)/;
+
+/** Surnames that hardly any given name begins with */
+const SURNAMES = '김박최권황곽배심허손임엄류변염방공함추전구맹탁표팽';
+
+/** After a title that someone gets. The 이 before it is a particle: 김훈이 대표를 맡았다, 김훈이 과장으로 승진했다. */
+const GETS_IT = '[을를]\\s?맡|[이가]\\s?(?:되|된|될|됩|돼|됐|아니)|으?로\\s?(?:승진|임[명용]|선임|취임|재직|있)';
+
+/** Two syllables that the model calls a name, with a third that is the end of it and no title or particle */
+const WHOLE_NAME = new RegExp(
+  `^(?:${[
+    // Before a title: 정솔이 씨, 서하양 대리. 학생 is not among TITLE, as 이 학생 is no one's name.
+    `[가-힣]{2}[양군이](?=님|(?:\\s?학생|${TITLE.source.slice(1)})(?!${GETS_IT})${NAME_ENDS})`,
+    // 태양 and 찬양: a name that ends in 태 or 찬 is a man's, who is not called 양
+    '[가-힣][태찬]양',
+    // After a surname that few given names begin with: 이하양, 김성군, but not 민지양 or 김성 군수
+    `[${SURNAMES}이강조장한오신안송홍고문양백남노차천][가-힣](?:양|군(?![수인청]))`,
+    // 이 is also a particle: no other word comes after it, or a particle that only follows a vowel does (김송이는, but
+    // 이랑 may be a particle as a whole)
+    `[${SURNAMES}][가-힣]이(?=[가는를와의도만로]|에게|한테|께|[ \\t]*(?:$|[^ \\t\\p{L}\\p{N}]))`,
+  ].join('|')})`,
+  'u',
+);
 
 /**
  * Words the model has called names that are interjections, family words, the word for name itself, or words from
