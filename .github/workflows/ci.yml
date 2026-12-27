@@ -33,7 +33,8 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    # The browser tests on Linux alone take 18 minutes
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -78,6 +79,15 @@ jobs:
         run: npm run build
       - name: Build the Chrome extension
         run: npm run build:extension
+      - name: Check that both hold nothing for English texts
+        # They are read only in a build with HAHOE_ENGLISH, as the job below makes it. This looks for a made-up
+        # name and a word of the rules in packages/en, and for the model.
+        if: runner.os == 'Linux'
+        run: |
+          if grep -rlE --include=*.js --include=*.html --include=*.json 'Penhallow|Aadhaar|hahoe-en-pii-ner' apps/web/dist apps/extension/.output; then
+            echo "::error::A build without HAHOE_ENGLISH holds parts for English"
+            exit 1
+          fi
       - name: Install Firefox and Chromium for the end-to-end tests
         # Chrome is preinstalled on the runner; Playwright's Firefox is downloaded with the system
         # libraries it needs. Playwright's Chromium runs the extension, since Chrome no longer loads
@@ -95,3 +105,72 @@ jobs:
       - name: End-to-end test (WebKit, iPhone)
         if: runner.os == 'macOS'
         run: npx playwright test --project=webkit --project=iphone
+
+  english:
+    # The build that reads English texts too. It is not released yet (OFFERED in packages/texts/src/language.ts),
+    # and the job above skips its tests.
+    name: English on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      HAHOE_ENGLISH: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Cache the NER models
+        # Apart from those of the job above, whose builds must not hold the model for English
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/public/models
+          key: models-english-${{ runner.os }}-${{ hashFiles('scripts/fetch-model.mjs', 'packages/files/src/ocr-files.json', 'packages/en/src/model-files.json') }}
+      - name: Fetch the NER models and WASM runtime
+        run: npm run fetch-model
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Evaluate
+        shell: bash
+        run: for set in en0 en1 en2 en3 en4; do npm run eval:en -- $set; done
+      - name: Compare evaluation results with the committed ones
+        shell: bash
+        run: |
+          if ! git diff --quiet eval/results; then
+            git diff eval/results
+            echo "::error::eval/results differ from the committed results"
+            exit 1
+          fi
+      - name: Build the page
+        run: npm run build
+      - name: Build the Chrome extension
+        if: runner.os == 'Linux'
+        run: npm run build:extension
+      - name: Build the page as the Windows program holds it
+        if: runner.os == 'Linux'
+        run: npm run build -w @hahoe/web -- --outDir dist-program
+        env:
+          TAURI_ENV_PLATFORM: windows
+      - name: Install Firefox and Chromium for the end-to-end tests
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps --no-shell firefox chromium
+      - name: End-to-end test (Chrome, Firefox, Android, extension)
+        if: runner.os == 'Linux'
+        run: npx playwright test e2e/english.spec.ts e2e/extension/english.spec.ts --project=chrome --project=firefox --project=android --project=extension
+      - name: End-to-end test (window of the Windows program)
+        if: runner.os == 'Linux'
+        run: npx playwright test e2e/desktop-english.spec.ts --project=chrome
+        env:
+          E2E_DIST: dist-program
+      - name: Install WebKit for the end-to-end tests
+        if: runner.os == 'macOS'
+        run: npx playwright install webkit
+      - name: End-to-end test (WebKit, iPhone)
+        if: runner.os == 'macOS'
+        run: npx playwright test e2e/english.spec.ts --project=webkit --project=iphone
