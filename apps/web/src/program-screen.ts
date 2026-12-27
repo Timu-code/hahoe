@@ -19,7 +19,7 @@ export interface ProgramScreen {
   clear(): void;
 }
 
-interface Hooks extends Pick<ShortcutHooks, 'mask' | 'restore' | 'startOver'> {
+interface Hooks extends Pick<ShortcutHooks, 'mask' | 'restore' | 'downloads' | 'startOver'> {
   /** Whether a selected piece of a text can be added to what is always masked: nothing found it yet */
   missed(word: string, masked: Masked): boolean;
   /** Masks a word from now on */
@@ -306,7 +306,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   const recentNote = byId('recent-note');
   const add = byId<HTMLButtonElement>('recent-add');
   const RECENT_HINT = recentNote.textContent!;
-  const RULES_ONLY = SHARED.failedNote;
+  /** What may still be in a text because a model did not read it */
+  const missedIn = ({ rulesOnly, withoutEnglish }: Masked) => (rulesOnly ? SHARED.failedNote : withoutEnglish ? PROGRAM.withoutEnglish : '');
 
   function drawWhen() {
     if (!last) return;
@@ -367,8 +368,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     }
     recentText.append(last.source.slice(pos));
     recentText.scrollTop = 0;
-    if (last.rulesOnly) sayRecent(RULES_ONLY, true);
-    else sayRecent(RECENT_HINT);
+    const missed = missedIn(last);
+    sayRecent(missed || RECENT_HINT, missed !== '');
     drawWhen();
   }
 
@@ -404,9 +405,9 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     try {
       const masked = await hooks.mask(paste.source);
       // Another text was pasted meanwhile, or the user started over
-      if (last !== paste) {
+      if (!masked || last !== paste) {
         back?.();
-        return masked.undo();
+        return masked?.undo();
       }
       masked.keep();
       await copyText(masked.text);
@@ -414,7 +415,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       last = { ...masked, at: paste.at };
       draw();
       const again = PROGRAM.recopied;
-      sayRecent(leave ? PROGRAM.recopiedWithout(word, again) : PROGRAM.recopiedWith(word, again));
+      const missed = missedIn(last);
+      sayRecent(`${leave ? PROGRAM.recopiedWithout(word, again) : PROGRAM.recopiedWith(word, again)} ${missed}`.trim(), missed !== '');
     } catch (err) {
       console.error(err);
       back?.();
@@ -443,6 +445,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   void hearShortcuts({
     mask: hooks.mask,
     restore: hooks.restore,
+    downloads: hooks.downloads,
     startOver: hooks.startOver,
     talks: () => talk.checked,
     pasted(masked) {

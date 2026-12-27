@@ -1,12 +1,14 @@
 /**
- * Runs the NER model off the main thread, so typing stays smooth while long text is scanned.
- * main.ts starts it inside a blob worker (see startWorker) so the page's CSP still applies here.
+ * Runs the NER models off the main thread, so typing stays smooth while long text is scanned.
+ * model-client.ts starts it inside a blob worker (see startWorker) so the page’s CSP still applies here.
  */
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
-import type { Span } from '@hahoe/core';
+import { wasmThreads } from '@hahoe/ko/model';
+import { OFFERED } from '@hahoe/texts/language';
+import { createModels } from '@hahoe/ui/model-worker';
+import { downloadEnglish, SITE_FILES, siteFile } from '@hahoe/ui/site-files';
 import { startThreadsFromBlob } from './blob-worker';
-import { createModelDetector, wasmThreads, type ModelDetector } from '@hahoe/ko/model';
 
 export interface InitOptions {
   /** URL of the site root, where models/ and ort/ live */
@@ -15,25 +17,27 @@ export interface InitOptions {
   browserCache: boolean;
   /** Start the runtime's threads from a blob: the window of the Windows program cannot load a script for them by its address */
   blobThreads: boolean;
+  /** Download the model for English from the demo site once a text needs it: the Windows program holds only the one for Korean */
+  downloads: boolean;
 }
 
-let detector: ModelDetector | null = null;
-/**
- * The scan in progress for each channel. A newer text on the same channel aborts it, so edits to a long text
- * do not queue up scans, while a paste from the Windows program is never cut short by them.
- */
-const current = new Map<string, AbortController>();
+let downloads = false;
 
 const api = {
   async init(opts: InitOptions): Promise<void> {
-    // Load the model and the WASM runtime from this site only (no external requests). See npm run fetch-model.
+    downloads = opts.downloads;
+    // Load the models and the WASM runtime from this site only (no external requests, but for what the program downloads).
+    // See npm run fetch-model.
     env.allowRemoteModels = false;
     env.allowLocalModels = true;
     // transformers.js 4 skips the local lookup when localModelPath is an http(s) URL, so keep it relative.
     // A blob worker cannot resolve relative URLs, so resolve them against the site root here.
     env.localModelPath = 'models/';
     const resolve = (path: string) => new URL(path, opts.base);
-    env.fetch = (input, init) => fetch(resolve(String(input)), init);
+    env.fetch = async (input, init) => {
+      const path = String(input);
+      return OFFERED && downloads && SITE_FILES.has(path) ? new Response(await siteFile(path)) : fetch(resolve(path), init);
+    };
     // Cache Storage keys hit the same problem, so wrap the cache transformers.js would open itself.
     env.useBrowserCache = false;
     env.useCustomCache = opts.browserCache;
@@ -49,22 +53,10 @@ const api = {
     // Several threads once the service worker serves the page with the isolation headers (src/sw.ts)
     wasm.numThreads = wasmThreads();
     if (opts.blobThreads) await startThreadsFromBlob(new URL('ort/ort-wasm-simd-threaded.mjs', opts.base));
-    detector = await createModelDetector();
   },
-
-  /** Spans in text, or null if a newer call on the same channel replaced this one before it finished. */
-  async detect(text: string, channel: string): Promise<Span[] | null> {
-    if (!detector) throw new Error('The model is not loaded yet');
-    current.get(channel)?.abort();
-    const controller = new AbortController();
-    current.set(channel, controller);
-    try {
-      return await detector.detect(text, { signal: controller.signal });
-    } catch (err) {
-      if (controller.signal.aborted) return null;
-      throw err;
-    }
-  },
+  ...createModels(async () => {
+    if (downloads) await downloadEnglish();
+  }),
 };
 
 export type ModelWorkerApi = typeof api;

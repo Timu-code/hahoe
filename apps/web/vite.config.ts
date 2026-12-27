@@ -1,16 +1,24 @@
+import { readdirSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/** English screens, and finding in English texts, are not offered yet (packages/texts/src/language.ts) */
+const ENGLISH = process.env.HAHOE_ENGLISH === '1';
+/** This build is for the window of the Windows program (beforeBuildCommand in apps/desktop/src-tauri/tauri.conf.json) */
+const PROGRAM = process.env.TAURI_ENV_PLATFORM !== undefined;
 
 /**
  * Add a CSP to the production build only. Every file (page, NER model, WASM) comes from the same site,
  * so connect-src 'self' blocks all external requests. The dev server is skipped because of HMR.
  * GitHub Pages cannot set response headers, so the policy goes in a <meta> tag.
+ * The program alone may reach the demo site, for the model for English (DEMO_SITE in packages/ui/src/site-files.ts).
  */
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  "connect-src 'self'",
+  `connect-src 'self'${PROGRAM && ENGLISH ? ' https://timu-code.github.io' : ''}`,
   "style-src 'self'",
   "img-src 'self' data:",
   // blob: for the model worker, which inherits this policy (see src/blob-worker.ts)
@@ -30,11 +38,25 @@ function csp(): Plugin {
   };
 }
 
+/** The program holds the model for Korean, the default, and downloads those of other languages when they are needed */
+function koreanOnly(): Plugin {
+  let models: string;
+  return {
+    name: 'hahoe-korean-only',
+    apply: 'build',
+    configResolved: ({ root, build }) => void (models = resolve(root, build.outDir, 'models/Timu-code')),
+    writeBundle() {
+      for (const name of readdirSync(models)) if (!name.startsWith('hahoe-ko-')) rmSync(resolve(models, name), { recursive: true });
+    },
+  };
+}
+
 export default defineConfig({
   // Relative paths, so the page also works under a subpath such as GitHub Pages (/hahoe/)
   base: './',
   plugins: [
     csp(),
+    PROGRAM && koreanOnly(),
     VitePWA({
       // src/offline.ts registers the service worker itself, so it can wait for it before loading the model
       injectRegister: false,
@@ -87,8 +109,7 @@ export default defineConfig({
       },
     }),
   ],
-  // English screens are written but not offered yet (packages/texts/src/language.ts)
-  define: { __HAHOE_ENGLISH__: process.env.HAHOE_ENGLISH === '1' },
+  define: { __HAHOE_ENGLISH__: ENGLISH },
   // The model worker uses code splitting, which needs ES module output
   worker: { format: 'es' },
   resolve: {

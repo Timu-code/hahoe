@@ -1788,6 +1788,11 @@ button.tile:hover {
   background: var(--bracket);
 }
 
+/* English texts have a score of their own (page.en.ts) */
+.meter:lang(en) i {
+  width: 96.2%;
+}
+
 .tally-ends {
   display: flex;
   justify-content: space-between;

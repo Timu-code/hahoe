@@ -23,22 +23,22 @@ import {
   type MaskedFile,
   type Unreadable,
 } from '@hahoe/files';
+import type { Finds } from '@hahoe/en';
 import type { PageBox, Pages } from '@hahoe/files/pages';
-import {
-  createKoRuleDetector,
-  DEFAULT_TYPES,
-  PARTIAL_TYPES,
-} from '@hahoe/ko';
-import { PAGE, SHARED } from '@hahoe/texts';
+import { DEFAULT_TYPES, PARTIAL_TYPES } from '@hahoe/ko';
+import { LANGUAGE, OFFERED, PAGE, PROGRAM, SHARED } from '@hahoe/texts';
+import { createRules, inParts, languagesFor } from '@hahoe/ui/detectors';
 import { restoreAiFile, saveFile } from '@hahoe/ui/files';
 import { KINDS, PACK, translatePage } from '@hahoe/ui/language';
 import { keyOf, linkTwins, placeholderParts, spanTitle, stepMark } from '@hahoe/ui/marks';
+import { setUpModels } from '@hahoe/ui/models';
 import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyIn, glide, hop, oneByOne, placeOf, pop } from '@hahoe/ui/motion';
+import { modelMissing } from '@hahoe/ui/site-files';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
 import { copyText, desktop, NoModel } from './desktop';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
-import { loadModelDetector, type PageModel } from './model-client';
+import { startModels } from './model-client';
 import { reviewPages } from './pages-sheet';
 import { offlineReady } from './offline';
 import { setUpMappingFile } from './mapping-file';
@@ -120,6 +120,7 @@ const program = desktop
   ? setUpProgramScreen({
       mask: maskForShortcut,
       restore: restoreForShortcut,
+      downloads: async (text) => els.useModel.checked && modelMissing(languagesFor(text, LANGUAGE)),
       startOver: () => els.reset.click(),
       missed: (word, { source, spans: found }) => canAdd(word, source, found),
       always: alwaysMask,
@@ -140,13 +141,30 @@ const exampleNames: Detector = {
   name: 'example',
 };
 
-const rules = createKoRuleDetector();
-let model: PageModel | null = null;
-/** Names, addresses and other free-form data are only found while the model is on and ready. */
-let modelState: 'loading' | 'ready' | 'failed' | 'off' = 'loading';
-/** Stops the model that is loading or running */
-let modelStop: AbortController | null = null;
-let modelLoading: Promise<void> = Promise.resolve();
+const rules = createRules();
+/** The languages of the text in the panel, whose models find in it */
+let needed = languagesFor('', LANGUAGE);
+/** The models are out of order since a scan went wrong, and not because one could not be loaded */
+let stopped = false;
+/**
+ * The models run in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. Names,
+ * addresses and other free-form data are only found while they are on and ready.
+ */
+const models = setUpModels(
+  async (stop) => {
+    // The service worker saves a model as the page loads it, so it must control the page first
+    const offline = await offlineReady();
+    // No progress callback: with one, transformers.js 4 requests every model file once more to size the
+    // total, and without a service worker that downloads the model twice.
+    const base = new URL('./', document.baseURI).href;
+    return startModels({ base, browserCache: !offline && !desktop, blobThreads: desktop, downloads: desktop }, stop);
+  },
+  (ready) => {
+    if (ready) stopped = false;
+    showModelState();
+    if (ready && needed.includes(ready)) void runDetection();
+  },
+);
 
 /** The text panel is a box to write in, or shows the text with its values masked */
 let editing = true;
@@ -158,6 +176,8 @@ let scanDue = false;
  * cannot slip when the text box has changed and its new scan has not finished yet.
  */
 let scanned = '';
+/** What was found in it, and the same as it is masked (inParts) */
+let detected: Span[] = [];
 let spans: Span[] = [];
 /** What goes to the AI, with every value masked from the start, also while values still move on screen */
 let maskedText = '';
@@ -220,6 +240,28 @@ function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'err
   els.status.dataset.state = state;
 }
 
+/** What a model weighs that is downloaded, in MB */
+const WEIGHS = { ko: 14.7, en: 18 };
+/** The Windows program holds the model for Korean. It downloads the one for English from the demo site once a text needs it. */
+const downloads = (languages: readonly Finds[]) => desktop && languages.includes('en');
+
+/** How far the models are that the text in the panel needs */
+function showModelState() {
+  const state = models.state(needed);
+  if (state === 'off') setStatus(PAGE.modelOff, PAGE.modelOffDetail, 'off');
+  else if (state === 'ready') setStatus(PAGE.modelReady, SHARED.readyDetail(here), 'ready');
+  else if (state === 'loading') {
+    const missing = needed.filter((l) => models.state([l]) !== 'ready' && (!desktop || downloads([l])));
+    const coming = missing.length ? PAGE.modelDownload(here, missing.reduce((sum, l) => sum + WEIGHS[l], 0)) : PAGE.modelOpening;
+    setStatus(SHARED.modelLoading, `${coming} ${PAGE.meanwhile}`, 'busy');
+  } else if (stopped) setStatus(PAGE.modelStopped, PAGE.modelStoppedDetail + ' ' + again, 'error');
+  else if (downloads(needed) && models.state(['en']) === 'failed') {
+    setStatus(SHARED.modelFailed, SHARED.modelNotDownloaded + ' ' + SHARED.rulesOnlyDetail, 'error');
+  }
+  else setStatus(SHARED.modelFailed, SHARED.rulesOnlyDetail + ' ' + again, 'error');
+  updateMaskedNote();
+}
+
 const dictionaryWords = () => els.dictionary.value.split(/[,，\n]/).filter((w) => w.trim());
 
 function dictionaryDetector(): Detector {
@@ -276,13 +318,14 @@ function syncButtons() {
 
 /** The note under the masked text warns while only the rules are running, and otherwise says what comes next */
 function updateMaskedNote() {
+  const state = models.state(needed);
   // The example comes out the same before the model has arrived
-  const warn = !editing && !scanning && modelState !== 'ready' && !(modelState === 'loading' && els.source.value === EXAMPLE);
+  const warn = !editing && !scanning && state !== 'ready' && !(state === 'loading' && els.source.value === EXAMPLE);
   let note = '';
   if (editing) note = '';
   else if (scanning) note = PAGE.scanning;
-  else if (warn && modelState === 'loading') note = SHARED.loadingNote;
-  else if (warn && modelState === 'failed') note = SHARED.failedNote;
+  else if (warn && state === 'loading') note = SHARED.loadingNote;
+  else if (warn && state === 'failed') note = SHARED.failedNote;
   else if (warn) note = PAGE.modelOffNote;
   else if (sent) note = app ? PAGE.nextInApp : PAGE.nextInChat;
   else note = PAGE.addMissed;
@@ -299,14 +342,19 @@ async function runDetection() {
   scanDue = false;
   const text = els.source.value;
   setScanning(true);
+  needed = languagesFor(text, LANGUAGE);
+  // A download that failed is tried again a minute later, as the status says then (modelNotDownloaded)
+  void models.load(needed, downloads(needed) ? { again: 60_000 } : {});
+  showModelState();
   if (!editing && text !== scanned) drawPreview();
   const found = committed.notOwn(text, await findSpans(text));
   if (id !== runId) return; // a newer scan has started, or the text has changed
-  const settled = drawn === text && sameSpans(spans, found);
+  const settled = drawn === text && sameSpans(detected, found);
   // Values still on their way are not there yet, so they go on moving
   const before = new Set(drawn === text ? [...masked()].filter((key) => !waiting.has(key)) : []);
   scanned = text;
-  spans = found;
+  detected = found;
+  spans = inParts(text, found, partialTypes);
   setScanning(false);
   // Found the same again, as when the model arrives: what is on screen stays, with any value still moving
   if (!settled) render(before);
@@ -316,8 +364,9 @@ async function runDetection() {
 async function findSpans(text: string): Promise<Span[]> {
   if (!text.trim()) return [];
   const base = [dictionaryDetector(), rules];
-  const ner = model;
-  if (!ner) return detectAll(text, modelState === 'loading' && text === EXAMPLE ? [...base, exampleNames] : base);
+  if (text === EXAMPLE && models.state(needed) === 'loading') base.push(exampleNames);
+  const ner = models.running?.page;
+  if (!ner) return detectAll(text, base);
   const id = runId;
   // detectAll may look at a text twice, and a second look would stop the scan of a newer one
   const fromModel: Detector = { ...ner, detect: async (t) => (id === runId ? ner.detect(t) : []) };
@@ -325,10 +374,8 @@ async function findSpans(text: string): Promise<Span[]> {
     return await detectAll(text, [...base, fromModel]);
   } catch (err) {
     console.error(err);
-    modelStop?.abort();
-    model = null;
-    modelState = 'failed';
-    setStatus(PAGE.modelStopped, PAGE.modelStoppedDetail + ' ' + again, 'error');
+    stopped = true;
+    models.fail();
     return detectAll(text, base);
   }
 }
@@ -473,6 +520,7 @@ function render(before?: ReadonlySet<string>) {
   landed = Infinity;
   waiting = new Set();
   pending = committed.clone();
+  spans = inParts(scanned, detected, partialTypes);
   const result = mask(scanned, spans.filter((s) => isOn(scanned, s)), pending, { partial: partialTypes });
   maskedText = result.masked;
   masks = new Map(result.spans.map((s) => [s.end, s]));
@@ -694,8 +742,8 @@ function exampleAnswer(): string | null {
   if (editing || scanned !== EXAMPLE) return null;
   const tags = PAGE.exampleValues.map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
   if (tags.some((t) => !t)) return null;
-  const [customer, account, sender] = tags;
-  return PAGE.exampleAnswer(customer!, account!, sender!);
+  const [customer, paidTo, sender] = tags;
+  return PAGE.exampleAnswer(customer!, paidTo!, sender!);
 }
 
 /** Puts another mapping in the place of the fixed one, and keeps what outlasts the page */
@@ -928,45 +976,18 @@ function modelSwitchOn(): boolean {
 function syncModelHint() {
   els.modelHint.textContent = els.useModel.checked
     ? desktop
-      ? PAGE.modelHintProgram
+      ? PAGE.modelHintProgram + (OFFERED ? ' ' + PAGE.modelsInProgram : '')
       : SHARED.howFound
     : desktop
       ? PAGE.rulesHintProgram
       : PAGE.rulesHint;
 }
 
-/** The model runs in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. */
-async function loadModel() {
-  const stop = new AbortController();
-  modelStop = stop;
-  modelState = 'loading';
-  const coming = desktop ? PAGE.modelOpening : PAGE.modelDownload(here, 14.7);
-  setStatus(SHARED.modelLoading, `${coming} ${PAGE.meanwhile}`, 'busy');
-  updateMaskedNote();
-  try {
-    // The service worker saves the model as the page loads it, so it must control the page first
-    const offline = await offlineReady();
-    // No progress callback: with one, transformers.js 4 requests every model file once more to size the
-    // total, and without a service worker that downloads the model twice.
-    const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline && !desktop, blobThreads: desktop }, stop.signal);
-    model = loaded;
-    modelState = 'ready';
-    setStatus(PAGE.modelReady, SHARED.readyDetail(here), 'ready');
-    void runDetection();
-  } catch (err) {
-    if (stop.signal.aborted) return; // turned off while loading
-    console.error(err);
-    modelState = 'failed';
-    setStatus(SHARED.modelFailed, SHARED.rulesOnlyDetail + ' ' + again, 'error');
-    updateMaskedNote();
-  }
-}
-
 /** Done once the last text masked for the program went out or was taken back */
 let settled = Promise.resolve();
 
-/** Masks a text for the program and fixes the mapping, apart from the text in the panel */
-async function maskForShortcut(text: string) {
+/** Masks a text for the program and fixes the mapping, apart from the text in the panel. Null when it is not `wanted` any more. */
+async function maskForShortcut(text: string, wanted = () => true) {
   const begun = starts;
   const current = () => begun === starts;
   const last = settled;
@@ -974,21 +995,51 @@ async function maskForShortcut(text: string) {
   settled = new Promise((done) => (settle = done));
   await last;
   try {
-    return await maskNext(text, settle, current);
+    const masked = await maskNext(text, settle, current, wanted);
+    if (!masked) settle();
+    return masked;
   } catch (err) {
     settle();
     throw err;
   }
 }
 
-async function maskNext(text: string, settle: () => void, current: () => boolean) {
-  // Pressed right after the program opened: the names would be missed without the model
-  await modelLoading;
-  // Failed before: once more, since the program cannot be refreshed. Without it nothing is pasted, unless the user turned it off.
-  if (modelState === 'failed') await (modelLoading = loadModel());
-  if (modelState === 'failed') throw new NoModel();
-  const found = committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]));
-  if (!current()) throw new Error('Started over while the text was checked');
+/** The user was told that the model for English is not there. From then on a text goes out without it, with a warning each time. */
+let toldMissing = false;
+
+/** Gets the models for a text of a shortcut ready. False if the one for English is not there, null if nobody waits for it any more. */
+async function readyForShortcut(languages: readonly Finds[], wanted: () => boolean): Promise<boolean | null> {
+  // Pressed right after the program opened: the names would be missed without the model. One that failed before is tried
+  // once more, since the program cannot be refreshed.
+  let done = false;
+  const loaded = models.load(languages, { again: 0 }).then(() => void (done = true));
+  if (!downloads(languages)) await loaded;
+  // Whoever waits for a download goes on to something else after a while, and does not want to wait as long every time
+  const end = performance.now() + (toldMissing ? 10_000 : 60_000);
+  while (!done && wanted() && performance.now() < end) await Promise.race([loaded, new Promise((r) => setTimeout(r, 200))]);
+  if (['ready', 'off'].includes(models.state(languages))) return true;
+  if (!wanted()) return null;
+  // Without its model nothing is pasted, unless the user turned it off
+  const english = models.state(['en']);
+  if (!downloads(languages) || english === 'ready') throw new NoModel(PROGRAM.modelNotOpened);
+  if (!toldMissing) {
+    toldMissing = true;
+    throw new NoModel(english === 'failed' ? PROGRAM.notDownloaded : PROGRAM.stillDownloading);
+  }
+  // Some networks never let it through. The model in the program finds some of the names in English too.
+  await models.load(['ko'], { again: 0 });
+  if (models.state(['ko']) !== 'ready') throw new NoModel(PROGRAM.modelNotOpened);
+  return false;
+}
+
+async function maskNext(text: string, settle: () => void, current: () => boolean, wanted: () => boolean) {
+  const startedOver = 'Started over while the text was checked';
+  const complete = await readyForShortcut(languagesFor(text, LANGUAGE), () => current() && wanted());
+  if (!current()) throw new Error(startedOver);
+  if (complete === null) return null;
+  const ner = models.running?.shortcut;
+  const found = inParts(text, committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules, ...(ner ? [ner] : [])])), partialTypes);
+  if (!current()) throw new Error(startedOver);
   const before = committed;
   const session = committed.clone();
   const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
@@ -1012,7 +1063,7 @@ async function maskNext(text: string, settle: () => void, current: () => boolean
       if (current()) void (before === undefined ? overrides.delete(key) : overrides.set(key, before));
     };
   };
-  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model, keep: settle, undo, leave, current };
+  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !ner, withoutEnglish: !complete, keep: settle, undo, leave, current };
 }
 
 function restoreForShortcut(text: string) {
@@ -1026,16 +1077,6 @@ function restoreForShortcut(text: string) {
   return { text: restored + text.slice(pos), found: found.length, left: unknown.length };
 }
 
-/** Stop the model and free its memory. The rules keep finding what has a fixed form. */
-function stopModel() {
-  modelStop?.abort();
-  modelStop = null;
-  model = null;
-  modelState = 'off';
-  setStatus(PAGE.modelOff, PAGE.modelOffDetail, 'off');
-  void runDetection();
-}
-
 els.useModel.addEventListener('change', () => {
   const on = els.useModel.checked;
   try {
@@ -1046,8 +1087,9 @@ els.useModel.addEventListener('change', () => {
   }
   syncModelHint();
   syncOptions();
-  if (on) modelLoading = loadModel();
-  else stopModel();
+  models.turn(on);
+  if (on) void models.load(needed);
+  else void runDetection();
 });
 
 const detectSoon = debounce(() => {
@@ -1303,7 +1345,10 @@ async function saveMaskedFile() {
       if (!(await reviewPages(pages, masked, file.painted))) return;
     }
     const title = nameText(file.name);
-    const found = (await findSpans(title)).filter((s) => isOn(title, s));
+    // The name may be in another language than the text
+    const more = languagesFor(title, LANGUAGE).filter((l) => !needed.includes(l));
+    if (more.length) await models.load(more);
+    const found = inParts(title, await findSpans(title), partialTypes).filter((s) => isOn(title, s));
     const name = maskName(file.name, mask(title, found, own, { partial: partialTypes }).spans);
     const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
     if (begun !== starts) return;
@@ -1435,7 +1480,7 @@ function resetAll() {
   setCommitted(new MaskSession(PACK));
   overrides.clear();
   scanned = '';
-  spans = [];
+  detected = spans = [];
   program?.clear();
   newAnswer();
   clearSource();
@@ -1577,11 +1622,12 @@ function firstVisit(): boolean {
 
 const fromShare = location.hash === '#shared';
 render();
-if (els.useModel.checked) modelLoading = loadModel();
+models.turn(els.useModel.checked);
+if (els.useModel.checked) void models.load(needed);
 else {
   // Still register the service worker, so the page opens offline
   void offlineReady();
-  stopModel();
+  void runDetection();
 }
 // A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
 if (!app && !desktop && !fromShare && firstVisit()) takeText(EXAMPLE);
