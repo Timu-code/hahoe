@@ -6,18 +6,21 @@ import { defineConfig } from 'wxt';
 import { MODEL_ID } from '@hahoe/ko/model-id';
 import { SITES } from './src/lib/sites';
 
+/** English screens, and finding in English texts, are not offered yet (packages/texts/src/language.ts) */
+const ENGLISH = process.env.HAHOE_ENGLISH === '1';
+
 /**
  * The NER model, PDF.js's files and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
  * theme before the first paint, shared with the web page.
- * Only the shipped model: models/ may also hold models being tried out (train/export.py). The models that read
- * pictures are downloaded when first needed (src/lib/ocr-files.ts).
+ * Only the model for Korean, the default: models/ may also hold models being tried out (train/export.py). The one for
+ * English and the models that read pictures are downloaded when first needed (packages/ui/src/site-files.ts).
  */
 const webPublic = fileURLToPath(new URL('../web/public/', import.meta.url));
 const SHARED = [`models/${MODEL_ID}`, 'ort', 'pdf', 'onnxruntime-third-party-notices.txt', 'theme.js'];
 
 /**
- * Extension pages load files from the extension itself. The one request out is for the models that read
- * pictures, from the demo site (OCR_SITE in src/lib/ocr-files.ts), and it carries nothing of the user.
+ * Extension pages load files from the extension itself. The only requests out are for the models that do not ship
+ * with it, from the demo site (DEMO_SITE in packages/ui/src/site-files.ts), and they carry nothing of the user.
  * 'wasm-unsafe-eval' lets ONNX Runtime compile its WASM, nothing more.
  */
 const CSP = [
@@ -72,7 +75,7 @@ export default defineConfig({
     content_security_policy: { extension_pages: CSP },
     // Cross-origin isolation for the extension's own pages, so ONNX Runtime may share memory across
     // threads (SharedArrayBuffer). Every file these pages load comes from the extension itself, but for the
-    // reading models, which the demo site serves with CORS.
+    // models that it downloads, which the demo site serves with CORS.
     cross_origin_embedder_policy: { value: 'require-corp' },
     cross_origin_opener_policy: { value: 'same-origin' },
   },
@@ -84,7 +87,7 @@ export default defineConfig({
     },
   },
   vite: () => ({
-    define: { __HAHOE_ENGLISH__: process.env.HAHOE_ENGLISH === '1' },
+    define: { __HAHOE_ENGLISH__: ENGLISH },
     // Same model setup as apps/web/vite.config.ts: see the comments there
     worker: { format: 'es' },
     resolve: {

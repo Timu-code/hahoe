@@ -6,11 +6,13 @@
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
   import { MaskSession, type Span } from '@hahoe/core';
-  import { DEFAULT_TYPES, TYPE_GROUPS } from '@hahoe/ko';
-  import { PANEL, SHARED } from '@hahoe/texts';
+  import { DEFAULT_TYPES } from '@hahoe/ko';
+  import { LANGUAGE, PANEL, SHARED } from '@hahoe/texts';
+  import { inParts, languagesFor } from '@hahoe/ui/detectors';
   import { restoreAiFile, saveFile } from '@hahoe/ui/files';
-  import { PACK } from '@hahoe/ui/language';
+  import { KINDS, PACK } from '@hahoe/ui/language';
   import { keyOf, linkTwins, spanTitle, stepMark } from '@hahoe/ui/marks';
+  import { MODELS_OFF, stateOf, type ModelStates } from '@hahoe/ui/models';
   import { BRING_BACK_MS, cheer, drop, glide } from '@hahoe/ui/motion';
   import Settings from '../../components/Settings.svelte';
   import ThemeButton from '../../components/ThemeButton.svelte';
@@ -26,14 +28,13 @@
     restoreAnswer,
     segments,
     withWord,
-    type ModelState,
   } from '../../lib/panel';
   import { SITES } from '../../lib/sites';
   import { reopenInLanguage } from '../../lib/language';
   import * as lockFile from '../../lib/mapping-file';
   import * as store from '../../lib/store';
 
-  const SHOWN_TYPES = TYPE_GROUPS.flatMap(([, types]) => types);
+  const SHOWN_TYPES = KINDS.groups.flatMap(([, types]) => types);
   /**
    * The four steps of a round trip, with the mapping between going out and coming back. The panel is narrow,
    * so only the one at hand is open, and it takes the height the others leave: a long text scrolls inside
@@ -70,11 +71,14 @@
   /** This panel's scans replace each other, but never another panel's or a paste's */
   const channel = crypto.randomUUID();
 
-  let modelState = $state<ModelState>('loading');
-  const status = $derived(modelStatus(modelState));
+  let source = $state('');
+  let models = $state.raw<ModelStates>({});
+  /** The languages of this text, and how far finding in it is */
+  const needed = $derived(languagesFor(source, LANGUAGE));
+  const modelState = $derived(stateOf(models, needed));
+  const status = $derived(modelStatus(modelState, needed.includes('en') && stateOf(models, ['en']) === modelState));
   let tipDismissed = $state(false);
 
-  let source = $state('');
   let dictionary = $state('');
   let answer = $state('');
   let autoRestore = $state(true);
@@ -83,7 +87,7 @@
   const restoringOn = $derived(autoRestore ? SITES.filter((s) => !offSites.has(s.id)).map((s) => s.name) : []);
   /** The text spans were found in. Drawing uses it, never the text box, so offsets cannot slip mid-scan. */
   let scanned = $state('');
-  let spans = $state.raw<Span[]>([]);
+  let detected = $state.raw<Span[]>([]);
   let scanning = $state(false);
   let failed = $state(false);
   const enabled = new SvelteSet<string>(DEFAULT_TYPES);
@@ -95,6 +99,7 @@
   /** The last change added values to it */
   let grew = $state(false);
 
+  const spans = $derived(inParts(scanned, detected, partial));
   const draft = $derived(maskDraft(scanned, spans, { enabled, overrides, partial, standIns }, committed));
   /** Nothing is shown of a text that is still to be scanned, so it cannot be copied before it is masked */
   const current = $derived(source === scanned);
@@ -119,9 +124,9 @@
   /** Why the copied text could not be restored later: its placeholders are not in the mapping, or not the same */
   let conflict = $state('');
 
-  /** A later answer never takes a model state back to loading */
-  function setModel(next: ModelState) {
-    if (next !== 'loading') modelState = next;
+  /** An answer may be older than the news that a model got on, so it never takes one back to loading */
+  function learn(answered: ModelStates) {
+    models = { ...models, ...Object.fromEntries(Object.entries(answered).filter(([, state]) => state !== 'loading')) };
   }
 
   let runId = 0;
@@ -131,11 +136,11 @@
     scanning = true;
     sent = false;
     try {
-      const r = text.trim() ? await ask({ type: 'detect', text, dictionary, channel }) : { spans: [], model: modelState };
+      const r = text.trim() ? await ask({ type: 'detect', text, dictionary, channel }) : { spans: [], models };
       if (id !== runId || r.spans === null) return; // a newer scan has started
-      setModel(r.model);
+      learn(r.models);
       scanned = text;
-      spans = r.spans;
+      detected = r.spans;
       failed = false;
     } catch (err) {
       if (id !== runId) return;
@@ -282,7 +287,7 @@
     overrides.clear();
     setSource('');
     scanned = '';
-    spans = [];
+    detected = [];
     answer = '';
     fileNote = null;
     conflict = '';
@@ -468,8 +473,11 @@
     linkTwins();
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as ModelStatus | null)?.type !== 'model-status') return;
-      modelState = (msg as ModelStatus).model;
-      if (modelState === 'ready' && source.trim()) void runDetection();
+      const before = models;
+      // A new offscreen document knows only the models it was asked for so far. The others are as they were until a text needs them.
+      models = { ...before, ...(msg as ModelStatus).models };
+      const more = needed.some((l) => models[l] === 'ready' && before[l] !== 'ready');
+      if (more && source.trim()) void runDetection();
     });
     store.onMappingChange((s) => {
       grew = s.size > committed.size;
@@ -481,20 +489,20 @@
     // Turning the model on or off replaces the document that runs it (see the background script),
     // and what was found before is found again with the new setting
     store.onSwitchChange('useModel', (on) => {
-      modelState = on ? 'loading' : 'off';
+      models = on ? {} : MODELS_OFF;
       ask({ type: 'warmup' }).then(
         (r) => {
-          setModel(r.model);
+          learn(r.models);
           if (source.trim()) void runDetection();
         },
         (err: unknown) => console.error(err),
       );
     });
     ask({ type: 'warmup' }).then(
-      (r) => setModel(r.model),
+      (r) => learn(r.models),
       (err: unknown) => {
         console.error(err);
-        modelState = 'failed';
+        models = { ko: 'failed', en: 'failed' };
       },
     );
   });

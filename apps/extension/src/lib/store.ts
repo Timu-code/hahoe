@@ -14,7 +14,7 @@ import { MaskSession, type Mapping } from '@hahoe/core';
 import { DEFAULT_TYPES } from '@hahoe/ko';
 import { PACK } from '@hahoe/ui/language';
 import { languageReady } from './language';
-import type { SettingsValues } from './settings-file';
+import { keptTypes, typesToKeep, type SettingsValues } from './settings-file';
 
 interface SessionData {
   mapping: Mapping;
@@ -42,7 +42,7 @@ interface LocalData {
   sendCheck: boolean;
   /** AI sites (lib/sites.ts ids) the user turned Hahoe off on */
   offSites: string[];
-  /** Types masked by default, for the panel and for pastes alike */
+  /** Types masked by default, for the panel and for pastes alike, as typesToKeep writes them */
   enabledTypes: string[];
   /** Types masked in part only (PARTIAL_TYPES): an address down to its district, a birth date but its year */
   partialTypes: string[];
@@ -101,10 +101,10 @@ export const setSwitch = (key: Switch, on: boolean) => browser.storage.local.set
 
 export const getEnabledTypes = async (): Promise<ReadonlySet<string>> => {
   const { enabledTypes } = await local('enabledTypes');
-  return enabledTypes ? new Set(enabledTypes) : DEFAULT_TYPES;
+  return enabledTypes ? keptTypes(enabledTypes) : DEFAULT_TYPES;
 };
-export const setEnabledTypes = (types: Iterable<string>) =>
-  browser.storage.local.set({ enabledTypes: [...types] } satisfies Partial<LocalData>);
+export const setEnabledTypes = (types: ReadonlySet<string>) =>
+  browser.storage.local.set({ enabledTypes: typesToKeep(types) } satisfies Partial<LocalData>);
 
 export const getPartialTypes = async (): Promise<ReadonlySet<string>> => new Set((await local('partialTypes')).partialTypes ?? []);
 export const setPartialTypes = (types: Iterable<string>) =>
@@ -160,7 +160,7 @@ export async function getSettings(withWords: boolean): Promise<SettingsValues> {
   return {
     ...Object.fromEntries(switches),
     offSites: [...offSites],
-    enabledTypes: [...enabledTypes],
+    enabledTypes: typesToKeep(enabledTypes),
     partialTypes: [...partialTypes],
     ...(withWords ? { dictionary: await getDictionary() } : {}),
   };

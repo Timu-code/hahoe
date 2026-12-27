@@ -14,10 +14,20 @@ export interface SettingsValues {
   sendCheck?: boolean;
   standIns?: boolean;
   offSites?: string[];
+  /** As typesToKeep writes them */
   enabledTypes?: string[];
   partialTypes?: string[];
   dictionary?: string;
 }
+
+/**
+ * Kinds that came after lists of kinds had been kept. An older list lacks them though nobody turned them off, so a list
+ * written since says when one is off, with a minus before it.
+ */
+const LATER_TYPES = ['NATIONAL_ID'];
+export const typesToKeep = (types: ReadonlySet<string>): string[] => [...types, ...LATER_TYPES.filter((t) => !types.has(t)).map((t) => `-${t}`)];
+export const keptTypes = (kept: readonly string[]): ReadonlySet<string> =>
+  new Set([...kept.filter((t) => !t.startsWith('-')), ...LATER_TYPES.filter((t) => !kept.includes(`-${t}`))]);
 
 const SWITCHES = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'pastePreview', 'placeholderPeek', 'sendCheck', 'standIns'] as const;
 
@@ -48,7 +58,7 @@ export function fromSettingsFile(text: string, known: { sites: readonly string[]
     Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && allowed.includes(x)))] : undefined;
   const offSites = pick(s.offSites, known.sites);
   if (offSites) out.offSites = offSites;
-  const types = pick(s.enabledTypes, known.types);
+  const types = pick(s.enabledTypes, known.types.flatMap((t) => [t, `-${t}`]));
   // The words always masked have no box of their own: they are off when the field is empty
   if (types) out.enabledTypes = [...new Set([...types, 'CUSTOM'])];
   const partial = pick(s.partialTypes, PARTIAL_TYPES);

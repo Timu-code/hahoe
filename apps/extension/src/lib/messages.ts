@@ -9,8 +9,10 @@
  */
 import { browser, type Browser } from 'wxt/browser';
 import type { MaskedSpan, Span, StandIn } from '@hahoe/core';
+import type { Finds } from '@hahoe/en';
 import type { Unreadable } from '@hahoe/files';
-import type { ModelState } from './panel';
+import { OFFERED } from '@hahoe/texts/language';
+import type { ModelState, ModelStates } from '@hahoe/ui/models';
 
 /**
  * What to do with an uploaded picture or PDF, known by an id its content script made up: hand it over in
@@ -38,19 +40,22 @@ export interface PagesAnswer {
 
 /** Requests to the background script, with what each one answers */
 export interface Requests {
-  /** Start the model early. Answers the model state. */
-  warmup: { req: { type: 'warmup' }; res: { model: ModelState } };
+  /** Start the model early that the next text most likely needs. Answers how far each model is. */
+  warmup: { req: { type: 'warmup' }; res: { models: ModelStates } };
   /**
    * Find spans for the side panel without waiting for the model. Each panel sends its own channel id;
-   * spans is null when a newer text from the same panel replaced this one.
+   * spans is null when a newer text from the same panel replaced this one. models: how far each was then.
    */
   detect: {
     req: { type: 'detect'; text: string; dictionary: string; channel: string };
-    res: { spans: Span[] | null; model: ModelState };
+    res: { spans: Span[] | null; models: ModelStates };
   };
+  /** Whether a model that this text needs has to be downloaded first, so that the user is told what the wait is for (modelMissing) */
+  missing: { req: { type: 'missing'; text: string }; res: { missing: boolean } };
   /**
    * Mask pasted text, or the text of an uploaded file, with the stored mapping, waiting for the model
    * first. spans: the values masked, with their placeholders, for masking the file the text came from.
+   * model: how far those are that the text needs.
    * until: the time (Date.now) after which nobody waits for the answer, so nothing is added to the mapping.
    */
   paste: {
@@ -61,9 +66,11 @@ export interface Requests {
    * Find personal data in a message typed on an AI site, before it is sent, without waiting for the
    * model: spans the user's settings mask, outside placeholders already in the text. Checks made while
    * the user types share one channel per page; spans is null when a newer text replaced this one.
+   * send: the text is about to go out. It then waits for the model for English, which begins to load only once a text
+   * needs it, while the one for Korean does as soon as the user goes to the chat box.
    */
   check: {
-    req: { type: 'check'; text: string; channel?: string };
+    req: { type: 'check'; text: string; channel?: string; send?: boolean };
     res: { spans: Span[] | null; model: ModelState };
   };
   /**
@@ -98,13 +105,16 @@ export const PING = 'hahoe-ping';
  * The only requests content scripts on AI sites may send. They never get the mapping itself, only the
  * restored form of text the user copied.
  */
-export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'paste', 'check', 'restore', 'standIns', 'pages']);
+export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'missing', 'paste', 'check', 'restore', 'standIns', 'pages']);
 
 /** Requests from the background script to the offscreen document */
 export type OffscreenRequest =
   | { target: 'offscreen'; type: 'status' }
   | { target: 'offscreen'; type: 'pages'; id: string; step: PagesStep }
   | { target: 'offscreen'; type: 'detect'; text: string; dictionary: string; channel: string; waitForModel: boolean };
+
+/** With the language of the screens, which the offscreen document cannot look up */
+export type OffscreenMessage = OffscreenRequest & { screens: Finds };
 
 /**
  * Sent by the offscreen document after it has had no request for a while. The model takes about
@@ -113,10 +123,10 @@ export type OffscreenRequest =
  */
 export const OFFSCREEN_IDLE = 'hahoe-offscreen-idle';
 
-/** Sent by the offscreen document to every extension page when the model state changes */
+/** Sent by the offscreen document to every extension page when a model gets on */
 export interface ModelStatus {
   type: 'model-status';
-  model: ModelState;
+  models: ModelStates;
 }
 
 /** Errors do not cross the message boundary, so handlers answer with this instead */
@@ -134,8 +144,11 @@ export async function ask<K extends keyof Requests>(req: Requests[K]['req'] & { 
   return res as Requests[K]['res'];
 }
 
+/** Whether masking this text waits for a download. Never in a build without English: the model for Korean ships with the extension. */
+export const waitsForDownload = async (text: string): Promise<boolean> => OFFERED && (await ask({ type: 'missing', text })).missing;
+
 /** Ask the offscreen document, retrying while it is still starting up and has no listener yet. */
-export async function askOffscreen<R>(req: OffscreenRequest): Promise<R> {
+export async function askOffscreen<R>(req: OffscreenMessage): Promise<R> {
   for (let attempt = 1; ; attempt++) {
     let res: unknown;
     try {

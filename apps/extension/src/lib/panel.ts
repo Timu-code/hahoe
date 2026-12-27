@@ -7,9 +7,7 @@ import { mask, MaskSession, restorations, type MaskedSpan, type Span, type Tagge
 import { PANEL, SHARED } from '@hahoe/texts';
 import { KINDS } from '@hahoe/ui/language';
 import { keyOf } from '@hahoe/ui/marks';
-
-/** off: the user turned the model off in the settings, so only the rules run */
-export type ModelState = 'loading' | 'ready' | 'failed' | 'off';
+import type { ModelState } from '@hahoe/ui/models';
 
 export interface Choices {
   /** Types masked by default */
@@ -135,12 +133,18 @@ export function missedWord(selected: string, text: string, spans: readonly Span[
 export const withWord = (dictionary: string, word: string): string =>
   [...dictionary.split(/[,，\n]/).map((w) => w.trim()).filter(Boolean), word].join(', ');
 
-/** The status at the top of the panel: what is going on in a few words, and in its tip what that means for finding */
-export function modelStatus(model: ModelState): { title: string; detail: string; state: 'busy' | 'ready' | 'off' | 'error' } {
+/**
+ * The status at the top of the panel: what is going on in a few words, and in its tip what that means for finding.
+ * download: what it waits for, or what failed, is the model for English, which does not ship with the extension.
+ */
+export function modelStatus(model: ModelState, download = false): { title: string; detail: string; state: 'busy' | 'ready' | 'off' | 'error' } {
   if (model === 'off') return { title: PANEL.rulesOnly, detail: PANEL.rulesOnlyDetail, state: 'off' };
   if (model === 'ready') return { title: PANEL.ready, detail: SHARED.readyDetail(SHARED.thisBrowser), state: 'ready' };
-  if (model === 'failed') return { title: SHARED.modelFailed, detail: SHARED.rulesOnlyDetail, state: 'error' };
-  return { title: SHARED.modelLoading, detail: PANEL.loadingDetail, state: 'busy' };
+  const [title, detail, why, state] =
+    model === 'failed'
+      ? ([SHARED.modelFailed, SHARED.rulesOnlyDetail, SHARED.modelNotDownloaded, 'error'] as const)
+      : ([SHARED.modelLoading, PANEL.loadingDetail, PANEL.modelDownload, 'busy'] as const);
+  return { title, detail: download ? `${why} ${detail}` : detail, state };
 }
 
 /**

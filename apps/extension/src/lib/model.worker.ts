@@ -1,51 +1,34 @@
 /**
- * Runs the NER model off the main thread of the offscreen document.
- * The model and the WASM runtime ship inside the extension: nothing is downloaded.
+ * Runs the NER models off the main thread of the offscreen document.
+ * The WASM runtime and the model for Korean ship inside the extension. The one for English, in a build that has it, is
+ * downloaded the first time (packages/ui/src/site-files.ts).
  */
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
-import type { Span } from '@hahoe/core';
-import { createModelDetector, wasmThreads, type ModelDetector } from '@hahoe/ko/model';
-
-let detector: ModelDetector | null = null;
-/**
- * The scan in progress for each channel. A newer text on the same channel aborts the older scan, so
- * edits in the side panel do not queue up, while a paste on an AI site is never cut short by them.
- */
-const current = new Map<string, AbortController>();
+import { wasmThreads } from '@hahoe/ko/model';
+import { OFFERED } from '@hahoe/texts/language';
+import { createModels } from '@hahoe/ui/model-worker';
+import { downloadEnglish, SITE_FILES, siteFile } from '@hahoe/ui/site-files';
 
 const api = {
   /** base: the extension root (chrome-extension://<id>/), where models/ and ort/ live */
-  async init(base: string): Promise<void> {
+  init(base: string): void {
     env.allowRemoteModels = false;
     env.allowLocalModels = true;
     // Same setup as apps/web/src/model.worker.ts: a relative model path, resolved against the root here
     env.localModelPath = 'models/';
-    env.fetch = (input, init) => fetch(new URL(String(input), base), init);
-    // The files are already on disk in the extension, so no second copy in Cache Storage
+    env.fetch = async (input, init) => {
+      const path = String(input);
+      return OFFERED && SITE_FILES.has(path) ? new Response(await siteFile(path)) : fetch(new URL(path, base), init);
+    };
+    // The files are already on disk in the extension or in its cache, so no second copy in Cache Storage
     env.useBrowserCache = false;
     const wasm = env.backends.onnx.wasm!;
     wasm.wasmPaths = new URL('ort/', base).href;
     // Several threads, as the extension pages are cross-origin isolated (see the manifest in wxt.config.ts)
     wasm.numThreads = wasmThreads();
-    detector = await createModelDetector();
   },
-
-  /** Spans in text, or null if a newer call on the same channel replaced this one before it finished. */
-  async detect(text: string, channel: string): Promise<Span[] | null> {
-    if (!detector) throw new Error('The model is not loaded yet');
-    current.get(channel)?.abort();
-    const controller = new AbortController();
-    current.set(channel, controller);
-    try {
-      return await detector.detect(text, { signal: controller.signal });
-    } catch (err) {
-      if (controller.signal.aborted) return null;
-      throw err;
-    } finally {
-      if (current.get(channel) === controller) current.delete(channel);
-    }
-  },
+  ...createModels(downloadEnglish),
 };
 
 export type ModelWorkerApi = typeof api;

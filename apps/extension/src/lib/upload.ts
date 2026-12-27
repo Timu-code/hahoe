@@ -7,9 +7,9 @@
  */
 import { extensionOf, isTextFile, maskFile, maskName, MAX_FILE_BYTES, nameText, pagesType, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
 import { SHARED, SITE } from '@hahoe/texts';
+import type { ModelState } from '@hahoe/ui/models';
 import { decodeParts, encodePart, partsOf } from './base64';
 import { ask, type PagesStep, type Requests } from './messages';
-import type { ModelState } from './panel';
 
 type Masked = Requests['paste']['res'];
 

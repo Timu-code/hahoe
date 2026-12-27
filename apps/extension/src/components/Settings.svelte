@@ -4,7 +4,7 @@
   import { onMount, tick } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
-  import { DEFAULT_TYPES, LABELS, PARTIAL_TYPES, TYPE_GROUPS } from '@hahoe/ko';
+  import { DEFAULT_TYPES, LABELS, PARTIAL_TYPES } from '@hahoe/ko';
   import { LANGUAGE, languageOf, OFFERED, PANEL, SHARED, textsIn } from '@hahoe/texts';
   import { saveFile } from '@hahoe/ui/files';
   import { KINDS } from '@hahoe/ui/language';
@@ -18,7 +18,7 @@
   let { level = 3 }: { level?: 2 | 3 } = $props();
   const heading = $derived(`h${level}`);
 
-  const SHOWN_TYPES = TYPE_GROUPS.flatMap(([, types]) => types);
+  const SHOWN_TYPES = KINDS.groups.flatMap(([, types]) => types);
 
   const offSites = new SvelteSet<string>();
   let autoMask = $state(true);
@@ -267,7 +267,7 @@
   </label>
   <p class="hint">
     {useModel
-      ? SHARED.howFound
+      ? OFFERED ? `${SHARED.howFound} ${PANEL.modelsFrom}` : SHARED.howFound
       : PANEL.rulesHint}
   </p>
 </section>

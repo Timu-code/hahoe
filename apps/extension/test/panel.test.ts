@@ -179,4 +179,11 @@ describe('modelStatus', () => {
     expect(modelStatus('off').detail).toContain('이름과 주소는 대부분 놓칩니다');
     expect(modelStatus('failed').state).toBe('error');
   });
+
+  it('says that the model for English is downloaded, and what to do when it could not be', () => {
+    expect(modelStatus('loading', true)).toMatchObject({ title: '탐지 모델 준비 중', state: 'busy' });
+    expect(modelStatus('loading', true).detail).toContain('데모 사이트에서 받습니다');
+    expect(modelStatus('failed', true).detail).toContain('인터넷 연결을 확인하고');
+    for (const state of ['loading', 'failed', 'ready', 'off'] as const) expect(modelStatus(state).detail).not.toContain('영어');
+  });
 });
