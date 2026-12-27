@@ -52,6 +52,7 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
     if (mine !== drawing || signal.aborted) return;
     next.setAttribute('role', 'img');
     next.setAttribute('aria-label', PAGE.maskedPage(page + 1));
+    next.dataset.page = String(page);
     view.replaceChildren(next);
     canvas = next;
   };
@@ -89,7 +90,8 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
     };
     const paint = (on: HTMLCanvasElement, { left, top, width, height }: Box) => {
       const scale = on.width / on.getBoundingClientRect().width;
-      painted.push({ page, x0: left * scale, y0: top * scale, x1: (left + width) * scale, y1: (top + height) * scale });
+      // Not `page`: the page before still shows while the next one is drawn, and what is painted then is on it
+      painted.push({ page: Number(on.dataset.page), x0: left * scale, y0: top * scale, x1: (left + width) * scale, y1: (top + height) * scale });
       void draw();
     };
 

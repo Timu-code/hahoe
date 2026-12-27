@@ -1436,6 +1436,27 @@ test('masks a picture: reads it, shows it painted, and saves it with what the us
   expect(again).not.toMatch(/1234|example|고객 문의/);
 });
 
+test('paints on the page that shows, also when the next one is on its way', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles('e2e/fixtures/inquiry.pdf');
+  await expect(page.locator('#source-note')).toHaveText(/^inquiry\.pdf에서/, { timeout: 30_000 });
+  await page.click('#save-masked');
+  const canvas = page.locator('#page-view canvas');
+  const undo = page.locator('#page-undo');
+  await expect(canvas).toBeVisible();
+  // Turned and painted before the second page is drawn
+  await page.locator('#page-view').evaluate((view) => {
+    document.querySelector<HTMLElement>('#page-after')!.click();
+    for (let i = 0; i < 2; i++) view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+  });
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 2쪽');
+  await expect(undo).toBeHidden();
+  await page.click('#page-before');
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
+  await expect(undo).toBeVisible();
+});
+
 test('says what a picture had in it, also when its progress arrives after the text', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   // Progress comes over a port. WebKit is slow to deliver those; here every browser is.
