@@ -514,6 +514,21 @@ test.describe('without a service worker', () => {
   });
 });
 
+test('loads the model although the service worker never finishes installing', async ({ page }) => {
+  await page.clock.install();
+  // As when a file it saves never arrives
+  await page.addInitScript(() => {
+    ServiceWorkerContainer.prototype.register = async () => {
+      Object.assign(window, { asked: true });
+      return { installing: new EventTarget(), active: null } as unknown as ServiceWorkerRegistration;
+    };
+  });
+  await page.goto('/');
+  await page.waitForFunction(() => 'asked' in window);
+  await page.clock.fastForward(30_000);
+  await waitUntilReady(page);
+});
+
 test('downloads the model and runtime once, then opens and detects offline', async ({ page, request }) => {
   await page.goto('/');
   await waitUntilReady(page);
