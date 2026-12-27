@@ -843,7 +843,8 @@
         "status": "caught"
       }
     ],
-    "falsePositives": []
+    "falsePositives": [],
+    "spill": 0
   },
   {
     "mode": "모델만",
@@ -1704,7 +1705,8 @@
         "start": 19,
         "end": 22
       }
-    ]
+    ],
+    "spill": 5
   },
   {
     "mode": "규칙+모델",
@@ -2565,6 +2567,7 @@
         "start": 19,
         "end": 22
       }
-    ]
+    ],
+    "spill": 3
   }
 ]

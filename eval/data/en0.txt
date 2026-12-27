@@ -1,0 +1,447 @@
+=== refund-request | customer support
+Hi team, this is ⟦NAME|Priya Raman⟧ on the support desk.
+⟦NAME|Daniel Whitlock⟧ (⟦PHONE|(312) 555-0148⟧, ⟦EMAIL|dan.whitlock@example.com⟧) wants a refund for the blender he bought on March 12.
+Refund to Lakeside Credit Union, routing ⟦?|071921891⟧, account ⟦ACCOUNT_NUMBER|4400182736⟧, name on account ⟦NAME|Daniel J. Whitlock⟧.
+He moved recently, so the new address is ⟦ADDRESS|2214 N Maple Ave, Apt 3B, Chicago, IL 60647⟧.
+Can you write a short, friendly confirmation to ⟦NAME|Daniel⟧?
+
+=== weekly-sync | meeting notes
+Weekly sync 10/14
+here: ⟦NAME|Marcus⟧, ⟦NAME|Yuki⟧, ⟦NAME|Oluwaseun⟧, ⟦NAME|Beth⟧ (remote)
+- ⟦NAME|Marcus⟧ moves the staging database to ⟦IP_ADDRESS|10.2.0.15⟧ by Friday
+- ⟦NAME|Yuki⟧ is blocked on the design review, needs ⟦NAME|Beth⟧'s comments
+- ⟦NAME|Oluwaseun⟧ will call the vendor back, ask for ⟦NAME|Carla Mendes⟧ at ⟦PHONE|646-555-0172⟧
+- next sync Tuesday 10am, room 4
+Turn this into action items please.
+
+=== late-rent | email
+Subject: November rent
+
+Hi Mr. ⟦NAME|Okafor⟧,
+
+I'm sorry to do this, but the rent will be about a week late this month. My hours at the bakery were cut and I don't get paid until the 8th. I can send $400 today and the rest next Friday.
+
+If that doesn't work, please call me at ⟦PHONE|(503) 555-0119⟧ after 6.
+
+Thank you for understanding,
+⟦NAME|Lucía Fernández⟧
+
+=== boyfriend-advice | casual chat
+ok so my boyfriend ⟦NAME|tyler⟧ told his friend ⟦NAME|josh⟧ that i "overreact" and now ⟦NAME|josh⟧'s girlfriend ⟦NAME|kayla⟧ is texting me asking if were ok?? i didnt even know ⟦NAME|tyler⟧ talked to them about us. how do i bring this up without starting another fight
+
+=== intake-note | clinic record
+Patient: ⟦NAME|Harold Nguyen⟧   DOB: ⟦BIRTHDATE|04/17/1958⟧   MRN: ⟦GENERIC_ID|00482913⟧
+⟦?|68⟧-year-old man with ⟦?|type 2 diabetes⟧ and ⟦?|hypertension⟧, seen for knee pain. Blood type ⟦ATTRIBUTE|O negative⟧.
+Emergency contact: ⟦NAME|Linh Nguyen⟧ (daughter), ⟦PHONE|714-555-0136⟧
+Mr. ⟦NAME|Nguyen⟧ says the pain is worse on stairs. X-ray ordered, follow-up in two weeks with Dr. ⟦NAME|Abadi⟧.
+Rewrite this as a referral letter.
+
+=== lease-parties | contract
+RESIDENTIAL LEASE AGREEMENT
+This lease is made on September 1, 2026 between ⟦NAME|Gerald T. Hutchins⟧ ("Landlord"), of ⟦ADDRESS|88 Quarry Road, Burlington, VT 05401⟧, and ⟦NAME|Amara Diallo⟧ and ⟦NAME|Kevin Brandt⟧ ("Tenants").
+1. Premises. Landlord rents to Tenants the house at ⟦ADDRESS|1407 Sycamore Lane, Winooski, Vermont 05404⟧.
+2. Rent. $1,850 per month, due on the first day of each month, to account ⟦ACCOUNT_NUMBER|002-884-19375⟧.
+3. Deposit. $1,850, returned within 14 days of the end of the term.
+Is clause 3 normal in Vermont?
+
+=== staff-list | spreadsheet
+name,email,start_date,department,ext
+⟦NAME|Aisha Karim⟧,⟦EMAIL|a.karim@example.org⟧,2021-03-01,Finance,204
+⟦NAME|Tomasz Zielinski⟧,⟦EMAIL|t.zielinski@example.org⟧,2019-11-18,Legal,117
+⟦NAME|Grace Oyelaran⟧,⟦EMAIL|g.oyelaran@example.org⟧,2024-06-10,Marketing,309
+⟦NAME|Ben Castellano⟧,⟦EMAIL|b.castellano@example.org⟧,2022-01-24,Finance,206
+⟦NAME|Mei-Ling Hsu⟧,⟦EMAIL|m.hsu@example.org⟧,2020-08-03,Research,151
+Write a formula that counts people per department.
+
+=== api-log | logs
+2026-11-02T08:14:55Z INFO  auth login ok user=⟦USER_ID|rkapoor92⟧ ip=⟦IP_ADDRESS|203.0.113.77⟧ ua="Mozilla/5.0"
+2026-11-02T08:15:02Z ERROR payment declined user=⟦USER_ID|rkapoor92⟧ card=⟦CARD_NUMBER|4539 5787 6362 1486⟧ code=51
+2026-11-02T08:15:03Z INFO  mail queued to=⟦EMAIL|rohit.kapoor@example.net⟧ template=payment_failed
+Why would code 51 come back here when the balance is fine?
+
+=== warning-letter | HR letter
+Dear ⟦NAME|Stephanie⟧,
+
+This letter confirms our conversation on October 22 about repeated late arrivals. On October 5, 12 and 19 you arrived more than 40 minutes after the start of your shift. Your supervisor, ⟦NAME|Paul Renner⟧, spoke with you after each one.
+
+If this happens again within 90 days, further steps may follow. Please sign and return this letter to ⟦NAME|Dina Haddad⟧ in Human Resources.
+
+Sincerely,
+⟦NAME|Paul Renner⟧
+Employee no. ⟦GENERIC_ID|E-20418⟧
+
+=== car-claim | insurance claim
+Policy ⟦GENERIC_ID|HX-4471-90236⟧, claim ⟦?|CLM-2026-118842⟧
+Driver: ⟦NAME|Xiomara Delgado⟧, license ⟦DRIVER_LICENSE|D4417-60288-51902⟧
+Vehicle: 2021 Honda Civic, plate ⟦VEHICLE_NUMBER|8KLM204⟧, VIN ⟦VEHICLE_NUMBER|2HGFE2F51MH512847⟧
+On October 30 at about 5:40 pm I was stopped at the light on Alder Street when a silver pickup, plate ⟦VEHICLE_NUMBER|CTR-7719⟧, hit me from behind. The driver gave his name as ⟦NAME|Wade Pruitt⟧ and his number as ⟦PHONE|(208) 555-0163⟧.
+Make this sound more formal.
+
+=== hotel-booking | travel
+Reservation ⟦?|K7QX2M⟧
+Guest: ⟦NAME|MARTINEZ/JORGE LUIS⟧ MR
+Passport ⟦PASSPORT|C03982417⟧, expires 2031-05-19
+Card ending 8842, exp ⟦CARD_EXPIRY|09/28⟧
+Two nights, checking in December 4. Mr. ⟦NAME|Martinez⟧ asked for a quiet room away from the elevator.
+Draft a reply that confirms the room.
+
+=== card-dispute | bank message
+I need to dispute a charge. My Visa is ⟦CARD_NUMBER|4716 2210 5188 5662⟧, expiry ⟦CARD_EXPIRY|04/27⟧, security code ⟦CVC|318⟧. The charge is $219.40 from "GLOWFIT STUDIO" on Nov 3. I've never heard of them. Name on the card: ⟦NAME|Joanne P. Whitfield⟧, billing ZIP ⟦ZIPCODE|29464⟧. How should I word this to the bank?
+
+=== guest-list | list
+wedding table 5:
+Uncle ⟦NAME|Ray⟧ + ⟦NAME|Denise⟧
+⟦NAME|Farah⟧ and ⟦NAME|Imran Sheikh⟧
+Coach ⟦NAME|Miller⟧
+⟦NAME|Bea⟧ (vegan)
+⟦NAME|Theo Papadakis⟧ + guest
+who should I seat next to who? ⟦NAME|Denise⟧ and ⟦NAME|Bea⟧ don't get along
+
+=== family-texts | text messages
+Mom: did you call grandma
+Me: not yet, tonight
+Mom: ⟦NAME|Ellie⟧ has a fever so we're not coming Sunday
+Me: oh no. tell ⟦NAME|Ellie⟧ I love her
+Dad: your brother needs the car
+Me: which one, ⟦NAME|Sam⟧ or ⟦NAME|Nico⟧?
+Summarize what I need to do.
+
+=== slack-thread | work chat
+⟦USER_ID|@dpark⟧ 9:12 AM
+anyone know why prod is slow
+⟦USER_ID|@mariah.lopez⟧ 9:14 AM
+cache was flushed. ⟦NAME|Dave⟧ did it last night, ask him
+⟦USER_ID|@dpark⟧ 9:15 AM
+ugh ok. ⟦NAME|Dave⟧ if you're here call me ⟦PHONE|415.555.0127⟧
+
+=== obituary | personal writing
+Please help me polish this.
+⟦NAME|Eleanor⟧ "⟦NAME|Nell⟧" ⟦NAME|Whitcombe⟧, ⟦?|91⟧, of Duluth, passed away peacefully on October 27, surrounded by her family. Born ⟦BIRTHDATE|June 3, 1935⟧, ⟦NAME|Nell⟧ taught second grade for thirty years. She is survived by her sons ⟦NAME|Peter⟧ and ⟦NAME|Alan Whitcombe⟧, her daughter ⟦NAME|Ruth Sorensen⟧, and nine grandchildren.
+
+=== tax-question | tax
+My wife and I file jointly. Her SSN is ⟦NATIONAL_ID|531-48-2207⟧ and mine is ⟦NATIONAL_ID|418-90-6635⟧. She's ⟦NAME|Nadia Petrova⟧ on the W-2 but ⟦NAME|Nadia Collins⟧ on her Social Security card because she changed her name in May. Which name goes on the 1040?
+
+=== council-letter | UK letter
+Dear Sir or Madam,
+I am writing about my council tax bill, account ⟦GENERIC_ID|7718 2094 5⟧. I have lived alone at ⟦ADDRESS|Flat 2, 14 Harcourt Road, Leeds LS8 1PQ⟧ since my husband died in April and I believe I should get the 25% discount.
+My National Insurance number is ⟦NATIONAL_ID|JK 48 21 07 B⟧ and you can reach me on ⟦PHONE|07700 900142⟧.
+Yours faithfully,
+Mrs ⟦NAME|Margaret Ashworth⟧
+
+=== invoice-au | invoice
+TAX INVOICE 0088
+From: ⟦NAME|Declan Rourke⟧ Plumbing, ABN ⟦?|51 824 753 556⟧
+To: ⟦NAME|Sunita Verma⟧, ⟦ADDRESS|7/22 Wattle Street, Marrickville NSW 2204⟧
+Hot water system repair, 2.5 h at $95: $237.50
+Pay to BSB ⟦?|062-184⟧ account ⟦ACCOUNT_NUMBER|1045 7728⟧
+Questions? ⟦PHONE|0491 570 156⟧ or ⟦EMAIL|declan@rourkeplumbing.example⟧
+Check that my GST is right.
+
+=== job-application-in | job application
+Respected Sir/Madam,
+Myself ⟦NAME|Karthik Subramanian⟧, completed B.Tech in 2024 with 8.1 CGPA. I am applying for the post of Junior Developer. My mobile is ⟦PHONE|+91 98765 01234⟧ and mail ID is ⟦EMAIL|karthik.s@example.in⟧. Permanent address: ⟦ADDRESS|No. 18, 3rd Cross Street, Gandhi Nagar, Coimbatore 641012⟧. Aadhaar: ⟦NATIONAL_ID|4821 7730 9151⟧.
+Kindly correct my English.
+
+=== airbnb-guide | guest guide
+Welcome! The key box is left of the door, code ⟦SECRET|4471⟧.
+Wifi: BlueHeron_Guest / password ⟦SECRET|saltmarsh2024⟧
+Trash goes out Tuesday night. If anything breaks, text ⟦NAME|Lorna⟧ at ⟦PHONE|207-555-0188⟧, she lives two doors down.
+Address for taxis: ⟦ADDRESS|9 Heron Point Rd, Boothbay, ME⟧
+Make this friendlier and add a checkout list.
+
+=== env-help | config
+Why can't my app connect? Here's the file:
+DB_HOST=db.internal.example
+DB_USER=⟦USER_ID|app_writer⟧
+DB_PASS=⟦SECRET|t7!mVq9zLp#2⟧
+REDIS_URL=redis://:⟦SECRET|w0mbatFence⟧@⟦IP_ADDRESS|10.8.1.20⟧:6379/0
+LOG_LEVEL=debug
+
+=== git-log | developer
+commit 9f1c2ab7
+Author: ⟦NAME|Hannah Köhler⟧ <⟦EMAIL|hannah.koehler@example.dev⟧>
+Date:   Mon Nov 9 17:22:08 2026 +0100
+
+    Fix off-by-one in pager
+
+commit 51d0e33c
+Author: ⟦NAME|samir⟧ <⟦EMAIL|samir@example.dev⟧>
+Date:   Mon Nov 9 11:03:41 2026 +0100
+
+    Bump deps
+Write release notes from this.
+
+=== stack-trace | developer
+Traceback (most recent call last):
+  File "C:\Users\⟦USER_ID|jsmith⟧\projects\billing\main.py", line 42, in <module>
+    run()
+  File "/home/⟦USER_ID|priyanka⟧/venv/lib/python3.12/site-packages/requests/api.py", line 73, in get
+ConnectionError: HTTPSConnectionPool(host='api.example.com', port=443)
+What does this mean?
+
+=== airline-complaint | complaint
+To whom it may concern,
+My family flew with you from Denver to Lisbon on July 9 (booking ⟦?|QW4T9L⟧). Our stroller arrived with a broken axle. Your agent at the desk, ⟦NAME|Filipe⟧, told us to file online, but the form rejects my frequent flyer number, ⟦GENERIC_ID|880 214 7753⟧.
+I would like the $340 back.
+⟦NAME|Brooke Tannenbaum⟧
+⟦EMAIL|brooke.tannenbaum@example.com⟧
+
+=== roster | team list
+U12 Hawks
+1 ⟦NAME|Liam O'Connell⟧ GK
+4 ⟦NAME|Mateo Ruiz⟧
+7 ⟦NAME|Jaylen Brooks⟧
+9 ⟦NAME|Arjun Mehta⟧
+10 ⟦NAME|Noah⟧
+11 ⟦NAME|D'Andre Wilkins⟧
+Make a rotation so everyone plays at least half the game.
+
+=== police-statement | statement
+At around 11:15 pm I heard glass break next door, at ⟦ADDRESS|312 Belmont Court⟧. I saw a man in a grey hoodie get into a white van, registration ⟦VEHICLE_NUMBER|BD71 KLX⟧. My neighbour Mrs ⟦NAME|Adeyemi⟧ was away visiting her sister. I called her son ⟦NAME|Femi⟧ and then the police. The officer was PC ⟦NAME|Laura Hines⟧, collar number ⟦?|4418⟧.
+Please fix the grammar only.
+
+=== best-man-speech | speech
+Good evening everyone, I'm ⟦NAME|Oscar⟧, and I've known ⟦NAME|Henrik⟧ since we were six. When he told me he'd met someone called ⟦NAME|Will⟧, I said, "⟦?|Will⟧ what?" It took me ten minutes to understand that ⟦NAME|Will⟧ was a person. ⟦NAME|Will⟧, you make him laugh, and you will never beat him at chess.
+Make it funnier but keep it under two minutes.
+
+=== name-words | casual chat
+can you make a schedule: ⟦NAME|Grace⟧ can only do mornings, ⟦NAME|Mark⟧ is off in may, ⟦NAME|Hope⟧ and ⟦NAME|Drew⟧ swap every friday, and ⟦NAME|April⟧ will cover for ⟦NAME|Frank⟧ until june. please mark the gaps in red
+
+=== crm-notes | sales notes
+Called Brightwater Dental, spoke with ⟦NAME|Tanya Greer⟧ (office manager). They're on Dentrix, contract ends in March. She said Dr. ⟦NAME|Pham⟧ makes the decision, best reached Thursdays, direct line ⟦PHONE|(480) 555-0155 ext. 12⟧. Also met ⟦NAME|Luis⟧ from Hartman & Lowe at the conference, he wants a demo for 40 seats.
+Next step: send pricing to ⟦EMAIL|tgreer@brightwaterdental.example⟧.
+
+=== review-reply | review
+"Terrible wait but ⟦NAME|Jenna⟧ at the front desk was an angel. Dr. ⟦NAME|Sokolov⟧ explained everything. The hygienist, I think her name was ⟦NAME|Marisol⟧, was a bit rough." 3 stars, posted by ⟦USER_ID|crankyknitter44⟧
+Write a public reply from the clinic.
+
+=== therapy-draft | private note
+I keep having the same dream about ⟦NAME|Anthony⟧. We haven't talked since the funeral. My therapist (Dr. ⟦NAME|Weiss⟧, she's great) thinks I should write him a letter even if I never send it. I'm ⟦?|34⟧ and I feel ridiculous. Help me start the letter.
+
+=== grades | class list
+Section B, midterm
+⟦NAME|Nguyen, Thanh⟧ 88
+⟦NAME|O'Brien, Maeve⟧ 91
+⟦NAME|Patel, Rishi⟧ 74
+⟦NAME|Rodriguez-Lam, Sofia⟧ 95
+⟦NAME|Smith, Jordan⟧ 67
+⟦NAME|Vandersloot, Pim⟧ 82
+Mean, median and who is more than one standard deviation below?
+
+=== court-filing | legal
+IN THE CIRCUIT COURT OF LANE COUNTY
+⟦NAME|ROBERT ALAN PIKE⟧, Plaintiff, v. ⟦NAME|CYNTHIA MARIE DUFRESNE⟧, Defendant.
+Case No. ⟦?|26-CV-01877⟧
+Plaintiff ⟦NAME|Robert Alan Pike⟧ alleges that on or about February 2, 2026, Defendant ⟦NAME|Dufresne⟧ removed a fence on the shared boundary at ⟦ADDRESS|4410 Fern Ridge Road, Eugene, Oregon⟧.
+Explain this in plain English.
+
+=== emergency-form | form
+EMERGENCY CONTACT FORM
+Child's name: ⟦NAME|Zoe Abernathy⟧
+Date of birth: ⟦BIRTHDATE|2018-09-30⟧
+Allergies: peanuts
+Parent/guardian 1: ⟦NAME|Craig Abernathy⟧   Cell: ⟦PHONE|(919) 555-0104⟧
+Parent/guardian 2: ⟦NAME|Simone Abernathy⟧   Cell: ⟦PHONE|(919) 555-0181⟧
+Home address: ⟦ADDRESS|56 Larkspur Drive, Durham, NC 27703⟧
+Physician: Dr. ⟦NAME|Goldberg⟧, Triangle Pediatrics
+Turn this into a table.
+
+=== email-chain | email
+From: ⟦NAME|Vikram Desai⟧ <⟦EMAIL|vdesai@northgate.example⟧>
+Sent: Thursday, November 5, 2026 4:51 PM
+To: ⟦NAME|Olga Marchetti⟧; ⟦NAME|Trevor Quinn⟧
+Subject: RE: Q4 numbers
+
+⟦NAME|Olga⟧, thanks, these look right. ⟦NAME|Trevor⟧ can you double check the Austin line before we send it to the board?
+
+⟦NAME|Vik⟧
+
+> On Nov 5, 2026, at 2:10 PM, ⟦NAME|Olga Marchetti⟧ wrote:
+> Attached. The Austin number is an estimate.
+What is still open in this thread?
+
+=== dictation | voice note
+so i was talking to ⟦NAME|ben⟧ and he said ⟦NAME|karen⟧ in payroll never got the form and then ⟦NAME|raj⟧ said he gave it to her on monday and she was like no you gave it to ⟦NAME|michelle⟧ so now nobody knows where it is and i need an email that asks all of them nicely
+
+=== immigration | legal help
+I'm helping my cousin ⟦NAME|Thi Mai Tran⟧ with her green card renewal. Her A-number is ⟦NATIONAL_ID|A204 887 116⟧ and the old card expires 02/14/2027. She was born in Da Nang on ⟦BIRTHDATE|11 August 1989⟧. She lives with me at ⟦ADDRESS|1830 E. Bayview Blvd #210, Norfolk, VA 23503⟧. What form does she need?
+
+=== canada-form | form
+SIN: ⟦NATIONAL_ID|046 454 286⟧
+Name: ⟦NAME|Geneviève Tremblay⟧
+Adresse / Address: ⟦ADDRESS|1250 rue Saint-Denis, app. 4, Montréal QC H2X 3J6⟧
+Tel: ⟦PHONE|514-555-0190⟧
+Which benefits can a student claim in Quebec?
+
+=== reference-letter | reference
+I have had the pleasure of teaching ⟦NAME|Chidera Nwosu⟧ for two years. ⟦NAME|Chidera⟧ is the kind of student who reads the footnotes. In my seminar on trade history she argued, politely and with evidence, that I was wrong about the price of salt.
+I recommend her without reservation.
+Prof. ⟦NAME|Ingrid Halvorsen⟧
+Department of History
+
+=== dating-bio | social
+⟦NAME|Jas⟧, ⟦?|29⟧. Nurse by day, terrible potter by night. Looking for someone who will help me move a kiln. insta: ⟦USER_ID|@jas.makes.mud⟧
+Make my bio less cringe.
+
+=== landlord-reference | reference
+Re: Mr. and Mrs. ⟦NAME|Kowalczyk⟧
+They rented our flat at ⟦ADDRESS|31a Seaview Terrace, Brighton BN2 9QF⟧ from 2022 to 2026. ⟦NAME|Piotr⟧ and ⟦NAME|Ania⟧ paid on time every month and left the flat cleaner than they found it.
+⟦NAME|Fiona Drummond⟧, ⟦PHONE|+44 20 7946 0813⟧
+Make it one paragraph.
+
+=== donors | spreadsheet
+donor | amount | thanked
+Estate of ⟦NAME|Walter Lindqvist⟧ | 5000 | yes
+⟦NAME|Bernadette Achieng⟧ | 50 | no
+Harbor Rotary Club | 750 | yes
+Mr. ⟦NAME|S. Goldfarb⟧ | 120 | no
+Anonymous | 20 | -
+Write thank-you notes for the ones we haven't thanked.
+
+=== prescription | clinic message
+Refill request for ⟦NAME|Abdullah Al-Rashid⟧, DOB ⟦BIRTHDATE|12/01/1971⟧. ⟦?|Metformin⟧ 500 mg twice a day, 90 days. Pharmacy: Corner Drug on 5th. He asked that we call his wife ⟦NAME|Samira⟧ when it's ready, ⟦PHONE|313 555 0166⟧.
+
+=== support-transcript | call transcript
+Agent: Thank you for calling, my name is ⟦NAME|Cody⟧. Who am I speaking with?
+Caller: ⟦NAME|Theresa Blackwood⟧. ⟦?|B-L-A-C-K-W-O-O-D⟧.
+Agent: Thanks, ⟦NAME|Theresa⟧. Can you verify the last four of your social?
+Caller: ⟦?|2290⟧.
+Agent: And the email on file?
+Caller: It's ⟦EMAIL|tblackwood@example.com⟧. My order never came.
+Summarize the call in two sentences.
+
+=== landlord-dispute | casual chat
+my landlord ⟦NAME|gary⟧ wont return my deposit. i moved out of ⟦ADDRESS|618 w 9th st apt 5⟧ on the 31st and left it spotless. he says theres a stain but thats from before me and ⟦NAME|danielle⟧ even moved in. can i take him to small claims
+
+=== address-only | question
+How long does it take to drive from ⟦ADDRESS|2750 Prairie Clover Ct, Fort Collins, CO 80526⟧ to the Denver airport on a Friday afternoon?
+
+=== resume | resume
+⟦NAME|SAOIRSE KEANE⟧
+⟦ADDRESS|21 Priory Walk, Kilkenny, R95 X2F4⟧ | ⟦PHONE|+353 20 911 4471⟧ | ⟦EMAIL|saoirse.keane@example.ie⟧ | ⟦URL|linkedin.com/in/saoirse-keane-ux⟧
+Profile: Product designer with six years in health tech.
+Experience
+Lead designer, Tidewater Health, 2023 to now
+Designer, Foxglove Studio, 2020 to 2023
+Education: BA Visual Communication, 2020
+Give me three stronger bullet points for Tidewater.
+
+=== json-user | data
+{"id": ⟦?|88123⟧, "first_name": "⟦NAME|Nokuthula⟧", "last_name": "⟦NAME|Dlamini⟧", "email": "⟦EMAIL|nokuthula.d@example.co.za⟧", "dob": "⟦BIRTHDATE|1994-02-19⟧", "phone": "⟦PHONE|+27 71 555 0143⟧", "plan": "pro", "tags": ["beta", "annual"]}
+Write a TypeScript type for this.
+
+=== sql-seed | data
+INSERT INTO customers (name, city, phone) VALUES
+('⟦NAME|Pilar Echeverría⟧', 'Bogotá', '⟦PHONE|+57 601 555 0170⟧'),
+('⟦NAME|Jun Watanabe⟧', 'Osaka', '⟦PHONE|+81 6-5550-0182⟧'),
+('⟦NAME|Anneliese Vogt⟧', 'Bremen', '⟦PHONE|+49 421 5550199⟧');
+Why do I get a syntax error near VALUES?
+
+=== parent-email | school email
+Hi Ms. ⟦NAME|Castellanos⟧,
+⟦NAME|Aiden⟧ came home upset because ⟦NAME|Brayden K⟧. keeps taking his lunch. This is the third time. I already talked to ⟦NAME|Brayden⟧'s mom, ⟦NAME|Shauna⟧, and she says it's a joke between the boys. Could we meet this week? I'm free Wednesday after 3.
+⟦NAME|Rebecca⟧ (⟦NAME|Aiden Sloane⟧'s mom)
+Make it firmer but still polite.
+
+=== payroll | HR data
+Emp ID ⟦GENERIC_ID|10772⟧ ⟦NAME|Giulia Romano⟧, gross 6,240.00, bank IBAN ⟦ACCOUNT_NUMBER|IT60 X054 2811 1010 0000 0123 456⟧
+Emp ID ⟦GENERIC_ID|10813⟧ ⟦NAME|Pawel Nowak⟧, gross 5,115.50, bank IBAN ⟦ACCOUNT_NUMBER|PL61 1090 1014 0000 0712 1981 2874⟧
+Check whether both IBANs have the right length.
+
+=== nurse-handover | clinic note
+Bed 4: Mrs. ⟦NAME|Haugen⟧, post-op day 2, pain 3/10, walked twice. Son ⟦NAME|Erik⟧ visiting at 2.
+Bed 5: Mr. ⟦NAME|T. Bello⟧, NPO since midnight, ⟦ATTRIBUTE|Muslim⟧, asked for a prayer mat.
+Bed 7: ⟦NAME|Clementine Roy⟧, confused overnight, bed alarm on.
+Shorten this for the whiteboard.
+
+=== church-note | newsletter
+Please pray for ⟦NAME|Dolores Quintana⟧, who is recovering at home, and for the family of ⟦NAME|Virgil Stamm⟧. Pastor ⟦NAME|Dale⟧ is away until the 15th. ⟦NAME|Connie⟧ still needs two people for the soup kitchen. Call her at ⟦PHONE|555-0139⟧.
+Shorten this for the bulletin.
+
+=== whatsapp-group | group chat
+[12/11/26, 18:02] Tío ⟦NAME|Beto⟧: who is bringing the grill
+[12/11/26, 18:03] ⟦NAME|Vero⟧: ⟦NAME|Chuy⟧ has one
+[12/11/26, 18:03] ⟦PHONE|+1 (956) 555-0123⟧: I can bring ice
+[12/11/26, 18:07] ⟦NAME|Chuy⟧: mine is broken 😅
+Who is bringing what?
+
+=== account-recovery | support
+Can't log in. Username ⟦USER_ID|mossy_badger⟧, I think the password is ⟦SECRET|Hibiscus!77⟧ but it says wrong. Backup email ⟦EMAIL|badgermoss@example.com⟧. The recovery code you sent was ⟦SECRET|882 104⟧ and it expired.
+
+=== interview-notes | hiring
+Candidate: ⟦NAME|Ravindra⟧ "⟦NAME|Ravi⟧" ⟦NAME|Pillai⟧
+Panel: ⟦NAME|Joelle⟧, ⟦NAME|Matt F⟧., me
+Strong on systems design. ⟦NAME|Matt⟧ worried about communication. ⟦NAME|Ravi⟧ asked good questions about on-call. Current salary 142k, wants 165k.
+References: ⟦NAME|Annika Lund⟧ (⟦PHONE|(206) 555-0117⟧)
+Write a balanced summary for the hiring manager.
+
+=== parcel | delivery
+Hello, my parcel ⟦?|1Z999AA10123456784⟧ says delivered but it's not here. I'm at ⟦ADDRESS|47 Kestrel Way, Milton Keynes, MK6 3EB⟧, the blue door. The driver may have left it with ⟦NAME|Alfie⟧ at number 45. Surname on the parcel is ⟦NAME|Oduya⟧.
+
+=== letter-translate | translation
+Translate to Spanish:
+Dear Mrs. ⟦NAME|Abernethy⟧,
+We are sorry to hear about your loss. ⟦NAME|Walter⟧ was a loyal customer for over twenty years. Please let ⟦NAME|Jo⟧ in our Hartford office know if there is anything we can do.
+
+=== singapore | form
+Name as in NRIC: ⟦NAME|Tan Wei Ling⟧
+NRIC No.: ⟦NATIONAL_ID|S1234567D⟧
+Address: ⟦ADDRESS|Blk 214 Ang Mo Kio Avenue 3 #08-1234 Singapore 560214⟧
+Contact: ⟦PHONE|+65 8555 0112⟧
+What does each field mean?
+
+=== two-johns | question
+⟦NAME|John⟧ is taller than ⟦NAME|Maria⟧. ⟦NAME|Maria⟧ is taller than ⟦NAME|Wei⟧. ⟦NAME|Wei⟧ is taller than ⟦NAME|John⟧'s brother. Who is the shortest?
+
+=== marketing-plan | no personal data
+Q1 plan: grow newsletter sign-ups by 15%, cut cost per click to $0.80, and test two landing pages. Budget is $12,000 split 60/40 between search and social. The launch is on January 18 at 9:00. We compare against Q4, when we had 4,210 sign-ups.
+Turn this into five slides.
+
+=== grammar-words | no personal data
+Which is correct: "May I mark the bill as paid?" or "Can I mark the bill as paid?" Also, is it "will" or "shall" in "We will chase the invoice in June"? I hope to be frank but polite, and I don't want to rob the sentence of its grace.
+
+=== brands | no personal data
+Compare the return policies of Trader Joe's, Wendy's, Levi's, Calvin Klein, Ralph Lauren and Dick's Sporting Goods. I also bank with Wells Fargo but I'm thinking of moving to Charles Schwab or JPMorgan Chase. Is Johnson & Johnson a good stock for dividends compared with Eli Lilly?
+
+=== science-terms | no personal data
+Explain the difference between Parkinson's and Alzheimer's in simple terms. Then explain Bayes' theorem, Newton's method and Moore's law, one line each. Why is it called a Gaussian blur, and what does a Geiger counter measure?
+
+=== tech-stack | no personal data
+Our Jenkins job builds a Ruby image, pushes to Harbor and tells Kafka. Cassandra keeps timing out and Prometheus shows gaps. Jupyter runs fine. Should we replace Dijkstra with A* in the router, and is Claude or Gemini better at reading Helm charts?
+
+=== places | no personal data
+We land in St. Louis, drive through Jackson, Mississippi, and end in Charlotte. Later we want to see Martha's Vineyard, Mount Rainier and Lake Louise. Is it better to stay in Georgetown or near Lincoln Park? We have 9 days and about $2,500.
+
+=== food | no personal data
+What goes into a Caesar salad, eggs Benedict and a Reuben? My guests like General Tso's chicken and Earl Grey ice cream. I have 2 lbs of beef, 6 eggs and one jar of Newman's Own sauce.
+
+=== laws | no personal data
+What are Miranda rights, and did Roe v. Wade change after 2022? Also what does the Sarbanes-Oxley Act ask of a company with 80 employees? Does the Lanham Act cover a logo that was never registered?
+
+=== history-essay | no personal data
+Write an outline for an essay on how ⟦?|Abraham Lincoln⟧ and ⟦?|Frederick Douglass⟧ saw emancipation. Use two paragraphs on ⟦?|Harriet Tubman⟧. My teacher wants 800 words and three sources by December 9.
+
+=== book-report | no personal data
+In "Pride and Prejudice", why does ⟦?|Elizabeth Bennet⟧ turn down ⟦?|Mr. Darcy⟧ the first time? Is ⟦?|Mr. Collins⟧ meant to be funny? Compare her with ⟦?|Jo March⟧ from "Little Women".
+
+=== versions | no personal data
+After updating from 4.18.2 to 5.0.1 the build takes 312 s instead of 95 s. Node 22.11.0, npm 10.9.0, port 8080, chunk size 500 kB. Commit 7be10f4 is fine, 2c90ab1 is slow. The error is TS2345 at line 1187. What changed?
+
+=== math-word | no personal data
+A train leaves at 7:45 and covers 312 miles at 68 mph. Another leaves at 9:10 from the other end at 74 mph. When do they meet? Show the steps and round to the nearest minute.
+
+=== store-policy | no personal data
+Items can be returned within 30 days with receipt. Gift cards, final sale items and opened cosmetics cannot be returned. For orders over $75 shipping is free. Our store hours are 10 to 8, Sunday 11 to 5. Rewrite this for a sign by the till.
+
+=== weather-names | no personal data
+Was Hurricane Katrina stronger than Hurricane Andrew at landfall? How do they pick the names, and why was Sandy retired? Is a tropical storm in May unusual for Florida?
+
+=== product-ids | no personal data
+Order ⟦?|#100-4482-7719⟧ has two of SKU BR-2207-XL and one of SKU BR-2210-M. The barcode is ⟦?|0 36000 29145 2⟧ and the ISBN is 978-0-306-40615-7. Tracking says it left the warehouse on 11/06. Which item is the shirt?
+
+=== job-ad | no personal data
+We are hiring a warehouse lead for the night shift. $24.50 an hour, four 10-hour shifts, health insurance after 60 days. You will train new staff, sign off on safety checks and report to the operations manager. Apply by November 30 on our site.
+Make it sound less stiff.
+
+=== company-names | no personal data
+We got three quotes: Baker & Hughes Roofing at $14,200, Sullivan Brothers at $12,950 and Kennedy Heights Contractors at $15,100. The city permit office on Franklin Street needs the form by Monday. Which quote is the best value if Sullivan Brothers excludes gutters?

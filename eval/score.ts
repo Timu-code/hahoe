@@ -40,17 +40,19 @@ export interface ModeResult {
   mode: string;
   occurrences: Occurrence[];
   falsePositives: { doc: string; type: string; value: string; start: number; end: number }[];
+  /** Letters and digits masked around a value although they are not a part of it */
+  spill: number;
   ms: number;
 }
 
 const overlaps = (a: { start: number; end: number }, b: { start: number; end: number }) =>
   a.start < b.end && b.start < a.end;
 
-export async function runMode(mode: string, docs: readonly EvalDoc[], detectors: Detector[]): Promise<ModeResult> {
-  const result: ModeResult = { mode, occurrences: [], falsePositives: [], ms: 0 };
+export async function runMode(mode: string, docs: readonly EvalDoc[], detectors: Detector[], types = DEFAULT_TYPES): Promise<ModeResult> {
+  const result: ModeResult = { mode, occurrences: [], falsePositives: [], spill: 0, ms: 0 };
   for (const doc of docs) {
     const t0 = performance.now();
-    const spans = (await detectAll(doc.text, detectors)).filter((s) => DEFAULT_TYPES.has(s.type));
+    const spans = (await detectAll(doc.text, detectors)).filter((s) => types.has(s.type));
     result.ms += performance.now() - t0;
     for (const g of doc.gold) {
       let covered = 0;
@@ -60,7 +62,11 @@ export async function runMode(mode: string, docs: readonly EvalDoc[], detectors:
       result.occurrences.push({ doc: doc.id, type: g.type, value, start: g.start, end: g.end, status });
     }
     for (const s of spans) {
-      if (doc.gold.some((g) => overlaps(s, g)) || doc.other?.some((o) => overlaps(s, o))) continue;
+      const near = [...doc.gold, ...(doc.other ?? [])].filter((g) => overlaps(s, g));
+      if (near.length > 0) {
+        for (let i = s.start; i < s.end; i++) if (/[\p{L}\p{N}]/u.test(doc.text[i]!) && !near.some((g) => g.start <= i && i < g.end)) result.spill++;
+        continue;
+      }
       result.falsePositives.push({ doc: doc.id, type: s.type, value: doc.text.slice(s.start, s.end), start: s.start, end: s.end });
     }
   }
@@ -69,6 +75,9 @@ export async function runMode(mode: string, docs: readonly EvalDoc[], detectors:
 
 const pct = (n: number, d: number) => (d === 0 ? '-' : `${((100 * n) / d).toFixed(1)}%`);
 const count = (r: ModeResult, s: Status) => r.occurrences.filter((o) => o.status === s).length;
+
+/** A value may go over the end of a line, which would end the item of the list */
+const oneLine = (value: string) => value.replace(/\s+/g, ' ');
 
 /**
  * Markdown report: totals per mode, catches per type, then what the last mode (rules + model) missed
@@ -101,12 +110,12 @@ export function report(title: string, intro: string[], results: ModeResult[], li
   lines.push('', `## ${best.mode}: 다 가리지 못한 곳`, '');
   if (misses.length === 0) lines.push('없음');
   for (const o of misses.slice(0, limit)) {
-    lines.push(`- \`${o.doc}\` ${label(o.type)} "${o.value}": ${o.status === 'partial' ? '일부만 가림' : '놓침'}`);
+    lines.push(`- \`${o.doc}\` ${label(o.type)} "${oneLine(o.value)}": ${o.status === 'partial' ? '일부만 가림' : '놓침'}`);
   }
   if (misses.length > limit) lines.push(`- 외 ${misses.length - limit}곳`);
   lines.push('', `## ${best.mode}: 잘못 가린 곳`, '');
   if (best.falsePositives.length === 0) lines.push('없음');
-  for (const f of best.falsePositives.slice(0, limit)) lines.push(`- \`${f.doc}\` ${label(f.type)} "${f.value}"`);
+  for (const f of best.falsePositives.slice(0, limit)) lines.push(`- \`${f.doc}\` ${label(f.type)} "${oneLine(f.value)}"`);
   if (best.falsePositives.length > limit) lines.push(`- 외 ${best.falsePositives.length - limit}곳`);
   return lines.join('\n') + '\n';
 }
