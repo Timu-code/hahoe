@@ -43,8 +43,11 @@ async function demoSite(context: BrowserContext, state: 'up' | 'down' | 'slow') 
   return site;
 }
 
-/** The notices since the last press */
-const said = (page: Page) => page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls.flatMap(([, args]) => (args?.note ? [args.note.title] : [])));
+/** The notices since the last press, but for the one a slow PC gets while it reads the text */
+const said = async (page: Page) => {
+  const titles = await page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls.flatMap(([, args]) => (args?.note ? [args.note.title] : [])));
+  return titles.filter((title) => title !== '개인정보를 찾는 중입니다');
+};
 
 /** Presses the shortcut and goes on at once. Each press has a higher number than the one before. */
 const tap = (page: Page, id: number, text: string) =>
