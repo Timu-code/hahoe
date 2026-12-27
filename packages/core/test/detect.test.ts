@@ -160,6 +160,12 @@ describe('spreadSpans', () => {
     expect(masked(text, spreadSpans(text, [at(text, '이상', 'NAME', 'rule')]))).toEqual(['이상', '이상']);
   });
 
+  it('leaves a value that is an everyday word too where it was found', () => {
+    const text = 'Will: ask Grace. She will say grace. Will she?';
+    const once = (word: string) => ({ ...at(text, word, 'NAME', 'model'), once: true });
+    expect(masked(text, spreadSpans(text, [once('Will'), once('Grace')]))).toEqual(['Will', 'Grace']);
+  });
+
   it('needs an edge after Latin letters and digits', () => {
     const text = 'ID: kim1 kim12 kim1, 1234 12345';
     const spans = [at(text, 'kim1', 'USER_ID', 'rule'), at(text, '1234', 'X', 'rule')];

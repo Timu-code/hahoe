@@ -10,6 +10,8 @@ export interface Span {
   source: Source;
   /** 0 to 1 */
   score: number;
+  /** The value is also an everyday word (Will, Grace): it is masked where it was found, and not wherever it stands */
+  once?: boolean;
 }
 
 export interface Detector {
@@ -58,9 +60,9 @@ export interface LanguagePack {
   /**
    * Gives made-up values to write instead of placeholders, unlike each other and those in `given`. `text` holds
    * everything they must not be like: the text they go into and the values of the mapping. It is made once for
-   * a text, as a long list asks for thousands.
+   * a text, as a long list asks for thousands. `own` is the text they go into alone, whose language they follow.
    */
-  standInsFor?(text: string, given: readonly StandIn[]): StandInGiver;
+  standInsFor?(text: string, given: readonly StandIn[], own?: string): StandInGiver;
   /** Finds these made-up values in texts, also in the forms an AI rewrites them to. In order, without overlaps. */
   standInFinder?(entries: readonly StandIn[]): (text: string) => StandInFound[];
   /** Types masked by default */

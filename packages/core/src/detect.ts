@@ -64,8 +64,8 @@ const stronger = (a: Span, b: Span) => (PRIORITY[a.source] - PRIORITY[b.source] 
 /**
  * Mask a found value wherever else it appears in the text, with the type of its strongest find:
  * a name found once after a label or by the model would otherwise stay readable elsewhere.
- * Copies fill only text no span covers, longer values first, and skip values of one character and
- * places inside a longer word ('이상' in '괴이상', 'kim1' in 'kim12').
+ * Copies fill only text no span covers, longer values first, and skip values of one character, values that are
+ * everyday words too (`once`), and places inside a longer word ('이상' in '괴이상', 'kim1' in 'kim12').
  */
 export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
   const covered = new Uint8Array(text.length);
@@ -74,7 +74,7 @@ export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
     covered.fill(1, s.start, s.end);
     const value = text.slice(s.start, s.end);
     const had = best.get(value);
-    if ([...value].length > 1 && (!had || stronger(s, had))) best.set(value, s);
+    if ([...value].length > 1 && !s.once && (!had || stronger(s, had))) best.set(value, s);
   }
   const copies: Span[] = [];
   const copy = (value: string, from: Span, i: number) => {
