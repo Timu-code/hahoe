@@ -1288,10 +1288,9 @@ function keptAsIs(file: MaskedFile): string {
 async function saveMaskedFile() {
   if (!opened || scanning || saving || scanned !== opened.text) return;
   const text = scanned;
-  const chosen = spans.filter((s) => isOn(text, s));
-  const partial = new Set(partialTypes);
-  const inText = (session: MaskSession) => mask(text, chosen, session, { partial }).spans;
-  const masked = inText(pending);
+  /** The mapping of the file. The one at hand is made anew when a setting changes during the save. */
+  const own = pending.clone();
+  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), own, { partial: partialTypes });
   const begun = starts;
   const file = opened;
   const { pages } = file;
@@ -1305,15 +1304,13 @@ async function saveMaskedFile() {
     }
     const title = nameText(file.name);
     const found = (await findSpans(title)).filter((s) => isOn(title, s));
-    const inName = (session: MaskSession) => maskName(file.name, mask(title, found, session, { partial }).spans);
-    const name = inName(pending);
+    const name = maskName(file.name, mask(title, found, own, { partial: partialTypes }).spans);
     const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
     if (begun !== starts) return;
-    // The placeholders at hand are those of the new text or the new settings by now. The file's go into the
-    // mapping with them, unless one stands for something else there.
+    // Its placeholders join those of the settings as they are now, unless one stands for something else there
     const session = pending.clone();
-    const same = inText(session).every((s, i) => s.tag === masked[i]!.tag) && inName(session) === name;
-    if (opened !== file || els.source.value !== file.text || !same) return noteFile(PAGE.savedOver, true);
+    const { clashes } = session.adopt(own.toMapping());
+    if (opened !== file || els.source.value !== file.text || clashes) return noteFile(PAGE.savedOver, true);
     pending = session;
     commitSession();
     saveFile(copy);

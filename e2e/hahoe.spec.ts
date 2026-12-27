@@ -1031,6 +1031,16 @@ test('puts the placeholders of a saved file in the mapping, whatever was changed
   await saveThen(page.locator('#preview mark').first());
   await expect(page.locator('#file-note')).toHaveText(/앞 파일은 저장하지 않았습니다/);
   await expect(page.locator('#preview')).toHaveText('대표 02-345-6789, 담당 [전화1]');
+
+  // Made-up values switched on: the placeholders in the file still stand for the same numbers
+  await page.click('#reset');
+  await open();
+  const another = page.waitForEvent('download');
+  await saveThen(page.getByRole('group', { name: '가명으로 바꾸기', includeHidden: true }).getByRole('checkbox', { includeHidden: true }));
+  await another;
+  await expect(page.locator('#preview')).not.toContainText('[전화1]');
+  await restoreText(page, '[전화2]로 연락하세요');
+  await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하세요');
 });
 
 test('saves a file the AI made with its placeholders back, and says what it cannot restore', async ({ page }) => {
