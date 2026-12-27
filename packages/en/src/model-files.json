@@ -1,0 +1,10 @@
+{
+  "id": "Timu-code/hahoe-en-pii-ner",
+  "revision": "59102119d764123fc6284be4e9e4daf06d8207e0",
+  "files": {
+    "config.json": "f93c29b903eed8444500f32e411c3c43f05b42f40a907c4b1fc62d2fe4c8a2fe",
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "tokenizer_config.json": "7bc1e642a85448bbbc320c3cf3caf717f546cf60d5d85f5d1b4406b5cec025cd",
+    "onnx/model_quantized.onnx": "3c4237f98f799b6b9fe87614867c50d91fa0f0ec5613ddd2428ec8feb7a008d1"
+  }
+}

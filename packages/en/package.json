@@ -1,0 +1,18 @@
+{
+  "name": "@hahoe/en",
+  "private": true,
+  "version": "0.7.1",
+  "description": "Hahoe 영어 팩: 규칙, 표와 이름표 읽기, 탐지 모델 결과 정리",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./model-files": "./src/model-files.ts",
+    "./stand-ins": "./src/stand-ins.ts"
+  },
+  "dependencies": {
+    "@hahoe/core": "*",
+    "@hahoe/ko": "*"
+  }
+}
