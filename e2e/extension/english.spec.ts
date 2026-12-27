@@ -32,6 +32,12 @@ test('a language chosen in the settings turns the pages and the AI sites that ar
 
   await options.locator('#settings-language').selectOption('en');
   for (const p of [options, panel]) await expect(p.locator('html')).toHaveAttribute('lang', 'en');
+  await panel.locator('.gear').click();
+  await expect(panel.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', 'https://timu-code.github.io/hahoe/privacy.en.html');
+  const welcome = await context.newPage();
+  await welcome.goto(`chrome-extension://${extensionId}/welcome.html`);
+  await expect(welcome.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', 'https://timu-code.github.io/hahoe/privacy.en.html');
+  await page.bringToFront();
   await paste(page, '#editor', '박서준 고객님 010-7777-6666');
   await expect(page.locator('#editor')).toContainText('[PHONE2]');
   await expect.poll(() => toastText(page)).toContain('Masked personal data');

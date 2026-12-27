@@ -80,10 +80,11 @@ jobs:
         run: npm run build:extension
       - name: Check that both hold nothing for English texts
         # They are read only in a build with HAHOE_ENGLISH, as the job "english" makes it. This looks for a made-up
-        # name and a word of the rules in packages/en, and for the model.
+        # name and a word of the rules in packages/en, for the model, and for the policy and the introduction in English.
         if: runner.os == 'Linux'
         run: |
-          if grep -rlE --include=*.js --include=*.html --include=*.json 'Penhallow|Aadhaar|hahoe-en-pii-ner' apps/web/dist apps/extension/.output; then
+          if grep -rlE --include=*.js --include=*.html --include=*.json 'Penhallow|Aadhaar|hahoe-en-pii-ner|privacy\.en' apps/web/dist apps/extension/.output ||
+            find apps/web/dist apps/extension/.output -name 'privacy.en.html' -o -name '_locales' | grep .; then
             echo "::error::A build without HAHOE_ENGLISH holds parts for English"
             exit 1
           fi

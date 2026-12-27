@@ -1,0 +1,332 @@
+<!doctype html>
+<!-- privacy.html in English, for the build that has English (vite.config.ts). Change both together, with their dates. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fcfcfe" />
+    <meta name="description" content="What the Hahoe demo page, Chrome extension and Windows program do with your text, where they keep it and when it is deleted." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%234f5d9f'/><path d='M8 17.6C8 11.05 11.05 8 17.6 8L26.2 8C27.43 8 28 8.57 28 9.8L28 14.2C28 15.43 27.43 16 26.2 16L23 16C20.95 16 20 16.95 20 19L20 33C20 35.05 20.95 36 23 36L26.2 36C27.43 36 28 36.57 28 37.8L28 42.2C28 43.43 27.43 44 26.2 44L25 44L18.61 51.09A1.5 1.5 0 0 1 16 50.09L16 44L15.2 44C10.29 44 8 41.71 8 36.8Z' fill='%23f0cb7c'/><path d='M36 9.8C36 8.57 36.57 8 37.8 8L46.4 8C52.95 8 56 11.05 56 17.6L56 34.4C56 40.95 52.95 44 46.4 44L37.8 44C36.57 44 36 43.43 36 42.2L36 37.8C36 36.57 36.57 36 37.8 36L41 36C43.05 36 44 35.05 44 33L44 19C44 16.95 43.05 16 41 16L37.8 16C36.57 16 36 15.43 36 14.2Z' fill='%23fdf3dc'/></svg>"
+    />
+    <title>Privacy policy · Hahoe</title>
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/privacy.css" />
+  </head>
+  <body class="doc">
+    <header class="top">
+      <a class="wordmark" href="./">
+        <span class="bracket" aria-hidden="true">[</span><span lang="ko">하회</span><span class="bracket" aria-hidden="true">]</span> <span class="latin">Hahoe</span>
+      </a>
+      <a class="other-language" href="privacy.html" hreflang="ko" lang="ko">한국어</a>
+    </header>
+
+    <main>
+      <h1>Privacy policy</h1>
+      <p class="meta">Effective December 26, 2026</p>
+
+      <p class="lead">
+        Hahoe does not collect personal data.<br />
+        The text you type or paste is processed only on your device. It is not sent to anyone, including the maker of
+        Hahoe.
+      </p>
+      <p>
+        This policy covers the Hahoe demo page (also when installed as an app on a phone or a PC), the Hahoe extension for Chrome
+        and the Hahoe program for Windows. Hahoe is open source, so you can check everything below in the
+        <a href="https://github.com/Timu-code/hahoe">source code</a>.
+      </p>
+
+      <h2>What Hahoe handles</h2>
+      <p>
+        Hahoe uses the following only to find and mask personal data and to put it back afterwards. The personal data is found on your device,
+        by rules and detection models that run there.
+      </p>
+      <h3>Demo page and installed app</h3>
+      <ul>
+        <li>Text you type or paste, and on Android, text you share with the installed app</li>
+        <li>Files you open to mask (DOCX, PDF, pictures, text, and HWPX from Korea’s Hancom Office). Only the text is taken out of them and put on the page. The masked copy is made on your device and downloaded.</li>
+        <li>Files you open to restore (DOCX, XLSX, PPTX, HWPX, text). The copy with the original values is made on your device and downloaded.</li>
+        <li>What you enter under "Words to always mask"</li>
+      </ul>
+      <h3>Chrome extension</h3>
+      <ul>
+        <li>Text you type in the side panel, and files you open there to restore. They are handled just as on the demo page.</li>
+        <li>Text you paste or drop into ChatGPT, Claude and Gemini, and files you upload there (DOCX, HWPX, PDF, pictures, text). The site gets only the masked text and the masked copy. Masking pictures and PDFs needs version 0.7.0 or later of the extension.</li>
+        <li>Text you type yourself in the message boxes of the three sites. It is checked for personal data before it is sent.</li>
+        <li>Text you copy from the three sites. Placeholders in it are turned back into the original values.</li>
+        <li>Placeholders you hover over or select on the three sites. The original value shows only in the extension’s own tooltip and is not put into the page.</li>
+        <li>What you enter under "Words to always mask"</li>
+      </ul>
+      <h3>Windows program</h3>
+      <ul>
+        <li>The text on the clipboard when you press a shortcut. The program reads the clipboard only when you press a shortcut or copy something in its window. When you copy in the window, it keeps what was on the clipboard in memory for a moment, to put it back if the copy fails.</li>
+        <li>Text you type and files you open under "Mask by hand". They are handled just as on the demo page.</li>
+        <li>What you enter under "Words to always mask"</li>
+      </ul>
+
+      <h2>Where it is kept, and when it is deleted</h2>
+      <p>
+        The mapping is the table that links placeholders to the original values. It is used to put the original values back into an
+        answer. Nothing below is kept anywhere but on your device.
+      </p>
+      <h3>Demo page and installed app</h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">What</th>
+            <th scope="col">Where</th>
+            <th scope="col">When it is deleted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Text you entered, and masked text</th>
+            <td data-label="Where">The tab’s memory</td>
+            <td data-label="When it is deleted">When you close the tab</td>
+          </tr>
+          <tr>
+            <th scope="row">Shared text <span class="row-note">Until the page receives it</span></th>
+            <td data-label="Where">The memory of the service worker, the part of the site that runs in the background</td>
+            <td data-label="When it is deleted">When the page receives it, or after 1 minute if it does not</td>
+          </tr>
+          <tr>
+            <th scope="row">Mapping <span class="row-note">And the last number used for placeholders</span></th>
+            <td data-label="Where">The tab’s memory. If "Keep the mapping while I switch apps" is on in the installed app, also the browser’s session storage (not encrypted)</td>
+            <td data-label="When it is deleted">When you close or reload the tab, or 10 seconds after you press "Start over". In session storage: when you close the app window or turn that setting off</td>
+          </tr>
+          <tr>
+            <th scope="row">Exported mapping file <span class="row-note">Only if you press "Export"</span></th>
+            <td data-label="Where">Where you save it, such as the Downloads folder. It is encrypted on your device with the password you enter, and then saved</td>
+            <td data-label="When it is deleted">When you delete the file</td>
+          </tr>
+          <tr>
+            <th scope="row">Words to always mask</th>
+            <td data-label="Where">The tab’s memory</td>
+            <td data-label="When it is deleted">When you close or reload the tab</td>
+          </tr>
+          <tr>
+            <th scope="row">Light or dark mode, the language if you chose one, the switches for the detection model and for "Keep the mapping while I switch apps", and whether you have opened the page before</th>
+            <td data-label="Where">The browser’s localStorage</td>
+            <td data-label="When it is deleted">When you delete this site’s data in the browser</td>
+          </tr>
+          <tr>
+            <th scope="row">Detection models, models that read text in pictures, and program files <span class="row-note">While the switch for the detection model is on, the one for the language of the page is downloaded when you open it, and the one for the other language when you first enter text in that language. The models that read text in pictures are downloaded when you first open a picture or a PDF.</span></th>
+            <td data-label="Where">The browser’s cache</td>
+            <td data-label="When it is deleted">When you delete this site’s data in the browser</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Chrome extension</h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">What</th>
+            <th scope="col">Where</th>
+            <th scope="col">When it is deleted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Text you entered in the side panel, and masked text</th>
+            <td data-label="Where">The panel’s memory</td>
+            <td data-label="When it is deleted">When you close the panel, or 10 seconds after you press "Start over" in it</td>
+          </tr>
+          <tr>
+            <th scope="row">Mapping</th>
+            <td data-label="Where">The browser’s memory</td>
+            <td data-label="When it is deleted">When you close the browser, when the extension is updated or turned off, or 10 seconds after you press "Start over" in the panel</td>
+          </tr>
+          <tr>
+            <th scope="row">Exported mapping file <span class="row-note">Only if you press "Export"</span></th>
+            <td data-label="Where">Where you save it, such as the Downloads folder. It is encrypted on your device with the password you enter, and then saved</td>
+            <td data-label="When it is deleted">When you delete the file</td>
+          </tr>
+          <tr>
+            <th scope="row">Words to always mask</th>
+            <td data-label="Where">The browser’s memory. If "Save on this device" is on, the browser profile (not encrypted)</td>
+            <td data-label="When it is deleted">In memory: when you close the browser, or when the extension is updated or turned off. Saved: when you turn that setting off or remove the extension</td>
+          </tr>
+          <tr>
+            <th scope="row">Settings <span class="row-note">Light or dark mode, the language if you chose one, the sites to use it on, automatic masking and the preview, the check before sending, restoring, showing original values, notices, the detection model, what to mask, whether to use made-up values, and the last number used for placeholders. They hold no original values.</span></th>
+            <td data-label="Where">The browser profile</td>
+            <td data-label="When it is deleted">When you set them back to the defaults or remove the extension. The number: when you press "Start over" or remove the extension</td>
+          </tr>
+          <tr>
+            <th scope="row">Settings file <span class="row-note">With the words to always mask, if you include them when you export it</span></th>
+            <td data-label="Where">Where you choose to save it (not encrypted)</td>
+            <td data-label="When it is deleted">When you delete the file</td>
+          </tr>
+          <tr>
+            <th scope="row">Detection model for English, and models that read text in pictures and PDFs <span class="row-note">Files downloaded when they are first needed. They hold no personal data.</span></th>
+            <td data-label="Where">The extension’s cache</td>
+            <td data-label="When it is deleted">When you remove the extension</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Windows program</h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">What</th>
+            <th scope="col">Where</th>
+            <th scope="col">When it is deleted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Text masked with the shortcut, text entered in the window, and the mapping <span class="row-note">The window shows the text you last pasted with the shortcut</span></th>
+            <td data-label="Where">The program’s memory</td>
+            <td data-label="When it is deleted">When you quit the program, or 10 seconds after you press "Start over". They stay if you only close the window</td>
+          </tr>
+          <tr>
+            <th scope="row">Exported mapping file <span class="row-note">Only if you press "Export"</span></th>
+            <td data-label="Where">Where you save it, such as the Downloads folder. It is encrypted on this PC with the password you enter, and then saved</td>
+            <td data-label="When it is deleted">When you delete the file</td>
+          </tr>
+          <tr>
+            <th scope="row">Words to always mask</th>
+            <td data-label="Where">The program’s memory. If "Save the words to always mask on this PC" is on, the program’s data folder on this PC (not encrypted)</td>
+            <td data-label="When it is deleted">In memory: when you quit the program. Saved: when you turn that setting off or choose "Remove everything" in the installer menu</td>
+          </tr>
+          <tr>
+            <th scope="row">Settings <span class="row-note">Light or dark mode, the language if you chose one, the shortcuts, notices, the detection model, what to mask, whether to use made-up values, the size and position of the window, keeping it on top, whether you have seen the notice that comes when you first close the window, and the last number used for placeholders. They hold no original values.</span></th>
+            <td data-label="Where">The program’s data folder on this PC. For starting with Windows, the Windows registry</td>
+            <td data-label="When it is deleted">When you choose "Remove everything" in the installer menu. In the registry: when you turn that setting off or remove the program</td>
+          </tr>
+          <tr>
+            <th scope="row">Detection model for English <span class="row-note">A file downloaded when it is first needed. It holds no personal data.</span></th>
+            <td data-label="Where">The program’s data folder on this PC</td>
+            <td data-label="When it is deleted">When you choose "Remove everything" in the installer menu</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Clipboard</h2>
+      <p>
+        When you copy text from one of the three sites, the extension puts the original values in place of the placeholders and
+        writes the result to the clipboard. On a site that you have allowed to read the clipboard, it leaves the placeholders as
+        they are. Each copy button of the demo and the side panel also writes the text of its box to the clipboard. The paste
+        button of the app installed on a phone reads the clipboard only when you press it.
+      </p>
+      <p>
+        The Windows program puts the masked text on the clipboard for a moment to paste it, and then puts back what was there
+        before. It may not be able to put back something very large or in an unusual format. If the program you paste into does not take
+        the text, the masked text stays on the clipboard and Hahoe tells you so. A restored answer is written to the clipboard.
+        Text that the program puts there is marked so that Windows leaves it out of the clipboard history (Win+V) and does
+        not sync it to other devices.
+      </p>
+      <p>
+        Text on the clipboard stays there until you copy something else, and other programs on your device can read it. If you
+        have turned on clipboard history (Win+V) or syncing between devices in Windows, or Universal Clipboard on Apple devices,
+        the operating system may keep that text or send it to your other devices. If you copied text with original values in it,
+        delete it from that history too.
+      </p>
+
+      <h2>What is sent</h2>
+      <p>
+        Hahoe does not send the text you type, the files you open, the masked text and files or the mapping anywhere. It uses no
+        analytics, no ads and no error reporting.
+      </p>
+      <p>
+        The extension sends requests for one thing only: models, which it downloads once each from the site of this demo page
+        (GitHub Pages). The detection model for English (18 MB) is downloaded when you first mask an English text or, if Hahoe
+        is shown in English, as soon as you open the side panel or use a text box on one of the three sites. It is not
+        downloaded while the switch for the detection model is off. The models that read text in pictures and PDFs (about 15 MB) are downloaded when you first upload a picture or a PDF. These requests hold only the fixed addresses of the model
+        files, and no text, files or cookies. As with any other website, GitHub may log things such as your IP address. The files
+        stay inside the extension, which uses them only after checking them against values it was built with.
+      </p>
+      <p>
+        The page of the extension that runs the detection models is blocked from sending any other request. The demo page loads
+        files from this site only. You can check this in the Network tab of your browser’s developer tools.
+      </p>
+      <p>
+        The Windows program comes with the detection model for Korean and every file it needs to run. It downloads the detection
+        model for English (18 MB) once from the site of this demo page (GitHub Pages) and keeps it on this PC. That happens when
+        you first mask an English text or, if Hahoe is shown in English, when you first start the program. It is not
+        downloaded while the switch for the detection model is off. The request holds only the fixed addresses of the model
+        files, and no text, files or cookies, and GitHub may log your IP address as described above. The program uses the files
+        only after checking them against values it was built with.
+      </p>
+      <p>
+        The program sends no other request on its own, and it does not look for new versions either. If you press "Update" in the
+        settings or run the install command, the installer menu opens in a terminal and downloads the program from GitHub. No text
+        or settings are sent then either.
+      </p>
+      <h3>What you send yourself</h3>
+      <ul>
+        <li>
+          The extension hands the masked text and the masked copy to the AI site, and you send them yourself. The text and files
+          you send fall under the privacy policy of that site.
+        </li>
+        <li>
+          Masked text can still hold personal data that Hahoe did not find. If you choose "Send as it is" in the check before
+          sending, the text goes out unmasked. If automatic masking is turned off in the settings, or Hahoe is turned off for
+          that site, the text you paste and the files you upload are not masked. Files that Hahoe cannot read, such as GIF or
+          HWP (Korea’s Hancom Office), are not masked when you send them. In pictures and PDFs, personal data can be missed
+          because the text was misread.
+        </li>
+        <li>The share button of the app installed on a phone hands the masked text to the app you pick in the share menu. You send it yourself in that app.</li>
+      </ul>
+      <h3>What other companies log</h3>
+      <ul>
+        <li>
+          The demo page is hosted on GitHub Pages. When you open it, GitHub may log things such as your IP address, under the
+          <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.
+          Hahoe does not get these logs.
+        </li>
+        <li>If you install from the Chrome Web Store, Chrome and the Chrome Web Store handle the installation and the updates.</li>
+        <li>When you install or update the Windows program, GitHub may log your visit.</li>
+        <li>
+          The Windows program shows its window with Microsoft Edge WebView2, which is installed on your PC. Microsoft handles the updates
+          and the diagnostic data of WebView2, under the
+          <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>.
+        </li>
+      </ul>
+
+      <h2>Sharing with third parties</h2>
+      <p>The maker of Hahoe receives no data, so there is none to give or sell to others, or to have others process.</p>
+
+      <h2>Permissions the extension asks for</h2>
+      <dl>
+        <dt>Read and change your data on the ChatGPT, Claude and Gemini sites</dt>
+        <dd>
+          On chatgpt.com, claude.ai and gemini.google.com, the extension masks the text you paste and the files you upload, checks
+          text you typed before it is sent, restores text you copy, and shows the original values of placeholders. It does
+          nothing on other sites.
+        </dd>
+        <dt>Side panel (sidePanel)</dt>
+        <dd>The panel that opens when you click the Hahoe icon in the toolbar.</dd>
+        <dt>Offscreen document (offscreen)</dt>
+        <dd>An extension page that is not shown. It runs the detection models and the models that read text in pictures and PDFs, and makes the masked copies of pictures and PDFs.</dd>
+        <dt>Storage (storage)</dt>
+        <dd>Keeps the mapping, the words to always mask and the settings, as in the table above.</dd>
+        <dt>Scripting (scripting)</dt>
+        <dd>
+          If tabs of the three sites were open before the extension was installed or updated, it blocks pasting and uploading
+          files there and asks you to reload them.
+        </dd>
+      </dl>
+
+      <h2>How to delete it</h2>
+      <p>Hahoe keeps nothing on a server, so there is no data to request a copy of or to ask us to delete. What is left on your device you can delete yourself.</p>
+      <ul>
+        <li>Mapping: press "Start over". Or close the tab of the demo (for the installed app, its window), close the browser for the extension, or quit the Windows program from its icon at the right end of the taskbar.</li>
+        <li>Everything the extension has saved: remove the extension.</li>
+        <li>Everything the Windows program has saved: in the installer menu, choose "Remove" and then "Remove everything". Files that you exported or saved yourself have to be deleted separately.</li>
+        <li>Settings and cache of the demo page: delete this site’s data in the browser’s settings.</li>
+      </ul>
+
+      <h2>Questions</h2>
+      <p>
+        If you have a question about this policy, please open an <a href="https://github.com/Timu-code/hahoe/issues">issue on GitHub</a>. If you find a problem that lets text get out of your device, please report it in private, as the
+        <a href="https://github.com/Timu-code/hahoe/blob/main/docs/en/SECURITY.md">security policy</a> describes. Hahoe is kept up by one person, so
+        an answer may take a while.
+      </p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, the new one is posted on this page with its new effective date, and the history of the repository on GitHub shows what changed.</p>
+    </main>
+  </body>
+</html>

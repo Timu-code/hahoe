@@ -269,6 +269,7 @@ Please draft an email to Emily Carter about it.`,
   noPromise: 'There is no guarantee that all personal data is found',
   noPromiseWhy: 'Check the masked text once more before you send it.',
   privacy: 'Privacy policy',
+  privacyPage: 'https://timu-code.github.io/hahoe/privacy.en.html',
   licenses: 'Third-party licenses',
   report: 'Report a problem',
 

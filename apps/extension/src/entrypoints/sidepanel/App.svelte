@@ -580,7 +580,7 @@
         {PANEL.noPromiseWhy}
       </p>
       <p class="colophon">
-        <a href="https://timu-code.github.io/hahoe/privacy.html" target="_blank" rel="noreferrer">{PANEL.privacy}</a>
+        <a href={PANEL.privacyPage} target="_blank" rel="noreferrer">{PANEL.privacy}</a>
         <a href="/third-party-notices.txt" target="_blank">{PANEL.licenses}</a>
         <a href="https://github.com/Timu-code/hahoe/issues/new/choose" target="_blank" rel="noreferrer">{PANEL.report}</a>
       </p>

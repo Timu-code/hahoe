@@ -196,6 +196,9 @@ test.describe('with English screens', () => {
   test('downloads the model at the start, and has the one for Korean at hand', async ({ context, page, request }) => {
     const site = await demoSite(context, 'up');
     await openProgram(page);
+    expect(await asked(page)).toContain('speak_english');
+    // The browser opens it, from the demo site
+    await expect(page.locator('footer a[href*="privacy"]')).toHaveAttribute('href', `${DEMO_SITE}privacy.en.html`);
     await expect.poll(() => site.asked.sort()).toEqual(FILES);
     expect((await press(page, 'mask', TEXT))[0]).toEqual(['paste', { id: 7, text: 'Please call [NAME1] at [PHONE1] about the late delivery.' }]);
     expect((await press(page, 'mask', '담당자는 강하늘 님입니다.'))[0]).toEqual(['paste', { id: 7, text: '담당자는 [NAME2] 님입니다.' }]);

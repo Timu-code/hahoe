@@ -272,6 +272,7 @@ export const PANEL = {
   noPromise: '모든 개인정보를 찾는다고 보장하지 않습니다',
   noPromiseWhy: '보내기 전에 가린 글을 한\u00a0번\u00a0더 확인하세요.',
   privacy: '개인정보처리방침',
+  privacyPage: 'https://timu-code.github.io/hahoe/privacy.html',
   licenses: '제3자 라이선스',
   report: '문제 알리기',
 

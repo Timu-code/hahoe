@@ -240,6 +240,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '시작 메뉴에서 PowerShell을 열어 붙여넣고 Enter를 누르면 설치 메뉴가 열립니다. 64비트 윈도우 10 이상에서, 관리자 권한 없이 설치합니다.':
     'Open PowerShell from the Start menu, paste the command and press Enter to open the installer menu. It installs on 64-bit Windows 10 or later, without administrator rights.',
   개인정보처리방침: 'Privacy policy',
+  'privacy.html': 'privacy.en.html',
   '제3자 라이선스': 'Third-party licenses',
   'Rust 라이브러리 라이선스': 'Rust library licenses',
   '문제 알리기': 'Report a problem',

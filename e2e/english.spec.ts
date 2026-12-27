@@ -61,6 +61,35 @@ test('asks in the language asked for before it clears a text', async ({ page }) 
   await expect(page.locator('#answer')).toHaveValue('');
 });
 
+test('opens the privacy policy in the language of the page, and each one leads to the other', async ({ page, context }) => {
+  await openWithRules(page);
+  /** Follows a link that opens a tab, and says which policy is there */
+  const policyBehind = async (name: string) => {
+    const opened = context.waitForEvent('page');
+    await page.getByRole('link', { name }).click();
+    return opened;
+  };
+  const korean = await policyBehind('개인정보처리방침');
+  await expect(korean.getByRole('heading', { level: 1 })).toHaveText('개인정보처리방침');
+  await korean.close();
+
+  await chooseAndReopen(page, '#page-language', 'en');
+  const policy = await policyBehind('Privacy policy');
+  const title = policy.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Privacy policy');
+  await speaks(policy, 'en');
+  for (const width of [1280, 360]) {
+    await policy.setViewportSize({ width, height: 800 });
+    expect(await fits(policy)).toBe(true);
+  }
+  await policy.getByRole('link', { name: '한국어' }).click();
+  await expect(title).toHaveText('개인정보처리방침');
+  await policy.getByRole('link', { name: 'English' }).click();
+  await expect(title).toHaveText('Privacy policy');
+  await policy.getByRole('link', { name: '하회 Hahoe' }).click();
+  await expect(policy.locator('#panel-mask')).toBeVisible();
+});
+
 test('follows the browser again once the settings are back to the default', async ({ page }) => {
   await openWithRules(page);
   await page.click('#open-settings');

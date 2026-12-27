@@ -46,6 +46,7 @@ export const WELCOME_IN_ENGLISH: Readonly<Record<string, string>> = {
     'DOCX, PDF, picture, text and HWPX (Korea’s Hancom Office) files are swapped for a masked copy, but other files, such as GIF or the older HWP, are not masked.',
   '자세한 내용은': 'You can read more in the',
   개인정보처리방침: 'privacy policy',
+  'https://timu-code.github.io/hahoe/privacy.html': 'https://timu-code.github.io/hahoe/privacy.en.html',
   '에 있습니다.': '.',
   '이 페이지는 설치할 때 한 번만 열립니다.': 'This page opens only once, when you install.',
 };

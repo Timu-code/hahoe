@@ -41,6 +41,14 @@ function csp(): Plugin {
 /** The program holds the model for Korean, the default, and downloads those of other languages when they are needed */
 function koreanOnly(): Plugin {
   let models: string;
+/** The policy in English is a page of its own (privacy.en.html). Without it nothing leads there. */
+function koreanPolicyOnly(): Plugin {
+  return {
+    name: 'hahoe-korean-policy-only',
+    transformIndexHtml: (html) => html.replace(/\s*<a class="other-language".*?<\/a>/, ''),
+  };
+}
+
   return {
     name: 'hahoe-korean-only',
     apply: 'build',
@@ -59,6 +67,7 @@ export default defineConfig({
     PROGRAM && koreanOnly(),
     VitePWA({
       // src/offline.ts registers the service worker itself, so it can wait for it before loading the model
+    !ENGLISH && koreanPolicyOnly(),
       injectRegister: false,
       // The page installs as an app (src/install.ts offers it). Paths are relative to the manifest, so the
       // app's start and scope are the page's own folder, also under a subpath such as /hahoe/.
@@ -131,6 +140,7 @@ export default defineConfig({
       },
     },
     // The transformers.js chunk (about 490 KB) only loads in the model worker, so raise the warning limit
+        ...(ENGLISH && { privacyInEnglish: fileURLToPath(new URL('privacy.en.html', import.meta.url)) }),
     chunkSizeWarningLimit: 600,
   },
 });

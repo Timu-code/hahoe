@@ -11,7 +11,7 @@ import { PAGE_IN_ENGLISH } from '../src/page.en';
 /** Stays Korean on an English screen: the name */
 const KOREAN = ['하회', '[하회] Hahoe'];
 
-/** Every piece of text in a page with Korean in it, a Korean phone number or a score, and every link to a document, as translatePage() looks them up */
+/** Every piece of text in a page with Korean in it, a Korean phone number or a score, and every link to a page that there is in English, as translatePage() looks them up */
 function pieces(file: string): Set<string> {
   const html = readFileSync(new URL(file, import.meta.url), 'utf8')
     .split(/<!--[\s\S]*?-->/)
@@ -19,7 +19,7 @@ function pieces(file: string): Set<string> {
     .replaceAll('&nbsp;', '\u00a0')
     .replaceAll('&#8288;', '\u2060');
   const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|aria-label|title|placeholder|data-app-text|data-program-text|href)="([^"]*)"/g)];
-  return new Set(found.map((m) => keyOfText(m[1]!)).filter((t) => /[가-힣]|^010-|^[\d.]+%$|\/docs\//.test(t)));
+  return new Set(found.map((m) => keyOfText(m[1]!)).filter((t) => /[가-힣]|^010-|^[\d.]+%$|\/docs\/|privacy\.html$/.test(t)));
 }
 
 describe('the pages in English', () => {
@@ -62,6 +62,37 @@ describe('the pages in English', () => {
     // Apps and browsers used in Korea give way to the ones the readers use, and so do the people and numbers of the examples
     expect(texts.filter((text) => /Kakao|Naver|Whale/i.test(text))).toEqual([]);
     expect(texts.filter((text) => /\b010-|\b(?:Kim|Lee|Park|Choi|Jung|Hong) \p{Lu}|Kookmin/u.test(text))).toEqual([]);
+  });
+});
+
+describe('the privacy policy', () => {
+  const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8');
+  const [korean, english] = [read('../privacy.html'), read('../privacy.en.html')];
+  /** What is read on the page */
+  const text = (html: string) => html.slice(html.indexOf('<main>')).replace(/<[^>]*>/g, ' ').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ');
+
+  it('says the same in English: each part in its place, from the same day', () => {
+    // Not the rows of the tables: in English there is a model that is downloaded, which only the builds with English have
+    const parts = (html: string) => [...html.matchAll(/<(h[1-3]|li|dt)\b/g)].map((m) => m[1]);
+    expect(parts(english)).toEqual(parts(korean));
+    const [, year, month, day] = /시행일 (\d+)년 (\d+)월 (\d+)일/.exec(text(korean))!;
+    const from = new Date(/Effective (\w+ \d+, \d+)/.exec(text(english))![1]!);
+    expect([from.getFullYear(), from.getMonth() + 1, from.getDate()].map(String)).toEqual([year, month, day]);
+    expect(text(english)).not.toMatch(/[가-힣]/);
+  });
+
+  it('calls buttons and settings by the names they have on the screens and in the menu of the installer', () => {
+    const menu = read('../../../install.ps1');
+    const said = (part: object) => Object.values(part).flatMap((all) => Object.values(all as object)).filter((t) => typeof t === 'string');
+    const pages = [PAGE_IN_ENGLISH, OPTIONS_IN_ENGLISH, WELCOME_IN_ENGLISH];
+    const names = (html: string) => [...new Set([...text(html).matchAll(/"([^"]+)"/g)].map((m) => m[1]!))];
+    const missing = (html: string, known: string[]) => {
+      const all = new Set(known.map((t) => keyOfText(t)));
+      return names(html).filter((name) => !all.has(name));
+    };
+    expect(names(korean).length).toBeGreaterThan(8);
+    expect(missing(korean, [...said(ko), ...pages.flatMap((page) => Object.keys(page)), ...[...menu.matchAll(/^  '(.+)' = '/gm)].map((m) => m[1]!)])).toEqual([]);
+    expect(missing(english, [...said(en), ...pages.flatMap((page) => Object.values(page)), ...[...menu.matchAll(/' = '(.+)'$/gm)].map((m) => m[1]!)])).toEqual([]);
   });
 });
 
