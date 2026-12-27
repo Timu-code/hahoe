@@ -3,7 +3,20 @@
 [한국어](../../CHANGELOG.md) · English
 
 What changed in each version, one line for each change.\
-The details and the evaluation numbers are in the release notes that each version links to, in Korean.
+The details and the evaluation numbers are in the release notes that each version links to. Those before 0.7.1 are in Korean only.
+
+## Next version
+
+### Fixed
+
+- **Accuracy section of the demo:** When you scroll to the bottom and back up, the rows for places that were missed or masked by mistake no longer look empty. (#95)
+- **Evaluation scores:** The accuracy was measured again with the model running the same way as in the app.\
+  On the KDPII test set, 97.5% of the places with personal data are fully masked, not 97.8%. (#96)
+- **Saving a masked file:** Even if you change which kinds of personal data or which values to mask while a file is being saved, the original values still come back in the AI's answer about that file. (#98)
+- **Painting over parts of a PDF yourself:** If you paint over something, or undo it, before the next page appears, the edit applies to the page still on screen. (#98)
+- **Email addresses in file names:** For a file saved with made-up values, an email address in the file name is now restored even next to an underscore. (#98)
+- **Very long gaps in a text:** Tens of thousands of spaces or empty lines after a Korean word such as `비밀번호` (password) or `이름` (name) no longer make Hahoe freeze. (#98)
+- **First visit to the demo:** Even if one of the files that the demo saves for use without the internet never finishes loading, it opens the detection model and masks names and addresses. (#98)
 
 ## [0.7.1](https://github.com/Timu-code/hahoe/releases/tag/v0.7.1) (2026-12-26)
 
