@@ -432,6 +432,8 @@ test('follows the system theme until one is chosen, then keeps the choice', asyn
 
   // Choosing the system's theme again means following the system again
   await page.click('#theme');
+  // The page turns a moment after the press (fadeOver), and would undo a change of the system that comes before that
+  await expect(root).toHaveAttribute('data-theme', 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(root).toHaveAttribute('data-theme', 'light');
   await context.close();

@@ -78,20 +78,58 @@ jobs:
         run: npm run build
       - name: Build the Chrome extension
         run: npm run build:extension
-      - name: Install Firefox and Chromium for the end-to-end tests
-        # Chrome is preinstalled on the runner; Playwright's Firefox is downloaded with the system
-        # libraries it needs. Playwright's Chromium runs the extension, since Chrome no longer loads
-        # unpacked extensions from the command line, and the emulated Android phone.
-        if: runner.os == 'Linux'
-        run: npx playwright install --with-deps --no-shell firefox chromium
-      - name: End-to-end test (Chrome, Firefox, Android, extension)
-        if: runner.os == 'Linux'
-        run: npx playwright test --project=chrome --project=firefox --project=android --project=extension
-      - name: Install WebKit for the end-to-end tests
-        # WebKit, the engine of Safari, runs on macOS, where Playwright's build is closest to Safari.
-        # Splitting the browsers this way also keeps the Linux job, the longest one, from growing.
-        if: runner.os == 'macOS'
-        run: npx playwright install webkit
-      - name: End-to-end test (WebKit, iPhone)
-        if: runner.os == 'macOS'
-        run: npx playwright test --project=webkit --project=iphone
+
+  browsers:
+    # The built page and extension in the browsers. These tests take nearly all of the time, so each engine has a
+    # job of its own: in one job on Linux they came within a minute of its limit.
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chrome and Android
+            os: ubuntu-latest
+            projects: --project=chrome --project=android
+            # Chrome is preinstalled on the runner. Playwright's Chromium is the emulated Android phone.
+            install: chromium
+          - name: Firefox
+            os: ubuntu-latest
+            projects: --project=firefox
+            install: firefox
+          - name: Extension
+            os: ubuntu-latest
+            projects: --project=extension
+            # Chrome no longer loads unpacked extensions from the command line, but Playwright's Chromium does
+            install: chromium
+          - name: WebKit and iPhone
+            # WebKit, the engine of Safari, runs on macOS, where Playwright's build is closest to Safari
+            os: macos-latest
+            projects: --project=webkit --project=iphone
+            install: webkit
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Cache the NER model
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/web/public/models
+          key: model-${{ runner.os }}-${{ hashFiles('scripts/fetch-model.mjs', 'packages/files/src/ocr-files.json') }}
+      - name: Fetch the NER model and WASM runtime
+        run: npm run fetch-model
+        env:
+          # As above
+          GH_TOKEN: ${{ github.token }}
+      - name: Build the page and the Chrome extension
+        run: npm run build && npm run build:extension
+      - name: Install the browsers
+        # On Linux with the system libraries and fonts they need
+        run: npx playwright install --with-deps --no-shell ${{ matrix.install }}
+      - name: End-to-end test
+        run: npx playwright test ${{ matrix.projects }}
