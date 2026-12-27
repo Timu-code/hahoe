@@ -1,6 +1,6 @@
 /**
  * What Hahoe says on screen, in English. The same names as in ko.ts, which the type check compares.
- * Hahoe finds Korean personal data only, whatever language its screens are in.
+ * People, numbers and addresses in the examples are American, as an English text is read by the model for English.
  */
 import type * as ko from './ko';
 
@@ -33,7 +33,7 @@ export const SHARED: typeof ko.SHARED = {
   partial: 'Mask in part',
   standIns: 'Made-up values',
   standInsBox: 'Replace names, phone numbers and emails with made-up ones instead of [NAME1]',
-  standInsHint: 'This helps the AI write letters and documents that read more naturally. Example: 탁도헌 (Tak Doheon) instead of [NAME1]. If the AI writes the name in English or as a nickname, it cannot be restored. Names that are not written in Hangul, the Korean alphabet, are still replaced with [NAME1].',
+  standInsHint: 'This helps the AI write letters and documents that read more naturally. Example: Arden Whitlock instead of [NAME1]. If the AI turns the name into a nickname or writes it in another alphabet, the original name cannot be restored.',
   typesReset: 'Types to mask reset to the defaults',
   // Where the data stays, with the word that goes before it
   thisBrowser: 'in this browser',
@@ -42,8 +42,9 @@ export const SHARED: typeof ko.SHARED = {
   howFound: 'Rules find values with a fixed format, such as phone numbers. The detection model finds names and addresses.',
   modelLoading: 'Getting the detection model ready',
   modelFailed: 'Could not load the detection model',
-  readyDetail: (where) => `Rules find values with a fixed format, such as phone numbers, emails, Korean resident registration numbers and bank account numbers. The detection model finds values that depend on context, such as names and addresses. All of it happens ${where}.`,
-  rulesOnlyDetail: 'Only rules are used. Values with a fixed format, such as phone numbers, emails, Korean resident registration numbers and bank account numbers, are still masked, but names and addresses may be missed. Check the text yourself before you send it.',
+  readyDetail: (where) => `Rules find values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. The detection model finds values that depend on context, such as names and addresses. All of it happens ${where}.`,
+  rulesOnlyDetail: 'Only rules are used. Values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers, are still masked, but names and addresses may be missed. Check the text yourself before you send it.',
+  modelNotDownloaded: 'The detection model for English could not be downloaded. Check your internet connection. Editing your text about a minute later starts the download again.',
   loadingNote: 'The detection model is still loading, so most names, addresses and the like are missed for now. Be sure to check before you send.',
   failedNote: 'Without the detection model only rules are used, so most names, addresses and the like are missed. Be sure to check before you send.',
 
@@ -95,14 +96,13 @@ export const SHARED: typeof ko.SHARED = {
 export const PAGE: typeof ko.PAGE = {
   languageLater: 'This changes the next time you open the page. If you change it now, the text you typed and any unsaved mapping are cleared.',
   languageNotKept: 'The language could not be changed, because the browser blocks saving.',
-  // No address in it: one written in English is not found well yet
-  example: `Write a refund notice to our customer Kim Cheolsu (010-1234-5678).
-The order was placed on March 12, and the refund goes to Kookmin Bank account 123456-78-901234.
-The sender is Lee Seoyeon from customer support.`,
-  exampleValues: ['Kim Cheolsu', '123456-78-901234', 'Lee Seoyeon'],
-  exampleAnswer: (customer, account, sender) =>
-    `Dear ${customer},\nThe refund you asked for is complete. It was paid into your account ${account}, so please check it.\nBest regards,\n${sender}, customer support`,
-  names: ['Kim Cheolsu', 'Lee Seoyeon', 'Jung Minjun', 'Choi Yuna'],
+  example: `Write a refund notice to our customer Emily Carter (212-555-0147).
+The order was placed on March 12, and the refund check goes to 214 Maple Street, Springfield, IL 62704.
+The sender is John Smith from customer support.`,
+  exampleValues: ['Emily Carter', '214 Maple Street, Springfield, IL 62704', 'John Smith'],
+  exampleAnswer: (customer, address, sender) =>
+    `Dear ${customer},\nThe refund you asked for is on its way. We mailed a check to ${address}, so please watch for it.\nBest regards,\n${sender}, customer support`,
+  names: ['Emily Carter', 'John Smith', 'Maria Garcia', 'David Chen'],
   // English has no particles to change. What changes is how the AI writes the placeholder.
   namesAnswer: '[NAME1]’s papers have arrived. [Name 1] will come tomorrow, so please call [name1] today.',
   thisPc: 'on this PC',
@@ -112,16 +112,17 @@ The sender is Lee Seoyeon from customer support.`,
   restartToLoad: 'To load it again, quit the program and start it again.',
   refreshToLoad: 'Reload the page to load it again.',
   modelOpening: 'Opening the detection model.',
-  modelDownload: (where) => `The first time, the detection model (14.7 MB) is downloaded and kept ${where}.`,
-  meanwhile: 'Until then, rules still mask values with a fixed format, such as phone numbers, emails, Korean resident registration numbers and bank account numbers. Names and addresses are found once the detection model is ready.',
+  modelDownload: (where, megabytes) => `The detection model (${megabytes} MB) is downloaded once and kept ${where}.`,
+  meanwhile: 'Until it is ready, rules still mask values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. Names and addresses are found once the detection model is ready.',
   modelReady: 'Detection model ready',
   modelOff: 'Detection model off',
-  modelOffDetail: 'Rules mask values with a fixed format, such as phone numbers, emails, Korean resident registration numbers and bank account numbers. Most names and addresses are missed, so check the text yourself before you send it.',
+  modelOffDetail: 'Rules mask values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. Most names and addresses are missed, so check the text yourself before you send it.',
   modelStopped: 'The detection model stopped',
   modelStoppedDetail: 'Only rules are used. Names and addresses may be missed, so check the text yourself before you send it.',
   modelHintProgram: 'With this off, most names and addresses are missed.',
+  modelsInProgram: 'The model for Korean is part of the program. The one for English (18 MB) is downloaded from the demo site once, when it is first needed.',
   rulesHintProgram: 'Using only rules takes less memory, but most names and addresses are missed. Check the text yourself before you send it.',
-  rulesHint: 'Using only rules means no detection model (14.7 MB) to download and less memory, but most names and addresses are missed. Check the text yourself before you send it.',
+  rulesHint: 'Using only rules means no detection model to download (18 MB for English, 14.7 MB for Korean) and less memory, but most names and addresses are missed. Check the text yourself before you send it.',
 
   // Masking
   insertOwn: 'Use my own text',
@@ -173,7 +174,7 @@ The sender is Lee Seoyeon from customer support.`,
   checkAndSave: 'Check and save',
   saveFile: 'Save as file',
   maskedPage: (page) => `Page ${page}, masked`,
-  savedOver: 'The text or what to mask changed during the save, so the earlier file was not saved.',
+  savedOver: 'The text or what to mask changed while the file was being saved, so it was not saved.',
   fileKept: (what) => `Masked file saved. It still contains ${what}, unchanged, and personal data in there could not be masked. Check before you send it.`,
   fileSavedForApp: 'Masked file saved. Upload this file to the AI app.',
   fileSavedForChat: 'Masked file saved. Upload this file to the AI chat.',
@@ -195,10 +196,10 @@ The sender is Lee Seoyeon from customer support.`,
 /** The side panel and the options page of the extension */
 export const PANEL: typeof ko.PANEL = {
   languageLater: 'This changes the next time you open the side panel. If you change it now, the text you typed in the panel is cleared.',
-  example: `Hello, this is Lee Seoyeon from customer support.
-Our customer Hong Gildong (010-1234-5678, gildong.hong@example.com) asked for a refund of the order placed on March 12.
-The refund goes to Kookmin Bank account 123456-78-901234 (account holder: Hong Gildong).
-Please draft an email to Hong Gildong about it.`,
+  example: `Hello, this is John Smith from customer support.
+Our customer Emily Carter (212-555-0147, emily.carter@example.com) asked for a refund of the order placed on March 12.
+The refund check goes to 214 Maple Street, Springfield, IL 62704.
+Please draft an email to Emily Carter about it.`,
   // The steps
   source: 'Your text',
   masked: 'Masked text',
@@ -244,13 +245,14 @@ Please draft an email to Hong Gildong about it.`,
 
   // What is going on
   rulesOnly: 'Rules only',
-  rulesOnlyDetail: 'The detection model is turned off in the settings. Rules find values with a fixed format, such as phone numbers, emails, Korean resident registration numbers and bank account numbers. Most names and addresses are missed.',
+  rulesOnlyDetail: 'The detection model is turned off in the settings. Rules find values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. Most names and addresses are missed.',
   ready: 'Ready',
-  loadingDetail: 'If you paste now, rules still mask values with a fixed format, such as phone numbers, emails, Korean resident registration numbers and bank account numbers. Names and addresses are found once the detection model is ready.',
+  loadingDetail: 'If you paste now, rules still mask values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. Names and addresses are found once the detection model is ready.',
+  modelDownload: 'The detection model for English (18 MB) is downloaded from the demo site once, when it is first needed.',
   failed: 'Something went wrong during the search. Edit the text again or reopen the panel.',
   findingAgain: 'Searching the changed text again. You can copy it when this is done.',
   modelOffNote: 'The detection model is off, so only rules were used. Most names, addresses and the like are missed, so be sure to check before you send.',
-  checkNote: 'Hahoe looks for Korean personal data only, and it can miss some. Check the text, then copy and paste it into the AI chat.',
+  checkNote: 'Hahoe looks for personal data in English and Korean text, and it can miss some. Check the text, then copy and paste it into the AI chat.',
   notStored: 'Could not save to the mapping. Answers to the text you just copied cannot be restored, so reopen the panel and copy again.',
   copyConflict: 'The mapping changed in the meantime, so other placeholders were given. Copy again with the copy button.',
 
@@ -260,8 +262,8 @@ Please draft an email to Hong Gildong about it.`,
   back: 'Back',
   nothingSent: 'What you type is not sent anywhere',
   nothingSentWhy: 'Everything happens in this browser.',
-  downloads: 'Only the models that read text in pictures are downloaded, once',
-  downloadsWhy: 'They come from the demo site the first time you upload a picture or a PDF, and no text or files are sent. The detection model and the program files are part of the extension.',
+  downloads: 'Only models are downloaded, once each',
+  downloadsWhy: 'They come from the demo site. The detection model for English is downloaded when it is first needed, and the models that read text in pictures when you first upload a picture or a PDF. No text or files are sent. The detection model for Korean and the program files are part of the extension.',
   filesToo: 'Files you upload are masked too',
   filesTooWhy: 'DOCX, PDF, picture, text and HWPX (Korea’s Hancom Office) files are swapped for a masked copy. Text in pictures can be read wrong, so check the picture that was uploaded. Other files, such as GIF or the older HWP, are uploaded as they are.',
   noPromise: 'There is no guarantee that all personal data is found',
@@ -287,11 +289,12 @@ Please draft an email to Hong Gildong about it.`,
   noticesHint: 'Warnings and errors show even when this is off.',
   model: 'Detection model',
   useModel: 'Find names and addresses with the detection model',
+  modelsFrom: 'The model for Korean is part of the extension. The one for English (18 MB) is downloaded from the demo site once, when it is first needed.',
   rulesHint: 'Using only rules is faster and takes less memory, but most names and addresses are missed. Check the text yourself before you send it.',
   typesTitle: 'What to mask',
   defaults: 'Back to the defaults',
   always: 'Words to always mask',
-  alwaysExample: 'e.g. Project Dawn, Hanbit Trading',
+  alwaysExample: 'e.g. Project Dawn, Bluebird Trading',
   alwaysHint: 'Separate them with commas. They are masked like [PRIVATE1].',
   keep: 'Save on this device',
   kept: 'They stay after you close the browser. They are saved in the browser profile on this device, without encryption.',
@@ -323,6 +326,8 @@ export const SITE: typeof ko.SITE = {
   masking: 'Masking personal data…',
   maskingPdf: 'Finding and masking personal data in the PDF. Each page takes a few seconds…',
   downloading: 'Downloading the models that read text in pictures and PDFs, this first time only (about 15 MB)…',
+  downloadingModel: 'Downloading the detection model for English, this first time only (18 MB)…',
+  notDownloaded: 'The detection model for English has not been downloaded yet, so names, addresses and the like may still be there. Check your internet connection, and look over the text or file before you send it.',
   close: 'Close',
 
   // A paste
@@ -402,7 +407,7 @@ export const SITE: typeof ko.SITE = {
 export const PROGRAM: typeof ko.PROGRAM = {
   languageDefault: 'Default (Windows language)',
   languageLater: 'This changes once you quit Hahoe and start it again.',
-  practice: 'Write a delivery delay notice to our customer Kim Haneul (010-1234-5678). Replies go to haneul.kim@example.com.',
+  practice: 'Write a delivery delay notice to our customer Emily Carter (212-555-0147). The address is 214 Maple Street, Springfield, IL 62704, and replies go to emily.carter@example.com.',
   kind: (kind, n) => `${kind} × ${n}`,
   partly: 'Masked in part',
   nothingToSave: 'Paste or copy masked text first, then you can export',
@@ -427,9 +432,14 @@ export const PROGRAM: typeof ko.PROGRAM = {
   finding: 'Looking for personal data',
   modelNotOpened: 'Could not open the detection model, so names and addresses cannot be found. Press the shortcut again, and if that does not help, quit Hahoe and start it again.',
   notChecked: 'Could not check for personal data. Press the shortcut again.',
+  downloading: 'Downloading the model for English',
+  downloadingOnce: 'This is a one-time download (18 MB). The masked text is pasted when it finishes.',
+  notDownloaded: 'The detection model for English could not be downloaded. Check your internet connection and press the shortcut again.',
+  stillDownloading: 'The detection model for English is still downloading. Press the shortcut again in a moment.',
   pasted: (n) => `Pasted with ${count(n, 'value')} masked`,
   pastedAsIs: 'Found nothing to mask, so it was pasted as it is',
   mayHaveMissed: 'The search ran without the detection model, so names and addresses may have been missed.',
+  withoutEnglish: 'The model for English is not there yet, so English names and addresses may have been missed. Check the text before you send it.',
   checkOnce: 'Check it once before you send.',
   notRestored: 'Could not restore',
   unmapped: 'These placeholders are not in the mapping. After you start over or quit the program, earlier values cannot be restored.',

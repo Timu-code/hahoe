@@ -7,7 +7,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   // The head and the header
   'Hahoe · 붙여넣기 전에 개인정보 가리기': 'Hahoe · Mask personal data before you paste',
   'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.':
-    'Masks Korean personal data in the text and files you send to an AI chat, inside your browser, and puts it back in the answer.',
+    'Masks personal data inside your browser, in the English and Korean text and files you send to an AI chat, and puts it back in the answer.',
   '본문으로 건너뛰기': 'Skip to the main content',
   '이 페이지': 'This page',
   '쓰는 법': 'How to use',
@@ -29,8 +29,8 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '는 여기 두고': ' stays here,',
   '[이름1]': '[NAME1]',
   '만 보내세요': ' goes to the AI',
-  // In any language but Korean, the page has to say that it finds Korean personal data only
-  'AI 답변이 오면 이름도 조사도 원래대로 되돌립니다.': 'Hahoe masks Korean personal data and puts it back in the answer.',
+  // Readers of other languages get this page too, so it says which ones Hahoe reads
+  'AI 답변이 오면 이름도 조사도 원래대로 되돌립니다.': 'Hahoe masks personal data in English and Korean text and puts it back in the answer.',
   '입력한 글은': 'What you type stays',
   '이 브라우저': 'in this browser',
   '이 기기': 'on this device',
@@ -40,9 +40,9 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   // The Windows program
   '단축키 두 개로 씁니다': 'Two shortcuts do it all',
   '가려서 붙여넣기': 'Masked paste',
-  '글을 복사하고 AI 입력란에서': 'Copy your text, then press in the AI’s message box',
+  '글을 복사하고 AI 입력란에서': 'Copy your text, then press these keys in the AI’s message box',
   '되돌려 복사': 'Restored copy',
-  'AI 답변을 복사한 뒤 어디서나': 'Copy the AI answer, then press anywhere',
+  'AI 답변을 복사한 뒤 어디서나': 'Copy the AI answer, then press these keys anywhere',
   '연습용 글 복사': 'Copy a practice text',
   '지어낸 글로 먼저 해 보세요.': 'Try it first with a made-up text.',
   '그냥 Ctrl+V를 누르면 원문이 그대로 붙습니다.': 'Plain Ctrl+V pastes the original text as it is.',
@@ -103,13 +103,13 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
 
   // The state
   '탐지 모델 준비 중': 'Getting the detection model ready',
-  '처음 한 번은 탐지 모델(14.7MB)을 받아': 'The first time, the detection model (14.7 MB) is downloaded and kept',
+  '처음 한 번은 탐지 모델(14.7MB)을 받아': 'The detection model (18 MB) is downloaded once and kept',
   '이 브라우저에': 'in this browser',
   '이 기기에': 'on this device',
   '저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.':
-    '. Until then, rules still mask values with a fixed format, such as phone numbers, emails, Korean resident registration numbers and bank account numbers. Names and addresses are found once the detection model is ready.',
+    '. Until it is ready, rules still mask values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. Names and addresses are found once the detection model is ready.',
   설정: 'Settings',
-  '모든 개인정보를 찾지는 못합니다. 보내기 전에 한 번 확인해 주세요.': 'Hahoe looks for Korean personal data only, and it can miss some. Check the text before you send it.',
+  '모든 개인정보를 찾지는 못합니다. 보내기 전에 한 번 확인해 주세요.': 'Hahoe looks for personal data in English and Korean text, and it can miss some. Check the text before you send it.',
 
   // Below the tool: when to use it
   'Hahoe를 쓰는 때': 'When to use Hahoe',
@@ -141,10 +141,11 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '안드로이드에 앱으로 설치하면 공유 메뉴에 나타납니다. 한 번 열어 두면 인터넷이 없어도 됩니다.':
     'Installed as an app on Android, it shows up in the share menu. Once you have opened it, it works without the internet.',
 
-  // The people made up for the page. Their names are written so that Hahoe finds them in an English text.
-  김철수: 'Kim Cheolsu',
-  이서연: 'Lee Seoyeon',
-  박지민: 'Park Jimin',
+  // The people made up for the page, and a number that is set aside for made-up people
+  김철수: 'Emily Carter',
+  이서연: 'John Smith',
+  박지민: 'Maria Garcia',
+  '010-1234-5678': '212-555-0147',
 
   // The drawings beside it
   '고객님(': '(',
@@ -173,37 +174,40 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '가려서 보내기': 'Mask and send',
   복사했습니다: 'Copied',
 
-  // How much is missed
+  // How much is missed. These are no translations: on English texts it misses other things, and eval/results/en3.md and
+  // wnut17.md have the numbers. How far the bar goes is in style.css.
   '얼마나 놓치는지도 공개합니다': 'We also show how much it misses',
-  '개인정보 906곳 가운데': 'Of 906 places with personal data,',
-  '23곳': '23',
+  '개인정보 906곳 가운데': 'Of 524 places with personal data,',
+  '23곳': '20',
   '을 놓치거나 일부만 가렸습니다': ' were missed or only partly masked',
-  '다 가린 곳 883 (97.5%)': 'Fully masked: 883 (97.5%)',
-  '다 가리지 못한 곳 23': 'Not fully masked: 23',
-  '무엇을 놓쳤나': 'What it missed',
-  생년월일: 'Date of birth',
-  '8곳': '8',
-  '주로 생일이라는 말 없이 쓴 날짜': 'mostly dates written without saying they are a birthday',
-  이름: 'Name',
-  '7곳': '7',
-  '주로 ‘지민’처럼 성 없이 부른 이름': 'mostly names without the family name, like ‘지민’ (Jimin)',
-  '혈액형·종교': 'Blood type, religion',
-  '5곳': '5',
-  '‘RH-O형’이나 ‘절’ 같은 말': 'words like ‘RH-O형’ (blood type) or ‘절’ (temple)',
-  '번호·주소': 'Numbers, addresses',
-  '3곳': '3',
-  '차량번호, 계좌번호, 주소가 한 곳씩': 'one license plate number, one account number and one address',
-  '무엇을 잘못 가렸나': 'What it masked by mistake',
+  '다 가린 곳 883 (97.5%)': 'Fully masked: 504 (96.2%)',
+  '다 가리지 못한 곳 23': 'Not fully masked: 20',
+  '무엇을 놓쳤나': 'What was not fully masked',
+  생년월일: 'Customer and employee numbers',
+  '8곳': '7',
+  '주로 생일이라는 말 없이 쓴 날짜': 'of 56, including similar ID numbers',
+  이름: 'Card, plate and license numbers',
+  '7곳': '6',
+  '주로 ‘지민’처럼 성 없이 부른 이름': 'of 41, including passport and national ID numbers',
+  '혈액형·종교': 'Links and usernames',
+  '5곳': '3',
+  '‘RH-O형’이나 ‘절’ 같은 말': 'of 32',
+  '번호·주소': 'Names and other data',
+  '3곳': '4',
+  '차량번호, 계좌번호, 주소가 한 곳씩': '1 of 220 names, 1 of 19 dates of birth, 1 of 17 passwords and codes, 1 of 9 blood types and religions',
+  '무엇을 잘못 가렸나': 'What was masked by mistake',
   '개인정보가 아닌 말': 'Not personal data',
-  '46곳': '46',
-  '주로 ‘명세서’ 같은 낱말을 이름으로 본 것': 'mostly words taken for names, like ‘명세서’ (statement)',
+  '46곳': '28',
+  '주로 ‘명세서’ 같은 낱말을 이름으로 본 것': '18 of them taken for names',
   '다른 글에서는': 'On other texts',
-  '까다롭게 지어낸 문서 24개': '24 tricky made-up documents',
-  '105곳 가운데 100곳을 다 가림': '100 of 105 places fully masked',
+  '까다롭게 지어낸 문서 24개': '1,287 public posts and comments',
+  '95.2%': '84.6%',
+  '105곳 가운데 100곳을 다 가림': 'names only: 363 of 429 fully masked',
   '공개 한국어 대화 458개로 쟀습니다. 탐지 모델이 배운 것과 같은 종류의 대화라, 다른 글에서는 더 놓칠 수 있습니다.':
-    'Measured on 458 public Korean conversations. They are the same kind the detection model learned from, so it may miss more in other texts.',
-  '보내기 전에 생년월일과 이름을 한 번 더 확인해 주세요.': 'Check dates of birth and names once more before you send.',
+    'The 96.2% was measured on 122 made-up English texts that were kept aside while the rules and the model were made. What people really write is more varied, so it may miss more in other texts. In public Korean conversations it fully masked 883 of 906 places (97.5%).',
+  '보내기 전에 생년월일과 이름을 한 번 더 확인해 주세요.': 'Check names and numbers once more before you send.',
   '어떻게 쟀는지 보기': 'See how it was measured',
+  'https://github.com/Timu-code/hahoe/blob/main/docs/evaluation.md': 'https://github.com/Timu-code/hahoe/blob/main/docs/en/evaluation.md',
 
   // The foot of the page
   '다음 붙여넣기부터': 'From your next paste on,',
@@ -223,10 +227,10 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '처음 한 번만 내려받습니다': 'Downloads only the first time',
   '인터넷 없이도 됩니다': 'Works without the internet',
   '탐지 모델(14.7MB)과 실행 파일을 이 사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.':
-    'The detection model (14.7 MB) and the program files come from this site and are kept in the browser. After that the page opens without the internet.',
+    'The program files and the detection models come from this site and are kept in the browser. Each model is downloaded the first time a text needs it: 18 MB for English, 14.7 MB for Korean. Once downloaded, they work without the internet.',
   '탐지 모델(14.7MB)과 실행 파일을 받아 이 기기에 저장합니다. 다음부터는 인터넷 없이도 열립니다.':
-    'The detection model (14.7 MB) and the program files are downloaded and kept on this device. After that the app opens without the internet.',
-  '탐지 모델과 실행 파일이 프로그램에 들어 있어 따로 내려받지 않습니다.': 'The detection model and everything it needs are part of the program, so nothing else is downloaded.',
+    'The program files and the detection models are kept on this device. Each model is downloaded the first time a text needs it: 18 MB for English, 14.7 MB for Korean. Once downloaded, they work without the internet.',
+  '탐지 모델과 실행 파일이 프로그램에 들어 있어 따로 내려받지 않습니다.': 'The program comes with the detection model for Korean and every file it needs to run. The one for English (18 MB) is downloaded once, when it is first needed. After that, it works without the internet.',
   '모든 개인정보를 찾는다고 보장하지 않습니다': 'There is no guarantee that all personal data is found',
   '보내기 전에 가린 글을 한 번 더 확인하세요.': 'Check the masked text once more before you send it.',
   '브라우저 밖에서도 가립니다': 'Masks outside the browser too',
@@ -259,7 +263,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.':
     'Rules find values with a fixed format, such as phone numbers. The detection model finds names and addresses.',
   '항상 가릴 말': 'Words to always mask',
-  '예: 새벽 프로젝트, 한빛상사': 'e.g. Project Dawn, Hanbit Trading',
+  '예: 새벽 프로젝트, 한빛상사': 'e.g. Project Dawn, Bluebird Trading',
   '쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.':
     'Separate them with commas. They are masked like [PRIVATE1]. You can also select a missed word in the text to add it.',
   '쉼표로 나눠 적으면 [비공개1]처럼 가립니다.': 'Separate them with commas. They are masked like [PRIVATE1].',

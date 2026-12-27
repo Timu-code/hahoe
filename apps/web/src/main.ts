@@ -940,7 +940,7 @@ async function loadModel() {
   const stop = new AbortController();
   modelStop = stop;
   modelState = 'loading';
-  const coming = desktop ? PAGE.modelOpening : PAGE.modelDownload(here);
+  const coming = desktop ? PAGE.modelOpening : PAGE.modelDownload(here, 14.7);
   setStatus(SHARED.modelLoading, `${coming} ${PAGE.meanwhile}`, 'busy');
   updateMaskedNote();
   try {

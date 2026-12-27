@@ -11,15 +11,15 @@ import { PAGE_IN_ENGLISH } from '../src/page.en';
 /** Stays Korean on an English screen: the name */
 const KOREAN = ['하회', '[하회] Hahoe'];
 
-/** Every piece of text in a page with Korean in it, as translatePage() looks it up */
+/** Every piece of text in a page with Korean in it, a Korean phone number or a score, and every link to a document, as translatePage() looks them up */
 function pieces(file: string): Set<string> {
   const html = readFileSync(new URL(file, import.meta.url), 'utf8')
     .split(/<!--[\s\S]*?-->/)
     .join('')
     .replaceAll('&nbsp;', '\u00a0')
     .replaceAll('&#8288;', '\u2060');
-  const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|aria-label|title|placeholder|data-app-text|data-program-text)="([^"]*)"/g)];
-  return new Set(found.map((m) => keyOfText(m[1]!)).filter((t) => /[가-힣]/.test(t)));
+  const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|aria-label|title|placeholder|data-app-text|data-program-text|href)="([^"]*)"/g)];
+  return new Set(found.map((m) => keyOfText(m[1]!)).filter((t) => /[가-힣]|^010-|^[\d.]+%$|\/docs\//.test(t)));
 }
 
 describe('the pages in English', () => {
@@ -43,18 +43,25 @@ describe('the pages in English', () => {
     expect(Object.keys(ENGLISH_KINDS.partial).sort()).toEqual(Object.keys(partial).sort());
   });
 
+  const { groups, name, hints } = ENGLISH_KINDS;
+  const texts = [
+    ...Object.values(en).flatMap((part) => Object.values(part).map((text) => (typeof text === 'function' ? String(text) : JSON.stringify(text)))),
+    ...[PAGE_IN_ENGLISH, OPTIONS_IN_ENGLISH, WELCOME_IN_ENGLISH].flatMap((page) => Object.values(page)),
+    ...groups.flatMap(([, types]) => types).map((type) => `${name(type)}: ${hints[type] ?? ''}`),
+  ];
+
+  it('has no Korean in it but the word for the choice of the language', () => {
+    expect(texts.filter((text) => /\p{Script=Hangul}/u.test(text))).toEqual([JSON.stringify(en.SHARED.language)]);
+    expect(en.SHARED.language).toBe('Language (언어)');
+  });
+
   it('explains what only Korea has', () => {
-    const { groups, name, hints } = ENGLISH_KINDS;
-    const texts = [
-      ...Object.values(en).flatMap((part) => Object.values(part).map((text) => (typeof text === 'function' ? String(text) : JSON.stringify(text)))),
-      ...[PAGE_IN_ENGLISH, OPTIONS_IN_ENGLISH, WELCOME_IN_ENGLISH].flatMap((page) => Object.values(page)),
-      ...groups.flatMap(([, types]) => types).map((type) => `${name(type)}: ${hints[type] ?? ''}`),
-    ];
     const without = (words: RegExp, what: RegExp) => texts.filter((text) => what.test(text) && !words.test(text));
     expect(without(/Hancom/, /HWP/)).toEqual([]);
     expect(without(/Korea/, /(resident|foreigner) registration/i)).toEqual([]);
-    // Apps and browsers used in Korea give way to the ones the readers use
+    // Apps and browsers used in Korea give way to the ones the readers use, and so do the people and numbers of the examples
     expect(texts.filter((text) => /Kakao|Naver|Whale/i.test(text))).toEqual([]);
+    expect(texts.filter((text) => /\b010-|\b(?:Kim|Lee|Park|Choi|Jung|Hong) \p{Lu}|Kookmin/u.test(text))).toEqual([]);
   });
 });
 

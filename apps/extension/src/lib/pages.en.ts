@@ -7,11 +7,12 @@ export const OPTIONS_IN_ENGLISH: Readonly<Record<string, string>> = {
 
 export const WELCOME_IN_ENGLISH: Readonly<Record<string, string>> = {
   'Hahoe를 설치했습니다': 'Hahoe is installed',
-  'ChatGPT, Claude, Gemini에 붙여넣는 글과 올리는 파일의 개인정보를 가리고,': 'Hahoe masks Korean personal data in the text you paste and the files you upload to ChatGPT, Claude and Gemini,',
+  'ChatGPT, Claude, Gemini에 붙여넣는 글과 올리는 파일의 개인정보를 가리고,': 'Hahoe masks personal data in the English and Korean text you paste and the files you upload to ChatGPT, Claude and Gemini,',
   '답변을 복사하면 원래 값으로 되돌립니다.': 'and restores the original values when you copy the answer.',
   '내가 쓴 글': 'What you write',
   'AI가 보는 글': 'What the AI sees',
-  김철수: 'Kim Cheolsu',
+  김철수: 'Emily Carter',
+  '010-1234-5678': '212-555-0147',
   '고객님(': '(',
   ')께서 환불을 요청하셨습니다.': ') asked for a refund.',
   이름1: 'NAME1',
@@ -26,7 +27,7 @@ export const WELCOME_IN_ENGLISH: Readonly<Record<string, string>> = {
     'Copy an answer and the placeholders turn back into the original values. Hover over a placeholder to see its original value.',
   '툴바의 Hahoe 아이콘을 누르면 사이드 패널이 열립니다.': 'The Hahoe icon in the toolbar opens the side panel.',
   '패널에서 글을 직접 가리고, 톱니바퀴 버튼에서 사이트별 켜기와 자동 가리기 같은 설정을 바꿀 수 있습니다.':
-    'You can mask text by hand in the panel, and change settings such as the sites to use it on and automatic masking from the gear button.',
+    'You can also mask text in the panel. Use the gear button to change settings, such as the sites to use it on and automatic masking.',
   '아이콘이 보이지 않으면 확장 프로그램 버튼(퍼즐 모양)에서 고정해 두세요.': 'If you do not see the icon, pin it from the extensions button (the puzzle piece).',
   '다루는 글과 두는 곳': 'Which text it handles, and where it is kept',
   '세 사이트와 사이드 패널의 글만 다룹니다': 'Only text on the three sites and in the side panel',
