@@ -46,14 +46,20 @@ const run = (command) =>
   });
 const places = `-From http://127.0.0.1:${server.address().port}/releases -Dir ${quote(dir)} -Data ${quote(data)} -Menu ${quote(start)} -Keys ${quote(key)}`;
 /** As irm | iex runs it: from its text, inside the session of the user, which goes on after it */
-const setup = async (job) => {
-  const said = await run(`Set-StrictMode -Version Latest; & ([scriptblock]::Create([IO.File]::ReadAllText(${quote(menu)}))) -Do ${job} -Yes ${places}; 'the session goes on'; "left behind: $(Get-Command Uninstall -CommandType Function -ErrorAction SilentlyContinue)|$ErrorActionPreference"`);
+const setup = async (job, more = '') => {
+  const said = await run(`Set-StrictMode -Version Latest; & ([scriptblock]::Create([IO.File]::ReadAllText(${quote(menu)}))) -Do ${job} -Yes ${places} ${more}; 'the session goes on'; "left behind: $(Get-Command Uninstall -CommandType Function -ErrorAction SilentlyContinue)|$ErrorActionPreference"`);
   assert.match(said, /the session goes on\s+left behind: \|Continue/, said);
   return said;
 };
 const value = async (path, name) => (await run(`(Get-ItemProperty -LiteralPath ${quote(`${key}\\${path}`)} -ErrorAction SilentlyContinue).${name}`)).trim();
 /** Where the link in the Start menu leads, by its full name: the folder for temporary files may be given by a short one */
 const leadsTo = async () => realpathSync.native((await run(`(New-Object -ComObject Shell.Application).NameSpace(${quote(start)}).ParseName('Hahoe.lnk').GetLink.Path`)).trim());
+/** Leaves no Korean in what the menu said in English, but for the name and the folder of this test */
+const inEnglish = (said) => {
+  const [text, folder] = [said, root].map((s) => s.replace(/\s/g, ''));
+  assert.doesNotMatch(text.replaceAll(folder, '').replaceAll('하회', ''), /\p{Script=Hangul}/u, said);
+  return said;
+};
 const files = () => (existsSync(dir) ? readdirSync(dir, { recursive: true }).sort() : []);
 const installed = ['Hahoe.exe', 'setup', 'setup\\menu.ps1'];
 
@@ -73,6 +79,7 @@ try {
   assert.equal(await leadsTo(), realpathSync.native(join(dir, 'Hahoe.exe')));
   assert.ok(readFileSync(join(dir, 'Hahoe.exe')).equals(program));
   assert.equal(await value('Uninstall\\Hahoe', 'DisplayVersion'), '0.7.0');
+  assert.match(await value('Uninstall\\Hahoe', 'UninstallString'), /^powershell\.exe -NoProfile -Command "& \(.+\) -Do remove"$/);
   assert.equal(await value('Run', 'Hahoe'), '', 'it never starts with Windows unasked');
 
   release = { version: '0.7.1', digest: `sha256:${'0'.repeat(64)}` };
@@ -86,12 +93,12 @@ try {
   assert.ok(readFileSync(join(dir, 'Hahoe.exe')).equals(program));
   assert.deepEqual(files(), installed);
   served = program;
-  // A program that runs is ended first, as its own menu would
+  // A program that runs is ended first, as its own menu would. In English, as the program asks for it when its screens are.
   const open = spawn(join(dir, 'Hahoe.exe'), ['--hidden'], { env: { ...process.env, WEBVIEW2_USER_DATA_FOLDER: join(root, 'webview') } });
   const ended = new Promise((done) => open.on('exit', done));
   await new Promise((done) => setTimeout(done, 4000));
   assert.ok(running());
-  assert.match(await setup('install'), /0\.7\.0\s+에서\s+0\.7\.1/);
+  assert.match(inEnglish(await setup('install', '-Language en')), /Updated\s+Hahoe\s+0\.7\.0\s+to\s+0\.7\.1/);
   assert.equal(await ended, 0, 'it ends by itself, not by force');
   assert.equal(await value('Uninstall\\Hahoe', 'DisplayVersion'), '0.7.1');
   assert.deepEqual(files(), installed);
@@ -102,7 +109,8 @@ try {
   await setup('install');
   assert.deepEqual(files(), installed);
 
-  // Removed from the list of apps in Windows: the copy beside the program, without a connection
+  // Removed from the list of apps in Windows: the copy beside the program, without a connection, in the language it was
+  // installed in
   server.close();
   mkdirSync(data);
   writeFileSync(join(data, 'settings'), '');
@@ -110,9 +118,9 @@ try {
   writeFileSync(join(dir, 'Hahoe.exe.old', 'mine.txt'), '');
   await run(`New-Item ${quote(`${key}\\Run`)} -Force | Out-Null; Set-ItemProperty -LiteralPath ${quote(`${key}\\Run`)} -Name Hahoe -Value x`);
   const uninstall = await value('Uninstall\\Hahoe', 'UninstallString');
-  assert.match(uninstall, /^powershell\.exe -NoProfile -Command "& \(.+\) -Do remove"$/);
+  assert.match(uninstall, / -Do remove -Language en"$/);
   const inner = /-Command "(.+)"$/.exec(uninstall)[1];
-  assert.match(await run(`${inner} -Yes ${places}`), /Hahoe를 지웠습니다/);
+  assert.match(inEnglish(await run(`${inner} -Yes ${places}`)), /Hahoe was removed/);
   assert.deepEqual([files(), readdirSync(start), existsSync(data)], [['Hahoe.exe.old', 'Hahoe.exe.old\\mine.txt'], [], false], 'what the user put beside it stays');
   assert.equal((await value('Uninstall\\Hahoe', 'DisplayVersion')) + (await value('Run', 'Hahoe')), '');
   console.log('The installer works.');

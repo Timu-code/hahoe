@@ -700,8 +700,10 @@ test('hands out the command that installs the program, the same one everywhere',
   await expect(page.locator('#copy-command')).toHaveText('복사됨');
   const command = (await page.locator('body').getAttribute('data-copied'))!;
   expect(command).toMatch(/^irm https:\S+\/install\.ps1 \| iex$/);
-  for (const file of ['README.md', 'README.en.md', 'apps/desktop/src-tauri/src/main.rs'])
-    expect(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'), file).toContain(command);
+  const read = (file: string) => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+  for (const file of ['README.md', 'README.en.md']) expect(await read(file), file).toContain(command);
+  // The program gets the same file, and runs it with the language of its screens
+  expect(await read('apps/desktop/src-tauri/src/main.rs')).toContain(`(${command.replace(' | iex', '')})`);
 
   // Not copied: the note says so, and the command can be selected with one click
   await page.evaluate(() => {

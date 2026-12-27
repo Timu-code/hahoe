@@ -453,8 +453,8 @@ export const PROGRAM: typeof ko.PROGRAM = {
   smaller: 'Restore down',
   larger: 'Maximize',
   closed: 'Only the window was closed',
-  stillListening: 'The shortcuts still work. Open the window again with the Hahoe icon at the right of the taskbar.',
-  notListening: 'The shortcuts are off. Open the window again with the Hahoe icon at the right of the taskbar.',
+  stillListening: 'The shortcuts still work. Open the window again with the Hahoe icon at the right end of the taskbar.',
+  notListening: 'The shortcuts are off. Open the window again with the Hahoe icon at the right end of the taskbar.',
   values: (n) => count(n, 'value'),
 
   // The shortcuts

@@ -59,6 +59,8 @@ const tap = (page: Page, id: number, text: string) =>
     },
     [id, text] as const,
   );
+/** What the page asked the program for, in this order */
+const asked = (page: Page) => page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls.map(([command]) => command));
 /** The numbers of the presses whose text was pasted, in this order */
 const pasted = (page: Page) => page.evaluate(() => (window as unknown as { fake: Fake }).fake.pasted);
 
@@ -68,6 +70,7 @@ test.describe('with Korean screens', () => {
   test('downloads the model for English with the first English text, and never again', async ({ context, page }) => {
     const site = await demoSite(context, 'slow');
     await openProgram(page);
+    expect(await asked(page)).not.toContain('speak_english');
     expect((await press(page, 'mask', '담당자는 강하늘 님입니다.'))[0]).toEqual(['paste', { id: 7, text: '담당자는 [이름1] 님입니다.' }]);
     expect(site.asked).toEqual([]);
 

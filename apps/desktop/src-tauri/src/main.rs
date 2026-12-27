@@ -64,6 +64,21 @@ struct Jobs {
     notices: AtomicU64,
 }
 
+/// Whether the screens are in English. Only the page knows, and says so when it starts.
+static IN_ENGLISH: AtomicBool = AtomicBool::new(false);
+
+/// What the program says by itself, in the language of the screens
+fn say(korean: &'static str, english: &'static str) -> &'static str {
+    if IN_ENGLISH.load(Ordering::SeqCst) { english } else { korean }
+}
+
+#[tauri::command]
+fn speak_english(app: AppHandle) -> tauri::Result<()> {
+    IN_ENGLISH.store(true, Ordering::SeqCst);
+    // The page may be faster than the tray, which then finds the language set
+    app.try_state::<Tray>().map_or(Ok(()), |tray| tray.name(&app))
+}
+
 fn main_window(app: &AppHandle) -> WebviewWindow {
     app.get_webview_window("main").expect("the main window lives as long as the program")
 }
@@ -134,7 +149,10 @@ fn offer_restart(app: &AppHandle) {
     let answer = unsafe {
         MessageBoxW(
             None,
-            w!("Hahoe가 응답하지 않아 아무것도 붙여넣거나 복사하지 않았습니다.\n지금 Ctrl+V를 누르면 원문이 그대로 붙습니다.\n\nHahoe를 다시 켤까요? 대응표는 지워집니다."),
+            &HSTRING::from(say(
+                "Hahoe가 응답하지 않아 아무것도 붙여넣거나 복사하지 않았습니다.\n지금 Ctrl+V를 누르면 원문이 그대로 붙습니다.\n\nHahoe를 다시 켤까요? 대응표는 지워집니다.",
+                "Hahoe is not responding, so nothing was pasted or copied.\nIf you press Ctrl+V now, the original text is pasted unmasked.\n\nRestart Hahoe? This clears the mapping.",
+            )),
             w!("Hahoe"),
             MB_YESNO | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST,
         )
@@ -253,7 +271,8 @@ fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
     let n = jobs.notices.fetch_add(1, Ordering::SeqCst) + 1;
     let window = app.get_webview_window("notice").ok_or("no notice window")?;
     let say = format!(
-        "((n) => {{ const b = document.body; b.dataset.kind = n.kind; b.toggleAttribute('data-dark', n.dark); title.textContent = n.title; detail.textContent = n.detail; return card.offsetHeight; }})({})",
+        "((n) => {{ document.documentElement.lang = '{}'; const b = document.body; b.dataset.kind = n.kind; b.toggleAttribute('data-dark', n.dark); title.textContent = n.title; detail.textContent = n.detail; return card.offsetHeight; }})({})",
+        say("ko", "en"),
         serde_json::to_string(&note).map_err(|e| e.to_string())?
     );
     let (tell, height) = mpsc::channel();
@@ -314,7 +333,7 @@ fn set_shortcuts(app: AppHandle, now: State<Shortcuts>, mask: String, restore: S
     shortcuts.unregister_all().map_err(|e| e.to_string())?;
     let mut taken = vec![];
     let mut tip = String::from("Hahoe");
-    for (shortcut, name, what) in [(m, mask, "가려서 붙여넣기"), (r, restore, "되돌려 복사")] {
+    for (shortcut, name, what) in [(m, mask, say("가려서 붙여넣기", "Masked paste")), (r, restore, say("되돌려 복사", "Restored copy"))] {
         if on && shortcuts.register(shortcut).is_err() {
             taken.push(name);
         } else if on {
@@ -322,13 +341,13 @@ fn set_shortcuts(app: AppHandle, now: State<Shortcuts>, mask: String, restore: S
         }
     }
     let works = on && taken.len() < 2;
-    show_state(&app, on, works, if works { tip } else { "Hahoe\n단축키 꺼짐".into() }).map_err(|e| e.to_string())?;
+    show_state(&app, on, works, if works { tip } else { say("Hahoe\n단축키 꺼짐", "Hahoe\nShortcuts off").into() }).map_err(|e| e.to_string())?;
     Ok(taken)
 }
 
 /// The tray tells whether the shortcuts are on: a tick in its menu, and a faded icon while none works
 fn show_state(app: &AppHandle, on: bool, works: bool, tip: String) -> tauri::Result<()> {
-    app.state::<CheckMenuItem<Wry>>().set_checked(on)?;
+    app.state::<Tray>().on.set_checked(on)?;
     let Some(tray) = app.tray_by_id("tray") else { return Ok(()) };
     let icon = app.default_window_icon().expect("the program has an icon");
     let mut pixels = icon.rgba().to_vec();
@@ -340,16 +359,21 @@ fn show_state(app: &AppHandle, on: bool, works: bool, tip: String) -> tauri::Res
 }
 
 /// Opens the menu of the installer in a terminal: it updates and removes the program. The program itself never asks
-/// GitHub for anything; this runs the command from the README, once the user presses the button.
+/// GitHub for anything; this runs the command from the README, once the user presses the button, in the language of the screens.
 #[tauri::command(async)]
 fn open_installer() -> Result<(), String> {
     const CREATE_NEW_CONSOLE: u32 = 0x10;
-    const MENU: &str = "try { irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex } \
-        catch { Write-Host '설치 메뉴를 열지 못했습니다. 인터넷 연결을 확인해 주세요.'; Write-Host $_.Exception.Message } \
-        $null = Read-Host 'Enter를 누르면 창을 닫습니다'";
+    let menu = format!(
+        "try {{ & ([scriptblock]::Create((irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1))) -Language {} }} \
+        catch {{ Write-Host '{}'; Write-Host $_.Exception.Message }} \
+        $null = Read-Host '{}'",
+        say("ko", "en"),
+        say("설치 메뉴를 열지 못했습니다. 인터넷 연결을 확인해 주세요.", "The installer menu could not be opened. Check your internet connection."),
+        say("Enter를 누르면 창을 닫습니다", "Press Enter to close this window"),
+    );
     let windows = std::env::var("SystemRoot").map_err(|e| e.to_string())?;
     Command::new(format!(r"{windows}\System32\WindowsPowerShell\v1.0\powershell.exe"))
-        .args(["-NoProfile", "-Command", MENU])
+        .args(["-NoProfile", "-Command", &menu])
         .creation_flags(CREATE_NEW_CONSOLE)
         .spawn()
         .map(drop)
@@ -401,7 +425,7 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
 
     let handle = app.clone();
     WebviewWindowBuilder::new(app, "notice", WebviewUrl::CustomProtocol("notice://localhost/".parse().expect("a fixed address")))
-        .title("Hahoe 알림")
+        .title("Hahoe")
         .inner_size(NOTICE_WIDTH + 2.0 * ROOM, 68.0 + 2.0 * ROOM)
         // The page draws the round corners and the shadow
         .transparent(true)
@@ -436,14 +460,33 @@ fn quit(app: AppHandle, sure: bool) {
     show(&app);
 }
 
+/// The items of the tray's menu
+struct Tray {
+    open: MenuItem<Wry>,
+    on: CheckMenuItem<Wry>,
+    reset: MenuItem<Wry>,
+    quit: MenuItem<Wry>,
+}
+
+impl Tray {
+    /// Gives them and the window of the notices their names, in the language of the screens
+    fn name(&self, app: &AppHandle) -> tauri::Result<()> {
+        self.open.set_text(say("대응표 보기", "Show the mapping"))?;
+        self.on.set_text(say("단축키 켜기", "Turn on shortcuts"))?;
+        self.reset.set_text(say("새로 시작", "Start over"))?;
+        self.quit.set_text(say("끝내기", "Quit"))?;
+        app.get_webview_window("notice").map_or(Ok(()), |window| window.set_title(say("Hahoe 알림", "Hahoe notice")))
+    }
+}
+
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "대응표 보기", true, None::<&str>)?;
-    let on = CheckMenuItem::with_id(app, "on", "단축키 켜기", true, true, None::<&str>)?;
-    let reset = MenuItem::with_id(app, "reset", "새로 시작", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "끝내기", true, None::<&str>)?;
+    let item = |id| MenuItem::with_id(app, id, "", true, None::<&str>);
+    let tray = Tray { open: item("open")?, on: CheckMenuItem::with_id(app, "on", "", true, true, None::<&str>)?, reset: item("reset")?, quit: item("quit")? };
     let line = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&open, &on, &reset, &line, &quit])?;
-    app.manage(on);
+    let menu = Menu::with_items(app, &[&tray.open, &tray.on, &tray.reset, &line, &tray.quit])?;
+    app.manage(tray);
+    // After it is there to be found, so that a page that speaks up meanwhile is not missed
+    app.state::<Tray>().name(app)?;
 
     TrayIconBuilder::with_id("tray")
         .icon(app.default_window_icon().expect("the program has an icon").clone())
@@ -459,7 +502,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             "open" => show_last(app),
             // The page has the switch too, and knows the shortcuts
             "on" => {
-                let on = app.state::<CheckMenuItem<Wry>>().is_checked().unwrap_or(true);
+                let on = app.state::<Tray>().on.is_checked().unwrap_or(true);
                 let _ = app.emit_to("main", "switch", on);
             }
             // The page asks first, as its own button does
@@ -522,7 +565,7 @@ fn main() {
         .manage(Lending::default())
         .manage(Shortcuts::default())
         .manage(Asked::default())
-        .invoke_handler(tauri::generate_handler![heard, set_shortcuts, paste, copy, notice, starts_with_windows, open_installer, quit])
+        .invoke_handler(tauri::generate_handler![speak_english, heard, set_shortcuts, paste, copy, notice, starts_with_windows, open_installer, quit])
         .setup(|app| {
             // None was running
             if std::env::args().any(|a| a == QUIT) {

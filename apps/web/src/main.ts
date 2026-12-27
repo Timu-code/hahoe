@@ -35,7 +35,7 @@ import { setUpModels } from '@hahoe/ui/models';
 import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyIn, glide, hop, oneByOne, placeOf, pop } from '@hahoe/ui/motion';
 import { modelMissing } from '@hahoe/ui/site-files';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
-import { copyText, desktop, NoModel } from './desktop';
+import { copyText, desktop, NoModel, speakEnglish } from './desktop';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { startModels } from './model-client';
@@ -1592,6 +1592,7 @@ copyCommand.addEventListener('click', async () => {
   if (!(await copy(byId('install-command').textContent!, copyCommand, PAGE.commandCopied))) sayNotCopied(byId('command-note'));
 });
 if (desktop) {
+  if (OFFERED && LANGUAGE === 'en') speakEnglish();
   const { words, standIns } = savedOptions(enabledTypes, partialTypes);
   committed.standIns = standInsBox.checked = standIns;
   els.dictionary.value = words ?? '';

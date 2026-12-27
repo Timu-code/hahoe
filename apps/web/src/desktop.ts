@@ -114,6 +114,9 @@ type Kind = 'mask' | 'restore' | 'info' | 'busy' | 'warn' | 'fail';
 export const notify = (kind: Kind, title: string, detail = '') =>
   void tauri().core.invoke('notice', { note: { kind, title, detail, dark: document.documentElement.dataset.theme === 'dark' } });
 
+/** What the program says by itself follows the screens: the menu of its tray and of the installer */
+export const speakEnglish = () => void tauri().core.invoke('speak_english');
+
 export const appWindow = () => tauri().window.getCurrentWindow();
 export const version = () => tauri().app.getVersion();
 
