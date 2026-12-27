@@ -1,0 +1,642 @@
+===
+Can you tidy my handover before the night nurse gets in? I write like a goose after twelve hours.
+
+Ward 4B, ⟦ORGANIZATION|St Brannoc's Hospital⟧, day shift ⟦DATE|14 March⟧
+Bed 3 – Mrs ⟦NAME|Winifred Okonedo⟧, ⟦?|84⟧, hosp no. ⟦GENERIC_ID|H4471902⟧, DOB ⟦BIRTHDATE|02/11/1941⟧. ⟦?|Chest infection⟧, on 2L O2, sats 93-94. IV abx due 22:00. Daughter ⟦NAME|Adaeze⟧ rang twice, call back on ⟦PHONE|07700 900318⟧.
+Bed 7 – Mr ⟦NAME|Dermot Quilligan⟧, post-op day 2 hip. PCA stopped 14:00, needs stool softener charted. Keeps trying to walk to the loo without the frame.
+Bed 9 – empty, admission expected from ED around 21:00, no name yet.
+Infusion pump serial PX-4471-903 is flagged faulty, I've put a sticker on it and logged job 4471920.
+===
+whats the difference between a consultant and a registrar, my dad keeps mixing them up
+===
+Dear Dr ⟦NAME|Vasquez-Lindo⟧,
+Thank you for seeing ⟦NAME|Marlon Petgrave⟧ (born ⟦BIRTHDATE|9 January 1968⟧, NHS number ⟦NATIONAL_ID|485 221 9034⟧), who has had ⟦?|exertional chest pain⟧ since early ⟦DATE|October⟧. ECG at our surgery on ⟦DATE|3 November⟧ showed nothing acute. He is a long-distance driver and is worried about his licence, ⟦DRIVER_LICENSE|PETGR801098MJ9XY⟧.
+Current medication: amlodipine 5 mg, atorvastatin 20 mg. No known allergies. Blood group ⟦ATTRIBUTE|O negative⟧, as he is keen for us to mention.
+Yours sincerely,
+Dr ⟦NAME|Hollis Brandt⟧
+⟦ORGANIZATION|Fernlea Road Medical Practice⟧, ⟦ADDRESS|12 Fernlea Road, Stockport SK4 2NE⟧
+
+^^ can you make this shorter, cardiology say our letters ramble
+===
+gp receptionist here. patient at the desk gave dob ⟦BIRTHDATE|31.02.1990⟧ and swears it's right. how do i say it's not a real date without sounding rude
+===
+Appointments Tue ⟦DATE|6 Jan⟧ – hygienist room 2
+09:00 | ⟦NAME|Lindgren, Saoirse⟧ | DOB ⟦BIRTHDATE|14/05/2016⟧ | fluoride varnish
+09:20 | ⟦NAME|Abubakar, Folasade⟧ | DOB ⟦BIRTHDATE|22/09/1987⟧ | scale & polish | last seen ⟦DATE|11/03/2025⟧
+09:50 | ⟦NAME|Zielinski, Bartek⟧ | DOB ⟦BIRTHDATE|03/12/1954⟧ | denture check, hard of hearing
+10:15 | BLOCKED – autoclave service, engineer ref SR-220914
+10:45 | ⟦NAME|Page, Terrence⟧ | DOB ⟦BIRTHDATE|27/07/1979⟧ | nervous, book extra time
+please turn into a text reminder for each, friendly
+===
+does Parkinson's count as a disability for the parking badge or do you still have to do the walking test
+===
+Physio note, rough: pt ⟦NAME|Gurpreet Sandhu⟧ ⟦?|46⟧yo warehouse op, R shoulder ⟦?|impingement⟧, 3rd session. abd 110 deg up from 85. pain 6/10 at end range. HEP compliance poor (says kids). plan: band ER 3x12, review 2/52, letter to employer ⟦ORGANIZATION|Cobalt Freight⟧ re light duties till ⟦DATE|28 Feb⟧. turn into SOAP format
+===
+Order 4471920-B, nitrile gloves size M, qty 40 boxes. The practice got size S. Write the complaint in two lines.
+===
+WITNESS STATEMENT
+I, ⟦NAME|Thandeka Mabuza⟧, of ⟦ADDRESS|17 Protea Close, Pinetown, 3610⟧, born ⟦BIRTHDATE|4 April 1993⟧, identity number held by the officer, state as follows:
+1. On ⟦DATE|2 August 2025⟧ at about 18:40 I was waiting at the taxi rank on ⟦PLACE|Hill Street⟧.
+2. A silver bakkie, registration ⟦VEHICLE_NUMBER|ND 482-317⟧, reversed into a vendor's table and drove off.
+3. The driver was a man of about ⟦?|fifty⟧ in a green cap. I did not know him.
+4. The vendor, whom I know as Auntie ⟦NAME|Beauty⟧, was not hurt.
+I have read this statement and it is true. Case number ⟦?|CAS 114/08/2025⟧, ⟦ORGANIZATION|Pinetown SAPS⟧.
+
+is the wording ok or should point 3 say "approximately"
+===
+can a will be valid if one witness is also getting something in it? england
+===
+MATTER: Estate of the late ⟦NAME|Cornelius Aberyshe⟧
+File note, ⟦DATE|12/06⟧. Attended on Mrs ⟦NAME|Rosalind Aberyshe⟧ (widow) and her son ⟦NAME|Iestyn⟧. Original will dated ⟦DATE|3 May 2011⟧ is in our strongroom, packet 2291. A codicil may exist: ⟦NAME|Iestyn⟧ believes his father signed something in hospital in ⟦DATE|April⟧ with a nurse as witness. Widow says not. Assets: house at ⟦ADDRESS|4 Bryn Teg, Aberystwyth SY23 3HN⟧, building society account ⟦ACCOUNT_NUMBER|40318876⟧, premium bonds (holder's no. ⟦GENERIC_ID|771204958⟧), a 2014 Skoda ⟦VEHICLE_NUMBER|CU14 ZRA⟧.
+Action: write to ⟦ORGANIZATION|Ceredigion General⟧ ward manager; diarise probate forms for ⟦DATE|30 June⟧.
+
+Please draft the letter to the ward manager. Gentle tone, we don't want to accuse anyone.
+===
+im filling in the visa form and it asks "any other names used". my passport says ⟦NAME|Nguyen Thi Bich Ngoc⟧ but at work everyone calls me ⟦NAME|Nikki⟧. do i put ⟦NAME|nikki⟧??
+===
+can u explain the Gillick thing like im 15. which i am
+===
+Seating plan, Year 6, room 14, from ⟦DATE|5 Feb⟧
+Table A: ⟦NAME|Kaiya⟧, ⟦NAME|Oluwaseun⟧, ⟦NAME|Freddie B⟧, ⟦NAME|Meher⟧
+Table B: ⟦NAME|Tobiasz⟧, ⟦NAME|Aaliyah-Rose⟧, ⟦NAME|Jun⟧, ⟦NAME|Declan⟧
+Table C: ⟦NAME|Priyamvada⟧, ⟦NAME|Kofi⟧, ⟦NAME|Elsie⟧, ⟦NAME|Mateo⟧
+⟦NAME|Declan⟧ needs to face the board (⟦?|glasses⟧). ⟦NAME|Kofi⟧ and ⟦NAME|Freddie B⟧ not together. Can you reshuffle so nobody keeps the same neighbour?
+===
+Subject: absence
+Hello, ⟦NAME|Arjun Raghunathan⟧ of 9C won't be in on Thursday ⟦DATE|23rd⟧, he has an appointment at ⟦ORGANIZATION|Westmead Orthodontics⟧. He'll be back after lunch. Thanks, ⟦NAME|Lakshmi⟧ (mum) ⟦PHONE|0412 555 870⟧
+===
+PERMISSION SLIP – Year 8 geography field trip
+Destination: ⟦PLACE|Giant's Causeway⟧. Date: Friday ⟦DATE|16 May⟧. Coach leaves ⟦ORGANIZATION|Lisnagarvey College⟧ 8:15, back by 5:30. Cost £14.
+Pupil name: ⟦NAME|Cillian McAteer⟧
+Pupil date of birth: ⟦BIRTHDATE|19/10/2011⟧
+Medical: ⟦?|asthma⟧, carries blue inhaler. ⟦?|Allergic to penicillin⟧.
+Emergency contact 1: ⟦NAME|Bronagh McAteer⟧ ⟦PHONE|028 9555 0142⟧
+Emergency contact 2: ⟦NAME|Seamus Toner⟧ (grandad) ⟦PHONE|07700 900671⟧
+I give permission for my child to attend. Signed: ⟦NAME|B McAteer⟧ Date: ⟦DATE|2/5⟧
+
+My son lost the original, can you retype this so it prints on one page
+===
+which exam board is easier for a level chemistry, asking for a panicking 17 year old (me)
+===
+Admissions waiting list (do not forward)
+ref | child | birthday | applied
+⟦GENERIC_ID|W-031⟧ | ⟦NAME|Imogen Sutcliffe⟧ | ⟦BIRTHDATE|12 Jun 2020⟧ | ⟦DATE|4 Jan 2025⟧
+⟦GENERIC_ID|W-032⟧ | ⟦NAME|Yusuf Demirel⟧ | ⟦BIRTHDATE|30 Aug 2020⟧ | ⟦DATE|4 Jan 2025⟧
+⟦GENERIC_ID|W-033⟧ | ⟦NAME|Chiamaka Eze⟧ | ⟦BIRTHDATE|1 Sep 2019⟧ | ⟦DATE|17 Feb 2025⟧
+⟦GENERIC_ID|W-034⟧ | ⟦NAME|Arlo Penfold⟧ | ⟦BIRTHDATE|22 Mar 2020⟧ | ⟦DATE|2 Mar 2025⟧
+⟦GENERIC_ID|W-031⟧ has a sibling in Year 2 so jumps the queue. Is that right under distance-then-sibling rules? Our policy says sibling first.
+===
+Dear Sir or Madam, I am writing about my council tax bill. You have charged me for the whole year although I moved out of ⟦ADDRESS|29 Larchfield Gardens, Leeds LS17 8QF⟧ on ⟦DATE|6 July⟧. Account number on the bill is ⟦GENERIC_ID|70 4418 226 3⟧. My new address is ⟦ADDRESS|Apartment 11, The Malthouse, 5 Kirkgate, Wakefield WF1 1HP⟧. I expect a corrected bill. I have been frank with you from the start and would like the same. ⟦NAME|Augustine Fairweather⟧
+===
+hey so the dwp letter says my PIP review form has to be back by ⟦DATE|the 9th of September⟧ and i only opened it today. my NI is ⟦NATIONAL_ID|JT 48 20 17 C⟧ if they ask. can i phone for more time?
+===
+Electoral registration: I have just become a citizen. Can I register before my passport arrives? Certificate number is on the paper, the ceremony was ⟦DATE|11 November⟧ in ⟦PLACE|Croydon⟧. My old permanent residence card has been cut up. The form asks for a National Insurance number, mine is ⟦NATIONAL_ID|SR 61 04 88 D⟧, and for any previous address in the last 12 months, which was ⟦ADDRESS|Flat 9, 130 Brigstock Road, Thornton Heath CR7 7JA⟧. Now I live across town, postcode ⟦ZIPCODE|CR0 2XN⟧. The letter from the council calls this the annual canvass and says I could be fined for not replying, which frightened my wife, who is not yet a citizen. Does she go on the form at all, or only me, and what do I write next to her name if she must?
+===
+⟦NAME|Grace⟧ is the best TA we have and I'll say so to anyone. Write her a reference for the SENCO post at ⟦ORGANIZATION|Oakmere Primary⟧. She started with us in ⟦DATE|September 2021⟧, handles meltdowns with real grace, once stayed until 7pm with a child whose lift never came.
+===
+Police report summary for my insurer please, from these bits: bike stolen from rack outside ⟦ORGANIZATION|Harcourt Street Library⟧, between 1 and 3pm Saturday ⟦DATE|8 March⟧. Frame number ⟦?|WTU318K0442⟧ (that's the bike's serial). Crime ref ⟦?|23/104882/25⟧. Lock cut, left behind. PC ⟦NAME|Oyinlola⟧ took the details. My policy number is ⟦GENERIC_ID|HC-5529-10384⟧.
+===
+IN THE COUNTY COURT AT ⟦PLACE|READING⟧
+Claim No. ⟦?|K4QZ71D8⟧
+BETWEEN ⟦ORGANIZATION|MERIDIAN PARKING SOLUTIONS LTD⟧ (Claimant) and MS ⟦NAME|HARRIET OYELOWO⟧ (Defendant)
+The Claimant claims £185 plus fees for a contravention on ⟦DATE|14/01/2025⟧ by vehicle ⟦VEHICLE_NUMBER|RK19 PWE⟧.
+
+I never got any letters because they went to my old flat. I sold the car in ⟦DATE|December⟧, before this. What do I file and by when? The pack was issued ⟦DATE|3 April⟧.
+===
+Discharge summary (draft)
+Patient: ⟦NAME|Evaristo Quiñones⟧ | MRN ⟦GENERIC_ID|0083-55-1942⟧ | DOB ⟦BIRTHDATE|07/23/1949⟧
+Admitted ⟦DATE|09/02/2026⟧, discharged ⟦DATE|09/08/2026⟧ from room 512.
+Diagnosis: ⟦?|decompensated heart failure⟧. Secondary: ⟦?|type 2 diabetes⟧, ⟦?|CKD stage 3⟧.
+Course: diuresed 6.4 kg on IV furosemide, transitioned to oral. Creatinine peaked 2.1, down to 1.6.
+Meds on discharge: furosemide 40 mg BID, metformin held, carvedilol 6.25 mg BID.
+Follow-up: PCP Dr ⟦NAME|Anneliese Vogt⟧ within 7 days, cardiology ⟦DATE|09/19⟧ at 10:30.
+Lives alone; neighbor ⟦NAME|Lupe⟧ checks in daily, ⟦PHONE|(505) 555-0119⟧. Home address ⟦ADDRESS|2214 Calle Serrano, Santa Fe, NM 87505⟧.
+
+Write the patient-facing version at about a 6th grade reading level. In Spanish too.
+Jehovah's Witness note in chart: patient is ⟦ATTRIBUTE|a Jehovah's Witness⟧, no blood products.
+===
+Minutes – governors' finance committee, ⟦DATE|21 January⟧
+Attending: ⟦NAME|P. Ramdin⟧ (chair), ⟦NAME|Sue Akehurst⟧, Rev. ⟦NAME|Daniel Mbeki⟧, head Ms ⟦NAME|Ostrova⟧
+The boiler quote (£38,400, ref Q-7731-B) was accepted. Invoice INV-20250112 for the fencing is disputed.
+⟦NAME|Sue⟧ raised that the dean of the diocese may visit in ⟦DATE|March⟧.
+AOB: none. Next meeting ⟦DATE|18 March⟧.
+===
+Room 214 is double booked on Thursday at 2 for the Year 9 assembly rehearsal and the governors. who moves?
+===
+Intake form – ⟦ORGANIZATION|Bayside Family Physio⟧
+Name: ⟦NAME|Leilani Kahananui⟧
+Date of birth: ⟦BIRTHDATE|2/14/1996⟧
+Cell: ⟦PHONE|808-555-0173⟧
+Email: ⟦EMAIL|leilani.kh@palmpost.net⟧
+Insurance member ID: ⟦GENERIC_ID|XQB900417253⟧
+Reason for visit: ⟦?|rolled ankle⟧ paddling on Sunday ⟦DATE|4/6⟧
+===
+Care log Wed ⟦DATE|4th⟧ – Mr ⟦NAME|Ted Hathersage⟧
+07:45 arrived, key safe code ⟦SECRET|2908⟧. ⟦NAME|Ted⟧ already up, in the wrong slippers.
+08:10 porridge, meds from blister pack (all AM taken).
+08:30 wash & shave. Small red patch on left heel, photo sent to ⟦NAME|Jo⟧ (district nurse).
+09:00 left. Son ⟦NAME|Gareth⟧ coming Sat, asks us to leave the gas bill out for him.
+Carer: ⟦NAME|Precious M.⟧, ID badge ⟦GENERIC_ID|CR-0447⟧
+Note: ⟦NAME|Ted⟧ is ⟦ATTRIBUTE|a Methodist⟧ and likes the Sunday service on the radio at 8:10, please don't switch it off.
+===
+Is the key safe code something I should be writing in the care log at all? The family can read the book.
+===
+Please proofread. I'm applying as an internal candidate and it has to be right.
+
+Dear Mrs ⟦NAME|Fitzwilliam⟧,
+I wish to apply for the post of Deputy Designated Safeguarding Lead advertised on ⟦DATE|2 May⟧. I have taught at ⟦ORGANIZATION|Cranmore Vale Academy⟧ for six years, lead the Year 10 tutor team and completed my Level 3 training in ⟦DATE|October⟧ (course no. SG3-2024-118). In that time I have made eleven referrals and followed every one through, including two which needed a second letter before anybody acted. I know that the role is mostly paperwork and difficult phone calls, and I am not put off by either. My teacher reference number is ⟦GENERIC_ID|0734912⟧ should HR need it.
+I would welcome the chance to discuss my application.
+Yours sincerely,
+⟦NAME|Benedict Achterberg-Nwosu⟧
+
+P.S. for you not for the letter: is it too blunt about the second letter? Mrs ⟦NAME|Fitzwilliam⟧ was the one who sat on it.
+===
+tenant here (⟦PLACE|Toronto⟧). got an N12 saying the landlord's daughter is moving in ⟦DATE|March 1⟧. but the unit upstairs is listed for rent right now on a listing site by the same guy. can i fight this and do i have to move before the hearing
+===
+To the Registrar,
+Re: transcript request. I graduated from ⟦ORGANIZATION|Visayas State Polytechnic⟧ in 2018 under my maiden name, ⟦NAME|Maricel Dimaculangan⟧. I am now ⟦NAME|Maricel Ferreira⟧. Student number ⟦GENERIC_ID|2014-30871⟧. Please send two sealed copies to ⟦ADDRESS|Unit 6, 41 Harbourview Parade, Mount Wellington, Auckland 1060⟧. Born ⟦BIRTHDATE|18 November 1996⟧ for verification. I paid the fee, receipt OR-5520187.
+
+The nursing board overseas wants them sealed and sent directly, but my agency says send them to me first. Which is normal? My passport in the new name is ⟦PASSPORT|LN482019⟧ and my marriage certificate is attached. My old student portal account, ⟦USER_ID|mdimaculangan⟧, no longer lets me in, so I cannot order online.
+===
+TRANSCRIPT OF AUDIO – disciplinary meeting (excerpt)
+Chair: For the record, today is ⟦DATE|the seventh of April⟧. Present are myself, ⟦NAME|Helen Marsh⟧, the employee, and the union rep.
+Rep: ⟦NAME|Devontae⟧ wants it noted he got the letter late.
+Chair: Noted. Mr ⟦NAME|Sinclair⟧, can you tell me what happened on the night of the twelfth?
+Employee: A resident in room 8 pressed her bell. I was on my break. ⟦NAME|Oksana⟧ said she'd take it.
+Chair: Did she?
+Employee: I thought so. I heard the bell stop.
+Chair: The chart shows the next check at 03:50.
+Employee: Then the chart's right and I was wrong to assume.
+
+Summarise neutrally, no adjectives.
+===
+rose from the chair too fast after the filling and went all dizzy, is that the anaesthetic
+===
+Hi ⟦NAME|Rose⟧, can you cover my Thursday lates? Swapping for your Sunday. ⟦NAME|Bill⟧ in rota office says it's fine if we both email him. x ⟦NAME|Temi⟧
+===
+What's the Bolam test and has Montgomery replaced it? Revision for my tort paper, 6 marks worth, don't overdo it.
+===
+HMRC letter says my tax code changed to 1100L. UTR ⟦NATIONAL_ID|48213 90756⟧, NI ⟦NATIONAL_ID|PX 77 31 09 A⟧. I only have one job?? what is going on
+===
+Dear Ms ⟦NAME|Venkataraman⟧, your appeal against the refusal of a primary school place at ⟦ORGANIZATION|Ashgrove Church of England School⟧ will be heard on Tuesday ⟦DATE|17 June⟧ at 2.15pm in Committee Room 3, ⟦PLACE|County Hall⟧. Appeal reference ⟦?|APL/25/0093⟧. Any further evidence must reach the clerk, Mr ⟦NAME|J. Oduya⟧, by ⟦DATE|6 June⟧ at ⟦EMAIL|appeals.clerk@norbury-shire.gov.uk⟧.
+
+what counts as "further evidence"? i have a letter from the health visitor about my daughter's ⟦?|anxiety⟧
+===
+Exam access arrangements – candidate list for the invigilators
+Cand. 4021 ⟦NAME|Okwuosa, Chidera⟧ – 25% extra time – Room L2
+Cand. 4022 ⟦NAME|Brightwater, Sienna⟧ – reader – Room L4
+Cand. 4057 ⟦NAME|Haddad, Karim⟧ – laptop (serial 5CG1183XQP), Room L2
+Cand. 4090 ⟦NAME|Vance, Reed⟧ – rest breaks, ⟦?|diabetic⟧, may bring food
+Make this into door signs that do NOT show names or conditions.
+===
+AFFIDAVIT
+I, ⟦NAME|Harbhajan Singh Gill⟧, son of ⟦NAME|Joginder Singh Gill⟧, aged ⟦?|63 years⟧, resident of ⟦ADDRESS|H. No. 214, Sector 36-A, Chandigarh 160036⟧, do hereby solemnly affirm:
+That my name appears as "⟦NAME|Harbhajan S. Gill⟧" on my PAN card (⟦NATIONAL_ID|BKQPG4417L⟧) and as "⟦NAME|H.S. Gill⟧" on my pension book, and both refer to me.
+That my date of birth is ⟦BIRTHDATE|12-03-1962⟧ and not ⟦?|12-08-1962⟧ as entered in error.
+That my Aadhaar number is ⟦NATIONAL_ID|4821 7730 5196⟧.
+DEPONENT
+Verified at ⟦PLACE|Chandigarh⟧ on this ⟦DATE|5th day of July⟧.
+
+My son says the notary will reject it. What is missing?
+===
+Is this transcript fit to send to the panel? I typed it from the recording of my mum's care review and I want it accurate but readable.
+
+Review meeting, ⟦DATE|17 September⟧, at ⟦ORGANIZATION|Larchmont House⟧
+Present: ⟦NAME|Joy Amankwah⟧ (social worker), ⟦NAME|Peter Lisle⟧ (home manager), ⟦NAME|Carys Bevan-Holt⟧ (me), Mum for the first half.
+⟦NAME|JOY⟧: Can we start with how you're finding it, Mrs ⟦NAME|Bevan⟧?
+MUM: The food's all right. The man next door shouts.
+⟦NAME|PETER⟧: That's Mr ⟦NAME|D⟧, we've moved him since.
+MUM: Have you. Nobody said.
+⟦NAME|JOY⟧: And the falls. I've got three recorded, ⟦DATE|2 July⟧, ⟦DATE|30 July⟧ and ⟦DATE|21 August⟧.
+ME: Four. There was one on my birthday, ⟦BIRTHDATE|8 August⟧. I was there.
+⟦NAME|PETER⟧: I'd have to check that.
+ME: Please do. She had a bruise the size of my hand and I asked for it to be written down.
+⟦NAME|JOY⟧: We'll note that the family reports a fourth.
+MUM: I want to go home for Christmas.
+⟦NAME|JOY⟧: For the day, or to stay?
+MUM: (long pause) Ask me in the morning. I'm better in the morning.
+⟦NAME|PETER⟧: Weight's steady. She's joined the choir on Fridays.
+ME: She hasn't sung since Dad.
+MUM: Well I'm singing now.
+⟦NAME|JOY⟧: Funding is reassessed in ⟦DATE|January⟧. ⟦NAME|Carys⟧, you'll get the form, it goes back within 28 days. Your mum's NHS number is on it, ⟦NATIONAL_ID|943 476 5919⟧, please check it because the last one had a digit wrong.
+===
+The autoclave log shows cycle 007214 failed at 134°C, serial AC-5529-103. Do we have to redo every tray since the last good one?
+===
+is 'Frank breech' named after someone called Frank or does it just mean obvious
+===
+Nursing school reflection, Gibbs cycle. I need to anonymise it before submitting, please replace anything identifying.
+
+On my placement at ⟦ORGANIZATION|Glenorchy Aged Care⟧ in ⟦PLACE|Hobart⟧ I was asked by my preceptor, ⟦NAME|Sunita Rao⟧, to help Mrs ⟦NAME|Elspeth Carmody⟧ (⟦?|91⟧) with her lunch. She has ⟦?|dysphagia⟧ and is on thickened fluids. Her daughter ⟦NAME|Fiona⟧ arrived with a flat white and before I had thought about it, Mrs ⟦NAME|Carmody⟧ had taken a mouthful and started coughing. I froze for perhaps five seconds. ⟦NAME|Sunita⟧ did not. Afterwards she told me that freezing is common and that what matters is that I had noticed the cup at all, though I am not sure I agree, because noticing and doing nothing is what I did.
+===
+passport photo rules for a ⟦?|6 week old⟧?? she will not keep her eyes open
+===
+Class list 7B for the library cards
+⟦NAME|Adeyemi, Tolu⟧ – ⟦GENERIC_ID|S240117⟧
+⟦NAME|Barzani, Lana⟧ – ⟦GENERIC_ID|S240118⟧
+⟦NAME|Crabtree, Alfie⟧ – ⟦GENERIC_ID|S240121⟧
+⟦NAME|Dela Peña, Joaquin⟧ – ⟦GENERIC_ID|S240130⟧
+⟦NAME|Frost, Mackenzie⟧ – ⟦GENERIC_ID|S240133⟧
+Books to order for them: 978-0-00-824013, order PO-240135.
+===
+How do I word a lasting power of attorney so my daughter can't sell the house while I'm still in it?
+===
+We're renaming the school houses. Current ones are Nightingale, Seacole, Turing and Attenborough and the kids want one for a footballer. Give me three arguments against that won't get me booed.
+===
+council bin letter says missed collections must be reported within 2 days. it's been 3. ref on their site ⟦?|WR-558210⟧. worth trying?
+===
+Referral – Community Dietetics
+From: Sister ⟦NAME|Mairead Coughlan⟧, ⟦ORGANIZATION|Ballinroe Nursing Home⟧
+Resident: ⟦NAME|Packie Durcan⟧, DOB ⟦BIRTHDATE|17/03/1938⟧, PPS ⟦NATIONAL_ID|4471902TA⟧, medical card ⟦GENERIC_ID|C481920B⟧
+Weight ⟦DATE|1 Sept⟧ 71.2 kg; ⟦DATE|1 Oct⟧ 68.0 kg; ⟦DATE|1 Nov⟧ 64.9 kg. MUST score 2. Eating about half of meals since his brother died. Likes rice pudding and nothing else with any enthusiasm. GP Dr ⟦NAME|Farrukh Mirza⟧ aware.
+===
+i failed my driving theory again, 41/50. booking ref was ⟦?|7710-4482-19⟧. how long till i can resit
+===
+I teach Year 3 and need the newsletter bit about head lice without naming the class or sounding like anyone's to blame. Last time a newsletter went out about it, a parent worked out which child it was within the hour and there were words at the gate. We've had four cases since half term, two of them siblings. I want it to say check weekly, how wet combing works, no need to keep anyone off school, and tell us quietly. Friendly, not too long, and no cartoons of bugs please. Sign it from the office, not from me.
+===
+Re: your patient ⟦NAME|Ignatius Fernandopulle⟧, NIC and address on file.
+Dear colleague, I reviewed this pleasant ⟦?|58-year-old⟧ tailor in the eye clinic on ⟦DATE|22/08⟧. Visual acuity 6/18 right, 6/9 left. He has a moderate ⟦?|cataract⟧ in the right eye and early ⟦?|diabetic retinopathy⟧ bilaterally. I have listed him for surgery; the provisional date is ⟦DATE|14 October⟧. Kindly optimise his sugars beforehand, HbA1c was 9.4. He asked me to copy this to his son at ⟦EMAIL|rohan.ferna@lankapost.lk⟧.
+With thanks,
+Dr. ⟦NAME|N. Wickramasinghe⟧
+
+what is 6/18 in american numbers
+===
+Small claims, I'm the one claiming. Builder took €3,800 deposit for a patio on ⟦DATE|3 April⟧ and has laid nothing. Texts from him: "next week" (⟦DATE|20 April⟧), "van trouble" (⟦DATE|11 May⟧), then silence. He trades as ⟦ORGANIZATION|Keane Outdoor Living⟧, his name is ⟦NAME|Fintan Keane⟧, lives at ⟦ADDRESS|22 Seaview Terrace, Salthill, Galway⟧ I think, mobile ⟦PHONE|085 555 0121⟧. Put it in a timeline I can attach.
+===
+my GP surgery's eConsult wants a photo of the rash. it's somewhere private. who actually sees it?
+
+I'm asking because I know someone who works there, ⟦NAME|Shona⟧, she's on the front desk and our kids are at the same school. if she can open it I would rather walk into the sea. my login is ⟦USER_ID|dmurray_84⟧ if that changes anything, and no i haven't uploaded it yet, it's sat on my phone next to the pictures from the school fete which is its own risk. is there a way to ask for a doctor to be the only one who sees it, or should i just ring and book in the old way and show them in the room
+===
+Jury summons arrived for Monday ⟦DATE|9 February⟧, juror number ⟦GENERIC_ID|100482-117⟧, at ⟦PLACE|Parramatta⟧ courthouse. I'm sitting my final exam that week. Draft the excusal request, I'm ⟦NAME|Zainab Al-Rashidi⟧, student ID ⟦GENERIC_ID|z5481207⟧ at ⟦ORGANIZATION|Western Harbour University⟧, exam is ⟦DATE|11 February⟧.
+===
+"The school may, at the head's discretion, refund the deposit." Does may mean they have to if I give a good reason, or not at all?
+===
+Appointment list – practice nurse, Fri ⟦DATE|30 May⟧
+08:30 Mr ⟦NAME|B. Sokolov⟧, ⟦?|INR⟧ check, NHS ⟦NATIONAL_ID|611 047 2285⟧
+08:45 Mrs ⟦NAME|A. Bello⟧, smear
+09:00 ⟦NAME|Jaxon Tua⟧, imms, born ⟦BIRTHDATE|30/05/2024⟧, happy birthday to him
+09:15 DNA last 3 times, ⟦NAME|K. Mistry⟧, ring first on ⟦PHONE|0116 496 0233⟧
+09:30 dressing change, ⟦NAME|Frank Osgood⟧, leg ulcer
+Text ⟦NAME|Frank⟧ that transport is booked, be frank with him that it might be late.
+===
+im doing my witness bit for my mates immigration appeal. ive known ⟦NAME|Temur⟧ since he started at the car wash in ⟦DATE|June 2019⟧, he lent me money when i had none, hes godfather to my girl. home office ref ⟦?|HU/01822/2025⟧. can you make it sound proper but still like me
+===
+Spousal visa checklist — can you check I haven't missed anything?
+Applicant: ⟦NAME|Farida Yusupova⟧, passport ⟦PASSPORT|AB1947722⟧, born ⟦BIRTHDATE|05 May 1995⟧
+Sponsor: ⟦NAME|Callum Drysdale⟧, ⟦ADDRESS|3/2 17 Byres Road, Glasgow G11 5RD⟧
+Married ⟦DATE|12 September 2024⟧, certificate translated
+Six payslips from ⟦ORGANIZATION|Clydeside Marine Fabrication⟧
+Six months bank statements, account ⟦ACCOUNT_NUMBER|GB29 CLYD 8371 2200 4815 76⟧
+TB test ⟦DATE|3 October⟧, clinic receipt 004817722
+IHS reference ⟦?|IHS208841975⟧
+English test certificate
+===
+whats a good icebreaker for new year 12s who all hate icebreakers
+===
+Attn Claims. I broke my tooth on an olive stone at ⟦ORGANIZATION|Trattoria Bellavigna⟧ on ⟦DATE|14 Feb⟧ (yes, Valentine's). Dentist Dr ⟦NAME|Pereira⟧ says crown, £620. Their insurer gave me claim number ⟦?|PL-0447192⟧ and then nothing for seven weeks. Chase letter please.
+
+For the record I still have the stone, in an egg cup, with the date written on it. I paid for the meal (bill no. 004471, £86.40) because I did not realise how bad it was until I got home to ⟦ADDRESS|18 Tanner Row, York YO1 8PJ⟧. My own dentist notes are under ⟦NAME|Gerard Mulcahy⟧, patient ref ⟦GENERIC_ID|D-20931⟧. Polite but with a date by which they must answer.
+===
+Solicitor's letter draft, please tighten.
+
+Our client: Mr ⟦NAME|Aurelio Banfield⟧
+Your client: Mrs ⟦NAME|Joan Pettiford⟧
+Property: boundary between ⟦ADDRESS|7 and 9 Mill Lane, Hereford HR4 0AE⟧
+
+We are instructed that on or about ⟦DATE|2 June⟧ your client's contractor removed a length of hedge of some twelve metres and erected in its place a close-boarded fence which, according to the title plan (title number ⟦?|HW118273⟧), stands approximately 40 centimetres inside our client's land. Our client raised the matter verbally the same day and was told, he says, to "take it up with a lawyer", which he has now done. We invite your client to agree to a jointly instructed surveyor, the cost to be shared, and to refrain from further works in the meantime. Please respond by ⟦DATE|30 June⟧. This letter is sent in the hope of avoiding proceedings, which neither party can sensibly afford.
+===
+Year 11 mock results, can you rank and flag anyone who dropped more than a grade since autumn?
+name, DOB, autumn, spring
+⟦NAME|Isla Ferncastle⟧, ⟦BIRTHDATE|03/11/2009⟧, 7, 7
+⟦NAME|Ravi Chandrasekar⟧, ⟦BIRTHDATE|21/01/2010⟧, 8, 6
+⟦NAME|Dean Whittle⟧, ⟦BIRTHDATE|14/07/2010⟧, 4, 5
+⟦NAME|Amara Diallo⟧, ⟦BIRTHDATE|09/09/2009⟧, 6, 4
+The dean of students wants it by ⟦DATE|20/03⟧.
+
+Some context so you don't read too much into it: ⟦NAME|Amara⟧'s dad was in hospital most of January and ⟦NAME|Ravi⟧ moved house the week before papers. I don't want either of them put in an intervention group just because a spreadsheet says so.
+===
+dad's hearing aid stopped, serial 2291-0047-813, still under warranty? bought ⟦DATE|march⟧ last year
+===
+STUDENT INCIDENT REPORT
+School: ⟦ORGANIZATION|Mangrove Bay Secondary⟧
+Date of incident: Thursday ⟦DATE|13 March⟧, lunch
+Students: ⟦NAME|Jaheim Rowe⟧ (Form 3), ⟦NAME|Tavian Blake⟧ (Form 3)
+Account: Both were playing cricket behind the science block with a tennis ball. ⟦NAME|Jaheim⟧ says ⟦NAME|Tavian⟧ threw the bat. ⟦NAME|Tavian⟧ says it slipped. ⟦NAME|Jaheim⟧ received a cut above the left eyebrow, cleaned by Nurse ⟦NAME|Gayle⟧, no stitches.
+Parents informed: Mrs ⟦NAME|Rowe⟧ at 13:40 on ⟦PHONE|876-555-0158⟧; Mr ⟦NAME|Blake⟧, no answer.
+Teacher on duty: Ms ⟦NAME|Sharon-Kay Ebanks⟧
+
+Is "threw" vs "slipped" something I should decide in the report? I didn't see it.
+===
+who do i tell that the electoral roll has my dead husband still on it
+===
+Hiya, renewing my taxi badge (no. ⟦GENERIC_ID|PH-20481⟧, council licence). They want a DBS, a medical and my DVLA code. DVLA check code is ⟦SECRET|Kp7Xm2Qd⟧ and licence ⟦DRIVER_LICENSE|OKAFO755216CN9IJ⟧. Which order do I do these in so nothing expires first?
+===
+form N1 vs online money claim, which is quicker for under 10k
+===
+Grace period on a parking permit renewal: is it a legal thing or just the council being nice? Mine ran out yesterday and I may risk it.
+===
+Transcript, 999 call handling training (fictional scenario)
+CALLER: He's collapsed, he's on the kitchen floor.
+OPERATOR: What's the address?
+CALLER: ⟦ADDRESS|40 Wickham Street, flat B, Norwich NR2 3AA⟧.
+OPERATOR: And your name?
+CALLER: ⟦NAME|Lorna⟧.
+OPERATOR: Is he breathing, ⟦NAME|Lorna⟧?
+Make three more of these with different complications.
+===
+I need this for the coroner's officer by tomorrow and I keep crying over it, sorry. Just fix the order and grammar.
+
+My mum, ⟦NAME|Dorothea Kilbride⟧, lived at ⟦ADDRESS|15 Sandpiper Way, Hartlepool TS24 0XY⟧. I last spoke to her on Sunday ⟦DATE|2 February⟧ about seven in the evening, she said she had a ⟦?|headache⟧ and was going to have an early one. I rang Monday morning and again at dinner time. At four I drove over. I let myself in with my key. The kitchen light was on. She was in the chair. I rang 999 at 16:22. The paramedic was called ⟦NAME|Ali⟧, I don't know his surname, he was very kind. She had been seeing Dr ⟦NAME|Sethi⟧ for her ⟦?|blood pressure⟧ and had a review booked for ⟦DATE|12 February⟧. Coroner's ref ⟦?|HPL-0231-25⟧.
+===
+is a PCN from a private car park the same thing as a fine
+===
+Dear Mr ⟦NAME|Vellaturi⟧,
+Our records show that your driving licence ⟦DRIVER_LICENSE|V4418-20967-80231⟧ is due to expire on ⟦DATE|November 14, 2026⟧, your birthday being ⟦BIRTHDATE|November 14⟧. You may renew online or at any ⟦ORGANIZATION|ServiceOntario⟧ centre. Do not send cash. Notice number ⟦?|88-2041-7730⟧.
+
+got this by email, sender is ⟦EMAIL|renewals@ontario-drive-secure.co⟧ . scam?
+===
+Practice manager asked me to summarise the complaint. Here it is, warts and all:
+"On ⟦DATE|18 March⟧ I waited 55 minutes past my slot with a ⟦?|toddler⟧. Your receptionist, I think ⟦NAME|Kayleigh⟧, said the doctor was running late and then went on her phone. Dr ⟦NAME|Ogunleye⟧ was lovely when we got in, but by then my son had wet himself. This is not the first time. I want a reply in writing, not a phone call. ⟦NAME|Sinead Varley⟧, ⟦ADDRESS|33 Cobden Street, Bolton BL1 4QX⟧"
+===
+Kindly assist me to draft an application for leave. I am a staff nurse at ⟦ORGANIZATION|Aga Lane Mission Hospital⟧, employee code ⟦GENERIC_ID|NUR/0482⟧, nursing council registration ⟦GENERIC_ID|KN-55219⟧. My sister is getting married in ⟦PLACE|Kisumu⟧ on ⟦DATE|the 22nd of August⟧ and I require five days. Sister ⟦NAME|Akinyi⟧ has agreed to hold my shifts. Yours faithfully, ⟦NAME|Brian Ochieng Were⟧
+===
+whoever designed the seating for the exam hall has put seat 14 behind a pillar. again.
+===
+TO THE HOUSING TRIBUNAL
+Application ref ⟦?|TT-2025-06617⟧
+Applicant: ⟦NAME|Priscilla Vandermolen⟧
+Respondent: ⟦ORGANIZATION|Redgum Property Management⟧
+Premises: ⟦ADDRESS|Unit 4/118 Beaufort Street, Perth WA 6000⟧
+
+1. The lease commenced on ⟦DATE|1 February 2024⟧.
+2. The hot water system (serial RH-250-118447) failed on ⟦DATE|6 June 2025⟧.
+3. I reported it the same day by the portal (ticket 118448) and by phone.
+4. No tradesperson attended until ⟦DATE|27 June⟧.
+5. For three weeks my children showered at my mother's.
+I seek a rent reduction of $780 and reimbursement of $112 for gym shower passes.
+
+Is this enough or do tribunals want it as a sworn statement?
+===
+tell me what "without prejudice save as to costs" means like im five
+===
+Exam board AQA, spec 7132, paper 2. May series. How many marks is the last question usually?
+===
+Night report, care home. 02:10 Mrs ⟦NAME|Abernethy-Kole⟧ found sitting on floor beside bed, says she "slid". No visible injury, obs BP 148/86, P 78. Hoisted back. NOK is nephew ⟦NAME|Solomon⟧, informed at 07:00 on ⟦PHONE|+44 20 7946 0318⟧. Falls form F-2291 done. GP ⟦ORGANIZATION|Larch Surgery⟧ to be asked for review.
+===
+Who is right. My mum says my birth certificate is enough to get a first passport, I say they need hers too. I was born ⟦BIRTHDATE|3rd May 2007⟧ in ⟦PLACE|Spain⟧ to British parents.
+===
+Please make an alphabetical register from these sign-ups for the after school coding club and tell me who hasn't got consent.
+⟦NAME|Xavier Mbatha⟧ (yes, mum signed ⟦DATE|4/9⟧)
+⟦NAME|Lina Haugland⟧ (no form)
+⟦NAME|Keanu Apirana⟧ (yes)
+⟦NAME|Safiya Noor⟧ (form says maybe??)
+⟦NAME|Rafferty Coyle⟧ (yes, pickup by aunt ⟦NAME|Jolene⟧ only)
+Club runs in room ICT2, course code CS-CLUB-0925.
+===
+The optician says my prescription is -3.25 and -2.75 with some cylinder. Can I still drive without glasses? asking seriously
+===
+Asylum support letter. I am the caseworker. Client Mr ⟦NAME|Tesfalem Habte⟧, DOB ⟦BIRTHDATE|01/01/1999⟧ (estimated, he does not know the exact day), Home Office ref ⟦?|H1188204⟧, currently at ⟦ORGANIZATION|Sandringham Lodge⟧ hotel, room 207. He attends ⟦ORGANIZATION|St Aidan's⟧ drop-in and is ⟦ATTRIBUTE|an Orthodox Christian⟧. Requesting a move closer to his college in ⟦PLACE|Sheffield⟧; ESOL enrolment no. ⟦GENERIC_ID|SC-25-40117⟧, classes start ⟦DATE|8 September⟧. Please draft, one page.
+===
+Need a sign for the waiting room: Dr's running late, no names, no excuses, and don't use the word "unfortunately".
+===
+Reed beds. I need a paragraph on how reed beds treat septic tank outflow for a planning objection, keep it factual.
+===
+Dental treatment plan estimate, can you explain why item 3 is so much dearer
+Patient: Mrs ⟦NAME|Hyacinth Morales-Bright⟧, chart #⟦GENERIC_ID|40922⟧
+1. Exam + 2 bitewings $118
+2. Composite UL6 $265
+3. Zirconia crown LR7 $1,690
+4. Night guard $420
+Valid until ⟦DATE|March 31⟧. Estimate no. 40923.
+===
+Affidavit of loss. I, ⟦NAME|Rodel Macaraeg⟧, Filipino, of legal age, residing at ⟦ADDRESS|Blk 7 Lot 12, Sampaguita St., Brgy. San Isidro, Parañaque City 1700⟧, depose that on or about ⟦DATE|June 9, 2025⟧ I lost my passport no. ⟦PASSPORT|P7741920B⟧ somewhere between the jeepney terminal and my house. Despite diligent search it could not be found. I execute this to support my application for replacement. SSS no. ⟦NATIONAL_ID|34-4471902-8⟧.
+===
+My client wants to leave her jewellery "to whichever granddaughter looks after me". Explain why that's a bad clause, in words I can read back to her.
+===
+Referral to the school counsellor
+Pupil: ⟦NAME|Brannock Hale⟧, 10R
+Referred by: Mr ⟦NAME|Osagie⟧ (form tutor)
+Since half term his attendance has dropped from 97% to 71%. He sleeps in period 1. His grandmother, who he lives with, was admitted to hospital on ⟦DATE|4 November⟧. He told me he has been doing the shopping and "her tablets". He does not want his friends to know. I think he may be a young carer and have told him I would be passing this on; he shrugged.
+
+Home contact on file is an aunt, ⟦NAME|Yvonne Hale⟧, ⟦PHONE|07700 900446⟧, who I have not rung yet. Please tell me if I should before you see him, or if that would be the wrong way round.
+===
+Stock check, clinic store. Ref MED-004471: syringes 10ml, 380. Ref MED-004472: sharps bins, 6 (reorder). Ref MED-004480: tongue depressors, about a million. Lot 22-0915 dressings expired, bin them. Make it a table.
+===
+Good day sir, I am writing for my son ⟦NAME|Usman Tariq⟧, roll number ⟦GENERIC_ID|23-CS-117⟧. His fee challan shows late fine of Rs 2,000 but we deposited on ⟦DATE|10 January⟧ before the last date. Challan no. ⟦?|2301117⟧. Kindly waive. Father, ⟦NAME|Tariq Mehmood⟧, CNIC ⟦NATIONAL_ID|35202-4471902-3⟧, contact ⟦PHONE|0300 5550142⟧
+===
+Social story for an autistic child who is scared of the dentist. His name is ⟦NAME|Idris⟧, he likes buses, and his appointment is with Dr ⟦NAME|Nwachukwu⟧ at the clinic on ⟦PLACE|Albany Road⟧.
+===
+we had a bill of rights question in civics, is it a law or a bill, the word bill is confusing me
+===
+Lost property at the surgery: one hearing aid, one child's shoe, a library card in the name of ⟦NAME|Gwendolyn Ashby-Roux⟧, number ⟦GENERIC_ID|2900481772⟧.
+===
+Tax office sent me a notice of assessment saying I owe $2,317.40. TFN ⟦NATIONAL_ID|482 917 305⟧. I think they counted my ⟦ORGANIZATION|Brindabella Catering⟧ income twice, once from the payment summary and once from me typing it in. Reference on notice ⟦?|551-902-118-4⟧. How do I object, and does interest keep running while I do
+===
+Ward round jobs, ⟦DATE|16/12⟧
+⟦NAME|Hollingworth⟧ – chase CT report
+⟦NAME|Nair⟧ – TTOs, family coming 2pm
+⟦NAME|Baptiste⟧ bed 11 – repeat K+, was 5.8
+side room – swabs
+===
+i manage a small dental practice and one of my nurses has handed me this. i have never had a grievance before. what do i have to do first and by when
+
+"Dear Mrs ⟦NAME|Kaur-Whitlock⟧,
+I am raising a formal grievance. Since ⟦DATE|August⟧ I have been rostered for every Saturday except two, while the other nurses have had one in three. I asked about this on ⟦DATE|2 September⟧ and was told it would be looked at. It was not. On ⟦DATE|14 October⟧ I asked again in front of Dr ⟦NAME|Feeney⟧ and was told that people without children have more flexibility. I do not think that is a lawful reason and I found it humiliating. I also wish to record that my overtime for the week of ⟦DATE|6 October⟧ has not been paid.
+I would like the rota to be shared fairly, the overtime paid, and the remark acknowledged.
+⟦NAME|Courtney Ambrose⟧
+GDC no. ⟦GENERIC_ID|271884⟧"
+
+we are four nurses, me and two dentists, so there is nobody "independent" to hear it
+she has also said the Saturdays clash with her church, she is ⟦ATTRIBUTE|Pentecostal⟧, which she didn't put in the letter
+===
+Can you turn my dictation into a proper letter? Punctuation is where I've said it, more or less.
+
+Letter to Doctor ⟦NAME|Amrita Bhullar⟧ at ⟦ORGANIZATION|Silverbirch Family Practice⟧ re Mr ⟦NAME|Callan Mazurek⟧ date of birth ⟦BIRTHDATE|the sixth of March nineteen seventy one⟧ health card ⟦NATIONAL_ID|9284 551 307⟧ new paragraph thank you for referring this ⟦?|fifty four year old⟧ roofer who I saw on ⟦DATE|the second of May⟧ with six months of ⟦?|numbness in the right hand⟧ worse at night comma wakes him two or three times full stop on examination positive Tinel and Phalen comma mild thenar wasting new paragraph nerve conduction studies confirm moderate to severe ⟦?|carpal tunnel syndrome⟧ full stop I have offered decompression and he would like to go ahead after the roofing season comma I have explained that waiting risks permanent weakness and he accepts that new paragraph I will see him again in ⟦DATE|September⟧ full stop yours sincerely Doctor ⟦NAME|Yvette Larocque⟧ orthopaedics
+===
+I'm helping my neighbour, she's ⟦?|82⟧ and doesn't do computers. This came and she thinks she is going to prison. Explain it to her through me please, simply.
+
+⟦ORGANIZATION|Aldermoor Borough Council⟧ – Revenues
+Mrs ⟦NAME|E. Plumridge⟧, ⟦ADDRESS|2 Cobbler's Yard, Ludlow SY8 1AQ⟧
+Account ⟦GENERIC_ID|5100 8834 17⟧
+FINAL NOTICE
+Your instalment due on ⟦DATE|1 November⟧ has not been received. Unless £164.00 is paid within seven days of the date of this notice, you will lose the right to pay by instalments and the full balance of £984.00 will become due. If this remains unpaid we may apply to the magistrates' court for a liability order.
+Date of issue: ⟦DATE|12 November⟧
+
+She says she paid at the post office and has the stub, receipt number 5100883471. She gets a state pension and nothing else and her husband, ⟦NAME|Alf⟧, used to do all this before he died.
+===
+Draft IEP review notes, please restructure under strengths / needs / targets / who does what.
+
+Pupil ⟦NAME|Matteo Obuya-Ricci⟧, Grade 3, DOB ⟦BIRTHDATE|10/02/2017⟧, meeting ⟦DATE|10/02/2025⟧, at ⟦ORGANIZATION|Juniper Hollow Elementary⟧.
+Present: mom ⟦NAME|Chiara⟧, class teacher Ms ⟦NAME|Delgado⟧, OT ⟦NAME|Fenwick⟧, me.
+Reading is way up, finished a whole chapter book on dinosaurs and told everyone. Handwriting still painful for him, grip tires after 4-5 lines, OT suggests keyboard for anything over a paragraph. ⟦?|ADHD⟧ meds changed in ⟦DATE|August⟧ and mom says mornings are better, afternoons worse. Lunchroom is the flashpoint, two incidents (⟦DATE|9/12⟧, ⟦DATE|9/23⟧), both noise. He asked if he could eat in the library and we said yes on Fridays to start. ⟦NAME|Chiara⟧ wants more than Fridays. ⟦NAME|Fenwick⟧ thinks ear defenders first. Next review ⟦DATE|January 15⟧.
+===
+Is this email from me too much? Be honest, I wrote it at midnight.
+
+To: ⟦EMAIL|head@thornfieldpark.sch.uk⟧
+Subject: ⟦NAME|Poppy Lansdowne⟧, 8B
+
+Dear Mr ⟦NAME|Achebe⟧,
+This is the third time I have written. My daughter has come home twice with her bag soaked through and once without her shoes, and on Friday she told me she eats lunch in the toilets. I reported it to her form tutor on ⟦DATE|9 January⟧ and again on ⟦DATE|23 January⟧. I was told the girls involved had been "spoken to". Whatever was said has made it worse, because she is now called a grass. I am not asking for anyone to be expelled. I am asking to sit down with you this week, to see the school's anti-bullying policy applied as written, and to know by name who is looking out for her between lessons. If I don't hear by Wednesday ⟦DATE|5 February⟧ I will keep her at home and write to the governors, and I will not enjoy doing either.
+⟦NAME|Gemma Lansdowne⟧
+⟦PHONE|07700 900824⟧
+===
+Police gave me this printout and I can't follow it. What happens next and do I need to do anything?
+
+Occurrence number: ⟦?|2025-118427⟧
+Reported: ⟦DATE|2025-07-19⟧ 23:52
+Type: Mischief to property under $5,000
+Complainant: ⟦NAME|FAIRWEATHER-SINGH, Anjali⟧
+DOB: ⟦BIRTHDATE|1988-01-23⟧
+Address: ⟦ADDRESS|1407-55 Harbour Square, Toronto ON M5J 2L1⟧
+Vehicle: grey hatchback, plate ⟦VEHICLE_NUMBER|CKRT 482⟧
+Narrative: Complainant attended underground parking and observed driver side mirror broken and scratch along both doors. Building security advised camera 3 covers the area; footage request submitted to property manager ⟦NAME|D. Kowalczyk⟧. No suspects at this time.
+Officer: Cst. ⟦NAME|Mbeki-Lavoie⟧, badge ⟦GENERIC_ID|11842⟧
+
+My insurer is asking for "the police report" and I don't know if this counts. The policy number they quoted back to me is ⟦GENERIC_ID|AUTO-7741-20388⟧.
+===
+I coordinate home carers. Make this week's notes on one client into a short summary for her daughter, nothing that would frighten her, but don't hide the falls.
+
+Client: Mrs ⟦NAME|Iris Penrose⟧
+Mon ⟦DATE|3/3⟧ ate well, did the crossword, asked after ⟦NAME|Malcolm⟧ (husband, deceased) once.
+Tue ⟦DATE|4/3⟧ refused shower. Found milk in the airing cupboard.
+Wed ⟦DATE|5/3⟧ slip in kitchen at approx 9, no injury, got herself up before carer arrived and told us about it.
+Thu ⟦DATE|6/3⟧ in good spirits, sang. Took meds without argument.
+Fri ⟦DATE|7/3⟧ bruise on hip, she doesn't know how. Body map done. Carer ⟦NAME|Lucia⟧ rang GP.
+Sat ⟦DATE|8/3⟧ neighbour says she was in the front garden at 5am in her nightie.
+Daughter is ⟦NAME|Helen Penrose-Adair⟧, lives in ⟦PLACE|Dubai⟧, email ⟦EMAIL|hpa.dxb@sandmail.ae⟧. She worries a lot and rings at odd hours.
+===
+Kindly check my grammar. This is my statement for the Board of Admissions and English is my third language.
+
+My name is ⟦NAME|Farzana Haque Mitu⟧. I am applying for the Master of Public Health at ⟦ORGANIZATION|Kestrel Bay University⟧, application number ⟦GENERIC_ID|APP-2026-04417⟧. I grew up in ⟦PLACE|Barisal⟧, where the water came into our house most monsoons and my mother boiled it on a clay stove. At that time I did not know the word epidemiology. I only knew that after the flood my brother was always sick. After my nursing diploma in 2017 I worked five years in a cholera treatment unit. I have seen the same family come three times in one season. Treating them is good work and I am proud of it, but it is like mopping while the tap is open. I wish to learn how to close the tap. My IELTS is 7.0 (test report number ⟦GENERIC_ID|24BD004417HAQF⟧) and my referees will write before ⟦DATE|31 January⟧.
+===
+landlord sent this "notice". is it even valid?? looks like he typed it on his phone
+
+NOTICE TO VACATE
+to ⟦NAME|Tendai Chikowore⟧ and any other persons at ⟦ADDRESS|Room 3, 27 Jacaranda Avenue, Avondale, Harare⟧
+You are hereby told to leave the premises by 30th of this month because of late payment and noise and also my cousin is coming from ⟦PLACE|Bulawayo⟧ and needs the room. Your deposit of $150 will be kept for painting. If you do not go your things will be put outside and the lock changed.
+Signed ⟦NAME|V. Marufu⟧ (owner)
+⟦DATE|18/06⟧
+
+I paid may rent on the 4th, I have the ecocash message. June I paid half. I'm doing my teaching practice at ⟦ORGANIZATION|Highfield Primary⟧ until August and i cannot move in twelve days.
+===
+Vet here, end of a long Saturday. Make these scrawls into a discharge sheet the owner can follow.
+
+Patient: ⟦?|Waffles⟧, beagle, ⟦?|4y⟧ MN, 16.2 kg
+Owner: ⟦NAME|Priyesh Tandon⟧, ⟦PHONE|+65 9123 5508⟧, ⟦ADDRESS|Blk 118 Bishan Street 12, #07-214, Singapore 570118⟧
+Owner NRIC on consent form ⟦NATIONAL_ID|S8812447D⟧
+Presented after eating most of a corn cob Thurs. Vomiting. Rads + ultrasound: obstruction mid jejunum. Enterotomy this morning, cob removed, gut looked healthy, no resection.
+Meds: meloxicam once daily 5 days with food, maropitant 3 days, no antibiotics.
+Small soft meals 4x day for 5 days. Lead walks only 14 days. Cone on!! Sutures out ⟦DATE|11 Oct⟧. Ring straight away if vomits, not eating 24h, wound hot or oozing, or very quiet.
+Vet: Dr ⟦NAME|Shanmugam⟧
+Invoice INV-118447, $2,860.
+===
+My solicitor sent the draft will and I want to understand clauses 3 and 4 before I sign, in normal words.
+
+"1. I, ⟦NAME|BEATRIX ELEANOR MONTAGUE-OYE⟧ of ⟦ADDRESS|5 Cloister Walk, Durham DH1 3LZ⟧, revoke all former wills.
+2. I appoint my sister ⟦NAME|Cordelia Montague⟧ and my friend ⟦NAME|Rupert Adebayo-Finch⟧ to be my executors.
+3. I give the sum of £5,000 to such of my godchildren as shall survive me and attain the age of 21 years and if more than one in equal shares.
+4. I give my residuary estate to my trustees upon trust to pay the income to ⟦NAME|Gerald Oye⟧ during his lifetime and subject thereto for my sister absolutely, provided that if she shall predecease me her children shall take by substitution the share she would have taken."
+
+⟦NAME|Gerald⟧ is my husband. Does this mean he only gets interest and never the house? Because that is not what I said at the meeting on ⟦DATE|the 14th⟧. Also is the £5,000 each or between them.
+===
+Can you make a table of who still owes what for the residential? Office wants it today.
+
+Trip to ⟦PLACE|the Brecon Beacons⟧, ⟦DATE|9–11 June⟧, £145 each
+⟦NAME|Aled Pritchard⟧ – paid in full ⟦DATE|2 April⟧
+⟦NAME|Bethan Howells⟧ – £50 deposit only
+⟦NAME|Cai Morgan⟧ – nothing, mum emailed about the hardship fund from ⟦EMAIL|sian.morgan81@post-bryn.cymru⟧
+⟦NAME|Dafydd Llewelyn⟧ – £100 (£50 ⟦DATE|2 April⟧ + £50 ⟦DATE|1 May⟧)
+⟦NAME|Efa Gruffudd⟧ – paid, but pulled out, broken ⟦?|wrist⟧, refund?
+⟦NAME|Harri Vaughan⟧ – £145 cheque no. 004471 not banked yet
+⟦NAME|Lowri Bevan⟧ – £75
+⟦NAME|Osian Parry⟧ – paid twice!! receipts 20417 and 20453
+Don't put the hardship thing in the version I send round to the other staff.
+===
+Please help me reply. The passport office (or the people who answer for them) sent this and I've already sent what they ask for, twice.
+
+"Dear Ms ⟦NAME|Adaora Nnamdi-Bright⟧,
+We are unable to proceed with application ⟦?|PEX 204 771 6⟧ as we require evidence of your change of name. Please send the original deed poll or marriage certificate within 6 weeks of ⟦DATE|3 February 2025⟧. If we do not receive it your application may be withdrawn and your fee will not be refunded."
+
+I sent the marriage certificate on ⟦DATE|20 January⟧ (tracking ⟦?|RM447120385GB⟧) and a certified copy on ⟦DATE|28 January⟧ (tracking ⟦?|RM447120412GB⟧). Old passport is ⟦PASSPORT|533401928⟧, in my maiden name ⟦NAME|Adaora Okeke⟧. My honeymoon flights are on ⟦DATE|14 March⟧ and they are not refundable. I want to be firm and short and not end up on some list as difficult.
+===
+Pharmacy tech student. I have to write up a mock dispensing error for coursework, is mine realistic?
+
+On Tuesday afternoon a prescription for hydroxyzine 25 mg for Mr ⟦NAME|Joseph Adler⟧ was filled with hydralazine 25 mg. The labels were printed correctly but the stock bottle was picked from the neighbouring shelf. The technician, referred to here as ⟦NAME|Sam⟧, was also answering the drive-through window. The pharmacist on duty, Dr ⟦NAME|Liu⟧, signed the check during a queue of eleven. The patient noticed the tablets were a different colour when he got home to ⟦ADDRESS|310 Sycamore Lane, Dayton, OH 45402⟧ and phoned before taking any. Rx number 7741209, lot B20417A, NDC on the shelf tag. Root causes I'd name: look-alike sound-alike drugs stored side by side, interruption, no barcode scan at final check. Corrective actions: tall man lettering, separate the bins, a no-interruption mark on the floor.
+===
+minutes of allotment committee for the council, they won't renew our lease without them. tidy please
+
+⟦ORGANIZATION|Mill Lane Allotment Association⟧ AGM, Sunday ⟦DATE|6 April⟧, in ⟦NAME|Derek⟧'s shed because of hail
+there: ⟦NAME|Derek Maltby⟧ (chair), ⟦NAME|Yasmin Qureshi⟧ (treasurer), old Mr ⟦NAME|Pettifer⟧, ⟦NAME|Lenka⟧ from plot 9, about 11 others
+apols the ⟦NAME|Ferreira⟧s
+treasurer says £1,204.60 in the account, water bill paid, ref WB-0041877
+plot 4 not touched since last June, letter to go
+rats. again. ⟦NAME|Lenka⟧ says it's the compost on 12. plot 12 says it's not
+waiting list is 23 names, longest since 2019
+may day plant sale moved to ⟦DATE|10 May⟧ as may day is a thursday
+Mr ⟦NAME|Pettifer⟧ wishes it noted that the gate padlock code (⟦SECRET|7319⟧) has not been changed in four years and half the town has it
+new code to be texted by ⟦NAME|Yasmin⟧
+vote on hens: 7 for 8 against
+===
+I'm a legal secretary. Format this as a chronology table for counsel, earliest first, and flag any gaps longer than a month.
+
+⟦DATE|14.08.2024⟧ claimant Mr ⟦NAME|Olumide Bankole⟧ falls from ladder at ⟦ORGANIZATION|Harcastle Distribution⟧ depot, ⟦PLACE|Tilbury⟧
+⟦DATE|02.09.2024⟧ accident book entry (late), signed by supervisor ⟦NAME|Kev Stanton⟧
+⟦DATE|15.08.2024⟧ A&E attendance, ⟦?|fractured calcaneus⟧
+⟦DATE|20.11.2024⟧ letter of claim sent, our ref ⟦?|HL/BAN/0447⟧
+⟦DATE|11.01.2025⟧ insurer acknowledges, their claim ref ⟦?|EL-2025-004417⟧
+⟦DATE|30.04.2025⟧ liability denied
+⟦DATE|03.10.2024⟧ claimant dismissed
+⟦DATE|09.06.2025⟧ witness statement of ⟦NAME|Grace Adeyinka⟧, co-worker, says ladder had a cracked foot and she had reported it
+⟦DATE|22.07.2025⟧ medical report, Mr ⟦NAME|F. Haroun⟧, consultant
+Limitation is three years, please put that date in too and show your working.
+===
+Sorry for the essay. My son was offered a place at ⟦ORGANIZATION|Saint Ignatius Boys' College⟧ and then the offer was taken back after they saw his report from grade 10. The letter says "subject to satisfactory reports" but the report they object to was already in the file when they offered. He is ⟦NAME|Lwazi⟧, he turned ⟦?|16⟧ on ⟦BIRTHDATE|the 2nd of April⟧, and he has been telling everyone. We paid the acceptance deposit of R4,500, receipt 30417. The letter is signed by Brother ⟦NAME|Cullen⟧, headmaster, and dated ⟦DATE|19 November⟧. Term starts ⟦DATE|15 January⟧ and his old school has given away his place. I am a single mother and a cleaner and I don't know the right words for people like this. Can you write it so they take me seriously? My number if you need to put it in is ⟦PHONE|072 555 0194⟧ and we stay at ⟦ADDRESS|44 Protea Road, Umlazi, 4031⟧.
+===
+Triage notes from the phones this morning, I need them sorted by urgency for the duty doctor.
+
+1. Mrs ⟦NAME|Delphine Achterberg⟧, ⟦?|67⟧, new ⟦?|calf swelling⟧ one side since yesterday, long flight Sunday. ⟦PHONE|01223 496018⟧
+2. ⟦NAME|Kian Moloney⟧, DOB ⟦BIRTHDATE|3/11/2024⟧, temp 38.4, drinking less, 3 wet nappies. Dad calling.
+3. Mr ⟦NAME|Sunil Ferozepur⟧, wants repeat ⟦?|inhaler⟧, has one day left.
+4. ⟦NAME|Bill Harkness⟧, sick note expires Friday.
+5. Ms ⟦NAME|A. Kowal⟧, ⟦?|chest tightness⟧ on stairs, "probably nothing", didn't want to bother anyone
+6. ⟦NAME|Tilly Vaughan-Rees⟧, ⟦?|14⟧, asking to be seen without mum, mum not to be told she rang
+7. results query, ⟦NAME|Hopewell Dube⟧, NHS ⟦NATIONAL_ID|702 118 4471⟧
+
+Booking system ticket 7021184 open because it keeps logging me out.
+
+Also Mr ⟦NAME|Ferozepur⟧ says he is ⟦ATTRIBUTE|Sikh⟧ and would like that on his record before any procedure.
+===
+I'm on the parents' committee and we're arguing about the uniform supplier. Summarise both sides fairly from our chat.
+
+[⟦DATE|3/6⟧, 19:02] ⟦NAME|Funmi⟧: ⟦ORGANIZATION|Stitchwell⟧ have put the blazer up to £52. It was £38 two years ago
+[⟦DATE|3/6⟧, 19:05] ⟦NAME|Garfield⟧: they're local and they do alterations free, my two would be swimming in the online ones
+[⟦DATE|3/6⟧, 19:11] ⟦NAME|Funmi⟧: not everyone has £52
+[⟦DATE|3/6⟧, 19:12] ⟦NAME|Mei Ling⟧: can we do plain blazer + sew on badge?
+[⟦DATE|3/6⟧, 19:20] ⟦NAME|Garfield⟧: kids get picked on for the sew on ones. you know they do
+[⟦DATE|3/6⟧, 19:31] ⟦NAME|Funmi⟧: then run a second hand rail properly instead of a box in the corridor
+[⟦DATE|3/6⟧, 19:40] ⟦NAME|Mei Ling⟧: I'll do the rail if someone lends me one
+[⟦DATE|3/6⟧, 19:41] ⟦NAME|Garfield⟧: my shop has two, have them
+
+Governors meet ⟦DATE|12 June⟧ and we get five minutes.
+===
+Immigration form, question 14 asks me to list every trip out of the country in the last five years. Here is what I can piece together from photos and old emails. Make it a clean table and tell me where the days don't add up.
+
+⟦DATE|Dec 2021⟧ home to ⟦PLACE|Manila⟧, back ⟦DATE|9 Jan 2022⟧
+⟦DATE|June 2022⟧ long weekend ⟦PLACE|Lisbon⟧, 3 or 4 nights
+⟦DATE|11 Feb 2023⟧ to ⟦DATE|25 Feb 2023⟧, ⟦PLACE|Singapore⟧ for my sister's wedding
+⟦DATE|Oct 2023⟧ work conference ⟦PLACE|Berlin⟧ (boarding pass says ⟦DATE|17th⟧, seat 23C)
+2024 nothing, I was pregnant
+⟦DATE|1 Aug 2025⟧ – ⟦DATE|30 Aug 2025⟧ Manila again with baby
+
+My current visa number is on the card, ⟦GENERIC_ID|BRP-ZX4471208⟧, passport ⟦PASSPORT|P4471208C⟧. Name as on passport ⟦NAME|Jhoanna Mae Villareal⟧. The old passport with the 2021 stamps got damp and you can't read half of it.
+===
+Physio discharge letter to GP, please draft from my bullets, keep it to one side of A4.
+
+- ⟦NAME|Aurora Benedetti⟧, DOB ⟦BIRTHDATE|12/12/1958⟧
+- referred by Dr ⟦NAME|Ashworth⟧ after L ⟦?|total knee replacement⟧ (op ⟦DATE|4 March⟧ at ⟦ORGANIZATION|Queensbury Orthopaedic Centre⟧)
+- seen 9 times ⟦DATE|20 March⟧ to ⟦DATE|27 June⟧, DNA once
+- flexion 70 → 118, extension lag resolved
+- walking without stick, stairs reciprocal with rail
+- still pain at night, using paracetamol
+- she has gone back to line dancing on Mondays against advice and says it's fine, it probably is
+- discharged, self manage, re-refer if flexion drops or swelling returns
+my HCPC number for the footer ⟦GENERIC_ID|PH104471⟧, name ⟦NAME|Gethsemane Ola⟧

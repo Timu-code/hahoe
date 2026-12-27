@@ -22,7 +22,7 @@ from transformers import AutoTokenizer
 import bccard
 import kdpii
 import townboy
-from common import IGNORE, ROOT, original
+from common import ROOT, original, token_labels
 
 OUT = ROOT / "train" / "out" / "data"
 
@@ -44,28 +44,6 @@ class Model:
         feed = {k: np.array([v], dtype=np.int64) for k, v in enc.items() if k in self.inputs}
         logits = self.session.run(None, feed)[0][0]
         return [self.id2label[int(i)] for i in logits.argmax(-1)]
-
-
-def token_labels(enc, labels: list) -> list[str | None]:
-    """BIO label of each token from the char labels; None leaves the token out of the loss"""
-    out, prev = [], None
-    for start, end in enc["offset_mapping"]:
-        if start == end:  # [CLS], [SEP]
-            out.append(None)
-            prev = None
-            continue
-        span = labels[start:end]
-        if any(c == IGNORE for c in span):
-            out.append(None)
-            prev = None
-        elif span[0] is None:
-            out.append("O")
-            prev = None
-        else:
-            t, ent = span[0]
-            out.append(("I-" if prev == ent else "B-") + t)
-            prev = ent
-    return out
 
 
 def audit(model: Model, tok, spans, limit=20000):

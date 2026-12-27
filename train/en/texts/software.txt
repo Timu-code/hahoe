@@ -1,0 +1,1032 @@
+===
+does luigi still get updates or has everybody moved to airflow / dagster by now
+===
+Our little shop site (WooCommerce, one 2 GB droplet) fell over twice last night. This is access.log from around then:
+
+⟦IP_ADDRESS|91.203.144.18⟧ - - [⟦DATE|09/Nov/2026⟧:02:14:07 +0000] "POST /wp-login.php HTTP/1.1" 200 4581 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0"
+⟦IP_ADDRESS|91.203.144.18⟧ - - [⟦DATE|09/Nov/2026⟧:02:14:08 +0000] "POST /wp-login.php HTTP/1.1" 200 4581 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0"
+⟦IP_ADDRESS|37.120.9.211⟧ - - [⟦DATE|09/Nov/2026⟧:02:14:08 +0000] "POST /xmlrpc.php HTTP/1.1" 200 236 "-" "python-requests/2.31.0"
+⟦IP_ADDRESS|2a02:4780:11:1084::1f⟧ - - [⟦DATE|09/Nov/2026⟧:02:14:09 +0000] "GET /.env HTTP/1.1" 404 162 "-" "Go-http-client/1.1"
+
+Is someone after us in particular or is that the usual bot noise? And would you block the single addresses, the whole range, or just put the login page behind something?
+===
+Traceback (most recent call last):
+  File "/home/⟦USER_ID|sraman⟧/thesis/clean_survey.py", line 57, in <module>
+    df["score"] = df["score"].astype(int)
+  File "/home/⟦USER_ID|sraman⟧/miniconda3/envs/thesis/lib/python3.11/site-packages/pandas/core/generic.py", line 6324, in astype
+    new_data = self._mgr.astype(dtype=dtype, copy=copy, errors=errors)
+ValueError: invalid literal for int() with base 10: 'n/a'
+
+pls help, supervisor wants the table today 😭
+===
+⟦USER_ID|mwangi_j⟧ is not in the sudoers file. This incident will be reported.
+
+reported to WHO. am i in trouble, its my first week
+===
+I'm about to push my first real project to a public repo and a friend told me to look at my env file first. What in here is dangerous, and what can stay?
+
+APP_ENV=local
+APP_URL=http://localhost:3000
+DATABASE_URL=postgres://⟦?|postgres⟧:⟦SECRET|tr0picalFish!9⟧@localhost:5432/recipes
+REDIS_URL=redis://localhost:6379/1
+JWT_SECRET=⟦SECRET|c2b1f0a97e4d4c58b6f3a1d9e07754ac⟧
+MAIL_HOST=smtp.mailcourier.io
+MAIL_PORT=587
+MAIL_USERNAME=⟦EMAIL|nthabiseng.k@mailcourier.io⟧
+MAIL_PASSWORD=⟦SECRET|Kg8-wq21-LLpz-70ve⟧
+MAPS_API_KEY=⟦SECRET|{key}⟧
+LOG_LEVEL=debug
+
+The maps key only works from my own domain, if that matters. And is it enough to add .env to .gitignore now, or does git remember it from earlier commits?
+===
+NAME                          READY   STATUS             RESTARTS        AGE
+checkout-7d9c6b5f4d-x2kqp     0/1     CrashLoopBackOff   14 (2m9s ago)   51m
+checkout-7d9c6b5f4d-zz8tw     0/1     CrashLoopBackOff   14 (96s ago)    51m
+pricing-5c48d7f6b9-lm4vn      1/1     Running            0               6d3h
+
+only checkout dies, same base image. kubectl logs shows nohting at all, not one line. where next?
+===
+If my Dockerfile ends with ENTRYPOINT ["node"] and CMD ["server.js"], what does `docker run img bash` actually execute?
+===
+commit 4f1c9e27b0d3a86c5512fe0ad9b7c1e6f3a2d480 (HEAD -> main, origin/main)
+Merge: 91be0c2 d07a55f
+Author: ⟦NAME|Lindiwe Dlamini⟧ <⟦EMAIL|lindiwe@korhaanlabs.co.za⟧>
+Date:   Thu ⟦DATE|Oct 22⟧ 16:41:09 2026 +0200
+
+    Merge branch 'feature/offline-maps'
+
+commit d07a55f6b18e4e0c9a77315f2ac04bd6e9f1c253
+Author: ⟦NAME|Pieter Steyn⟧ <⟦EMAIL|psteyn@korhaanlabs.co.za⟧>
+Date:   Thu ⟦DATE|Oct 22⟧ 11:02:55 2026 +0200
+
+    Keep map tiles in SQLite instead of loose files
+
+    Android 14 empties the old folder when storage runs low.
+
+commit 91be0c2ff0377d4b5ac1e8d0926b34ae5f7810cd
+Author: ⟦USER_ID|thabo-m⟧ <⟦EMAIL|48213377+thabo-m@users.noreply.github.com⟧>
+Date:   Wed ⟦DATE|Oct 21⟧ 19:30:12 2026 +0200
+
+    bump targetSdk to 35
+
+For our testers: three bullets, what is new and what they should try. Leave the names out.
+===
+can someone sanity check this before i run it on prod, im scared
+
+BEGIN;
+UPDATE customers
+   SET email = '⟦EMAIL|jacinta.orozco@lumenpost.net⟧',
+       email_verified_at = NULL
+ WHERE customer_no = '⟦GENERIC_ID|C-0091842⟧'
+   AND email = '⟦EMAIL|jacinta.orozco@lumenpsot.net⟧';
+-- expect 1 row
+COMMIT;
+
+customer typed her own address wrong when she signed up
+===
+revert ⟦NAME|drew⟧'s cache thing, it logged everyone out on prod   <- make that a commit message my lead wont laugh at
+===
+org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'invoiceController': Unsatisfied dependency expressed through field 'invoiceService'; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'com.ferrystack.core.InvoiceService' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@org.springframework.beans.factory.annotation.Autowired(required=true)}
+	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor$AutowiredFieldElement.inject(AutowiredAnnotationBeanPostProcessor.java:660)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:583)
+	at com.ferrystack.billing.BillingApplication.main(BillingApplication.java:14)
+
+The class exists and has @Service on it, but it lives in com.ferrystack.core while the main class is in com.ferrystack.billing. Does component scan ever look sideways into sibling packages, or only downwards?
+===
+⟦?|127.0.0.1⟧:6379> HGETALL member:⟦GENERIC_ID|50771⟧
+1) "name"
+2) "⟦NAME|Caoimhe Brannigan⟧"
+3) "dob"
+4) "⟦BIRTHDATE|1991-08-27⟧"
+5) "mobile"
+6) "⟦PHONE|+353 87 155 0148⟧"
+7) "plan"
+8) "family"
+
+can redis-cli hand me that as JSON? right now I pipe it into jq and it chokes
+===
+^(?!.*\.\.)[\w.+-]{1,64}$ what does the first bracket do
+===
+## What
+Moves the retry logic out of `SmsSender` into a small `Backoff` helper so that push and mail can use it too.
+
+## How to test
+1. `make up`
+2. set `SMS_FAIL_RATE=0.5`
+3. send 20 messages, all of them should arrive
+
+Closes #2281. ⟦USER_ID|@oyelaran-f⟧ this touches your queue code, so a second pair of eyes would be good. Not urgent, after ⟦DATE|5 January⟧ is fine.
+===
+⟦DATE|Dec  3⟧ 08:41:22 mx2 postfix/smtp[19044]: 4Y1kQz2Tnqz9sW: to=<⟦EMAIL|accounts@harrowgatejoinery.co.uk⟧>, relay=mail.harrowgatejoinery.co.uk[⟦IP_ADDRESS|77.68.14.203⟧]:25, delay=31, dsn=4.7.1, status=deferred (host mail.harrowgatejoinery.co.uk[⟦IP_ADDRESS|77.68.14.203⟧] said: 450 4.7.1 Client host rejected: cannot find your reverse hostname, [⟦IP_ADDRESS|31.14.200.6⟧] (in reply to RCPT TO command))
+⟦DATE|Dec  3⟧ 08:41:24 mx2 postfix/smtp[19051]: 4Y1kR41Bx8z9sX: to=<⟦EMAIL|quentin.marsh@fenwaterbooks.co.uk⟧>, relay=mx.fenwaterbooks.co.uk[⟦IP_ADDRESS|5.77.41.30⟧]:25, delay=1.2, dsn=2.0.0, status=sent (250 2.0.0 Ok: queued as 7C2F1A03)
+
+The joinery has had no invoice from us since Monday, the bookshop gets everything. We moved to a new VPS at the weekend. I am the bookkeeper, not the IT person, so please write me the mail to the hosting company with exactly what they have to set.
+===
+curl -H "Authorization: Bearer ⟦SECRET|{key}⟧" https://api.fleetnest.dev/v1/me   401?? token is 5 min old
+===
+Error: Error acquiring the state lock
+
+Lock Info:
+  ID:        6f0c2a8e-93d1-7b55-0e4c-b1a2d7f3c960
+  Path:      infra-state/prod/network.tfstate
+  Operation: OperationTypeApply
+  Who:       ⟦USER_ID|femke⟧@devbox-14
+  Version:   1.9.8
+  Created:   ⟦DATE|2026-11-28⟧ 17:52:40.118 +0000 UTC
+
+she's on holiday until next week, laptop with her. talk me out of force-unlock if you have to, but this apply must go out today
+===
+We have one Rails monolith that sends order confirmations, shipping updates and password resets inline, and when the SMS provider is slow the whole checkout is slow with it. I was thinking of a separate notifications service with its own database, fed by events. A colleague says that is overkill and that a table in the monolith plus a worker (the outbox pattern, if I understood it correctly) gets us 90% of the way. Traffic is about 40 orders a minute at peak, four developers, nobody on call at night. Push messages are on the roadmap for ⟦DATE|April⟧.
+
+Three questions. Where does the outbox fall apart? What would you want to see in the metrics before splitting it out? And is there any sane way to guarantee that a password reset never waits behind 10,000 marketing texts?
+===
+it says ENOENT: no such file or directory, open 'C:\Users\⟦USER_ID|bronwyn.pryce⟧\Desktop\quiz app\questions.json' but its right there!!
+===
+⟦USER_ID|pmalone⟧  pts/0        ⟦IP_ADDRESS|10.8.0.14⟧        Fri ⟦DATE|Dec 11⟧ 22:47   still logged in
+⟦USER_ID|nhung.d⟧  pts/1        ⟦IP_ADDRESS|10.8.0.9⟧         Fri ⟦DATE|Dec 11⟧ 09:13 - 17:20  (08:07)
+⟦USER_ID|pmalone⟧  pts/0        ⟦IP_ADDRESS|113.161.72.5⟧     Fri ⟦DATE|Dec 11⟧ 03:31 - 03:34  (00:03)
+⟦?|reboot⟧   system boot  6.8.0-49-generic Thu ⟦DATE|Dec 10⟧ 23:58   still running
+
+Third line bothers me. Everyone is supposed to come in through the VPN and nobody here works at half past three.
+===
+import pandas as pd
+from io import StringIO
+
+raw = """emp_no;name;start;salary;iban
+⟦GENERIC_ID|10044⟧;⟦NAME|Stellan Ek⟧;⟦DATE|03.02.2019⟧;4.150,00;⟦ACCOUNT_NUMBER|SE71 6000 0000 0417 2290 3815⟧
+⟦GENERIC_ID|10051⟧;⟦NAME|Beatriz Carvalho⟧;⟦DATE|17.09.2021⟧;3.980,50;⟦ACCOUNT_NUMBER|PT50 0035 0651 0048 2771 9056 2⟧
+⟦GENERIC_ID|10067⟧;⟦NAME|Uzoma Okpara⟧;⟦DATE|01.12.2023⟧;4.420,00;⟦ACCOUNT_NUMBER|IE64 BOFI 9058 3817 4426 09⟧
+"""
+df = pd.read_csv(StringIO(raw), sep=";")
+print(df.salary.sum())
+
+This prints one long string (4.150,003.980,504.420,00) instead of 12550.5. I know it is the decimal comma, but with decimal="," the column still comes out as object. What am I missing? The start column should become a real date as well, day first.
+===
+npm ERR! peer react@"^17.0.0" from react-beautiful-dnd@13.1.1   explain --legacy-peer-deps to me, i type it every day
+===
+Turn these into release notes that the front desk at ⟦ORGANIZATION|Hotel Marisco⟧ understands, 60 words at most:
+- GH-812 fix race in RoomLock.release()
+- GH-820 migrate bookings.check_in to timestamptz
+- GH-825 upgrade Hotwire, remove jQuery
+- GH-831 p95 of /calendar from 2.4s to 300ms
+- GH-833 rm unused Stimulus controllers
+===
+I left this on a junior's merge request and now he isn't answering me at all. Can you rewrite it so that the three technical points survive but I don't sound like I'm shouting?
+
+> ⟦NAME|Rohan⟧, did you even run this? `parse_amount()` returns a float and then you compare it with `==`. We have a Money type, USE IT. Second, you swallow every exception in `import_row`, so when a row is broken nobody ever finds out. Third, 400 lines in one commit called "stuff" is not reviewable. Split it. I'm not approving anything before ⟦NAME|Tamsin⟧ has looked at it too.
+
+For context: he started on ⟦DATE|2 November⟧, it is his first job after a bootcamp, and the importer has to be live by ⟦DATE|18 December⟧. I'd like to be someone he dares to ask questions.
+===
+psql: error: connection to server at "db-int-02" (⟦IP_ADDRESS|10.20.4.31⟧), port 5432 failed: FATAL:  password authentication failed for user "⟦USER_ID|kboateng⟧"
+===
+query Shelf($id: ID!) {
+  library(id: $id) {
+    books(first: 50) {
+      title
+      author { name nationality }
+    }
+  }
+}
+
+^ this fires 51 selects on my side. Resolver for author is a plain findByPk. DataLoader is supposed to help, but every tutorial makes one global instance. Won't people then see each other's data? Apollo Server 4, Sequelize
+===
+Started by user ⟦NAME|Ruby Castellanos⟧
+Running as ⟦?|SYSTEM⟧
+Building remotely on linux-agent-3 (docker large) in workspace /var/lib/jenkins/workspace/warehouse-api_release_4.12
+ > git fetch --tags --force --progress -- ⟦?|git⟧@git.palletwise.io:core/warehouse-api.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+Checking out Revision 8c0fd1b7e2a94d6f03b5c7718ae9025cd4f1b360 (origin/release/4.12)
+Commit message: "WH-1190 lock bins while counting"
+[warehouse-api_release_4.12] $ /bin/sh -xe /tmp/jenkins5532187010.sh
++ ./gradlew clean build -Penv=staging
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':compileJava'.
+> error: invalid source release: 21
+BUILD FAILED in 41s
+Build step 'Execute shell' marked build as failure
+Sending e-mails to: ⟦EMAIL|warehouse-dev@palletwise.io⟧
+Finished: FAILURE
+===
+auditor says our log4j 1.2.17 has CVE-2021-44228. I say only 2.x does. One sentence with a source, he wants it by ⟦DATE|5 Jan⟧
+===
+running rails db:seed twice gives me 6 teams instead of 3. how do u make it so the 2nd time does nothing
+
+coach = Coach.create!(name: "⟦NAME|Mele Taufa⟧", phone: "⟦PHONE|021 555 0187⟧")
+%w[U9 U11 U13].each { |g| coach.teams.create!(grade: g, club: "⟦ORGANIZATION|Manukau Herons⟧") }
+===
+ Limit  (cost=184512.77..184512.90 rows=50 width=212) (actual time=9120.441..9120.460 rows=50 loops=1)
+   ->  Sort  (cost=184512.77..186011.02 rows=599300 width=212) (actual time=9120.438..9120.449 rows=50 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: top-N heapsort  Memory: 41kB
+         ->  Seq Scan on events  (cost=0.00..164604.50 rows=599300 width=212) (actual time=0.031..8733.902 rows=611482 loops=1)
+               Filter: ((tenant_id = 88) AND (kind = 'page_view'::text))
+               Rows Removed by Filter: 7412210
+ Planning Time: 0.204 ms
+ Execution Time: 9120.533 ms
+
+There IS an index on (tenant_id). Why won't Postgres touch it, and would (tenant_id, kind, created_at desc) be the right replacement? The table gets about 2M inserts a day, so I don't add indexes for fun.
+===
+What's the @ for in @types/node and @angular/core? Somebody's username or just a folder?
+===
+yo so my server keeps kicking my friend and he says its my fault
+
+[19:42:11] [User Authenticator #4/INFO]: UUID of player ⟦USER_ID|Blockzilla_Dre⟧ is ⟦?|5e0c7a1b-44d2-4f7e-9b0a-2c6f8d1e7733⟧
+[19:42:12] [Server thread/INFO]: ⟦USER_ID|Blockzilla_Dre⟧[/⟦IP_ADDRESS|73.162.41.208⟧:51877] logged in with entity id 412 at ([world]102.5, 64.0, -88.3)
+[19:42:12] [Server thread/INFO]: ⟦USER_ID|Blockzilla_Dre⟧ joined the game
+[19:42:58] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6120ms or 122 ticks behind
+[19:43:01] [Server thread/INFO]: ⟦USER_ID|Blockzilla_Dre⟧ lost connection: Timed out
+[19:43:20] [Server thread/INFO]: <⟦USER_ID|mossyfern07⟧> bruh again??
+
+paper 1.21.1, 4 gb ram, runs on my moms old dell. view distance is 16 i think
+===
+System.InvalidOperationException: Sequence contains no elements
+   at System.Linq.ThrowHelper.ThrowNoElementsException()
+   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source)
+   at PayRun.Core.TaxTableLoader.Current() in C:\Users\⟦USER_ID|HollowayT⟧\source\repos\PayRun\PayRun.Core\TaxTableLoader.cs:line 31
+   at PayRun.Cli.Program.Main(String[] args) in C:\Users\⟦USER_ID|HollowayT⟧\source\repos\PayRun\PayRun.Cli\Program.cs:line 19
+===
+terraform plan: 1 to add, 0 to change, 1 to destroy, just because i renamed the RDS identifier. it would realy delete the data??
+===
+My Go service comes up before MySQL is ready and dies with "connection refused". Every healthcheck example I find is for Postgres. Show me only the lines I have to add, not the whole file again.
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ⟦SECRET|Mango_Lassi_77⟧
+      MYSQL_DATABASE: clinic
+      MYSQL_USER: ⟦?|clinic_app⟧
+      MYSQL_PASSWORD: ⟦SECRET|9vT!rrq2Lp⟧
+    volumes:
+      - dbdata:/var/lib/mysql
+  web:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DB_DSN: "⟦?|clinic_app⟧:⟦SECRET|9vT!rrq2Lp⟧@tcp(db:3306)/clinic?parseTime=true"
+    ports:
+      - "8080:8080"
+volumes:
+  dbdata:
+===
+who broke the rounding? I never learned to read this
+
+^3d1f0aa (⟦NAME|April Hartnett⟧    ⟦DATE|2021-06-14⟧ 09:12:40 +0100 88) def net(gross, rate):
+7be2c914 (⟦NAME|Huda Rahmani⟧      ⟦DATE|2025-09-30⟧ 18:05:02 +0100 89)     tax = round(gross * rate)
+7be2c914 (⟦NAME|Huda Rahmani⟧      ⟦DATE|2025-09-30⟧ 18:05:02 +0100 90)     return gross - tax
+00000000 (Not Committed Yet ⟦DATE|2026-12-02⟧ 11:20:17 +0000 91)     # pennies!!
+===
+ts=⟦DATE|2026-12-21⟧T04:18:09Z level=warn msg="otp locked" user=⟦USER_ID|gabriela_m⟧ ip=⟦IP_ADDRESS|177.54.12.200⟧ tries=9
+===
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: thumbnailer
+  namespace: media
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: thumbnailer }
+  template:
+    metadata:
+      labels: { app: thumbnailer }
+    spec:
+      containers:
+        - name: worker
+          image: registry.internal/media/thumbnailer:2.8.1
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 512Mi }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9000 }
+            periodSeconds: 5
+            failureThreshold: 2
+
+A resize can take up to 25 s and blocks the event loop, so the probe fails and the pod gets shot in the middle of a job. Raising failureThreshold feels like cheating. I see three ways out: a second thread for the health endpoint, a startup probe (does that help at all here?), or no liveness probe. Argue for one of them.
+===
+[web] New issue in production
+
+TypeError: Cannot read properties of undefined (reading 'postcode')
+formatAddress(checkout.4f2a91.js:1:88213)
+
+User: ⟦GENERIC_ID|330918⟧, ⟦EMAIL|pauline.achterberg@veldpost.nl⟧, ⟦IP_ADDRESS|86.91.37.150⟧
+Browser: Safari 18.1 / iOS 18.1.1
+Release: web@5.40.2
+
+People who check out as a guest have no saved address, so I'd write `order?.address?.postcode ?? ""`. Enough, or am I only hiding it?
+===
+/^\+?\d{10,12}$/ says no to ⟦PHONE|+1 (876) 555-0163⟧, what do i add for the brackets and the spaces
+===
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetPolicyResponse xmlns="urn:policy:v3">
+      <PolicyNo>⟦GENERIC_ID|HH-7720-41865⟧</PolicyNo>
+      <Holder title="Mrs">
+        <Forename>⟦NAME|Maureen⟧</Forename>
+        <Surname>⟦NAME|Pettigrew⟧</Surname>
+        <Birth>⟦BIRTHDATE|1949-02-11⟧</Birth>
+      </Holder>
+      <Risk>
+        <Line1>⟦ADDRESS|8 Kelvin Court⟧</Line1>
+        <Town>⟦PLACE|Paisley⟧</Town>
+        <Postcode>⟦ZIPCODE|PA2 6QH⟧</Postcode>
+      </Risk>
+      <Premium currency="GBP">312.40</Premium>
+    </GetPolicyResponse>
+  </soap:Body>
+</soap:Envelope>
+
+In Java (javax.xml.xpath) the expression //Holder/Surname finds nothing in this, although the same path works in an online tester. I suspect the default namespace. I'm after the smallest fix that does not strip namespaces.
+===
+Coming from Python I honestly don't see the problem here.
+
+error[E0502]: cannot borrow `self.cache` as mutable because it is also borrowed as immutable
+  --> src/index.rs:74:13
+   |
+72 |         let hit = self.cache.get(&key);
+   |                   ---------- immutable borrow occurs here
+74 |             self.cache.insert(key, fresh);
+   |             ^^^^^^^^^^ mutable borrow occurs here
+
+Explain it with something from daily life, no jargon
+===
+Hugo builds /about twice, once as about/index.html and once as about.html. Which setting is that
+===
+From: ⟦?|root@backup3.tallowmere.net⟧ (Cron Daemon)
+To: ⟦EMAIL|it@tallowmere.net⟧
+Subject: Cron <⟦USER_ID|dhollis⟧@backup3> /home/⟦USER_ID|dhollis⟧/bin/nightly.sh
+
+mysqldump: Got error: 1045: Access denied for user '⟦?|backup⟧'@'localhost' (using password: NO) when trying to connect
+gzip: stdin: unexpected end of file
+
+comes every night since ⟦DATE|20 November⟧. ⟦NAME|Derek⟧ who wrote the script left in ⟦DATE|October⟧. do we have a backup or not??
+===
+--
+-- Data for Name: riders; Type: TABLE DATA; Schema: public; Owner: ⟦?|postgres⟧
+--
+
+COPY public.riders (rider_no, full_name, phone, licence_no, active, joined_on) FROM stdin;
+⟦GENERIC_ID|R4471⟧	⟦NAME|Samuel Kiprotich⟧	⟦PHONE|0722 555 614⟧	⟦DRIVER_LICENSE|DL-0937218⟧	⟦DATE|2024-03-18⟧	t
+⟦GENERIC_ID|R4472⟧	⟦NAME|Achieng Odhiambo⟧	⟦PHONE|0733 555 209⟧	⟦DRIVER_LICENSE|DL-1120456⟧	⟦DATE|2024-03-21⟧	t
+⟦GENERIC_ID|R4479⟧	⟦NAME|Brian Mutiso⟧	\N	⟦DRIVER_LICENSE|DL-0841177⟧	⟦DATE|2025-07-02⟧	f
+\.
+
+ERROR:  invalid input syntax for type boolean: "⟦DATE|2024-03-18⟧"
+CONTEXT:  COPY riders, line 1, column active: "⟦DATE|2024-03-18⟧"
+
+Moving our dispatch database from the old server in ⟦PLACE|Nairobi⟧ to a new one. On the new table `active` stands before `joined_on`, so I swapped the two in the brackets by hand. Is that not what the list is for?
+===
+MIT License, Copyright (c) 2019 ⟦NAME|Jesper Nørgaard⟧. i forked this and rewrote half of it, where does my own name go
+===
+Run npm run typecheck
+src/lib/date.ts(12,10): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+src/pages/Invoice.tsx(88,23): error TS18048: 'customer' is possibly 'undefined'.
+Error: Process completed with exit code 2.
+
+Locally tsc is happy. Same TS version (5.6.3), same lockfile, same tsconfig as far as I can tell. What else is there that could differ?
+===
+Need a neutral half page for the steering group, no blame in it.
+
+⟦NAME|Olumide⟧ (backend lead) wants to drop the nightly batch and stream everything through Kafka. ⟦NAME|Katarzyna⟧ from data says the finance reports depend on a frozen end-of-day state and that a stream would break them. ⟦NAME|Dov⟧ proposed running both for six months, which doubles the infra bill in ⟦PLACE|Frankfurt⟧, about 3,100 euros a month now. ⟦ORGANIZATION|Varnholt Retail⟧, our biggest client, has asked twice for stock numbers that are less than 15 minutes old, and their contract is up on ⟦DATE|31 March⟧. The batch fails about once a week because the warehouse export arrives late.
+
+⟦NAME|Olumide⟧ and ⟦NAME|Katarzyna⟧ stopped talking to each other in the last meeting. So don't write who said what, only the options, what each one costs and what we would lose with it.
+===
+panic: assignment to entry in nil map
+/home/⟦USER_ID|tkiplagat⟧/go/src/parcel/store.go:41 +0x1d
+
+wdym nil, i declared it like 3 lines above
+===
+def valid(n):
+    c = 0
+    for i, ch in enumerate(n[::-1]):
+        c = D[c][P[i % 8][int(ch)]]
+    return c == 0
+
+print(valid("⟦NATIONAL_ID|482177305569⟧"))   # False
+
+that's my own aadhaar so it has to be valid lol. tables D and P are copied from the Verhoeff page on wikipedia. is it the reversing? i tried Luhn aswell just to be sure, also False
+===
+public function dueInvoices(): Collection
+{
+    $from = Carbon::parse('first day of previous month')->startOfDay();
+    $to   = Carbon::parse('last day of previous month')->endOfDay();
+
+    return Invoice::query()
+        ->whereBetween('due_on', [$from, $to])
+        ->whereNull('paid_at')
+        ->get()
+        ->filter(fn ($i) => $i->customer->is_active)
+        ->sortBy('due_on');
+}
+
+Review this as if you were strict but fair. I already know that the filter loads one customer per invoice. What I'm less sure about: (a) does Carbon take the app timezone here or UTC, because our invoices are stored in UTC, (b) should this live on the model as a scope, and (c) is sortBy after get a smell with 30k rows? Laravel 11, PHP 8.3, MariaDB. There are tests, but they freeze the clock at noon, so they would never catch a midnight bug.
+===
+why does my LEFT JOIN behave like an INNER JOIN as soon as i put the status check in WHERE
+===
+PS C:\> Get-ADUser -Filter "Enabled -eq 'False'" -Properties Department,LastLogonDate | fl
+
+Department        : Radiology
+DistinguishedName : CN=⟦NAME|Xolani Mabuza⟧,OU=Leavers,DC=umlazi-gen,DC=local
+LastLogonDate     : ⟦DATE|2026/08/29⟧ 07:41:12
+SamAccountName    : ⟦USER_ID|xmabuza⟧
+UserPrincipalName : ⟦EMAIL|xmabuza@umlazi-gen.local⟧
+
+I need this as a CSV with only SamAccountName and LastLogonDate, and only the ones older than 90 days
+===
+Native speaker check please, the maintainers over there are picky about wording:
+
+From: ⟦NAME|Piotr Sowa⟧ <⟦EMAIL|piotr@sowa-embedded.pl⟧>
+Date: Mon, ⟦DATE|30 Nov 2026⟧ 21:14:06 +0100
+Subject: [PATCH v2 1/3] iio: light: lumen42: fix gain after resume
+
+The gain register falls back to 1x when the chip loses power, but the
+driver goes on using the cached value. After suspend to RAM all readings
+are eight times too low until somebody writes the gain again.
+
+Restore the register from the cache in lumen42_resume().
+
+Fixes: 3b1f9c7e20aa ("iio: light: add driver for lumen42")
+Reported-by: ⟦NAME|Linnea Bergqvist⟧ <⟦EMAIL|linnea.b@nordsensor.se⟧>
+Signed-off-by: ⟦NAME|Piotr Sowa⟧ <⟦EMAIL|piotr@sowa-embedded.pl⟧>
+===
+pagerduty still thinks ⟦NAME|Yetunde⟧ is on call, she left in ⟦DATE|August⟧. can i override a shift through the API?
+===
+RabbitMQ management page shows 48,112 ready and 250 unacked on `emails.high`, and the 250 never moves. Prefetch is 250, one consumer, auto_ack off. After a restart it works for maybe ten minutes and then it sticks again, every day since the upgrade on ⟦DATE|9 December⟧. Does that mean one message blocks all the others, or is the consumer forgetting to ack in some branch of the code? I must not lose any of the messages while finding out.
+===
+# Changelog
+
+## 0.9.0 - ⟦DATE|2026-10-30⟧
+
+### Added
+- `--since` accepts relative values such as `3d` or `2w` (thanks ⟦USER_ID|@pixel-wombat⟧!)
+- Shell completion for fish, by ⟦USER_ID|@rnakagawa⟧ in #341
+
+### Changed
+- Minimum Node version is 20
+- `export` writes UTF-8 without BOM. If Excel shows broken umlauts, pass `--bom`
+
+### Fixed
+- Crash when the config file is empty (#338, reported by ⟦NAME|Adwoa Sarpong⟧)
+- Wrong exit code in `check --strict`
+
+## 0.8.3 - ⟦DATE|2026-09-12⟧
+
+- Security: bump `tar` to 6.2.1
+
+Somebody opened an issue that my changelog is "unreadable" and I can't see what they mean. Should the PR numbers be links? Do users care who did what, or would you move the thank-yous to the release page?
+===
+0 3 * * 1-5 on a UTC box while we sit in ⟦PLACE|Perth⟧. does that hit our saturday morning?
+===
+pupil,class,faith,meal
+"⟦NAME|O'Shea, Padraig⟧",3B,⟦ATTRIBUTE|Catholic⟧,"fish, Fri only"
+"⟦NAME|Siddiqui, Maryam⟧",3B,⟦ATTRIBUTE|Muslim⟧,halal
+
+line.split(",") obviously falls apart on this. No library for ~400 rows once a term, please. What is the smallest state machine that survives it? Plain node, it's for the school kitchen
+===
+aiohttp==3.10.10
+alembic==1.13.3
+celery==5.4.0
+daphne==4.1.2
+Django==5.1.2
+Faker==30.8.0
+Flask==3.0.3
+gunicorn==23.0.0
+huey==2.5.2
+jedi==0.19.1
+Jinja2==3.1.4
+Mako==1.3.5
+marshmallow==3.22.0
+moto==5.0.18
+pandas==2.2.3
+pendulum==3.0.0
+Pillow==11.0.0
+ray==2.38.0
+rich==13.9.3
+Werkzeug==3.0.4
+
+Inherited this from somebody who left. The app is plain Django with a few Celery jobs. Tell me which of these are probably leftovers and which belong together (is Mako only there because of Alembic, for example), and how to make sure that nothing imports them before I throw them out. The image is 1.9 GB and I'd love to get it under 500 MB.
+===
+GraphQL gives me a 200 with data.user = null AND an errors array. since when is an error a 200
+===
+URGENT-ish. The checkout service logs the whole request body at debug level, and somebody had debug switched on in production for two days. Two lines as an example:
+
+{"ts":"⟦DATE|2026-11-17⟧T13:05:41.882Z","lvl":"debug","svc":"checkout","trace":"b7f0e1c2","body":{"holder":"⟦NAME|Winston Gayle⟧","pan":"⟦CARD_NUMBER|5412 7534 1098 2236⟧","exp":"⟦CARD_EXPIRY|08/28⟧","cvv":"⟦CVC|419⟧","amount":8450,"currency":"JMD"}}
+{"ts":"⟦DATE|2026-11-17⟧T13:05:42.107Z","lvl":"info","svc":"checkout","trace":"b7f0e1c2","msg":"auth ok","acquirer_ref":"⟦?|00918273⟧"}
+
+We are three people in ⟦PLACE|Kingston⟧ and nobody here has been through a PCI incident before. First I need a jq or sed line that blanks pan, exp and cvv in about 60 GB of gzipped files and touches nothing else. Then the order of the rest: rotate, purge, tell the bank, and so on. Then a pino redact config so that it can't happen again.
+===
+worked yesterday. since then i renamed .env to .env.local and thats it, i swear
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined
+    at Object.join (node:path:1268:7)
+    at loadTheme (/Users/⟦USER_ID|sanjana.iyer⟧/code/kiosk/src/theme.js:22:31)
+    at async boot (/Users/⟦USER_ID|sanjana.iyer⟧/code/kiosk/src/main.js:9:3) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+Node.js v22.9.0
+===
+client.run("⟦SECRET|MTE4NzIwOTQ1MTYzMjg.GkQ3xw.a9Zp-7LrVt2sYcQm⟧")
+discord.errors.LoginFailure: Improper token has been passed
+
+BRUH i copied it 1:1
+===
+[edge]
+cam-gw-01 ansible_host=⟦IP_ADDRESS|172.16.40.11⟧
+cam-gw-02 ansible_host=⟦IP_ADDRESS|172.16.40.12⟧
+cam-gw-03 ansible_host=⟦IP_ADDRESS|172.16.41.7⟧ ansible_port=2222
+
+[edge:vars]
+ansible_user=⟦?|ansible⟧
+ansible_ssh_private_key_file=~/.ssh/edge_ed25519
+ansible_become_password=⟦SECRET|Rooibos#Tea4Two⟧
+
+fatal: [cam-gw-03]: UNREACHABLE! => {"changed": false, "msg": "Failed to connect to the host via ssh: kex_exchange_identification: Connection closed by remote host", "unreachable": true}
+
+01 and 02 are fine, 03 never answers. By hand I get into it from my own machine as ⟦USER_ID|zmokoena⟧, same port, so the network is innocent. The security people edited sshd_config on 03 last week. Where would you look first? And I only see now, while pasting, that the become password sits in the inventory in clear text. Least painful way to move just that one line into a vault, please.
+===
+All I did was run a formatter over the sql folder.
+
+FlywayValidateException: Validate failed: Migrations have failed validation
+Migration checksum mismatch for migration version 37
+-> Applied to database : 1884627713
+-> Resolved locally    : -502114390
+Either revert the changes to the migration, or run repair to update the schema history.
+
+I'd like to know which table repair touches before anybody runs it on production. Our DBA is in ⟦PLACE|Manila⟧ and asleep.
+===
+ssh -p 2200 ⟦USER_ID|rfigueiredo⟧@⟦IP_ADDRESS|196.44.161.9⟧ hangs forever, last line with -v is "expecting SSH2_MSG_KEX_ECDH_REPLY"
+===
+perf(search): stop rebuilding the trigram index on every save
+
+Until now each call to Document.save() dropped and rebuilt the whole trigram index, because the first version of the search was written for a few hundred documents. With 80k documents one save takes between four and seven seconds and holds a lock that blocks all readers.
+
+This keeps a small delta table next to the index. Saves go to the delta, searches look in both, and a job merges the delta every ten minutes or when it grows past 5,000 rows.
+
+Measured on the staging copy: save p50 4.8 s -> 35 ms, search p50 41 ms -> 44 ms.
+
+Not in this change: deleting documents still does a full rebuild. That is rare and will be handled together with the new trash folder.
+
+---
+My lead says a commit message has to fit on one screen and must not be "a novel". What can go without losing the why?
+===
+"resource": {
+  "resourceType": "Patient",
+  "identifier": [{ "system": "urn:mrn", "value": "⟦GENERIC_ID|MRN-0058213⟧" }],
+  "name": [{ "family": "⟦NAME|Tamihana⟧", "given": ["⟦NAME|Kiri⟧"] }],
+  "birthDate": "⟦BIRTHDATE|1987-12-19⟧",
+  "extension": [{ "url": "bloodGroup", "valueString": "⟦ATTRIBUTE|B negative⟧" }]
+}
+
+the hospital's validator rejects the blood group with "unknown extension" and nothing else. what do they want instead of my plain string
+===
+has anybody measured julia against numpy for small matrices without starting a religious war
+===
+ERROR 1062 (23000): Duplicate entry '⟦EMAIL|thuy.pham@greenlotus.sg⟧' for key 'users.uq_users_email'
+
+But when I look her up with SELECT * FROM users WHERE email = '⟦EMAIL|thuy.pham@greenlotus.sg⟧' I get an old row from ⟦DATE|2022-05-10⟧ that has deleted_at set. We soft delete everything. How do people normally combine a unique key with soft delete in MySQL 8? As far as I know there is no partial index.
+===
+// prisma/seed.ts
+await prisma.tenant.create({
+  data: {
+    name: "⟦ORGANIZATION|Bluegum Veterinary Clinic⟧",
+    timezone: "⟦?|Australia/Hobart⟧",
+    staff: {
+      create: [
+        { name: "Dr ⟦NAME|Imogen Tait⟧", email: "⟦EMAIL|imogen@bluegumvet.com.au⟧", role: "VET" },
+        { name: "⟦NAME|Farid Naseri⟧", phone: "⟦PHONE|0491 570 156⟧", role: "RECEPTION" },
+      ],
+    },
+    clients: {
+      create: {
+        name: "⟦NAME|Noeline Gruber⟧",
+        address: "⟦ADDRESS|Unit 3, 27 Swanston Rise, Glenorchy TAS 7010⟧",
+        pets: { create: [{ name: "⟦?|Biscuit⟧", species: "DOG" }] },
+      },
+    },
+  },
+});
+
+PrismaClientValidationError: Unknown argument `pets`. Did you mean `pet`?
+
+It's one to many, so I renamed the relation to pets in the schema and ran `prisma format`. Do I have to run generate as well after that? I was sure migrate does it for me.
+===
+JasperReports prints an empty second page on A4, on Letter it's fine. margins?
+===
+⟦DATE|2026-12-14⟧ 06:58:03 ⟦USER_ID|fdiallo⟧/⟦IP_ADDRESS|154.124.66.90⟧:49152 SENT CONTROL [⟦USER_ID|fdiallo⟧]: 'AUTH_FAILED,Session: token expired' (status=1)
+⟦DATE|2026-12-14⟧ 06:58:03 ⟦USER_ID|fdiallo⟧/⟦IP_ADDRESS|154.124.66.90⟧:49152 SIGTERM[soft,auth-failed] received, client-instance exiting
+
+She gets thrown out of the VPN after exactly 8 hours, every day. reneg-sec is 28800 in server.conf, and I'd rather not set it to 0 for everybody.
+===
+src/tariff/load.ts
+@@ -41,6 +41,10 @@ export async function loadRows(rows: Row[]) {
++  for (const row of rows) {
++    // TODO(⟦USER_ID|shreyak⟧): batch this
++    row.owner = await getUser(row.ownerId);
++  }
+
+**⟦USER_ID|lorcan-dv⟧** 2 hours ago
+This hits the DB once per row. Could we pass the map in instead?
+
+**⟦USER_ID|shreyak⟧** 1 hour ago
+We could, but then the caller has to know about it. I'd rather memoise inside.
+
+**⟦USER_ID|lorcan-dv⟧** 48 minutes ago
+Memoise for how long? The worker lives for days. ⟦NAME|Anneke⟧ had exactly that bug in the discount module in ⟦DATE|April⟧.
+
+**⟦USER_ID|anneke_vdb⟧** 12 minutes ago
+👀 not again please. +1 for the map, it's ugly but you can see it
+
+I'm the maintainer and have to pick one, and both have a point. What I need is a short reply that decides, gives the reason in a sentence or two, and doesn't make the other one feel stupid. TypeScript, around 500 rows per batch, maybe 60 different users in it.
+===
+the file IS there, I looked with `docker run --entrypoint sh`. this is driving me nuts
+
+FROM golang:1.23 AS build
+WORKDIR /src
+COPY . .
+RUN go build -o /out/app ./cmd/app
+
+FROM alpine:3.20
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
+
+exec /app: no such file or directory
+===
+CREATE USER ⟦USER_ID|ddubois⟧ WITH PASSWORD '⟦SECRET|Brume-d-hiver-19⟧' IN ROLE readonly;  -- does postgres write that password into its log?
+===
+Incident Identifier: 3B0E6C1D-77AF-4E52-9C1B-08D5A2F4E6B9
+Hardware Model:      iPhone15,3
+Process:             Tideline [9127]
+Identifier:          com.saltmarsh.tideline
+Version:             3.2.0 (418)
+Date/Time:           ⟦DATE|2026-12-05⟧ 07:33:19.4410 +1300
+OS Version:          iPhone OS 18.1.1 (22B91)
+
+Exception Type:  EXC_BREAKPOINT (SIGTRAP)
+Triggered by Thread:  0
+
+Thread 0 Crashed:
+0   libswiftCore.dylib   _assertionFailure(_:_:file:line:flags:) + 248
+1   Tideline             TideChartView.points.getter + 412 (TideChartView.swift:96)
+2   Tideline             TideChartView.body.getter + 1188 (TideChartView.swift:41)
+
+From my tester ⟦NAME|Aroha Ngata⟧ (⟦EMAIL|aroha.ngata@kelpmail.nz⟧). It only ever happens to her, on ⟦PLACE|Stewart Island⟧, early in the morning. Line 96 is `let next = tides[index + 1]`, and I think the station there has days with a single high tide. Give me a safe version that doesn't wrap everything in an ugly if.
+===
+message Pallet {
+  string sku = 1;
+  int32 qty = 2;
+  // string remark = 3;   <- commented out by a colleague
+  string hall = 3;
+}
+
+Old scanners in the field still send remark on 3. Will the server now read remarks as halls? And what is the proper way to retire a field, so nobody does this again
+===
+container exits with 137 but the host has 20 GB free. who is killing it
+===
+stages: [test, build, deploy]
+
+test:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - pip install -r requirements.txt
+    - pytest -q
+  cache:
+    paths: [.cache/pip]
+
+build:
+  stage: build
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+deploy_staging:
+  stage: deploy
+  script: ./deploy.sh staging
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+
+Three things annoy me:
+1. the pip cache never seems to be used, every run downloads numpy again
+2. build also runs for merge requests from forks, where there is no registry login, and goes red
+3. I'd like a button for production that only shows up on tags
+
+Finished file please, and under it one line per change.
+===
+//PAYR01   JOB (4471,HR),'⟦NAME|R ABARA⟧',CLASS=A,MSGCLASS=X,NOTIFY=⟦USER_ID|HRABA02⟧
+//STEP010  EXEC PGM=SORT
+//SORTIN   DD DSN=PROD.PAYROLL.INPUT,DISP=SHR
+//SORTOUT  DD DSN=PROD.PAYROLL.SORTED,DISP=(NEW,CATLG),UNIT=SYSDA
+//SYSIN    DD *
+  SORT FIELDS=(1,9,CH,A)
+/*
+
+The man who wrote this has retired. Walk me through it, I'm ⟦?|24⟧ and have only ever seen Linux
+===
+WARN 1 --- [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool : HikariPool-1 - Thread starvation or clock leap detected (delta=1m47s)
+===
+Hello, since three days I search for this. We have OpenSearch 2.17 for the catalogue of ⟦ORGANIZATION|Harper & Quinn⟧ (tools and screws, 1.3 million docs). Fields are `title` as text and `sku` as keyword. With multi_match and fuzziness AUTO it finds "drlil" -> "drill", very nice. But when somebody types a complete sku like HX-2204-B, comes nothing. Shall I give sku an own analyzer or make a bool/should with two parts? Reindex needs one whole evening so please only good ideas :)
+===
+$ curl -v -X POST https://api.pigeonsms.africa/v3/messages \
+    -H "X-Api-Key: ⟦SECRET|{key}⟧" \
+    -d '{"to":"⟦PHONE|+233 24 555 0172⟧","from":"⟦ORGANIZATION|KOFORIDUA-SHS⟧","text":"Dear parent, ⟦NAME|Esi⟧ was absent today."}'
+> POST /v3/messages HTTP/2
+> Host: api.pigeonsms.africa
+< HTTP/2 422
+< content-type: application/problem+json
+{"title":"Invalid sender","detail":"Sender ID must be 3-11 characters","status":422}
+
+Good afternoon. I am the ICT teacher of ⟦ORGANIZATION|Koforidua Ridge Senior High School⟧ and I am writing a small script for the absent list. The system says the sender is wrong, but the name is registered with them. Kindly explain me in simple steps what to change, and also how I can keep the key out of the script, because the students use the same computers.
+===
+NI number regex ^[A-Z]{2}\d{6}[A-D]$ rejects ⟦NATIONAL_ID|JK 41 88 26 B⟧, people type it with the spaces like on the letter
+===
+SELECT b.ref, b.checked_in_at, p.surname
+FROM   bookings b JOIN passengers p ON p.booking_id = b.id
+WHERE  p.surname = '⟦NAME|O'Dowd⟧' AND b.travel_date = '⟦DATE|2026-12-30⟧';
+
+ORA-01756: quoted string not properly terminated
+
+customer is on the phone RIGHT NOW, how do i write that name
+===
+Draft timeline, incident 2026-041 (all times SGT)
+
+14:02  deploy of catalogue 6.3.0 by ⟦NAME|Jun Wei⟧
+14:05  p99 of /search goes from 180 ms to 11 s
+14:09  first ticket, from ⟦ORGANIZATION|Merlion Office Supplies⟧
+14:11  ⟦NAME|Vikram Sethi⟧ acks the page, thinks it is Redis
+14:26  Redis restarted, no change
+14:31  ⟦NAME|Jun Wei⟧ remembers that 6.3.0 has a new ORDER BY
+14:34  rollback
+14:36  back to normal
+
+Write the part "what went well, what went badly, where we got lucky". Blameless, so roles and not names. Mention that the dashboard was a red herring, and that the rollback took only two minutes because the old image was still cached on all nodes. The review is on ⟦DATE|11 January⟧ and my manager reads it on the train, so keep it short.
+===
+was it ⟦?|Knuth⟧ or ⟦?|Dijkstra⟧ who said premature optimization is the root of all evil? it's for a slide about our cache
+===
+Browser is OK with the site, our own CA is in the Windows store. Python is not OK with it:
+
+requests.exceptions.SSLError: HTTPSConnectionPool(host='ledger.internal', port=443): Max retries exceeded with url: /health (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)')))
+
+verify=False works but security said no.
+===
+mark-sweep vs mark-compact in one paragraph pls, exam is friday and the slides are useless
+===
+One supplier can't get through to us, everybody else can.
+
+[⟦DATE|2026-12-16⟧ 10:12:07] NOTICE[1877]: res_pjsip/pjsip_distributor.c:688 log_failed_request: Request 'INVITE' from '"⟦NAME|MORAG LAIDLAW⟧" <sip:⟦PHONE|01315550126⟧@⟦IP_ADDRESS|88.97.14.60⟧>' failed for '⟦IP_ADDRESS|88.97.14.60⟧:5060' (callid: 7d1e40c3a9) - No matching endpoint found
+[⟦DATE|2026-12-16⟧ 10:12:31]     -- Executing [⟦PHONE|01315550190⟧@from-trunk:1] Answer("PJSIP/trunk-0002b1", "") in new stack
+[⟦DATE|2026-12-16⟧ 10:12:32]     -- Executing [s@ivr-main:3] Dial("PJSIP/trunk-0002b1", "PJSIP/214,20") in new stack
+[⟦DATE|2026-12-16⟧ 10:12:32]     -- Called PJSIP/214
+[⟦DATE|2026-12-16⟧ 10:12:52]     -- Nobody picked up in 20000 ms
+[⟦DATE|2026-12-16⟧ 10:12:52]     -- Executing [s@ivr-main:4] VoiceMail("PJSIP/trunk-0002b1", "214@default,u") in new stack
+[⟦DATE|2026-12-16⟧ 10:12:52] WARNING[20911][C-0000a1f3]: app_voicemail.c:7153 leave_voicemail: No entry in voicemail config file for '214'
+===
+thread 'tokio-runtime-worker' panicked at /home/⟦USER_ID|kzielinska⟧/.cargo/registry/src/index.crates.io-6f17d22bba15001f/rustls-0.23.16/src/crypto/mod.rs:249:14:
+no process-level CryptoProvider available -- call CryptoProvider::install_default() before this point
+
+Started after `cargo update`. I don't use rustls directly, so reqwest or sqlx must drag it in. cargo tree is 900 lines long, what do I grep for?
+===
+authors = ["⟦NAME|Theo Lindqvist⟧ <⟦EMAIL|theo@lindqvist.codes⟧>"]
+
+uv: invalid type: string, expected a table. poetry never minded
+===
+Two puzzles for you. There is a load balancer in front of this nginx that listens on 443. When somebody opens /guide without the slash at the end, they land on https://docs.quillfern.org:8443/guide/, which is closed from outside. And the app behind /api/ receives paths like /api/search although it only knows /search. I'm fairly sure both are one-word fixes, I just don't know which words.
+
+server {
+    listen 8443 ssl;
+    server_name docs.quillfern.org;
+    root /var/www/docs/public;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /404.html;
+    }
+
+    location /api/ {
+        proxy_pass http://⟦?|127.0.0.1⟧:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+===
+⟦?|nginx⟧:x:992:989:Nginx web server:/var/lib/nginx:/sbin/nologin
+⟦USER_ID|wkamau⟧:x:1004:1004:⟦NAME|Wanjiru Kamau⟧,,,:/home/⟦USER_ID|wkamau⟧:/bin/bash
+⟦USER_ID|pfitz⟧:x:1007:1007:⟦NAME|Paul Fitzsimmons⟧,Room 12,⟦PHONE|0118 496 0512⟧,:/home/⟦USER_ID|pfitz⟧:/bin/zsh
+⟦?|gitlab-runner⟧:x:998:995:GitLab Runner:/home/⟦?|gitlab-runner⟧:/bin/bash
+
+awk one-liner for login + real name, humans only (uid 1000 and up)
+===
+pushed ⟦SECRET|{gitkey}⟧ to a public repo and force-pushed it away 2 min later. do i still have to revoke it
+===
+Zod schema for the answer of an identity check provider, as strict as possible. This is a real one, shortened:
+
+{
+  "check_id": "chk_01JD7ZQ4",
+  "outcome": "clear",
+  "applicant": {
+    "given_names": "⟦NAME|Rashida Nasreen⟧",
+    "family_name": "⟦NAME|Begum⟧",
+    "date_of_birth": "⟦BIRTHDATE|1996-06-03⟧",
+    "nationality": "BGD"
+  },
+  "documents": [
+    { "type": "passport", "number": "⟦PASSPORT|A03918274⟧", "expires_on": "⟦DATE|2033-01-15⟧" },
+    { "type": "driving_licence", "number": "⟦DRIVER_LICENSE|BEGUM956036RN9KL⟧", "expires_on": null }
+  ],
+  "address": { "line_1": "⟦ADDRESS|Flat 9, 112 Cable Street⟧", "city": "⟦PLACE|London⟧", "postcode": "⟦ZIPCODE|E1 8HB⟧" }
+}
+
+`type` decides which fields exist, so I was thinking of z.discriminatedUnion, but expires_on may be null for one of the two and passports get more fields later. And dates should come out as Date objects, without the 31st of a month that has only 30 days slipping through.
+===
+HEAD was detached at 5c81e0b. I committed three times there without noticing, then did `git switch main`, and now the three commits are gone from the log. No stash, no branch, terminal already closed. Reflog says
+
+a02f7be HEAD@{0}: checkout: moving from e19d7aa to main
+e19d7aa HEAD@{1}: commit: add export dialog
+5c81e0b HEAD@{4}: checkout: moving from main to v2.1.0
+
+so they still exist somewhere?? Step by step please, I don't want to make it worse
+===
+new job uses Gerrit and nobody explains it. is a patch set the same thing as a commit
+===
+Got this yesterday for my little open source blog engine. Is it serious, is it even real, and how does one answer such a thing politely?
+
+> Subject: Stored XSS in the comment preview of fernpress 2.3.1
+>
+> Hello maintainers,
+> the Markdown preview renders `<img src=x onerror=...>` from comments without sanitising it. A visitor can run script in the session of an administrator. Proof of concept attached. I will publish after 90 days, so on ⟦DATE|20 March 2027⟧, or earlier if a fix is out.
+>
+> ⟦NAME|Zoltán Fekete⟧
+> ⟦URL|https://zfekete-notes.hu⟧ / ⟦USER_ID|@zf_breaks⟧
+
+I have a day job, two kids and no security background at all. The sanitiser is DOMPurify 3.0.6 and I honestly thought it was used everywhere. About 300 sites run this thing, as far as I know.
+===
+⟦NAME|Dele⟧  09:41
+morning, can anyone get into staging? mine says too many connections
+
+⟦NAME|Esther Kimani⟧  09:43
+works here. take the read replica, user is ⟦?|reporting⟧, pw ⟦SECRET|Nandi-Hills-88⟧
+
+⟦NAME|Dele⟧  09:44
+pls don't paste those in the channel 😅
+
+⟦NAME|Esther Kimani⟧  09:45
+it's staging. also max_connections is 100 and ⟦NAME|Ravi⟧'s notebook has 61 of them, idle in transaction
+
+⟦NAME|Ravi⟧  09:52
+oh no. how do i kill them without restarting jupyter
+
+---
+I am ⟦NAME|Ravi⟧. So: how do I kill them, how do I keep this from happening again (SQLAlchemy 2, plain create_engine), and what do I write in the channel to make up for it, ideally with a joke in it
+===
+   412  ⟦NAME|Jose Mari Villanueva⟧
+   388  ⟦NAME|Maximilian Brandt⟧
+     3  ⟦?|dependabot[bot]⟧
+
+bus factor of two. need a nice way to tell the CTO
+===
+Partition 2 is stuck, but the consumer is alive and sends heartbeats. Poison message?
+
+GROUP      TOPIC     PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG
+shipping   orders    0          1180233         1180240         7
+shipping   orders    1          1179954         1179961         7
+shipping   orders    2          902117          1180377         278260
+
+I want to look at offset 902117 without moving the group.
+===
+[⟦DATE|2026-12-01⟧ 09:17:55] production.ERROR: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`clubhub`.`bookings`, CONSTRAINT `bookings_court_id_foreign` FOREIGN KEY (`court_id`) REFERENCES `courts` (`id`)) (Connection: mysql, SQL: insert into `bookings` (`court_id`, `guest_name`, `guest_phone`, `starts_at`) values (0, ⟦NAME|Zubair Latif⟧, ⟦PHONE|0300 5550147⟧, ⟦DATE|2026-12-04⟧ 18:00:00)) {"userId":⟦GENERIC_ID|6120⟧,"exception":"[object] (Illuminate\\Database\\QueryException(code: 23000) at /home/⟦?|forge⟧/clubhub.pk/vendor/laravel/framework/src/Illuminate/Database/Connection.php:825)
+[stacktrace]
+#0 /home/⟦?|forge⟧/clubhub.pk/vendor/laravel/framework/src/Illuminate/Database/Connection.php(779): Illuminate\\Database\\Connection->runQueryCallback()
+#1 /home/⟦?|forge⟧/clubhub.pk/app/Http/Controllers/BookingController.php(64): Illuminate\\Database\\Eloquent\\Model->save()
+===
+S3 bucket that only CloudFront may read, with "Block all public access" left on. Bucket is called assets-web, write the policy
+===
+{"unit":"VAN-12","vin":"⟦VEHICLE_NUMBER|1FTBW3XM7KKA48213⟧","plate":"⟦VEHICLE_NUMBER|CKTN 482⟧","driver":"⟦NAME|Keisha Broadnax⟧","odo_km":148211,"lat":null,"lon":null,"fault_codes":["P0401","P2002"],"seen":"⟦DATE|2026-12-19⟧T05:50:02Z"}
+
+lat and lon are null whenever the van stands in the depot, my Go struct makes 0 out of that and the van ends up in the sea next to ⟦PLACE|Africa⟧ 😅 pointer to float64, sql.NullFloat64, or something nicer?
+===
+# ADR 0017: Keep sessions in Postgres
+
+Status: proposed
+Deciders: ⟦NAME|Marisol Echeverría⟧, ⟦NAME|Tariq Mehmood⟧, ⟦NAME|Will Tanner⟧
+Date: ⟦DATE|7 December 2026⟧
+
+## Context
+Sessions live in Redis today. Redis has been down twice since ⟦DATE|September⟧, and each time every user was logged out. We don't use it for anything else.
+
+## Decision
+Sessions move to a table `sessions` with an index on `expires_at`, and a job deletes old rows every hour.
+
+## Consequences
+- one service less to run and to pay for
+- about 900 extra writes per minute on the main database
+- a slow database now also means slow logins
+
+Be the devil's advocate. What will ⟦NAME|Will⟧ ask in the review that this page doesn't answer? He ran the database team at a betting company before he joined us, and he hates anything that writes a lot.
+===
+Retry in 60s: SMTPRecipientsRefused({'⟦EMAIL|gogo.thandeka@webmial.co.za⟧': (550, b'5.1.1 user unknown')})   4,118 times since monday lol
+===
+const buyer = { name: '⟦?|Jane Doe⟧', email: '⟦?|jane@example.com⟧', card: '⟦?|4242 4242 4242 4242⟧', exp: '⟦?|12/34⟧', cvc: '⟦?|123⟧' }
+
+it('declines an expired card', async () => {
+  const res = await pay({ ...buyer, exp: '⟦?|01/20⟧' })
+  expect(res.status).toBe('declined')
+})
+
+Green on my machine, in CI it's "received: approved". Does the sandbox just ignore the date for the test card?
+===
+  1) [webkit] › tests/cart.spec.ts:31:5 › shows the discount after login
+
+    Error: Timed out 5000ms waiting for expect(locator).toHaveText(expected)
+
+    Locator: getByTestId('total')
+    Expected string: "€ 45.00"
+    Received string: "€ 50.00"
+    Call log:
+      - expect.toHaveText with timeout 5000ms
+      - waiting for getByTestId('total')
+        9 × locator resolved to <span data-testid="total">€ 50.00</span>
+
+  1 flaky
+    [webkit] › tests/cart.spec.ts:31:5 › shows the discount after login
+  148 passed (3.2m)
+
+One run in eight ends like this, and only in WebKit. The discount arrives over a websocket that we open right after login, so my guess is that the message is sometimes sent before anybody listens. A longer timeout would not help with that, would it? I'd like to prove it before I touch anything. What would you log, and on which side?
+===
+<footer>
+  <p>⟦ORGANIZATION|Ashdown Plumbing⟧, ⟦ADDRESS|418 Larkspur Ave, Boise, ID 83702⟧</p>
+  <a href="tel:⟦PHONE|+12085550164⟧">⟦PHONE|(208) 555-0164⟧</a>
+  <a href="mailto:⟦EMAIL|jobs@ashdownplumbing.co⟧">Email us</a>
+</footer>
+
+on my iphone the number is blue and underlined even tho i set color:#fff on the footer. why does css hate me
+===
+standup: ⟦NAME|Jasper⟧ upgrading Jenkins, ⟦NAME|Rich⟧ repairing Cassandra, ⟦NAME|Mark⟧ out sick. mark PL-881 as done.   <- write that like an adult
+===
+Two rows for the same sku must never overlap in here:
+
+CREATE TABLE prices (sku text, valid_from date, valid_to date, amount numeric(10,2));
+
+I could check that in the app, but two people edit prices at the same time and it has already gone wrong twice, the last time on ⟦DATE|Nov 30⟧. An exclusion constraint came up in my search. Does that need gist, and what happens to the rows that overlap already? Postgres 15, about 40k rows
+===
+Home VPN, runs on a pi in the wardrobe:
+
+[Interface]
+Address = ⟦IP_ADDRESS|10.66.0.1⟧/24
+ListenPort = 51820
+PrivateKey = ⟦SECRET|gN8vQ2fKx0rT5uZyWc7LmE1oPj4hBsA9dXiR6tVwY3k=⟧
+
+[Peer]
+# ⟦NAME|Rosalind⟧'s laptop
+PublicKey = ⟦?|hT4mJ9qLc2XvB7nZs0KdF6yRwE3uPa8GiO5tVx1Qj0c=⟧
+AllowedIPs = ⟦IP_ADDRESS|10.66.0.2⟧/32
+
+[Peer]
+# phone dad
+PublicKey = ⟦?|Zr7uW1bYk5NfC9eHx3QoT8sLm6VdJ0gPaI2iKt4Ev1w=⟧
+AllowedIPs = ⟦IP_ADDRESS|10.66.0.2⟧/32
+
+Since I added dad's phone, the laptop still gets a handshake but not a single page loads, while his phone is fine. He lives in ⟦PLACE|Timaru⟧, I'm in ⟦PLACE|Dunedin⟧. I'd swear the laptop worked until I copied the block for the second device. What did I copy that I shouldn't have?
+===
+grace period in k8s, does it start counting before or after the preStop hook?
+===
+#include <WiFi.h>
+const char* ssid = "BrightBox-5FQ2";
+const char* pass = "⟦SECRET|kettle-otter-92⟧";
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, pass);
+  while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print("."); }
+}
+
+prints dots forever 😩 my phone connects fine with the same password. esp32-c3, router does 2.4 and 5 ghz under one name
+===
+This macro came with the job. I run the warehouse and I'm no programmer, but I can follow it more or less.
+
+Sub MakePacklist()
+    Dim r As Long, ws As Worksheet
+    Set ws = Sheets("Orders")
+    For r = 2 To ws.Cells(Rows.Count, 1).End(xlUp).Row
+        If ws.Cells(r, 5).Value = "open" Then
+            ws.Rows(r).Copy Sheets("Pack").Rows(Sheets("Pack").Cells(Rows.Count, 1).End(xlUp).Row + 1)
+        End If
+    Next r
+    MsgBox "done"
+End Sub
+
+On a normal day with 200 orders it does what it should. On ⟦DATE|27 November⟧, our busiest day so far, we had 9,000, and it took 25 minutes with the screen flickering the whole time. Could you make it fast and explain the change in words that I can repeat to my boss? Also, if somebody is impatient and clicks twice, everything is on the pack list double. A simple guard against that would be lovely.
+===
+Outlook shows this one hour late, Google Calendar gets it right. I build the file myself in PHP.
+
+BEGIN:VEVENT
+UID:8841-retro@calport
+DTSTART;TZID=⟦?|Africa/Lagos⟧:⟦DATE|20261217⟧T150000
+SUMMARY:Retro sprint 31
+ORGANIZER;CN=⟦NAME|Ngozi Umeh⟧:mailto:⟦EMAIL|ngozi.umeh@kudiflow.ng⟧
+ATTENDEE;CN=⟦NAME|Babatunde Alade⟧;PARTSTAT=ACCEPTED:mailto:⟦EMAIL|b.alade@kudiflow.ng⟧
+END:VEVENT
+
+Could be the missing VTIMEZONE block, but then Google should fail too, no?
+===
+`country: NO` becomes false in my yaml. what on earth
