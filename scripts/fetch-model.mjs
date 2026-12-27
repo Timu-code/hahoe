@@ -29,6 +29,12 @@ const MODELS = [
   // When they change, keep the old ones here with their folder: extensions installed before still ask for them.
   ...JSON.parse(readFileSync(new URL('../packages/files/src/ocr-files.json', import.meta.url), 'utf8')).map((m) => ({ ...m, folder: `${m.id}/${m.revision}` })),
 ];
+// Reads English, only in a build that finds it. Installed extensions ask the demo site for it as well, so a newer one comes
+// beside it, not in its place. Its folder is named in packages/en/src/model-files.ts.
+if (process.env.HAHOE_ENGLISH === '1') {
+  const m = JSON.parse(readFileSync(new URL('../packages/en/src/model-files.json', import.meta.url), 'utf8'));
+  MODELS.push({ ...m, folder: `${m.id}-${m.revision.slice(0, 7)}` });
+}
 const REPO = 'Timu-code/hahoe';
 /**
  * The release of this repository with an unmodified copy of the files (Apache-2.0), used when Hugging Face fails, so
