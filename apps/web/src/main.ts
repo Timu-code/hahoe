@@ -1288,7 +1288,10 @@ function keptAsIs(file: MaskedFile): string {
 async function saveMaskedFile() {
   if (!opened || scanning || saving || scanned !== opened.text) return;
   const text = scanned;
-  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes });
+  const chosen = spans.filter((s) => isOn(text, s));
+  const partial = new Set(partialTypes);
+  const inText = (session: MaskSession) => mask(text, chosen, session, { partial }).spans;
+  const masked = inText(pending);
   const begun = starts;
   const file = opened;
   const { pages } = file;
@@ -1302,14 +1305,16 @@ async function saveMaskedFile() {
     }
     const title = nameText(file.name);
     const found = (await findSpans(title)).filter((s) => isOn(title, s));
-    const inName = () => maskName(file.name, mask(title, found, pending, { partial: partialTypes }).spans);
-    const name = inName();
+    const inName = (session: MaskSession) => maskName(file.name, mask(title, found, session, { partial }).spans);
+    const name = inName(pending);
     const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
     if (begun !== starts) return;
-    // The placeholders at hand are those of the new text by now, and the mapping would miss this file's
-    if (opened !== file || els.source.value !== file.text) return noteFile(PAGE.savedOver, true);
-    // The placeholders at hand may have been made anew meanwhile, without those of the name
-    inName();
+    // The placeholders at hand are those of the new text or the new settings by now. The file's go into the
+    // mapping with them, unless one stands for something else there.
+    const session = pending.clone();
+    const same = inText(session).every((s, i) => s.tag === masked[i]!.tag) && inName(session) === name;
+    if (opened !== file || els.source.value !== file.text || !same) return noteFile(PAGE.savedOver, true);
+    pending = session;
     commitSession();
     saveFile(copy);
     const kept = keptAsIs(copy);

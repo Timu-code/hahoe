@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { lockMapping, MaskSession } from '@hahoe/core';
 import { textFromFile } from '@hahoe/files';
@@ -996,6 +996,41 @@ test('saves the opened file masked, and puts its placeholders in the mapping', a
   await page.click('#show-masked');
   await expect(save).toBeHidden();
   await expect(note).toBeHidden();
+});
+
+test('puts the placeholders of a saved file in the mapping, whatever was changed during the save', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const open = async () => {
+    const docx = makeDocx(wordParagraph('대표 02-345-6789, 담당 010-1234-5678'));
+    await page.locator('#file-input').setInputFiles({ name: '연락처.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(docx) });
+    await expect(page.locator('#preview')).toHaveText('대표 [전화1], 담당 [전화2]');
+  };
+  const phones = page.locator('#types').getByLabel('전화', { exact: true });
+  /** Saves, and clicks this before the file is ready */
+  const saveThen = (target: Locator) =>
+    target.evaluate((el: HTMLElement) => {
+      document.querySelector<HTMLElement>('#save-masked')!.click();
+      el.click();
+    });
+
+  // The placeholders stay the same without this kind, so the file is saved and an answer about it can be restored
+  await open();
+  const download = page.waitForEvent('download');
+  await saveThen(phones);
+  await download;
+  await expect(page.locator('#preview')).toHaveText('대표 02-345-6789, 담당 010-1234-5678');
+  await restoreText(page, '[전화2]로 연락하세요');
+  await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하세요');
+
+  // With the first number shown, the second one takes its placeholder, and the file would come back wrong
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await phones.evaluate((el: HTMLElement) => el.click());
+  await open();
+  await saveThen(page.locator('#preview mark').first());
+  await expect(page.locator('#file-note')).toHaveText(/앞 파일은 저장하지 않았습니다/);
+  await expect(page.locator('#preview')).toHaveText('대표 02-345-6789, 담당 [전화1]');
 });
 
 test('saves a file the AI made with its placeholders back, and says what it cannot restore', async ({ page }) => {
