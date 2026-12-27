@@ -173,7 +173,7 @@ export const PAGE = {
   checkAndSave: '확인하고 저장',
   saveFile: '파일로 저장',
   maskedPage: (page: number) => `가린 모습 ${page}쪽`,
-  savedOver: '저장하는 사이에 글이 바뀌어 앞 파일은 저장하지 않았습니다.',
+  savedOver: '저장하는 사이에 글이나 가릴 것이 바뀌어 앞 파일은 저장하지 않았습니다.',
   fileKept: (what: string) => `가린 파일을 저장했습니다. ${what}는 그대로 들어 있어 그 안의 개인정보는 가리지 못했습니다. 보내기 전에 확인하세요.`,
   fileSavedForApp: '가린 파일을 저장했습니다. AI 앱에 이\u00a0파일을 올리세요.',
   fileSavedForChat: '가린 파일을 저장했습니다. AI 채팅에 이\u00a0파일을 올리세요.',

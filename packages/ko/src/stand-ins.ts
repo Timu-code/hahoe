@@ -179,7 +179,8 @@ export function standInsFor(text: string, given: readonly StandIn[]): StandInGiv
  * An answer copied as Markdown can have a backslash before a mark: mail1\@example.com
  */
 const PHONE = /(?<![\d+])(?:\+?82\\?[-.\s]?)?(?:\(0?10\)|(?:0|\(0\))?10)\\?[-.\s]?0000\\?[-.\s]?(\d{4})(?!\d)/gu;
-const EMAIL = /(?<![\w.+-])mail\d+\\?@example\\?\.com(?![\w-]|\.\w)/giu;
+/** Not \w around it: in a file name it can stand between underscores */
+const EMAIL = /(?<![a-z\d.+-])mail\d+\\?@example\\?\.com(?![a-z\d-]|\.\w)/giu;
 
 /** Each way to write a stand-in, with what it stands for. null once two values share it. */
 class Forms extends Map<string, string | null> {

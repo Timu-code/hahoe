@@ -72,6 +72,7 @@ describe('stand-ins', () => {
       expect(restore(`전화 ${form}.`, s).text, form).toBe('전화 010-1234-5678.');
     }
     expect(restore('<MAIL1@Example.com>', s).text).toBe('<hong@naver.com>');
+    expect(restore('안내_mail1@example.com_2부.txt', s).text).toBe('안내_hong@naver.com_2부.txt');
     // ChatGPT's copy button writes Markdown
     expect(restore(String.raw`이메일(mail1\@example.com), 010\-0000\-${last}`, s).text).toBe('이메일(hong@naver.com), 010-1234-5678');
     // A bracket around the whole number is not part of it
