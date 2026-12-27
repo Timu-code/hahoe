@@ -6,16 +6,21 @@
   "type": "module",
   "license": "MIT",
   "exports": {
+    "./detectors": "./src/detectors.ts",
     "./files": "./src/files.ts",
     "./language": "./src/language.ts",
     "./list.css": "./src/list.css",
     "./marks": "./src/marks.ts",
+    "./model-worker": "./src/model-worker.ts",
+    "./models": "./src/models.ts",
     "./motion": "./src/motion.ts",
     "./motion.css": "./src/motion.css",
+    "./site-files": "./src/site-files.ts",
     "./tokens.css": "./src/tokens.css"
   },
   "dependencies": {
     "@hahoe/core": "*",
+    "@hahoe/en": "*",
     "@hahoe/files": "*",
     "@hahoe/ko": "*",
     "@hahoe/texts": "*"
