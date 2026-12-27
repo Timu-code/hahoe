@@ -171,10 +171,10 @@ jobs:
         run: npx playwright install --with-deps --no-shell firefox chromium
       - name: End-to-end test (Chrome, Firefox, Android, extension)
         if: runner.os == 'Linux'
-        run: npx playwright test e2e/english.spec.ts e2e/extension/english.spec.ts --project=chrome --project=firefox --project=android --project=extension
+        run: npx playwright test e2e/english.spec.ts e2e/extension/english.spec.ts --project=chrome --project=firefox --project=android --project=extension --trace=retain-on-failure
       - name: End-to-end test (window of the Windows program)
         if: runner.os == 'Linux'
-        run: npx playwright test e2e/desktop-english.spec.ts --project=chrome
+        run: npx playwright test e2e/desktop-english.spec.ts --project=chrome --trace=retain-on-failure
         env:
           E2E_DIST: dist-program
       - name: Install WebKit for the end-to-end tests
@@ -182,10 +182,10 @@ jobs:
         run: npx playwright install webkit
       - name: End-to-end test (WebKit, iPhone)
         if: runner.os == 'macOS'
-        run: npx playwright test e2e/english.spec.ts --project=webkit --project=iphone
-      - name: Keep the trace of a browser test that failed twice
-        # `npx playwright show-trace trace.zip` shows each step and the page at that moment
-        if: failure()
+        run: npx playwright test e2e/english.spec.ts --project=webkit --project=iphone --trace=retain-on-failure
+      - name: Keep the trace of a browser test that failed
+        # These tests are few, so every try is recorded. One that fails now and then shows why.
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: traces-${{ github.job }}-${{ matrix.os }}
