@@ -237,6 +237,16 @@ const NOTICE_WIDTH: f64 = 356.0;
 /// Around the notice, for its shadow: the window itself cannot be seen (the padding in notice.html)
 const ROOM: f64 = 16.0;
 
+/// How long a note stays, if no other takes its place. The page always says what came of its work, which takes as long as
+/// a model takes to download the first time.
+fn stays(kind: &str) -> Duration {
+    Duration::from_secs(match kind {
+        "busy" => 120,
+        "warn" | "fail" => 6,
+        _ => 3,
+    })
+}
+
 /// Shows a note without taking the focus. A press on it opens the window.
 #[tauri::command(async)]
 fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
@@ -260,15 +270,23 @@ fn notice(app: AppHandle, jobs: State<Jobs>, note: Note) -> Result<(), String> {
     window.show().map_err(|e| e.to_string())?;
     // It springs up once it can be seen; one that takes the place of another only changes its words
     window.eval("document.body.dataset.in = ''").map_err(|e| e.to_string())?;
-    thread::sleep(Duration::from_millis(if matches!(note.kind.as_str(), "warn" | "fail") { 6000 } else { 3000 }));
-    if jobs.notices.load(Ordering::SeqCst) == n {
-        window.eval("delete document.body.dataset.in").map_err(|e| e.to_string())?;
-        // As long as it takes to go down (notice.html), unless a newer one brings it up again
-        thread::sleep(Duration::from_millis(250));
-    }
-    if jobs.notices.load(Ordering::SeqCst) == n {
-        let _ = window.hide();
-    }
+    // On a thread of its own: the commands share as many threads as there are processors, and the paste must not wait for this
+    thread::spawn(move || {
+        let jobs = app.state::<Jobs>();
+        let newest = || jobs.notices.load(Ordering::SeqCst) == n;
+        let until = Instant::now() + stays(&note.kind);
+        while newest() && Instant::now() < until {
+            thread::sleep(Duration::from_millis(50));
+        }
+        if newest() {
+            let _ = window.eval("delete document.body.dataset.in");
+            // As long as it takes to go down (notice.html), unless a newer one brings it up again
+            thread::sleep(Duration::from_millis(250));
+        }
+        if newest() {
+            let _ = window.hide();
+        }
+    });
     Ok(())
 }
 
