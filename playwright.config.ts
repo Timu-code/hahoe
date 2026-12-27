@@ -24,6 +24,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}/`,
     headless: true,
+    // Every step of the second try and what the page showed. CI keeps the file when that fails too.
+    trace: 'on-first-retry',
   },
   projects: [
     { name: 'chrome', testIgnore: 'extension/**', use: { browserName: 'chromium', channel: 'chrome' } },

@@ -105,6 +105,15 @@ jobs:
       - name: End-to-end test (WebKit, iPhone)
         if: runner.os == 'macOS'
         run: npx playwright test --project=webkit --project=iphone
+      - name: Keep the trace of a browser test that failed twice
+        # `npx playwright show-trace trace.zip` shows each step and the page at that moment
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traces-${{ github.job }}-${{ matrix.os }}
+          path: test-results/**/trace.zip
+          if-no-files-found: ignore
+          retention-days: 7
 
   english:
     # The build that reads English texts too. It is not released yet (OFFERED in packages/texts/src/language.ts),
@@ -174,3 +183,12 @@ jobs:
       - name: End-to-end test (WebKit, iPhone)
         if: runner.os == 'macOS'
         run: npx playwright test e2e/english.spec.ts --project=webkit --project=iphone
+      - name: Keep the trace of a browser test that failed twice
+        # `npx playwright show-trace trace.zip` shows each step and the page at that moment
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traces-${{ github.job }}-${{ matrix.os }}
+          path: test-results/**/trace.zip
+          if-no-files-found: ignore
+          retention-days: 7
