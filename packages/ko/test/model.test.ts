@@ -31,6 +31,13 @@ describe.skipIf(!hasModel)('NER model (real run)', () => {
     expect(got).toContainEqual(['PHONE', '010-9876-5432']);
   });
 
+  it('reads what stands behind more marks than the model takes at once', async () => {
+    const detector = await createModelDetector({ maxChars: 600 });
+    const text = `${`${'='.repeat(75)}\n`.repeat(7)}담당은 이서연 매니저입니다.`;
+    const spans = await detector.detect(text);
+    expect(spans.map((s) => [s.type, text.slice(s.start, s.end)])).toContainEqual(['NAME', '이서연']);
+  });
+
   it('gives the same spans when chunks come from the cache', async () => {
     const detector = await createModelDetector({ maxChars: 60 });
     const head = '오늘 회의에서는 다음 분기 일정과 예산을 함께 검토했습니다.\n담당은 이서연 매니저입니다.\n';
