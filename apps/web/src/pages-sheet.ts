@@ -47,14 +47,16 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
     before.disabled = page === 0;
     after.disabled = page === pages.count - 1;
     byId('page-count').textContent = `${page + 1} / ${pages.count}`;
-    undo.hidden = !painted.some((b) => b.page === page);
     const next = await pages.paint(page, spans, painted);
     if (mine !== drawing || signal.aborted) return;
     next.setAttribute('role', 'img');
     next.setAttribute('aria-label', PAGE.maskedPage(page + 1));
     next.dataset.page = String(page);
+    // A box put down on the page before goes with it
+    drop();
     view.replaceChildren(next);
     canvas = next;
+    undo.hidden = !painted.some((b) => b.page === page);
   };
   const turn = (by: number) => {
     page += by;
@@ -69,7 +71,9 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
     listen(before, 'click', () => turn(-1));
     listen(after, 'click', () => turn(1));
     listen(undo, 'click', () => {
-      painted.splice(painted.findLastIndex((b) => b.page === page), 1);
+      const last = painted.findLastIndex((b) => b.page === Number(canvas?.dataset.page));
+      if (last < 0) return;
+      painted.splice(last, 1);
       void draw();
     });
     listen(save, 'click', () => {

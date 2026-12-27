@@ -1455,6 +1455,28 @@ test('paints on the page that shows, also when the next one is on its way', asyn
   await page.click('#page-before');
   await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
   await expect(undo).toBeVisible();
+  // A box put down then is gone with its page, and is not painted on the next one
+  await page.locator('#page-view').evaluate((view) => {
+    document.querySelector<HTMLElement>('#page-after')!.click();
+    view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+  });
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 2쪽');
+  await page.locator('#page-view').press('Enter');
+  await expect(page.locator('.page-mark')).toBeVisible();
+  await page.locator('#page-view').press('Enter');
+  await expect(undo).toBeVisible();
+  // Taken back on the page that shows as well, and only there
+  await page.click('#page-before');
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('#page-after')!.click();
+    for (let i = 0; i < 2; i++) document.querySelector<HTMLElement>('#page-undo')!.click();
+  });
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 2쪽');
+  await expect(undo).toBeVisible();
+  await page.click('#page-before');
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
+  await expect(undo).toBeHidden();
 });
 
 test('says what a picture had in it, also when its progress arrives after the text', async ({ page }) => {
