@@ -14,17 +14,33 @@ const openWithRules = async (page: Page) => {
 const speaks = (page: Page, language: 'ko' | 'en') => expect(page.locator('html')).toHaveAttribute('lang', language);
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
+/**
+ * Chooses in a list that opens the page again. The choice comes a moment after this step has answered: Playwright
+ * repeats a step whose page went away before that, and on the next page the settings with their list are closed.
+ */
+const chooseAndReopen = async (page: Page, list: string, choice: string) => {
+  await expect(page.locator(list)).toBeVisible();
+  const opened = page.waitForEvent('load');
+  await page.locator(list).evaluate((select: HTMLSelectElement, choice) => {
+    setTimeout(() => {
+      select.value = choice;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }, choice);
+  await opened;
+};
+
 test('turns to the other language from the header at once, while only the example is there', async ({ page }) => {
   await openWithRules(page);
   await speaks(page, 'ko');
   await expect(page.locator('#preview')).toContainText('[전화1]');
-  await page.selectOption('#page-language', 'en');
+  await chooseAndReopen(page, '#page-language', 'en');
   await speaks(page, 'en');
   await expect(page.locator('#preview')).toContainText('[PHONE1]');
   // Whoever writes in another language has to know that it is not looked at
   await expect(page.locator('.lede')).toContainText('English and Korean text');
   expect(await fits(page)).toBe(true);
-  await page.selectOption('#page-language', 'ko');
+  await chooseAndReopen(page, '#page-language', 'ko');
   await speaks(page, 'ko');
   expect(await fits(page)).toBe(true);
 });
@@ -48,10 +64,10 @@ test('asks in the language asked for before it clears a text', async ({ page }) 
 test('follows the browser again once the settings are back to the default', async ({ page }) => {
   await openWithRules(page);
   await page.click('#open-settings');
-  await page.selectOption('#language', 'en');
+  await chooseAndReopen(page, '#language', 'en');
   await speaks(page, 'en');
   await page.click('#open-settings');
-  await page.selectOption('#language', '');
+  await chooseAndReopen(page, '#language', '');
   await speaks(page, 'ko');
 });
 
