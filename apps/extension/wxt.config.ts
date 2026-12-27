@@ -9,6 +9,18 @@ import { SITES } from './src/lib/sites';
 /** English screens, and finding in English texts, are not offered yet (packages/texts/src/language.ts) */
 const ENGLISH = process.env.HAHOE_ENGLISH === '1';
 
+/** What the browser and the Web Store say about the extension (132 characters at most), and the title of its icon, by the language of the browser */
+const LOCALES = {
+  en: { description: 'Masks personal data in English and Korean text and files you send to AI chats, and puts it back in answers. All in your browser.', open: 'Open Hahoe' },
+  ko: { description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.', open: 'Hahoe 열기' },
+};
+/** As Chrome looks them up. The manifest has the Korean ones itself as long as there is no English. */
+const localeFiles = () =>
+  Object.entries(LOCALES).map(([language, texts]) => ({
+    relativeDest: `_locales/${language}/messages.json`,
+    contents: JSON.stringify(Object.fromEntries(Object.entries(texts).map(([name, message]) => [name, { message }]))),
+  }));
+
 /**
  * The NER model, PDF.js's files and the WASM runtime fetched by `npm run fetch-model`, and the script that picks the
  * theme before the first paint, shared with the web page.
@@ -60,8 +72,9 @@ export default defineConfig({
   imports: false,
   manifest: {
     name: 'Hahoe',
-    description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.',
-    action: { default_title: 'Hahoe 열기' },
+    ...(ENGLISH && { default_locale: 'en' }),
+    description: ENGLISH ? '__MSG_description__' : LOCALES.ko.description,
+    action: { default_title: ENGLISH ? '__MSG_open__' : LOCALES.ko.open },
     // Promise.withResolvers, which PDF.js needs, came in Chrome 119
     // (runtime.getContexts, which finds the offscreen document, in 116, the side panel in 114)
     minimum_chrome_version: '119',
@@ -83,7 +96,7 @@ export default defineConfig({
   zip: { artifactTemplate: 'hahoe-{{version}}-chrome.zip' },
   hooks: {
     'build:publicAssets': (_wxt, files) => {
-      files.push(...sharedFiles());
+      files.push(...sharedFiles(), ...(ENGLISH ? localeFiles() : []));
     },
   },
   vite: () => ({
