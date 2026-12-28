@@ -114,33 +114,33 @@ interface DrawnTalk {
 export const PAGE = {
   languageLater: '이 페이지를 다음에 열 때 바뀝니다. 지금 바꾸면 적은 글이 지워지고, 저장하지 않은 대응표도 사라집니다.',
   languageNotKept: '브라우저가 저장을 막아 언어를 바꾸지 못했습니다.',
-  example: `김철수 고객님(010-1234-5678)께 보낼 환불 안내 메일을 써 줘.
-환불 금액은 국민은행 123456-78-901234 계좌로 어제 입금했어.
-고객지원팀 이서연 이름으로 보낼 거야.`,
-  /** The values in it that the answer below needs: the customer, the account, the sender */
+  example: `아래 회의 메모를 할 일 목록으로 정리해 줘.
+김철수가 금요일까지 견적서를 보내기로 함. 거래처 연락처는 010-1234-5678.
+계약금은 국민은행 123456-78-901234로 받고, 입금 확인은 이서연이 맡음.`,
+  /** The values in it that the answer below needs: who sends, the account, who checks it */
   exampleValues: ['김철수', '123456-78-901234', '이서연'],
-  exampleAnswer: (customer: string, account: string, sender: string) =>
-    `${customer} 고객님, 안녕하세요.\n요청하신 환불 금액을 ${account} 계좌로 입금해 드렸습니다.\n궁금한 점이 있으시면 고객지원팀 ${sender}가 도와드리겠습니다.`,
+  exampleAnswer: (sender: string, account: string, checker: string) =>
+    `할 일을 정리했습니다.\n1. ${sender}이 금요일까지 거래처에 견적서를 보냅니다.\n2. ${checker}가 ${account} 계좌에 계약금이 들어왔는지 확인합니다.`,
   /** The conversations that are only drawn (places.ts): the text, all that is personal in it, and an answer with the placeholders of those in their order */
   onChrome: {
     text: `최유나 지원자에게 보낼 면접 안내 메일을 써 줘.
 면접은 3월 12일 오후 2시이고, 지원자 이메일은 yuna@example.com이야.
-문의는 인사팀 정민준(010-1234-5678)이 받아.`,
+문의는 인사팀 정민준 매니저(010-1234-5678)가 받아.`,
     values: [['최유나', 'NAME'], ['yuna@example.com', 'EMAIL'], ['정민준', 'NAME'], ['010-1234-5678', 'PHONE']],
     answer: ([applicant, , contact, phone]) =>
-      `${applicant} 님, 안녕하세요.\n면접은 3월 12일 오후 2시에 진행합니다. 당일에는 인사팀 ${contact}가 안내해 드립니다.\n궁금한 점은 ${phone}로 연락해 주세요.`,
+      `${applicant} 님, 안녕하세요.\n면접은 3월 12일 오후 2시에 진행합니다.\n궁금한 점은 인사팀 ${contact} 매니저(${phone})에게 문의해 주세요.`,
   } as DrawnTalk,
   onWindows: {
     text: `박서윤 님께 보낼 방문 안내 카톡을 써 줘.
 내일 오후 2시에 한지우 기사가 갈 거고, 주소는 서울 마포구 독막로 999야.
-고객 연락처는 010-1234-5678이야.`,
+도착하기 전에 010-1234-5678로 전화한다는 말도 넣어 줘.`,
     values: [['박서윤', 'NAME'], ['한지우', 'NAME'], ['서울 마포구 독막로 999', 'ADDRESS'], ['010-1234-5678', 'PHONE']],
     answer: ([customer, visitor, address, phone]) =>
       `${customer} 님, 안녕하세요.\n내일 오후 2시에 ${visitor} 기사가 ${address}로 방문합니다.\n도착하기 전에 ${phone}로 전화드리겠습니다.`,
   } as DrawnTalk,
   /** Names to put back into one answer: the particles after them change */
   names: ['김철수', '이서연', '정민준', '최유나'],
-  namesAnswer: '발표는 [이름1]이 맡고, 자료는 [이름1]과 함께 만듭니다.',
+  namesAnswer: '발표는 [이름1]이 맡고, 자료는 [이름1]과 디자인팀이 함께 만듭니다.',
   thisPc: '이\u00a0PC',
   thisDevice: '이\u00a0기기',
 

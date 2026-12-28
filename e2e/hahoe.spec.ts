@@ -51,12 +51,12 @@ test('plays the example on the first visit only, masked as the model masks it', 
   const context = await browser.newContext({ baseURL });
   const page = await context.newPage();
   await page.goto('/');
-  const masked = '[이름1] 고객님([전화1])께 보낼 환불 안내 메일을 써 줘. 환불 금액은 국민은행 [계좌번호1] 계좌로 어제 입금했어. 고객지원팀 [이름2] 이름으로 보낼 거야.';
+  const masked = '아래 회의 메모를 할 일 목록으로 정리해 줘. [이름1]가 금요일까지 견적서를 보내기로 함. 거래처 연락처는 [전화1]. 계약금은 국민은행 [계좌번호1]로 받고, 입금 확인은 [이름2]이 맡음.';
   await expect(page.locator('#preview')).toHaveText(masked);
   await expect(page.locator('#shelf li')).toHaveCount(4);
 
   // An answer to it comes in by itself, restored with fitting particles
-  await expect(page.locator('#restored')).toContainText('123456-78-901234 계좌로 입금해 드렸습니다. 궁금한 점이 있으시면 고객지원팀 이서연이 도와드리겠습니다.');
+  await expect(page.locator('#restored')).toContainText('김철수가 금요일까지 거래처에 견적서를 보냅니다. 2. 이서연이 123456-78-901234 계좌에');
   await expect(page.locator('#restored-count')).toHaveText('3곳을 되돌렸습니다');
 
   await page.reload();
@@ -66,7 +66,7 @@ test('plays the example on the first visit only, masked as the model masks it', 
   await waitUntilReady(page);
   await page.click('#example');
   await expect(page.locator('#preview')).toHaveText(masked);
-  await expect(page.locator('#restored')).toContainText('이서연이 도와');
+  await expect(page.locator('#restored')).toContainText('이서연이 123456');
   // The example is only there to look at: a text of one's own starts from an empty box, and its answer goes too
   await page.click('#clear-source');
   for (const box of ['#source', '#answer']) await expect(page.locator(box)).toHaveValue('');
