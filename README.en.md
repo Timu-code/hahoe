@@ -7,7 +7,7 @@
 
 **Masks the names, phone numbers and other personal data in Korean text you send to an AI,<br>and puts the real ones back in the answer. All on your own device.**
 
-**[Try the demo without installing](https://timu-code.github.io/hahoe/)** · [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [Windows program](#windows-program) · [User guide](docs/en/usage.md) · [한국어](README.md)
+**[Try the demo without installing](https://hahoe.timu.kr/)** · [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [Windows program](#windows-program) · [User guide](docs/en/usage.md) · [한국어](README.md)
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![Detection model](https://img.shields.io/badge/model-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -35,7 +35,7 @@ Hahoe puts a mask on your personal data in the same way.
 |---|---|
 | ChatGPT, Claude, Gemini<br>in the browser | **[Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>Text you paste is masked, and an answer you copy is restored |
 | Anywhere you paste on Windows<br>(ChatGPT app, Slack, email, etc.) | **[Windows program](#windows-program)**<br>Ctrl+Alt+V pastes what you copied, masked. Ctrl+Alt+C restores an answer |
-| Phones, any other AI service,<br>or without installing | **[Demo](https://timu-code.github.io/hahoe/)**<br>Paste text into a web page to mask it, and restore the answer there |
+| Phones, any other AI service,<br>or without installing | **[Demo](https://hahoe.timu.kr/)**<br>Paste text into a web page to mask it, and restore the answer there |
 
 ### Windows program
 
@@ -70,7 +70,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## More
 
-- **To learn more:** [user guide](docs/en/usage.md), [evaluation](docs/en/evaluation.md), [changelog](docs/en/CHANGELOG.md), and in Korean only, [roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc) and [privacy policy](https://timu-code.github.io/hahoe/privacy.html)
+- **To learn more:** [user guide](docs/en/usage.md), [evaluation](docs/en/evaluation.md), [changelog](docs/en/CHANGELOG.md), and in Korean only, [roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc) and [privacy policy](https://hahoe.timu.kr/privacy.html)
 - **If you find a problem:** report missed data and bugs as an [issue](https://github.com/Timu-code/hahoe/issues/new/choose), in English or Korean.\
   Report security problems [in private](docs/en/SECURITY.md).
 - **To change something yourself:** [Contributing](docs/en/CONTRIBUTING.md), [Training the detection model](docs/en/training.md)
