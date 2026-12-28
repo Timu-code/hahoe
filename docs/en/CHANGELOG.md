@@ -5,7 +5,7 @@
 What changed in each version, one line for each change.\
 The details and the evaluation numbers are in the release notes that each version links to. Those before 0.7.1 are in Korean only.
 
-## [0.7.2](https://github.com/Timu-code/hahoe/releases/tag/v0.7.2) (2026-12-28)
+## [0.7.2](https://github.com/Timu-code/hahoe/releases/tag/v0.7.2) (2026-12-29)
 
 - **Names masked only in part:** Hahoe sometimes mistook the last syllable of a name for a title or a particle (a short Korean ending) and left it in the text, as in `이태양` (Lee Taeyang) with only `이태` masked.\
   This now happens far less often.
