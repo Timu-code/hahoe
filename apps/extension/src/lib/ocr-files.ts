@@ -8,6 +8,11 @@ import { OCR_PATHS } from '@hahoe/files/ocr-model';
 
 /** The demo site, which serves the same files (scripts/fetch-model.mjs). In the CSP's connect-src too. */
 export const OCR_SITE = 'https://timu-code.github.io/hahoe/';
+/**
+ * The address the demo site moves to. The old one will then only lead to it, which a fetch from an extension may not
+ * follow: GitHub sends that answer without CORS headers. So this one is asked when the other has no answer.
+ */
+export const NEW_SITE = 'https://hahoe.timu.kr/';
 const CACHE = 'hahoe-ocr-models';
 
 /** The models could not be downloaded or did not match */
@@ -44,16 +49,21 @@ export async function ocrFile(path: string): Promise<ArrayBuffer> {
     if ((await sha256(bytes)) === want) return bytes;
     await cache.delete(url);
   }
+  const bytes = await download(OCR_SITE, path, want).catch(() => download(NEW_SITE, path, want));
+  await cache.put(url, new Response(bytes));
+  return bytes;
+}
+
+async function download(site: string, path: string, want: string): Promise<ArrayBuffer> {
   let res: Response;
   try {
     // No cookies, no referrer: the request says no more than which file
-    res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+    res = await fetch(site + path, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
   } catch (err) {
     throw new OcrDownloadFailed(path, err instanceof Error ? err.message : String(err));
   }
   if (!res.ok) throw new OcrDownloadFailed(path, `HTTP ${res.status}`);
   const bytes = await res.arrayBuffer();
   if ((await sha256(bytes)) !== want) throw new OcrDownloadFailed(path, 'the file is not the one expected');
-  await cache.put(url, new Response(bytes));
   return bytes;
 }
