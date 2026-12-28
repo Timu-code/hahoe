@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENGLISH_PATHS } from '@hahoe/en/model-files';
 import { OCR_PATHS } from '@hahoe/files/ocr-model';
-import { DEMO_SITE, DownloadFailed, haveFiles, siteFile } from '../src/site-files';
+import { DEMO_SITE, DownloadFailed, haveFiles, NEW_SITE, siteFile } from '../src/site-files';
 
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
@@ -81,6 +81,22 @@ describe('the files that are downloaded', () => {
     answer = () => new Response(new Uint8Array(bytes));
     expect(new Uint8Array(await siteFile(path))).toEqual(new Uint8Array(bytes));
     expect(sha(new Uint8Array(store.stored.get(DEMO_SITE + path)!))).toBe(sha(bytes));
+  });
+
+  it.each([
+    ['only leads to the new one', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['is gone', () => new Response('', { status: 404 })],
+    ['has another file', () => new Response('<html>Moved</html>')],
+  ])('downloads from the new address when the old one %s, and keeps the file', async (_, old) => {
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      fetched.push({ url, init });
+      return url.startsWith(DEMO_SITE) ? old() : new Response(new Uint8Array(bytes));
+    });
+    expect(new Uint8Array(await siteFile(path))).toEqual(new Uint8Array(bytes));
+    expect(fetched.map((f) => f.url)).toEqual([DEMO_SITE + path, NEW_SITE + path]);
+    expect(fetched[1]!.init).toEqual(fetched[0]!.init);
+    await siteFile(path);
+    expect(fetched).toHaveLength(2);
   });
 
   it('asks for no other file', async () => {

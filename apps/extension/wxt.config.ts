@@ -32,13 +32,14 @@ const SHARED = [`models/${MODEL_ID}`, 'ort', 'pdf', 'onnxruntime-third-party-not
 
 /**
  * Extension pages load files from the extension itself. The only requests out are for the models that do not ship
- * with it, from the demo site (DEMO_SITE in packages/ui/src/site-files.ts), and they carry nothing of the user.
+ * with it, from the demo site (DEMO_SITE and NEW_SITE in packages/ui/src/site-files.ts), and they carry nothing of
+ * the user.
  * 'wasm-unsafe-eval' lets ONNX Runtime compile its WASM, nothing more.
  */
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  "connect-src 'self' https://timu-code.github.io",
+  "connect-src 'self' https://timu-code.github.io https://hahoe.timu.kr",
   "style-src 'self'",
   "img-src 'self' data:",
   "worker-src 'self'",

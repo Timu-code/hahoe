@@ -12,6 +12,11 @@ import { OFFERED } from '@hahoe/texts/language';
 
 /** The demo site, which serves the same files (scripts/fetch-model.mjs). In the CSP's connect-src of both too. */
 export const DEMO_SITE = 'https://timu-code.github.io/hahoe/';
+/**
+ * The address the demo site moves to. The old one will then only lead to it, which a fetch from the extension or the
+ * program may not follow: GitHub sends that answer without CORS headers. So this one is asked when the other has no answer.
+ */
+export const NEW_SITE = 'https://hahoe.timu.kr/';
 /** Named after those that read pictures, the first that were kept in it */
 const CACHE = 'hahoe-ocr-models';
 
@@ -67,19 +72,26 @@ export async function siteFile(path: string): Promise<ArrayBuffer> {
     if ((await sha256(bytes)) === want) return bytes;
     await cache.delete(url);
   }
+  // For both addresses together
+  const signal = AbortSignal.timeout(GIVE_UP_MS);
+  const bytes = await download(DEMO_SITE, path, want, signal).catch(() => download(NEW_SITE, path, want, signal));
+  await cache.put(url, new Response(bytes));
+  // What an earlier version used is of no use any more
+  for (const old of await cache.keys()) if (!SITE_FILES.has(old.url.slice(DEMO_SITE.length))) await cache.delete(old);
+  return bytes;
+}
+
+async function download(site: string, path: string, want: string, signal: AbortSignal): Promise<ArrayBuffer> {
   let res: Response;
   let bytes: ArrayBuffer;
   try {
     // No cookies, no referrer: the request says no more than which file
-    res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(GIVE_UP_MS) });
+    res = await fetch(site + path, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal });
     bytes = await res.arrayBuffer();
   } catch (err) {
     throw new DownloadFailed(path, err instanceof Error ? err.message : String(err));
   }
   if (!res.ok) throw new DownloadFailed(path, `HTTP ${res.status}`);
   if ((await sha256(bytes)) !== want) throw new DownloadFailed(path, 'the file is not the one expected');
-  await cache.put(url, new Response(bytes));
-  // What an earlier version used is of no use any more
-  for (const old of await cache.keys()) if (!SITE_FILES.has(old.url.slice(DEMO_SITE.length))) await cache.delete(old);
   return bytes;
 }

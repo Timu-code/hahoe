@@ -21,7 +21,7 @@ const PROGRAM = process.env.TAURI_ENV_PLATFORM !== undefined;
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  `connect-src 'self'${PROGRAM && ENGLISH ? ' https://timu-code.github.io' : ''}`,
+  `connect-src 'self'${PROGRAM && ENGLISH ? ' https://timu-code.github.io https://hahoe.timu.kr' : ''}`,
   "style-src 'self'",
   "img-src 'self' data:",
   // blob: for the model worker, which inherits this policy (see src/blob-worker.ts)

@@ -36,6 +36,8 @@ async function demoSite(context: BrowserContext, state: 'up' | 'down' | 'slow') 
       for (const route of site.waiting.splice(0)) await answer(route);
     },
   };
+  // The address it moves to, asked when the other fails, is not there yet
+  await context.route('https://hahoe.timu.kr/**', (route) => route.abort('internetdisconnected'));
   await context.route(`${DEMO_SITE}**`, (route) => {
     site.asked.push(pathOf(route));
     return answer(route);
