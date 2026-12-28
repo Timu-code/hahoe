@@ -143,3 +143,9 @@ it.each([ko, en])('fills the example answer with values that are in the example'
   for (const value of PAGE.exampleValues) expect(PAGE.example).toContain(value);
   expect(PAGE.exampleValues).toHaveLength(3);
 });
+
+it.each([ko.PAGE.onChrome, ko.PAGE.onWindows, en.PAGE.onChrome, en.PAGE.onWindows])('has the values of a drawn conversation in its text, in their order', ({ text, values }) => {
+  const places = values.map(([value]) => text.indexOf(value));
+  expect(places).not.toContain(-1);
+  expect(places).toEqual([...places].sort((a, b) => a - b));
+});

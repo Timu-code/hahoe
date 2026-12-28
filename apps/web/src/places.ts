@@ -1,6 +1,6 @@
 /**
  * The tabs over the tool: the same conversation on an AI site with the extension, and in any app with the
- * Windows program. Both are only drawn, from the example of the page and with the placeholders Hahoe writes.
+ * Windows program. Both are only drawn, each with an example of its own and with the placeholders Hahoe writes.
  */
 import { MaskSession, restorations } from '@hahoe/core';
 import { PAGE, PROGRAM, SITE } from '@hahoe/texts';
@@ -47,15 +47,13 @@ function find(text: string, words: ReadonlyMap<string, string>): Cut[] {
   return cuts.sort((a, b) => a.start - b.start);
 }
 
-function conversation() {
+function conversation({ text: own, values: kinds, answer: answerWith }: typeof PAGE.onChrome) {
   const session = new MaskSession(PACK);
-  const tags = new Map(PAGE.exampleKinds.map(([value, type]) => [value, session.tagFor(value, type)]));
+  const tags = new Map(kinds.map(([value, type]) => [value, session.tagFor(value, type)]));
   const values = new Map([...tags.keys()].map((value) => [value, value]));
   const originals = new Map([...tags].map(([value, tag]) => [tag, value]));
-  const own = PAGE.example;
   const sent = find(own, values).reduceRight((text, cut) => text.slice(0, cut.start) + tags.get(cut.value)! + text.slice(cut.end), own);
-  const [customer, account, sender] = PAGE.exampleValues.map((value) => tags.get(value)!) as [string, string, string];
-  const answer = PAGE.exampleAnswer(customer, account, sender);
+  const answer = answerWith([...tags.values()]);
   const back = restorations(answer, session).found.map((r) => ({ start: r.start, end: r.end, value: r.value, text: r.value, rest: r.text.slice(r.value.length) }));
   return {
     tags,
@@ -75,10 +73,11 @@ export function setUpPlaces() {
   panels[0]!.setAttribute('role', 'tabpanel');
   panels[0]!.setAttribute('aria-labelledby', tabs[0]!.id);
 
-  const talk = conversation();
+  const talks = new Map(panels.slice(1).map((panel) => [panel as Element, conversation(panel.id === 'on-windows' ? PAGE.onWindows : PAGE.onChrome)]));
   const part = (panel: Element, name: string) => panel.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
   for (const panel of panels.slice(1)) {
     const program = panel.id === 'on-windows';
+    const talk = talks.get(panel)!;
     // The keys the visitor pastes and copies with
     if (/^Mac/.test(navigator.platform)) for (const key of panel.querySelectorAll('.command')) key.textContent = '⌘';
     part(panel, 'answer').append(...talk.answer());
@@ -94,7 +93,7 @@ export function setUpPlaces() {
       part(panel, 'pairs').append(row);
     }
     // Whoever the answer goes to has the conversation in the messenger
-    if (program) part(panel, 'to').textContent = PAGE.exampleValues[0]!;
+    if (program) part(panel, 'to').textContent = [...talk.tags.keys()][0]!;
     panel.querySelector('.again')!.addEventListener('click', () => play(panel));
   }
 
@@ -102,6 +101,7 @@ export function setUpPlaces() {
   const at = (ms: number, then: () => void) => timers.push(setTimeout(then, ms));
   /** Everything as it ends */
   function finish(panel: Element) {
+    const talk = talks.get(panel)!;
     timers.forEach(clearTimeout);
     timers = [];
     part(panel, 'sent').replaceChildren(...talk.sent());
@@ -112,6 +112,7 @@ export function setUpPlaces() {
   function play(panel: Element) {
     finish(panel);
     if (calm()) return;
+    const talk = talks.get(panel)!;
     const own = part(panel, 'sent');
     const rows = [...part(panel, 'pairs').children];
     const [, told, answer, toldBack, restored] = panel.querySelector('.talk')!.children;

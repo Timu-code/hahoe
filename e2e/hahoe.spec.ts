@@ -51,13 +51,13 @@ test('plays the example on the first visit only, masked as the model masks it', 
   const context = await browser.newContext({ baseURL });
   const page = await context.newPage();
   await page.goto('/');
-  const masked = '[이름1] 고객님([전화1])께 보낼 환불 안내 메일을 써 줘. 주문일은 3월 12일, 환불 계좌는 국민은행 [계좌번호1]. 보내는 사람은 고객지원팀 [이름2].';
+  const masked = '[이름1] 고객님([전화1])께 보낼 환불 안내 메일을 써 줘. 환불 금액은 국민은행 [계좌번호1] 계좌로 어제 입금했어. 고객지원팀 [이름2] 이름으로 보낼 거야.';
   await expect(page.locator('#preview')).toHaveText(masked);
   await expect(page.locator('#shelf li')).toHaveCount(4);
 
   // An answer to it comes in by itself, restored with fitting particles
-  await expect(page.locator('#restored')).toContainText('김철수가 요청한 환불이 끝났습니다. 123456-78-901234 계좌로');
-  await expect(page.locator('#restored-count')).toHaveText('4곳을 되돌렸습니다');
+  await expect(page.locator('#restored')).toContainText('123456-78-901234 계좌로 입금해 드렸습니다. 궁금한 점이 있으시면 고객지원팀 이서연이 도와드리겠습니다.');
+  await expect(page.locator('#restored-count')).toHaveText('3곳을 되돌렸습니다');
 
   await page.reload();
   await expect(page.locator('#source')).toBeVisible();
@@ -66,7 +66,7 @@ test('plays the example on the first visit only, masked as the model masks it', 
   await waitUntilReady(page);
   await page.click('#example');
   await expect(page.locator('#preview')).toHaveText(masked);
-  await expect(page.locator('#restored')).toContainText('김철수가 요청한');
+  await expect(page.locator('#restored')).toContainText('이서연이 도와');
   // The example is only there to look at: a text of one's own starts from an empty box, and its answer goes too
   await page.click('#clear-source');
   for (const box of ['#source', '#answer']) await expect(page.locator(box)).toHaveValue('');
@@ -214,7 +214,7 @@ test('the tabs of the drawn phone change its screen', async ({ page }) => {
   const phone = page.locator('.phone');
   await expect(phone.locator('.bubble:visible').last()).toContainText('[이름1]');
   await phone.locator('.phone-tabs > span').last().click();
-  await expect(phone.locator('.bubble:visible').last()).toContainText('이서연 님');
+  await expect(phone.locator('.bubble:visible').last()).toContainText('이서연 님, 예약이');
   await expect.poll(() => phone.locator('.phone-view:visible *').evaluateAll((all) => all.every((el) => getComputedStyle(el).opacity === '1'))).toBe(true);
   await phone.locator('.phone-tabs > span').first().click();
   await expect(phone.locator('.bubble:visible').last()).toContainText('[이름1]');
@@ -244,7 +244,7 @@ test('the tab of the extension shows the keys first, what they did, and marks wh
   await expect(panel.locator('.told').first()).toHaveText(/^⌘V/);
   await expect(panel.locator('.soon')).toHaveCount(0, { timeout: 15_000 });
   await panel.locator('.tile').first().hover();
-  await expect(panel.locator('.talk .twin')).toHaveText(['[이름1]', '[이름1]', '[이름1]', '김철수', '김철수']);
+  await expect(panel.locator('.talk .twin')).toHaveText(['[이름1]', '[이름1]', '최유나']);
 });
 
 test('the numbers are there when coming up from the bottom, before the bar above them is on the screen', async ({ page }) => {

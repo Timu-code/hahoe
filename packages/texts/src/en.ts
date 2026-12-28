@@ -104,16 +104,31 @@ export const SHARED: typeof ko.SHARED = {
 export const PAGE: typeof ko.PAGE = {
   languageLater: 'This changes the next time you open the page. If you change it now, the text you typed and any unsaved mapping are cleared.',
   languageNotKept: 'The language could not be changed, because the browser blocks saving.',
-  example: `Write a refund notice to our customer Emily Carter (212-555-0147).
-The order was placed on March 12, and the refund check goes to 214 Maple Street, Springfield, IL 62704.
-The sender is John Smith from customer support.`,
+  example: `Write a refund email to our customer Emily Carter (212-555-0147).
+Yesterday we mailed the refund check to 214 Maple Street, Springfield, IL 62704.
+Sign it as John Smith from customer support.`,
   exampleValues: ['Emily Carter', '214 Maple Street, Springfield, IL 62704', 'John Smith'],
-  exampleKinds: [['Emily Carter', 'NAME'], ['212-555-0147', 'PHONE'], ['214 Maple Street, Springfield, IL 62704', 'ADDRESS'], ['John Smith', 'NAME']],
   exampleAnswer: (customer, address, sender) =>
-    `Dear ${customer},\nThe refund you asked for is on its way. We mailed a check to ${address}, so please watch for it.\nBest regards,\n${sender}, customer support`,
+    `Dear ${customer},\nWe mailed your refund check to ${address} yesterday. Please allow a few days for it to arrive.\nBest regards,\n${sender}, customer support`,
+  onChrome: {
+    text: `Write an email that invites Maria Garcia to a job interview.
+It is on March 12 at 2 p.m., and the address to write to is maria@example.com.
+Questions go to David Chen in HR (212-555-0147).`,
+    values: [['Maria Garcia', 'NAME'], ['maria@example.com', 'EMAIL'], ['David Chen', 'NAME'], ['212-555-0147', 'PHONE']],
+    answer: ([applicant, , contact, phone]) =>
+      `Dear ${applicant},\nWe would like to invite you to an interview on March 12 at 2 p.m.\nIf you have any questions, please call ${contact} in HR at ${phone}.`,
+  },
+  onWindows: {
+    text: `Write a short message to my coworker Sarah Miller.
+The new laptop for Kevin Brown goes to 88 Oak Avenue, Springfield, IL 62704.
+The number to call before it ships is 212-555-0147.`,
+    values: [['Sarah Miller', 'NAME'], ['Kevin Brown', 'NAME'], ['88 Oak Avenue, Springfield, IL 62704', 'ADDRESS'], ['212-555-0147', 'PHONE']],
+    answer: ([coworker, receiver, address, phone]) =>
+      `Hi ${coworker},\nThe new laptop for ${receiver} is going to ${address}.\nCould you call ${phone} before it ships?`,
+  },
   names: ['Emily Carter', 'John Smith', 'Maria Garcia', 'David Chen'],
   // English has no particles to change. What changes is how the AI writes the placeholder.
-  namesAnswer: '[NAME1]’s papers have arrived. [Name 1] will come tomorrow, so please call [name1] today.',
+  namesAnswer: '[NAME1] is giving the talk. The slides are from [Name 1] too, and [name1] will share them on Friday.',
   thisPc: 'on this PC',
   thisDevice: 'on this device',
 
@@ -416,7 +431,7 @@ export const SITE: typeof ko.SITE = {
 export const PROGRAM: typeof ko.PROGRAM = {
   startsAlong: (on) => (on ? 'Starts with Windows' : 'Does not start with Windows'),
   languageLater: 'This changes once you quit Hahoe and start it again.',
-  practice: 'Write a delivery delay notice to our customer Emily Carter (212-555-0147). The address is 214 Maple Street, Springfield, IL 62704, and replies go to emily.carter@example.com.',
+  practice: 'Write a delivery delay notice to our customer Emily Carter (212-555-0147). The delivery goes to 214 Maple Street, Springfield, IL 62704, and the customer’s email address is emily.carter@example.com.',
   kind: (kind, n) => `${kind} × ${n}`,
   partly: 'Masked in part',
   nothingToSave: 'Paste or copy masked text first, then you can export',

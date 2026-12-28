@@ -377,17 +377,17 @@
             <div class="window" data-sends=".own .value > .box b">
               <div class="bar"><b>AI 채팅</b><span>지어낸 값</span></div>
               <div class="chat">
-                <div class="message sent"><small>붙여넣은 글</small><div class="bubble own"><span class="value">김철수</span> 고객님(<span class="value">010-1234-5678</span>)께 보낼 안내 메일을 써 줘</div></div>
+                <div class="message sent"><small>붙여넣은 글</small><div class="bubble own"><span class="value">김철수</span> 고객님(<span class="value">010-1234-5678</span>)께 배송이 늦어진다는 문자를 써 줘</div></div>
                 <div class="toast last"><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span>개인정보 2곳을 가렸습니다.</span></div>
-                <div class="box"><b>[이름1]</b> 고객님(<b>[전화1]</b>)께 보낼 안내 메일을 써 줘</div>
+                <div class="box"><b>[이름1]</b> 고객님(<b>[전화1]</b>)께 배송이 늦어진다는 문자를 써 줘</div>
               </div>
             </div>
             <div class="window" data-sends=".bubble b > .last .value" hidden>
               <div class="bar"><b>AI 채팅</b><span>지어낸 값</span></div>
               <div class="chat">
-                <div class="message"><small>AI 답변</small><div class="bubble"><b>[이름1]</b>이 요청한 환불이 끝났습니다.</div></div>
+                <div class="message"><small>AI 답변</small><div class="bubble">금요일 회의는 <b>[이름1]</b>이 진행합니다.</div></div>
                 <div class="toast"><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span>복사한 글에서 1곳을 원래 값으로 되돌렸습니다.</span></div>
-                <div class="message last"><small>클립보드에 들어간 글</small><div class="bubble"><span class="value">김철수</span>가 요청한 환불이 끝났습니다.</div></div>
+                <div class="message last"><small>클립보드에 들어간 글</small><div class="bubble">금요일 회의는 <span class="value">김철수</span>가 진행합니다.</div></div>
               </div>
             </div>
             <div class="window" hidden>
@@ -396,7 +396,7 @@
                 <div class="message"><div class="bubble">무엇을 도와드릴까요?</div></div>
                 <div class="ask last">
                   <p><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span><strong>보내기 전에 확인</strong><br />가리지 않은 개인정보 2곳이 있습니다.</span></p>
-                  <p><span class="value">박지민</span> 씨 <span class="value">010-1234-5678</span>로 보낼 문자 써 줘</p>
+                  <p><span class="value">박지민</span> 씨(<span class="value">010-1234-5678</span>)에게 생일 축하 문자를 써 줘</p>
                   <p><span class="drawn-button">고치기</span><span class="drawn-button">그대로 보내기</span><span class="drawn-button">가려서 보내기</span></p>
                 </div>
               </div>
@@ -406,7 +406,7 @@
               <div class="chat paper">
                 <strong>환불 안내</strong>
                 <div><b>[이름1]</b> 고객님께</div>
-                <div><b>[계좌번호1]</b> 계좌로 환불 금액을 입금했습니다.</div>
+                <div>환불 금액을 <b>[계좌번호1]</b> 계좌로 입금해 드렸습니다.</div>
                 <hr /><hr /><hr />
               </div>
               <span class="press drawn-button">파일로 저장</span>
@@ -424,14 +424,14 @@
                 </div>
                 <p class="phone-top"><span><i>[</i>하회<i>]</i> Hahoe</span><span>대응표 <em>2</em></span><span>설정</span></p>
                 <div class="phone-view">
-                  <div class="message sent"><small>내 글</small><div class="bubble own"><span class="value">이서연</span> 님, 예약이 확인됐습니다. 문의는 <span class="value">010-1234-5678</span>로 주세요.</div></div>
-                  <div class="message sent"><small><span>2곳 중 2곳 가림</span> AI에 보낼 글</small><div class="bubble sent"><b>[이름1]</b> 님, 예약이 확인됐습니다. 문의는 <b>[전화1]</b>로 주세요.</div></div>
+                  <div class="message sent"><small>내 글</small><div class="bubble own"><span class="value">이서연</span> 님께 예약 확인 문자를 써 줘. 문의 번호는 <span class="value">010-1234-5678</span>이야.</div></div>
+                  <div class="message sent"><small><span>2곳 중 2곳 가림</span> AI에 보낼 글</small><div class="bubble sent"><b>[이름1]</b> 님께 예약 확인 문자를 써 줘. 문의 번호는 <b>[전화1]</b>이야.</div></div>
                   <p class="hint">놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.</p>
                   <p class="phone-actions"><span class="drawn-button">공유</span><span class="press drawn-button"><span>가린 글 복사</span><span class="done">복사됨</span></span></p>
                 </div>
                 <div class="phone-view" hidden>
-                  <div class="message"><small>AI 답변</small><div class="bubble"><b>[이름1]</b> 님, 예약해 주셔서 고맙습니다. 궁금한 점은 <b>[전화1]</b>로 물어봐 주세요.</div></div>
-                  <div class="message last"><small>되돌린 답변 <span>2곳을 되돌렸습니다</span></small><div class="bubble"><span class="value">이서연</span> 님, 예약해 주셔서 고맙습니다. 궁금한 점은 <span class="value">010-1234-5678</span>로 물어봐 주세요.</div></div>
+                  <div class="message"><small>AI 답변</small><div class="bubble"><b>[이름1]</b> 님, 예약이 확인되었습니다. 궁금한 점은 <b>[전화1]</b>로 연락해 주세요.</div></div>
+                  <div class="message last"><small>되돌린 답변 <span>2곳을 되돌렸습니다</span></small><div class="bubble"><span class="value">이서연</span> 님, 예약이 확인되었습니다. 궁금한 점은 <span class="value">010-1234-5678</span>로 연락해 주세요.</div></div>
                   <p class="phone-actions"><span class="press drawn-button"><span>답변 복사</span><span class="done">복사됨</span></span></p>
                 </div>
                 <!-- They change the screen (src/scenes.ts) -->

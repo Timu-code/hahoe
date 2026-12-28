@@ -146,14 +146,14 @@ test.describe('with the models', () => {
     test('masks its example with the model for English alone, and puts the answer back', async ({ page, request }) => {
       await page.goto('/');
       await speaks(page, 'en');
-      const masked = /customer \[NAME1\] \(\[PHONE1\]\)\.\s.* goes to \[ADDRESS1\]\.\s.* sender is \[NAME2\] from/;
+      const masked = /customer \[NAME1\] \(\[PHONE1\]\)\.\s.* check to \[ADDRESS1\]\.\s.* as \[NAME2\] from/;
       await expect(page.locator('#preview')).toHaveText(masked);
       await isReady(page);
       await expect(page.locator('#preview')).toHaveText(masked);
       expect(await downloaded(request)).toEqual({ ko: 0, en: 1 });
 
       await expect(page.locator('#restored')).toContainText('Dear Emily Carter,');
-      await expect(page.locator('#restored')).toContainText('to 214 Maple Street, Springfield, IL 62704, so');
+      await expect(page.locator('#restored')).toContainText('to 214 Maple Street, Springfield, IL 62704 yesterday');
 
       // A Korean text brings its model
       await maskText(page, '정민준 고객님께 010-9999-8888로 연락해 줘.');
@@ -167,10 +167,10 @@ test.describe('with the models', () => {
       await openSettings(page, 'How values are replaced');
       await page.getByRole('switch', { name: 'Keep the city and state of an address' }).check();
       await page.keyboard.press('Escape');
-      await expect(page.locator('#preview')).toContainText('goes to [ADDRESS1], Springfield, IL [ZIPCODE1].');
+      await expect(page.locator('#preview')).toContainText('check to [ADDRESS1], Springfield, IL [ZIPCODE1].');
       // Each part is a value of its own
       await page.locator('#preview mark', { hasText: '[ZIPCODE1]' }).click();
-      await expect(page.locator('#preview')).toContainText('goes to [ADDRESS1], Springfield, IL 62704.');
+      await expect(page.locator('#preview')).toContainText('check to [ADDRESS1], Springfield, IL 62704.');
       await page.click('#copy-masked');
       await page.fill('#answer', 'We mailed it to [ADDRESS1], Springfield, IL 62704.');
       await expect(page.locator('#restored')).toHaveText('We mailed it to 214 Maple Street, Springfield, IL 62704.');
@@ -182,7 +182,7 @@ test.describe('with the models', () => {
       await openSettings(page, 'How values are replaced');
       await page.getByRole('switch', { name: 'Made-up values' }).check();
       await page.keyboard.press('Escape');
-      await expect(page.locator('#preview')).toHaveText(/customer [A-Z][a-z]+ [A-Z][a-z]+ \(\d{3}-555-01\d\d\)\.\s.*\sThe sender is [A-Z][a-z]+ [A-Z][a-z]+ from/);
+      await expect(page.locator('#preview')).toHaveText(/customer [A-Z][a-z]+ [A-Z][a-z]+ \(\d{3}-555-01\d\d\)\.\s.*\sSign it as [A-Z][a-z]+ [A-Z][a-z]+ from/);
       const [, first, last] = /customer (\w+) (\w+)/.exec(await page.locator('#preview').innerText())!;
       expect([first, last]).not.toContain('Emily');
       await page.click('#copy-masked');

@@ -103,22 +103,44 @@ export const SHARED = {
   importedNothing: '가져온 값이 모두 대응표에 있습니다.',
 };
 
+/** A conversation that is only drawn. The values are in the order in which they stand in the text. */
+interface DrawnTalk {
+  text: string;
+  values: [value: string, type: string][];
+  answer: (tags: readonly string[]) => string;
+}
+
 /** The demo page, the installed app and the page in the Windows program */
 export const PAGE = {
   languageLater: '이 페이지를 다음에 열 때 바뀝니다. 지금 바꾸면 적은 글이 지워지고, 저장하지 않은 대응표도 사라집니다.',
   languageNotKept: '브라우저가 저장을 막아 언어를 바꾸지 못했습니다.',
   example: `김철수 고객님(010-1234-5678)께 보낼 환불 안내 메일을 써 줘.
-주문일은 3월 12일, 환불 계좌는 국민은행 123456-78-901234.
-보내는 사람은 고객지원팀 이서연.`,
+환불 금액은 국민은행 123456-78-901234 계좌로 어제 입금했어.
+고객지원팀 이서연 이름으로 보낼 거야.`,
   /** The values in it that the answer below needs: the customer, the account, the sender */
   exampleValues: ['김철수', '123456-78-901234', '이서연'],
-  /** All that is personal in it, for the conversations that are only drawn (places.ts) */
-  exampleKinds: [['김철수', 'NAME'], ['010-1234-5678', 'PHONE'], ['123456-78-901234', 'ACCOUNT_NUMBER'], ['이서연', 'NAME']] as [value: string, type: string][],
   exampleAnswer: (customer: string, account: string, sender: string) =>
-    `${customer} 고객님, 안녕하세요.\n${customer}이 요청한 환불이 끝났습니다. ${account} 계좌로 입금했으니 확인해 주세요.\n고객지원팀 ${sender} 드림`,
+    `${customer} 고객님, 안녕하세요.\n요청하신 환불 금액을 ${account} 계좌로 입금해 드렸습니다.\n궁금한 점이 있으시면 고객지원팀 ${sender}가 도와드리겠습니다.`,
+  /** The conversations that are only drawn (places.ts): the text, all that is personal in it, and an answer with the placeholders of those in their order */
+  onChrome: {
+    text: `최유나 지원자에게 보낼 면접 안내 메일을 써 줘.
+면접은 3월 12일 오후 2시이고, 지원자 이메일은 yuna@example.com이야.
+문의는 인사팀 정민준(010-1234-5678)이 받아.`,
+    values: [['최유나', 'NAME'], ['yuna@example.com', 'EMAIL'], ['정민준', 'NAME'], ['010-1234-5678', 'PHONE']],
+    answer: ([applicant, , contact, phone]) =>
+      `${applicant} 님, 안녕하세요.\n면접은 3월 12일 오후 2시에 진행합니다. 당일에는 인사팀 ${contact}가 안내해 드립니다.\n궁금한 점은 ${phone}로 연락해 주세요.`,
+  } as DrawnTalk,
+  onWindows: {
+    text: `박서윤 님께 보낼 방문 안내 카톡을 써 줘.
+내일 오후 2시에 한지우 기사가 갈 거고, 주소는 서울 마포구 독막로 999야.
+고객 연락처는 010-1234-5678이야.`,
+    values: [['박서윤', 'NAME'], ['한지우', 'NAME'], ['서울 마포구 독막로 999', 'ADDRESS'], ['010-1234-5678', 'PHONE']],
+    answer: ([customer, visitor, address, phone]) =>
+      `${customer} 님, 안녕하세요.\n내일 오후 2시에 ${visitor} 기사가 ${address}로 방문합니다.\n도착하기 전에 ${phone}로 전화드리겠습니다.`,
+  } as DrawnTalk,
   /** Names to put back into one answer: the particles after them change */
   names: ['김철수', '이서연', '정민준', '최유나'],
-  namesAnswer: '[이름1]이 서류를 보냈고, [이름1]은 내일 옵니다.',
+  namesAnswer: '발표는 [이름1]이 맡고, 자료는 [이름1]과 함께 만듭니다.',
   thisPc: '이\u00a0PC',
   thisDevice: '이\u00a0기기',
 
@@ -211,7 +233,7 @@ export const PAGE = {
 export const PANEL = {
   languageLater: '사이드\u00a0패널을 다음에 열 때 바뀝니다. 지금 바꾸면 패널에 적은 글이\u00a0지워집니다.',
   example: `안녕하세요, 고객지원팀 이서연입니다.
-홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일 주문 건의 환불을 요청하셨습니다.
+홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일에 주문한 상품의 환불을 요청하셨습니다.
 환불 계좌: 국민은행 123456-78-901234 (예금주: 홍길동)
 배송지: 서울특별시 마포구 독막로 999 3층
 홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`,
@@ -429,7 +451,7 @@ export const PROGRAM = {
   languageLater: 'Hahoe를 끝내고 다시 켜면 바뀝니다.',
   /** Made up, for a first try */
   practice:
-    '김하늘 고객님(010-1234-5678)께 보낼 배송 지연 안내 메일을 써 줘. 주소는 서울시 마포구 월드컵로 12이고, 회신은 haneul.kim@example.com으로 받을게.',
+    '김하늘 고객님(010-1234-5678)께 보낼 배송 지연 안내 메일을 써 줘. 배송지는 서울시 마포구 월드컵로 12, 이메일은 haneul.kim@example.com이야.',
   kind: (kind: string, n: number) => `${kind} ${n}`,
   partly: '일부만 가림',
   nothingToSave: '가린 글을 붙여넣거나 복사하면 내보낼 수 있습니다',
