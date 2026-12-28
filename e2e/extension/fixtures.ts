@@ -25,7 +25,7 @@ const webPublic = fileURLToPath(new URL('../../apps/web/public/', import.meta.ur
 /** The demo site the extension downloads the reading models from (lib/ocr-files.ts) */
 const OCR_SITE = 'https://timu-code.github.io/hahoe/';
 /**
- * The tests never reach the demo site: its name leads to a server here that hangs up after a moment, which
+ * The tests never reach the demo site: both of its names lead to a server here that hangs up after a moment, which
  * leaves the notice of the download on screen long enough to be read. Playwright cannot route requests of the
  * offscreen document, so a test that reads pictures puts the models in the extension's cache first.
  */
@@ -35,7 +35,8 @@ const hangUp = createServer((socket) => {
 });
 await new Promise<void>((resolve) => hangUp.listen(0, '127.0.0.1', resolve));
 hangUp.unref();
-const NO_OCR_SITE = `--host-resolver-rules=MAP timu-code.github.io 127.0.0.1:${(hangUp.address() as AddressInfo).port}`;
+const { port: hangUpPort } = hangUp.address() as AddressInfo;
+const NO_OCR_SITE = `--host-resolver-rules=${['timu-code.github.io', 'hahoe.timu.kr'].map((host) => `MAP ${host} 127.0.0.1:${hangUpPort}`).join(', ')}`;
 
 /** Put the reading models of this checkout where the extension keeps those it downloaded */
 export async function cacheOcrModels(context: BrowserContext, extensionId: string) {
