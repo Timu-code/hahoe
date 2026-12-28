@@ -32,7 +32,7 @@ export const SHARED = {
   partial: '일부만 가리기',
   standIns: '가명으로 바꾸기',
   standInsBox: '이름, 전화번호, 이메일을 [이름1] 대신 가짜\u00a0값으로 바꾸기',
-  standInsHint: 'AI가 편지나 문서를 더 자연스럽게 쓰는 데 도움이 됩니다. 예: [이름1] 대신 김도윤. AI가 이름을 영어나 별명으로 바꿔 쓰면 원래 이름으로 되돌리지\u00a0못합니다.',
+  standInsHint: 'AI가 편지나 문서를 더 자연스럽게 쓰는 데 도움이 됩니다. 예: [이름1] 대신 탁도헌. AI가 이름을 영어나 별명으로 바꿔 쓰면 원래 이름으로 되돌리지\u00a0못합니다.',
   typesReset: '가릴 종류를 기본값으로 되돌렸습니다',
   thisBrowser: '이\u00a0브라우저',
 
@@ -172,7 +172,7 @@ export const PAGE = {
   checkAndSave: '확인하고 저장',
   saveFile: '파일로 저장',
   maskedPage: (page: number) => `가린 모습 ${page}쪽`,
-  savedOver: '저장하는 사이에 글이 바뀌어 앞 파일은 저장하지 않았습니다.',
+  savedOver: '저장하는 사이에 글이나 가릴 것이 바뀌어 앞 파일은 저장하지 않았습니다.',
   fileKept: (what: string) => `가린 파일을 저장했습니다. ${what}는 그대로 들어 있어 그 안의 개인정보는 가리지 못했습니다. 보내기 전에 확인하세요.`,
   fileSavedForApp: '가린 파일을 저장했습니다. AI 앱에 이\u00a0파일을 올리세요.',
   fileSavedForChat: '가린 파일을 저장했습니다. AI 채팅에 이\u00a0파일을 올리세요.',

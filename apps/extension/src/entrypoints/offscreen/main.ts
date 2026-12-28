@@ -60,12 +60,24 @@ const dictionary = (words: string): Detector => createDictionaryDetector(words.s
 async function detect(req: Extract<OffscreenRequest, { type: 'detect' }>): Promise<{ spans: Span[] | null; model: ModelState }> {
   if (req.waitForModel) await Promise.race([ready, new Promise((r) => setTimeout(r, MODEL_WAIT_MS))]);
   const base = [dictionary(req.dictionary), rules];
-  if (!model) return { spans: await detectAll(req.text, base), model: state };
+  const ner = model;
+  if (!ner) return { spans: await detectAll(req.text, base), model: state };
   try {
-    const found = await model.detect(req.text, req.channel);
-    if (found === null) return { spans: null, model: state };
-    const fromModel: Detector = { name: 'hahoe-ko-pii-ner', source: 'model', detect: async () => found };
-    return { spans: await detectAll(req.text, [...base, fromModel]), model: state };
+    /** A newer text on the same channel took over */
+    let replaced = false;
+    const fromModel: Detector = {
+      name: 'hahoe-ko-pii-ner',
+      source: 'model',
+      detect: async (text) => {
+        // detectAll may look at a text twice, and a second look would stop the scan of the newer one
+        if (replaced) return [];
+        const found = await ner.detect(text, req.channel);
+        replaced = found === null;
+        return found ?? [];
+      },
+    };
+    const spans = await detectAll(req.text, [...base, fromModel]);
+    return { spans: replaced ? null : spans, model: state };
   } catch (err) {
     // If the model fails, carry on with the rules and say so
     console.error(err);

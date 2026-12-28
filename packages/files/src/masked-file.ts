@@ -193,8 +193,13 @@ const TEXT_TYPES: Record<string, string> = { csv: 'text/csv', tsv: 'text/tab-sep
 function maskText(file: DocumentFile, text: string, spans: readonly MaskedSpan[]) {
   const original = decodeText(file.bytes);
   if (original.replace(/\r\n?/g, '\n') !== text) throw new TextChanged();
-  let out = replaceSpans(text, spans);
-  if (original.includes('\r\n')) out = out.replace(/\n/g, '\r\n');
+  /** Where each character of the text is in the file, in which a line end may take two */
+  const at = new Uint32Array(text.length + 1);
+  for (let i = 0, j = 0; i <= text.length; i++, j++) {
+    at[i] = j;
+    if (original[j] === '\r' && original[j + 1] === '\n') j++;
+  }
+  const out = replaceSpans(original, spans.map((s) => ({ ...s, start: at[s.start]!, end: at[s.end]! })));
   const extension = extensionOf(file.name);
   return { type: TEXT_TYPES[extension] ?? 'text/plain', bytes: encodeLike(file.bytes, out, extension === 'csv' || extension === 'tsv') };
 }

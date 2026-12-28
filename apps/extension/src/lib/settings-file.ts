@@ -21,8 +21,8 @@ export interface SettingsValues {
 
 const SWITCHES = ['autoMask', 'autoRestore', 'useModel', 'doneNotices', 'pastePreview', 'placeholderPeek', 'sendCheck', 'standIns'] as const;
 
-/** Far larger than any file Hahoe writes, even with many words; a bigger file is not one of them */
-export const MAX_FILE_BYTES = 100_000;
+/** As much as the browser keeps for an extension, so that every file Hahoe writes can be read again */
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export const toSettingsFile = (settings: SettingsValues): string =>
   `${JSON.stringify({ app: 'hahoe', kind: 'settings', version: 1, settings }, null, 2)}\n`;

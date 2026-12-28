@@ -1,7 +1,7 @@
 {
   "name": "@hahoe/ui",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "웹 페이지와 확장이 함께 쓰는 모양과 동작: 색, 글꼴, 움직임, 화면 언어, 파일 저장",
   "type": "module",
   "license": "MIT",

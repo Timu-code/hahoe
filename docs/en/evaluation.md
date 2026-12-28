@@ -9,13 +9,13 @@ They were measured with the default settings, which use the rules and the detect
 
 | Set | Text | Places to mask | Fully masked | Masked by mistake |
 |---|---|---:|---:|---:|
-| KDPII test | 458 public Korean dialogues | 906 | **97.8%** (886) | 44 |
+| KDPII test | 458 public Korean dialogues | 906 | **97.5%** (883) | 46 |
 | v0 | 16 work texts | 78 | 100% (78) | 0 |
 | v1 | 24 texts that are hard to mask | 105 | 95.2% (100) | 2 |
-| v2 | 8 texts pasted while developing software | 19 | 100% (19) | 12 |
+| v2 | 8 texts pasted while developing software | 19 | 100% (19) | 11 |
 
 - **Fully masked:** places masked without a single character left.\
-  Of the other 20 places in KDPII test, 13 were missed and 7 were masked only in part.
+  Of the other 23 places in KDPII test, 15 were missed and 8 were masked only in part.
 - **Masked by mistake:** places that were masked but are not personal data
 
 v0, v1 and v2 were written by hand with made-up values. The results of each set and the mistakes are in [eval/results/](../../eval/results/).

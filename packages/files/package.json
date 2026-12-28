@@ -1,7 +1,7 @@
 {
   "name": "@hahoe/files",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "문서, PDF, 그림 파일 읽기, 가린 사본 쓰기, AI가 만든 파일 되돌리기",
   "type": "module",
   "license": "MIT",

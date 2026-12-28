@@ -35,6 +35,58 @@ describe('refineModelSpans', () => {
     expect(refined(text, span(text, '김정민 ', 'NAME'))).toEqual([{ type: 'NAME', value: '김정민' }]);
   });
 
+  it('leaves the emoji or the symbol beside a name or an address out of it', () => {
+    const text = '📞홍길동 👍🏻, ①최수빈^^, 김○○ 씨, 서울 마포구 독막로 396 📍, qwer📞';
+    const parts = [['📞홍길동 👍🏻', 'NAME'], ['①최수빈^^', 'NAME'], ['김○○', 'NAME'], ['서울 마포구 독막로 396 📍', 'ADDRESS'], ['qwer📞', 'SECRET']] as const;
+    expect(refined(text, ...parts.map(([part, type]) => span(text, part, type))).map((s) => s.value)).toEqual(['홍길동', '최수빈', '김○○', '서울 마포구 독막로 396', 'qwer📞']);
+    expect(refined(text, span(text, '📍', 'ADDRESS'))).toEqual([]);
+  });
+
+  it.each([
+    ['이태양은 다음 주에 휴가입니다', '이태', '이태양'],
+    ['한영군에게 물어보세요', '한영', '한영군'],
+    ['김송이가 검토했습니다', '김송', '김송이'],
+    ['참석자: 김송이, 박민준', '김송', '김송이'],
+    ['서태양이 상을 받았다', '서태', '서태양'],
+    ['정솔이 씨가 전화했어요', '정솔', '정솔이'],
+    ['유하양님께 보내 주세요', '유하', '유하양'],
+    ['3학년 정지양 학생이 상을 받았다', '정지', '정지양'],
+    ['3학년 이태양양은 착합니다', '이태', '이태양'],
+  ])('gives a name its last syllable back: %s', (text, part, name) => {
+    expect(refined(text, span(text, part, 'NAME'))).toEqual([{ type: 'NAME', value: name }]);
+  });
+
+  it.each([
+    ['a title after a full name', '김민지양은 3학년입니다', '김민지'],
+    ['a title after a given name', '민지양이 왔습니다', '민지'],
+    ['the particle after a given name', '지훈이가 전화했어', '지훈'],
+    ['the particle after a name of two syllables', '김훈이 계약서를 검토했습니다', '김훈'],
+    ['an ending that follows a consonant', '담당자는 최건이고 저는 박솔이에요', '최건'],
+    ['a longer title', '이성군수님이 오셨다', '이성'],
+    ['a longer title after 이', '박진이사님이 오셨다', '박진'],
+    ['the particle before a word that begins like a title', '박진이 대리점에 가서 학생증을 찾았다', '박진'],
+    ['the particle before a title that someone takes on', '올해부터 김훈이 대표를 맡았습니다', '김훈'],
+    ['the particle before a title that someone gets', '다음 달에 김훈이 팀장이 됩니다', '김훈'],
+    ['the particle before a title that someone is made', '이번에 김훈이 과장으로 승진했습니다', '김훈'],
+  ])('leaves %s out of the name', (_, text, name) => {
+    expect(refined(text, span(text, name, 'NAME'))).toEqual([{ type: 'NAME', value: name }]);
+  });
+
+  it('leaves the first syllable of the next find to it', () => {
+    const text = '김민양천구에 살고 있습니다';
+    expect(refined(text, span(text, '김민', 'NAME'), span(text, '양천구', 'PLACE'))).toEqual([
+      { type: 'NAME', value: '김민' },
+      { type: 'PLACE', value: '양천구' },
+    ]);
+  });
+
+  it('leaves a name as it is when it also stands without the syllable', () => {
+    for (const elsewhere of ['이현은 웃었다', '이현과장이 인사했다', '김이현 학생은 기뻐했다']) {
+      const text = `이현군이 왔다. ${elsewhere}`;
+      expect(refined(text, span(text, '이현', 'NAME'))).toEqual([{ type: 'NAME', value: '이현' }]);
+    }
+  });
+
   it('joins spans that overlap after widening', () => {
     const text = '블로그 https://yunseo-dev.example.com';
     const out = refined(text, span(text, 'https://y', 'URL', 0.7), span(text, 'unseo-dev.example.com', 'EMAIL', 0.95));

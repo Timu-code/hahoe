@@ -38,8 +38,23 @@ describe('the pages in English', () => {
     expect(groups.flatMap(([, types]) => types).filter((t) => ENGLISH_KINDS.name(t) === 'Private')).toEqual([]);
     expect(ENGLISH_KINDS.name('something new')).toBe('Private');
     expect(name('NAME')).toBe('이름');
-    expect(Object.keys(ENGLISH_KINDS.hints).sort()).toEqual(Object.keys(hints).sort());
+    // English explains more: what only Korea has
+    expect(Object.keys(ENGLISH_KINDS.hints)).toEqual(expect.arrayContaining(Object.keys(hints)));
     expect(Object.keys(ENGLISH_KINDS.partial).sort()).toEqual(Object.keys(partial).sort());
+  });
+
+  it('explains what only Korea has', () => {
+    const { groups, name, hints } = ENGLISH_KINDS;
+    const texts = [
+      ...Object.values(en).flatMap((part) => Object.values(part).map((text) => (typeof text === 'function' ? String(text) : JSON.stringify(text)))),
+      ...[PAGE_IN_ENGLISH, OPTIONS_IN_ENGLISH, WELCOME_IN_ENGLISH].flatMap((page) => Object.values(page)),
+      ...groups.flatMap(([, types]) => types).map((type) => `${name(type)}: ${hints[type] ?? ''}`),
+    ];
+    const without = (words: RegExp, what: RegExp) => texts.filter((text) => what.test(text) && !words.test(text));
+    expect(without(/Hancom/, /HWP/)).toEqual([]);
+    expect(without(/Korea/, /(resident|foreigner) registration/i)).toEqual([]);
+    // Apps and browsers used in Korea give way to the ones the readers use
+    expect(texts.filter((text) => /Kakao|Naver|Whale/i.test(text))).toEqual([]);
   });
 });
 

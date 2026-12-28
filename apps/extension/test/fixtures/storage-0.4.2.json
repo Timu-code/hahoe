@@ -1,0 +1,17 @@
+{
+  "autoMask": false,
+  "useModel": false,
+  "pastePreview": true,
+  "offSites": [
+    "claude"
+  ],
+  "enabledTypes": [
+    "NAME",
+    "PHONE",
+    "EMAIL",
+    "ORGANIZATION",
+    "CUSTOM"
+  ],
+  "keepDictionary": true,
+  "dictionary": "하회 🎭, 탈춤\n\"별신굿\""
+}

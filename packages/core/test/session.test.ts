@@ -62,6 +62,13 @@ describe('mask · restore', () => {
     expect(r.restored).toBe(2);
   });
 
+  it('leaves a backslash that is of the text', () => {
+    const session = new MaskSession(pack);
+    const { masked } = mask('C:\\Users\\홍길동\\문서', [span(9, 12, 'NAME', 'model')], session);
+    expect(masked).toBe('C:\\Users\\[이름1]\\문서');
+    expect(restore(masked, session).text).toBe('C:\\Users\\홍길동\\문서');
+  });
+
   it('says where each placeholder is, in every form restore reads', () => {
     const answer = '[이름1]님, 【전화 2】와 ［이메일3］ 확인. arr[0]은 아님';
     expect(findPlaceholders(answer)).toEqual([
@@ -84,6 +91,16 @@ describe('mask · restore', () => {
     const r = restore('[이름1] 자리에 [이름3]을 넣었습니다', session);
     expect(r.text).toBe('[이름1] 자리에 홍길동을 넣었습니다');
     expect(r.unknown).toEqual(['[이름1]']);
+  });
+
+  it('gives a later value no number that an earlier text holds without a value', () => {
+    const session = new MaskSession({ ...pack, types: ['NAME', 'PHONE'] });
+    const { masked } = mask('[이름1] 자리에 이름을 적는다', [], session);
+    expect(mask('홍길동', [span(0, 3, 'NAME', 'model')], session).masked).toBe('[이름2]');
+    expect(restore(masked, session).text).toBe('[이름1] 자리에 이름을 적는다');
+    // A number far off, or none of ours, moves nothing
+    mask('[이름99999999] [전화 이름7]', [], session);
+    expect(session.numbers).toEqual({ NAME: 2 });
   });
 
   it('keeps the placeholder a value already has, even if the text now holds it', () => {

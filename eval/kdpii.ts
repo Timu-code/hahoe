@@ -10,6 +10,7 @@
  * match a type Hahoe masks by default must be masked (TYPES). Every other label (workplace, school,
  * major, region, age, height and so on) is not counted, and masking it is not a false positive.
  */
+import './runtime';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -117,7 +118,7 @@ const docs = toDocs(sentences);
 env.allowRemoteModels = false;
 env.localModelPath = here('../apps/web/public/models/');
 const rules = createKoRuleDetector();
-const model = await createModelDetector({ modelId });
+const model = await createModelDetector({ modelId, device: 'auto' });
 const results = [
   await runMode('규칙만', docs, [rules]),
   await runMode('모델만', docs, [model]),

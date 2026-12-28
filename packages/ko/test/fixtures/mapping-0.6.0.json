@@ -1,0 +1,41 @@
+{
+  "format": "hahoe-mapping",
+  "version": 1,
+  "entries": [
+    {
+      "type": "NAME",
+      "n": 1,
+      "original": "홍길동"
+    },
+    {
+      "type": "PHONE",
+      "n": 1,
+      "original": "010-1234-5678"
+    },
+    {
+      "type": "EMAIL",
+      "n": 1,
+      "original": "gildong.hong@example.com"
+    },
+    {
+      "type": "ADDRESS",
+      "n": 1,
+      "original": "독막로 396"
+    },
+    {
+      "type": "SECRET",
+      "n": 1,
+      "original": "pa$$\"w\\1!"
+    },
+    {
+      "type": "NAME",
+      "n": 2,
+      "original": "길동"
+    },
+    {
+      "type": "CUSTOM",
+      "n": 1,
+      "original": "하회 🎭"
+    }
+  ]
+}

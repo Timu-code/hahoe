@@ -121,7 +121,7 @@ If you forget the password, the file cannot be opened.
   You can turn off kinds you do not want masked.
 - **Words always masked:** list the names of projects or business partners, and they are masked as `[비공개1]` ([Private1]).
 - **Masking only a part:** keeps an address down to its city, county or district and only the year of a birth date, and masks the rest.
-- **Made-up values:** replaces names, phone numbers and emails with made-up ones instead of placeholders, such as 김도윤 (Kim Doyun) instead of `[이름1]`.
+- **Made-up values:** replaces names, phone numbers and emails with made-up ones instead of placeholders, such as 탁도헌 (Tak Doheon) instead of `[이름1]`.
 
 ## Good to know
 

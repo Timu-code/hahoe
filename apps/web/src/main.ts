@@ -174,7 +174,7 @@ let picked = '';
 let sent = false;
 
 /** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
-let committed = desktop ? new MaskSession(PACK, savedNumbers()) : MaskSession.fromMapping(PACK, savedMapping());
+let committed = desktop ? new MaskSession(PACK, savedNumbers()) : savedMapping(PACK);
 /** Mapping behind the masked text on screen: the fixed one and what this text adds */
 let pending = committed.clone();
 /** The buttons that save the mapping to a file and take it back */
@@ -316,9 +316,13 @@ async function runDetection() {
 async function findSpans(text: string): Promise<Span[]> {
   if (!text.trim()) return [];
   const base = [dictionaryDetector(), rules];
-  if (!model) return detectAll(text, modelState === 'loading' && text === EXAMPLE ? [...base, exampleNames] : base);
+  const ner = model;
+  if (!ner) return detectAll(text, modelState === 'loading' && text === EXAMPLE ? [...base, exampleNames] : base);
+  const id = runId;
+  // detectAll may look at a text twice, and a second look would stop the scan of a newer one
+  const fromModel: Detector = { ...ner, detect: async (t) => (id === runId ? ner.detect(t) : []) };
   try {
-    return await detectAll(text, [...base, model]);
+    return await detectAll(text, [...base, fromModel]);
   } catch (err) {
     console.error(err);
     modelStop?.abort();
@@ -700,7 +704,7 @@ function setCommitted(session: MaskSession) {
   session.standIns = standInsBox.checked;
   committed = session;
   if (desktop) keepNumbers(session.numbers);
-  else saveMapping(session.toMapping());
+  else saveMapping(session);
 }
 
 /** Fixes the mapping behind the masked text once it goes to the AI */
@@ -1284,7 +1288,9 @@ function keptAsIs(file: MaskedFile): string {
 async function saveMaskedFile() {
   if (!opened || scanning || saving || scanned !== opened.text) return;
   const text = scanned;
-  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), pending, { partial: partialTypes });
+  /** The mapping of the file. The one at hand is made anew when a setting changes during the save. */
+  const own = pending.clone();
+  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), own, { partial: partialTypes });
   const begun = starts;
   const file = opened;
   const { pages } = file;
@@ -1298,14 +1304,14 @@ async function saveMaskedFile() {
     }
     const title = nameText(file.name);
     const found = (await findSpans(title)).filter((s) => isOn(title, s));
-    const inName = () => maskName(file.name, mask(title, found, pending, { partial: partialTypes }).spans);
-    const name = inName();
+    const name = maskName(file.name, mask(title, found, own, { partial: partialTypes }).spans);
     const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
     if (begun !== starts) return;
-    // The placeholders at hand are those of the new text by now, and the mapping would miss this file's
-    if (opened !== file || els.source.value !== file.text) return noteFile(PAGE.savedOver, true);
-    // The placeholders at hand may have been made anew meanwhile, without those of the name
-    inName();
+    // Its placeholders join those of the settings as they are now, unless one stands for something else there
+    const session = pending.clone();
+    const { clashes } = session.adopt(own.toMapping());
+    if (opened !== file || els.source.value !== file.text || clashes) return noteFile(PAGE.savedOver, true);
+    pending = session;
     commitSession();
     saveFile(copy);
     const kept = keptAsIs(copy);
@@ -1489,7 +1495,7 @@ mappingFile = setUpMappingFile({
 // Only the installed app offers to keep the mapping; a browser tab keeps it in memory only
 els.keepWrap.hidden = !installed();
 els.keep.checked = keepOn();
-els.keep.addEventListener('change', () => setKeep(els.keep.checked, committed.toMapping()));
+els.keep.addEventListener('change', () => setKeep(els.keep.checked, committed));
 els.resetConfirm.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeResetConfirm();
 });

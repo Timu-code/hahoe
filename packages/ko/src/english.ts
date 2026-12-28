@@ -18,14 +18,14 @@ export const KOREAN_KINDS: KindTexts = { name: label, groups: TYPE_GROUPS, hints
 
 const NAMES: Readonly<Record<string, string>> = {
   RRN: 'Resident registration number',
-  ALIEN_ID: 'Alien registration number',
+  ALIEN_ID: 'Foreigner registration number',
   PASSPORT: 'Passport number',
   DRIVER_LICENSE: 'Driver’s license number',
   IPIN: 'i-PIN',
   CARD_NUMBER: 'Card number',
   CARD_EXPIRY: 'Card expiry date',
   CVC: 'CVC',
-  ACCOUNT_NUMBER: 'Account number',
+  ACCOUNT_NUMBER: 'Bank account number',
   SECRET: 'Secret',
   NAME: 'Name',
   PHONE: 'Phone',
@@ -35,7 +35,7 @@ const NAMES: Readonly<Record<string, string>> = {
   BIRTHDATE: 'Date of birth',
   USER_ID: 'User ID',
   GENERIC_ID: 'ID number',
-  VEHICLE_NUMBER: 'Vehicle number',
+  VEHICLE_NUMBER: 'License plate number',
   IP_ADDRESS: 'IP',
   URL: 'Link',
   DEPARTMENT: 'Department',
@@ -61,6 +61,9 @@ export const ENGLISH_KINDS: KindTexts = {
   name: (type) => (Object.hasOwn(LABELS, type) && NAMES[type]) || 'Private',
   groups: /* @__PURE__ */ TYPE_GROUPS.map(([, types], i) => [TITLES[i]!, types]),
   hints: {
+    // Only Korea has these two. A Korean screen needs no words about them.
+    RRN: 'Korea’s national ID number, much like a Social Security number in the US',
+    ALIEN_ID: 'the ID number of foreigners who live in Korea',
     IPIN: 'Korean online ID numbers, and the code services use to recognize the same person (CI)',
     SECRET: 'passwords, API keys, tokens and other credentials',
     GENERIC_ID: 'numbers given to a person, such as an employee or member number',

@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { lockMapping, MaskSession } from '@hahoe/core';
 import { textFromFile } from '@hahoe/files';
@@ -191,6 +191,15 @@ test('the drawings and the numbers wait until they are seen, and then show every
   await page.locator('.meter').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(() => shown('.tally *')).toBe(true);
   await expect(page.locator('.waits')).toHaveCount(0);
+});
+
+test('the numbers are there when coming up from the bottom, before the bar above them is on the screen', async ({ page }) => {
+  await page.goto('/');
+  const rows = page.locator('.tally dl div');
+  await page.locator('footer').evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await rows.last().evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(page.locator('.meter')).not.toBeInViewport();
+  await expect.poll(() => rows.evaluateAll((all) => all.every((el) => getComputedStyle(el).opacity === '1')), { timeout: 10_000 }).toBe(true);
 });
 
 test('moves nothing when the system asks for no motion', async ({ page }) => {
@@ -423,6 +432,8 @@ test('follows the system theme until one is chosen, then keeps the choice', asyn
 
   // Choosing the system's theme again means following the system again
   await page.click('#theme');
+  // The page turns a moment after the press (fadeOver), and would undo a change of the system that comes before that
+  await expect(root).toHaveAttribute('data-theme', 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(root).toHaveAttribute('data-theme', 'light');
   await context.close();
@@ -503,6 +514,21 @@ test.describe('without a service worker', () => {
     await expect(page.locator('#preview')).toContainText('[전화1]');
     await expect(page.locator('#masked-note')).toContainText('이름·주소 등은 대부분 놓칩니다');
   });
+});
+
+test('loads the model although the service worker never finishes installing', async ({ page }) => {
+  await page.clock.install();
+  // As when a file it saves never arrives
+  await page.addInitScript(() => {
+    ServiceWorkerContainer.prototype.register = async () => {
+      Object.assign(window, { asked: true });
+      return { installing: new EventTarget(), active: null } as unknown as ServiceWorkerRegistration;
+    };
+  });
+  await page.goto('/');
+  await page.waitForFunction(() => 'asked' in window);
+  await page.clock.fastForward(30_000);
+  await waitUntilReady(page);
 });
 
 test('downloads the model and runtime once, then opens and detects offline', async ({ page, request }) => {
@@ -989,6 +1015,51 @@ test('saves the opened file masked, and puts its placeholders in the mapping', a
   await expect(note).toBeHidden();
 });
 
+test('puts the placeholders of a saved file in the mapping, whatever was changed during the save', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  const open = async () => {
+    const docx = makeDocx(wordParagraph('대표 02-345-6789, 담당 010-1234-5678'));
+    await page.locator('#file-input').setInputFiles({ name: '연락처.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(docx) });
+    await expect(page.locator('#preview')).toHaveText('대표 [전화1], 담당 [전화2]');
+  };
+  const phones = page.locator('#types').getByLabel('전화', { exact: true });
+  /** Saves, and clicks this before the file is ready */
+  const saveThen = (target: Locator) =>
+    target.evaluate((el: HTMLElement) => {
+      document.querySelector<HTMLElement>('#save-masked')!.click();
+      el.click();
+    });
+
+  // The placeholders stay the same without this kind, so the file is saved and an answer about it can be restored
+  await open();
+  const download = page.waitForEvent('download');
+  await saveThen(phones);
+  await download;
+  await expect(page.locator('#preview')).toHaveText('대표 02-345-6789, 담당 010-1234-5678');
+  await restoreText(page, '[전화2]로 연락하세요');
+  await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하세요');
+
+  // With the first number shown, the second one takes its placeholder, and the file would come back wrong
+  await page.click('#reset');
+  await page.click('#reset-yes');
+  await phones.evaluate((el: HTMLElement) => el.click());
+  await open();
+  await saveThen(page.locator('#preview mark').first());
+  await expect(page.locator('#file-note')).toHaveText(/앞 파일은 저장하지 않았습니다/);
+  await expect(page.locator('#preview')).toHaveText('대표 02-345-6789, 담당 [전화1]');
+
+  // Made-up values switched on: the placeholders in the file still stand for the same numbers
+  await page.click('#reset');
+  await open();
+  const another = page.waitForEvent('download');
+  await saveThen(page.getByRole('group', { name: '가명으로 바꾸기', includeHidden: true }).getByRole('checkbox', { includeHidden: true }));
+  await another;
+  await expect(page.locator('#preview')).not.toContainText('[전화1]');
+  await restoreText(page, '[전화2]로 연락하세요');
+  await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하세요');
+});
+
 test('saves a file the AI made with its placeholders back, and says what it cannot restore', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');
@@ -1380,6 +1451,49 @@ test('masks a picture: reads it, shows it painted, and saves it with what the us
   const again = await page.locator('#preview').innerText();
   expect(again).toContain('전화1');
   expect(again).not.toMatch(/1234|example|고객 문의/);
+});
+
+test('paints on the page that shows, also when the next one is on its way', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles('e2e/fixtures/inquiry.pdf');
+  await expect(page.locator('#source-note')).toHaveText(/^inquiry\.pdf에서/, { timeout: 30_000 });
+  await page.click('#save-masked');
+  const canvas = page.locator('#page-view canvas');
+  const undo = page.locator('#page-undo');
+  await expect(canvas).toBeVisible();
+  // Turned and painted before the second page is drawn
+  await page.locator('#page-view').evaluate((view) => {
+    document.querySelector<HTMLElement>('#page-after')!.click();
+    for (let i = 0; i < 2; i++) view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+  });
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 2쪽');
+  await expect(undo).toBeHidden();
+  await page.click('#page-before');
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
+  await expect(undo).toBeVisible();
+  // A box put down then is gone with its page, and is not painted on the next one
+  await page.locator('#page-view').evaluate((view) => {
+    document.querySelector<HTMLElement>('#page-after')!.click();
+    view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+  });
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 2쪽');
+  await page.locator('#page-view').press('Enter');
+  await expect(page.locator('.page-mark')).toBeVisible();
+  await page.locator('#page-view').press('Enter');
+  await expect(undo).toBeVisible();
+  // Taken back on the page that shows as well, and only there
+  await page.click('#page-before');
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>('#page-after')!.click();
+    for (let i = 0; i < 2; i++) document.querySelector<HTMLElement>('#page-undo')!.click();
+  });
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 2쪽');
+  await expect(undo).toBeVisible();
+  await page.click('#page-before');
+  await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
+  await expect(undo).toBeHidden();
 });
 
 test('says what a picture had in it, also when its progress arrives after the text', async ({ page }) => {

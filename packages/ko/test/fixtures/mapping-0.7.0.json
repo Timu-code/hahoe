@@ -1,0 +1,45 @@
+{
+  "format": "hahoe-mapping",
+  "version": 1,
+  "entries": [
+    {
+      "type": "NAME",
+      "n": 1,
+      "original": "홍길동",
+      "shown": "김도윤"
+    },
+    {
+      "type": "PHONE",
+      "n": 1,
+      "original": "010-1234-5678",
+      "shown": "010-0000-1237"
+    },
+    {
+      "type": "EMAIL",
+      "n": 1,
+      "original": "gildong.hong@example.com",
+      "shown": "mail1@example.com"
+    },
+    {
+      "type": "ADDRESS",
+      "n": 1,
+      "original": "서울특별시 마포구 독막로 396"
+    },
+    {
+      "type": "SECRET",
+      "n": 1,
+      "original": "pa$$\"w\\1!"
+    },
+    {
+      "type": "NAME",
+      "n": 2,
+      "original": "길동",
+      "shown": "도윤"
+    },
+    {
+      "type": "CUSTOM",
+      "n": 1,
+      "original": "하회 🎭"
+    }
+  ]
+}

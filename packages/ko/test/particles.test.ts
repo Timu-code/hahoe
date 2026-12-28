@@ -11,9 +11,24 @@ describe('finalSound', () => {
     ['02-123-4562', 'none'], // 2 is read 이
     ['kim@example.com', 'other'], // .com is read 컴
     ['홍길동(대리)', 'none'], // brackets skipped, ends in 리
+    ['1990.03.02', 'rieul'], // a date ends in 일
+    ['1990. 3. 5.', 'rieul'],
+    ['１９９０．０３．０５', 'rieul'],
     ['---', null],
   ])('%s → %s', (word, want) => {
     expect(finalSound(word)).toBe(want);
+    expect(finalSound(word.normalize('NFD'))).toBe(want);
+  });
+
+  // As the National Institute of Korean Language or most people write them: 마크, 프랭크, 에릭
+  it.each([
+    ['other', 'Jack Eric Derek Matt Scott Philip Bob Jacob Young Kevin Adam Jane Anne Catherine Jerome Minh Facebook Naver.com example.net IBM NHN PM M'],
+    ['other', 'Kim Park PARK Jung HONG Baek Kwak Seok Yoon Gildong Samsung'],
+    ['rieul', 'Paul Michael Nicole Kyle Danielle Seol Google Apple example.co.kr HR URL DL L R'],
+    ['none', 'Mark Frank Marc Grant Robert Albert Kemp Herb David Jeff Greg Kate Mike Blake Hope Grace George Steve Claire Rose Chloe Julie Renee Anna Leo Sarah'],
+    ['none', 'Smith Josh Joseph Max James Peter Emily Matthew Lee Choi Seo Netflix Microsoft LG SK KT AWS CEO VIP KAIST NASA example.org example.io example.me a.co.uk A B'],
+  ])('ends in %s: %s', (want, words) => {
+    for (const word of words.split(' ')) expect(finalSound(word), word).toBe(want);
   });
 });
 
@@ -66,6 +81,8 @@ describe('adjustFollowing', () => {
     ['김민수', '(이)고 연락처는', '고', 4],
     ['홍길동', '라면 좋겠다', '이라', 1],
     ['홍길동', '로부터 받은', '으로', 1],
+    ['홍길수™', '이 왔다', '가', 1],
+    ['1990\u201103\u201105', '는 생일', '은', 1],
   ])('%s + %s → %s', (word, following, want, length) => {
     expect(adjustFollowing(word, following)).toEqual({ text: want, length });
   });
@@ -78,6 +95,7 @@ describe('adjustFollowing', () => {
     ['nothing follows', '홍길동', ''],
     ['the copula may stay after a vowel', '김민수', '이고 연락처는'],
     ['the copula may stay after a vowel (이다)', '김민수', '이다.'],
+    ['the copula may stay after a vowel (이나)', '김민수', '이나 연락처가 없다'],
     ['야 may call someone (길동아)', '홍길동', '야, 잘 지내?'],
     ['not a particle (다른)', '홍길동', '다른 사람'],
     ['not a particle (고객)', '홍길동', '고객'],

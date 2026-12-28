@@ -1,3 +1,4 @@
+import { asRead, PARTED } from './as-read';
 import { occurrences } from './occurrences';
 import type { Detector, Source, Span } from './types';
 
@@ -6,8 +7,8 @@ const PRIORITY: Record<Source, number> = { user: 3, rule: 2, model: 1 };
 /** Above this many values × characters, one pass over the text beats one search per value */
 const ONE_PASS = 10_000_000;
 
-/** What can hold a value, so not the spaces and marks at the edge of what is left of one */
-const HOLDS = /[\p{L}\p{N}]/u;
+/** From the first letter or digit to the last, so what is left of a value without the spaces and marks at its edges */
+const HELD = /[\p{L}\p{N}](?:.*[\p{L}\p{N}])?/su;
 
 /**
  * Keep one span wherever spans overlap.
@@ -15,8 +16,9 @@ const HOLDS = /[\p{L}\p{N}]/u;
  * A stronger find may cover only a part of a longer value, as a word always masked in an address. What is left of
  * that value stays masked, in pieces. But two finds of one source, or of one type, are two readings of the same
  * value: the weaker one goes whole. The words of the user are no reading, so they never take a value away.
+ * `settled` spans, which do not overlap, stay as they are, and the others add only what those leave of them.
  */
-export function mergeSpans(text: string, spans: readonly Span[]): Span[] {
+export function mergeSpans(text: string, spans: readonly Span[], settled: readonly Span[] = []): Span[] {
   const sorted = spans
     .filter((s) => s.end > s.start)
     .sort(
@@ -26,12 +28,13 @@ export function mergeSpans(text: string, spans: readonly Span[]): Span[] {
         b.end - b.start - (a.end - a.start) ||
         a.start - b.start,
     );
-  const kept: Span[] = [];
+  const kept: Span[] = [...settled];
   /** For each character, the place in `kept` of the span that covers it, counted from 1 */
   const covered = new Uint32Array(text.length);
+  kept.forEach((s, i) => covered.fill(i + 1, s.start, s.end));
   for (const s of sorted) {
     const under = covered.slice(s.start, s.end);
-    const over = [...new Set(under)].filter(Boolean).map((i) => kept[i - 1]!);
+    const over = [...new Set(under)].filter((i) => i > settled.length).map((i) => kept[i - 1]!);
     if (over.some((k) => k.source !== 'user' && (k.source === s.source || k.type === s.type))) continue;
     for (let i = 0; i < under.length; ) {
       const from = under.indexOf(0, i);
@@ -40,9 +43,10 @@ export function mergeSpans(text: string, spans: readonly Span[]): Span[] {
       while (i < under.length && under[i] === 0) i++;
       let [start, end] = [s.start + from, s.start + i];
       if (end - start < s.end - s.start) {
-        while (start < end && !HOLDS.test(text[start]!)) start++;
-        while (start < end && !HOLDS.test(text[end - 1]!)) end--;
-        if (start === end) continue;
+        const held = HELD.exec(text.slice(start, end));
+        if (!held) continue;
+        start += held.index;
+        end = start + held[0].length;
       }
       kept.push({ ...s, start, end });
       covered.fill(kept.length, start, end);
@@ -91,11 +95,58 @@ export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
   return [...spans, ...copies].sort((a, b) => a.start - b.start);
 }
 
-/** Run every detector, resolve overlaps, then mask each found value everywhere it appears. */
-export async function detectAll(text: string, detectors: readonly Detector[]): Promise<Span[]> {
+/**
+ * A find of the model that stops short of a value found elsewhere (이진 where 이진이 was found) is lengthened to it, so
+ * that one person does not get two placeholders with the end of the name readable. What also stands somewhere without
+ * the rest is a value of its own and stays as it is. Takes what spreadSpans returns: each place of a value, in order.
+ */
+export function lengthenSpans(text: string, spans: readonly Span[]): Span[] {
+  const places = new Map<string, number[]>();
+  spans.forEach((s, i) => {
+    const value = text.slice(s.start, s.end);
+    places.set(value, places.get(value) ?? []);
+    places.get(value)!.push(i);
+  });
+  const lengths = [...new Set([...places.keys()].map((value) => value.length))].sort((a, b) => b - a);
+  const out = [...spans];
+  for (const [short, at] of places) {
+    const start = spans[at[0]!]!.start;
+    for (const length of lengths) {
+      if (length <= short.length) break;
+      const value = text.slice(start, start + length);
+      const longer = spans[places.get(value)?.[0] ?? -1];
+      const isCut = (s: Span, next?: Span) =>
+        s.source === 'model' && s.type === longer?.type && text.startsWith(value, s.start) && (!next || s.start + length <= next.start);
+      if (!at.every((i) => isCut(spans[i]!, spans[i + 1]))) continue;
+      for (const i of at) out[i] = { ...spans[i]!, end: spans[i]!.start + length };
+      break;
+    }
+  }
+  return out;
+}
+
+async function find(text: string, detectors: readonly Detector[]): Promise<Span[]> {
   const all = (await Promise.all(detectors.map((d) => d.detect(text)))).flat();
   const words = all.filter((s) => s.source === 'user');
   // The user's words are found everywhere already. They come last, so that a value they cut is still copied whole.
-  const found = spreadSpans(text, mergeSpans(text, all.filter((s) => s.source !== 'user')));
+  const found = lengthenSpans(text, spreadSpans(text, mergeSpans(text, all.filter((s) => s.source !== 'user'))));
   return words.length ? mergeSpans(text, [...words, ...found]) : found;
+}
+
+/**
+ * Run every detector, resolve overlaps, then mask each found value everywhere it appears. The detectors get the text as
+ * a reader takes it (as-read.ts), and the spans are those of the text as it is.
+ */
+export async function detectAll(text: string, detectors: readonly Detector[]): Promise<Span[]> {
+  const read = asRead(text);
+  if (!read) return find(text, detectors);
+  const found = (await find(read.text, detectors)).map(read.back);
+  // What is found in the text as it is stays masked too. A word of the user may hold any character, a password a symbol,
+  // and a zero-width space may part two values. The model takes time, so it looks twice only where one parts two words:
+  // it finds no name that starts inside a word.
+  const asIs = await find(text, PARTED.test(text) ? detectors : detectors.filter((d) => d.source !== 'model'));
+  /** For each character, the end of the value that a rule or a word finds there in the text as it is */
+  const ends = new Uint32Array(text.length);
+  for (const s of asIs) if (s.source !== 'model') ends.fill(s.end, s.start, s.end);
+  return mergeSpans(text, asIs, found.filter((s) => s.source === 'user' || s.end > ends[s.start]!));
 }
