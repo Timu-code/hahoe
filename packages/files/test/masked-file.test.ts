@@ -383,6 +383,17 @@ describe('maskFile on Word files', () => {
   });
 });
 
+describe('maskFile on a value that goes past the text', () => {
+  const past = { start: 0, end: 4, type: 'NAME', source: 'model', score: 1, tag: '[이름1]' } as const;
+
+  it.each([
+    ['a.docx', makeDocx(wordParagraph('홍길동'))],
+    ['a.txt', new TextEncoder().encode('홍길동')],
+  ])('makes no file of %s rather than one with the value in it', async (name, bytes) => {
+    await expect(maskFile({ name, bytes }, '홍길동', [past])).rejects.toBeInstanceOf(TextChanged);
+  });
+});
+
 describe('maskFile on Hangul files', () => {
   it('reads and masks what only a form holds: a choice, a hint, and what is written in a box', async () => {
     const form =
