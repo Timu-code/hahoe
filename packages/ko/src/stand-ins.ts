@@ -45,7 +45,8 @@ const AFTER = [
 
 const HANGUL_NAME = /^[가-힣]{2,4}$/u;
 const NOT_BEFORE = '(?<![\\p{L}\\p{N}])';
-const NAME_ENDS = `(?=(?:${AFTER.join('|')}){0,4}(?![\\p{L}\\p{N}]))`;
+/** Looks ahead: a name before it is whole, with or without particles after it */
+export const NAME_ENDS = `(?=(?:${AFTER.join('|')}){0,4}(?![\\p{L}\\p{N}]))`;
 const TITLE_FOLLOWS = `(?=\\s?(?:${TITLES.join('|')})(?:${AFTER.join('|')}){0,4}(?![\\p{L}\\p{N}]))`;
 
 

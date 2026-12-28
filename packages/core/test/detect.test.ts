@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDictionaryDetector, detectAll, mergeSpans, spreadSpans, type Detector, type Span } from '../src/index';
+import { createDictionaryDetector, detectAll, lengthenSpans, mergeSpans, spreadSpans, type Detector, type Span } from '../src/index';
 
 const span = (start: number, end: number, type: string, source: Span['source'], score = 0.9): Span => ({
   start,
@@ -206,11 +206,41 @@ describe('spreadSpans', () => {
   });
 });
 
+describe('lengthenSpans', () => {
+  const text = '성명: 이진이\n이진이가 문의했습니다. 이진이는 환불을 원합니다.';
+  const [labelled, first, second] = [span(4, 7, 'NAME', 'rule'), span(8, 10, 'NAME', 'model'), span(21, 23, 'NAME', 'model')];
+
+  it('lengthens a find that stops short of a value found elsewhere', () => {
+    expect(masked(text, lengthenSpans(text, [labelled, first, second]))).toEqual(['이진이', '이진이', '이진이']);
+  });
+
+  it('leaves what a rule found and what is of another type', () => {
+    expect(masked(text, lengthenSpans(text, [labelled, { ...first, source: 'rule' }]))).toEqual(['이진이', '이진']);
+    expect(masked(text, lengthenSpans(text, [labelled, { ...first, type: 'X' }]))).toEqual(['이진이', '이진']);
+  });
+
+  it('leaves a value that also stands without the rest, and what another value follows', () => {
+    const three = '최수빈이 왔다. 최수빈이 갔다. 최수빈 대리는 남았다.';
+    const spans = [span(0, 4, 'NAME', 'model'), span(9, 12, 'NAME', 'model'), span(18, 21, 'NAME', 'model')];
+    expect(masked(three, lengthenSpans(three, spans))).toEqual(['최수빈이', '최수빈', '최수빈']);
+    expect(masked(text, lengthenSpans(text, [labelled, first, span(10, 11, 'X', 'rule')]))).toEqual(['이진이', '이진', '이']);
+  });
+});
+
 describe('detectAll', () => {
   it('masks every place a found value appears', async () => {
     const text = '성명: 김민지. 김민지 님의 연락처';
     const label: Detector = { name: 'label', source: 'rule', detect: (t) => [at(t, '김민지', 'NAME', 'rule')] };
     expect(masked(text, await detectAll(text, [label]))).toEqual(['김민지', '김민지']);
+  });
+
+  it('gives one person one value when a name was cut short, but not two people', async () => {
+    const model = (...finds: [number, number][]): Detector => ({ name: 'model', source: 'model', detect: () => finds.map(([a, b]) => span(a, b, 'NAME', 'model')) });
+    const one = '이진이가 왔다. 이진이는 남았다.';
+    expect(masked(one, await detectAll(one, [model([0, 3], [9, 11])]))).toEqual(['이진이', '이진이']);
+    // 이진 was found once, and stands in another place where the model missed it
+    const two = '이진이가 왔다. 이진이 갔다. 이진은 남았다.';
+    expect(masked(two, await detectAll(two, [model([0, 3], [9, 11])]))).toEqual(['이진이', '이진', '이진']);
   });
 
   it('still masks all of a value everywhere when a word of the user is inside it', async () => {
