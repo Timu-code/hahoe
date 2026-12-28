@@ -18,7 +18,7 @@ function pieces(file: string): Set<string> {
     .join('')
     .replaceAll('&nbsp;', '\u00a0')
     .replaceAll('&#8288;', '\u2060');
-  const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|aria-label|title|placeholder|data-app-text|data-program-text|href)="([^"]*)"/g)];
+  const found = [...html.matchAll(/>([^<]+)</g), ...html.matchAll(/(?:content|data-empty|aria-label|title|placeholder|data-app-text|data-program-text|href)="([^"]*)"/g)];
   return new Set(found.map((m) => keyOfText(m[1]!)).filter((t) => /[가-힣]|^010-|^[\d.]+%$|\/docs\/|privacy\.html$/.test(t)));
 }
 

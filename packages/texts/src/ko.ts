@@ -101,6 +101,8 @@ export const PAGE = {
 보내는 사람은 고객지원팀 이서연.`,
   /** The values in it that the answer below needs: the customer, the account, the sender */
   exampleValues: ['김철수', '123456-78-901234', '이서연'],
+  /** All that is personal in it, for the conversations that are only drawn (places.ts) */
+  exampleKinds: [['김철수', 'NAME'], ['010-1234-5678', 'PHONE'], ['123456-78-901234', 'ACCOUNT_NUMBER'], ['이서연', 'NAME']] as [value: string, type: string][],
   exampleAnswer: (customer: string, account: string, sender: string) =>
     `${customer} 고객님, 안녕하세요.\n${customer}이 요청한 환불이 끝났습니다. ${account} 계좌로 입금했으니 확인해 주세요.\n고객지원팀 ${sender} 드림`,
   /** Names to put back into one answer: the particles after them change */
@@ -127,11 +129,13 @@ export const PAGE = {
 
   // Masking
   insertOwn: '내 글 넣기',
-  changeText: '글 바꾸기',
+  clearText: '지우기',
+  tryExample: '예시 넣어 보기',
+  playAgain: '다시 보기',
   scanning: '글에서 개인정보를 찾는 중입니다. 끝나면 복사할 수 있습니다.',
   modelOffNote: '탐지 모델을 꺼서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.',
   nextInApp: 'AI 앱에 붙여넣고, 답변을 받으면 되돌리기에 넣으세요.',
-  nextInChat: 'AI 채팅에 붙여넣고, 받은 답변을 답변 칸에 넣으세요.',
+  nextInChat: 'AI 채팅에 붙여넣고, 받은 답변을 아래 AI 답변에 넣으세요.',
   addMissed: '놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.',
   commandCopied: '설치 명령을 복사했습니다. PowerShell에 붙여넣고 Enter를 누르세요.',
   nothingFound: '찾은 곳 없음',
@@ -142,8 +146,6 @@ export const PAGE = {
   withoutModel: (masked: string) => `${masked}, 탐지 모델 끔`,
 
   // Restoring
-  showRestored: '되돌린 답변 보기',
-  showRaw: '받은 그대로 보기',
   restored: (n: number) => `${n}곳을 되돌렸습니다`,
   keepTip: '대응표 아래의 "앱을 오가도 대응표 유지"를 켜 두면 AI 앱에 다녀와도 되돌릴 수 있습니다.',
 

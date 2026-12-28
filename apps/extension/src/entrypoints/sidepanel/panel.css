@@ -104,7 +104,7 @@ a {
 
 .icon-button:hover,
 .icon-button[aria-expanded='true'] {
-  background: var(--sky);
+  background: var(--wash);
   color: var(--ink);
 }
 
@@ -139,11 +139,11 @@ button.primary:hover:enabled {
 }
 
 button.soft {
-  background: var(--tile);
+  background: var(--wash);
 }
 
 button.soft:hover:enabled {
-  background: var(--sky-deep);
+  background: var(--wash-deep);
 }
 
 .ai button.soft {
@@ -155,15 +155,15 @@ button.ghost {
 }
 
 button.ghost:hover:enabled {
-  background: var(--sky);
+  background: var(--wash);
 }
 
 .ai button.ghost:hover:enabled {
-  background: var(--sky-deep);
+  background: var(--wash-deep);
 }
 
 .mapping button.ghost:hover:enabled {
-  background: var(--cream-hover);
+  background: var(--wash-deep);
 }
 
 button.danger {
@@ -178,17 +178,17 @@ button.danger:hover:enabled {
 button.add {
   overflow: hidden;
   text-overflow: ellipsis;
-  background: var(--butter);
-  color: var(--butter-ink);
+  background: var(--value);
+  color: var(--value-ink);
 }
 
 button.add:hover {
-  background: var(--butter-hover);
+  background: var(--value-hover);
 }
 
 button.link {
   padding: 0 2px;
-  color: var(--link);
+  color: var(--tag-ink);
   font-weight: 550;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -216,12 +216,12 @@ button.link {
 }
 
 .step.ai {
-  background: var(--sky);
+  background: var(--wash);
   box-shadow: none;
 }
 
 .step.mapping {
-  background: var(--cream);
+  background: var(--window);
   box-shadow: none;
 }
 
@@ -247,7 +247,7 @@ button.link {
   border: 2px dashed var(--primary);
   border-radius: 12px;
   background: color-mix(in srgb, var(--panel) 88%, transparent);
-  color: var(--link);
+  color: var(--tag-ink);
   font-weight: 650;
   pointer-events: none;
 }
@@ -288,12 +288,12 @@ button.link {
 
 .step-n {
   width: 1ch;
-  color: var(--link);
+  color: var(--tag-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .step-title[aria-expanded='false']:hover {
-  color: var(--link);
+  color: var(--tag-ink);
 }
 
 .count {
@@ -305,7 +305,7 @@ button.link {
 }
 
 .count[data-warn='true'] {
-  color: var(--warn);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -313,8 +313,8 @@ button.link {
   min-width: 24px;
   padding: 1px 7px;
   border-radius: 12px;
-  background: var(--butter);
-  color: var(--butter-ink);
+  background: var(--value);
+  color: var(--value-ink);
   font-size: 12px;
   font-weight: 650;
   text-align: center;
@@ -364,7 +364,7 @@ textarea,
   border: 0;
   border-radius: 10px;
   overflow: auto;
-  background: var(--tile);
+  background: var(--wash);
   color: inherit;
   font: inherit;
   line-height: 1.8;
@@ -442,7 +442,7 @@ mark {
 }
 
 mark.on {
-  color: var(--link);
+  color: var(--tag-ink);
   font-weight: 650;
 }
 
@@ -459,7 +459,7 @@ mark.off {
 }
 
 mark:hover {
-  background: var(--sky);
+  background: var(--wash);
 }
 
 /* The brackets close on a value as it is masked, as in the mark */
@@ -490,8 +490,8 @@ mark.on i:last-child {
   max-width: 100%;
   padding: 0 5px;
   border-radius: 6px;
-  background: var(--butter);
-  color: var(--butter-ink);
+  background: var(--value);
+  color: var(--value-ink);
   font-weight: 650;
   line-height: 1.5;
 }
@@ -502,8 +502,8 @@ mark.on i:last-child {
   margin-left: 2px;
   padding: 0 3px;
   border-radius: 5px;
-  background: var(--turned);
-  color: var(--turned-ink);
+  background: var(--tag);
+  color: var(--tag-ink);
   font-weight: 650;
   line-height: 1.5;
   text-decoration: none;
@@ -545,7 +545,7 @@ mark.on i:last-child {
 
 .note[data-warn='true'],
 .setting .hint[data-warn='true'] {
-  color: var(--warn);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -593,7 +593,7 @@ mark.on i:last-child {
 
 .mapping .hint,
 .mapping .note {
-  color: var(--brown);
+  color: var(--muted);
 }
 
 .shelf {
@@ -608,14 +608,14 @@ mark.on i:last-child {
   max-width: 100%;
   padding: 5px 10px;
   border-radius: 9px;
-  background: var(--butter);
-  color: var(--butter-ink);
+  background: var(--value);
+  color: var(--value-ink);
   font-weight: 650;
 }
 
 .tile small {
   margin-left: 2px;
-  color: var(--butter-muted);
+  color: var(--value-ink);
   font-size: 12px;
   font-weight: 550;
   white-space: nowrap;
@@ -702,7 +702,7 @@ mark.on i:last-child {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ok);
+  background: var(--ink);
 }
 
 .status[data-state='busy']::before {
@@ -711,13 +711,13 @@ mark.on i:last-child {
   width: 12px;
   height: 12px;
   background: none;
-  border: 2px solid var(--sky-deep);
+  border: 2px solid var(--wash-deep);
   border-top-color: var(--primary);
   animation: status-turn 0.9s linear infinite;
 }
 
 .status[data-state='error']::before {
-  background: var(--warn);
+  background: var(--ink);
 }
 
 /* Rules only, by the user's choice: not an error, but names are not found */

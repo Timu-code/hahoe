@@ -45,6 +45,8 @@ import { setUpMappingFile } from './mapping-file';
 import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
 import { PAGE_IN_ENGLISH } from './page.en';
 import { setUpProgramScreen } from './program-screen';
+import { faceHolds, setUpFace } from './face';
+import { setUpPlaces } from './places';
 import { setUpScenes } from './scenes';
 import { sharedText } from './share';
 
@@ -57,11 +59,11 @@ const els = {
   statusTip: byId('status-tip'),
   maskPanel: byId('panel-mask'),
   source: byId<HTMLTextAreaElement>('source'),
+  sourceMarks: byId('source-marks'),
   preview: byId('preview'),
   count: byId('found-count'),
   example: byId<HTMLButtonElement>('example'),
   clearSource: byId<HTMLButtonElement>('clear-source'),
-  editSource: byId<HTMLButtonElement>('edit-source'),
   addWord: byId<HTMLButtonElement>('add-word'),
   openFile: byId<HTMLButtonElement>('open-file'),
   fileInput: byId<HTMLInputElement>('file-input'),
@@ -69,7 +71,6 @@ const els = {
   reading: byId<HTMLProgressElement>('reading'),
   maskedNote: byId('masked-note'),
   fileNote: byId('file-note'),
-  showMasked: byId<HTMLButtonElement>('show-masked'),
   copyMasked: byId<HTMLButtonElement>('copy-masked'),
   saveMasked: byId<HTMLButtonElement>('save-masked'),
   types: byId('types'),
@@ -79,14 +80,11 @@ const els = {
   modelHint: byId('model-hint'),
   dictionary: byId<HTMLInputElement>('dictionary'),
   restorePanel: byId('panel-restore'),
-  answerTitle: byId('h-answer'),
   answer: byId<HTMLTextAreaElement>('answer'),
+  answerMarks: byId('answer-marks'),
   restored: byId('restored'),
   restoredCount: byId('restored-count'),
-  exampleAnswer: byId<HTMLButtonElement>('example-answer'),
   newAnswer: byId<HTMLButtonElement>('new-answer'),
-  rawAnswer: byId<HTMLButtonElement>('raw-answer'),
-  showRestored: byId<HTMLButtonElement>('show-restored'),
   copyRestored: byId<HTMLButtonElement>('copy-restored'),
   restoreNote: byId('restore-note'),
   restoreFile: byId<HTMLButtonElement>('restore-file'),
@@ -111,7 +109,6 @@ const app = isAppScreen()
   ? setUpAppScreen({
       commit: () => commitSession(),
       masked: () => maskedText,
-      pasted: (tab) => (tab === 'mask' ? showMasked() : showRestored()),
       refresh: () => syncButtons(),
     })
   : null;
@@ -166,8 +163,6 @@ const models = setUpModels(
   },
 );
 
-/** The text panel is a box to write in, or shows the text with its values masked */
-let editing = true;
 let scanning = false;
 /** The text changed and its scan has not started yet */
 let scanDue = false;
@@ -183,9 +178,9 @@ let spans: Span[] = [];
 let maskedText = '';
 /** The masked part of each span that is on, by the span's end */
 let masks = new Map<number, MaskedSpan>();
-/** The text drawn with its values in the panel, or null while it is being written or scanned */
+/** The text drawn with its values masked, or null before the first and once a whole new text came in */
 let drawn: string | null = null;
-/** Values on their way to the mapping: the text still shows them (keyOf) */
+/** Values on their way to the mapping: the masked text still shows them (keyOf) */
 let waiting = new Set<string>();
 let stopDropping = () => {};
 /** Text selected by the user that nothing found */
@@ -200,11 +195,9 @@ let pending = committed.clone();
 /** The buttons that save the mapping to a file and take it back */
 let mappingFile: ReturnType<typeof setUpMappingFile> | undefined;
 
-/** The answer panel is a box to paste in, or shows the answer restored */
-let answering = true;
-/** The answer is shown as it came from the AI */
-let raw = false;
 let restoredText = '';
+/** How many placeholders of the answer have a value */
+let restorable = 0;
 /** How many values are back in the answer; the others still show their placeholder */
 let landed = Infinity;
 /** What stands in the answer for each value not back yet, with what takes its place */
@@ -230,7 +223,7 @@ const overrides = new Map<string, boolean>();
 let runId = 0;
 
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
-/** A text too long for its panel scrolls inside it, where a moving value would be cut off */
+/** A text too long for its bubble scrolls inside it, where a moving value would be cut off */
 const isLong = (text: string) => text.length > 600 || text.split('\n').length > 12;
 
 /** The status line: what is going on in a few words, and in its tip what that means for finding */
@@ -276,53 +269,45 @@ function setScanning(on: boolean) {
   syncButtons();
 }
 
-/** Which buttons show, for the step each panel is at. The filled one is the next thing to do. */
+/** Which buttons show. The filled one is the next thing to do. */
 function syncButtons() {
   mappingFile?.sync();
   const text = els.source.value;
   const hasText = text.trim() !== '';
-  els.source.hidden = !editing;
-  els.preview.hidden = editing;
-  els.clearSource.hidden = !editing || !hasText;
-  els.example.hidden = !editing || hasText;
-  els.showMasked.hidden = !editing;
-  els.showMasked.disabled = !hasText;
-  els.editSource.hidden = editing;
+  const hasAnswer = els.answer.value.trim() !== '';
+  els.clearSource.hidden = !hasText;
   // The example is not the visitor's own text: this button is where their own goes in
-  els.editSource.textContent = text === EXAMPLE ? PAGE.insertOwn : PAGE.changeText;
-  els.copyMasked.hidden = editing;
+  els.clearSource.textContent = text === EXAMPLE ? PAGE.insertOwn : PAGE.clearText;
+  els.example.hidden = hasText && text !== EXAMPLE;
+  els.example.textContent = hasText ? PAGE.playAgain : PAGE.tryExample;
+  els.copyMasked.hidden = !hasText;
   els.copyMasked.disabled = scanning || !maskedText;
-  els.addWord.hidden = editing || !picked;
+  els.addWord.hidden = !picked;
   els.addWord.textContent = picked ? SHARED.alwaysMask(picked) : '';
-  // A file can be saved masked while the panel still holds its text, once that text is scanned
-  els.saveMasked.hidden = editing || !opened || text !== opened.text;
+  // A file can be saved masked while its text is in the box, once that text is scanned
+  els.saveMasked.hidden = !opened || text !== opened.text;
   els.saveMasked.disabled = scanning || saving || scanned !== opened?.text;
   els.saveMasked.textContent = opened?.pages ? PAGE.checkAndSave : PAGE.saveFile;
 
-  const hasAnswer = els.answer.value.trim() !== '';
-  els.answer.hidden = !answering;
-  els.restored.hidden = answering;
-  els.exampleAnswer.hidden = !answering || hasAnswer || !exampleAnswer();
-  els.newAnswer.hidden = answering;
-  els.rawAnswer.hidden = answering;
-  els.restoreFile.hidden = !answering;
-  els.showRestored.hidden = !answering;
-  els.showRestored.disabled = !hasAnswer;
-  els.copyRestored.hidden = answering;
-  els.copyMasked.classList.toggle('soft', sent || !answering);
-  els.restorePanel.classList.toggle('next', sent && answering && !hasAnswer);
+  els.newAnswer.hidden = !hasAnswer;
+  els.copyRestored.hidden = !hasAnswer;
+  const demoShown = els.answer.value === demoAnswer;
+  els.copyMasked.classList.toggle('soft', sent || (hasAnswer && !demoShown) || !els.saveMasked.hidden);
+  els.copyRestored.classList.toggle('soft', demoShown);
+  els.restorePanel.classList.toggle('next', sent && !hasAnswer);
 
-  els.reset.hidden = pending.size === 0 && answering && !hasAnswer && !program?.holds();
+  els.reset.hidden = pending.size === 0 && !hasAnswer && !hasText && !program?.holds();
   app?.sync();
 }
 
 /** The note under the masked text warns while only the rules are running, and otherwise says what comes next */
 function updateMaskedNote() {
   const state = models.state(needed);
+  const hasText = els.source.value.trim() !== '';
   // The example comes out the same before the model has arrived
-  const warn = !editing && !scanning && state !== 'ready' && !(state === 'loading' && els.source.value === EXAMPLE);
+  const warn = hasText && !scanning && state !== 'ready' && !(state === 'loading' && els.source.value === EXAMPLE);
   let note = '';
-  if (editing) note = '';
+  if (!hasText) note = '';
   else if (scanning) note = PAGE.scanning;
   else if (warn && state === 'loading') note = SHARED.loadingNote;
   else if (warn && state === 'failed') note = SHARED.failedNote;
@@ -346,18 +331,18 @@ async function runDetection() {
   // A download that failed is tried again a minute later, as the status says then (modelNotDownloaded)
   void models.load(needed, downloads(needed) ? { again: 60_000 } : {});
   showModelState();
-  if (!editing && text !== scanned) drawPreview();
   const found = committed.notOwn(text, await findSpans(text));
   if (id !== runId) return; // a newer scan has started, or the text has changed
   const settled = drawn === text && sameSpans(detected, found);
-  // Values still on their way are not there yet, so they go on moving
-  const before = new Set(drawn === text ? [...masked()].filter((key) => !waiting.has(key)) : []);
+  // Values still on their way are not there yet, so they go on moving. In a text that is being written, only the new ones move.
+  const before = new Set(drawn === null ? [] : [...masked()].filter((key) => !waiting.has(key)));
   scanned = text;
   detected = found;
   spans = inParts(text, found, partialTypes);
   setScanning(false);
   // Found the same again, as when the model arrives: what is on screen stays, with any value still moving
   if (!settled) render(before);
+  if (demo === 'due' && text === EXAMPLE) playAnswer();
 }
 
 /** If the model fails, carry on with the rules and say so. */
@@ -390,22 +375,54 @@ function titleOf(value: string, s: Span, on: boolean): string {
 /** The found value that holds the preview's one stop in the tab order */
 let rove = 0;
 
-/** Draws the text with its values: a placeholder when masked, the value itself when not */
+/**
+ * Marks values in the copy of a text that lies behind its box. The copy also gives the bubble its size, so it has
+ * the text the moment it is written, and a line that is still empty.
+ */
+function drawBehind(behind: HTMLElement, box: HTMLTextAreaElement, places: readonly { start: number; end: number; twin: string; key?: string }[], look: string) {
+  const text = box.value;
+  behind.replaceChildren();
+  let pos = 0;
+  for (const { start, end, twin, key } of places) {
+    const m = Object.assign(document.createElement('b'), { className: look, textContent: text.slice(start, end) });
+    m.dataset.twin = twin;
+    if (key) m.dataset.key = key;
+    behind.append(text.slice(pos, start), m);
+    pos = end;
+  }
+  behind.append(text.slice(pos) || (text ? '' : box.placeholder), '\u200b');
+  behind.parentElement!.classList.toggle('long', isLong(text));
+}
+
+/** The user's text, with the masked values marked. While it is written, they are where the last scan knew them from. */
+function drawWritten() {
+  const text = els.source.value;
+  const on = spans.filter((s) => masks.has(s.end));
+  if (text === scanned) {
+    return drawBehind(els.sourceMarks, els.source, on.map((s) => {
+      const start = masks.get(s.end)!.start;
+      return { start, end: s.end, twin: scanned.slice(s.start, s.end), key: keyOf(scanned, s) };
+    }), 'kept');
+  }
+  const known = [...new Set(on.map((s) => scanned.slice(masks.get(s.end)!.start, s.end)))].sort((a, b) => b.length - a.length);
+  const places = known.length
+    ? [...text.matchAll(new RegExp(known.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'))].map((m) => ({ start: m.index, end: m.index + m[0].length, twin: m[0] }))
+    : [];
+  drawBehind(els.sourceMarks, els.source, places, 'kept');
+}
+
+/** Draws the text as it goes to the AI: a placeholder for a masked value, the value itself for one that is not */
 function drawPreview() {
   const focused = els.preview.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.i : undefined;
-  const text = els.source.value;
+  // Never the box: what was written since the last scan has not been looked through yet
+  const text = scanned;
   els.preview.replaceChildren();
   els.preview.classList.toggle('long', isLong(text));
-  drawn = null;
   const count = els.count.textContent;
   els.count.textContent = '';
-  if (editing) return;
-  if (text !== scanned) {
-    // Still being scanned: the text as it is, which cannot be copied yet
-    els.preview.textContent = text;
-    return;
-  }
   drawn = text;
+  drawWritten();
+  if (!text.trim()) return;
   if (rove >= spans.length) rove = 0;
   let pos = 0;
   spans.forEach((s, i) => {
@@ -438,6 +455,8 @@ function drawPreview() {
   if (focused !== undefined) els.preview.querySelector<HTMLElement>(`mark[data-i="${focused}"]`)?.focus();
 }
 
+/** Where a value stands in the user's own text */
+const writtenOf = (key: string) => [...els.sourceMarks.querySelectorAll<HTMLElement>('b')].find((b) => b.dataset.key === key);
 /** The values masked in the text on screen (keyOf) */
 const masked = () => new Set(spans.filter((s) => masks.has(s.end)).map((s) => keyOf(scanned, s)));
 const markOf = (key: string) =>
@@ -524,7 +543,7 @@ function render(before?: ReadonlySet<string>) {
   const result = mask(scanned, spans.filter((s) => isOn(scanned, s)), pending, { partial: partialTypes });
   maskedText = result.masked;
   masks = new Map(result.spans.map((s) => [s.end, s]));
-  const fresh = before && !editing ? [...masked()].filter((key) => !before.has(key)) : [];
+  const fresh = before ? [...masked()].filter((key) => !before.has(key)) : [];
   if (fresh.length > 0 && !calm() && !isLong(scanned) && placeOf(els.shelf.parentElement)) {
     waiting = new Set(fresh);
     stopDropping = oneByOne(fresh, 350, drop);
@@ -537,11 +556,13 @@ function render(before?: ReadonlySet<string>) {
 
 /** Moves values from the text into the mapping */
 function drop(keys: readonly string[]) {
-  const from = keys.map((key) => placeOf(markOf(key)));
+  const from = keys.map((key) => placeOf(writtenOf(key)));
   for (const key of keys) waiting.delete(key);
   closeOn(new Set(keys));
   drawMapping();
   app?.sync();
+  const shown = spans.find((s) => keyOf(scanned, s) === keys[0] && masks.has(s.end));
+  if (shown) faceHolds(scanned.slice(shown.start, shown.end), masks.get(shown.end)!.tag);
   keys.forEach((key, i) => flyIn(tileOf(key), from[i]!, 3, Math.min(i * 30, 300)));
 }
 
@@ -561,56 +582,70 @@ function toggle(s: Span) {
   const key = keyOf(scanned, s);
   const on = isOn(scanned, s);
   // In a long text nothing flies: finding the two places has the browser lay out all of it twice
-  const from = isLong(scanned) ? null : placeOf(on ? tileOf(key) : markOf(key));
+  const from = isLong(scanned) ? null : placeOf(on ? tileOf(key) : writtenOf(key) ?? markOf(key));
   overrides.set(key, !on);
   render();
   if (!on) closeOn(new Set([key]));
   if (from) flyIn(on ? markOf(key) : tileOf(key), from, on ? -3 : 3);
 }
 
-/** Shows the text with its values masked, in place of the box it was written in */
-function showMasked() {
-  if (!els.source.value.trim()) {
-    els.source.focus();
-    return;
-  }
-  editing = false;
-  sent = false;
-  updateMaskedNote();
-  if (scanDue || (!scanning && scanned !== els.source.value)) void runDetection();
-  else if (scanning) {
-    drawPreview(); // the scan under way draws the rest
-    syncButtons();
-  } else render(new Set());
-}
-
-/** Back to the box. The example is only there to look at, so the box starts empty after it. */
-function editSource() {
-  if (els.source.value === EXAMPLE) return clearSource();
-  editing = true;
-  setPicked('');
-  updateMaskedNote();
-  render();
-  els.source.focus();
-}
-
-/** Puts a text in the panel and shows it masked */
+/** Puts a whole text in the box. Its values all go into the mapping again, also those that were there before. */
 function takeText(text: string) {
   forget();
+  stopDemo();
   els.source.value = text;
+  drawn = null;
+  sent = false;
   scanDue = true;
-  showMasked();
+  drawWritten();
+  void runDetection();
 }
 
+/** Empties the box. The answer to the example belongs to the example, so it goes as well. */
 function clearSource() {
-  els.source.value = '';
-  editing = true;
-  sent = false;
-  setPicked('');
+  const example = els.source.value === EXAMPLE;
+  if (example && demoAnswer !== null && els.answer.value === demoAnswer) clearAnswer();
   noteSource('');
   noteFile('');
-  void runDetection();
+  setPicked('');
+  takeText('');
   els.source.focus();
+}
+
+/** The example goes through the whole conversation: once it is masked, an answer to it comes in */
+let demo: 'due' | 'playing' | null = null;
+let demoTimer: ReturnType<typeof setTimeout> | undefined;
+/** The answer that came with the example */
+let demoAnswer: string | null = null;
+
+function stopDemo() {
+  clearTimeout(demoTimer);
+  demo = null;
+  els.answerMarks.parentElement!.classList.remove('typing');
+}
+
+function playExample() {
+  noteSource('');
+  noteFile('');
+  if (els.answer.value === demoAnswer) clearAnswer();
+  takeText(EXAMPLE);
+  if (!els.answer.value.trim()) demo = 'due';
+}
+
+function playAnswer() {
+  const answer = exampleAnswer();
+  demo = answer === null ? null : 'playing';
+  if (answer === null) return;
+  const show = () => {
+    stopDemo();
+    els.answer.value = demoAnswer = answer;
+    showRestored();
+  };
+  if (calm()) return show();
+  demoTimer = setTimeout(() => {
+    els.answerMarks.parentElement!.classList.add('typing');
+    demoTimer = setTimeout(show, 900);
+  }, 900 + waiting.size * 180);
 }
 
 /** Whether text holds Hahoe's placeholders, in any language, as an AI answer to masked text does */
@@ -637,24 +672,22 @@ function drawRestored() {
   els.restoredCount.textContent = '';
   els.restoreNote.textContent = '';
   const { found, unknown } = restorations(answer, pending);
-  els.answerTitle.textContent = answering || raw || !found.length ? SHARED.aiAnswer : SHARED.restoredAnswer;
-  els.rawAnswer.textContent = raw ? PAGE.showRestored : PAGE.showRaw;
-  if (els.copyRestored.textContent !== SHARED.copied) els.copyRestored.textContent = found.length ? PAGE.copyRestored : PAGE.copyAnswer;
+  restorable = found.length;
+  drawBehind(els.answerMarks, els.answer, found.map((r) => ({ start: r.start, end: r.start + r.written.length, twin: r.value })), 'stands');
+  els.copyRestored.setAttribute('aria-label', found.length ? PAGE.copyRestored : PAGE.copyAnswer);
   restoredText = '';
-  if (!answering) {
+  if (answer.trim()) {
     let pos = 0;
     found.forEach((r, i) => {
       const between = answer.slice(pos, r.start);
       restoredText += between + r.text;
-      if (!raw) {
-        const nodes = i < landed ? restoredParts(r) : waitingParts(r.written, answer.slice(r.start + r.written.length, r.end));
-        els.restored.append(between, ...nodes);
-        if (i >= landed) returning.push({ nodes, value: r });
-      }
+      const nodes = i < landed ? restoredParts(r) : waitingParts(r.written, answer.slice(r.start + r.written.length, r.end));
+      els.restored.append(between, ...nodes);
+      if (i >= landed) returning.push({ nodes, value: r });
       pos = r.end;
     });
     restoredText += answer.slice(pos);
-    els.restored.append(raw ? answer : answer.slice(pos));
+    els.restored.append(answer.slice(pos));
     els.restored.classList.toggle('long', isLong(answer));
 
     const left = [...new Set(unknown)];
@@ -668,7 +701,7 @@ function drawRestored() {
     else if (!found.length) note = SHARED.nothingToRestore;
     els.restoreNote.textContent = note;
     els.restoreNote.dataset.warn = String(warn);
-    if (found.length && landed >= found.length && !raw) sayRestored(found.length);
+    if (found.length && landed >= found.length) sayRestored(found.length);
   }
   els.restoreNote.hidden = !els.restoreNote.textContent;
 }
@@ -690,18 +723,12 @@ function waitingParts(written: string, particle: string): Node[] {
   return [Object.assign(document.createElement('b'), { textContent: written }), document.createTextNode(particle)];
 }
 
-/** Shows the answer restored: each value rises from the mapping into its place */
-function showRestored() {
-  const answer = els.answer.value;
-  if (!answer.trim()) {
-    els.answer.focus();
-    return;
-  }
+/** Shows the answer restored. With `move`, each value rises from the mapping into its place. */
+function showRestored(move = true) {
   stopReturning();
-  answering = false;
-  raw = false;
+  const answer = els.answer.value;
   const { found } = restorations(answer, pending);
-  const moves = found.length > 0 && !calm() && !isLong(answer) && placeOf(els.shelf);
+  const moves = move && found.length > 0 && !calm() && !isLong(answer) && placeOf(els.shelf);
   landed = moves ? 0 : Infinity;
   drawRestored();
   syncButtons();
@@ -727,19 +754,21 @@ function showRestored() {
   });
 }
 
-function newAnswer() {
-  stopReturning();
+function clearAnswer() {
   els.answer.value = '';
-  answering = true;
   noteAnswer('');
-  drawRestored();
-  syncButtons();
+  showRestored();
+}
+
+function newAnswer() {
+  stopDemo();
+  clearAnswer();
   els.answer.focus();
 }
 
 /** An answer to try with the example, written with the placeholders its values have now, while all are masked */
 function exampleAnswer(): string | null {
-  if (editing || scanned !== EXAMPLE) return null;
+  if (scanned !== EXAMPLE) return null;
   const tags = PAGE.exampleValues.map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
   if (tags.some((t) => !t)) return null;
   const [customer, paidTo, sender] = tags;
@@ -819,7 +848,7 @@ function setPicked(word: string) {
 }
 
 document.addEventListener('selectionchange', () => {
-  if (editing || scanning || waiting.size > 0) return setPicked('');
+  if (scanning || waiting.size > 0) return setPicked('');
   const s = getSelection();
   const word = s?.rangeCount && els.preview.contains(s.anchorNode) && els.preview.contains(s.focusNode) ? s.toString().trim() : '';
   setPicked(canAdd(word, scanned, spans) ? word : '');
@@ -1096,6 +1125,7 @@ const detectSoon = debounce(() => {
   if (scanDue) void runDetection();
 }, 200);
 const onEdit = () => {
+  drawWritten();
   // A scan under way is of the text before this edit, so its result no longer counts
   runId++;
   scanDue = true;
@@ -1103,34 +1133,27 @@ const onEdit = () => {
   setScanning(true);
   detectSoon();
 };
-els.source.addEventListener('input', onEdit);
+els.source.addEventListener('input', () => {
+  stopDemo();
+  // The example was changed into a text of the user's own
+  if (els.answer.value === demoAnswer) clearAnswer();
+  onEdit();
+});
 els.dictionary.addEventListener('input', () => {
   syncOptions();
   onEdit();
 });
-// A text pasted into an empty box, or over all of it, is whole: show it masked at once
-for (const [box, show] of [
-  [els.source, showMasked],
-  [els.answer, showRestored],
-] as const) {
+// A text pasted into an empty box, or over all of it, is a whole new one
+{
   let whole = false;
-  box.addEventListener('paste', () => (whole = box.selectionStart === 0 && box.selectionEnd === box.value.length));
-  box.addEventListener('input', (e) => {
-    if (whole && (e as InputEvent).inputType === 'insertFromPaste') show();
+  els.source.addEventListener('paste', () => (whole = els.source.selectionStart === 0 && els.source.selectionEnd === els.source.value.length));
+  els.source.addEventListener('input', (e) => {
+    if (whole && (e as InputEvent).inputType === 'insertFromPaste') takeText(els.source.value);
     whole = false;
   });
 }
-els.showMasked.addEventListener('click', () => {
-  showMasked();
-  els.copyMasked.focus({ preventScroll: true });
-});
-els.editSource.addEventListener('click', editSource);
 els.clearSource.addEventListener('click', clearSource);
-els.example.addEventListener('click', () => {
-  noteSource('');
-  noteFile('');
-  takeText(EXAMPLE);
-});
+els.example.addEventListener('click', playExample);
 linkTwins();
 fillFrom();
 els.preview.addEventListener('click', (e) => {
@@ -1185,21 +1208,7 @@ els.shelf.addEventListener('click', (e) => {
   if (document.activeElement === document.body) (els.shelf.querySelector('button') ?? document.querySelector<HTMLElement>('dialog[open] .sheet-close'))?.focus();
 });
 
-els.showRestored.addEventListener('click', () => {
-  showRestored();
-  els.copyRestored.focus({ preventScroll: true });
-});
 els.newAnswer.addEventListener('click', newAnswer);
-els.rawAnswer.addEventListener('click', () => {
-  stopReturning();
-  landed = Infinity;
-  raw = !raw;
-  drawRestored();
-});
-els.exampleAnswer.addEventListener('click', () => {
-  els.answer.value = exampleAnswer() ?? '';
-  showRestored();
-});
 els.copyRestored.addEventListener('click', () => {
   // What is copied is the whole answer, so the rest of it shows at once
   if (returning.length > 0) {
@@ -1207,13 +1216,12 @@ els.copyRestored.addEventListener('click', () => {
     landed = Infinity;
     drawRestored();
   }
-  void copy(restoredText, els.copyRestored, els.copyRestored.textContent === PAGE.copyAnswer ? SHARED.answerCopied : SHARED.restoredCopied).then((ok) => {
+  void copy(restoredText, els.copyRestored, restorable ? SHARED.restoredCopied : SHARED.answerCopied).then((ok) => {
     const failedBefore = els.restoreNote.textContent!.startsWith(NOT_COPIED);
     if (ok && !failedBefore) return;
     // Show the restored answer, which is what the user would select and copy by hand, with its own note
     stopReturning();
     landed = Infinity;
-    raw = false;
     drawRestored();
     if (!ok) sayNotCopied(els.restoreNote);
   });
@@ -1403,8 +1411,11 @@ els.restoreInput.addEventListener('change', () => {
 });
 els.answer.addEventListener('input', () => {
   forget();
+  stopDemo();
   noteAnswer('');
-  syncButtons();
+  const before = restorable;
+  // Written by hand, the values stay put until another one has its place
+  showRestored(restorations(els.answer.value, pending).found.length > before);
 });
 /** A file dropped anywhere on a panel is taken like one picked with its button */
 function takeDrops(panel: HTMLElement, take: (file: File) => void) {
@@ -1432,7 +1443,7 @@ takeDrops(els.restorePanel, (file) => void restoreFromAi(file));
 let starts = 0;
 
 /** What starting over took away. It can be brought back for a moment, until something new comes in; then nothing holds it. */
-let gone: { committed: MaskSession; overrides: Map<string, boolean>; source: string; editing: boolean; sent: boolean; answer: string; answering: boolean; opened: Opened | null } | null = null;
+let gone: { committed: MaskSession; overrides: Map<string, boolean>; source: string; sent: boolean; answer: string; opened: Opened | null } | null = null;
 let forgetTimer: ReturnType<typeof setTimeout> | undefined;
 
 function forget() {
@@ -1453,14 +1464,8 @@ function bringBack() {
   for (const [key, on] of was.overrides) overrides.set(key, on);
   opened = was.opened;
   els.answer.value = was.answer;
-  answering = was.answering;
   landed = Infinity;
-  raw = false;
-  if (was.editing) {
-    els.source.value = was.source;
-    editing = true;
-    void runDetection();
-  } else takeText(was.source);
+  takeText(was.source);
   sent = was.sent;
   updateMaskedNote();
   render();
@@ -1472,7 +1477,7 @@ function bringBack() {
 function resetAll() {
   const fall = dropTiles(els.shelf.querySelectorAll('.tile'));
   forget();
-  const was = { committed, overrides: new Map(overrides), source: els.source.value, editing, sent, answer: els.answer.value, answering, opened: saving ? null : opened };
+  const was = { committed, overrides: new Map(overrides), source: els.source.value, sent, answer: els.answer.value === demoAnswer ? '' : els.answer.value, opened: saving ? null : opened };
   starts++;
   mappingFile?.cancel();
   if (saving) setOpened(null);
@@ -1575,7 +1580,7 @@ setUpLanguageChoice(
   desktop,
   () => {
     const text = els.source.value.trim();
-    return (text !== '' && text !== EXAMPLE) || els.answer.value.trim() !== '' || (committed.size > 0 && !keepOn());
+    return (text !== '' && text !== EXAMPLE) || (els.answer.value.trim() !== '' && els.answer.value !== demoAnswer) || (committed.size > 0 && !keepOn());
   },
   () => {
     // The example comes again in the new language, as on the first visit
@@ -1583,7 +1588,11 @@ setUpLanguageChoice(
     location.reload();
   },
 );
-if (!app && !desktop) setUpScenes();
+if (!app && !desktop) {
+  setUpFace([PAGE.names[0]!, `[${PACK.label('NAME')}1]`]);
+  setUpPlaces();
+  setUpScenes();
+}
 offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
 
 // The command that installs the Windows program
@@ -1631,7 +1640,7 @@ else {
   void runDetection();
 }
 // A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
-if (!app && !desktop && !fromShare && firstVisit()) takeText(EXAMPLE);
+if (!app && !desktop && !fromShare && firstVisit()) playExample();
 // Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
 // text is masked, and the page shows the result and its copy button.
 void sharedText().then(async (text) => {

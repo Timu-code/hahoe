@@ -23,7 +23,7 @@ export function useLanguage(language: Language): void {
 }
 
 /** href: a link to a document that there is in English too */
-const ATTRIBUTES = ['content', 'aria-label', 'title', 'placeholder', 'data-app-text', 'data-program-text', 'href'];
+const ATTRIBUTES = ['data-empty', 'content', 'aria-label', 'title', 'placeholder', 'data-app-text', 'data-program-text', 'href'];
 export const keyOfText = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /**

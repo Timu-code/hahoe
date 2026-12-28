@@ -108,12 +108,8 @@ test.describe('with the models', () => {
       Object.keys(hits).reduce((n, path) => (path.startsWith(`/models/Timu-code/hahoe-${language}-pii-ner`) && path.endsWith('.onnx') ? n + hits[path]! : n), 0);
     return { ko: times('ko'), en: times('en') };
   };
-  /** Puts a text in the first panel and shows it masked */
-  const maskText = async (page: Page, text: string) => {
-    if (await page.locator('#source').isHidden()) await page.click('#edit-source');
-    await page.fill('#source', text);
-    await page.click('#show-masked');
-  };
+  /** Puts a text in the first box, which is masked below while it is written */
+  const maskText = (page: Page, text: string) => page.fill('#source', text);
   const isReady = (page: Page) => expect(page.locator('#status')).toHaveAttribute('data-state', 'ready');
 
   test.beforeEach(({ request }) => request.post('/__e2e/reset'));
@@ -147,7 +143,6 @@ test.describe('with the models', () => {
       await expect(page.locator('#preview')).toHaveText(masked);
       expect(await downloaded(request)).toEqual({ ko: 0, en: 1 });
 
-      await page.click('#example-answer');
       await expect(page.locator('#restored')).toContainText('Dear Emily Carter,');
       await expect(page.locator('#restored')).toContainText('to 214 Maple Street, Springfield, IL 62704, so');
 
@@ -169,7 +164,6 @@ test.describe('with the models', () => {
       await expect(page.locator('#preview')).toContainText('goes to [ADDRESS1], Springfield, IL 62704.');
       await page.click('#copy-masked');
       await page.fill('#answer', 'We mailed it to [ADDRESS1], Springfield, IL 62704.');
-      await page.click('#show-restored');
       await expect(page.locator('#restored')).toHaveText('We mailed it to 214 Maple Street, Springfield, IL 62704.');
     });
 
@@ -184,7 +178,6 @@ test.describe('with the models', () => {
       expect([first, last]).not.toContain('Emily');
       await page.click('#copy-masked');
       await page.fill('#answer', `Dear Ms. ${last},\nHi ${first}! ${last}, ${first}`);
-      await page.click('#show-restored');
       await expect(page.locator('#restored')).toHaveText('Dear Ms. Carter,\nHi Emily! Carter, Emily');
     });
   });

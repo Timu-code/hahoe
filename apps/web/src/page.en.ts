@@ -11,7 +11,9 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '본문으로 건너뛰기': 'Skip to the main content',
   '이 페이지': 'This page',
   '쓰는 법': 'How to use',
+  '쓰는 곳': 'Where to use it',
   정확도: 'Accuracy',
+  '자주 묻는 질문': 'Questions',
   화면: 'Screens',
   '방금 한 일': 'Last action',
   '직접 가리기': 'Mask by hand',
@@ -26,9 +28,9 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '크롬에 추가': 'Add to Chrome',
 
   // The first screen
-  '는 여기 두고': ' stays here,',
+  '이름은 여기 두고,': 'Keep the names here,',
+  '대화만 보내세요': 'send only the chat',
   '[이름1]': '[NAME1]',
-  '만 보내세요': ' goes to the AI',
   // Readers of other languages get this page too, so it says which ones Hahoe reads
   'AI 답변이 오면 이름도 조사도 원래대로 되돌립니다.': 'Hahoe masks personal data in English and Korean text and puts it back in the answer.',
   '입력한 글은': 'What you type stays',
@@ -36,6 +38,19 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '이 기기': 'on this device',
   '이 PC': 'on this PC',
   '밖으로 나가지 않습니다.': 'and is not sent anywhere.',
+
+  // Where else it works
+  '이 페이지에서': 'On this page',
+  '크롬 확장으로': 'With the Chrome extension',
+  '윈도우 프로그램으로': 'With the Windows program',
+  'AI 채팅 사이트': 'AI chat site',
+  '메일에 붙여넣은 답변': 'Answer pasted into an email',
+  '사이드 패널에 쌓입니다. 브라우저를 닫으면 사라집니다.': 'Kept in the side panel. Gone when you close the browser.',
+  'ChatGPT 앱, 카카오톡, 메일 등': 'Such as the ChatGPT app, Slack or email',
+  '설치 명령 보기': 'See the install command',
+  '카카오톡에 붙여넣은 답변': 'Answer pasted into Slack',
+  '프로그램 창에 쌓입니다. 프로그램을 끝내면 사라집니다.': 'Kept in the window of the program. Gone when you quit it.',
+  '다시 보기': 'Play again',
 
   // The Windows program
   '단축키 두 개로 씁니다': 'Two shortcuts do it all',
@@ -54,12 +69,14 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '놓친 말은 끌어서 고르고, 잘못 가린 값은 누르세요.': 'Drag over anything that was missed, and click a value that was masked by mistake.',
 
   // Masking
-  'AI에게 보낼 글': 'Text for the AI',
+  '예시 보기': 'See an example',
+  '내 글': 'Your text',
+  'AI에 보낼 글': 'Text for the AI',
+  '가린 글이 여기에 나옵니다': 'The masked text appears here',
+  복사: 'Copy',
   'AI에게 보낼 글을 붙여넣으세요': 'Paste the text you want to send to the AI',
   'Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.': 'Enter unmasks or masks a value, and the arrow keys move to the next one.',
-  '글 바꾸기': 'Change text',
   지우기: 'Clear',
-  예시: 'Example',
   '파일 열기': 'Open file',
   'DOCX, HWPX, PDF, 그림, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.':
     'Copies the text of a DOCX, PDF, picture, text or HWPX (Korea’s Hancom Office) file into the box. The file is not sent anywhere.',
@@ -90,11 +107,11 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
     'The mapping stays even if this app gets reloaded while you are in the AI app. When this is on, the mapping is saved on this device, and it is cleared when you close the app window or start over.',
 
   // Restoring
+  '받은 답변을 붙여넣으세요': 'Paste the answer you got',
+  '되돌린 답변': 'Restored answer',
+  '되돌린 답변이 여기에 나옵니다': 'The restored answer appears here',
   'AI 답변': 'AI answer',
-  'AI 답변을 받으면 여기에 붙여넣으세요': 'When you get the AI answer, paste it here',
-  '예시 답변 넣기': 'Use the example answer',
   '새 답변': 'New answer',
-  '받은 그대로 보기': 'Show it as received',
   '파일 되돌리기': 'Restore file',
   'AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다.':
     'Saves a copy of a file the AI made (DOCX, XLSX, PPTX, text, or HWPX from Korea’s Hancom Office) with the original values in place of the placeholders. The file is not sent anywhere.',
@@ -121,7 +138,6 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '이름이 바뀌면': 'Even if the AI writes [name 1],',
   '조사도 바뀝니다': 'the name comes back',
   '되돌릴 이름': 'Name to restore',
-  'AI 답변:': 'AI answer:',
 
   // Below the tool: what it does
   '쓰던 AI 채팅에서 그대로': 'Right in the AI chat you already use',
@@ -156,6 +172,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   씨: '’s number is',
   '로 보낼 문자 써 줘': '. Write a text to confirm the meeting',
   '환불 안내.docx': 'Refund notice.docx',
+  '환불 안내': 'Refund notice',
   고객님께: ',',
   '계좌로 환불 금액을 입금했습니다.': 'is where we sent your refund.',
   '님, 예약이 확인됐습니다.': ', your booking is confirmed.',
@@ -173,6 +190,36 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '그대로 보내기': 'Send as it is',
   '가려서 보내기': 'Mask and send',
   복사했습니다: 'Copied',
+
+  // Below the tool: which one to take
+  '쓰는 곳에 맞게 고르세요': 'Pick what fits where you work',
+  '설치 없이': 'Nothing to install',
+  'AI 사이트에서 저절로': 'Masks automatically on AI sites',
+  '윈도우 프로그램': 'Windows program',
+  '어디서나 단축키로': 'Shortcuts that work anywhere',
+  '쓸 수 있는 곳': 'Where it works',
+  '어느 AI든, 휴대폰에서도': 'With any AI, on a phone too',
+  '웹에서 여는 ChatGPT, Claude, Gemini': 'ChatGPT, Claude and Gemini on the web',
+  '글을 붙여넣는 프로그램 어디나': 'Any program you can paste text into',
+  '가릴 때': 'To mask',
+  '글을 넣고 복사': 'Put in your text and copy',
+  '평소처럼 붙여넣기': 'Paste as usual',
+  '되돌릴 때': 'To restore',
+  '답변을 넣고 복사': 'Put in the answer and copy',
+  '평소처럼 복사': 'Copy as usual',
+  '복사한 뒤': 'Copy, then',
+  '파일': 'Files',
+  '열어서 가린 사본을 저장': 'Open one and save a masked copy',
+  '올릴 때 가린 사본으로 바꿈': 'Swapped for a masked copy on upload',
+  '창에서 열어 가린 사본을 저장': 'Open one in the window and save a masked copy',
+  '직접 친 글': 'Text you type',
+  '그대로 넣으면 됩니다': 'Type it right in',
+  '복사해서 단축키로': 'Copy it, then use the shortcut',
+  '대응표가 지워질 때': 'When the mapping is cleared',
+  '탭을 닫거나 새로 고칠 때': 'When you close or reload the tab',
+  '브라우저를 닫거나 확장이 업데이트될 때': 'When you close the browser or the extension is updated',
+  '프로그램을 끝낼 때': 'When you quit the program',
+  '위에서 써 보기': 'Try it above',
 
   // How much is missed. These are no translations: on English texts it misses other things, and eval/results/en3.md and
   // wnut17.md have the numbers. How far the bar goes is in style.css.
@@ -233,12 +280,40 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '탐지 모델과 실행 파일이 프로그램에 들어 있어 따로 내려받지 않습니다.': 'The program comes with the detection model for Korean and every file it needs to run. The one for English (18 MB) is downloaded once, when it is first needed. After that, it works without the internet.',
   '모든 개인정보를 찾는다고 보장하지 않습니다': 'There is no guarantee that all personal data is found',
   '보내기 전에 가린 글을 한 번 더 확인하세요.': 'Check the masked text once more before you send it.',
+  '소스 코드를 공개합니다': 'The source code is public',
+  '무엇을 하는지 누구나 읽어 볼 수 있습니다. MIT 라이선스로': 'Anyone can read how it works, under the MIT license, on',
+  '에 있습니다.': '.',
   '브라우저 밖에서도 가립니다': 'Masks outside the browser too',
   '윈도우 프로그램은 글을 붙여넣는 곳이면 어디서나 단축키로 가리고 되돌립니다. ChatGPT 앱, 카카오톡, 메일에서도 됩니다.':
     'The Windows program masks and restores with keyboard shortcuts anywhere you paste text, including the ChatGPT app, Slack and email.',
   '명령 복사': 'Copy command',
   '시작 메뉴에서 PowerShell을 열어 붙여넣고 Enter를 누르면 설치 메뉴가 열립니다. 64비트 윈도우 10 이상에서, 관리자 권한 없이 설치합니다.':
     'Open PowerShell from the Start menu, paste the command and press Enter to open the installer menu. It installs on 64-bit Windows 10 or later, without administrator rights.',
+
+  // Questions
+  '가린 글은 어디로 가나요?': 'Where does the masked text go?',
+  'Hahoe는 아무 데도 보내지 않습니다. 가린 글을 AI 채팅에 넣고 보내면 그 글은 AI 회사의 서버로 갑니다. 이름과 번호는 자리표시자로 바뀐 채로 갑니다.':
+    'Hahoe does not send it anywhere. When you put the masked text into an AI chat and send it, that text goes to the AI company’s servers, with placeholders in place of the names and numbers.',
+  '모든 개인정보를 찾아 주나요?': 'Does it find all personal data?',
+  '아닙니다. 공개 한국어 대화에서 906곳 가운데 883곳(97.5%)을 다 가렸습니다. 영어로 쓴 이름이나 날짜만 적은 생년월일은 놓치기 쉬우니, 보내기 전에 한 번 확인해 주세요.':
+    'No. In 122 made-up English texts it fully masked 504 of 524 places (96.2%). Customer, employee and license numbers are the easiest to miss, so check the text before you send it.',
+  '답변을 나중에 되돌릴 수 있나요?': 'Can I restore an answer later?',
+  '대응표가 남아 있어야 합니다. 나중에 쓰려면 대응표의 ‘내보내기’로 암호를 건 파일을 저장해 두고, 되돌릴 때 ‘가져오기’로 여세요. 암호를 잊으면 열 수 없습니다.':
+    'Yes, if you still have the mapping, the list that links placeholders to the original values. To keep it for later, save it as a password-locked file with ‘Export’, and open that file with ‘Import’ when you want to restore. If you forget the password, the file cannot be opened.',
+  '어떤 파일을 가릴 수 있나요?': 'Which files can it mask?',
+  'Word(DOCX), 한글(HWPX), PDF, 그림, 텍스트 파일입니다. 엑셀은 CSV로, HWP는 HWPX로, DOC는 DOCX로 저장하면 가릴 수 있습니다. 문서에 넣은 그림은 가리지 못합니다.':
+    'Word (DOCX), PDF, picture and text files, and HWPX files from Korea’s Hancom Office. Save an Excel file as CSV or an old DOC file as DOCX, and it can be masked too. Pictures inside a document are not masked.',
+  '인터넷 없이도 되나요?': 'Does it work without the internet?',
+  '됩니다. 이 페이지는 처음 한 번 탐지 모델(14.7MB)을 받아 두고, 크롬 확장과 윈도우 프로그램에는 들어 있습니다. 그림과 PDF의 글자를 읽는 파일(약 15MB)은 처음 열 때 받습니다.':
+    'Yes, once the detection model for English (18 MB) has been downloaded the first time it is needed. The files that read text in pictures and PDFs (about 15 MB) are downloaded when you first open one.',
+  '영어로 쓴 글도 되나요?': 'Which languages does it read?',
+  '전화번호나 이메일처럼 모양이 정해진 값은 가립니다. 이름과 주소는 지금 한국어 글에 맞춰져 있습니다.':
+    'English and Korean, also mixed in one text. In other languages it still finds values with a fixed format, such as emails, but may miss names and addresses.',
+  '윈도우가 설치를 막으면 어떻게 하나요?': 'What if Windows blocks the install?',
+  '만든 사람을 증명하는 코드 서명이 없어서 윈도우나 백신이 막을 수 있습니다. 그때는 이 페이지나 크롬 확장을 쓰세요.':
+    'The program has no code signature to prove who made it, so Windows or an antivirus program may block it. In that case, use this page or the Chrome extension.',
+
+  // The links
   개인정보처리방침: 'Privacy policy',
   'privacy.html': 'privacy.en.html',
   '제3자 라이선스': 'Third-party licenses',

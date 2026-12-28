@@ -86,11 +86,11 @@ h2 + * {
 }
 
 .sample .mine {
-  background: var(--cream);
+  background: var(--window);
 }
 
 .sample .ai {
-  background: var(--sky);
+  background: var(--wash);
 }
 
 .sample .label {
@@ -99,20 +99,20 @@ h2 + * {
 }
 
 .sample .mine .label {
-  color: var(--brown);
+  color: var(--muted);
 }
 
 /* As the side panel draws them: a value that stays here, and the placeholder that goes out */
 mark {
   padding: 1px 6px;
   border-radius: 7px;
-  background: var(--butter);
-  color: var(--butter-ink);
+  background: var(--value);
+  color: var(--value-ink);
   font-weight: 650;
 }
 
 .ph {
-  color: var(--link);
+  color: var(--tag-ink);
   font-weight: 650;
 }
 
@@ -161,7 +161,7 @@ mark {
 }
 
 .steps li::marker {
-  color: var(--link);
+  color: var(--tag-ink);
   font-weight: 600;
 }
 
@@ -200,7 +200,7 @@ mark {
 }
 
 a {
-  color: var(--link);
+  color: var(--tag-ink);
   text-underline-offset: 3px;
 }
 

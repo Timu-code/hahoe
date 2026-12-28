@@ -23,18 +23,14 @@ const SAMPLE = `안녕하세요, 고객지원팀 이서연입니다.
 배송지: 서울특별시 마포구 독막로 999 3층
 홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`;
 
-/** Puts a text in the first panel and shows it masked */
+/** Puts a text in the first box, which is masked below while it is written */
 async function maskText(page: Page, text: string) {
-  if (await page.locator('#source').isHidden()) await page.click('#edit-source');
   await page.fill('#source', text);
-  await page.click('#show-masked');
 }
 
-/** Puts an AI answer in the other panel and shows it restored */
+/** Puts an AI answer in the other box, which is restored below */
 async function restoreText(page: Page, text: string) {
-  if (await page.locator('#answer').isHidden()) await page.click('#new-answer');
   await page.fill('#answer', text);
-  await page.click('#show-restored');
 }
 
 /** Mask a text and wait until the model has found the names (rules alone do not find them). */
@@ -58,8 +54,7 @@ test('plays the example on the first visit only, masked as the model masks it', 
   await expect(page.locator('#preview')).toHaveText(masked);
   await expect(page.locator('#shelf li')).toHaveCount(4);
 
-  // The answer that goes with it, restored with fitting particles
-  await page.click('#example-answer');
+  // An answer to it comes in by itself, restored with fitting particles
   await expect(page.locator('#restored')).toContainText('김철수가 요청한 환불이 끝났습니다. 123456-78-901234 계좌로');
   await expect(page.locator('#restored-count')).toHaveText('4곳을 되돌렸습니다');
 
@@ -70,9 +65,10 @@ test('plays the example on the first visit only, masked as the model masks it', 
   await waitUntilReady(page);
   await page.click('#example');
   await expect(page.locator('#preview')).toHaveText(masked);
-  // The example is only there to look at: changing the text starts from an empty box
-  await page.click('#edit-source');
-  await expect(page.locator('#source')).toHaveValue('');
+  await expect(page.locator('#restored')).toContainText('김철수가 요청한');
+  // The example is only there to look at: a text of one's own starts from an empty box, and its answer goes too
+  await page.click('#clear-source');
+  for (const box of ['#source', '#answer']) await expect(page.locator(box)).toHaveValue('');
   await context.close();
 });
 
@@ -98,22 +94,22 @@ test('masks the example, then restores an AI answer with fitting particles', asy
   );
   await expect(page.locator('#restored-count')).toHaveText('3곳을 되돌렸습니다');
   await expect(page.locator('#restore-note')).toHaveText('대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]');
-  await page.click('#raw-answer');
-  await expect(page.locator('#restored')).toHaveText('[이름2]는 [전화1]로 안내 문자를 받으시게 됩니다. [이름1]가 담당합니다. [이름9]도 참고');
+  // The answer as it came stays above
+  await expect(page.locator('#answer')).toHaveValue('[이름2]는 [전화1]로 안내 문자를 받으시게 됩니다. [이름1]가 담당합니다. [이름9]도 참고');
 });
 
 test('shows an edited text masked only once it has been scanned', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);
   await maskSample(page);
-  await page.click('#edit-source');
 
-  // Shift every offset, show it and redraw in one go, so the new scan cannot have ended
+  await expect(page.locator('#preview mark.held')).toHaveCount(0);
+  const before = await page.locator('#preview').textContent();
+  // Shift every offset and redraw in one go, so the new scan cannot have ended
   const seen = await page.evaluate(() => {
     const source = document.querySelector<HTMLTextAreaElement>('#source')!;
     source.value = '안녕하세요 ' + source.value;
     source.dispatchEvent(new Event('input'));
-    document.querySelector<HTMLButtonElement>('#show-masked')!.click();
     const boxes = document.querySelectorAll<HTMLInputElement>('#types input[type=checkbox]');
     const box = boxes[boxes.length - 1]!;
     for (let i = 0; i < 2; i++) {
@@ -126,13 +122,14 @@ test('shows an edited text masked only once it has been scanned', async ({ page 
     preview.dispatchEvent(copy);
     return {
       copyDisabled: document.querySelector<HTMLButtonElement>('#copy-masked')!.disabled,
-      tags: preview.querySelectorAll('mark').length,
+      shown: preview.textContent,
       copied: copy.clipboardData!.getData('text/plain'),
       prevented: copy.defaultPrevented,
     };
   });
-  // Old spans laid over the new text left pieces visible, and a text not scanned yet must not be copied
-  expect(seen).toEqual({ copyDisabled: true, tags: 0, copied: '', prevented: true });
+  // Old spans laid over the new text would leave pieces visible, and a text not scanned yet must not be copied:
+  // until then the masked text of before stays, and nobody takes it for the new one
+  expect(seen).toEqual({ copyDisabled: true, shown: before, copied: '', prevented: true });
 
   await expect(page.locator('#copy-masked')).toBeEnabled();
   await expect(page.locator('#preview')).toContainText('안녕하세요 안녕하세요, 고객지원팀 [이름1]입니다');
@@ -146,7 +143,6 @@ test('copies every value masked, also while some still move to the mapping', asy
     const source = document.querySelector<HTMLTextAreaElement>('#source')!;
     source.value = '김 과장 010-1234-5678, 이 대리 010-2222-3333';
     source.dispatchEvent(new Event('input'));
-    document.querySelector<HTMLButtonElement>('#show-masked')!.click();
     while (!preview.querySelector('mark.held')) await new Promise((r) => setTimeout(r));
     const moving = preview.textContent;
     getSelection()!.selectAllChildren(preview);
@@ -162,19 +158,20 @@ test('marks a value in the mapping and its placeholder while the pointer is on t
   await page.goto('/');
   await waitUntilReady(page);
   await maskText(page, '김민수 고객님(010-1234-5678)께, 김민수 고객님 앞으로');
-  const tile = page.locator('.tile', { hasText: '김민수' });
+  const tile = page.locator('#shelf .tile', { hasText: '김민수' });
   const marks = page.locator('#preview mark');
+  const twins = page.locator('#preview .twin, #shelf .twin');
   await tile.hover();
-  await expect(page.locator('.twin')).toHaveText(['[이름1]', '[이름1]']);
+  await expect(twins).toHaveText(['[이름1]', '[이름1]']);
   await marks.nth(1).hover();
-  await expect(page.locator('.twin')).toHaveText([/^010-1234-5678/]);
+  await expect(twins).toHaveText([/^010-1234-5678/]);
   // Pressed, the value leaves the mapping, and nothing stays marked
   await marks.nth(1).click();
   await page.locator('h1').first().hover();
-  await expect(page.locator('.twin')).toHaveCount(0);
+  await expect(twins).toHaveCount(0);
   await marks.first().focus();
   await page.keyboard.press('End');
-  await expect(page.locator('.twin')).toHaveText(['[이름1]', /^김민수/]);
+  await expect(twins).toHaveText(['[이름1]', /^김민수/]);
 });
 
 test('the drawings and the numbers wait until they are seen, and then show everything', async ({ page }) => {
@@ -209,8 +206,8 @@ test('moves nothing when the system asks for no motion', async ({ page }) => {
   await maskText(page, '김민수 고객님(010-1234-5678)께');
   await page.locator('.wordmark').first().hover();
   await page.click('#copy-masked');
-  await page.locator('.tile').first().hover();
-  await expect(page.locator('.twin')).toHaveCount(1);
+  await page.locator('#shelf .tile').first().hover();
+  await expect(page.locator('#preview .twin')).toHaveCount(1);
   await expect(page.locator('.drawn, .waits')).toHaveCount(0);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect(await page.locator('.wordmark .bracket').first().evaluate((el) => getComputedStyle(el).transform)).toBe('none');
@@ -258,12 +255,12 @@ test('a value has its background from the moment it leaves the text', async ({ p
   await page.evaluate(() => {
     const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
     new MutationObserver((changes) => {
-      for (const li of changes.map((c) => c.target as HTMLElement)) if (!li.inert) seen.push(getComputedStyle(li.firstElementChild!).backgroundColor);
+      for (const li of changes.map((c) => c.target as HTMLElement)) if (!li.inert) seen.push(getComputedStyle(li.querySelector('.tile-value')!).backgroundColor);
     }).observe(document.querySelector('#shelf')!, { subtree: true, attributeFilter: ['inert'] });
   });
   await maskText(page, '번호 010-1234-5678');
   await expect(page.locator('#shelf li:not([inert])')).toHaveCount(1);
-  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['rgb(246, 223, 167)']);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['rgb(251, 230, 178)']);
 });
 
 test('unmasking a value while others come back leaves the answer and its count as the mapping has them', async ({ page }) => {
@@ -275,7 +272,6 @@ test('unmasking a value while others come back leaves the answer and its count a
     const answer = document.querySelector<HTMLTextAreaElement>('#answer')!;
     answer.value = '[전화1], [전화2]';
     answer.dispatchEvent(new Event('input'));
-    document.querySelector<HTMLButtonElement>('#show-restored')!.click();
     document.querySelectorAll<HTMLElement>('#preview mark')[1]!.click();
   });
   await expect(page.locator('#restored')).toHaveText('010-1234-5678, [전화2]');
@@ -376,20 +372,18 @@ test('a pasted text is shown masked at once, and a scan outlived by an edit chan
   await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
 
   // A scan under way is dropped once the text is edited, so the text shown is always the one in the box
-  await page.click('#edit-source');
   await page.fill('#source', '첫 글 010-1111-2222');
   await page.waitForTimeout(190);
   await page.fill('#source', '둘째 글 010-3333-4444');
-  await page.click('#show-masked');
   await expect(page.locator('#preview')).toHaveText('둘째 글 [전화1]');
   await expect(page.locator('#shelf')).toContainText('010-3333-4444');
 });
 
 test('asks before clearing the mapping and keeps it when the question is turned down', async ({ page }) => {
   await page.goto('/');
-  // Nothing to mask or restore yet
-  await expect(page.locator('#show-masked')).toBeDisabled();
-  await expect(page.locator('#show-restored')).toBeDisabled();
+  // Nothing to copy yet
+  await expect(page.locator('#copy-masked')).toBeHidden();
+  await expect(page.locator('#copy-restored')).toBeHidden();
   await expect(page.locator('#reset')).toBeHidden();
   await maskText(page, '010-1234-5678로 연락 주세요');
   await expect(page.locator('#preview')).toContainText('[전화1]');
@@ -727,11 +721,10 @@ test('says so when the browser would not copy, instead of 복사됨', async ({ p
   });
   await page.click('#copy-masked');
   await expect(page.locator('#masked-note')).toHaveText('복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.');
-  await expect(page.locator('#copy-masked')).toHaveText('가린 글 복사');
+  await expect(page.locator('#copy-masked')).toHaveText('복사');
 
   // What to copy by hand is the restored answer, not the one as it came, and its own warning stays
   await restoreText(page, '[전화1]과 [전화9]');
-  await page.click('#raw-answer');
   await page.click('#copy-restored');
   await expect(page.locator('#restored')).toHaveText('010-1234-5678과 [전화9]');
   await expect(page.locator('#restore-note')).toContainText('복사하지 못했습니다');
@@ -913,7 +906,7 @@ test('keeps the found values to one tab stop and moves between them with arrow k
   await maskSample(page);
   const values = page.locator('#preview mark');
   await expect(page.locator('#preview mark.held')).toHaveCount(0);
-  await page.locator('#edit-source').focus();
+  await page.locator('#copy-masked').focus();
   await page.keyboard.press(`Shift+${tab}`);
   await expect(values.first()).toBeFocused();
   await expect(page.locator('#preview-hint')).toContainText('화살표 키');
@@ -927,7 +920,7 @@ test('keeps the found values to one tab stop and moves between them with arrow k
 
   // One Tab leaves the values, and coming back lands on the one used last
   await page.keyboard.press(tab);
-  await expect(page.locator('#edit-source')).toBeFocused();
+  await expect(page.locator('#copy-masked')).toBeFocused();
   await page.keyboard.press(`Shift+${tab}`);
   await expect(values.last()).toBeFocused();
 });
@@ -978,7 +971,6 @@ test('reads the text out of a Word, Hangul or text file, and says how to open wh
     document.querySelector('#preview')!.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
   });
   await expect(page.locator('#preview')).toHaveText('메모 [전화1]');
-  await page.click('#edit-source');
   await source.press('End');
   await source.pressSequentially('!');
   await expect(note).toBeHidden();
@@ -1009,10 +1001,8 @@ test('saves the opened file masked, and puts its placeholders in the mapping', a
   await expect(page.locator('#shelf')).toContainText('010-1234-5678');
 
   // Edited, the text is no longer the file's
-  await page.click('#edit-source');
   await page.locator('#source').press('End');
   await page.locator('#source').pressSequentially('!');
-  await page.click('#show-masked');
   await expect(save).toBeHidden();
   await expect(note).toBeHidden();
 });
@@ -1074,7 +1064,7 @@ test('saves a file the AI made with its placeholders back, and says what it cann
   await expect(note).toHaveText(/^대응표가 비어 있어 되돌리지 못했습니다\./);
   // Nothing came back, so neither the title nor the button says it did
   await expect(page.locator('#h-answer')).toHaveText('AI 답변');
-  await expect(page.locator('#copy-restored')).toHaveText('답변 복사');
+  await expect(page.locator('#copy-restored')).toHaveText('복사');
 
   await maskText(page, '연락처는 010-1234-5678입니다.');
   await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
@@ -1111,7 +1101,6 @@ test.describe('on a phone', () => {
     await expect(page.locator('#shelf')).toContainText('이서연');
     await page.tap('#answer');
     await page.keyboard.insertText('[이름2]님께 연락했습니다.');
-    await page.tap('#show-restored');
     await expect(page.locator('#restored')).toHaveText('이서연님께 연락했습니다.');
     expect(await fits()).toBe(true);
 
@@ -1323,7 +1312,7 @@ test.describe('the installed app on a phone', () => {
     await expect(page.locator('#hero-title')).toBeVisible();
     // Links leave the app in a new window, so the mapping in memory stays
     await expect(page.locator('#info-sheet a[href="privacy.html"]')).toHaveAttribute('target', '_blank');
-    await expect(page.locator('#info-sheet a[href="https://github.com/Timu-code/hahoe"]')).toBeVisible();
+    await expect(page.locator('#info-sheet .credits a[href="https://github.com/Timu-code/hahoe"]')).toBeVisible();
     await page.locator('#info-sheet .sheet-close').tap();
     await expect(page.locator('#info-sheet')).toBeHidden();
     await expect(page.locator('#settings-sheet')).toBeVisible();
@@ -1610,13 +1599,13 @@ test('brings back what starting over cleared, until something new comes in', asy
   const startOver = async () => {
     await page.click('#reset');
     await page.click('#reset-yes');
-    await expect(page.locator('.tile')).toHaveCount(0);
+    await expect(page.locator('#shelf .tile')).toHaveCount(0);
     await expect(page.locator('#source')).toHaveValue('');
   };
   await startOver();
   await page.click('#bring-back');
   await expect(page.locator('#preview')).toHaveText('번호 [전화1]');
-  await expect(page.locator('.tile')).toHaveText([/^010-1234-5678/]);
+  await expect(page.locator('#shelf .tile')).toHaveText([/^010-1234-5678/]);
   await expect(page.locator('#export-mapping')).toBeEnabled();
   await expect(page.locator('#bring-back')).toBeHidden();
   // Something new takes its place for good
@@ -1638,8 +1627,6 @@ test('opens the drawing of a job under it on a narrow screen, with the job where
   await page.goto('/');
   const job = page.getByRole('button', { name: '보내기 전에 알려 줍니다' });
   await job.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  // The top of the page is still moving right after it opened
-  await expect(page.locator('#flip')).toHaveClass(/stays/);
   await job.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   await job.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await page.waitForTimeout(300);

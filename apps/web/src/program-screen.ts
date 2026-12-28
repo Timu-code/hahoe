@@ -123,6 +123,14 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
 
   setUpTitleBar();
 
+  // What the page has over its window goes to where it is used here
+  byId('panel-mask').querySelector('.actions')!.append(byId('example'), byId('open-file'));
+  // In one column, what was found stands between the text and the answer
+  byId('panel-restore').before(document.querySelector('section.mapping')!);
+  document.querySelector('.mapping-head')!.append(byId('reset'), byId('bring-back'));
+  document.querySelector('.state')!.prepend(document.querySelector('.status-wrap')!);
+  for (const id of ['copy-masked', 'copy-restored']) byId(id).textContent = byId(id).getAttribute('aria-label');
+
   // The two tabs
   const tabs = { recent: byId<HTMLButtonElement>('tab-recent'), manual: byId<HTMLButtonElement>('tab-manual') };
   type Tab = keyof typeof tabs;
@@ -427,7 +435,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
 
   // A small window has room for the two shortcuts and the first try, and the rest a press away
   const goodToKnow = byId<HTMLDetailsElement>('good-to-know');
-  const roomy = matchMedia('(min-height: 660px), (min-width: 861px)');
+  const roomy = matchMedia('(min-height: 740px), (min-width: 861px)');
   const fit = () => (goodToKnow.open = roomy.matches);
   roomy.addEventListener('change', fit);
   fit();

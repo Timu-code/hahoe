@@ -100,6 +100,7 @@ export const PAGE: typeof ko.PAGE = {
 The order was placed on March 12, and the refund check goes to 214 Maple Street, Springfield, IL 62704.
 The sender is John Smith from customer support.`,
   exampleValues: ['Emily Carter', '214 Maple Street, Springfield, IL 62704', 'John Smith'],
+  exampleKinds: [['Emily Carter', 'NAME'], ['212-555-0147', 'PHONE'], ['214 Maple Street, Springfield, IL 62704', 'ADDRESS'], ['John Smith', 'NAME']],
   exampleAnswer: (customer, address, sender) =>
     `Dear ${customer},\nThe refund you asked for is on its way. We mailed a check to ${address}, so please watch for it.\nBest regards,\n${sender}, customer support`,
   names: ['Emily Carter', 'John Smith', 'Maria Garcia', 'David Chen'],
@@ -126,7 +127,9 @@ The sender is John Smith from customer support.`,
 
   // Masking
   insertOwn: 'Use my own text',
-  changeText: 'Change text',
+  clearText: 'Clear',
+  tryExample: 'Try an example',
+  playAgain: 'Play again',
   scanning: 'Looking for personal data in the text. You can copy it when this is done.',
   modelOffNote: 'The detection model is off, so most names, addresses and the like are missed. Be sure to check before you send.',
   nextInApp: 'Paste it into the AI app. When you get the answer, put it in Restore.',
@@ -141,8 +144,6 @@ The sender is John Smith from customer support.`,
   withoutModel: (masked) => `${masked}, detection model off`,
 
   // Restoring
-  showRestored: 'Show the restored answer',
-  showRaw: 'Show it as received',
   restored: (n) => `${count(n, 'value')} restored`,
   keepTip: 'Turn on "Keep the mapping while I switch apps" under the mapping, and you can still restore after a visit to the AI app.',
 

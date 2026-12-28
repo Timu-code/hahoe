@@ -108,7 +108,6 @@ test('keeps the text of the other tab apart from the last paste', async ({ page 
   await press(page, 'mask', '강하늘 님께 알려 주세요.');
   await page.click('#tab-manual');
   await page.fill('#source', '윤서진 님 번호는 010-2222-3333입니다.');
-  await page.click('#show-masked');
   await expect(page.locator('#preview')).toHaveText('[이름2] 님 번호는 [전화1]입니다.');
   await page.click('#copy-masked');
   // Through the program, so it stays out of the clipboard history
@@ -126,7 +125,6 @@ test('a copy that fails is not made in another way', async ({ page }) => {
   });
   await page.click('#tab-manual');
   await page.fill('#source', '윤서진 님 번호는 010-2222-3333입니다.');
-  await page.click('#show-masked');
   await page.click('#copy-masked');
   await expect(page.locator('#announce')).toContainText('복사');
   await expect(page.locator('#copy-masked')).not.toHaveText('복사됨');
@@ -412,7 +410,7 @@ test('fits the start screen in the smallest window, with the rest a press away',
   await expect(notes.locator('summary')).toBeInViewport({ ratio: 1 });
   await notes.locator('summary').click();
   await expect(notes).toHaveAttribute('open');
-  await page.setViewportSize({ width: 420, height: 700 });
+  await page.setViewportSize({ width: 420, height: 760 });
   await expect(notes).toHaveAttribute('open');
   await page.setViewportSize({ width: 360, height: 520 });
   await expect(notes).not.toHaveAttribute('open');
@@ -509,9 +507,9 @@ test('text copied by hand also stays out of the clipboard history', async ({ pag
   await press(page, 'mask', '강하늘 님께 알려 주세요.');
   await page.click('#tab-manual');
   await page.fill('#answer', '[이름1]이 확인했습니다.');
-  await page.click('#show-restored');
   await expect(page.locator('#restored')).toContainText('강하늘');
   await asked(page);
+  await page.locator('#restored').click({ position: { x: 40, y: 8 } });
   await page.locator('#restored').selectText();
   await page.keyboard.press('Control+C');
   expect(await asked(page)).toEqual([['copy', { text: expect.stringContaining('강하늘') }]]);

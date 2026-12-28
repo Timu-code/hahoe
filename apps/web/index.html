@@ -25,7 +25,9 @@
       <p class="wordmark"><span class="bracket" aria-hidden="true">[</span>하회<span class="bracket" aria-hidden="true">]</span> <span class="latin">Hahoe</span></p>
       <nav class="top-links web-only" aria-label="이 페이지">
         <a href="#how">쓰는 법</a>
+        <a href="#where">쓰는 곳</a>
         <a href="#numbers">정확도</a>
+        <a href="#faq">자주 묻는 질문</a>
       </nav>
       <!-- The window of the Windows program (src/program-screen.ts): at the bottom of a narrow one -->
       <div class="program-tabs program-only" role="group" aria-label="화면">
@@ -80,12 +82,40 @@
     <main>
       <section class="hero" aria-labelledby="hero-title">
         <div class="intro">
-          <h1 id="hero-title"><span class="pill stays">김철수</span>는 여기 두고<br /><span class="pill goes">[이름1]</span>만 보내세요</h1>
-          <p class="lede">AI 답변이 오면 이름도 조사도 원래대로 되돌립니다. <br />입력한 글은 <span data-app-text="이&nbsp;기기" data-program-text="이&nbsp;PC">이&nbsp;브라우저</span> 밖으로 나가지 않습니다.</p>
+          <!-- The mark: its brackets open for a value (src/face.ts) -->
+          <span class="face" id="face" aria-hidden="true">
+            <svg viewBox="0 0 64 108"><path d="M60 0Q64 0 64 4V20Q64 24 60 24H30Q24 24 24 30V58Q24 64 30 64H60Q64 64 64 68V84Q64 88 60 88H45L19 107Q14 110 14 104V86Q0 82 0 65V23Q0 0 24 0Z" /></svg>
+            <svg viewBox="0 0 64 108"><path d="M4 0H40Q64 0 64 23V65Q64 88 40 88H4Q0 88 0 84V68Q0 64 4 64H34Q40 64 40 58V30Q40 24 34 24H4Q0 24 0 20V4Q0 0 4 0Z" /></svg>
+            <b></b>
+          </span>
+          <h1 id="hero-title">이름은 여기 두고, <br class="narrow" />대화만 보내세요</h1>
+          <p class="lede">AI 답변이 오면 이름도 조사도 원래대로 되돌립니다. <br class="narrow" />입력한 글은 <span data-app-text="이&nbsp;기기" data-program-text="이&nbsp;PC">이&nbsp;브라우저</span> 밖으로 나가지 않습니다.</p>
         </div>
 
-        <!-- Text, mapping, answer, in the order the values travel. The wide page sets the mapping under both. -->
-        <div class="tool">
+        <!-- The same conversation where else it can be had (src/places.ts). Without a script there is the tool alone. -->
+        <div class="places web-only" id="places" role="tablist" aria-label="쓰는 곳">
+          <button type="button" role="tab" id="place-page" aria-controls="tool" aria-selected="true">이 페이지에서</button>
+          <button type="button" role="tab" id="place-chrome" aria-controls="on-chrome" aria-selected="false" tabindex="-1">크롬 확장으로</button>
+          <button type="button" role="tab" id="place-windows" aria-controls="on-windows" aria-selected="false" tabindex="-1">윈도우 프로그램으로</button>
+        </div>
+
+        <!-- One window: the user's text, what is sent, the answer and the answer restored, as in a chat, with the mapping beside them -->
+        <div class="tool" id="tool">
+          <div class="tool-bar">
+            <!-- The state in a few words; what it means for finding is in the tip, on hover, focus or a tap -->
+            <div class="status-wrap">
+              <p class="status" id="status" role="status" data-state="busy" tabindex="0" aria-describedby="status-tip"><strong id="status-title">탐지 모델 준비 중</strong></p>
+              <p class="status-tip" id="status-tip" role="tooltip">처음 한&nbsp;번은 탐지 모델(14.7MB)을 받아 <span data-app-text="이&nbsp;기기에">이&nbsp;브라우저에</span> 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.</p>
+            </div>
+            <button type="button" id="open-file" class="ghost" title="DOCX, HWPX, PDF, 그림, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.">파일 열기</button>
+            <!-- No accept list, so an HWP file can still be picked and the page can say how to open it -->
+            <input type="file" id="file-input" hidden />
+            <button type="button" id="example" class="ghost">예시 보기</button>
+            <button type="button" id="reset" class="ghost" hidden>새로 시작</button>
+            <!-- In its place for a moment after everything was cleared -->
+            <button type="button" id="bring-back" class="ghost undo" hidden>지운 것 되살리기</button>
+          </div>
+
           <section id="recent" class="recent program-only" aria-labelledby="h-recent">
             <div id="recent-start">
               <h2>단축키 두 개로 씁니다</h2>
@@ -120,36 +150,70 @@
             </div>
           </section>
 
-          <section class="panel" id="panel-mask" aria-labelledby="h-source">
-            <div class="panel-head">
-              <h2 id="h-source">AI에게 보낼 글</h2>
-              <span id="found-count" class="count" aria-live="polite"></span>
+          <section class="panel sending" id="panel-mask" aria-labelledby="h-source">
+            <div class="message">
+              <div class="message-head">
+                <h2 id="h-source">내 글</h2>
+                <button type="button" id="clear-source" class="ghost" hidden>지우기</button>
+              </div>
+              <!-- The values are marked behind the box, in a copy of the text that also gives the bubble its size.
+                   Every box with personal data has autocomplete="off": without it Firefox keeps the text across a
+                   reload, and browsers may keep it to restore a closed tab -->
+              <div class="bubble own typed">
+                <div id="source-marks" class="behind" aria-hidden="true"></div>
+                <textarea id="source" rows="1" autocomplete="off" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요"></textarea>
+              </div>
+              <p id="source-note" class="note" hidden></p>
+              <!-- How far a picture or a PDF has been read; the note above says the same in words -->
+              <progress id="reading" max="1" aria-hidden="true" hidden></progress>
             </div>
-            <!-- Every box with personal data has autocomplete="off": without it Firefox keeps the text across a
-                 reload, and browsers may keep it to restore a closed tab -->
-            <textarea id="source" class="text" autocomplete="off" aria-labelledby="h-source" spellcheck="false" placeholder="AI에게 보낼 글을 붙여넣으세요"></textarea>
-            <div id="preview" class="text" role="group" aria-labelledby="h-source" aria-describedby="preview-hint" hidden></div>
-            <p id="source-note" class="note" hidden></p>
-            <!-- How far a picture or a PDF has been read; the note above says the same in words -->
-            <progress id="reading" max="1" aria-hidden="true" hidden></progress>
-            <div class="notes">
-              <p id="masked-note" class="note" hidden></p>
-              <p id="preview-hint" class="note">Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</p>
+            <div class="message" id="message-masked">
+              <div class="message-head">
+                <h2 id="h-masked">AI에 보낼 글</h2>
+                <span id="found-count" class="count" aria-live="polite"></span>
+              </div>
+              <div class="bubble-row">
+                <div id="preview" class="bubble" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" data-empty="가린 글이 여기에 나옵니다"></div>
+                <button type="button" id="copy-masked" class="primary" aria-label="가린 글 복사" hidden>복사</button>
+              </div>
+              <div class="notes">
+                <p id="masked-note" class="note" hidden></p>
+                <p id="preview-hint" class="note">Enter로 가리기를 끄거나 켜고, 화살표 키로 옆 값으로 옮깁니다.</p>
+              </div>
+              <p id="file-note" class="note" hidden></p>
+              <div class="actions">
+                <!-- Shown while a piece of the text is selected that nothing found: the detection misses some -->
+                <button type="button" id="add-word" class="add" hidden></button>
+                <!-- Shown while the text is that of the file opened last -->
+                <button type="button" id="save-masked" class="primary" title="연 파일과 같은 형식으로 가린 사본을 저장합니다. 이&nbsp;기기 안에서 만듭니다." hidden>파일로 저장</button>
+              </div>
             </div>
-            <p id="file-note" class="note" hidden></p>
-            <div class="actions">
-              <!-- Shown while a piece of the text is selected that nothing found: the detection misses some -->
-              <button type="button" id="add-word" class="add" hidden></button>
-              <button type="button" id="edit-source" class="ghost">글 바꾸기</button>
-              <button type="button" id="clear-source" class="ghost">지우기</button>
-              <button type="button" id="example" class="ghost">예시</button>
-              <button type="button" id="open-file" class="ghost" title="DOCX, HWPX, PDF, 그림, 텍스트 파일의 글을 꺼내 넣습니다. 파일은 어디에도 보내지 않습니다.">파일 열기</button>
-              <!-- No accept list, so an HWP file can still be picked and the page can say how to open it -->
-              <input type="file" id="file-input" hidden />
-              <!-- Shown while the panel holds the text of the file opened last -->
-              <button type="button" id="save-masked" class="ghost" title="연 파일과 같은 형식으로 가린 사본을 저장합니다. 이&nbsp;기기 안에서 만듭니다." hidden>파일로 저장</button>
-              <button type="button" id="show-masked" class="primary">가리기</button>
-              <button type="button" id="copy-masked" class="primary" hidden>가린 글 복사</button>
+          </section>
+
+          <section class="panel receiving" id="panel-restore" aria-labelledby="h-answer">
+            <div class="message">
+              <div class="message-head">
+                <h2 id="h-answer">AI 답변</h2>
+                <button type="button" id="new-answer" class="ghost" hidden>새 답변</button>
+                <button type="button" id="restore-file" class="ghost" title="AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다.">파일 되돌리기</button>
+                <input type="file" id="restore-input" hidden />
+              </div>
+              <div class="bubble typed">
+                <div id="answer-marks" class="behind" aria-hidden="true"></div>
+                <textarea id="answer" rows="1" autocomplete="off" aria-labelledby="h-answer" spellcheck="false" placeholder="받은 답변을 붙여넣으세요"></textarea>
+              </div>
+              <p id="answer-note" class="note" hidden></p>
+            </div>
+            <div class="message" id="message-restored">
+              <div class="message-head">
+                <h2 id="h-restored">되돌린 답변</h2>
+                <span id="restored-count" class="count" aria-live="polite"></span>
+              </div>
+              <div class="bubble-row">
+                <div id="restored" class="bubble" role="group" aria-labelledby="h-restored" data-empty="되돌린 답변이 여기에 나옵니다"></div>
+                <button type="button" id="copy-restored" class="primary" aria-label="되돌린 답변 복사" hidden>복사</button>
+              </div>
+              <p id="restore-note" class="note" aria-live="polite" hidden></p>
             </div>
           </section>
 
@@ -163,9 +227,6 @@
               <ul id="shelf" class="shelf" aria-labelledby="h-mapping"></ul>
               <p id="mapping-empty" class="mapping-empty" data-app-text="가린 값이 여기에 모입니다. 누르면 가리기를 끕니다." data-program-text="가린 값이 여기에 모입니다.">가린 값이 여기에 모입니다. 누르면 가리기를 끕니다.</p>
             </div>
-            <button type="button" id="reset" class="ghost" hidden>새로 시작</button>
-            <!-- In its place for a moment after everything was cleared -->
-            <button type="button" id="bring-back" class="ghost undo" hidden>지운 것 되살리기</button>
             <div class="confirm" id="reset-confirm" role="alert" hidden>
               <p>글과 대응표를 지우고 새로 시작할까요? 지우면 이미 받은 답변의 자리표시자를 원래 값으로 되돌릴 수 없습니다.</p>
               <div class="actions">
@@ -201,26 +262,46 @@
               <p id="keep-mapping-hint" class="hint">AI 앱에 다녀오는 사이 이&nbsp;앱이 다시 열려도 대응표가 남습니다. 켜면 대응표를 이&nbsp;기기에 저장하고, 앱 창을 닫거나 새로&nbsp;시작하면 지웁니다.</p>
             </div>
           </section>
+        </div>
 
-          <section class="panel" id="panel-restore" aria-labelledby="h-answer">
-            <div class="panel-head">
-              <h2 id="h-answer">AI 답변</h2>
-              <span id="restored-count" class="count" aria-live="polite"></span>
-            </div>
-            <textarea id="answer" class="text" autocomplete="off" aria-labelledby="h-answer" spellcheck="false" placeholder="AI 답변을 받으면 여기에 붙여넣으세요"></textarea>
-            <div id="restored" class="text" role="group" aria-labelledby="h-answer" hidden></div>
-            <p id="answer-note" class="note" hidden></p>
-            <p id="restore-note" class="note" aria-live="polite" hidden></p>
-            <div class="actions">
-              <button type="button" id="example-answer" class="ghost" hidden>예시 답변 넣기</button>
-              <button type="button" id="new-answer" class="ghost">새 답변</button>
-              <button type="button" id="raw-answer" class="ghost">받은 그대로 보기</button>
-              <button type="button" id="restore-file" class="ghost" title="AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다.">파일 되돌리기</button>
-              <input type="file" id="restore-input" hidden />
-              <button type="button" id="show-restored" class="primary">되돌리기</button>
-              <button type="button" id="copy-restored" class="primary" hidden>되돌린 답변 복사</button>
-            </div>
-          </section>
+        <div class="tool staged web-only" id="on-chrome" role="tabpanel" aria-labelledby="place-chrome" hidden>
+          <div class="tool-bar">
+            <p class="where">AI 채팅 사이트</p>
+            <button type="button" class="ghost again">다시 보기</button>
+            <a class="store filled on-computer" href="https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg" target="_blank" rel="noreferrer">크롬에 추가</a>
+          </div>
+          <div class="talk">
+            <div class="message sent"><h3>붙여넣은 글</h3><div class="bubble own" data-part="sent"></div></div>
+            <p class="told" data-part="masked-note"></p>
+            <div class="message"><h3>AI 답변</h3><div class="bubble" data-part="answer"></div></div>
+            <p class="told" data-part="restored-note"></p>
+            <div class="message"><h3>메일에 붙여넣은 답변</h3><div class="bubble" data-part="restored"></div></div>
+          </div>
+          <div class="pairs">
+            <h3>대응표</h3>
+            <ul class="shelf" data-part="pairs"></ul>
+            <p>사이드 패널에 쌓입니다. 브라우저를 닫으면 사라집니다.</p>
+          </div>
+        </div>
+
+        <div class="tool staged web-only" id="on-windows" role="tabpanel" aria-labelledby="place-windows" hidden>
+          <div class="tool-bar">
+            <p class="where">ChatGPT 앱, 카카오톡, 메일 등</p>
+            <button type="button" class="ghost again">다시 보기</button>
+            <a class="store" href="#windows">설치 명령 보기</a>
+          </div>
+          <div class="talk">
+            <div class="message sent"><div class="bubble own" data-part="sent"></div></div>
+            <p class="told pressed sent"><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>V</kbd></span><span data-part="masked-note"></span></p>
+            <div class="message"><h3>AI 답변</h3><div class="bubble" data-part="answer"></div></div>
+            <p class="told pressed"><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></span><span data-part="restored-note"></span></p>
+            <div class="message"><h3>카카오톡에 붙여넣은 답변</h3><div class="bubble" data-part="restored"></div></div>
+          </div>
+          <div class="pairs">
+            <h3>대응표</h3>
+            <ul class="shelf" data-part="pairs"></ul>
+            <p>프로그램 창에 쌓입니다. 프로그램을 끝내면 사라집니다.</p>
+          </div>
         </div>
       </section>
 
@@ -231,19 +312,14 @@
       </p>
 
       <div class="state">
-        <!-- The state in a few words; what it means for finding is in the tip, on hover, focus or a tap -->
-        <div class="status-wrap">
-          <p class="status" id="status" role="status" data-state="busy" tabindex="0" aria-describedby="status-tip"><strong id="status-title">탐지 모델 준비 중</strong></p>
-          <p class="status-tip" id="status-tip" role="tooltip">처음 한&nbsp;번은 탐지 모델(14.7MB)을 받아 <span data-app-text="이&nbsp;기기에">이&nbsp;브라우저에</span> 저장합니다. 그동안에도 전화번호, 이메일, 주민번호, 계좌번호처럼 형식이 정해진 값은 규칙으로 가리고, 이름과 주소는 탐지 모델이 준비되면 찾습니다.</p>
-        </div>
         <button type="button" id="open-settings" class="ghost" aria-haspopup="dialog" aria-controls="settings-sheet">설정<span id="options-meta" class="options-meta"></span></button>
         <p class="caution">모든 개인정보를 찾지는 못합니다. 보내기 전에 한&nbsp;번 확인해 주세요.</p>
       </div>
 
       <div class="scenes web-only">
         <section class="scene opening" aria-label="Hahoe를 쓰는 때">
-          <p class="big">AI에게 묻고 싶은데<br /><span class="pill stays" id="flip">김철수</span> 이야기라서<br />망설였다면</p>
-          <p class="under">이름과 번호만 가리고 나머지는 그대로 물어보세요</p>
+          <p class="bubble big">AI에게 묻고 싶은데<br /><span class="between"><svg viewBox="0 0 64 108"><path d="M60 0Q64 0 64 4V20Q64 24 60 24H30Q24 24 24 30V58Q24 64 30 64H60Q64 64 64 68V84Q64 88 60 88H45L19 107Q14 110 14 104V86Q0 82 0 65V23Q0 0 24 0Z" /></svg><b class="value" id="flip">김철수</b><svg viewBox="0 0 64 108"><path d="M4 0H40Q64 0 64 23V65Q64 88 40 88H4Q0 88 0 84V68Q0 64 4 64H34Q40 64 40 58V30Q40 24 34 24H4Q0 24 0 20V4Q0 0 4 0Z" /></svg></span> 이야기라서<br />망설였다면</p>
+          <p class="bubble own reply" id="reply"><span>이름과 번호만 가리고 나머지는 그대로 물어보세요</span></p>
         </section>
 
         <section class="particles" aria-labelledby="h-particles">
@@ -251,15 +327,15 @@
             <h2 id="h-particles">이름이 바뀌면<br />조사도 바뀝니다</h2>
             <div class="names" id="names" role="group" aria-label="되돌릴 이름"></div>
           </div>
-          <div>
-            <p class="received">AI 답변: <span id="particles-from"></span></p>
-            <p class="said" id="particles-to" aria-live="polite"></p>
+          <div class="talk">
+            <div class="message"><h3>AI 답변</h3><p class="bubble" id="particles-from"></p></div>
+            <div class="message"><h3>되돌린 답변</h3><p class="bubble said" id="particles-to" aria-live="polite"></p></div>
           </div>
         </section>
 
         <section class="scene work" id="how" aria-labelledby="h-how">
+          <h2 id="h-how">쓰던 AI 채팅에서 그대로</h2>
           <div>
-            <h2 id="h-how">쓰던 AI 채팅에서 그대로</h2>
             <ul class="jobs" id="jobs">
               <li class="open">
                 <button type="button" aria-expanded="true" aria-controls="job-1">붙여넣으면 가려집니다</button>
@@ -293,26 +369,26 @@
           </svg>
           <!-- Drawings of each job, with made-up values. The words beside them say the same. -->
           <div class="stage" id="stage" aria-hidden="true">
-            <div class="window">
+            <div class="window" data-sends=".own .value > .box b">
               <div class="bar"><b>AI 채팅</b><span>지어낸 값</span></div>
               <div class="chat">
-                <div class="card">붙여넣은 글<br /><span class="value">김철수</span> 고객님(<span class="value">010-1234-5678</span>)께 보낼 안내 메일을 써 줘</div>
+                <div class="message sent"><small>붙여넣은 글</small><div class="bubble own"><span class="value">김철수</span> 고객님(<span class="value">010-1234-5678</span>)께 보낼 안내 메일을 써 줘</div></div>
                 <div class="toast last"><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span>개인정보 2곳을 가렸습니다.</span></div>
-                <div class="box lit"><b>[이름1]</b> 고객님(<b>[전화1]</b>)께 보낼 안내 메일을 써 줘</div>
+                <div class="box"><b>[이름1]</b> 고객님(<b>[전화1]</b>)께 보낼 안내 메일을 써 줘</div>
               </div>
             </div>
-            <div class="window" hidden>
+            <div class="window" data-sends=".bubble b > .last .value" hidden>
               <div class="bar"><b>AI 채팅</b><span>지어낸 값</span></div>
               <div class="chat">
-                <div class="bubble"><b>[이름1]</b>이 요청한 환불이 끝났습니다.</div>
+                <div class="message"><small>AI 답변</small><div class="bubble"><b>[이름1]</b>이 요청한 환불이 끝났습니다.</div></div>
                 <div class="toast"><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span>복사한 글에서 1곳을 원래 값으로 되돌렸습니다.</span></div>
-                <div class="card last">클립보드에 들어간 글<br /><span class="value">김철수</span>가 요청한 환불이 끝났습니다.</div>
+                <div class="message last"><small>클립보드에 들어간 글</small><div class="bubble"><span class="value">김철수</span>가 요청한 환불이 끝났습니다.</div></div>
               </div>
             </div>
             <div class="window" hidden>
               <div class="bar"><b>AI 채팅</b><span>지어낸 값</span></div>
               <div class="chat">
-                <div class="bubble">무엇을 도와드릴까요?</div>
+                <div class="message"><div class="bubble">무엇을 도와드릴까요?</div></div>
                 <div class="ask last">
                   <p><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span><strong>보내기 전에 확인</strong><br />가리지 않은 개인정보 2곳이 있습니다.</span></p>
                   <p><span class="value">박지민</span> 씨 <span class="value">010-1234-5678</span>로 보낼 문자 써 줘</p>
@@ -320,21 +396,38 @@
                 </div>
               </div>
             </div>
-            <div class="window" hidden>
+            <div class="window doc" hidden>
               <div class="bar"><b>환불 안내.docx</b><span>지어낸 값</span></div>
-              <div class="chat">
+              <div class="chat paper">
+                <strong>환불 안내</strong>
                 <div><b>[이름1]</b> 고객님께</div>
                 <div><b>[계좌번호1]</b> 계좌로 환불 금액을 입금했습니다.</div>
-                <span class="press drawn-button last">파일로 저장</span>
+                <hr /><hr /><hr />
               </div>
+              <span class="press drawn-button">파일로 저장</span>
             </div>
-            <div class="phone" hidden>
-              <p>[하회] Hahoe</p>
-              <div class="bubble"><span class="value">이서연</span> 님, 예약이 확인됐습니다.</div>
+            <div class="phone" data-sends=".own .value > .sent b" hidden>
+              <p><i>[</i>하회<i>]</i> Hahoe</p>
+              <div class="bubble own"><span class="value">이서연</span> 님, 예약이 확인됐습니다.</div>
               <div class="bubble sent"><b>[이름1]</b> 님, 예약이 확인됐습니다.</div>
               <span class="chip last">복사했습니다</span>
               <span class="press drawn-button">가린 글 복사</span>
             </div>
+          </div>
+        </section>
+
+        <section class="scene" id="where" aria-labelledby="h-where">
+          <h2 id="h-where">쓰는 곳에 맞게 고르세요</h2>
+          <!-- A narrow screen scrolls it sideways, with the first column staying -->
+          <div class="table" role="table" aria-labelledby="h-where" tabindex="0">
+            <div role="row"><span role="columnheader"></span><span role="columnheader"><b>이 페이지</b>설치 없이</span><span role="columnheader"><b>크롬 확장</b>AI 사이트에서 저절로</span><span role="columnheader"><b>윈도우 프로그램</b>어디서나 단축키로</span></div>
+            <div role="row"><span role="rowheader">쓸 수 있는 곳</span><span role="cell">어느 AI든, 휴대폰에서도</span><span role="cell">웹에서 여는 ChatGPT, Claude, Gemini</span><span role="cell">글을 붙여넣는 프로그램 어디나</span></div>
+            <div role="row"><span role="rowheader">가릴 때</span><span role="cell">글을 넣고 복사</span><span role="cell">평소처럼 붙여넣기</span><span role="cell"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>V</kbd></span></div>
+            <div role="row"><span role="rowheader">되돌릴 때</span><span role="cell">답변을 넣고 복사</span><span role="cell">평소처럼 복사</span><span role="cell">복사한 뒤 <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></span></div>
+            <div role="row"><span role="rowheader">파일</span><span role="cell">열어서 가린 사본을 저장</span><span role="cell">올릴 때 가린 사본으로 바꿈</span><span role="cell">창에서 열어 가린 사본을 저장</span></div>
+            <div role="row"><span role="rowheader">직접 친 글</span><span role="cell">그대로 넣으면 됩니다</span><span role="cell">보내기 전에 확인</span><span role="cell">복사해서 단축키로</span></div>
+            <div role="row"><span role="rowheader">대응표가 지워질 때</span><span role="cell">탭을 닫거나 새로 고칠 때</span><span role="cell">브라우저를 닫거나 확장이 업데이트될 때</span><span role="cell">프로그램을 끝낼 때</span></div>
+            <div role="row"><span role="cell"></span><span role="cell"><button type="button" id="to-tool" class="primary soft">위에서 써 보기</button></span><span role="cell"><a class="store filled on-computer" href="https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg" target="_blank" rel="noreferrer">크롬에 추가</a></span><span role="cell"><a class="store on-computer" href="#windows">설치 명령 보기</a></span></div>
           </div>
         </section>
 
@@ -343,7 +436,7 @@
           <h2 id="h-numbers">얼마나 놓치는지도 공개합니다</h2>
           <div class="tally">
             <p class="tally-sum">개인정보 906곳 가운데 <strong>23곳</strong>을 놓치거나 일부만 가렸습니다</p>
-            <div class="meter" aria-hidden="true"><i></i></div>
+            <div class="meter" aria-hidden="true"><i></i><u></u></div>
             <p class="tally-ends"><span>다 가린 곳 883 (97.5%)</span> <span>다 가리지 못한 곳 23</span></p>
             <div class="tally-kinds">
               <div>
@@ -374,7 +467,6 @@
     </main>
 
     <footer>
-      <!-- The colours of the tool above: sky for what goes to the AI, butter for what stays here -->
       <div class="end">
         <div class="closing web-only">
           <!-- A phone has no extensions, so it is offered the page as an app instead -->
@@ -403,18 +495,20 @@
             <strong>모든 개인정보를 찾는다고 보장하지 않습니다</strong>
             보내기 전에 가린 글을 한&nbsp;번&nbsp;더 확인하세요.
           </p>
+          <p>
+            <strong>소스 코드를 공개합니다</strong>
+            무엇을 하는지 누구나 읽어 볼 수 있습니다. MIT 라이선스로 <a href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer">GitHub</a>에 있습니다.
+          </p>
         </div>
         <!-- Outside the browser: the program, and the command that opens its installer (install.ps1) -->
-        <section class="for-windows on-computer web-only" aria-labelledby="h-windows">
+        <section class="for-windows on-computer web-only" id="windows" aria-labelledby="h-windows">
           <div>
             <h2 id="h-windows">브라우저 밖에서도 가립니다</h2>
             <p>윈도우 프로그램은 글을 붙여넣는 곳이면 어디서나 단축키로 가리고 되돌립니다. ChatGPT&nbsp;앱, 카카오톡, 메일에서도 됩니다.</p>
           </div>
           <dl>
-            <dt class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>V</kbd></dt>
-            <dd>가려서 붙여넣기</dd>
-            <dt class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></dt>
-            <dd>되돌려 복사</dd>
+            <div><dt>가려서 붙여넣기</dt><dd class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>V</kbd></dd></div>
+            <div><dt>되돌려 복사</dt><dd class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></dd></div>
           </dl>
           <div class="command">
             <code id="install-command">irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex</code>
@@ -423,6 +517,39 @@
           <p id="command-note" class="note">시작 메뉴에서 PowerShell을 열어 붙여넣고 Enter를 누르면 설치 메뉴가 열립니다. 64비트 윈도우&nbsp;10 이상에서, 관리자 권한 없이 설치합니다.</p>
         </section>
       </div>
+      <section class="faq web-only" id="faq" aria-labelledby="h-faq">
+        <h2 id="h-faq">자주 묻는 질문</h2>
+        <div>
+          <details open>
+            <summary>가린 글은 어디로 가나요?</summary>
+            <p>Hahoe는 아무 데도 보내지 않습니다. 가린 글을 AI 채팅에 넣고 보내면 그 글은 AI 회사의 서버로 갑니다. 이름과 번호는 자리표시자로 바뀐 채로 갑니다.</p>
+          </details>
+          <details>
+            <summary>모든 개인정보를 찾아 주나요?</summary>
+            <p>아닙니다. 공개 한국어 대화에서 906곳 가운데 883곳(97.5%)을 다 가렸습니다. 영어로 쓴 이름이나 날짜만 적은 생년월일은 놓치기 쉬우니, 보내기 전에 한&nbsp;번 확인해 주세요.</p>
+          </details>
+          <details>
+            <summary>답변을 나중에 되돌릴 수 있나요?</summary>
+            <p>대응표가 남아 있어야 합니다. 나중에 쓰려면 대응표의 ‘내보내기’로 암호를 건 파일을 저장해 두고, 되돌릴 때 ‘가져오기’로 여세요. 암호를 잊으면 열 수 없습니다.</p>
+          </details>
+          <details>
+            <summary>어떤 파일을 가릴 수 있나요?</summary>
+            <p>Word(DOCX), 한글(HWPX), PDF, 그림, 텍스트 파일입니다. 엑셀은 CSV로, HWP는 HWPX로, DOC는 DOCX로 저장하면 가릴 수 있습니다. 문서에 넣은 그림은 가리지 못합니다.</p>
+          </details>
+          <details>
+            <summary>인터넷 없이도 되나요?</summary>
+            <p>됩니다. 이 페이지는 처음 한&nbsp;번 탐지 모델(14.7MB)을 받아 두고, 크롬 확장과 윈도우 프로그램에는 들어 있습니다. 그림과 PDF의 글자를 읽는 파일(약 15MB)은 처음 열 때 받습니다.</p>
+          </details>
+          <details>
+            <summary>영어로 쓴 글도 되나요?</summary>
+            <p>전화번호나 이메일처럼 모양이 정해진 값은 가립니다. 이름과 주소는 지금 한국어 글에 맞춰져 있습니다.</p>
+          </details>
+          <details>
+            <summary>윈도우가 설치를 막으면 어떻게 하나요?</summary>
+            <p>만든 사람을 증명하는 코드 서명이 없어서 윈도우나 백신이 막을 수 있습니다. 그때는 이 페이지나 크롬 확장을 쓰세요.</p>
+          </details>
+        </div>
+      </section>
       <p class="credits">
         <a href="https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg" target="_blank" rel="noreferrer">크롬 확장</a>
         <a href="privacy.html" target="_blank" rel="noreferrer">개인정보처리방침</a>
