@@ -1,6 +1,6 @@
 export type { Detector, LanguagePack, Replacement, Source, Span, StandIn, StandInFound, StandInGiver } from './types';
 export { asRead } from './as-read';
-export { detectAll, mergeSpans, spreadSpans } from './detect';
+export { detectAll, lengthenSpans, mergeSpans, spreadSpans } from './detect';
 export { createDictionaryDetector, createRuleDetector } from './rules';
 export type { DictionaryEntry, RuleSpec, Validator } from './rules';
 export { escapeRe, findPlaceholders, mask, MaskSession, placeholdersIn, restorations, restore } from './session';

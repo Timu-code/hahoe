@@ -95,11 +95,41 @@ export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
   return [...spans, ...copies].sort((a, b) => a.start - b.start);
 }
 
+/**
+ * A find of the model that stops short of a value found elsewhere (이진 where 이진이 was found) is lengthened to it, so
+ * that one person does not get two placeholders with the end of the name readable. What also stands somewhere without
+ * the rest is a value of its own and stays as it is. Takes what spreadSpans returns: each place of a value, in order.
+ */
+export function lengthenSpans(text: string, spans: readonly Span[]): Span[] {
+  const places = new Map<string, number[]>();
+  spans.forEach((s, i) => {
+    const value = text.slice(s.start, s.end);
+    places.set(value, places.get(value) ?? []);
+    places.get(value)!.push(i);
+  });
+  const lengths = [...new Set([...places.keys()].map((value) => value.length))].sort((a, b) => b - a);
+  const out = [...spans];
+  for (const [short, at] of places) {
+    const start = spans[at[0]!]!.start;
+    for (const length of lengths) {
+      if (length <= short.length) break;
+      const value = text.slice(start, start + length);
+      const longer = spans[places.get(value)?.[0] ?? -1];
+      const isCut = (s: Span, next?: Span) =>
+        s.source === 'model' && s.type === longer?.type && text.startsWith(value, s.start) && (!next || s.start + length <= next.start);
+      if (!at.every((i) => isCut(spans[i]!, spans[i + 1]))) continue;
+      for (const i of at) out[i] = { ...spans[i]!, end: spans[i]!.start + length };
+      break;
+    }
+  }
+  return out;
+}
+
 async function find(text: string, detectors: readonly Detector[]): Promise<Span[]> {
   const all = (await Promise.all(detectors.map((d) => d.detect(text)))).flat();
   const words = all.filter((s) => s.source === 'user');
   // The user's words are found everywhere already. They come last, so that a value they cut is still copied whole.
-  const found = spreadSpans(text, mergeSpans(text, all.filter((s) => s.source !== 'user')));
+  const found = lengthenSpans(text, spreadSpans(text, mergeSpans(text, all.filter((s) => s.source !== 'user'))));
   return words.length ? mergeSpans(text, [...words, ...found]) : found;
 }
 
