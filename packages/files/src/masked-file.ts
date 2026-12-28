@@ -55,6 +55,8 @@ export const HWPX_TYPE = 'application/hwp+zip';
  * their placeholders, as mask() returns them.
  */
 export async function maskFile(file: DocumentFile, text: string, spans: readonly MaskedSpan[]): Promise<MaskedFile> {
+  // A value that is not all in the text cannot be put in its place: no file is better than one that still holds it
+  if (spans.some((s) => s.end > text.length)) throw new TextChanged();
   const values = maskedValues(text, spans);
   const name = maskedName(file.name, scrubber(values));
   if (!isZip(file.bytes)) {
@@ -397,7 +399,7 @@ function maskPieces(doc: ZipDocument, spans: readonly MaskedSpan[]): Map<string,
   };
   const changes = new Map<Piece, { a: number; b: number; text: string }[]>();
   for (const s of [...spans].sort((a, b) => a.start - b.start)) {
-    if (s.end <= s.start || s.end > doc.text.length) continue;
+    if (s.end <= s.start) continue;
     const from = map[s.start]!;
     const to = map[s.end - 1]! + 1;
     let placed = false;
