@@ -10,6 +10,7 @@ import { openPages, type Pages } from '@hahoe/files/pages';
 import { decodeParts, encodePart, partsOf } from '../../lib/base64';
 import type { PagesAnswer, PagesStep } from '../../lib/messages';
 import { OCR_PATHS } from '@hahoe/files/ocr-model';
+import { setLanguage } from '@hahoe/texts';
 import { DownloadFailed, haveFiles, siteFile } from '@hahoe/ui/site-files';
 import type { OcrWorkerApi } from '../../lib/ocr.worker';
 
@@ -114,7 +115,10 @@ export async function handlePages(id: string, step: PagesStep): Promise<PagesAns
       case 'read':
         return await inTurn(() => read(file, step.name, step.fileType));
       case 'save': {
-        file.masked = await inTurn(() => file.pages!.save(step.name, step.spans));
+        file.masked = await inTurn(() => {
+          setLanguage(step.language);
+          return file.pages!.save(step.name, step.spans);
+        });
         const { name, type, bytes } = file.masked;
         return { file: { name, type, parts: partsOf(bytes) } };
       }

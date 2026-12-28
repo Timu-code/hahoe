@@ -1,6 +1,7 @@
+import { resolve } from 'node:path';
 import type { BrowserContext } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { box, cacheEnglishModel, expect, openPanel, paste, previewText, readClipboard, sent, serveSites, test, toastText, typeInto } from './fixtures';
+import { box, cacheEnglishModel, cacheOcrModels, drop, expect, openPanel, paste, previewText, readClipboard, received, sent, serveSites, test, toastText, typeInto } from './fixtures';
 
 // The extension in English is only in a build made for it:
 // HAHOE_ENGLISH=1 npm run build:extension && HAHOE_ENGLISH=1 npx playwright test english --project=extension
@@ -160,6 +161,17 @@ test('keeps the city and the state of an address that is masked in part, pasted 
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);
   await page.getByRole('button', { name: 'Example' }).click();
   await expect(box(page, 'h-masked')).toContainText('goes to [ADDRESS2], Springfield, IL [ZIPCODE2].');
+});
+
+test('names the masked copy of a picture in the language of the screens, not in that of the browser', async ({ context, page, extensionId }) => {
+  await cacheOcrModels(context, extensionId);
+  await serveSites(context);
+  for (const [language, name] of [['en', 'inquiry (masked).png'], ['ko', 'inquiry (가림).png']] as const) {
+    await context.serviceWorkers()[0]!.evaluate((l) => chrome.storage.local.set({ language: l }), language);
+    await page.goto(SITES[0]!.home);
+    await drop(page, '#editor', '', [resolve('e2e/fixtures/inquiry.png')]);
+    expect((await received(page, 1))[0]!.name).toBe(name);
+  }
 });
 
 test('masks the example of the side panel in English', async ({ context, page, extensionId }) => {

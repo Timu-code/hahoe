@@ -11,7 +11,7 @@ import { browser, type Browser } from 'wxt/browser';
 import type { MaskedSpan, Span, StandIn } from '@hahoe/core';
 import type { Finds } from '@hahoe/en';
 import type { Unreadable } from '@hahoe/files';
-import { OFFERED } from '@hahoe/texts/language';
+import { OFFERED, type Language } from '@hahoe/texts/language';
 import type { ModelState, ModelStates } from '@hahoe/ui/models';
 
 /**
@@ -23,7 +23,8 @@ export type PagesStep =
   /** Whether the models that read it have to be downloaded first */
   | { do: 'models' }
   | { do: 'read'; name: string; fileType: string }
-  | { do: 'save'; name: string; spans: MaskedSpan[] }
+  /** language: that of the screens, for the name of the copy. This document cannot read the settings. */
+  | { do: 'save'; name: string; spans: MaskedSpan[]; language: Language }
   | { do: 'get'; part: number }
   | { do: 'drop' };
 

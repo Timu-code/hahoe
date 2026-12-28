@@ -6,7 +6,7 @@
  * site as they are, since Hahoe cannot read them.
  */
 import { extensionOf, isTextFile, maskFile, maskName, MAX_FILE_BYTES, nameText, pagesType, textFromFile, UnreadableFile, type Unreadable } from '@hahoe/files';
-import { SHARED, SITE } from '@hahoe/texts';
+import { LANGUAGE, SHARED, SITE } from '@hahoe/texts';
 import type { ModelState } from '@hahoe/ui/models';
 import { decodeParts, encodePart, partsOf } from './base64';
 import { ask, type PagesStep, type Requests } from './messages';
@@ -118,7 +118,7 @@ async function maskPages(
     const count = (r?.count ?? 0) + title.count;
     // Drawn anew even with nothing to paint. All else in the file stays behind: where and when a photo was taken, or the
     // comments, properties, attached files and earlier versions a PDF holds, in more places than can be looked into.
-    const { file: saved } = await step({ do: 'save', name: title.name, spans: r?.spans ?? [] });
+    const { file: saved } = await step({ do: 'save', name: title.name, spans: r?.spans ?? [], language: LANGUAGE });
     const parts: string[] = [];
     for (let part = 0; part < saved!.parts; part++) parts.push((await step({ do: 'get', part })).data!);
     const same = file.type === saved!.type || type === saved!.type;
