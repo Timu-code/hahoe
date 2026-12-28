@@ -486,14 +486,15 @@ test('moves the settings through a file, with the words always masked only when 
   await importFile(plain.path);
   await expect(claude).not.toBeChecked();
   await expect(notices).not.toBeChecked();
-  await expect(page.getByText(/에서 설정을 가져왔습니다\./)).toBeVisible();
+  // The first of two: the words are also read out to screen readers, a moment later
+  await expect(page.getByText(/에서 설정을 가져왔습니다\./).first()).toBeVisible();
   // A file without the words leaves them alone
   await expect(words).toHaveValue('탈춤');
 
   const other = testInfo.outputPath('notes.json');
   await writeFile(other, '{"hello": "world"}');
   await importFile(other);
-  await expect(page.getByText('notes.json은 Hahoe 설정 파일이 아니라서 가져오지 않았습니다.')).toBeVisible();
+  await expect(page.getByText('notes.json은 Hahoe 설정 파일이 아니라서 가져오지 않았습니다.').first()).toBeVisible();
   await expect(claude).not.toBeChecked();
 });
 
