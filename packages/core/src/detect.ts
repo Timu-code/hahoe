@@ -114,6 +114,8 @@ export function lengthenSpans(text: string, spans: readonly Span[]): Span[] {
     for (const length of lengths) {
       if (length <= short.length) break;
       const value = text.slice(start, start + length);
+      // So close to the end of the text that no value this long fits
+      if (value.length < length) continue;
       const longer = spans[places.get(value)?.[0] ?? -1];
       const isCut = (s: Span, next?: Span) =>
         s.source === 'model' && s.type === longer?.type && text.startsWith(value, s.start) && (!next || s.start + length <= next.start);
