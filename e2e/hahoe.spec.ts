@@ -166,6 +166,10 @@ test('marks a value in the mapping and its placeholder while the pointer is on t
   await expect(twins).toHaveText(['[이름1]', '[이름1]']);
   await marks.nth(1).hover();
   await expect(twins).toHaveText([/^010-1234-5678/]);
+  // The value and the placeholder in the row are marked, not the row itself
+  const row = page.locator('#shelf .twin');
+  await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(row.locator('small')).toHaveCSS('background-color', await marks.nth(1).evaluate((el) => getComputedStyle(el).backgroundColor));
   // Pressed, the value leaves the mapping, and nothing stays marked
   await marks.nth(1).click();
   await page.locator('h1').first().hover();
@@ -189,6 +193,30 @@ test('the drawings and the numbers wait until they are seen, and then show every
   await page.locator('.meter').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(() => shown('.tally *')).toBe(true);
   await expect(page.locator('.waits')).toHaveCount(0);
+});
+
+test('the drawn phone shows the time where the visitor is, and goes on', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  const page = await context.newPage();
+  await page.clock.install({ time: new Date('2026-12-29T06:07:30Z') });
+  await page.goto('/');
+  const clock = page.locator('#phone-clock');
+  await expect(clock).toHaveText('3:07');
+  await page.clock.runFor(31_000);
+  await expect(clock).toHaveText('3:08');
+  await context.close();
+});
+
+test('the tab of the extension shows the keys first, what they did, and marks what belongs together', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone has no room for the tabs');
+  await page.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }));
+  await page.goto('/');
+  await page.click('#place-chrome');
+  const panel = page.locator('#on-chrome');
+  await expect(panel.locator('.told').first()).toHaveText(/^⌘V/);
+  await expect(panel.locator('.soon')).toHaveCount(0, { timeout: 15_000 });
+  await panel.locator('.tile').first().hover();
+  await expect(panel.locator('.talk .twin')).toHaveText(['[이름1]', '[이름1]', '[이름1]', '김철수', '김철수']);
 });
 
 test('the numbers are there when coming up from the bottom, before the bar above them is on the screen', async ({ page }) => {

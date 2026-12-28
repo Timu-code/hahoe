@@ -122,6 +122,17 @@ function send(drawing: HTMLElement) {
   }, 1100);
 }
 
+/** The clock of the drawn phone shows the time where the visitor is, written as their browser writes it, like a phone without AM and PM */
+function setPhoneClock() {
+  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  const clock = byId('phone-clock');
+  const tick = () => {
+    clock.textContent = time.formatToParts().filter((part) => part.type !== 'dayPeriod').map((part) => part.value).join('').trim();
+    setTimeout(tick, 60_000 - (Date.now() % 60_000));
+  };
+  tick();
+}
+
 /** Holds what plays by itself until a part of it is on the screen (.waits in style.css) */
 function playOnceSeen(scene: Element, part: Element, then = () => {}) {
   if (calm()) return;
@@ -191,6 +202,7 @@ export function setUpScenes() {
   maskOpening();
   setUpParticles();
   setUpJobs();
+  setPhoneClock();
   playOnceSeen(byId('stage'), byId('stage'), () => send(byId('stage').querySelector<HTMLElement>(':scope > :not([hidden])')!));
   playOnceSeen(document.querySelector('.tally')!, document.querySelector('.meter')!);
 }

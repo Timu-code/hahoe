@@ -14,23 +14,21 @@
   display: inline-block;
 }
 
-/* A value and its placeholders, while the pointer or the keyboard is on one of them (linkTwins in marks.ts) */
+/*
+ * A value and its placeholders, while the pointer or the keyboard is on one of them (linkTwins in marks.ts):
+ * each a step deeper in its own colour, as if it were pointed at itself
+ */
 .twin[data-twin] {
-  --marked: var(--value);
-
-  background-image: linear-gradient(var(--marked), var(--marked));
-  background-position: 50%;
-  background-repeat: no-repeat;
-  color: var(--value-ink);
+  background-color: var(--tag-hover);
 }
 
-.twin[data-twin] i {
-  color: inherit;
+.twin[data-twin]:is(.value, .held) {
+  background-color: var(--value-hover);
 }
 
-/* Butter already: the marker is a step deeper */
-.twin[data-twin]:is(.tile, .value) {
-  --marked: color-mix(in srgb, var(--value), var(--bracket) 55%);
+/* The two in a row of the mapping are marked, not the row */
+.twin[data-twin].tile {
+  background: none;
 }
 
 /* A tick before 복사됨 */
@@ -130,12 +128,6 @@ button.copied::before {
       transform: translateY(-2px) scale(1.04);
     }
 
-    /* A value is picked up a little */
-    button.tile:hover:not(:active) {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 16px var(--shade);
-    }
-
     .names button:hover:not(:active) {
       transform: translateY(-4px);
     }
@@ -200,12 +192,33 @@ button.copied::before {
       transform 0.5s var(--spring);
   }
 
-  .twin[data-twin] {
-    animation: marker 0.35s cubic-bezier(0.3, 0, 0.1, 1);
+  /* The brackets open around a placeholder that is marked, and in the mapping it and its value turn to each other */
+  :is(.twin, .tile:is(:hover, :focus-visible) small) > i:first-child,
+  .tile.twin small > i:first-child {
+    transform: translateX(-0.18em);
+  }
+
+  :is(.twin, .tile:is(:hover, :focus-visible) small) > i:last-child,
+  .tile.twin small > i:last-child {
+    transform: translateX(0.18em);
+  }
+
+  .tile > * {
+    transition:
+      background-color 0.15s,
+      translate 0.5s var(--spring);
+  }
+
+  .tile:is(:hover, :focus-visible, .twin) > :first-child {
+    translate: 4px;
+  }
+
+  .tile:is(:hover, :focus-visible, .twin) > small {
+    translate: -4px;
   }
 
   .bracket,
-  mark i,
+  :is(mark, .tag, .tile small) > i,
   .icon-button svg {
     transition: transform 0.5s var(--spring);
   }
@@ -437,12 +450,6 @@ button.copied::before {
   from {
     transform: translateX(-14px);
     background-color: color-mix(in srgb, var(--ink) 30%, transparent);
-  }
-}
-
-@keyframes marker {
-  from {
-    background-size: 0% 100%;
   }
 }
 

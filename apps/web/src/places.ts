@@ -5,6 +5,7 @@
 import { MaskSession, restorations } from '@hahoe/core';
 import { PAGE, PROGRAM, SITE } from '@hahoe/texts';
 import { PACK } from '@hahoe/ui/language';
+import { placeholderParts } from '@hahoe/ui/marks';
 import { calm, flyIn, placeOf, pop } from '@hahoe/ui/motion';
 
 const byId = (id: string) => document.getElementById(id)!;
@@ -26,7 +27,8 @@ function written(text: string, cuts: readonly Cut[], name: string): Node[] {
   const nodes: Node[] = [];
   let pos = 0;
   for (const cut of cuts) {
-    const el = Object.assign(document.createElement('span'), { className: name, textContent: cut.text });
+    const el = Object.assign(document.createElement('span'), { className: name });
+    el.append(...(name === 'tag' ? placeholderParts(cut.text) : [cut.text]));
     el.dataset.twin = cut.value;
     nodes.push(document.createTextNode(text.slice(pos, cut.start)), el);
     if (cut.rest) nodes.push(document.createTextNode(cut.rest));
@@ -77,14 +79,17 @@ export function setUpPlaces() {
   const part = (panel: Element, name: string) => panel.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
   for (const panel of panels.slice(1)) {
     const program = panel.id === 'on-windows';
+    // The keys the visitor pastes and copies with
+    if (/^Mac/.test(navigator.platform)) for (const key of panel.querySelectorAll('.command')) key.textContent = '⌘';
     part(panel, 'answer').append(...talk.answer());
     part(panel, 'masked-note').textContent = program ? PROGRAM.pasted(talk.count.masked) : SITE.masked(talk.count.masked);
     part(panel, 'restored-note').textContent = program ? PROGRAM.restored(talk.count.restored) : SITE.copyRestored(talk.count.restored);
     for (const [value, tag] of talk.tags) {
       const row = document.createElement('li');
       row.className = 'tile';
-      const chip = (name: string, className: string, text: string) => Object.assign(document.createElement(name), { className, textContent: text });
-      row.append(chip('span', 'tile-value', value), chip('small', '', tag));
+      const written = document.createElement('small');
+      written.append(...placeholderParts(tag));
+      row.append(Object.assign(document.createElement('span'), { className: 'tile-value', textContent: value }), written);
       row.dataset.twin = value;
       part(panel, 'pairs').append(row);
     }
@@ -108,17 +113,18 @@ export function setUpPlaces() {
     const own = part(panel, 'sent');
     const rows = [...part(panel, 'pairs').children];
     const [, told, answer, toldBack, restored] = panel.querySelector('.talk')!.children;
+    const maskedNote = part(panel, 'masked-note');
+    const restoredNote = part(panel, 'restored-note');
     const come = (el: Element | undefined) => {
       el!.classList.remove('soon');
       el!.animate([{ opacity: 0, transform: 'translateY(12px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.28, 1)' });
-      if (el!.classList.contains('pressed')) press(el);
+      press(el);
     };
-    for (const el of [...rows, told, answer, toldBack, restored]) el!.classList.add('soon');
+    for (const el of [...rows, told, maskedNote, answer, toldBack, restoredNote, restored]) el!.classList.add('soon');
     own.replaceChildren(...talk.own());
-    // With the program the keys come first, and then what they do
-    const keys = told!.classList.contains('pressed');
-    if (keys) at(300, () => come(told));
-    const start = keys ? 900 : 500;
+    // The keys come first, then what they do, and then what is said of it
+    at(300, () => come(told));
+    const start = 900;
     rows.forEach((row, i) =>
       at(start + i * 120, () => {
         const value = (row as HTMLElement).dataset.twin!;
@@ -132,10 +138,11 @@ export function setUpPlaces() {
       own.replaceChildren(...talk.sent());
       own.querySelectorAll('.tag').forEach(pop);
     });
-    if (!keys) at(start + 1000, () => come(told));
+    at(start + 1000, () => come(maskedNote));
     at(start + 1900, () => come(answer));
     at(start + 3000, () => come(toldBack));
-    at(start + 3600, () => {
+    at(start + 3500, () => come(restoredNote));
+    at(start + 4000, () => {
       come(restored);
       restored!.querySelectorAll<HTMLElement>('.value').forEach((el, i) => {
         const row = rows.find((r) => (r as HTMLElement).dataset.twin === el.dataset.twin);

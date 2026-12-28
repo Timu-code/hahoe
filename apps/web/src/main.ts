@@ -474,7 +474,9 @@ function makeTile(tag: string, original: string, key: string | undefined): HTMLL
   tile.dataset.tag = tag;
   tile.dataset.twin = original;
   const value = Object.assign(document.createElement('span'), { className: 'tile-value', textContent: original });
-  tile.append(value, ' ', Object.assign(document.createElement('small'), { textContent: tag }));
+  const written = document.createElement('small');
+  written.append(...placeholderParts(tag));
+  tile.append(value, ' ', written);
   if (key === undefined) tile.title = PAGE.keptValue(original);
   else {
     (tile as HTMLButtonElement).type = 'button';
