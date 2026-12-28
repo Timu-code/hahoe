@@ -93,6 +93,8 @@ export function setUpPlaces() {
       row.dataset.twin = value;
       part(panel, 'pairs').append(row);
     }
+    // Whoever the answer goes to has the conversation in the messenger
+    if (program) part(panel, 'to').textContent = PAGE.exampleValues[0]!;
     panel.querySelector('.again')!.addEventListener('click', () => play(panel));
   }
 

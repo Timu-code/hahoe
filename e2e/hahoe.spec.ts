@@ -169,7 +169,8 @@ test('marks a value in the mapping and its placeholder while the pointer is on t
   // The value and the placeholder in the row are marked, not the row itself
   const row = page.locator('#shelf .twin');
   await expect(row).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(row.locator('small')).toHaveCSS('background-color', await marks.nth(1).evaluate((el) => getComputedStyle(el).backgroundColor));
+  const colour = (part: Locator) => part.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect.poll(async () => (await colour(row.locator('small'))) === (await colour(marks.nth(1)))).toBe(true);
   // Pressed, the value leaves the mapping, and nothing stays marked
   await marks.nth(1).click();
   await page.locator('h1').first().hover();
@@ -189,7 +190,7 @@ test('the drawings and the numbers wait until they are seen, and then show every
   await expect.poll(() => shown('#stage .window:not([hidden]) *')).toBe(true);
   await page.getByRole('button', { name: '휴대폰에서도 씁니다' }).click();
   await expect(page.locator('#stage .phone')).toBeVisible();
-  await expect.poll(() => shown('#stage .phone, #stage .phone *')).toBe(true);
+  await expect.poll(() => shown('#stage .phone, #stage .phone :not([hidden], [hidden] *)')).toBe(true);
   await page.locator('.meter').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(() => shown('.tally *')).toBe(true);
   await expect(page.locator('.waits')).toHaveCount(0);
@@ -205,6 +206,33 @@ test('the drawn phone shows the time where the visitor is, and goes on', async (
   await page.clock.runFor(31_000);
   await expect(clock).toHaveText('3:08');
   await context.close();
+});
+
+test('the tabs of the drawn phone change its screen', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#jobs button').last().click();
+  const phone = page.locator('.phone');
+  await expect(phone.locator('.bubble:visible').last()).toContainText('[이름1]');
+  await phone.locator('.phone-tabs > span').last().click();
+  await expect(phone.locator('.bubble:visible').last()).toContainText('이서연 님');
+  await expect.poll(() => phone.locator('.phone-view:visible *').evaluateAll((all) => all.every((el) => getComputedStyle(el).opacity === '1'))).toBe(true);
+  await phone.locator('.phone-tabs > span').first().click();
+  await expect(phone.locator('.bubble:visible').last()).toContainText('[이름1]');
+});
+
+test('each kind that can be masked in part says what the AI still sees, or that it is not masked at all', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#open-settings');
+  const nav = page.locator('#settings-parts > nav');
+  await nav.getByRole('button', { name: '바꾸는 방식' }).click();
+  await expect(page.locator('#partial-address-hint')).toHaveText('시·군·구는 AI에게 그대로 보입니다. 예: 서울 마포구 [주소1]');
+  const year = page.locator('#partial-birthdate');
+  await expect(page.locator('#partial-birthdate-hint')).toHaveText('태어난 해는 AI에게 그대로 보입니다. 예: 1990년 [생년월일1]');
+  await nav.getByRole('button', { name: '가릴 종류' }).click();
+  await page.locator('#types').getByLabel('생년월일').uncheck();
+  await nav.getByRole('button', { name: '바꾸는 방식' }).click();
+  await expect(year).toBeDisabled();
+  await expect(year).toHaveAccessibleDescription('‘가릴 종류’에서 꺼 두어 지금은 쓸 수 없습니다.');
 });
 
 test('the tab of the extension shows the keys first, what they did, and marks what belongs together', async ({ page, isMobile }) => {

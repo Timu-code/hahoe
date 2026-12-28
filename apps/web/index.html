@@ -297,7 +297,10 @@
             <p class="told pressed sent"><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>V</kbd></span><span data-part="masked-note"></span></p>
             <div class="message"><h3>AI 답변</h3><div class="bubble" data-part="answer"></div></div>
             <p class="told pressed"><span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></span><span data-part="restored-note"></span></p>
-            <div class="message"><h3>카카오톡에 붙여넣은 답변</h3><div class="bubble" data-part="restored"></div></div>
+            <div class="messenger">
+              <div class="messenger-bar"><b data-part="to"></b><span>카카오톡에 붙여넣은 답변</span></div>
+              <div class="message sent"><div class="bubble" data-part="restored"></div><small class="now"></small></div>
+            </div>
           </div>
           <div class="pairs">
             <h3>대응표</h3>
@@ -412,7 +415,7 @@
             <div class="phone" data-sends=".own .value > .sent b" hidden>
               <div class="phone-screen">
                 <div class="phone-status">
-                  <span id="phone-clock">10:24</span>
+                  <span id="phone-clock" class="now">10:24</span>
                   <svg viewBox="0 0 48 14" width="48" height="14">
                     <path fill="currentColor" d="M0 12 12 1v11zM15.5 4.6a8.2 8.2 0 0 1 11 0L21 11.4z" />
                     <rect x="31.7" y="2.7" width="13" height="8.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.4" />
@@ -420,10 +423,18 @@
                   </svg>
                 </div>
                 <p class="phone-top"><span><i>[</i>하회<i>]</i> Hahoe</span><span>대응표 <em>2</em></span><span>설정</span></p>
-                <div class="message sent"><small>내 글</small><div class="bubble own"><span class="value">이서연</span> 님, 예약이 확인됐습니다. 문의는 <span class="value">010-1234-5678</span>로 주세요.</div></div>
-                <div class="message sent"><small><span>2곳 중 2곳 가림</span> AI에 보낼 글</small><div class="bubble sent"><b>[이름1]</b> 님, 예약이 확인됐습니다. 문의는 <b>[전화1]</b>로 주세요.</div></div>
-                <p class="hint">놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.</p>
-                <p class="phone-actions"><span class="drawn-button">공유</span><span class="press drawn-button"><span>가린 글 복사</span><span class="done">복사됨</span></span></p>
+                <div class="phone-view">
+                  <div class="message sent"><small>내 글</small><div class="bubble own"><span class="value">이서연</span> 님, 예약이 확인됐습니다. 문의는 <span class="value">010-1234-5678</span>로 주세요.</div></div>
+                  <div class="message sent"><small><span>2곳 중 2곳 가림</span> AI에 보낼 글</small><div class="bubble sent"><b>[이름1]</b> 님, 예약이 확인됐습니다. 문의는 <b>[전화1]</b>로 주세요.</div></div>
+                  <p class="hint">놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.</p>
+                  <p class="phone-actions"><span class="drawn-button">공유</span><span class="press drawn-button"><span>가린 글 복사</span><span class="done">복사됨</span></span></p>
+                </div>
+                <div class="phone-view" hidden>
+                  <div class="message"><small>AI 답변</small><div class="bubble"><b>[이름1]</b> 님, 예약해 주셔서 고맙습니다. 궁금한 점은 <b>[전화1]</b>로 물어봐 주세요.</div></div>
+                  <div class="message last"><small>되돌린 답변 <span>2곳을 되돌렸습니다</span></small><div class="bubble"><span class="value">이서연</span> 님, 예약해 주셔서 고맙습니다. 궁금한 점은 <span class="value">010-1234-5678</span>로 물어봐 주세요.</div></div>
+                  <p class="phone-actions"><span class="press drawn-button"><span>답변 복사</span><span class="done">복사됨</span></span></p>
+                </div>
+                <!-- They change the screen (src/scenes.ts) -->
                 <p class="phone-tabs">
                   <span class="on"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2M15 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>가리기</span>
                   <span><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>되돌리기</span>

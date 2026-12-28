@@ -122,12 +122,29 @@ function send(drawing: HTMLElement) {
   }, 1100);
 }
 
-/** The clock of the drawn phone shows the time where the visitor is, written as their browser writes it, like a phone without AM and PM */
-function setPhoneClock() {
+/** The tabs of the drawn phone change its screen, as those of the app do. A finger or a mouse plays with them: the drawing is hidden from readers. */
+function setUpPhone() {
+  const phone = document.querySelector<HTMLElement>('.phone')!;
+  const views = phone.querySelectorAll<HTMLElement>('.phone-view');
+  const tabs = phone.querySelectorAll('.phone-tabs > span');
+  tabs.forEach((tab, i) =>
+    tab.addEventListener('click', () => {
+      if (tab.classList.contains('on')) return;
+      tabs.forEach((other, j) => {
+        other.classList.toggle('on', i === j);
+        views[j]!.hidden = i !== j;
+      });
+    }),
+  );
+}
+
+/** The drawn phone and messenger show the time where the visitor is, written as their browser writes it, like a phone without AM and PM */
+function setClocks() {
   const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-  const clock = byId('phone-clock');
+  const clocks = document.querySelectorAll('.now');
   const tick = () => {
-    clock.textContent = time.formatToParts().filter((part) => part.type !== 'dayPeriod').map((part) => part.value).join('').trim();
+    const now = time.formatToParts().filter((part) => part.type !== 'dayPeriod').map((part) => part.value).join('').trim();
+    for (const clock of clocks) clock.textContent = now;
     setTimeout(tick, 60_000 - (Date.now() % 60_000));
   };
   tick();
@@ -202,7 +219,8 @@ export function setUpScenes() {
   maskOpening();
   setUpParticles();
   setUpJobs();
-  setPhoneClock();
+  setUpPhone();
+  setClocks();
   playOnceSeen(byId('stage'), byId('stage'), () => send(byId('stage').querySelector<HTMLElement>(':scope > :not([hidden])')!));
   playOnceSeen(document.querySelector('.tally')!, document.querySelector('.meter')!);
 }

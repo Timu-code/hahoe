@@ -3,7 +3,7 @@
  * englishLabel() (labels.ts): [NAME1], not the words here.
  */
 import { LABELS, TYPE_GROUPS, TYPE_HINTS, label } from './labels';
-import { PARTIAL_HINT, PARTIAL_LABELS } from './partial';
+import { PARTIAL_HINTS, PARTIAL_LABELS } from './partial';
 
 /** What the options say about the kinds */
 export interface KindTexts {
@@ -11,10 +11,10 @@ export interface KindTexts {
   groups: readonly (readonly [title: string, types: readonly string[]])[];
   hints: Readonly<Record<string, string>>;
   partial: Readonly<Record<string, string>>;
-  partialHint: string;
+  partialHints: Readonly<Record<string, string>>;
 }
 
-export const KOREAN_KINDS: KindTexts = { name: label, groups: TYPE_GROUPS, hints: TYPE_HINTS, partial: PARTIAL_LABELS, partialHint: PARTIAL_HINT };
+export const KOREAN_KINDS: KindTexts = { name: label, groups: TYPE_GROUPS, hints: TYPE_HINTS, partial: PARTIAL_LABELS, partialHints: PARTIAL_HINTS };
 
 const NAMES: Readonly<Record<string, string>> = {
   RRN: 'Resident registration number (Korea)',
@@ -84,5 +84,8 @@ export const ENGLISH_KINDS: KindTexts = {
     ADDRESS: 'Keep the city and state of an address',
     BIRTHDATE: 'Keep the year of birth',
   },
-  partialHint: 'The AI sees the part that is kept as it is. Examples: “[ADDRESS1],\u00a0Springfield,\u00a0IL” and “[BIRTHDATE1],\u00a01990”',
+  partialHints: {
+    ADDRESS: 'The AI still sees the city and state. Example: [ADDRESS1],\u00a0Springfield,\u00a0IL',
+    BIRTHDATE: 'The AI still sees the year. Example: [BIRTHDATE1],\u00a01990',
+  },
 };

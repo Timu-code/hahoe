@@ -37,6 +37,8 @@ export function setUpSettings(slim: boolean, says: Readonly<Record<string, () =>
       if (!slim) button.setAttribute('aria-current', String(part === shown));
     }
     list.hidden = slim && shown !== null;
+    // On a narrow page the list is one row, which is wider than the page in English
+    if (!slim && shown) buttons.get(shown)!.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     tell();
     if (from && !calm()) (shown ?? list).animate([{ opacity: 0, transform: `translateX(${from}px)` }, {}], { duration: 380, easing: SPRING });
   };

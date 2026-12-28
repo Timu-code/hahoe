@@ -934,12 +934,23 @@ function typeGroup(title: string, types: readonly string[]) {
   return group;
 }
 
+/** A text whose placeholders look like those in the texts that are masked */
+function withPlaceholders(text: string): (string | Node)[] {
+  return text.split(/(\[[^\]]+\])/).map((part) => {
+    if (!part.startsWith('[')) return part;
+    const tag = Object.assign(document.createElement('span'), { className: 'tag' });
+    tag.append(...placeholderParts(part));
+    return tag;
+  });
+}
+
 /** A row of the settings with a switch, like the ones in the HTML */
 function switchLine(box: HTMLInputElement, name: string, note?: string) {
   const line = Object.assign(document.createElement('div'), { className: 'line' });
   line.append(Object.assign(document.createElement('label'), { htmlFor: box.id, textContent: name }), box);
   if (note) {
-    line.append(Object.assign(document.createElement('p'), { id: `${box.id}-hint`, className: 'hint', textContent: note }));
+    line.append(Object.assign(document.createElement('p'), { id: `${box.id}-hint`, className: 'hint' }));
+    line.lastElementChild!.append(...withPlaceholders(note));
     box.setAttribute('aria-describedby', `${box.id}-hint`);
   }
   return line;
@@ -951,9 +962,9 @@ function buildTypeOptions() {
     const box = typeBox(t, partialTypes, partialBoxes);
     box.id = `partial-${t.toLowerCase()}`;
     box.setAttribute('role', 'switch');
-    els.ways.append(switchLine(box, KINDS.partial[t]!));
+    els.ways.append(switchLine(box, KINDS.partial[t]!, KINDS.partialHints[t]));
   }
-  els.ways.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: KINDS.partialHint }), switchLine(standInsBox, SHARED.standIns, SHARED.standInsNote));
+  els.ways.append(switchLine(standInsBox, SHARED.standIns, SHARED.standInsNote));
   standInsBox.addEventListener('change', () => {
     committed.standIns = standInsBox.checked;
     syncOptions();
@@ -972,7 +983,12 @@ function syncOptions() {
   els.typesDefault.hidden = [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
   els.waysDefault.hidden = !standInsBox.checked && partialTypes.size === 0;
   // Masking a type in part means nothing while it is not masked
-  for (const [t, box] of partialBoxes) box.disabled = !enabledTypes.has(t);
+  for (const [t, box] of partialBoxes) {
+    const off = !enabledTypes.has(t);
+    if (box.disabled === off) continue;
+    box.disabled = off;
+    byId(`${box.id}-hint`).replaceChildren(...withPlaceholders(off ? SHARED.kindIsOff : KINDS.partialHints[t]!));
+  }
 }
 
 /** Draws a part that is back at its defaults. The button hides itself, so focus goes back to what it changed. */

@@ -297,12 +297,14 @@
       <div class="type-grid wide">
         {#each PARTIAL_TYPES as t (t)}
           <!-- Masking a type in part means nothing while it is not masked -->
-          <label>
-            <input type="checkbox" checked={partial.has(t)} disabled={!enabled.has(t)} onchange={(e) => setPartial(t, e.currentTarget.checked)} />{KINDS.partial[t]}
-          </label>
+          <div>
+            <label>
+              <input type="checkbox" aria-describedby="partial-{t}" checked={partial.has(t)} disabled={!enabled.has(t)} onchange={(e) => setPartial(t, e.currentTarget.checked)} />{KINDS.partial[t]}
+            </label>
+            <p id="partial-{t}" class="hint">{enabled.has(t) ? KINDS.partialHints[t] : SHARED.kindIsOff}</p>
+          </div>
         {/each}
       </div>
-      <p class="hint">{KINDS.partialHint}</p>
     </fieldset>
     <fieldset class="type-group">
       <legend>{SHARED.standIns}</legend>

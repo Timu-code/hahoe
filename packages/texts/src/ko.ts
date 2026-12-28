@@ -32,9 +32,11 @@ export const SHARED = {
   restoredAnswer: '되돌린 답변',
   mapping: '대응표',
   partial: '일부만 가리기',
+  /** Under a kind that can be masked in part, while it is not masked at all */
+  kindIsOff: '‘가릴 종류’에서 꺼 두어 지금은 쓸 수 없습니다.',
   standIns: '가명으로 바꾸기',
   standInsBox: '이름, 전화번호, 이메일을 [이름1] 대신 가짜\u00a0값으로 바꾸기',
-  standInsNote: '이름, 전화번호, 이메일을 [이름1] 대신 가짜\u00a0값으로 바꿉니다. AI가 이름을 영어나 별명으로 바꿔 쓰면 되돌리지\u00a0못합니다.',
+  standInsNote: '이름, 전화번호, 이메일을 가짜\u00a0값으로 바꿉니다. 예:\u00a0[이름1]\u00a0대신\u00a0탁도헌. AI가 이름을 영어나 별명으로 바꿔 쓰면 되돌리지\u00a0못합니다.',
   standInsHint: 'AI가 편지나 문서를 더 자연스럽게 쓰는 데 도움이 됩니다. 예: [이름1] 대신 탁도헌. AI가 이름을 영어나 별명으로 바꿔 쓰면 원래 이름으로 되돌리지\u00a0못합니다.',
   typesReset: '가릴 종류를 기본값으로 되돌렸습니다',
   waysReset: '바꾸는 방식을 기본값으로 되돌렸습니다',
