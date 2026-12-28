@@ -7,7 +7,7 @@
 
 **AI에게 보낼 글에서 이름, 전화번호 같은 개인정보를 가리고,<br>받은 답변은 원래 이름과 번호로 되돌린다. 모두 내 기기 안에서 한다.**
 
-**[설치 없이 데모 써 보기](https://timu-code.github.io/hahoe/)** · [크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [윈도우 프로그램](#윈도우-프로그램) · [쓰는 법](docs/usage.md) · [English](README.en.md)
+**[설치 없이 데모 써 보기](https://hahoe.timu.kr/)** · [크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [윈도우 프로그램](#윈도우-프로그램) · [쓰는 법](docs/usage.md) · [English](README.en.md)
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![탐지 모델](https://img.shields.io/badge/%ED%83%90%EC%A7%80%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -31,7 +31,7 @@ Hahoe(하회)라는 이름은 안동 하회탈에서 따왔다. 개인정보에 
 |---|---|
 | 브라우저로 여는<br>ChatGPT, Claude, Gemini | **[크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>평소처럼 붙여넣으면 가려지고, 답변을 복사하면 원래대로 돌아온다 |
 | 윈도우에서 글을 붙여넣는 모든 곳<br>(ChatGPT 앱, 카카오톡, 메일 등) | **[윈도우 프로그램](#윈도우-프로그램)**<br>복사한 글을 Ctrl+Alt+V로 가려서 붙여넣고, 답변은 Ctrl+Alt+C로 되돌린다 |
-| 휴대폰, 그 밖의 AI 서비스,<br>설치하고 싶지 않을 때 | **[데모](https://timu-code.github.io/hahoe/)**<br>웹 페이지에 붙여넣어 가리고, 답변도 그 자리에서 되돌린다 |
+| 휴대폰, 그 밖의 AI 서비스,<br>설치하고 싶지 않을 때 | **[데모](https://hahoe.timu.kr/)**<br>웹 페이지에 붙여넣어 가리고, 답변도 그 자리에서 되돌린다 |
 
 ### 윈도우 프로그램
 
@@ -60,7 +60,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## 더 보기
 
-- **더 알고 싶을 때:** [쓰는 법](docs/usage.md), [평가](docs/evaluation.md), [변경 기록](CHANGELOG.md), [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc), [개인정보처리방침](https://timu-code.github.io/hahoe/privacy.html)
+- **더 알고 싶을 때:** [쓰는 법](docs/usage.md), [평가](docs/evaluation.md), [변경 기록](CHANGELOG.md), [로드맵](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc), [개인정보처리방침](https://hahoe.timu.kr/privacy.html)
 - **문제를 찾았을 때:** 놓친 곳이나 버그는 [이슈](https://github.com/Timu-code/hahoe/issues/new/choose)에 적고, 보안 문제는 [비공개로](SECURITY.md) 알려 주면 된다.
 - **직접 고치고 싶을 때:** [기여 안내](CONTRIBUTING.md), [탐지 모델 학습](train/README.md)
 
