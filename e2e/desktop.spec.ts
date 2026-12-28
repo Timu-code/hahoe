@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { lockMapping, MaskSession } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { notice, openProgram, press, type Fake } from './program';
+import { openSettings, turnTo } from './settings';
 
 // The page's side of the Windows program (apps/web/src/desktop.ts) and its window (program-screen.ts)
 
@@ -184,7 +185,7 @@ test('turns the shortcuts off here or in the tray', async ({ page }) => {
 test('changes a shortcut, and keeps the old one when the new one cannot be used', async ({ page }) => {
   const last = async () => (await asked(page)).at(-1)![1];
   await page.evaluate(() => (window as unknown as { fake: Fake }).fake.taken.push('Ctrl+Shift+K'));
-  await page.click('#open-settings');
+  await openSettings(page, '단축키');
   await page.click('#key-mask');
   // Off meanwhile, so the old one can be pressed without pasting
   expect(await last()).toMatchObject({ on: false });
@@ -206,7 +207,7 @@ test('changes a shortcut, and keeps the old one when the new one cannot be used'
   await expect(page.locator('#recent-start')).toContainText('CtrlShiftM');
 
   // Escape gives up without closing the settings
-  await page.click('#open-settings');
+  await openSettings(page, '단축키');
   await page.click('#key-mask');
   await page.keyboard.press('Escape');
   await expect(page.locator('#key-mask')).toHaveText('CtrlShiftM');
@@ -214,7 +215,7 @@ test('changes a shortcut, and keeps the old one when the new one cannot be used'
 });
 
 test('only says what went wrong once the notices are off', async ({ page }) => {
-  await page.click('#open-settings');
+  await openSettings(page, '단축키');
   await page.uncheck('#notices');
   await page.keyboard.press('Escape');
   expect((await press(page, 'mask', '010-2222-3333')).map(([command]) => command)).toEqual(['paste']);
@@ -258,9 +259,11 @@ test('says once that a closed window goes on in the tray', async ({ page }) => {
 
 test('starts with Windows once asked to, and opens the menu of the installer', async ({ page }) => {
   await page.click('#open-settings');
-  await expect(page.locator('#program-version')).toHaveText('Hahoe 0.7.0');
+  await expect(page.locator('#settings-parts > nav')).toContainText('Hahoe 0.7.0');
   await asked(page);
+  await turnTo(page, '창');
   await page.check('#start-with-windows');
+  await turnTo(page, '업데이트');
   await page.click('#open-installer');
   expect(await asked(page)).toEqual([
     ['starts_with_windows', { on: true }],
@@ -313,7 +316,7 @@ test('a word taken back is masked even when its kind is off, and a copy that fai
   await text.locator('mark').click();
   await add.click();
   await expect(text).toHaveText('010-2222-3333 연락');
-  await page.locator('#open-settings').click();
+  await openSettings(page, '가릴 종류');
   await page.getByLabel('전화', { exact: true }).uncheck();
   await page.keyboard.press('Escape');
   await text.evaluate((el) => getSelection()!.setBaseAndExtent(el.firstChild!, 0, el.firstChild!, 13));
@@ -322,7 +325,7 @@ test('a word taken back is masked even when its kind is off, and a copy that fai
 });
 
 test('leaves the whole of a value that is masked in part', async ({ page }) => {
-  await page.locator('#open-settings').click();
+  await openSettings(page, '바꾸는 방식');
   await page.getByLabel('주소는 시·군·구까지 남기기').check();
   await page.keyboard.press('Escape');
   await press(page, 'mask', '받는 곳: 서울특별시 마포구 월드컵로 12');
@@ -333,8 +336,8 @@ test('leaves the whole of a value that is masked in part', async ({ page }) => {
 });
 
 test('keeps writing made-up values after the program starts again, and restores them', async ({ page }) => {
-  await page.locator('#open-settings').click();
-  await page.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox').check();
+  await openSettings(page, '바꾸는 방식');
+  await page.getByRole('switch', { name: '가명으로 바꾸기' }).check();
   await page.reload();
   await expect.poll(async () => (await calls(page)).map(([c]) => c)).toContain('set_shortcuts');
   const [paste] = await press(page, 'mask', '연락처 010-2222-3333');
@@ -374,27 +377,29 @@ test('ends at once with an empty mapping, and asks while it holds values', async
 test('says each time that nothing was masked, and once that a plain paste is the original', async ({ page }) => {
   expect((await press(page, 'mask', '010-2222-3333'))[1]).toEqual(notice('mask', '1곳을 가려 붙여넣었습니다', '전화 1. Ctrl+V로는 원문이 붙습니다.'));
   expect((await press(page, 'mask', '010-2222-3333'))[1]).toEqual(notice('mask', '1곳을 가려 붙여넣었습니다', '전화 1'));
-  await page.locator('#open-settings').click();
+  await openSettings(page, '단축키');
   await page.getByLabel('단축키를 쓸 때 알림 보기').uncheck();
   expect(await press(page, 'mask', '010-2222-3333')).toHaveLength(1);
   expect((await press(page, 'mask', '내일 만나요'))[1]).toEqual(notice('info', '가릴 것을 찾지 못해 그대로 붙여넣었습니다', '보내기 전에 한 번 확인해 주세요.'));
 });
 
 test('keeps what to mask for the next time, and the words only when asked', async ({ page }) => {
-  await page.locator('#open-settings').click();
+  await openSettings(page, '가릴 종류');
   await page.getByLabel('전화', { exact: true }).uncheck({ timeout: 5000 });
+  await turnTo(page, '찾기');
   await page.locator('#dictionary').fill('새벽프로젝트');
+  await turnTo(page, '창');
   await page.getByLabel('창을 항상 위에 두기').check();
   await page.reload();
   await expect.poll(async () => (await calls(page)).some(([c, args]) => c === 'on top' && args?.on)).toBe(true);
   expect((await press(page, 'mask', '새벽프로젝트 010-2222-3333'))[0]).toEqual(['paste', { id: 7, text: '새벽프로젝트 010-2222-3333' }]);
-  await page.locator('#open-settings').click();
+  await openSettings(page, '찾기');
   await page.locator('#dictionary').fill('새벽프로젝트');
   await page.getByLabel('항상 가릴 말을 이 PC에 저장').check();
   await page.reload();
   await expect.poll(async () => (await calls(page)).map(([c]) => c)).toContain('set_shortcuts');
   expect((await press(page, 'mask', '새벽프로젝트 010-2222-3333'))[0]).toEqual(['paste', { id: 7, text: '[비공개1] 010-2222-3333' }]);
-  await page.locator('#open-settings').click();
+  await openSettings(page, '찾기');
   await page.getByLabel('항상 가릴 말을 이 PC에 저장').uncheck();
   expect(await page.evaluate(() => localStorage.getItem('hahoe-options'))).not.toContain('새벽프로젝트');
 });
@@ -561,7 +566,7 @@ test('pastes nothing while the model cannot be loaded, unless the user turned it
   // The next press tries again
   await page.unroute('**/*.onnx');
   expect((await press(page, 'mask', '강하늘(010-2222-3333)'))[0]).toEqual(['paste', { id: 7, text: '[이름1]([전화1])' }]);
-  await page.click('#open-settings');
+  await openSettings(page, '찾기');
   await page.uncheck('#use-model');
   expect((await press(page, 'mask', '최민호(010-4444-5555)'))[1]).toEqual(notice('warn', '1곳을 가려 붙여넣었습니다', expect.stringContaining('탐지 모델 없이')));
 });

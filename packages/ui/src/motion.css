@@ -67,7 +67,7 @@ button.copied::before {
       transform 0.5s var(--spring);
   }
 
-  :is(button:enabled, .store, a.icon-button):not(.window-bar *, .link-row, .jobs *):active {
+  :is(button:enabled, .store, a.icon-button):not(.window-bar *, .parts > nav *, .jobs *):active {
     transform: scale(0.92);
     transition-duration: 0.15s, 0.15s, 0.15s, 0.08s;
   }

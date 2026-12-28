@@ -89,9 +89,8 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
   document.querySelector('.mapping-head')!.append(byId('reset'), byId('bring-back'));
   setUpSheet(mappingSheet, openMapping);
 
-  // The settings open from the app bar, beside the mapping, and hold the theme
+  // The settings open from the app bar, beside the mapping
   openMapping.after(byId('open-settings'));
-  byId('theme-label').after(byId('theme'));
 
   // The notes sheet, over the settings: what Hahoe does, what it promises, and the links
   const infoSheet = byId<HTMLDialogElement>('info-sheet');

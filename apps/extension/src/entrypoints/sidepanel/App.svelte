@@ -554,7 +554,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <section id="settings" class="settings-view" aria-labelledby="h-settings" onkeydown={(e) => e.key === 'Escape' && closeSettings()}>
     <div class="settings-head">
-      <button type="button" class="icon-button" aria-label={PANEL.back} title={PANEL.back} onclick={closeSettings}
+      <button type="button" class="icon-button" aria-label={SHARED.back} title={SHARED.back} onclick={closeSettings}
         ><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"
           ><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg
         ></button

@@ -357,7 +357,7 @@
   <section class="setting">
     <label class="setting-title" for="settings-language">{SHARED.language}</label>
     <select id="settings-language" aria-describedby="language-note" bind:value={language} onchange={() => void setLanguageChoice(language)}>
-      <option value="">{SHARED.languageDefault}</option>
+      <option value="">{SHARED.system}</option>
       <option value="ko">한국어</option>
       <option value="en">English</option>
     </select>

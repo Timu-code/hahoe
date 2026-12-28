@@ -46,7 +46,9 @@ import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options'
 import { PAGE_IN_ENGLISH } from './page.en';
 import { setUpProgramScreen } from './program-screen';
 import { faceHolds, setUpFace } from './face';
+import { setUpLook } from './look';
 import { setUpPlaces } from './places';
+import { setUpSettings } from './settings';
 import { setUpScenes } from './scenes';
 import { sharedText } from './share';
 
@@ -75,6 +77,8 @@ const els = {
   saveMasked: byId<HTMLButtonElement>('save-masked'),
   types: byId('types'),
   typesDefault: byId<HTMLButtonElement>('types-default'),
+  ways: byId('ways'),
+  waysDefault: byId<HTMLButtonElement>('ways-default'),
   optionsMeta: byId('options-meta'),
   useModel: byId<HTMLInputElement>('use-model'),
   modelHint: byId('model-hint'),
@@ -891,10 +895,11 @@ const keepWords = byId<HTMLInputElement>('keep-words');
 const typeBoxes = new Map<string, HTMLInputElement>();
 const partialBoxes = new Map<string, HTMLInputElement>();
 /** Made-up values instead of placeholders, off until the user turns it on */
-const standInsBox = Object.assign(document.createElement('input'), { type: 'checkbox' });
+const standInsBox = Object.assign(document.createElement('input'), { type: 'checkbox', id: 'stand-ins' });
+standInsBox.setAttribute('role', 'switch');
 
 /** A box per type that adds it to the set or takes it out */
-function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>, text: string) {
+function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>) {
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = set.has(t);
@@ -905,66 +910,75 @@ function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElemen
     render();
   });
   boxes.set(t, box);
-  const lab = document.createElement('label');
-  lab.append(box, text);
-  return lab;
+  return box;
 }
 
 /** One set of boxes per group, so assistive tech reads the group's name with each box */
-function typeGroup(title: string, labels: HTMLElement[], wide = false) {
+function typeGroup(title: string, types: readonly string[]) {
   const group = document.createElement('fieldset');
   group.className = 'type-group';
-  const legend = document.createElement('legend');
-  legend.textContent = title;
-  const grid = document.createElement('div');
-  grid.className = wide ? 'type-grid wide' : 'type-grid';
-  grid.append(...labels);
-  group.append(legend, grid);
+  const kinds = Object.assign(document.createElement('div'), { className: 'kinds' });
+  for (const t of types) {
+    const label = document.createElement('label');
+    label.append(typeBox(t, enabledTypes, typeBoxes), KINDS.name(t));
+    kinds.append(label);
+  }
+  // In view rather than in a tooltip, which a phone never shows
+  const hints = Object.assign(document.createElement('ul'), { className: 'hint' });
+  for (const t of types) {
+    if (KINDS.hints[t]) hints.append(Object.assign(document.createElement('li'), { textContent: `${KINDS.name(t)}: ${KINDS.hints[t]}` }));
+  }
+  group.append(Object.assign(document.createElement('legend'), { textContent: title }), kinds, hints);
   return group;
 }
 
-function buildTypeOptions() {
-  for (const [title, types] of KINDS.groups) {
-    const group = typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, KINDS.name(t))));
-    // In view rather than in a tooltip, which a phone never shows
-    const hints = document.createElement('ul');
-    hints.className = 'hint type-hints';
-    for (const t of types) {
-      if (!KINDS.hints[t]) continue;
-      const line = document.createElement('li');
-      line.textContent = `${KINDS.name(t)}: ${KINDS.hints[t]}`;
-      hints.append(line);
-    }
-    group.append(hints);
-    els.types.append(group);
+/** A row of the settings with a switch, like the ones in the HTML */
+function switchLine(box: HTMLInputElement, name: string, note?: string) {
+  const line = Object.assign(document.createElement('div'), { className: 'line' });
+  line.append(Object.assign(document.createElement('label'), { htmlFor: box.id, textContent: name }), box);
+  if (note) {
+    line.append(Object.assign(document.createElement('p'), { id: `${box.id}-hint`, className: 'hint', textContent: note }));
+    box.setAttribute('aria-describedby', `${box.id}-hint`);
   }
-  const partial = typeGroup(SHARED.partial, PARTIAL_TYPES.map((t) => typeBox(t, partialTypes, partialBoxes, KINDS.partial[t]!)), true);
-  const hint = document.createElement('p');
-  hint.className = 'hint';
-  hint.textContent = KINDS.partialHint;
-  partial.append(hint);
-  const box = document.createElement('label');
-  box.append(standInsBox, SHARED.standInsBox);
-  const standIns = typeGroup(SHARED.standIns, [box], true);
-  standIns.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: SHARED.standInsHint }));
+  return line;
+}
+
+function buildTypeOptions() {
+  els.types.append(...KINDS.groups.map(([title, types]) => typeGroup(title, types)));
+  for (const t of PARTIAL_TYPES) {
+    const box = typeBox(t, partialTypes, partialBoxes);
+    box.id = `partial-${t.toLowerCase()}`;
+    box.setAttribute('role', 'switch');
+    els.ways.append(switchLine(box, KINDS.partial[t]!));
+  }
+  els.ways.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: KINDS.partialHint }), switchLine(standInsBox, SHARED.standIns, SHARED.standInsNote));
   standInsBox.addEventListener('change', () => {
     committed.standIns = standInsBox.checked;
     syncOptions();
     render();
   });
-  els.types.append(partial, standIns);
 }
+
+const typesOn = () => [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
 
 /** The closed options still say what they hold, and the way back to the defaults shows once they differ */
 function syncOptions() {
   if (desktop) keepOptions(enabledTypes, partialTypes, standInsBox.checked, keepWords.checked ? els.dictionary.value : null);
-  const on = [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
   const words = dictionaryWords().length;
-  const masked = words ? PAGE.typesAndWords(on, words) : PAGE.types(on);
+  const masked = words ? PAGE.typesAndWords(typesOn(), words) : PAGE.types(typesOn());
   els.optionsMeta.textContent = els.useModel.checked ? masked : PAGE.withoutModel(masked);
-  els.typesDefault.hidden = !standInsBox.checked && partialTypes.size === 0 && [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+  els.typesDefault.hidden = [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+  els.waysDefault.hidden = !standInsBox.checked && partialTypes.size === 0;
   // Masking a type in part means nothing while it is not masked
   for (const [t, box] of partialBoxes) box.disabled = !enabledTypes.has(t);
+}
+
+/** Draws a part that is back at its defaults. The button hides itself, so focus goes back to what it changed. */
+function wentBack(boxes: Map<string, HTMLInputElement>, said: string) {
+  syncOptions();
+  render();
+  ([...boxes.values()].find((box) => !box.disabled) ?? standInsBox).focus();
+  announce(said);
 }
 
 els.typesDefault.addEventListener('click', () => {
@@ -973,14 +987,14 @@ els.typesDefault.addEventListener('click', () => {
     if (box.checked) enabledTypes.add(t);
     else enabledTypes.delete(t);
   }
+  wentBack(typeBoxes, SHARED.typesReset);
+});
+
+els.waysDefault.addEventListener('click', () => {
   for (const box of partialBoxes.values()) box.checked = false;
   partialTypes.clear();
   committed.standIns = standInsBox.checked = false;
-  syncOptions();
-  render();
-  // The button hides itself, so focus goes back to the list it changed
-  typeBoxes.values().next().value?.focus();
-  announce(SHARED.typesReset);
+  wentBack(partialBoxes, SHARED.waysReset);
 });
 
 function debounce(fn: () => void, ms: number) {
@@ -1550,30 +1564,7 @@ els.resetConfirm.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeResetConfirm();
 });
 
-/** public/theme.js picked the first theme. The button overrides it and remembers the choice. */
-const THEME_KEY = 'hahoe-theme';
-const root = document.documentElement;
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-// The tooltip says where the button goes; the pressed state says where the page is
-const syncThemeButton = () => {
-  const dark = root.dataset.theme === 'dark';
-  els.theme.setAttribute('aria-pressed', String(dark));
-  els.theme.title = dark ? SHARED.toLight : SHARED.toDark;
-};
-els.theme.addEventListener('click', () => {
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  fadeOver(() => (root.dataset.theme = next));
-  try {
-    // Choosing what the system shows means following the system again
-    if ((next === 'dark') === systemDark.matches) localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, next);
-  } catch {
-    // Storage can be blocked; the choice then lasts until the page is closed
-  }
-});
-new MutationObserver(syncThemeButton).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-syncThemeButton();
-
+setUpLook();
 setUpSheet(byId<HTMLDialogElement>('settings-sheet'), byId('open-settings'));
 const VISITED = 'hahoe-visited';
 setUpLanguageChoice(
@@ -1612,6 +1603,22 @@ buildTypeOptions();
 els.useModel.checked = modelSwitchOn();
 syncModelHint();
 syncOptions();
+
+/** What a list of the settings has chosen, or null while that is the default */
+const chosenIn = (id: string) => {
+  const list = document.getElementById(id) as HTMLSelectElement | null;
+  return list?.value ? list.selectedOptions[0]!.text : null;
+};
+const keysOf = (id: string) => [...byId(id).children].map((key) => key.textContent).join('+');
+setUpSettings(Boolean(app) || desktop, {
+  keys: () => `${keysOf('key-mask')}, ${keysOf('key-restore')}`,
+  window: () => PROGRAM.startsAlong(byId<HTMLInputElement>('start-with-windows').checked),
+  find: () => SHARED.findsWith(els.useModel.checked, dictionaryWords().length),
+  types: () => SHARED.kinds(typesOn()),
+  ways: () => [standInsBox.checked ? SHARED.madeUp : SHARED.placeholders, ...(partialTypes.size ? [SHARED.partial] : [])].join(', '),
+  screen: () => ['language', 'look'].map(chosenIn).filter(Boolean).join(', ') || SHARED.system,
+  update: () => byId('program-version').textContent!,
+});
 
 // The status tip hides on Escape while pointed at or focused, and comes back the next time (WCAG 1.4.13)
 const statusWrap = els.status.parentElement!;

@@ -9,9 +9,11 @@
 export const SHARED = {
   // In both languages, for someone who cannot read this one
   language: '언어 (Language)',
-  languageDefault: '기본값 (브라우저 언어)',
+  /** The language or the theme that the device is set to */
+  system: '시스템 설정',
   languageNow: '지금 바꾸기',
   settings: '설정',
+  back: '돌아가기',
   cancel: '취소',
   copy: '복사',
   copied: '복사됨',
@@ -32,8 +34,15 @@ export const SHARED = {
   partial: '일부만 가리기',
   standIns: '가명으로 바꾸기',
   standInsBox: '이름, 전화번호, 이메일을 [이름1] 대신 가짜\u00a0값으로 바꾸기',
+  standInsNote: '이름, 전화번호, 이메일을 [이름1] 대신 가짜\u00a0값으로 바꿉니다. AI가 이름을 영어나 별명으로 바꿔 쓰면 되돌리지\u00a0못합니다.',
   standInsHint: 'AI가 편지나 문서를 더 자연스럽게 쓰는 데 도움이 됩니다. 예: [이름1] 대신 탁도헌. AI가 이름을 영어나 별명으로 바꿔 쓰면 원래 이름으로 되돌리지\u00a0못합니다.',
   typesReset: '가릴 종류를 기본값으로 되돌렸습니다',
+  waysReset: '바꾸는 방식을 기본값으로 되돌렸습니다',
+  // Under the name of each part of the settings
+  findsWith: (model: boolean, words: number) => `탐지 모델 ${model ? '켬' : '끔'}${words ? `, 항상 가릴 말 ${words}개` : ''}`,
+  kinds: (types: number) => `${types}종류`,
+  placeholders: '자리표시자',
+  madeUp: '가명',
   thisBrowser: '이\u00a0브라우저',
 
   // The detection model
@@ -264,7 +273,6 @@ export const PANEL = {
   // The top and the foot
   sourceCode: 'GitHub에서 소스 코드 보기',
   darkScreen: '어두운 화면',
-  back: '돌아가기',
   nothingSent: '입력한 글은 어디에도 보내지 않습니다',
   nothingSentWhy: '모든 처리는 이\u00a0브라우저 안에서 합니다.',
   downloads: '글자를 읽는 모델만 한\u00a0번 내려받습니다',
@@ -415,7 +423,7 @@ export const SITE = {
 
 /** The Windows program */
 export const PROGRAM = {
-  languageDefault: '기본값 (윈도우 언어)',
+  startsAlong: (on: boolean) => `켤 때 함께 켜기 ${on ? '켬' : '끔'}`,
   languageLater: 'Hahoe를 끝내고 다시 켜면 바뀝니다.',
   /** Made up, for a first try */
   practice:

@@ -746,6 +746,135 @@ button.danger:hover:enabled {
   flex-direction: row-reverse;
 }
 
+/* On the page the two steps lie under each other, each with what goes in on the left and what comes of it on the right */
+.step {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  font-size: 14px;
+}
+
+.step b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 13px;
+  font-weight: 680;
+}
+
+.step strong {
+  font-size: 17px;
+  font-weight: 680;
+}
+
+.step span {
+  color: var(--muted);
+}
+
+:root:not([data-app], [data-desktop]) :is(.sending, .receiving) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 48px;
+  padding: 16px 28px 20px;
+}
+
+:root:not([data-app], [data-desktop]) .receiving {
+  border-top: 1px solid var(--line);
+}
+
+:root:not([data-app], [data-desktop]) .panel .message {
+  position: relative;
+  align-content: start;
+  justify-items: stretch;
+}
+
+:root:not([data-app], [data-desktop]) .panel .message-head {
+  flex-direction: row;
+  min-height: 40px;
+  padding: 0 2px 0 4px;
+}
+
+:root:not([data-app], [data-desktop]) .panel .message-head h2 {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 620;
+}
+
+/* What can be done with a text stands over its right end, and looks like a button */
+:root:not([data-app], [data-desktop]) .panel .message-head .ghost {
+  min-height: 32px;
+  padding-inline: 12px;
+  background: var(--wash);
+  color: var(--ink);
+}
+
+:root:not([data-app], [data-desktop]) .panel .message-head h2:has(~ .ghost) {
+  margin-right: auto;
+}
+
+:root:not([data-app], [data-desktop]) .panel .bubble-row {
+  display: grid;
+}
+
+/* Room for a text before there is one, so the two of a step are of a height */
+:root:not([data-app], [data-desktop]) .panel .bubble {
+  min-height: 124px;
+}
+
+:root:not([data-app], [data-desktop]) .panel .bubble-row .primary {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  min-height: 32px;
+}
+
+:root:not([data-app], [data-desktop]) .panel .note {
+  text-align: left;
+}
+
+:root:not([data-app], [data-desktop]) .panel .message .actions {
+  justify-content: flex-start;
+}
+
+/* From the one to the other */
+:root:not([data-app], [data-desktop]) .panel .message + .message::before {
+  content: '';
+  position: absolute;
+  top: 90px;
+  left: -36px;
+  width: 24px;
+  height: 24px;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Too narrow for two texts beside each other and the mapping: what comes of a text stands under it */
+@media (max-width: 1060px) {
+  :root:not([data-app], [data-desktop]) :is(.sending, .receiving) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+  }
+
+  :root:not([data-app], [data-desktop]) .panel .message + .message {
+    margin-top: 26px;
+  }
+
+  :root:not([data-app], [data-desktop]) .panel .bubble {
+    min-height: 0;
+  }
+
+  :root:not([data-app], [data-desktop]) .panel .message + .message::before {
+    top: -30px;
+    left: calc(50% - 12px);
+    transform: rotate(90deg);
+  }
+}
+
 .count {
   color: var(--muted);
   font-size: 13.5px;
@@ -1741,7 +1870,6 @@ button.tile:hover .tile-value {
   }
 
   .stage .phone {
-    overflow: hidden;
     animation-name: swing-up;
   }
 
@@ -2113,61 +2241,199 @@ button.tile:hover .tile-value {
   }
 }
 
+/* The frame of metal around the glass, and the buttons on its side */
 .phone {
+  position: relative;
+  width: 256px;
+  height: 468px;
+  padding: 7px;
+  border-radius: 38px;
+  background: #0e1017;
+  box-shadow:
+    inset 0 0 0 1.5px #2b2e3a,
+    0 0 0 2.5px #8d92a0,
+    0 0 0 3.5px #4b4f5c,
+    0 36px 60px -20px var(--shade-deep),
+    0 12px 24px -12px var(--shade);
+}
+
+.phone::before,
+.phone::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(#a3a8b5, #5b5f6c);
+}
+
+.phone::before {
+  top: 92px;
+  height: 66px;
+}
+
+.phone::after {
+  top: 176px;
+  height: 38px;
+}
+
+.phone-screen {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 244px;
-  height: 440px;
-  padding: 24px 14px 18px;
-  border-radius: 40px;
-  background: var(--panel);
-  box-shadow:
-    0 0 0 9px #1b1e2b,
-    0 34px 60px -18px var(--shade-deep);
-  font-size: 15px;
+  height: 100%;
+  border-radius: 31px;
+  background: var(--window);
+  overflow: hidden;
 }
 
-:root[data-theme='dark'] .phone {
-  box-shadow: 0 0 0 9px #4a4d59;
+/* The camera, and the bar at the bottom that is swiped to leave an app */
+.phone-screen::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: calc(50% - 5.5px);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #46507a 0 12%, #14161f 45%, #000);
 }
 
-.phone i {
+.phone-screen::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: calc(50% - 38px);
+  width: 76px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0.75;
+}
+
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 29px;
+  padding: 0 16px 0 20px;
+  font-size: 11.5px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 15.5px;
+  font-weight: 680;
+}
+
+.phone-top > :last-child {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.phone-top i {
   color: var(--bracket);
+  font-style: normal;
+}
+
+.phone-top em {
+  display: inline-block;
+  min-width: 17px;
+  border-radius: 9px;
+  background: var(--value);
+  color: var(--value-ink);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 17px;
+  text-align: center;
+}
+
+.phone .message {
+  padding: 6px 12px 0;
+}
+
+.phone .message > small {
+  padding-bottom: 2px;
+  font-size: 11.5px;
+}
+
+.stage .phone .bubble {
+  padding: 9px 13px;
+  border-radius: 17px 17px 4px;
+  font-size: 13.5px;
+  line-height: 1.65;
 }
 
 .chip {
   align-self: center;
-  padding: 6px 16px;
+  padding: 5px 14px;
   margin-top: auto;
   border-radius: 20px;
   background: var(--ink);
   color: var(--page);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
-.phone .press {
-  margin-top: 0;
+.phone-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 12px 4px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
 }
 
-.phone > p {
-  padding: 0 4px;
-  font-size: 16px;
-  font-weight: 650;
-}
-
-.stage .phone .bubble {
-  padding: 12px 15px;
-  border-radius: 20px 20px 5px;
-  font-size: 15px;
-}
-
-.phone .press {
-  width: auto;
-  padding: 13px;
-  border-radius: 14px;
+.phone-actions > span {
+  flex: 1;
+  padding: 9px 4px;
+  border-radius: 11px;
+  background: var(--wash);
+  font-size: 13px;
+  font-weight: 620;
   text-align: center;
+}
+
+.phone-actions .press {
+  flex: 1.7;
+  width: auto;
+  margin: 0;
+  background: var(--primary);
+}
+
+.phone-tabs {
+  display: flex;
+  padding: 0 12px 15px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 580;
+}
+
+.phone-tabs > span {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+}
+
+.phone-tabs svg {
+  box-sizing: content-box;
+  padding: 3px 14px;
+  border-radius: 13px;
+}
+
+.phone-tabs .on {
+  color: var(--ink);
+}
+
+.phone-tabs .on svg {
+  background: var(--wash);
 }
 
 /* Which one to take: a column for each */
@@ -2798,8 +3064,7 @@ kbd.down {
   font-weight: 680;
 }
 
-/* The note sits in the label's column, so it reads as that switch's note */
-.model-switch,
+/* The note sits in the label's column, so it reads as that box's note */
 .keep-mapping {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -2807,7 +3072,6 @@ kbd.down {
   column-gap: 10px;
 }
 
-.model-switch label,
 .keep-mapping label {
   display: flex;
   align-items: center;
@@ -2816,7 +3080,6 @@ kbd.down {
   cursor: pointer;
 }
 
-.model-switch .hint,
 .keep-mapping .hint {
   grid-column: 2;
 }
@@ -2840,13 +3103,6 @@ input[type='checkbox'] {
   border-color: var(--line);
 }
 
-.field {
-  display: grid;
-  gap: 8px;
-  margin-top: 20px;
-  font-weight: 550;
-}
-
 input[type='text'],
 input[type='password'] {
   width: 100%;
@@ -2859,16 +3115,210 @@ input[type='password'] {
   font-weight: 400;
 }
 
-.field + .hint {
+/* The settings (src/settings.ts): a list of their parts, and the part that is open */
+#settings-sheet {
+  width: min(820px, 100% - 32px);
+  height: min(600px, 100dvh - 64px);
+  max-height: none;
+  padding: 0;
+  background: var(--window);
+  overflow: hidden;
+}
+
+#settings-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#settings-sheet .sheet-head {
+  margin: 0;
+  background: none;
+}
+
+.parts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.parts > nav {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-right: 1px solid var(--line);
+  overflow: auto;
+}
+
+.parts > :is(nav, section)[hidden] {
+  display: none;
+}
+
+.parts > nav button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: none;
+  align-items: center;
+  min-height: 54px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 580;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.parts > nav button:is(:hover, [aria-current='true']) {
+  background: var(--wash);
+}
+
+.parts > nav small {
+  grid-row: 2;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 450;
+}
+
+.parts > nav svg {
+  grid-area: 1 / 2 / span 2;
+  color: var(--muted);
+}
+
+.parts > section {
+  padding: 14px 24px 24px;
+  background: var(--panel);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.parts h3 {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 17px;
+  font-weight: 680;
+}
+
+/* In the sheet of the phone app and in the program: the list, or the part in its place */
+#settings-sheet:has(.slim) {
+  width: min(560px, 100% - 32px);
+}
+
+:root[data-app] #settings-sheet {
+  width: 100%;
+  height: min(88dvh, 640px);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.parts.slim {
+  display: block;
+  overflow: auto;
+}
+
+.slim > nav {
+  padding: 8px 12px 16px;
+  border: 0;
+}
+
+.slim > nav button {
+  min-height: 58px;
+}
+
+.slim > section {
+  padding: 8px 24px 24px;
+  background: none;
+}
+
+.slim h3 .icon-button {
+  margin-left: -12px;
+}
+
+/* A name and its control, and under them what there is to know */
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 20px;
+  min-height: 56px;
+  padding: 12px 0;
+}
+
+.line + .line,
+.parts .hint + .line {
+  border-top: 1px solid var(--line);
+}
+
+.parts section > .hint,
+#ways > .hint {
+  padding-bottom: 14px;
+}
+
+.line > :is(label, span) {
+  font-size: 15.5px;
+  font-weight: 580;
+  line-height: 1.5;
+}
+
+.line > label {
+  cursor: pointer;
+}
+
+.line .hint {
+  grid-column: 1;
+  font-size: 13.5px;
+}
+
+/* A switch stands beside its name and the note as one */
+.line > [role='switch'] {
+  grid-area: 1 / 2 / span 2;
+}
+
+.line > input[type='text'] {
+  grid-column: 1 / -1;
+  margin: 8px 0 4px;
+}
+
+.line > input[type='text'] ~ .hint {
+  grid-column: 1 / -1;
+}
+
+.line > .ghost {
+  min-height: 40px;
+  background: var(--wash);
+}
+
+.line select {
+  max-width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--field);
+  border-radius: 12px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+
+/* The language: whether it changes now or later (src/language-choice.ts) */
+.language-row .hint:empty {
+  display: none;
+}
+
+#types {
+  display: grid;
+  gap: 20px;
   margin-top: 8px;
 }
 
-/* Boxes in columns, so the names line up and a missing tick stands out. The narrowest column still fits
-   the longest name (카드유효기간). */
-.types {
+#types .hint {
   display: grid;
-  gap: 20px;
-  margin-top: 24px;
+  gap: 2px;
+  margin-top: 10px;
+  font-size: 13.5px;
 }
 
 .type-group {
@@ -2877,48 +3327,119 @@ input[type='password'] {
   border: 0;
 }
 
-/* Floated, a legend lays out like a heading and takes a margin */
 .type-group legend {
-  float: left;
-  width: 100%;
-  margin-bottom: 4px;
+  margin-bottom: 10px;
   padding: 0;
-  font-weight: 550;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 560;
 }
 
-.type-grid {
-  clear: both;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 0 12px;
-}
-
-.type-grid label {
+.kinds {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* A kind that is masked looks like its placeholder, and the brackets come off with it */
+.kinds label {
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  font-size: 15px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.kinds label:hover {
+  box-shadow: inset 0 0 0 1px var(--field);
+}
+
+.kinds label::before,
+.kinds label::after {
+  content: '[' / '';
+  opacity: 0;
+  transform: translateX(5px);
+  transition:
+    opacity 0.2s,
+    transform 0.4s var(--spring);
+}
+
+.kinds label::after {
+  content: ']' / '';
+  transform: translateX(-5px);
+}
+
+.kinds label:has(:checked) {
+  background: var(--tag);
+  box-shadow: none;
+  color: var(--tag-ink);
+}
+
+.kinds label:has(:checked)::before,
+.kinds label:has(:checked)::after {
+  opacity: 1;
+  transform: none;
+}
+
+.kinds label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The box itself is unseen and takes the press */
+.kinds input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
   cursor: pointer;
 }
 
-.type-hints {
-  padding: 4px 0 0;
+@media (pointer: coarse) {
+  .kinds label {
+    min-height: 40px;
+    padding: 0 12px;
+  }
 }
 
-/* Choices that are sentences, one to a row */
-.type-grid.wide {
-  grid-template-columns: 1fr;
-}
-
-.type-grid label:has(input:disabled) {
-  color: var(--muted);
-  cursor: default;
-}
-
-/* Lined up with the boxes above it; the padding is the button's own */
-.types-default {
+/* Lined up with what it changes; the padding is the button's own */
+:is(#types-default, #ways-default) {
   margin: 12px 0 0 -12px;
+}
+
+@media (max-width: 700px) {
+  /* The list goes over the part, in one row */
+  .parts:not(.slim) {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .parts:not(.slim) > nav {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .parts:not(.slim) > nav button {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  .parts:not(.slim) > nav small {
+    display: none;
+  }
 }
 
 @media (max-width: 860px) {
@@ -2968,6 +3489,15 @@ input[type='password'] {
   .sending,
   .receiving {
     padding-inline: 12px;
+  }
+
+  :root:not([data-app], [data-desktop]) :is(.sending, .receiving) {
+    padding: 18px 14px 20px;
+  }
+
+  .step span {
+    flex-basis: 100%;
+    margin-top: 4px;
   }
 
   .bubble-row,
@@ -3463,30 +3993,6 @@ kbd {
   font-size: 13.5px;
 }
 
-.program-settings {
-  margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.program-settings .model-switch {
-  margin-top: 12px;
-}
-
-.install-row .hint {
-  flex-basis: 100%;
-  margin: 0;
-}
-
-.install-row button {
-  flex: none;
-  background: var(--wash);
-}
-
-.program-settings .ghost.keys {
-  background: var(--wash);
-}
-
 #key-mask[data-waiting],
 #key-restore[data-waiting] {
   outline: 2px solid var(--focus);
@@ -3671,10 +4177,6 @@ kbd {
   margin: 2px 0 0;
   padding-left: 18px;
   list-style: disc;
-}
-
-#dictionary-hint + .model-switch {
-  margin-top: 12px;
 }
 
 #good-to-know li + li {
@@ -4260,71 +4762,4 @@ kbd {
 .sheet .end {
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
-}
-
-/* A row in the settings: a name and its control, or a way to another sheet */
-:root:is([data-app], [data-desktop]) .setting-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 0;
-  border-top: 1px solid var(--line);
-  font-size: 16px;
-  font-weight: 550;
-  text-align: left;
-}
-
-:root[data-desktop] .install-row {
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  padding-block: 10px 14px;
-}
-
-/* The language, on the page too (src/language-choice.ts) */
-:root .setting-row.language-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  min-height: 56px;
-  margin-top: 20px;
-  padding-block: 8px;
-  border-top: 1px solid var(--line);
-  font-weight: 550;
-}
-
-.language-row select {
-  max-width: 100%;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--field);
-  border-radius: 12px;
-  background: var(--wash);
-  color: inherit;
-  font: inherit;
-  font-weight: 400;
-}
-
-.language-row .hint {
-  flex: 1 1 200px;
-  margin: 0;
-  font-weight: 400;
-}
-
-.language-row .hint:empty {
-  display: none;
-}
-
-/* The rows of the shortcuts stand at the top of the sheet */
-:root[data-desktop] .program-settings .setting-row {
-  min-height: 48px;
-  border: 0;
-}
-
-:root:is([data-app], [data-desktop]) :not(.language-row) + .setting-row.in-apps:not(.link-row) {
-  margin-top: 20px;
 }

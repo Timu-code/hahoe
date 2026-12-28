@@ -5,6 +5,7 @@ import { textFromFile } from '@hahoe/files';
 import { ko } from '@hahoe/ko';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { hwpxParagraph, makeDocx, makeHwpx, wordParagraph } from '../packages/files/test/make-documents';
+import { openSettings, turnTo } from './settings';
 
 const MODEL = '/models/Timu-code/hahoe-ko-pii-ner/onnx/model_quantized.onnx';
 const RUNTIME = '/ort/ort-wasm-simd-threaded.wasm';
@@ -335,7 +336,7 @@ test('masks a word the detection missed once it is selected', async ({ page }) =
   await expect(page.locator('#shelf')).toContainText('새벽 프로젝트');
   await expect(add).toBeHidden();
   // It joins the words always masked, so it can be taken out again
-  await page.click('#open-settings');
+  await openSettings(page, '찾기');
   await expect(page.locator('#dictionary')).toHaveValue('새벽 프로젝트');
 });
 
@@ -430,6 +431,14 @@ test('follows the system theme until one is chosen, then keeps the choice', asyn
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(root).toHaveAttribute('data-theme', 'light');
+
+  // The settings can keep the theme that the system shows now, whatever it shows later
+  await openSettings(page, '화면');
+  await page.selectOption('#look', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.selectOption('#look', '');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
   await context.close();
 });
 
@@ -549,8 +558,8 @@ test('downloads the model and runtime once, then opens and detects offline', asy
 test('turns the model off and on again, and keeps the choice on this device', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);
-  await page.click('#open-settings');
-  const model = page.getByRole('checkbox', { name: '이름과 주소를 탐지 모델로 찾기' });
+  await openSettings(page, '찾기');
+  const model = page.getByRole('switch', { name: '이름과 주소를 탐지 모델로 찾기' });
   await model.uncheck();
   await expect(page.locator('#status')).toHaveAttribute('data-state', 'off');
   await expect(page.locator('#options-meta')).toHaveText('23종류 가림, 탐지 모델 끔');
@@ -564,7 +573,7 @@ test('turns the model off and on again, and keeps the choice on this device', as
 
   await page.reload();
   await expect(page.locator('#status')).toHaveAttribute('data-state', 'off');
-  await page.click('#open-settings');
+  await openSettings(page, '찾기');
   await expect(model).not.toBeChecked();
 
   await model.check();
@@ -825,12 +834,18 @@ test('says what the closed options hold and goes back to the default kinds', asy
   const back = page.getByRole('button', { name: '기본값으로 되돌리기' });
   await expect(meta).toHaveText('23종류 가림');
 
-  await page.click('#open-settings');
+  await openSettings(page, '가릴 종류');
   await expect(back).toBeHidden();
   const name = page.getByRole('group', { name: '다른 정보와 합치면 사람을 특정하는 정보' }).getByRole('checkbox', { name: '이름' });
   await name.uncheck();
+  await turnTo(page, '찾기');
   await page.getByRole('textbox', { name: '항상 가릴 말' }).fill('새벽 프로젝트, 한빛상사');
   await expect(meta).toHaveText('22종류와 말 2개 가림');
+  // So does the list of the parts
+  const list = page.getByRole('navigation', { name: '설정' });
+  await expect(list).toContainText('탐지 모델 켬, 항상 가릴 말 2개');
+  await expect(list).toContainText('22종류');
+  await turnTo(page, '가릴 종류');
 
   await back.click();
   await expect(name).toBeChecked();
@@ -845,22 +860,25 @@ test('masks a birth date in part once asked, and restores an answer that names i
   await maskText(page, '생년월일: 1990년 3월 5일');
   await expect(page.locator('#preview')).toHaveText('생년월일: [생년월일1]');
 
-  await page.click('#open-settings');
-  const partial = page.getByRole('group', { name: '일부만 가리기' });
-  await partial.getByRole('checkbox', { name: '생년월일은 태어난 해 남기기' }).check();
+  await openSettings(page, '바꾸는 방식');
+  const partial = page.getByRole('switch', { name: '생년월일은 태어난 해 남기기' });
+  await partial.check();
   await expect(page.locator('#preview')).toHaveText('생년월일: 1990년 [생년월일1]');
   // Masking in part means nothing for a kind that is not masked
+  await turnTo(page, '가릴 종류');
   await page.getByRole('checkbox', { name: '생년월일', exact: true }).uncheck();
-  await expect(partial.getByRole('checkbox', { name: '생년월일은 태어난 해 남기기' })).toBeDisabled();
+  await turnTo(page, '바꾸는 방식');
+  await expect(partial).toBeDisabled();
+  await turnTo(page, '가릴 종류');
   await page.getByRole('checkbox', { name: '생년월일', exact: true }).check();
 
   await page.keyboard.press('Escape');
   await page.click('#copy-masked');
   await restoreText(page, 'Born on 1990년 [BIRTHDATE1], or [생년월일1]');
   await expect(page.locator('#restored')).toHaveText('Born on 1990년 3월 5일, or 3월 5일');
-  await page.click('#open-settings');
+  await openSettings(page, '바꾸는 방식');
   await page.getByRole('button', { name: '기본값으로 되돌리기' }).click();
-  await expect(partial.getByRole('checkbox', { name: '생년월일은 태어난 해 남기기' })).not.toBeChecked();
+  await expect(partial).not.toBeChecked();
 });
 
 test('writes made-up values once asked, and restores a name the AI shortened', async ({ page }) => {
@@ -869,8 +887,8 @@ test('writes made-up values once asked, and restores a name the AI shortened', a
   await maskText(page, '홍길동 고객님(010-1234-5678)이 오셨다. 홍길동은 단골이다.');
   await expect(page.locator('#preview')).toHaveText('[이름1] 고객님([전화1])이 오셨다. [이름1]은 단골이다.');
 
-  await page.click('#open-settings');
-  const box = page.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox');
+  await openSettings(page, '바꾸는 방식');
+  const box = page.getByRole('switch', { name: '가명으로 바꾸기' });
   await box.check();
   await page.keyboard.press('Escape');
   await expect(page.locator('#preview')).toHaveText(/^([가-힣]{3}) 고객님\(010-0000-\d{4}\)이 오셨다\. \1은 단골이다\.$/);
@@ -881,7 +899,7 @@ test('writes made-up values once asked, and restores a name the AI shortened', a
   await restoreText(page, `${name} 고객님께. ${name.slice(1)} 님은 단골이십니다. ${name[0]} 고객님, 고맙습니다. [이름1]`);
   await expect(page.locator('#restored')).toHaveText('홍길동 고객님께. 길동 님은 단골이십니다. 홍 고객님, 고맙습니다. 홍길동');
 
-  await page.click('#open-settings');
+  await openSettings(page, '바꾸는 방식');
   await page.getByRole('button', { name: '기본값으로 되돌리기' }).click();
   await expect(box).not.toBeChecked();
 });
@@ -1045,7 +1063,7 @@ test('puts the placeholders of a saved file in the mapping, whatever was changed
   await page.click('#reset');
   await open();
   const another = page.waitForEvent('download');
-  await saveThen(page.getByRole('group', { name: '가명으로 바꾸기', includeHidden: true }).getByRole('checkbox', { includeHidden: true }));
+  await saveThen(page.locator('#stand-ins'));
   await another;
   await expect(page.locator('#preview')).not.toContainText('[전화1]');
   await restoreText(page, '[전화2]로 연락하세요');
@@ -1301,13 +1319,16 @@ test.describe('the installed app on a phone', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#mapping-sheet')).toBeHidden();
 
-    await page.tap('#open-settings');
+    await openSettings(page, '찾기');
     await expect(page.locator('#use-model')).toBeVisible();
     await expect(page.locator('#dictionary')).toBeVisible();
     // What only the page or the Windows program has, such as its button to update, stays out of the app
     await expect(page.locator('.web-only:visible, .program-only:visible')).toHaveCount(0);
-    await page.tap('#theme');
+    await turnTo(page, '화면');
+    await page.selectOption('#look', 'dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('#settings-parts').getByRole('button', { name: '돌아가기' }).tap();
+    await expect(page.locator('#settings-parts > nav')).toContainText('어둡게');
     await page.tap('#open-info');
     await expect(page.locator('#hero-title')).toBeVisible();
     // Links leave the app in a new window, so the mapping in memory stays

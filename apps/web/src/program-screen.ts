@@ -102,14 +102,13 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   wordmark.setAttribute('role', 'heading');
   wordmark.setAttribute('aria-level', '1');
 
-  // The settings open from the top, and hold the theme and the notes
+  // The settings open from the top, and hold the notes
   const openSettings = byId<HTMLButtonElement>('open-settings');
   openSettings.className = 'icon-button';
   openSettings.title = SHARED.settings;
   openSettings.setAttribute('aria-label', SHARED.settings);
   openSettings.replaceChildren(byId('settings-icon'));
   document.querySelector('.top-actions')!.append(openSettings);
-  byId('theme-label').after(byId('theme'));
   const infoSheet = byId<HTMLDialogElement>('info-sheet');
   const intro = document.querySelector<HTMLElement>('.intro')!;
   intro.querySelector('h1')!.setAttribute('aria-level', '3');

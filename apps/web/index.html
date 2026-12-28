@@ -30,7 +30,7 @@
         <a href="#faq">자주 묻는 질문</a>
       </nav>
       <!-- The window of the Windows program (src/program-screen.ts): at the bottom of a narrow one -->
-      <div class="program-tabs program-only" role="group" aria-label="화면">
+      <div class="program-tabs program-only" role="group" aria-label="화면 고르기">
         <button type="button" id="tab-recent" aria-pressed="true">방금 한 일</button>
         <button type="button" id="tab-manual" aria-pressed="false">직접 가리기</button>
       </div>
@@ -54,7 +54,7 @@
           <svg class="opens" viewBox="0 0 10 10" width="8" height="8" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           <select id="page-language"></select>
         </span>
-        <button type="button" id="theme" class="icon-button turn" aria-pressed="false" aria-label="어두운 화면" title="어두운 화면으로 바꾸기">
+        <button type="button" id="theme" class="icon-button turn web-only" aria-pressed="false" aria-label="어두운 화면" title="어두운 화면으로 바꾸기">
           <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
           </svg>
@@ -151,6 +151,7 @@
           </section>
 
           <section class="panel sending" id="panel-mask" aria-labelledby="h-source">
+            <p class="step web-only"><b>1</b><strong>가리기</strong><span>글을 넣으면 바로 가려집니다. 복사해서 AI에 붙여넣으세요.</span></p>
             <div class="message">
               <div class="message-head">
                 <h2 id="h-source">내 글</h2>
@@ -191,6 +192,7 @@
           </section>
 
           <section class="panel receiving" id="panel-restore" aria-labelledby="h-answer">
+            <p class="step web-only"><b>2</b><strong>되돌리기</strong><span>AI 답변을 넣으면 원래 값으로 돌아옵니다.</span></p>
             <div class="message">
               <div class="message-head">
                 <h2 id="h-answer">AI 답변</h2>
@@ -406,12 +408,27 @@
               </div>
               <span class="press drawn-button">파일로 저장</span>
             </div>
+            <!-- The installed app as it is on an Android phone, with the status bar and the bar for gestures -->
             <div class="phone" data-sends=".own .value > .sent b" hidden>
-              <p><i>[</i>하회<i>]</i> Hahoe</p>
-              <div class="bubble own"><span class="value">이서연</span> 님, 예약이 확인됐습니다.</div>
-              <div class="bubble sent"><b>[이름1]</b> 님, 예약이 확인됐습니다.</div>
-              <span class="chip last">복사했습니다</span>
-              <span class="press drawn-button">가린 글 복사</span>
+              <div class="phone-screen">
+                <div class="phone-status">
+                  <span>10:24</span>
+                  <svg viewBox="0 0 48 14" width="48" height="14">
+                    <path fill="currentColor" d="M0 12 12 1v11zM15.5 4.6a8.2 8.2 0 0 1 11 0L21 11.4z" />
+                    <rect x="31.7" y="2.7" width="13" height="8.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.4" />
+                    <path fill="currentColor" d="M33.6 4.6h7.4v4.8h-7.4zM45.8 5.4c1 .3 1.4.9 1.4 1.6s-.4 1.3-1.4 1.6z" />
+                  </svg>
+                </div>
+                <p class="phone-top"><span><i>[</i>하회<i>]</i> Hahoe</span><span>대응표 <em>1</em></span></p>
+                <div class="message sent"><small>내 글</small><div class="bubble own"><span class="value">이서연</span> 님, 예약이 확인됐습니다.</div></div>
+                <div class="message sent"><small>AI에 보낼 글</small><div class="bubble sent"><b>[이름1]</b> 님, 예약이 확인됐습니다.</div></div>
+                <span class="chip last">복사했습니다</span>
+                <p class="phone-actions"><span class="drawn-button">공유</span><span class="press drawn-button">가린 글 복사</span></p>
+                <p class="phone-tabs">
+                  <span class="on"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2M15 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>가리기</span>
+                  <span><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>되돌리기</span>
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -569,7 +586,7 @@
         <button type="button" id="share-masked" class="ghost" hidden>공유</button>
         <button type="button" id="paste-answer" class="primary" hidden>답변 붙여넣기</button>
       </div>
-      <div class="app-tabs" role="tablist" aria-label="화면">
+      <div class="app-tabs" role="tablist" aria-label="화면 고르기">
         <button type="button" role="tab" id="tab-mask" aria-controls="panel-mask" aria-selected="true">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2M15 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
           가리기
@@ -587,63 +604,95 @@
         <h2 id="h-settings">설정</h2>
         <button type="button" class="icon-button sheet-close" aria-label="닫기" title="닫기"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
       </div>
-      <!-- The Windows program only (src/program-screen.ts) -->
-      <div class="program-only program-settings">
-        <div class="setting-row"><span id="key-mask-label">가려서 붙여넣기</span><button type="button" id="key-mask" class="ghost keys" data-keys="mask" aria-describedby="key-mask-label key-note"></button></div>
-        <div class="setting-row"><span id="key-restore-label">되돌려 복사</span><button type="button" id="key-restore" class="ghost keys" data-keys="restore" aria-describedby="key-restore-label key-note"></button></div>
-        <p id="key-note" class="hint" role="status">바꾸려면 위의 단축키 칸을 누르세요.</p>
-        <div class="model-switch">
-          <input id="notices" type="checkbox" checked aria-describedby="notices-hint" />
-          <label for="notices">단축키를 쓸 때 알림 보기</label>
-          <p id="notices-hint" class="hint">경고와 오류 알림은 꺼도 보입니다.</p>
-        </div>
-        <div class="model-switch">
-          <input id="start-with-windows" type="checkbox" aria-describedby="start-hint" />
-          <label for="start-with-windows">윈도우를 켤 때 함께 켜기</label>
-          <p id="start-hint" class="hint">창은 띄우지 않고, 작업 표시줄 오른쪽에 아이콘만 둡니다.</p>
-        </div>
-        <div class="model-switch">
-          <input id="on-top" type="checkbox" aria-describedby="on-top-hint" />
-          <label for="on-top">창을 항상 위에 두기</label>
-          <p id="on-top-hint" class="hint">대응표도 늘 보이니, 화면을 공유할 때는 꺼 두세요.</p>
-        </div>
+      <!-- One part shows at a time, and src/settings.ts makes the list of them -->
+      <div id="settings-parts" class="parts">
+        <nav aria-label="설정">
+          <button type="button" id="open-info" class="in-apps" aria-haspopup="dialog" aria-controls="info-sheet">
+            <span>Hahoe 정보와 개인정보처리방침</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </nav>
+        <!-- The Windows program only (src/program-screen.ts) -->
+        <section data-part="keys" class="program-only">
+          <h3>단축키</h3>
+          <div class="line"><span id="key-mask-label">가려서 붙여넣기</span><button type="button" id="key-mask" class="ghost keys" data-keys="mask" aria-describedby="key-mask-label key-note"></button></div>
+          <div class="line"><span id="key-restore-label">되돌려 복사</span><button type="button" id="key-restore" class="ghost keys" data-keys="restore" aria-describedby="key-restore-label key-note"></button></div>
+          <p id="key-note" class="hint" role="status">바꾸려면 위의 단축키 칸을 누르세요.</p>
+          <div class="line">
+            <label for="notices">단축키를 쓸 때 알림 보기</label>
+            <input id="notices" type="checkbox" role="switch" checked aria-describedby="notices-hint" />
+            <p id="notices-hint" class="hint">경고와 오류 알림은 꺼도 보입니다.</p>
+          </div>
+        </section>
+        <section data-part="window" class="program-only">
+          <h3>창</h3>
+          <div class="line">
+            <label for="start-with-windows">윈도우를 켤 때 함께 켜기</label>
+            <input id="start-with-windows" type="checkbox" role="switch" aria-describedby="start-hint" />
+            <p id="start-hint" class="hint">창은 띄우지 않고, 작업 표시줄 오른쪽에 아이콘만 둡니다.</p>
+          </div>
+          <div class="line">
+            <label for="on-top">창을 항상 위에 두기</label>
+            <input id="on-top" type="checkbox" role="switch" aria-describedby="on-top-hint" />
+            <p id="on-top-hint" class="hint">대응표도 늘 보이니, 화면을 공유할 때는 꺼 두세요.</p>
+          </div>
+        </section>
+        <section data-part="find">
+          <h3>찾기</h3>
+          <div class="line">
+            <label for="use-model">이름과 주소를 탐지 모델로 찾기</label>
+            <input id="use-model" type="checkbox" role="switch" checked aria-describedby="model-hint" />
+            <p id="model-hint" class="hint">전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.</p>
+          </div>
+          <div class="line">
+            <label for="dictionary">항상 가릴 말</label>
+            <input
+              id="dictionary"
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="예: 새벽 프로젝트, 한빛상사"
+              aria-describedby="dictionary-hint"
+            />
+            <p id="dictionary-hint" class="hint" data-program-text="쉼표로 나눠 적으면 [비공개1]처럼 가립니다.">쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.</p>
+          </div>
+          <div class="line program-only">
+            <label for="keep-words">항상 가릴 말을 이 PC에 저장</label>
+            <input id="keep-words" type="checkbox" role="switch" aria-describedby="keep-words-hint" />
+            <p id="keep-words-hint" class="hint">암호화하지 않고 저장합니다.</p>
+          </div>
+        </section>
+        <section data-part="types">
+          <h3>가릴 종류</h3>
+          <div id="types"></div>
+          <button type="button" id="types-default" class="ghost" hidden>기본값으로 되돌리기</button>
+        </section>
+        <section data-part="ways">
+          <h3>바꾸는 방식</h3>
+          <div id="ways"></div>
+          <button type="button" id="ways-default" class="ghost" hidden>기본값으로 되돌리기</button>
+        </section>
+        <section data-part="screen">
+          <h3>화면</h3>
+          <!-- The language comes before it (src/language-choice.ts) -->
+          <div class="line">
+            <label for="look">화면 색</label>
+            <select id="look">
+              <option value="">시스템 설정</option>
+              <option value="light">밝게</option>
+              <option value="dark">어둡게</option>
+            </select>
+          </div>
+        </section>
+        <section data-part="update" class="program-only">
+          <h3>업데이트</h3>
+          <div class="line">
+            <span id="program-version">Hahoe</span>
+            <button type="button" id="open-installer" class="ghost" aria-describedby="install-note">업데이트</button>
+            <p id="install-note" class="hint" role="status">업데이트와 삭제는 터미널에 열리는 메뉴에서 합니다.</p>
+          </div>
+        </section>
       </div>
-      <div class="model-switch">
-        <input id="use-model" type="checkbox" checked aria-describedby="model-hint" />
-        <label for="use-model">이름과 주소를 탐지 모델로 찾기</label>
-        <p id="model-hint" class="hint">전화번호처럼 형식이 정해진 값은 규칙으로, 이름과 주소는 탐지 모델로 찾습니다.</p>
-      </div>
-      <label class="field">
-        <span>항상 가릴 말</span>
-        <input
-          id="dictionary"
-          type="text"
-          spellcheck="false"
-          autocomplete="off"
-          placeholder="예: 새벽 프로젝트, 한빛상사"
-          aria-describedby="dictionary-hint"
-        />
-      </label>
-      <p id="dictionary-hint" class="hint" data-program-text="쉼표로 나눠 적으면 [비공개1]처럼 가립니다.">쉼표로 나눠 적으면 [비공개1]처럼 가립니다. 글에서 놓친 말을 선택해 더할 수도 있습니다.</p>
-      <div class="model-switch program-only">
-        <input id="keep-words" type="checkbox" aria-describedby="keep-words-hint" />
-        <label for="keep-words">항상 가릴 말을 이 PC에 저장</label>
-        <p id="keep-words-hint" class="hint">암호화하지 않고 저장합니다.</p>
-      </div>
-      <div id="types" class="types"></div>
-      <button type="button" id="types-default" class="ghost types-default" hidden>기본값으로 되돌리기</button>
-      <div class="setting-row in-apps">
-        <span id="theme-label">어두운 화면</span>
-      </div>
-      <div class="setting-row program-only install-row">
-        <span id="program-version">Hahoe</span>
-        <button type="button" id="open-installer" class="ghost" aria-describedby="install-note">업데이트</button>
-        <p id="install-note" class="hint" role="status">업데이트와 삭제는 터미널에 열리는 메뉴에서 합니다.</p>
-      </div>
-      <button type="button" id="open-info" class="setting-row link-row in-apps" aria-haspopup="dialog" aria-controls="info-sheet">
-        Hahoe 정보와 개인정보처리방침
-        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      </button>
     </dialog>
 
     <!-- Only in the installed app on a phone: src/app-screen.ts moves the mapping and the page's notes into these -->

@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { openSettings } from './settings';
 
 // The page in English is only in a build made for it:
 // HAHOE_ENGLISH=1 npm run build && HAHOE_ENGLISH=1 npx playwright test e2e/english.spec.ts --project=chrome
@@ -92,12 +93,20 @@ test('opens the privacy policy in the language of the page, and each one leads t
 
 test('follows the browser again once the settings are back to the default', async ({ page }) => {
   await openWithRules(page);
-  await page.click('#open-settings');
+  await openSettings(page, '화면');
   await chooseAndReopen(page, '#language', 'en');
   await speaks(page, 'en');
-  await page.click('#open-settings');
+  await openSettings(page, 'Display');
   await chooseAndReopen(page, '#language', '');
   await speaks(page, 'ko');
+
+  // The list in the header has the way back too, and stays where it is when that changes nothing
+  await chooseAndReopen(page, '#page-language', 'en');
+  await chooseAndReopen(page, '#page-language', '');
+  await speaks(page, 'ko');
+  await page.selectOption('#page-language', 'ko');
+  await expect(page.locator('#page-language')).toHaveValue('ko');
+  await expect(page.locator('#settings-sheet')).toBeHidden();
 });
 
 test.describe('with the models', () => {
@@ -155,8 +164,8 @@ test.describe('with the models', () => {
     test('keeps the city and the state of an address that is masked in part', async ({ page }) => {
       await page.goto('/');
       await isReady(page);
-      await page.click('#open-settings');
-      await page.getByRole('checkbox', { name: 'Keep the city and state of an address' }).check();
+      await openSettings(page, 'How values are replaced');
+      await page.getByRole('switch', { name: 'Keep the city and state of an address' }).check();
       await page.keyboard.press('Escape');
       await expect(page.locator('#preview')).toContainText('goes to [ADDRESS1], Springfield, IL [ZIPCODE1].');
       // Each part is a value of its own
@@ -170,8 +179,8 @@ test.describe('with the models', () => {
     test('writes made-up names and numbers once asked, and restores a name the AI shortened', async ({ page }) => {
       await page.goto('/');
       await isReady(page);
-      await page.click('#open-settings');
-      await page.getByRole('group', { name: 'Made-up values' }).getByRole('checkbox').check();
+      await openSettings(page, 'How values are replaced');
+      await page.getByRole('switch', { name: 'Made-up values' }).check();
       await page.keyboard.press('Escape');
       await expect(page.locator('#preview')).toHaveText(/customer [A-Z][a-z]+ [A-Z][a-z]+ \(\d{3}-555-01\d\d\)\.\s.*\sThe sender is [A-Z][a-z]+ [A-Z][a-z]+ from/);
       const [, first, last] = /customer (\w+) (\w+)/.exec(await page.locator('#preview').innerText())!;

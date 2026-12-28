@@ -10,9 +10,10 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 /** Said in more than one place */
 export const SHARED: typeof ko.SHARED = {
   language: 'Language (언어)',
-  languageDefault: 'Default (browser language)',
+  system: 'System',
   languageNow: 'Change now',
   settings: 'Settings',
+  back: 'Back',
   cancel: 'Cancel',
   copy: 'Copy',
   copied: 'Copied',
@@ -33,8 +34,14 @@ export const SHARED: typeof ko.SHARED = {
   partial: 'Mask in part',
   standIns: 'Made-up values',
   standInsBox: 'Replace names, phone numbers and emails with made-up ones instead of [NAME1]',
+  standInsNote: 'Replaces names, phone numbers and emails with made-up ones instead of [NAME1]. If the AI turns the name into a nickname or writes it in another alphabet, the original name cannot be restored.',
   standInsHint: 'This helps the AI write letters and documents that read more naturally. Example: Arden Whitlock instead of [NAME1]. If the AI turns the name into a nickname or writes it in another alphabet, the original name cannot be restored.',
   typesReset: 'Types to mask reset to the defaults',
+  waysReset: 'How values are replaced reset to the defaults',
+  findsWith: (model, words) => `Detection model ${model ? 'on' : 'off'}${words ? `, ${count(words, 'word')} always masked` : ''}`,
+  kinds: (types) => count(types, 'type'),
+  placeholders: 'Placeholders',
+  madeUp: 'Made-up values',
   // Where the data stays, with the word that goes before it
   thisBrowser: 'in this browser',
 
@@ -260,7 +267,6 @@ Please draft an email to Emily Carter about it.`,
   // The top and the foot
   sourceCode: 'See the source code on GitHub',
   darkScreen: 'Dark mode',
-  back: 'Back',
   nothingSent: 'What you type is not sent anywhere',
   nothingSentWhy: 'Everything happens in this browser.',
   downloads: 'Only models are downloaded, once each',
@@ -407,7 +413,7 @@ export const SITE: typeof ko.SITE = {
 
 /** The Windows program */
 export const PROGRAM: typeof ko.PROGRAM = {
-  languageDefault: 'Default (Windows language)',
+  startsAlong: (on) => (on ? 'Starts with Windows' : 'Does not start with Windows'),
   languageLater: 'This changes once you quit Hahoe and start it again.',
   practice: 'Write a delivery delay notice to our customer Emily Carter (212-555-0147). The address is 214 Maple Street, Springfield, IL 62704, and replies go to emily.carter@example.com.',
   kind: (kind, n) => `${kind} × ${n}`,

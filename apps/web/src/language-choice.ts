@@ -2,8 +2,9 @@
  * The language chosen in the settings of the page, the installed app and the Windows program. main.ts imports
  * this before everything else, so that every text is already in it. Only the choice is stored.
  */
-import { languageOf, LANGUAGE, OFFERED, PROGRAM, SHARED, textsIn, type Language } from '@hahoe/texts';
+import { languageOf, LANGUAGE, OFFERED, SHARED, textsIn, type Language } from '@hahoe/texts';
 import { useLanguage } from '@hahoe/ui/language';
+import { openSettingsAt } from './settings';
 
 const KEY = 'hahoe-language';
 
@@ -19,8 +20,11 @@ if (OFFERED) useLanguage(languageOf(chosen()));
 
 /** Each language by its own name, for those who read no other */
 const NAMES: Readonly<Record<Language, string>> = { ko: '한국어', en: 'English' };
-/** With a title of their own, if an empty one, or the tooltip of the list in the header would lie over them */
-const languages = () => Object.entries(NAMES).map(([code, name]) => Object.assign(new Option(name, code), { lang: code, title: '' }));
+/**
+ * What the system asks for, and the languages. With a title of their own, if an empty one, or the tooltip of the
+ * list in the header would lie over them.
+ */
+const choices = () => [['', SHARED.system], ...Object.entries(NAMES)].map(([code, name]) => Object.assign(new Option(name, code), { lang: code || LANGUAGE, title: '' }));
 
 /**
  * Puts the choice into the settings, and a list of the languages into the header of the page. The page opens
@@ -29,11 +33,11 @@ const languages = () => Object.entries(NAMES).map(([code, name]) => Object.assig
  */
 export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, reopen: () => void): void {
   if (!OFFERED) return;
-  const row = Object.assign(document.createElement('div'), { className: 'setting-row language-row' });
+  const row = Object.assign(document.createElement('div'), { className: 'line language-row' });
   const label = Object.assign(document.createElement('label'), { htmlFor: 'language', textContent: SHARED.language });
   const select = Object.assign(document.createElement('select'), { id: 'language' });
   select.setAttribute('aria-describedby', 'language-note');
-  select.append(new Option(desktop ? PROGRAM.languageDefault : SHARED.languageDefault, ''), ...languages());
+  select.append(...choices());
   select.value = chosen() ?? '';
   const note = Object.assign(document.createElement('p'), { id: 'language-note', className: 'hint' });
   note.setAttribute('role', 'status');
@@ -41,7 +45,7 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
   const now = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost', hidden: true });
   now.addEventListener('click', reopen);
   row.append(label, select, note, now);
-  document.getElementById('theme-label')!.parentElement!.before(row);
+  document.getElementById('look')!.parentElement!.before(row);
 
   /**
    * Keeps the choice and says whether the page opens again. If it does not, the row says what there is to know,
@@ -68,25 +72,28 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
     now.hidden = !changes || desktop;
     return false;
   };
-  // The row is at the end of a long list
-  const show = () => row.scrollIntoView({ block: 'nearest' });
-  select.addEventListener('change', () => change() || show());
 
   const inHeader = document.querySelector<HTMLSelectElement>('#page-language')!;
-  inHeader.append(...languages());
-  inHeader.value = LANGUAGE;
+  inHeader.append(...choices());
+  /** What the page is in, also while another language waits for the next time it opens */
+  let shown = select.value;
+  const follow = () => {
+    if (languageOf(select.value) === LANGUAGE) shown = select.value;
+    inHeader.value = shown;
+  };
+  follow();
+  select.addEventListener('change', () => change() || follow());
   inHeader.title = SHARED.language;
   inHeader.setAttribute('aria-label', SHARED.language);
   inHeader.parentElement!.hidden = false;
   inHeader.addEventListener('change', () => {
     select.value = inHeader.value;
-    // It shows the language the page is in, and that is still this one
-    inHeader.value = LANGUAGE;
     if (change()) return;
+    follow();
+    if (inHeader.value === select.value) return;
     // The page holds a text: the settings ask before it is cleared. Closed, they give the focus back to the list.
     inHeader.focus();
-    document.getElementById('open-settings')!.click();
+    openSettingsAt('screen');
     note.focus();
-    show();
   });
 }
