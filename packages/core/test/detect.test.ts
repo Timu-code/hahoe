@@ -219,9 +219,22 @@ describe('lengthenSpans', () => {
     expect(masked(three, lengthenSpans(three, spans))).toEqual(['최수빈이', '최수빈', '최수빈']);
     expect(masked(text, lengthenSpans(text, [labelled, first, span(10, 11, 'X', 'rule')]))).toEqual(['이진이', '이진', '이']);
   });
+
+  it('never ends past the text, where a value stands last and a longer one was found', () => {
+    const last = '담당 남궁민수, 문의는 김하늘';
+    const spans = [span(3, 7, 'NAME', 'model'), span(13, 16, 'NAME', 'model')];
+    expect(lengthenSpans(last, spans)).toEqual(spans);
+  });
 });
 
 describe('detectAll', () => {
+  it('masks a name at the very end of a text that also has a longer one', async () => {
+    const text = '담당 남궁민수, 문의는 김하늘';
+    const model: Detector = { name: 'model', source: 'model', detect: (t) => [at(t, '남궁민수', 'NAME', 'model'), at(t, '김하늘', 'NAME', 'model')] };
+    const spans = await detectAll(text, [model]);
+    expect(spans.map((s) => [s.start, s.end])).toEqual([[3, 7], [13, 16]]);
+  });
+
   it('masks every place a found value appears', async () => {
     const text = '성명: 김민지. 김민지 님의 연락처';
     const label: Detector = { name: 'label', source: 'rule', detect: (t) => [at(t, '김민지', 'NAME', 'rule')] };
