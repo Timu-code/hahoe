@@ -73,7 +73,7 @@ It can also mask what you send to a person rather than an AI.
 
 ## Demo
 
-The [demo](https://timu-code.github.io/hahoe/) is a web page you use without installing anything.\
+The [demo](https://hahoe.timu.kr/) is a web page you use without installing anything.\
 If you are new, press "예시" (example). You can go through all the steps with a made-up text and answer.
 
 1. Paste text and press "가리기" (mask), or open a file.\
