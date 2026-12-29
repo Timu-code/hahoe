@@ -371,6 +371,7 @@ export const SITE = {
   downloadingModel: '영어 글을 읽는 탐지 모델을 처음 한\u00a0번 받는 중입니다(18MB)…',
   notDownloaded: '영어 탐지 모델을 아직 받지 못해서 이름·주소 등이 남아 있을 수 있습니다. 인터넷 연결을 확인하고, 가린 결과도 보내기 전에 확인하세요.',
   close: '닫기',
+  openPanel: '사이드 패널 열기',
 
   // A paste
   masked: (n: number) => (n > 0 ? `개인정보 ${n}곳을 가렸습니다.` : '가릴 개인정보를 찾지 못했습니다.'),

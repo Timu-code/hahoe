@@ -366,10 +366,9 @@
           </div>
           <svg hidden>
             <!-- The mark as the notices of the extension carry it (apps/extension/src/lib/mark.ts) -->
-            <symbol id="mark" viewBox="0 0 64 64">
-              <rect width="64" height="64" rx="14" fill="#4f5d9f" />
-              <path fill="#f0cb7c" d="M11 22.72C11 15.27 14.47 11.8 21.92 11.8L28.71 11.8C30 11.8 30.6 12.4 30.6 13.69L30.6 18.31C30.6 19.6 30 20.2 28.71 20.2L25.42 20.2C22.27 20.2 20.8 21.67 20.8 24.82L20.8 33.08C20.8 36.23 22.27 37.7 25.42 37.7L28.71 37.7C30 37.7 30.6 38.3 30.6 39.59L30.6 44.21C30.6 45.5 30 46.1 28.71 46.1L28.74 46.1A3.5 3.5 0 0 0 26.47 46.94L20.6 51.94A1.57 1.57 0 0 1 18 50.74L18 46.1L17.93 46.1C13.2 46.1 11 43.9 11 39.17Z" />
-              <path fill="#fdf3dc" d="M33.4 13.69C33.4 12.4 34 11.8 35.29 11.8L42.08 11.8C49.53 11.8 53 15.27 53 22.72L53 35.18C53 42.63 49.53 46.1 42.08 46.1L35.29 46.1C34 46.1 33.4 45.5 33.4 44.21L33.4 39.59C33.4 38.3 34 37.7 35.29 37.7L38.58 37.7C41.73 37.7 43.2 36.23 43.2 33.08L43.2 24.82C43.2 21.67 41.73 20.2 38.58 20.2L35.29 20.2C34 20.2 33.4 19.6 33.4 18.31Z" />
+            <symbol id="mark" viewBox="9 9 46 46">
+              <path fill="#4f5d9f" d="M11 22.72C11 15.27 14.47 11.8 21.92 11.8L28.71 11.8C30 11.8 30.6 12.4 30.6 13.69L30.6 18.31C30.6 19.6 30 20.2 28.71 20.2L25.42 20.2C22.27 20.2 20.8 21.67 20.8 24.82L20.8 33.08C20.8 36.23 22.27 37.7 25.42 37.7L28.71 37.7C30 37.7 30.6 38.3 30.6 39.59L30.6 44.21C30.6 45.5 30 46.1 28.71 46.1L28.74 46.1A3.5 3.5 0 0 0 26.47 46.94L20.6 51.94A1.57 1.57 0 0 1 18 50.74L18 46.1L17.93 46.1C13.2 46.1 11 43.9 11 39.17Z" />
+              <path fill="#f0cb7c" d="M33.4 13.69C33.4 12.4 34 11.8 35.29 11.8L42.08 11.8C49.53 11.8 53 15.27 53 22.72L53 35.18C53 42.63 49.53 46.1 42.08 46.1L35.29 46.1C34 46.1 33.4 45.5 33.4 44.21L33.4 39.59C33.4 38.3 34 37.7 35.29 37.7L38.58 37.7C41.73 37.7 43.2 36.23 43.2 33.08L43.2 24.82C43.2 21.67 41.73 20.2 38.58 20.2L35.29 20.2C34 20.2 33.4 19.6 33.4 18.31Z" />
             </symbol>
           </svg>
           <!-- Drawings of each job, with made-up values. The words beside them say the same. -->
@@ -378,7 +377,7 @@
               <div class="bar"><b>AI 채팅</b><span>지어낸 값</span></div>
               <div class="chat">
                 <div class="message sent"><small>붙여넣은 글</small><div class="bubble own"><span class="value">김철수</span> 고객님이 <span class="value">010-1234-5678</span>로 전화를 달라고 하셨어. 답장을 써 줘</div></div>
-                <div class="toast last"><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span>개인정보 2곳을 가렸습니다.</span></div>
+                <div class="toast last"><svg viewBox="0 0 46 46" width="24" height="24"><use href="#mark" /></svg><span><strong>개인정보 2곳을 가렸습니다.</strong><small>답변을 복사하면 원래 값으로 되돌아갑니다.</small></span></div>
                 <div class="box"><b>[이름1]</b> 고객님이 <b>[전화1]</b>로 전화를 달라고 하셨어. 답장을 써 줘</div>
               </div>
             </div>
@@ -386,7 +385,7 @@
               <div class="bar"><b>AI 채팅</b><span>지어낸 값</span></div>
               <div class="chat">
                 <div class="message"><small>AI 답변</small><div class="bubble">이 신청서는 <b>[이름1]</b>이 작성했습니다.</div></div>
-                <div class="toast"><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span>복사한 글에서 1곳을 원래 값으로 되돌렸습니다.</span></div>
+                <div class="toast"><svg viewBox="0 0 46 46" width="24" height="24"><use href="#mark" /></svg><span>복사한 글에서 1곳을 원래 값으로 되돌렸습니다.</span></div>
                 <div class="message last"><small>클립보드에 들어간 글</small><div class="bubble">이 신청서는 <span class="value">김철수</span>가 작성했습니다.</div></div>
               </div>
             </div>
@@ -395,7 +394,7 @@
               <div class="chat">
                 <div class="message"><div class="bubble">무엇을 도와드릴까요?</div></div>
                 <div class="ask last">
-                  <p><svg viewBox="0 0 64 64" width="20" height="20"><use href="#mark" /></svg><span><strong>보내기 전에 확인</strong><br />가리지 않은 개인정보 2곳이 있습니다.</span></p>
+                  <p><svg viewBox="0 0 46 46" width="24" height="24"><use href="#mark" /></svg><span><strong>보내기 전에 확인</strong><br />가리지 않은 개인정보 2곳이 있습니다.</span></p>
                   <p><span class="value">박지민</span> 씨 번호가 <span class="value">010-1234-5678</span>로 바뀌었다고 팀에 알리는 글을 써 줘</p>
                   <p><span class="drawn-button">고치기</span><span class="drawn-button">그대로 보내기</span><span class="drawn-button">가려서 보내기</span></p>
                 </div>

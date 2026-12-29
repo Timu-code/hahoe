@@ -352,11 +352,16 @@ export async function typeInto(page: Page, selector: string, text: string) {
 export const sent = (page: Page) => page.evaluate(() => window.sent);
 
 /** Click one of the paste preview's buttons with the mouse, as a user would */
-export async function clickInPreview(page: Page, label: string) {
+export const clickInPreview = (page: Page, label: string) => clickIn(page, 'HAHOE-PREVIEW', label);
+
+/** Click a button in the notice */
+export const clickInToast = (page: Page, label: string) => clickIn(page, 'HAHOE-TOAST', label);
+
+async function clickIn(page: Page, tag: string, label: string) {
   const find = () =>
-    shown(page, 'HAHOE-PREVIEW', async (el, cdp) => {
+    shown(page, tag, async (el, cdp) => {
       const button = el && findNode(el, (n) => n.nodeName === 'BUTTON' && textIn(n) === label);
-      if (!button) throw new Error(`The preview shows no ${label} button`);
+      if (!button) throw new Error(`${tag} shows no ${label} button`);
       const { model } = (await cdp.send('DOM.getBoxModel', { nodeId: button.nodeId })) as { model: { content: number[] } };
       const [x1, y1, , , x2, y2] = model.content as [number, number, number, number, number, number];
       return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };

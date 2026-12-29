@@ -356,6 +356,7 @@ export const SITE: typeof ko.SITE = {
   downloadingModel: 'Downloading the detection model for English, this first time only (18 MB)…',
   notDownloaded: 'The detection model for English has not been downloaded yet, so names, addresses and the like may still be there. Check your internet connection, and look over the text or file before you send it.',
   close: 'Close',
+  openPanel: 'Open the side panel',
 
   // A paste
   masked: (n) => (n > 0 ? `Masked personal data in ${count(n, 'place')}.` : 'Found no personal data to mask.'),

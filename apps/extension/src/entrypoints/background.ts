@@ -21,7 +21,7 @@ const OFFSCREEN = 'offscreen.html';
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
 const PAGE_SCRIPTS = ['/content-scripts/ai-clipboard.js', '/content-scripts/ai-files.js'] satisfies PublicPath[];
 /** Every kind of request, as a record so that the type check misses none */
-const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, missing: 0, paste: 0, check: 0, restore: 0, standIns: 0, commit: 0, reset: 0, pages: 0, adopt: 0 } satisfies Record<keyof Requests, 0>));
+const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, missing: 0, paste: 0, check: 0, restore: 0, standIns: 0, commit: 0, reset: 0, pages: 0, adopt: 0, openPanel: 0 } satisfies Record<keyof Requests, 0>));
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -120,7 +120,7 @@ function commit(text: string, spans: readonly Span[], until = Infinity): Promise
   });
 }
 
-async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
+async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Requests[keyof Requests]['res']> {
   await languageReady;
   switch (req.type) {
     case 'warmup':
@@ -294,6 +294,11 @@ export default defineBackground(() => {
     },
     async (req, sender) => {
       if (!allowed(req, sender)) throw new Error(`"${req.type}" is not allowed from a content script`);
+      if (req.type === 'openPanel') {
+        // At once, before anything is waited for: Chrome opens it only while it counts as an answer to the click
+        await browser.sidePanel.open({ tabId: sender.tab!.id! });
+        return {};
+      }
       return handle(req);
     },
   );

@@ -2185,24 +2185,34 @@ u.turned {
 /* What the extension shows on an AI site: its notice, and the question before a message goes out */
 .toast {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 12px;
   align-self: center;
-  padding: 7px 16px 7px 10px;
-  border-radius: 20px;
-  background: var(--ink);
-  color: var(--page);
+  padding: 12px 18px 12px 14px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 12px 28px -12px var(--shade-deep);
   font-size: 14px;
   font-weight: 500;
+  line-height: 1.6;
+}
+
+.toast strong {
+  font-weight: 650;
+}
+
+.toast small {
+  display: block;
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 450;
 }
 
 .toast svg,
 .ask svg {
   flex: none;
-}
-
-.ask svg {
-  margin-top: 2px;
 }
 
 .ask {

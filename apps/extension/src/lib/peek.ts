@@ -8,6 +8,7 @@
  * Only real pointer moves, clicks and key presses show it, so the page cannot call it up by itself.
  */
 import { calm, SPRING } from '@hahoe/ui/motion';
+import { C } from './colours';
 import { TEXT_INPUTS } from './paste';
 import { FONT_FAMILY } from './toast';
 
@@ -59,13 +60,13 @@ function ensureBubble(): HTMLDivElement {
     boxSizing: 'border-box',
     width: 'max-content',
     maxWidth: `min(360px, calc(100vw - ${EDGE * 2}px))`,
-    padding: '5px 12px',
-    borderRadius: '14px',
-    // Butter, as the side panel draws what stays in this browser
-    background: '#f6dfa7',
-    color: '#4a3508',
-    boxShadow: '0 4px 16px rgba(42, 49, 88, 0.28)',
-    font: `500 13px/1.5 ${FONT_FAMILY}`,
+    padding: '7px 13px',
+    borderRadius: '12px',
+    // As dark as a tooltip, which the text of a chat never is, with a light edge for a dark site
+    background: C.ink,
+    color: C.panel,
+    boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px -6px rgba(27, 37, 85, 0.4)',
+    font: `600 14px/1.5 ${FONT_FAMILY}`,
     whiteSpace: 'pre-wrap',
     overflowWrap: 'anywhere',
   } satisfies Partial<CSSStyleDeclaration>);
@@ -133,8 +134,6 @@ function placeholderAt(x: number, y: number): { text: string; rect: DOMRect } | 
 }
 
 type Field = HTMLTextAreaElement | HTMLInputElement;
-
-/** Input types that hold a line of text */
 
 const isField = (el: Element | null): el is Field =>
   el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && TEXT_INPUTS.has(el.type));

@@ -5,6 +5,7 @@ import {
   box,
   cacheOcrModels,
   clickInPreview,
+  clickInToast,
   drop,
   expect,
   launchWithoutExtension,
@@ -458,4 +459,22 @@ test('blocks pastes in tabs open before an install or update until they are relo
   } finally {
     await close();
   }
+});
+
+test('what could not be masked on the page leads to the side panel', async ({ context, page }) => {
+  await page.goto(SITES[0]!.home);
+  const worker = context.serviceWorkers()[0]!;
+  const panels = () => worker.evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['SIDE_PANEL'] })).length);
+  // The background script cannot read the mapping, so no paste can be masked
+  await worker.evaluate(() => {
+    const { session } = (self as unknown as { chrome: { storage: { session: { get(): Promise<unknown> } } } }).chrome.storage;
+    session.get = () => Promise.reject(new Error('broken'));
+  });
+  await paste(page, '#editor', EXAMPLE);
+  await expect.poll(() => toastText(page)).toContain('가리지 못해서 넣지 않았습니다.');
+  await expect(page.locator('#editor')).toHaveText('');
+  expect(await panels()).toBe(0);
+  await clickInToast(page, '사이드 패널 열기');
+  await expect.poll(panels).toBe(1);
+  await expect.poll(() => toastText(page)).toBe('');
 });

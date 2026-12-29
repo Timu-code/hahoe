@@ -87,6 +87,8 @@ export interface Requests {
    * text to ask about. The page's own scripts do not see them here, and have them in the chat anyway.
    */
   standIns: { req: { type: 'standIns' }; res: { entries: StandIn[] } };
+  /** Open the side panel of the tab, for a click in a notice on it */
+  openPanel: { req: { type: 'openPanel' }; res: Record<string, never> };
   /** Read and paint an uploaded picture or PDF (offscreen/pages.ts) */
   pages: { req: { type: 'pages'; id: string; step: PagesStep }; res: PagesAnswer };
   /** Mask text with the chosen spans and add its placeholders to the stored mapping */
@@ -106,7 +108,7 @@ export const PING = 'hahoe-ping';
  * The only requests content scripts on AI sites may send. They never get the mapping itself, only the
  * restored form of text the user copied.
  */
-export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'missing', 'paste', 'check', 'restore', 'standIns', 'pages']);
+export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'missing', 'paste', 'check', 'restore', 'standIns', 'pages', 'openPanel']);
 
 /** Requests from the background script to the offscreen document */
 export type OffscreenRequest =

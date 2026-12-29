@@ -13,6 +13,7 @@
  */
 import { SHARED, SITE } from '@hahoe/texts';
 import { calm, SPRING } from '@hahoe/ui/motion';
+import { C, RAISED } from './colours';
 import { bringBack, FONT_FAMILY, logo, place, setAside } from './toast';
 
 export interface PreviewOptions {
@@ -57,23 +58,6 @@ interface Choice<T> {
 /** What the user picked when asked before sending */
 export type SendChoice = 'mask' | 'send' | 'edit';
 
-/** The side panel's colours: sky for what goes to the AI, butter for the original values */
-const C = {
-  ground: '#e1e6fa',
-  raised: '#ffffff',
-  hover: '#cdd6f6',
-  ink: '#2a3158',
-  muted: '#586082',
-  primary: '#4f5d9f',
-  primaryHover: '#465391',
-  onPrimary: '#ffffff',
-  placeholder: '#4a5898',
-  value: '#f6dfa7',
-  valueInk: '#4a3508',
-  focus: '#6679cf',
-  warn: '#b4322a',
-};
-
 let box: HTMLDivElement | null = null;
 let root: ShadowRoot;
 let title: HTMLElement;
@@ -91,26 +75,29 @@ let choices = 0;
 
 const style = (el: HTMLElement, s: Partial<CSSStyleDeclaration>) => Object.assign(el.style, s);
 
-function button(text: string, yes: boolean, index: number): HTMLButtonElement {
+/** yes: what Enter picks. plain: the way back, where there are two others. */
+function button(text: string, yes: boolean, plain: boolean, index: number): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = text;
-  const rest = yes ? C.primary : C.raised;
+  const rest = yes ? C.ink : plain ? 'transparent' : C.panel;
   style(b, {
     margin: '0',
-    padding: '6px 16px',
+    padding: plain ? '8px 12px' : '8px 16px',
     border: '0',
-    borderRadius: '12px',
+    borderRadius: '11px',
     background: rest,
-    color: yes ? C.onPrimary : C.ink,
-    font: `600 13px/1.5 ${FONT_FAMILY}`,
+    boxShadow: yes || plain ? 'none' : `inset 0 0 0 1px ${C.line}`,
+    color: yes ? C.panel : plain ? C.muted : C.ink,
+    font: `600 14px/1.5 ${FONT_FAMILY}`,
     cursor: 'pointer',
   });
-  b.addEventListener('mouseenter', () => (b.style.background = yes ? C.primaryHover : C.hover));
+  b.addEventListener('mouseenter', () => (b.style.background = yes ? C.primaryHover : C.wash));
   b.addEventListener('mouseleave', () => (b.style.background = rest));
   // Reached with Tab, it shows where focus is; the page's CSS cannot reach in to do it
   b.addEventListener('focus', () => {
     b.style.outline = `2px solid ${C.focus}`;
+    b.style.outlineOffset = '2px';
     // Enter now picks this button, so the hint must not promise another
     hint.textContent = `Enter ${text}, Esc ${buttons.firstElementChild!.textContent}`;
   });
@@ -138,32 +125,32 @@ function ensureBox(): HTMLDivElement {
     zIndex: '2147483647',
     display: 'none',
     flexDirection: 'column',
-    gap: '10px',
+    gap: '14px',
     boxSizing: 'border-box',
     width: 'min(520px, calc(100vw - 32px))',
-    padding: '14px 16px',
-    borderRadius: '22px',
-    background: C.ground,
+    padding: '18px 20px',
+    borderRadius: '20px',
+    background: C.page,
     color: C.ink,
-    boxShadow: '0 8px 28px rgba(42, 49, 88, 0.32)',
-    font: `400 14px/1.55 ${FONT_FAMILY}`,
+    boxShadow: RAISED,
+    font: `450 14.5px/1.6 ${FONT_FAMILY}`,
     textAlign: 'left',
     wordBreak: 'keep-all',
     overflowWrap: 'break-word',
   });
 
   const head = document.createElement('div');
-  style(head, { display: 'flex', alignItems: 'flex-start', gap: '10px' });
+  style(head, { display: 'flex', alignItems: 'flex-start', gap: '12px' });
   // Read out when it opens, with the keys, since focus stays in the chat box
   const region = document.createElement('div');
   region.setAttribute('role', 'status');
   style(region, { display: 'grid', gap: '2px', minWidth: '0' });
   title = document.createElement('strong');
-  style(title, { fontWeight: '600' });
+  style(title, { fontSize: '16px', fontWeight: '680', lineHeight: '1.5' });
   summary = document.createElement('span');
-  style(summary, { color: C.muted, fontSize: '13px' });
+  style(summary, { color: C.muted, fontSize: '14px' });
   warning = document.createElement('span');
-  style(warning, { color: C.warn, fontSize: '13px', fontWeight: '600' });
+  style(warning, { fontSize: '14px', fontWeight: '600' });
   keys = document.createElement('span');
   style(keys, { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' });
   region.append(title, summary, warning, keys);
@@ -173,9 +160,10 @@ function ensureBox(): HTMLDivElement {
   style(body, {
     maxHeight: 'min(240px, 40vh)',
     overflow: 'auto',
-    padding: '8px 10px',
+    padding: '10px 14px',
     borderRadius: '14px',
-    background: C.raised,
+    background: C.panel,
+    boxShadow: `inset 0 0 0 1px ${C.line}`,
     lineHeight: '1.75',
     whiteSpace: 'pre-wrap',
     overflowWrap: 'anywhere',
@@ -186,7 +174,7 @@ function ensureBox(): HTMLDivElement {
   hint = document.createElement('span');
   hint.setAttribute('aria-hidden', 'true');
   // It breaks into lines first; where even that is too little room, the buttons go under it
-  style(hint, { flex: '1 1 100px', color: C.muted, fontSize: '12px' });
+  style(hint, { flex: '1 1 100px', color: C.muted, fontSize: '13px' });
   buttons = document.createElement('div');
   style(buttons, { display: 'flex', flexWrap: 'wrap', gap: '8px', whiteSpace: 'nowrap' });
   foot.append(hint, buttons);
@@ -235,7 +223,7 @@ function open<T>(o: PreviewOptions, kind: keyof ReturnType<typeof words>, option
   title.textContent = said.title;
   keys.textContent = said.keys;
   hint.textContent = restingHint = said.hint;
-  buttons.replaceChildren(...options.map((c, i) => button(c.label, i === options.length - 1, i)));
+  buttons.replaceChildren(...options.map((c, i) => button(c.label, i === options.length - 1, i === 0 && options.length > 2, i)));
   choices = options.length;
   el.setAttribute('aria-label', said.title);
   body.replaceChildren();
@@ -243,12 +231,8 @@ function open<T>(o: PreviewOptions, kind: keyof ReturnType<typeof words>, option
   for (const [start, end] of o.marks) {
     const mark = document.createElement('span');
     mark.textContent = o.text.slice(start, end);
-    style(
-      mark,
-      kind === 'send'
-        ? { padding: '0 4px', borderRadius: '5px', background: C.value, color: C.valueInk, fontWeight: '600' }
-        : { color: C.placeholder, fontWeight: '650' },
-    );
+    const typed = kind === 'send';
+    style(mark, { padding: '1px 4px', borderRadius: '6px', background: typed ? C.value : C.tag, color: typed ? C.valueInk : C.tagInk, fontWeight: '650' });
     body.append(o.text.slice(pos, start), mark);
     pos = end;
   }

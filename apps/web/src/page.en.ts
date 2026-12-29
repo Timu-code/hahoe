@@ -198,6 +198,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '지어낸 값': 'Made-up values',
   '붙여넣은 글': 'Pasted text',
   '개인정보 2곳을 가렸습니다.': 'Masked personal data in 2 places.',
+  '답변을 복사하면 원래 값으로 되돌아갑니다.': 'When you copy the answer, the original values come back.',
   '[전화1]': '[PHONE1]',
   '[계좌번호1]': '[ACCOUNT_NUMBER1]',
   '복사한 글에서 1곳을 원래 값으로 되돌렸습니다.': 'Restored the original values in 1 place in the copied text.',
