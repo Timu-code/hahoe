@@ -311,6 +311,24 @@ test('a text found clean is checked again once the settings have changed', async
   expect(await sent(page)).toEqual([]);
 });
 
+test('a small number that is masked does not hold the message back', async ({ context, extensionId }) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel, '가릴 종류');
+  await panel.getByRole('checkbox', { name: /^수량/ }).check();
+  await expect(panel.locator('.status')).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
+  const page = await context.newPage();
+  await page.goto(SITES[0]!.home);
+  await typeInto(page, '#editor', '무게는 1 kg이고 인원은 5명입니다. 문의는 010-1234-5678로 받습니다.');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => previewText(page)).toContain('보내기 전에 확인');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => sent(page)).toHaveLength(1);
+  const [message] = await sent(page);
+  expect(message).toContain('[수량1]');
+  expect(message).toContain('[전화1]');
+});
+
 test('nothing is sent from a box that has left the page', async ({ context }) => {
   const page = await context.newPage();
   await page.goto(SITES[0]!.home);

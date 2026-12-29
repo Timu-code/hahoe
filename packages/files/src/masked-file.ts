@@ -92,17 +92,23 @@ export function maskedValues(text: string, spans: readonly MaskedSpan[]): Map<st
 }
 
 
-/** Puts placeholders in place of the masked values, longest first, so a value inside another stays whole */
+/** A short number is a value where it stands by itself: the 45 of 45 kg is not in 1450 */
+const alone = (value: string, pattern: string) => (/^\d{1,3}$/.test(value) ? `(?<!\\d)${pattern}(?!\\d)` : pattern);
+
+/**
+ * Puts placeholders in place of the masked values, longest first, so a value inside another stays whole. A placeholder
+ * that is there already stays as it is, as its number may be a value too.
+ */
 export function scrubber(values: Map<string, string>): (s: string) => string {
   if (!values.size) return (s) => s;
   const pattern = new RegExp(
-    [...values.keys()]
+    [...new Set([...values.keys(), ...values.values()])]
       .sort((a, b) => b.length - a.length)
-      .map(escapeRe)
+      .map((v) => alone(v, escapeRe(v)))
       .join('|'),
     'g',
   );
-  return (s) => s.replace(pattern, (v) => values.get(v)!);
+  return (s) => s.replace(pattern, (v) => values.get(v) ?? v);
 }
 
 const hex = (byte: number) => `%${byte.toString(16).padStart(2, '0').replace(/[a-f]/g, (c) => `[${c}${c.toUpperCase()}]`)}`;
@@ -114,13 +120,14 @@ function linkScrubber(values: Map<string, string>): (s: string) => string {
   return (s) => {
     if (!longest.length || !/%[\da-f]{2}/i.test(s)) return s;
     pattern ??= new RegExp(
+      [...new Set(values.values())].map(escapeRe).join('|') + '|' +
       longest
         .map(([value]) => [...value].map((c) => `(?:${escapeRe(c)}|${[...new TextEncoder().encode(c)].map(hex).join('')}${c === ' ' ? '|\\+' : ''})`).join(''))
         .map((written) => `(${written})`)
         .join('|'),
       'g',
     );
-    return s.replace(pattern, (_, ...found) => longest[found.findIndex((v) => v !== undefined)]![1]);
+    return s.replace(pattern, (whole, ...found) => longest[found.slice(0, longest.length).findIndex((v) => v !== undefined)]?.[1] ?? whole);
   };
 }
 

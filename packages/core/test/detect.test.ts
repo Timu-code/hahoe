@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDictionaryDetector, detectAll, lengthenSpans, mergeSpans, spreadSpans, type Detector, type Span } from '../src/index';
+import { createDictionaryDetector, detectAll, leftBehind, lengthenSpans, mergeSpans, spreadSpans, type Detector, type Span } from '../src/index';
 
 const span = (start: number, end: number, type: string, source: Span['source'], score = 0.9): Span => ({
   start,
@@ -203,6 +203,34 @@ describe('spreadSpans', () => {
       const merged = mergeSpans(text, spans);
       expect(spreadSpans(text, merged)).toEqual(spreadByIndexOf(text, merged));
     }
+  });
+});
+
+describe('leftBehind', () => {
+  const left = (masked: string, text: string, ...parts: string[]) => leftBehind(masked, text, parts.map((p) => at(text, p, 'QUANTITY', 'model')));
+
+  it('finds a value that a masked text still holds', () => {
+    expect(left('[EMAIL1], 72 kg', 'a@example.org, 72 kg', 'a@example.org', '72')).toBe(true);
+    expect(left('[이름1] 님 홍길동 님', '홍길동 님', '홍길동')).toBe(true);
+    expect(left('[이름1] 님', '홍길동 님', '홍길동')).toBe(false);
+  });
+
+  it('does not hold up a long text with thousands of values', () => {
+    const values = Array.from({ length: 4000 }, (_, i) => `${i % 2 ? '' : 'a'}${i + 10_000}`);
+    const text = values.join(' ');
+    const masked = values.map((_, i) => `[ZIPCODE${i + 1}]`).join(' ');
+    let from = 0;
+    const spans = values.map((v) => ({ ...at(text, v, 'ZIPCODE', 'rule'), start: from, end: (from += v.length + 1) - 1 }));
+    const start = performance.now();
+    expect(leftBehind(masked, text, spans)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it('takes no digit of a placeholder or of a longer number for it, nor a place that was never found', () => {
+    expect(left('I weigh [QUANTITY1] kg.', 'I weigh 1 kg.', '1')).toBe(false);
+    expect(left('[QUANTITY1] kg in 1450', '45 kg in 1450', '45')).toBe(false);
+    expect(left('[QUANTITY1] kg in room 1', '1 kg in room 1', '1')).toBe(false);
+    expect(left('1 kg in room 1', '1 kg in room 1', '1')).toBe(true);
   });
 });
 

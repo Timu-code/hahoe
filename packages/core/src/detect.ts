@@ -1,5 +1,6 @@
 import { asRead, PARTED } from './as-read';
 import { occurrences } from './occurrences';
+import { findPlaceholders } from './session';
 import type { Detector, Source, Span } from './types';
 
 const PRIORITY: Record<Source, number> = { user: 3, rule: 2, model: 1 };
@@ -163,4 +164,44 @@ export async function detectAll(text: string, detectors: readonly Detector[]): P
   const both = found.filter((s) => s.source === 'user' || s.end > ends[s.start]!);
   const settled = mergeSpans(text, asIs.filter((s) => !s.aside), both.filter((s) => !s.aside));
   return addAside(text, settled, [...both, ...asIs]);
+}
+
+/** Counts the places of a value in a text. A number counts alone: the 45 of 1450 is none. */
+function placesIn(text: string): (value: string) => number {
+  const numbers = new Map<string, number>();
+  for (const [n] of text.matchAll(/\d+/g)) numbers.set(n, (numbers.get(n) ?? 0) + 1);
+  return (value) => {
+    if (/^\d+$/.test(value)) return numbers.get(value) ?? 0;
+    let count = 0;
+    for (let i = text.indexOf(value); i !== -1; i = text.indexOf(value, i + value.length)) count++;
+    return count;
+  };
+}
+
+/** A text without its placeholders, whose digits are no value */
+function withoutPlaceholders(text: string): string {
+  let out = '';
+  let pos = 0;
+  for (const p of findPlaceholders(text)) {
+    out += `${text.slice(pos, p.start)} `;
+    pos = p.end;
+  }
+  return out + text.slice(pos);
+}
+
+/**
+ * Whether a masked text still holds a value found in `text`. What stands in the text more often than it was found was
+ * left there on purpose (the 1 of 'room 1' beside '1 kg').
+ */
+export function leftBehind(masked: string, text: string, spans: readonly Span[]): boolean {
+  const [now, before] = [masked, text].map((t) => placesIn(withoutPlaceholders(t))) as [(v: string) => number, (v: string) => number];
+  const found = new Map<string, number>();
+  for (const s of spans) {
+    const value = text.slice(s.start, s.end);
+    found.set(value, (found.get(value) ?? 0) + 1);
+  }
+  return [...found].some(([value, n]) => {
+    const left = value ? now(value) : 0;
+    return left > 0 && left > before(value) - n;
+  });
 }
