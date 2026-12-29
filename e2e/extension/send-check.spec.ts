@@ -39,6 +39,15 @@ test('a message is not sent when the chat box would not take the masked text', a
   await expect(page.locator('#editor')).toContainText('010-1234-5678');
 });
 
+test('a number in brackets is not taken for a placeholder', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(SITES[0]!.home);
+  await typeInto(page, '#editor', '[전화: 01012345678] 이 번호로 문자를 보내 주세요.');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => previewText(page)).toContain('보내기 전에 확인');
+  expect(await sent(page)).toEqual([]);
+});
+
 test('a message without personal data goes out at once', async ({ context }) => {
   const page = await context.newPage();
   await page.goto(SITES[1]!.home);

@@ -4,7 +4,8 @@
  */
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type Span } from '@hahoe/core';
+import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type PlaceholderAt, type Span } from '@hahoe/core';
+import { LABELS, labels } from '@hahoe/ko';
 import { LANGUAGE } from '@hahoe/texts';
 import { inParts, languagesFor } from '@hahoe/ui/detectors';
 import { PACK } from '@hahoe/ui/language';
@@ -22,6 +23,13 @@ const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
 const PAGE_SCRIPTS = ['/content-scripts/ai-clipboard.js', '/content-scripts/ai-files.js'] satisfies PublicPath[];
 /** Every kind of request, as a record so that the type check misses none */
 const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, missing: 0, paste: 0, check: 0, restore: 0, standIns: 0, commit: 0, reset: 0, pages: 0, adopt: 0, openPanel: 0 } satisfies Record<keyof Requests, 0>));
+
+const OWN_NAMES = new Set(Object.keys(LABELS).flatMap(labels).map((name) => name.toLowerCase()));
+/**
+ * What Hahoe writes for a value: a name of a kind, in any language, and a number that a chat can come to. '[SSN 123456789]'
+ * and '[phone: 2125550147]' look much the same, and hold the value itself.
+ */
+const isOwn = ({ key }: PlaceholderAt) => /^[^\d]*\d{1,5}$/.test(key) && OWN_NAMES.has(key.replace(/\d+$/, ''));
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -169,7 +177,7 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
       const model = stateOf(found.models, languages);
       if (!found.spans) return { spans: null, model };
       // What was masked before is in the text as placeholders, which are not personal data
-      const held = findPlaceholders(req.text);
+      const held = findPlaceholders(req.text).filter(isOwn);
       const spans = (await store.getMapping()).notOwn(req.text, found.spans).filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
       return { spans, model };
     }
