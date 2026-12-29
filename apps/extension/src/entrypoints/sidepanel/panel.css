@@ -22,7 +22,7 @@ html body {
   font: inherit;
 }
 
-/* As tall as the panel: the open step takes what the others leave, and scrolls inside */
+/* As tall as the panel: the conversation takes what the mapping leaves, and scrolls inside */
 #app {
   display: flex;
   flex-direction: column;
@@ -146,24 +146,12 @@ button.soft:hover:enabled {
   background: var(--wash-deep);
 }
 
-.ai button.soft {
-  background: var(--panel);
-}
-
 button.ghost {
   padding-inline: 12px;
 }
 
 button.ghost:hover:enabled {
   background: var(--wash);
-}
-
-.ai button.ghost:hover:enabled {
-  background: var(--wash-deep);
-}
-
-.mapping button.ghost:hover:enabled {
-  background: var(--wash-deep);
 }
 
 button.danger {
@@ -186,6 +174,15 @@ button.add:hover {
   background: var(--value-hover);
 }
 
+/* The one thing to do with a bubble, under it */
+button.wide {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 8px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+
 button.link {
   padding: 0 2px;
   color: var(--tag-ink);
@@ -194,112 +191,82 @@ button.link {
   text-underline-offset: 2px;
 }
 
-/* Steps: sky for what the AI sees, butter for the mapping between the way out and the way back */
+/* The conversation: blue for the user's own text, as on the page (apps/web/src/style.css) */
 
-.steps {
+.talk {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
   min-height: 0;
-  padding: 0 8px;
+}
+
+.thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 4px 16px 16px;
   overflow-y: auto;
 }
 
-.step {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.step.ai {
-  background: var(--wash);
-  box-shadow: none;
-}
-
-.step.mapping {
-  background: var(--window);
-  box-shadow: none;
-}
-
-/* Short panels and large text scroll the steps rather than squeeze the open one */
-.step[data-open] {
-  flex: 1 0 240px;
-  min-height: 0;
-  height: 0;
-}
-
-.step[data-drop] {
+.message {
   position: relative;
-}
-
-/* A file is held over the step: where it goes, over all that is in it */
-.step[data-drop]::after {
-  content: attr(data-drop);
-  position: absolute;
-  z-index: 6;
-  inset: 4px;
   display: grid;
-  place-items: center;
-  border: 2px dashed var(--primary);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
-  color: var(--tag-ink);
-  font-weight: 650;
-  pointer-events: none;
-}
-
-.step-head {
-  display: flex;
-  align-items: center;
   flex: none;
-  gap: 8px;
-  padding: 6px 8px 6px 0;
+  justify-items: start;
+  min-width: 0;
+  /* Room around a part that is scrolled to */
+  scroll-margin-block: 12px;
 }
 
-/* In a narrow panel the count gives way, not the title */
-.step-head h2 {
-  flex: 1 0 auto;
-  font-size: 15px;
-  font-weight: 650;
+.message.sent {
+  justify-items: end;
 }
 
-/* The whole row but its buttons opens the step */
-.step-title {
+.message-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 0 8px;
   width: 100%;
-  min-height: 32px;
-  padding: 4px 0 4px 14px;
-  border-radius: 10px;
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: -0.02em;
-  text-align: left;
+  min-height: 30px;
+  padding-left: 4px;
 }
 
-.step-title[aria-expanded='true'] {
-  cursor: default;
+.message-head h2 {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
 }
 
-.step-n {
-  width: 1ch;
-  color: var(--tag-ink);
-  font-variant-numeric: tabular-nums;
+.message.sent .message-head {
+  padding: 0 4px 0 0;
 }
 
-.step-title[aria-expanded='false']:hover {
-  color: var(--tag-ink);
+/* The name of a text stands on the side its bubble is on */
+.message.sent .message-head h2 {
+  order: 1;
+  margin: 0 0 0 auto;
+}
+
+.message.sent .message-head .count {
+  order: 2;
+}
+
+.message-head .ghost {
+  padding: 3px 8px;
+  color: var(--muted);
+  font-weight: 550;
+}
+
+.message-head .ghost:hover:enabled {
+  color: var(--ink);
 }
 
 .count {
-  overflow: hidden;
   color: var(--muted);
-  text-overflow: ellipsis;
   font-size: 13px;
   white-space: nowrap;
 }
@@ -309,18 +276,202 @@ button.link {
   font-weight: 600;
 }
 
-.badge {
-  min-width: 24px;
-  padding: 1px 7px;
-  border-radius: 12px;
-  background: var(--value);
-  color: var(--value-ink);
-  font-size: 12px;
-  font-weight: 650;
-  text-align: center;
+/* A long text scrolls in its bubble, so the button under it stays near */
+.bubble {
+  min-width: 0;
+  max-width: 100%;
+  max-height: max(150px, 38vh);
+  padding: 10px 15px;
+  border-radius: 19px 19px 19px 5px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow: auto;
 }
 
-/* The count gives a small jump when a value is kept, also while the mapping is closed */
+.sent .bubble {
+  border-radius: 19px 19px 5px 19px;
+}
+
+.bubble.own {
+  --tag: var(--own-value);
+
+  background: var(--own);
+  box-shadow: none;
+  color: var(--own-ink);
+}
+
+/* Being scanned again. The delay keeps short scans from flickering. */
+.bubble[aria-busy='true'] {
+  opacity: 0.5;
+  transition: opacity 0.15s 0.3s;
+}
+
+/* The box lies over a copy of its text, which gives the bubble its size and marks the values behind the letters */
+.typed {
+  display: grid;
+  cursor: text;
+}
+
+.typed > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  word-break: inherit;
+  overflow-wrap: inherit;
+}
+
+.typed textarea {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+}
+
+.typed:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Empty, it is as wide as there is room, to be easy to hit */
+.typed:has(:placeholder-shown) {
+  width: 100%;
+}
+
+.behind {
+  visibility: hidden;
+}
+
+/* No padding and no other weight: as wide as its letters in the box */
+.behind b {
+  visibility: visible;
+  color: transparent;
+  font-weight: inherit;
+  border-radius: 5px;
+  background: var(--tag);
+  box-shadow: 0 0 0 2px var(--tag);
+}
+
+/* On the blue of the user's own bubble a line around it says more than a step of white */
+.own .twin[data-twin] {
+  background: rgb(255 255 255 / 0.24);
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.24),
+    0 0 0 3.5px rgb(255 255 255 / 0.75);
+}
+
+.own textarea::placeholder {
+  color: inherit;
+}
+
+.own textarea::selection {
+  background: var(--value-hover);
+  color: #1b1e2b;
+}
+
+textarea::placeholder,
+input::placeholder,
+.placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* An example to try, or what starting over cleared, in the empty conversation */
+.offer {
+  flex: none;
+  align-self: center;
+}
+
+/* A file is held over the answer: where it goes, over all that is in it */
+.message[data-drop]::after {
+  content: attr(data-drop);
+  position: absolute;
+  z-index: 6;
+  inset: -4px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--primary);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  font-weight: 650;
+  pointer-events: none;
+}
+
+/* The mapping stays under the conversation, folded to a line or open up to a half of the panel */
+
+.mapping {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 44px;
+  max-height: 50vh;
+  margin: 0 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.mapping-head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 5px 6px 5px 0;
+}
+
+.mapping-head h2 {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The whole row but its button folds the mapping */
+.fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 0 4px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+}
+
+/* Which way it goes */
+.fold::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 0 1px;
+  border: solid var(--muted);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+
+.fold[aria-expanded='true']::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.badge {
+  color: var(--muted);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The count gives a small jump when a value is kept, also while the mapping is folded */
 .badge.more {
   animation: more 0.5s var(--spring);
 }
@@ -331,70 +482,23 @@ button.link {
   }
 }
 
-.badge:last-child {
-  margin-right: 8px;
+.mapping-body {
+  display: grid;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 14px 12px;
+  overflow-y: auto;
+}
+
+/* The cross is in line with the gear above it */
+.settings-head .icon-button {
+  margin-right: -8px;
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-}
-
-.step-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 0;
-  padding: 0 8px 8px;
-  /* In a low window what does not fit scrolls here, under the title and its copy button */
-  overflow-y: auto;
-  outline: none;
-}
-
-/* The box a text is written in, and the view that shows it masked or restored */
-
-textarea,
-.view {
-  flex: 1;
-  min-height: 96px;
-  width: 100%;
-  margin: 0;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 10px;
-  overflow: auto;
-  background: var(--wash);
-  color: inherit;
-  font: inherit;
-  line-height: 1.8;
-  resize: none;
-}
-
-.ai textarea,
-.ai .view {
-  background: var(--panel);
-}
-
-textarea:focus-visible {
-  outline-offset: -2px;
-}
-
-.view {
-  white-space: pre-wrap;
-}
-
-textarea::placeholder,
-input::placeholder,
-.placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
-/* Being scanned again. The delay keeps short scans from flickering. */
-.view[aria-busy='true'] {
-  opacity: 0.5;
-  transition: opacity 0.15s 0.3s;
 }
 
 input[type='text'],
@@ -418,47 +522,58 @@ select {
   font: inherit;
 }
 
-.setting select {
-  justify-self: start;
-  max-width: 100%;
-  font-size: 13px;
-}
-
-.setting .hint:empty {
-  display: none;
-}
-
 /* A value, and the placeholder it leaves behind. Either moves to the next line whole rather than
    breaking at a hyphen; one longer than the line still wraps inside. */
 
-mark {
+mark,
+.value,
+.tile-value,
+.tile small {
   display: inline-block;
   max-width: 100%;
-  border-radius: 5px;
+  padding: 0 0.26em;
+  border-radius: 0.34em;
+  font-size: inherit;
+  font-weight: 650;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+mark {
   background: none;
   color: inherit;
-  line-height: 1.5;
   cursor: pointer;
 }
 
-mark.on {
-  color: var(--tag-ink);
-  font-weight: 650;
+.value,
+.tile-value {
+  background: var(--value);
+  color: var(--value-ink);
 }
 
-mark.on i {
+mark.on,
+.tile small {
+  background: var(--tag);
+  color: var(--tag-ink);
+}
+
+mark.on:hover {
+  background: var(--tag-hover);
+}
+
+mark i,
+.tile small i {
   display: inline-block;
-  color: var(--bracket);
-  font-weight: 750;
 }
 
 mark.off {
+  padding: 0;
   border-radius: 0;
   font-weight: 500;
   box-shadow: inset 0 -2px 0 var(--bracket);
 }
 
-mark:hover {
+mark.off:hover {
   background: var(--wash);
 }
 
@@ -485,17 +600,6 @@ mark.on i:last-child {
   }
 }
 
-.value {
-  display: inline-block;
-  max-width: 100%;
-  padding: 0 5px;
-  border-radius: 6px;
-  background: var(--value);
-  color: var(--value-ink);
-  font-weight: 650;
-  line-height: 1.5;
-}
-
 /* A particle that had to change after its value */
 .view u {
   display: inline-block;
@@ -519,7 +623,8 @@ mark.on i:last-child {
     border: 1px dashed GrayText;
   }
 
-  .step {
+  .bubble,
+  .mapping {
     border: 1px solid CanvasText;
   }
 }
@@ -534,9 +639,17 @@ mark.on i:last-child {
   line-height: 1.5;
 }
 
-.step-body > .hint,
-.step-body > .note {
-  padding: 0 6px;
+/* What is said about a bubble stands under it */
+.message > :is(.hint, .note, .choices) {
+  padding: 6px 4px 0;
+}
+
+.message > :is(.hint, .note) {
+  justify-self: stretch;
+}
+
+.message > .hint + .note {
+  padding-top: 0;
 }
 
 .note:empty {
@@ -544,7 +657,7 @@ mark.on i:last-child {
 }
 
 .note[data-warn='true'],
-.setting .hint[data-warn='true'] {
+.line .hint[data-warn='true'] {
   color: var(--ink);
   font-weight: 600;
 }
@@ -567,58 +680,41 @@ mark.on i:last-child {
   visibility: visible;
 }
 
-.step-foot {
-  display: flex;
-  align-items: center;
-  flex: none;
-  gap: 8px;
-  min-height: 34px;
-}
-
-.step-foot .choices {
-  padding-left: 6px;
-}
-
-.step-foot > .primary,
-.step-foot .next {
-  flex: none;
-  margin-left: auto;
-}
-
-/* Mapping: the values that stayed here, each with the placeholder the AI sees */
-
-.mapping .step-body {
-  gap: 10px;
-}
-
-.mapping .hint,
-.mapping .note {
-  color: var(--muted);
-}
-
 .shelf {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 4px;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
 .tile {
-  max-width: 100%;
-  padding: 5px 10px;
-  border-radius: 9px;
-  background: var(--value);
-  color: var(--value-ink);
-  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+}
+
+.tile + .tile {
+  border-top: 1px solid var(--line);
+}
+
+.tile:is(:hover, .twin) .tile-value {
+  background: var(--value-hover);
+}
+
+.tile:is(:hover, .twin) small {
+  background: var(--tag-hover);
+}
+
+.tile-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tile small {
-  margin-left: 2px;
-  color: var(--value-ink);
-  font-size: 12px;
-  font-weight: 550;
-  white-space: nowrap;
+  flex: none;
 }
 
 .confirm {
@@ -626,7 +722,12 @@ mark.on i:last-child {
   gap: 10px;
   padding: 12px;
   border-radius: 10px;
-  background: var(--panel);
+  background: var(--wash);
+}
+
+.mapping > .confirm {
+  flex: none;
+  margin: 0 8px 8px;
 }
 
 /* The next thing to do is last, at the right, as everywhere else */
@@ -777,133 +878,19 @@ mark.on i:last-child {
   visibility: hidden;
 }
 
-/* Settings: they take the place of the steps, behind the gear button (and on the options page) */
+/* Settings: they take the place of the conversation, behind the gear button (and on the options page) */
 
-/* On-off switches: still checkboxes to assistive tech and tests, drawn as switches */
-.switch {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 1.45;
-  cursor: pointer;
-}
-
-.switch input {
-  appearance: none;
-  position: relative;
-  flex: none;
-  width: 30px;
-  height: 18px;
-  margin: 0;
-  border-radius: 9px;
-  background: var(--switch-off);
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.switch input::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(42 49 88 / 0.3);
-  transition: transform 0.4s var(--spring);
-}
-
-.switch input:checked {
-  background: var(--switch-on);
-}
-
-.switch input:checked::before {
-  transform: translateX(12px);
-}
-
-/* With forced colors the fills are gone, and a switch is all fill: the browser's own tick box stands in for it */
+/* Forced colours leave no fills, and a switch is all fill: the browser's own tick box stands in for it */
 @media (forced-colors: active) {
-  .switch input {
+  input[type='checkbox'][role='switch'] {
     appearance: auto;
     width: 18px;
+    height: 18px;
   }
 
-  .switch input::before {
+  input[role='switch']::before {
     content: none;
   }
-}
-
-/* Boxes in columns, so the names line up and a missing tick stands out. The narrowest column still fits
-   the longest name (카드유효기간), three to a row in the narrowest panel. */
-.types {
-  display: grid;
-  gap: 12px;
-  margin: 12px 0;
-  font-size: 13px;
-}
-
-.type-group {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-/* Floated, a legend lays out like a heading and takes a margin */
-.type-group legend {
-  float: left;
-  width: 100%;
-  margin-bottom: 4px;
-  padding: 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.type-grid {
-  clear: both;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
-  gap: 0 8px;
-}
-
-.type-grid label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 26px;
-  cursor: pointer;
-}
-
-.type-grid input {
-  flex: none;
-  margin: 0;
-}
-
-.type-hints {
-  padding: 0;
-  list-style: none;
-}
-
-/* Choices that are sentences, one to a row */
-.type-grid.wide {
-  grid-template-columns: 1fr;
-}
-
-.type-grid label:has(input:disabled) {
-  color: var(--muted);
-  cursor: default;
-}
-
-.type-group .hint {
-  margin: 4px 0 0;
-}
-
-/* Lined up with the boxes above it; the padding is the ghost button's own */
-.types-default {
-  margin: -4px 0 12px -12px;
 }
 
 input[type='checkbox'] {
@@ -911,29 +898,22 @@ input[type='checkbox'] {
 }
 
 /* An empty box in the page's own colours: the browser's is a warm grey that looks brown on the dark side.
-   The switches are drawn on their own. */
-:where(input[type='checkbox']:not(.switch *)) {
+   */
+:where(input[type='checkbox']) {
   width: 14px;
   height: 14px;
 }
 
-:where(input[type='checkbox']:not(:checked, .switch *)) {
+:where(input[type='checkbox']:not(:checked)) {
   appearance: none;
   border: 1.5px solid var(--field);
   border-radius: 3px;
   background: var(--panel);
 }
 
-:where(input[type='checkbox']:not(:checked):disabled:not(.switch *)) {
+:where(input[type='checkbox']:not(:checked):disabled) {
   border-color: var(--line);
 }
-
-.field {
-  display: grid;
-  gap: 4px;
-  font-size: 13px;
-}
-
 
 /* What the extension promises: each opens on its own line, then says how it holds */
 footer {
@@ -976,93 +956,75 @@ footer strong {
 .settings-head {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: -8px;
-  padding-bottom: 8px;
+  justify-content: space-between;
 }
 
 .settings-head h2 {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 680;
 }
 
-/* Each setting stands apart by a line, as the panes of the tabs do by their surface */
-.setting {
-  display: grid;
-  gap: 8px;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
+/* The view scrolls as one, up to its edges */
+.settings-view .parts {
+  display: block;
+  margin: 0 -12px;
+  overflow: visible;
 }
 
-.setting-title {
-  font-size: 13px;
-  font-weight: 600;
+.settings-view .parts > nav {
+  padding: 4px 0;
+  overflow: visible;
 }
 
-.setting .hint {
-  margin-top: 0;
+.settings-view .parts > section {
+  padding: 0 12px;
+  overflow: visible;
 }
 
-.site-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 13px;
-}
-
-.site,
-.check {
+.part-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 26px;
-  cursor: pointer;
+  min-height: 44px;
 }
 
-.site input,
-.check input {
-  margin: 0;
+.part-head .icon-button {
+  margin-left: -10px;
 }
 
-.check {
-  font-size: 13px;
+.part-head :is(h2, h3) {
+  font-size: 16px;
+  font-weight: 680;
 }
 
-/* A switch's note, lined up with its words rather than with the switch */
-.setting .switch-hint {
-  margin: -4px 0 4px 38px;
-  font-size: 12px;
-}
-
-.switch input:disabled,
-.switch input:disabled + span {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.setting-actions {
+.line .check {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-left: -12px;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.setting .types {
-  margin: 0;
+.line > :is(.actions, .confirm) {
+  grid-column: 1 / -1;
 }
 
-.setting .types-default,
-.setting-action {
+.line > .reset {
   justify-self: start;
-  margin: -4px 0 0 -12px;
 }
 
-.setting-reset {
-  gap: 4px;
+/* Lined up with what it changes; the padding is the button's own */
+.back-to-default {
+  margin: 12px 0 0 -12px;
+}
+
+.language-row .hint:empty {
+  display: none;
 }
 
 /* The narrowest panel at 200% zoom: the Latin half of the name makes room for the buttons,
-   and what does not fit next to a step's title goes below it */
+   and what does not fit next to a title goes below it */
 @media (max-width: 239px) {
   .top {
     padding: 10px 8px 8px 14px;
@@ -1072,16 +1034,25 @@ footer strong {
     display: none;
   }
 
-  .step-head {
+  .thread {
+    padding-inline: 10px;
+  }
+
+  .mapping {
+    margin-inline: 6px;
+  }
+
+  .mapping-head {
     flex-wrap: wrap;
   }
 
-  /* In line with the title above it */
-  .step-head .count {
-    padding-left: 14px;
+  .mapping-head .ghost {
+    margin-left: auto;
   }
 
-  .step-head > :last-child:not(h2) {
-    margin-left: auto;
+  /* A button or a list goes under the name it belongs to */
+  .line > :is(.ghost, select) {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }

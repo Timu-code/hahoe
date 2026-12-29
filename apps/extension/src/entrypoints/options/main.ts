@@ -16,6 +16,6 @@ fillFrom();
 reopenInLanguage();
 void languageReady.then(() => {
   if (OFFERED) translatePage(OPTIONS_IN_ENGLISH);
-  mount(Settings, { target: document.getElementById('settings')!, props: { level: 2 } });
+  mount(Settings, { target: document.getElementById('settings')!, props: { level: 2, slim: false, part: 'sites' } });
   mount(ThemeButton, { target: document.getElementById('theme')! });
 });

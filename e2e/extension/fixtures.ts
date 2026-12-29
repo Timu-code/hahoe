@@ -103,14 +103,28 @@ export async function welcomePage(context: BrowserContext): Promise<Page> {
 /** The text of the side panel's step with this heading id: a box to write in, or the view of the result */
 export const box = (page: Page, heading: string) => page.locator(`section[aria-labelledby="${heading}"] :is(textarea, .view)`);
 
-/** Open one of the side panel's steps. The others close. */
-export const openStep = (page: Page, name: '원문' | '가린 글' | '대응표' | 'AI 답변' | '되돌린 답변') =>
-  page.getByRole('heading', { name: new RegExp(`${name}$`) }).getByRole('button').click();
+/** Unfold the mapping under the conversation, unless it is open */
+export async function openMapping(page: Page) {
+  const fold = page.getByRole('heading', { name: /^대응표/ }).getByRole('button');
+  if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click();
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+}
 
-/** Open the settings behind the side panel's gear button */
-export async function openSettings(page: Page) {
+/** Open the settings behind the side panel's gear button, at one of their parts */
+export async function openSettings(page: Page, part?: SettingsPart) {
   await page.getByRole('button', { name: '설정', exact: true }).click();
   await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeFocused();
+  if (part) await openPart(page, part);
+}
+
+type SettingsPart = '켜 둘 사이트' | 'AI 사이트에서' | '찾기' | '가릴 종류' | '바꾸는 방식' | '화면' | '단축키와 설정 파일';
+
+/** Open a part of the settings, from their list or from another part */
+export async function openPart(page: Page, part: SettingsPart) {
+  const back = page.locator('.parts').getByRole('button', { name: '돌아가기' });
+  if (await back.isVisible()) await back.click();
+  await page.getByRole('navigation', { name: '설정' }).getByRole('button', { name: new RegExp(`^${part}`) }).click();
+  await expect(page.getByRole('heading', { name: part, exact: true })).toBeVisible();
 }
 
 /** The side panel page, opened in a tab: the toolbar button cannot be clicked from a test */

@@ -7,13 +7,13 @@
   import { browser } from 'wxt/browser';
   import { MaskSession, type Span } from '@hahoe/core';
   import { DEFAULT_TYPES } from '@hahoe/ko';
-  import { LANGUAGE, PANEL, SHARED } from '@hahoe/texts';
+  import { LANGUAGE, PANEL, SHARED, SITE } from '@hahoe/texts';
   import { inParts, languagesFor } from '@hahoe/ui/detectors';
   import { restoreAiFile, saveFile } from '@hahoe/ui/files';
   import { KINDS, PACK } from '@hahoe/ui/language';
   import { keyOf, linkTwins, spanTitle, stepMark } from '@hahoe/ui/marks';
   import { MODELS_OFF, stateOf, type ModelStates } from '@hahoe/ui/models';
-  import { BRING_BACK_MS, cheer, drop, glide } from '@hahoe/ui/motion';
+  import { BRING_BACK_MS, calm, cheer, drop } from '@hahoe/ui/motion';
   import Settings from '../../components/Settings.svelte';
   import ThemeButton from '../../components/ThemeButton.svelte';
   import { ask, type ModelStatus } from '../../lib/messages';
@@ -27,6 +27,7 @@
     modelStatus,
     restoreAnswer,
     segments,
+    typedRuns,
     withWord,
   } from '../../lib/panel';
   import { SITES } from '../../lib/sites';
@@ -36,38 +37,28 @@
 
   const SHOWN_TYPES = KINDS.groups.flatMap(([, types]) => types);
   /**
-   * The four steps of a round trip, with the mapping between going out and coming back. The panel is narrow,
-   * so only the one at hand is open, and it takes the height the others leave: a long text scrolls inside
-   * it, and the copy buttons, which sit beside the step titles, stay in view.
+   * One conversation, from top to bottom: the user's text, how it goes to the AI, the answer, and the answer with the
+   * original values. A part comes in once there is something in it. The mapping stays under them, folded to a line
+   * while the conversation needs the room.
    */
-  type Step = 'source' | 'masked' | 'mapping' | 'answer' | 'restored';
-  let step = $state<Step>('source');
-
-  /** The steps slide to their new places when another one opens */
   let main = $state<HTMLElement>();
-  let settle = () => {};
-  $effect.pre(() => {
-    void step;
-    settle = main ? glide(main.children) : () => {};
-  });
-  $effect(() => {
-    void step;
-    settle();
-  });
+  let sourceBox = $state<HTMLTextAreaElement>();
+  let answerBox = $state<HTMLTextAreaElement>();
 
-  /** Open a step and go to it, for a button or a paste whose own place is now closed */
-  async function go(to: Step) {
-    step = to;
+  /** Scroll to a part, with the button under it: after a paste or a copy, and when it has something to say */
+  async function show(part: 'masked' | 'answer' | 'restored') {
     await tick();
-    document.getElementById(`step-${to}`)?.focus();
+    document.getElementById(`part-${part}`)?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   }
 
-  /** Whether a paste replaces all there is, so the next step can open by itself */
+  /** Whether a paste replaces all there is, so what comes of it can be scrolled to */
   let pastingAll = false;
   function onBeforeInput(e: InputEvent & { currentTarget: HTMLTextAreaElement }) {
     const box = e.currentTarget;
     pastingAll = e.inputType === 'insertFromPaste' && box.selectionStart === 0 && box.selectionEnd === box.value.length;
   }
+  /** The text was pasted in, so the masked one is shown once it is there */
+  let follow = false;
   /** This panel's scans replace each other, but never another panel's or a paste's */
   const channel = crypto.randomUUID();
 
@@ -105,6 +96,8 @@
   const current = $derived(source === scanned);
   const segs = $derived(current ? segments(scanned, spans, draft.spans) : []);
   const restored = $derived(restoreAnswer(answer, committed, draft.session));
+  /** The user's text, with the values that are masked marked in it */
+  const typed = $derived(typedRuns(source, scanned, spans, draft.spans));
   const note = $derived(maskedNote(scanning, modelState, failed, !source.trim()));
 
   let maskedView = $state<HTMLElement>();
@@ -148,6 +141,8 @@
       failed = true;
     }
     scanning = false;
+    if (follow) void show('masked');
+    follow = false;
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -201,7 +196,7 @@
   function notStored(err: unknown) {
     console.error(err);
     conflict = PANEL.notStored;
-    step = 'masked'; // where the note is
+    void show('masked'); // where the note is
     announce(conflict);
   }
 
@@ -214,6 +209,8 @@
     }
     conflict = '';
     sent = await copy(masked, 'masked');
+    // The answer is what comes next
+    if (sent) void show('answer');
   }
 
   /** Copied by hand: the text is already on the clipboard, so only say if it no longer matches */
@@ -227,10 +224,7 @@
     }
   }
 
-  /** Closed, the step with the masked text still says that its note has a warning */
-  const toCheck = $derived(step !== 'masked' && (note.warn || !!conflict));
-
-  /** The step whose text the browser would not copy: what was copied before is still on the clipboard */
+  /** The part whose text the browser would not copy: what was copied before is still on the clipboard */
   let notCopied = $state('');
   const COPY_FAILED = SHARED.copyFailed;
 
@@ -249,7 +243,7 @@
       if (!ok) {
         notCopied = which;
         copied = '';
-        step = which; // where the note is
+        void show(which); // where the note is
         announce(COPY_FAILED);
         return false;
       }
@@ -267,7 +261,7 @@
     const r = await restoreAiFile(file, committed.size > 0 ? committed : draft.session);
     if (r.file) saveFile(r.file);
     fileNote = { note: r.note, warn: r.warn };
-    step = 'answer';
+    void show('answer');
     announce(r.note);
   }
 
@@ -318,9 +312,12 @@
       console.error(err);
       back = false;
     }
-    if (!back) lockNote = PANEL.notBroughtBack;
+    if (!back) {
+      lockNote = PANEL.notBroughtBack;
+      mapChoice = true; // where the note is
+    }
     announce(back ? SHARED.broughtBack : PANEL.notBroughtBack);
-    await go(back && was.source ? 'masked' : 'mapping');
+    if (back && was.source) await show('masked');
   }
 
   /** Starts over, as on the web page: the text, the mapping and the answer all go */
@@ -346,7 +343,9 @@
     fall();
     gone = was;
     announce(SHARED.cleared);
-    await go('source');
+    mapChoice = null;
+    await tick();
+    sourceBox?.focus();
   }
 
   /** The question took focus, so it goes back to the button that asked it */
@@ -355,6 +354,10 @@
     await tick();
     resetButton?.focus();
   }
+
+  /** Whether the user opened or folded the mapping. Until then it is open while there is no text in the panel. */
+  let mapChoice = $state<boolean | null>(null);
+  const mapOpen = $derived(mapChoice ?? !(source.trim() || answer.trim()));
 
   /** The mapping saved to a file locked with a password, and taken back (#60) */
   let locking: lockFile.LockAsk | null = $state.raw(null);
@@ -417,21 +420,22 @@
     }
   }
 
-  /** What the settings mask, said under the source text, so a changed setting is not out of sight */
+  /** What the settings mask, said under the user's text, so a changed setting is not out of sight */
   const typesOn = $derived(SHOWN_TYPES.filter((t) => enabled.has(t)).length);
   const wordCount = $derived(dictionary.split(/[,，\n]/).filter((w) => w.trim()).length);
 
-  /** The settings take the place of the steps; the gear button opens and closes them */
+  /** The settings take the place of the conversation; the gear button opens and closes them */
   let settingsOpen = $state(false);
   let gearButton = $state<HTMLButtonElement>();
 
-  /** Open the settings at one section (by its id), or at their heading */
-  async function openSettings(at = 'h-settings') {
+  /** The part of the settings that is open (Settings.svelte), null for the list of them */
+  let settingsPart = $state<string | null>(null);
+
+  async function openSettings(at: string | null = null) {
+    settingsPart = at;
     settingsOpen = true;
     await tick();
-    const target = document.getElementById(at);
-    target?.scrollIntoView({ block: 'start' });
-    target?.focus();
+    document.getElementById(at ? `settings-${at}` : 'h-settings')?.focus();
   }
 
   async function closeSettings() {
@@ -508,13 +512,11 @@
   });
 </script>
 
-{#snippet title(id: Step, name: string, n?: number)}
-  <h2 id={`h-${id}`}>
-    <button type="button" class="step-title" aria-expanded={step === id} aria-controls={`step-${id}`} onclick={() => (step = id)}
-      >{#if n}<span class="step-n">{n}</span>{/if}{name}</button
-    >
-  </h2>
-{/snippet}
+<!-- A placeholder with its brackets apart, which move with it. A made-up value has none. -->
+{#snippet written(tag: string)}{#if tag.startsWith('[')}<i>{tag.slice(0, 1)}</i>{tag.slice(1, -1)}<i>{tag.slice(-1)}</i>{:else}{tag}{/if}{/snippet}
+
+<!-- A text with its values marked, which lies behind the box it is typed in and gives the bubble its size. On one line: it keeps white space. -->
+{#snippet behind(runs: { text: string; twin?: string }[], empty: string)}<div class="behind" aria-hidden="true">{#each runs as run, i (i)}{#if run.twin === undefined}{run.text}{:else}<b data-twin={run.twin}>{run.text}</b>{/if}{:else}{empty}{/each}{'\u200b'}</div>{/snippet}
 
 <header class="top">
   <h1 class="wordmark"><span class="bracket" aria-hidden="true">[</span><span lang="ko">하회</span><span class="bracket" aria-hidden="true">]</span> <span class="latin">Hahoe</span></h1>
@@ -554,15 +556,13 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <section id="settings" class="settings-view" aria-labelledby="h-settings" onkeydown={(e) => e.key === 'Escape' && closeSettings()}>
     <div class="settings-head">
-      <button type="button" class="icon-button" aria-label={SHARED.back} title={SHARED.back} onclick={closeSettings}
-        ><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"
-          ><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg
-        ></button
-      >
       <h2 id="h-settings" tabindex="-1">{SHARED.settings}</h2>
+      <button type="button" class="icon-button" aria-label={SITE.close} title={SITE.close} onclick={closeSettings}
+        ><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button
+      >
     </div>
-    <Settings level={3} />
-    <footer>
+    <Settings bind:part={settingsPart} />
+    <footer hidden={settingsPart !== null}>
       <p>
         <strong>{PANEL.nothingSent}</strong>
         {PANEL.nothingSentWhy}
@@ -588,121 +588,209 @@
   </section>
 {/if}
 
-<main class="steps" hidden={settingsOpen} bind:this={main}>
-  <section class="step" data-open={step === 'source' || undefined} aria-labelledby="h-source">
-    <div class="step-head">
-      {@render title('source', PANEL.source, 1)}
-      {#if step === 'source'}
-        <div class="actions">
-          {#if gone}
-            <button type="button" class="ghost undo" onclick={() => void bringBack()}>{SHARED.bringBack}</button>
-          {:else}
-            <button type="button" class="ghost" onclick={() => setSource(PANEL.example)}>{SHARED.example}</button>
-            <button type="button" class="ghost" disabled={!source} onclick={() => setSource('')}>{PANEL.clear}</button>
-          {/if}
-        </div>
-      {/if}
-    </div>
-    <div class="step-body" id="step-source" tabindex="-1" hidden={step !== 'source'}>
+<main class="talk" hidden={settingsOpen} bind:this={main}>
+  <div class="thread">
+    <section class="message sent" aria-labelledby="h-source">
+      <div class="message-head">
+        <h2 id="h-source">{PANEL.source}</h2>
+        {#if source}<button type="button" class="ghost" onclick={() => (setSource(''), sourceBox?.focus())}>{PANEL.clear}</button>{/if}
+      </div>
       <!-- Every box with personal data has autocomplete="off", so the browser keeps no copy of the text -->
-      <textarea
-        autocomplete="off"
-        bind:value={source}
-        onbeforeinput={onBeforeInput}
-        oninput={() => {
-          onEdit();
-          if (pastingAll) void go('masked');
-          pastingAll = false;
-        }}
-        aria-labelledby="h-source"
-        spellcheck="false"
-        placeholder={PANEL.pasteSource}
-      ></textarea>
-      <div class="step-foot">
-        <p class="choices">
-          {wordCount ? PANEL.typesAndWords(typesOn, wordCount) : PANEL.types(typesOn)}
-          <button type="button" class="link" onclick={() => openSettings('settings-types')}>{PANEL.change}</button>
-        </p>
-        <button type="button" class="primary" disabled={!source.trim()} onclick={() => void go('masked')}>{PANEL.mask}</button>
+      <div class="bubble own typed">
+        {@render behind(typed, PANEL.pasteSource)}
+        <textarea
+          rows="1"
+          autocomplete="off"
+          bind:value={source}
+          bind:this={sourceBox}
+          onbeforeinput={onBeforeInput}
+          oninput={() => {
+            onEdit();
+            follow = pastingAll;
+            pastingAll = false;
+          }}
+          aria-labelledby="h-source"
+          spellcheck="false"
+          placeholder={PANEL.pasteSource}
+        ></textarea>
       </div>
-    </div>
-  </section>
+      <p class="choices">
+        {wordCount ? PANEL.typesAndWords(typesOn, wordCount) : PANEL.types(typesOn)}
+        <button type="button" class="link" onclick={() => openSettings('types')}>{PANEL.change}</button>
+      </p>
+    </section>
 
-  <section class="step ai" data-open={step === 'masked' || undefined} aria-labelledby="h-masked">
-    <div class="step-head">
-      {@render title('masked', PANEL.masked, 2)}
-      <!-- Closed, the step still says that its note has a warning -->
-      <span class="count" id="count-masked" aria-live="polite" data-warn={toCheck || undefined}
-        >{toCheck ? PANEL.toCheck : segs.length && spans.length ? SHARED.maskedOf(spans.length, draft.spans.length) : ''}</span
-      >
-      <button
-        type="button"
-        class={[step === 'masked' && !sent ? 'primary' : 'soft', { copied: copied === 'masked' }]}
-        aria-describedby="h-masked count-masked"
-        disabled={scanning || failed || !draft.masked}
-        onclick={() => void copyMasked()}>{copied === 'masked' ? SHARED.copied : SHARED.copy}</button
-      >
-    </div>
-    <div class="step-body" id="step-masked" tabindex="-1" hidden={step !== 'masked'}>
-      <!-- One line on purpose: the view keeps white space, so template indentation would show -->
-      <div class="view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={() => void onManualCopy()}>{#if segs.length === 0}<span class="placeholder">{source.trim() ? (failed ? '' : PANEL.finding) : PANEL.maskedEmpty}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
-            class={seg.on ? 'on' : 'off'}
-            data-twin={scanned.slice(s.start, s.end)}
-            role="button"
-            tabindex={seg.span === roving ? 0 : -1}
-            aria-pressed={seg.on}
-            title={spanTitle(seg.value!, seg.label!, s.source, s.score, seg.on!)}
-            onclick={() => toggle(seg.span!)}
-            onfocus={() => (rove = seg.span!)}
-            onkeydown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                toggle(seg.span!);
-                return;
-              }
-              const next = stepMark(e.currentTarget.parentElement!, e.currentTarget, e.key);
-              if (next) {
-                e.preventDefault();
-                next.focus();
-              }
-            }}>{#if seg.on && seg.text.startsWith('[')}<i>{seg.text.slice(0, 1)}</i>{seg.text.slice(1, -1)}<i>{seg.text.slice(-1)}</i>{:else}{seg.text}{/if}</mark
-          >{/if}{/each}</div>
-      <p class="note" data-warn={note.warn || !!conflict || notCopied === 'masked'}>{notCopied === 'masked' ? `${COPY_FAILED} ` : ''}{conflict ? conflict : notCopied === 'masked' && !note.warn ? '' : note.text}</p>
-      {#if spans.length}
-        <p class="hint" id="preview-hint"><span class="hint-pointer">{PANEL.clickHint}</span><span class="hint-keys">{PANEL.keysHint}</span></p>
-      {/if}
-      <div class="step-foot">
+    {#if gone}
+      <button type="button" class="soft offer undo" onclick={() => void bringBack()}>{SHARED.bringBack}</button>
+    {:else if !source && !answer}
+      <button type="button" class="soft offer" onclick={() => ((follow = true), setSource(PANEL.example))}>{PANEL.tryExample}</button>
+    {/if}
+
+    {#if source.trim()}
+      <section class="message sent" id="part-masked" aria-labelledby="h-masked">
+        <div class="message-head">
+          <h2 id="h-masked">{PANEL.masked}</h2>
+          <span class="count" id="count-masked" aria-live="polite">{segs.length && spans.length ? SHARED.maskedOf(spans.length, draft.spans.length) : ''}</span>
+        </div>
+        <!-- One line on purpose: the bubble keeps white space, so template indentation would show -->
+        <div class="bubble view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={() => void onManualCopy()}>{#if segs.length === 0}<span class="placeholder">{failed ? '' : PANEL.finding}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
+              class={seg.on ? 'on' : 'off'}
+              data-twin={scanned.slice(s.start, s.end)}
+              role="button"
+              tabindex={seg.span === roving ? 0 : -1}
+              aria-pressed={seg.on}
+              title={spanTitle(seg.value!, seg.label!, s.source, s.score, seg.on!)}
+              onclick={() => toggle(seg.span!)}
+              onfocus={() => (rove = seg.span!)}
+              onkeydown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  toggle(seg.span!);
+                  return;
+                }
+                const next = stepMark(e.currentTarget.parentElement!, e.currentTarget, e.key);
+                if (next) {
+                  e.preventDefault();
+                  next.focus();
+                }
+              }}>{#if seg.on}{@render written(seg.text)}{:else}{seg.text}{/if}</mark
+            >{/if}{/each}</div>
+        {#if spans.length}
+          <p class="hint" id="preview-hint"><span class="hint-pointer">{PANEL.clickHint}</span><span class="hint-keys">{PANEL.keysHint}</span></p>
+        {/if}
+        <p class="note" data-warn={note.warn || !!conflict || notCopied === 'masked'}>{notCopied === 'masked' ? `${COPY_FAILED} ` : ''}{conflict ? conflict : notCopied === 'masked' && !note.warn ? '' : note.text}</p>
         <!-- Pressing the button must not clear the selection before the click -->
-        {#if picked}<button type="button" class="add" onpointerdown={(e) => e.preventDefault()} onclick={() => void addWord()}>{SHARED.alwaysMask(picked)}</button>{/if}
-        <button type="button" class={sent ? 'primary next' : 'ghost next'} onclick={() => void go('answer')}>{PANEL.toAnswer}</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="step mapping" data-open={step === 'mapping' || undefined} aria-labelledby="h-mapping">
-    <div class="step-head">
-      {@render title('mapping', SHARED.mapping)}
-      {#if committed.size > 0}{#key committed.size}<span class="badge" class:more={grew}>{committed.size}<span class="sr-only">{PANEL.countUnit}</span></span>{/key}{/if}
-      {#if step === 'mapping'}
+        {#if picked}<button type="button" class="add wide" onpointerdown={(e) => e.preventDefault()} onclick={() => void addWord()}>{SHARED.alwaysMask(picked)}</button>{/if}
         <button
           type="button"
-          class="ghost"
-          bind:this={resetButton}
-          onclick={() => (confirmingReset = true)}
-          disabled={confirmingReset || !(committed.size > 0 || source || answer || fileNote)}>{PANEL.startOver}</button
+          class={['wide', sent || answer ? 'soft' : 'primary', { copied: copied === 'masked' }]}
+          aria-describedby="h-masked count-masked"
+          disabled={scanning || failed || !draft.masked}
+          onclick={() => void copyMasked()}>{copied === 'masked' ? SHARED.copied : SHARED.copy}</button
         >
+      </section>
+    {/if}
+
+    <!-- A file dropped on the answer is restored like one picked with the button -->
+    <section
+      class="message"
+      id="part-answer"
+      data-drop={dropping ? SHARED.dropHere : undefined}
+      aria-labelledby="h-answer"
+      ondragover={(e) => {
+        if (!e.dataTransfer?.types.includes('Files')) return;
+        e.preventDefault();
+        dropping = true;
+      }}
+      ondragleave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) dropping = false;
+      }}
+      ondrop={(e) => {
+        dropping = false;
+        const file = e.dataTransfer?.files[0];
+        if (!file) return;
+        e.preventDefault();
+        void restoreFile(file);
+      }}
+    >
+      <div class="message-head">
+        <h2 id="h-answer">{SHARED.aiAnswer}</h2>
+        {#if answer}
+          <button
+            type="button"
+            class="ghost"
+            onclick={() => {
+              answer = '';
+              fileNote = null;
+              notCopied = '';
+              answerBox?.focus();
+            }}>{PANEL.newAnswer}</button
+          >
+        {/if}
+        <button type="button" class="ghost" title={PANEL.restoreFileTip} onclick={() => restoreInput?.click()}>{PANEL.restoreFile}</button>
+        <input
+          type="file"
+          hidden
+          bind:this={restoreInput}
+          onchange={(e) => {
+            const file = e.currentTarget.files?.[0];
+            // So the same file can be restored again
+            e.currentTarget.value = '';
+            if (file) void restoreFile(file);
+          }}
+        />
+      </div>
+      <div class="bubble typed">
+        {@render behind(restored.typed, PANEL.pasteAnswer)}
+        <textarea
+          rows="1"
+          bind:value={answer}
+          bind:this={answerBox}
+          autocomplete="off"
+          aria-labelledby="h-answer"
+          spellcheck="false"
+          placeholder={PANEL.pasteAnswer}
+          onbeforeinput={onBeforeInput}
+          oninput={() => {
+            fileNote = null;
+            notCopied = '';
+            if (pastingAll) void show('restored');
+            pastingAll = false;
+          }}
+        ></textarea>
+      </div>
+      {#if fileNote}<p class="note" data-warn={fileNote.warn}>{fileNote.note}</p>{/if}
+      {#if !answer}
+        <p class="hint">{restoringOn.length ? PANEL.restoresItself(restoringOn.join(', ')) : PANEL.restoreOff}</p>
       {/if}
-    </div>
-    <div class="step-body" id="step-mapping" tabindex="-1" hidden={step !== 'mapping'}>
-      {#if confirmingReset}
-        <div class="confirm" role="alert">
-          <p>{resetFailed ? PANEL.notCleared : PANEL.askStartOver}</p>
-          <div class="actions">
-            <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>{SHARED.cancel}</button>
-            <button type="button" class="danger" onclick={() => void reset()}>{PANEL.clear}</button>
-          </div>
+    </section>
+
+    {#if answer}
+      <section class="message" id="part-restored" aria-labelledby="h-restored">
+        <div class="message-head">
+          <h2 id="h-restored">{SHARED.restoredAnswer}</h2>
+          <span class="count" id="count-restored" aria-live="polite" data-warn={restored.warn || undefined}
+            >{restored.count ? PANEL.restoredCount(restored.count, restored.warn) : restored.warn ? PANEL.notRestored : ''}</span
+          >
         </div>
-      {/if}
+        <div class="bubble view" role="group" aria-labelledby="h-restored">{#each restored.parts as part, i (i)}{#if part.value === undefined}{part.text}{:else}<span class="value" data-twin={part.value}>{part.value}</span>{#if part.text !== part.value}<u>{part.text.slice(part.value.length)}</u>{/if}{/if}{/each}</div>
+        <p class="note" data-warn={restored.warn || notCopied === 'restored'}>{notCopied === 'restored' ? `${COPY_FAILED} ` : ''}{restored.note}</p>
+        <button
+          type="button"
+          class={['wide', 'primary', { copied: copied === 'restored' }]}
+          aria-describedby="h-restored count-restored"
+          disabled={!restored.text}
+          onclick={() => void copy(restored.text, 'restored')}>{copied === 'restored' ? SHARED.copied : SHARED.copy}</button
+        >
+      </section>
+    {/if}
+  </div>
+
+  <section class="mapping" aria-labelledby="h-mapping">
+    <div class="mapping-head">
+      <h2 id="h-mapping">
+        <button type="button" class="fold" aria-expanded={mapOpen} aria-controls="mapping-body" onclick={() => (mapChoice = !mapOpen)}
+          >{SHARED.mapping}{#if committed.size > 0}{#key committed.size}<span class="badge" class:more={grew}>{committed.size}<span class="sr-only">{PANEL.countUnit}</span></span>{/key}{/if}</button
+        >
+      </h2>
+      <button
+        type="button"
+        class="ghost"
+        bind:this={resetButton}
+        onclick={() => (confirmingReset = true)}
+        disabled={confirmingReset || !(committed.size > 0 || source || answer || fileNote)}>{PANEL.startOver}</button
+      >
+    </div>
+    {#if confirmingReset}
+      <div class="confirm" role="alert">
+        <p>{resetFailed ? PANEL.notCleared : PANEL.askStartOver}</p>
+        <div class="actions">
+          <button type="button" class="ghost" {@attach (el) => el.focus()} onclick={() => void cancelReset()}>{SHARED.cancel}</button>
+          <button type="button" class="danger" onclick={() => void reset()}>{PANEL.clear}</button>
+        </div>
+      </div>
+    {/if}
+    <div class="mapping-body" id="mapping-body" hidden={!mapOpen}>
       {#if locking}
         <form class="confirm lock" onsubmit={(e) => void submitLock(e)} onkeydown={(e) => e.key === 'Escape' && !lockBusy && void closeLock()}>
           <p>{lockFile.lockText(locking)}</p>
@@ -724,7 +812,7 @@
       {#if committed.size > 0}
         <ul class="shelf">
           {#each mappingRows(committed, standIns) as e (e.tag)}
-            <li class="tile"><span>{e.original}</span> <small>{e.tag}</small></li>
+            <li class="tile" data-twin={e.original}><span class="tile-value">{e.original}</span> <small>{@render written(e.tag)}</small></li>
           {/each}
         </ul>
       {:else}
@@ -739,110 +827,6 @@
       <p class="hint">
         {PANEL.mappingHint}
       </p>
-    </div>
-  </section>
-
-  <!-- A file dropped on the answer is restored like one picked with the button -->
-  <section
-    class="step ai"
-    data-open={step === 'answer' || undefined}
-    data-drop={dropping ? SHARED.dropHere : undefined}
-    aria-labelledby="h-answer"
-    ondragover={(e) => {
-      if (!e.dataTransfer?.types.includes('Files')) return;
-      e.preventDefault();
-      dropping = true;
-    }}
-    ondragleave={(e) => {
-      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) dropping = false;
-    }}
-    ondrop={(e) => {
-      dropping = false;
-      const file = e.dataTransfer?.files[0];
-      if (!file) return;
-      e.preventDefault();
-      void restoreFile(file);
-    }}
-  >
-    <div class="step-head">
-      {@render title('answer', SHARED.aiAnswer, 3)}
-      {#if step === 'answer'}
-        <button
-          type="button"
-          class="ghost"
-          title={PANEL.restoreFileTip}
-          onclick={() => restoreInput?.click()}>{PANEL.restoreFile}</button
-        >
-      {/if}
-      <input
-        type="file"
-        hidden
-        bind:this={restoreInput}
-        onchange={(e) => {
-          const file = e.currentTarget.files?.[0];
-          // So the same file can be restored again
-          e.currentTarget.value = '';
-          if (file) void restoreFile(file);
-        }}
-      />
-    </div>
-    <div class="step-body" id="step-answer" tabindex="-1" hidden={step !== 'answer'}>
-      <textarea
-        bind:value={answer}
-        autocomplete="off"
-        aria-labelledby="h-answer"
-        spellcheck="false"
-        placeholder={PANEL.pasteAnswer}
-        onbeforeinput={onBeforeInput}
-        oninput={() => {
-          fileNote = null;
-          notCopied = '';
-          if (pastingAll) void go('restored');
-          pastingAll = false;
-        }}
-      ></textarea>
-      {#if fileNote}<p class="note" data-warn={fileNote.warn}>{fileNote.note}</p>{/if}
-      <p class="hint">
-        {restoringOn.length
-          ? PANEL.restoresItself(restoringOn.join(', '))
-          : PANEL.restoreOff}
-      </p>
-      <div class="step-foot">
-        <button type="button" class="primary next" disabled={!answer.trim()} onclick={() => void go('restored')}>{PANEL.restore}</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="step" data-open={step === 'restored' || undefined} aria-labelledby="h-restored">
-    <div class="step-head">
-      {@render title('restored', SHARED.restoredAnswer, 4)}
-      <span class="count" id="count-restored" aria-live="polite" data-warn={restored.warn || undefined}
-        >{restored.count ? PANEL.restoredCount(restored.count, restored.warn) : restored.warn ? PANEL.notRestored : ''}</span
-      >
-      <button
-        type="button"
-        class={[step === 'restored' ? 'primary' : 'soft', { copied: copied === 'restored' }]}
-        aria-describedby="h-restored count-restored"
-        disabled={!restored.text}
-        onclick={() => void copy(restored.text, 'restored')}>{copied === 'restored' ? SHARED.copied : SHARED.copy}</button
-      >
-    </div>
-    <div class="step-body" id="step-restored" tabindex="-1" hidden={step !== 'restored'}>
-      <div class="view" role="group" aria-labelledby="h-restored">{#if !answer}<span class="placeholder">{PANEL.restoredEmpty}</span>{/if}{#each restored.parts as part, i (i)}{#if part.value === undefined}{part.text}{:else}<span class="value" data-twin={part.value}>{part.value}</span>{#if part.text !== part.value}<u>{part.text.slice(part.value.length)}</u>{/if}{/if}{/each}</div>
-      <p class="note" data-warn={restored.warn || notCopied === 'restored'}>{notCopied === 'restored' ? `${COPY_FAILED} ` : ''}{restored.note}</p>
-      <div class="step-foot">
-        <button
-          type="button"
-          class="ghost next"
-          disabled={!answer}
-          onclick={() => {
-            answer = '';
-            fileNote = null;
-            notCopied = '';
-            void go('answer');
-          }}>{PANEL.newAnswer}</button
-        >
-      </div>
     </div>
   </section>
 </main>

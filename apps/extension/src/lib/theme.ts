@@ -13,15 +13,22 @@ export function switchTheme(): void {
   else localStorage.setItem(KEY, root.dataset.theme);
 }
 
-/** Back to the light or dark of Chrome, with the other settings' defaults */
-export function followChrome(): void {
-  localStorage.removeItem(KEY);
-  root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+/** What was chosen: 'light', 'dark', or '' for what Chrome shows */
+export const chosenTheme = () => localStorage.getItem(KEY) ?? '';
+
+export function chooseTheme(theme: string): void {
+  if (theme) localStorage.setItem(KEY, theme);
+  else localStorage.removeItem(KEY);
+  root.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 }
 
-/** Call back when the theme changes, from this page's button, another page's, or Chrome */
+/** Call back when the theme or what was chosen changes, from this page, another one, or Chrome */
 export function onThemeChange(cb: () => void): () => void {
   const watcher = new MutationObserver(cb);
   watcher.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => watcher.disconnect();
+  addEventListener('storage', cb);
+  return () => {
+    watcher.disconnect();
+    removeEventListener('storage', cb);
+  };
 }

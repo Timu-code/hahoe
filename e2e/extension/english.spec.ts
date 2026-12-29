@@ -31,6 +31,7 @@ test('a language chosen in the settings turns the pages and the AI sites that ar
   await paste(page, '#editor', '정민준 고객님 010-9999-8888');
   await expect(page.locator('#editor')).toContainText('[전화1]');
 
+  await options.locator('[data-opens=screen]').click();
   await options.locator('#settings-language').selectOption('en');
   for (const p of [options, panel]) await expect(p.locator('html')).toHaveAttribute('lang', 'en');
   await panel.locator('.gear').click();
@@ -49,6 +50,7 @@ test('a side panel with a text in it says in the language asked for what a chang
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);
   await page.locator('textarea').first().fill('정민준 고객님');
   await page.locator('.gear').click();
+  await page.locator('[data-opens=screen]').click();
   await page.locator('#settings-language').selectOption('en');
   await expect(page.locator('#language-note')).toContainText('the text you typed in the panel');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko');

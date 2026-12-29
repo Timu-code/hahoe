@@ -243,7 +243,7 @@ button.copied::before {
     animation: draw 0.24s 0.04s ease-out backwards;
   }
 
-  input[type='checkbox']:not([role='switch'], .switch *):checked {
+  input[type='checkbox']:not([role='switch']):checked {
     animation: jump 0.4s var(--spring);
   }
 

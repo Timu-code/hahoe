@@ -39,8 +39,8 @@ export const WELCOME_IN_ENGLISH: Readonly<Record<string, string>> = {
   '자리표시자와 원래 값을 잇는 표입니다. 브라우저를 닫거나 확장이 업데이트되면 사라지니, 답변은 그 전에 되돌려 두세요.':
     'It is the table that links placeholders to original values. It is gone when you close the browser or the extension is updated, so restore your answers before that.',
   '항상 가릴 말은 원할 때만 저장합니다': 'Words to always mask are saved only if you want',
-  '사이드 패널에서 "이 기기에 저장"을 켰을 때만 이 기기의 디스크에 둡니다(암호화하지 않음).':
-    'They are kept on this device’s disk only when you turn on "Save on this device" in the side panel (not encrypted).',
+  '사이드 패널에서 "항상 가릴 말을 이 기기에 저장"을 켰을 때만 이 기기의 디스크에 둡니다(암호화하지 않음).':
+    'They are kept on this device’s disk only when you turn on "Save the words to always mask on this device" in the side panel (not encrypted).',
   '읽지 못하는 파일은 그대로 올라갑니다': 'Files it cannot read are uploaded as they are',
   'DOCX, HWPX, PDF, 그림, 텍스트 파일은 가린 사본으로 바꿔 올리지만, HWP나 GIF 같은 다른 파일은 가리지 않습니다.':
     'DOCX, PDF, picture, text and HWPX (Korea’s Hancom Office) files are swapped for a masked copy, but other files, such as GIF or the older HWP, are not masked.',

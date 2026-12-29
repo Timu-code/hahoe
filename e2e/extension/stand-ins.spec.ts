@@ -1,14 +1,14 @@
 import type { Page } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
-import { box, clickInPreview, expect, openPanel, openSettings, openStep, paste, peekText, previewText, readClipboard, sent, serveSites, test, toastText } from './fixtures';
+import { box, clickInPreview, expect, openPanel, openSettings, openMapping, paste, peekText, previewText, readClipboard, sent, serveSites, test, toastText } from './fixtures';
 
 test.beforeEach(async ({ context }) => serveSites(context));
 
 /** Turn made-up values on in the side panel's settings, and paste two values into the chat box */
 async function chat(page: Page, panel: Page, extensionId: string) {
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox').check();
+  await openSettings(panel, '바꾸는 방식');
+  await panel.getByRole('switch', { name: '가명으로 바꾸기' }).check();
   await page.goto(SITES[0]!.home);
   await paste(page, '#editor', '홍길동 고객님(010-1234-5678)께 보낼 안내문');
   await expect(page.locator('#editor')).toContainText(/[가-힣]{3} 고객님\(010-0000-\d{4}\)께 보낼 안내문/);
@@ -36,8 +36,8 @@ test('pastes made-up values, and restores a copy that has nothing but them', asy
 test('restores a copy after a typed message was masked as it went out', async ({ context, page, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox').check();
+  await openSettings(panel, '바꾸는 방식');
+  await panel.getByRole('switch', { name: '가명으로 바꾸기' }).check();
   await page.goto(SITES[0]!.home);
   await page.locator('#editor').pressSequentially('고객 연락처는 010-1234-5678입니다');
   await page.locator('#editor').press('Enter');
@@ -76,11 +76,11 @@ test('lists the made-up values in the mapping, and the placeholders again once t
   const { name } = await chat(page, panel, extensionId);
   await panel.bringToFront();
   await panel.keyboard.press('Escape');
-  await openStep(panel, '대응표');
+  await openMapping(panel);
   const row = panel.locator('.tile').first();
   await expect(row).toHaveText(`홍길동 ${name}`);
-  await openSettings(panel);
-  await panel.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox').uncheck();
+  await openSettings(panel, '바꾸는 방식');
+  await panel.getByRole('switch', { name: '가명으로 바꾸기' }).uncheck();
   await panel.keyboard.press('Escape');
   await expect(row).toHaveText('홍길동 [이름1]');
 });
@@ -91,8 +91,8 @@ test('colours a made-up value as one word in the side panel, with no letter take
   const mark = page.locator('mark.on');
   await expect(mark).toHaveText('[이름1]');
   await expect(mark.locator('i')).toHaveText(['[', ']']);
-  await openSettings(page);
-  await page.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox').check();
+  await openSettings(page, '바꾸는 방식');
+  await page.getByRole('switch', { name: '가명으로 바꾸기' }).check();
   await page.keyboard.press('Escape');
   await expect(mark).toHaveText(/^[가-힣]{3}$/);
   await expect(mark.locator('i')).toHaveCount(0);

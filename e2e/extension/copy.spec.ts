@@ -132,8 +132,8 @@ test('does not write the clipboard when the page alone says it copied something'
 test('leaves copies alone when restoring is off', async ({ context, page, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /원래 값으로 되돌리기/ }).uncheck();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /원래 값으로 되돌리기/ }).uncheck();
   await chatWithAnswer(page);
   await page.click('#copy-text');
   await page.waitForTimeout(1000);

@@ -288,7 +288,7 @@ test('a text sent as it is from one box is asked about again in another', async 
 test('a text found clean is checked again once the settings have changed', async ({ context, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
+  await openSettings(panel, '가릴 종류');
   const phone = panel.getByRole('checkbox', { name: /^전화/ }).first();
   await phone.uncheck();
   const page = await context.newPage();
@@ -495,8 +495,8 @@ test('a send the page makes up itself is left alone', async ({ context }) => {
 test('turned off in the settings, messages go out unchecked', async ({ context, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: '보내기 전에 직접 친 글 확인하기' }).uncheck();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: '보내기 전에 직접 친 글 확인하기' }).uncheck();
 
   const page = await context.newPage();
   await page.goto(SITES[0]!.home);

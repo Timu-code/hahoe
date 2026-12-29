@@ -146,8 +146,8 @@ test('uploads none of the files when one it should mask cannot be read', async (
 test('takes down the Claude "drop here" layer when masked files dropped on it are not put in', async ({ context, page, extensionId }, testInfo) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /가린 글 보기/ }).check();
   await page.goto(SITES[1]!.home);
   await drop(page, '#editor', '', await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' }));
   await expect.poll(() => previewText(page)).toContain('고객 (가림).txt');
@@ -160,8 +160,8 @@ test('takes down the Claude "drop here" layer when masked files dropped on it ar
 test('shows uploaded files masked first when previews are on, and uploads them only on a yes', async ({ context, page, extensionId }, testInfo) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /가린 글 보기/ }).check();
   await page.goto(SITES[0]!.home);
   const [path, image] = (await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678', '점.gif': GIF })) as [string, string];
 
@@ -300,8 +300,8 @@ test('shows a masked picture in the preview, and uploads it only on a yes', asyn
   await cacheOcrModels(context, extensionId);
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /가린 글 보기/ }).check();
   await page.goto(SITES[0]!.home);
   await drop(page, '#editor', '', [PICTURE]);
   await expect.poll(() => previewText(page), { timeout: 30_000 }).toContain('[전화1]');

@@ -52,6 +52,39 @@ export function segments(text: string, spans: readonly Span[], masked: readonly 
   return out;
 }
 
+/** A run of a text that is typed: twin is the original value it stands for, where it is marked */
+export interface Run {
+  text: string;
+  twin?: string;
+}
+
+/** A text cut at the places given, which do not overlap */
+function runsOf(text: string, places: readonly { start: number; end: number; twin: string }[]): Run[] {
+  const out: Run[] = [];
+  let pos = 0;
+  for (const { start, end, twin } of places) {
+    if (start > pos) out.push({ text: text.slice(pos, start) });
+    out.push({ text: text.slice(start, end), twin });
+    pos = end;
+  }
+  if (pos < text.length) out.push({ text: text.slice(pos) });
+  return out;
+}
+
+/**
+ * The user's text with the masked values marked. While it is typed the last scan is of an older text, so the values
+ * known from that one are marked wherever they stand now.
+ */
+export function typedRuns(text: string, scanned: string, spans: readonly Span[], masked: readonly MaskedSpan[]): Run[] {
+  const whole = new Map(spans.map((s) => [s.end, scanned.slice(s.start, s.end)]));
+  const places = masked.map((m) => ({ start: m.start, end: m.end, twin: whole.get(m.end) ?? scanned.slice(m.start, m.end) }));
+  if (text === scanned) return runsOf(text, places);
+  const twins = new Map(places.map((p) => [scanned.slice(p.start, p.end), p.twin]));
+  if (!twins.size) return runsOf(text, []);
+  const known = [...twins.keys()].sort((a, b) => b.length - a.length).map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return runsOf(text, [...text.matchAll(new RegExp(known.join('|'), 'g'))].map((m) => ({ start: m.index, end: m.index + m[0].length, twin: twins.get(m[0])! })));
+}
+
 export interface Draft {
   masked: string;
   /** Copy of the committed mapping with this text's placeholders added */
@@ -87,6 +120,8 @@ export interface RestoredPart {
 export interface Restored {
   text: string;
   parts: RestoredPart[];
+  /** The answer as it came, with the placeholders that are restored marked */
+  typed: Run[];
   /** Placeholders restored */
   count: number;
   note: string;
@@ -112,7 +147,8 @@ export function restoreAnswer(answer: string, committed: MaskSession, draft: Mas
   let note = '';
   if (left.length) note = SHARED.leftAsIs(left.join(' '));
   else if (answer && !found.length) note = SHARED.nothingToRestore;
-  return { text: parts.map((p) => p.text).join(''), parts, count: found.length, note, warn: left.length > 0 };
+  const typed = runsOf(answer, found.map((r) => ({ start: r.start, end: r.start + r.written.length, twin: r.value })));
+  return { text: parts.map((p) => p.text).join(''), parts, typed, count: found.length, note, warn: left.length > 0 };
 }
 
 /**

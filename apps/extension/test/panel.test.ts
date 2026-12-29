@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MaskSession, type Span } from '@hahoe/core';
 import { DEFAULT_TYPES, ko } from '@hahoe/ko';
 import { keyOf, spanTitle } from '@hahoe/ui/marks';
-import { maskDraft, maskedNote, mappingRows, missedWord, modelStatus, restoreAnswer, segments, withWord, type Choices } from '../src/lib/panel';
+import { maskDraft, maskedNote, mappingRows, missedWord, modelStatus, restoreAnswer, segments, typedRuns, withWord, type Choices } from '../src/lib/panel';
 
 const text = '김철수가 010-1234-5678로 연락했다. 김철수는 내일 온다.';
 const at = (value: string, type: string, from = 0): Span => {
@@ -39,6 +39,21 @@ describe('segments', () => {
     const segs = draw(address, [s], { ...choices(), partial: new Set(['ADDRESS']) });
     expect(segs.map((x) => x.text)).toEqual(['서울 마포구 ', '[주소1]', '로 와 주세요']);
     expect(segs[1]!.value).toBe('월드컵북로 396');
+  });
+});
+
+describe('typedRuns', () => {
+  const marked = (typed: string, c = choices()) => typedRuns(typed, text, spans, maskDraft(text, spans, c, new MaskSession(ko)).spans).filter((r) => r.twin).map((r) => r.text);
+
+  it('marks the masked values in the text as it was typed, and not one that is turned off', () => {
+    expect(typedRuns(text, text, spans, maskDraft(text, spans, choices(), new MaskSession(ko)).spans).map((r) => r.text).join('')).toBe(text);
+    expect(marked(text)).toEqual(['김철수', '010-1234-5678', '김철수']);
+    expect(marked(text, choices([[keyOf(text, spans[0]!), false]]))).toEqual(['010-1234-5678']);
+  });
+
+  it('follows the known values while the text changes, before it is scanned again', () => {
+    expect(marked(`안녕하세요. ${text}`)).toEqual(['김철수', '010-1234-5678', '김철수']);
+    expect(marked('새 글')).toEqual([]);
   });
 });
 
@@ -124,7 +139,7 @@ describe('restoreAnswer', () => {
   });
 
   it('says nothing for an empty answer', () => {
-    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ text: '', parts: [], count: 0, note: '', warn: false });
+    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ typed: [], text: '', parts: [], count: 0, note: '', warn: false });
   });
 });
 
