@@ -48,8 +48,10 @@ export interface Upload {
   objects: number;
 }
 
-/** Mask the files Hahoe can read. Throws UploadFailed if one of them cannot be masked. */
-/** downloading: called before the models that read pictures are downloaded, which takes a while the first time */
+/**
+ * Mask the files Hahoe can read. Throws UploadFailed if one of them cannot be masked.
+ * downloading: called before the models that read pictures are downloaded, which takes a while the first time
+ */
 export async function maskUpload(files: readonly File[], mask: (text: string) => Promise<Masked>, downloading?: () => void): Promise<Upload> {
   const out: Upload = { files: [], shown: [], count: 0, model: 'ready', kept: [], pictures: [], painted: false, images: 0, objects: 0 };
   for (const file of files) {

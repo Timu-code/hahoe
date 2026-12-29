@@ -29,13 +29,13 @@ export const realTarget = (e: Event): EventTarget | null => e.composedPath()[0] 
 export function textOf(data: DataTransfer | null): string {
   if (!data) return '';
   const plain = data.getData('text/plain');
-  if (plain) return plain;
+  if (plain.trim()) return plain;
   const html = data.getData('text/html');
-  if (!html) return '';
+  if (!html) return plain;
   // Parsed only, never run or shown: a parsed document runs no scripts and loads nothing
   const doc = new DOMParser().parseFromString(html, 'text/html');
   for (const hidden of doc.querySelectorAll('style, script, template, noscript')) hidden.remove();
-  return doc.body?.textContent ?? '';
+  return doc.body?.textContent || plain;
 }
 
 /** The focused element, looking inside open shadow roots */

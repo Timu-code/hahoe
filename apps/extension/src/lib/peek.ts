@@ -10,6 +10,7 @@
 import { calm, SPRING } from '@hahoe/ui/motion';
 import { C } from './colours';
 import { TEXT_INPUTS } from './paste';
+import { onMappingChange, onSettingsChange } from './store';
 import { FONT_FAMILY } from './toast';
 
 /** How long the pointer rests on a placeholder before its value shows, so passing over one shows nothing */
@@ -281,7 +282,15 @@ export function watchPlaceholders(options: PeekOptions): void {
     { capture: true, passive: true },
   );
   document.documentElement.addEventListener('mouseleave', leave);
-  window.addEventListener('blur', leave);
+  /** No value stays on the page once the user is elsewhere, or no longer wants to see any */
+  const clear = () => {
+    leave();
+    selections++;
+    hide();
+  };
+  window.addEventListener('blur', clear);
+  onSettingsChange(clear);
+  onMappingChange(clear);
   window.addEventListener('scroll', () => (leave(), hide()), { capture: true, passive: true });
 
   const peekSelection = async () => {

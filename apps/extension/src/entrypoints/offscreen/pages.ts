@@ -39,7 +39,10 @@ function drop(id: string) {
 
 const root = () => browser.runtime.getURL('/');
 
-async function startReader(): Promise<{ api: Remote<OcrWorkerApi>; stop: () => void }> {
+/** Reading one page takes seconds. A worker that has not answered by then will not. */
+const READ_MS = 3 * 60_000;
+
+async function startReader(): Promise<{ read: Remote<OcrWorkerApi>['read']; stop: () => void }> {
   const worker = new Worker(new URL('../../lib/ocr.worker.ts', import.meta.url), { type: 'module', name: 'hahoe-ocr' });
   const failed = new Promise<never>((_, reject) => {
     worker.addEventListener('error', (e) => reject(new Error(e.message || 'The reading worker failed to start')), { once: true });
@@ -52,7 +55,13 @@ async function startReader(): Promise<{ api: Remote<OcrWorkerApi>; stop: () => v
     worker.terminate();
     throw err;
   }
-  return { api, stop: () => worker.terminate() };
+  // Without an answer the files after this one would wait for ever
+  const read = ((...args: Parameters<typeof api.read>) => {
+    let timer: ReturnType<typeof setTimeout>;
+    const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error('The reading worker gives no answer')), READ_MS)));
+    return Promise.race([api.read(...args), failed, late]).finally(() => clearTimeout(timer));
+  }) as typeof api.read;
+  return { read, stop: () => worker.terminate() };
 }
 
 /** Files are read and painted one at a time: each takes the memory of its pages and the models */
@@ -80,7 +89,7 @@ async function read(file: Held, name: string, type: string): Promise<PagesAnswer
     file.pages = await openPages(
       { name, type, bytes },
       {
-        read: async (image, known) => (await (reader ??= startReader())).api.read(image, known),
+        read: async (image, known) => (await (reader ??= startReader())).read(image, known),
         pdfWorker: async () => new Worker(browser.runtime.getURL('/pdf/pdf.worker.mjs' as '/'), { type: 'module', name: 'hahoe-pdf' }),
         pdfFiles: `${root()}pdf/`,
         maxPages: MAX_PAGES,

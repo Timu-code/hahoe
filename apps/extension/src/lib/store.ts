@@ -87,8 +87,8 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
     await browser.storage.session.remove('dictionary');
   } else {
     await browser.storage.session.set({ dictionary } satisfies Partial<SessionData>);
-    await browser.storage.local.set({ keepDictionary: false } satisfies Partial<LocalData>);
-    await browser.storage.local.remove('dictionary');
+    // Back to the default, both at once: a browser closed in between would keep the words
+    await browser.storage.local.remove(['keepDictionary', 'dictionary']);
   }
 }
 

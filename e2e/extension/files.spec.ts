@@ -393,3 +393,18 @@ test('downloads the models that read pictures the first time, and uploads nothin
   expect(await toastText(page)).toContain('inquiry.png');
   expect(await filesGot(page)).toBe(0);
 });
+
+test('puts masked files into no other chat than the one they were picked in', async ({ context, page, extensionId }, testInfo) => {
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /가린 글 보기/ }).check();
+  await page.bringToFront();
+  await page.goto(SITES[1]!.home);
+  await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' }));
+  await expect.poll(() => previewText(page)).toContain('[전화1]');
+  await page.evaluate(() => history.pushState(null, '', '/another-chat'));
+  await page.keyboard.press('Enter');
+  await expect.poll(() => toastText(page)).toContain('대화가 바뀌어');
+  expect(await filesGot(page)).toBe(0);
+});

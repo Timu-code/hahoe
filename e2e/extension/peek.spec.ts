@@ -124,3 +124,24 @@ test('shows nothing once the setting is off', async ({ context, page, extensionI
   await page.waitForTimeout(800);
   expect(await peekText(page)).toBe('');
 });
+
+test('takes the value of a selection down when the user leaves the window or turns the setting off', async ({ context, page, extensionId }) => {
+  await chatWithAnswer(page);
+  const select = async () => {
+    await page.locator('#editor').click();
+    await page.keyboard.press('ControlOrMeta+Home');
+    for (let i = 0; i < '[이름1]'.length; i++) await page.keyboard.press('Shift+ArrowRight');
+    await expect.poll(() => peekText(page)).toBe('홍길동');
+  };
+  await select();
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect.poll(() => peekText(page)).toBe('');
+
+  const panel = await context.newPage();
+  await openPanel(panel, extensionId);
+  await openSettings(panel, 'AI 사이트에서');
+  await page.bringToFront();
+  await select();
+  await panel.getByRole('switch', { name: '자리표시자에 마우스를 올리면 원래 값 보기' }).evaluate((input: HTMLInputElement) => input.click());
+  await expect.poll(() => peekText(page)).toBe('');
+});

@@ -249,6 +249,29 @@ test('the send button checks the box the user is in, not the one typed in last',
   expect(await sent(page)).toEqual([]);
 });
 
+test('the send button checks the text of every box it may send', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(SITES[0]!.home);
+  await typeInto(page, '#editor', MESSAGE);
+  await typeInto(page, '#plain', '회의록을 줄여 주세요.');
+  await page.waitForTimeout(1500); // the check made while typing is done, and found nothing in this one
+  await page.locator('#send').click();
+  await expect.poll(() => previewText(page)).toContain('010-1234-5678');
+  expect(await sent(page)).toEqual([]);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => sent(page)).toHaveLength(1);
+  await expect(page.locator('#editor')).not.toContainText('010-1234-5678');
+});
+
+test('what is typed around a placeholder, or looks like one, is asked about', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(SITES[0]!.home);
+  await typeInto(page, '#editor', 'Password: xx[NAME1]zz');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => previewText(page)).toContain('보내기 전에 확인');
+  expect(await sent(page)).toEqual([]);
+});
+
 test('an empty box the user went to does not let the text of another one out', async ({ context }) => {
   const page = await context.newPage();
   await page.goto(SITES[0]!.home);
