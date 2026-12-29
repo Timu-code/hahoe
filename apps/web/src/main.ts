@@ -38,7 +38,7 @@ import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
 import { copyText, desktop, NoModel, reopen, speakEnglish } from './desktop';
 import { setUpGuide } from './guide';
 import { offerInstall } from './install';
-import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
+import { installed, isKept, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { startModels } from './model-client';
 import { reviewPages } from './pages-sheet';
 import { offlineReady } from './offline';
@@ -54,6 +54,8 @@ import { setUpScenes } from './scenes';
 import { sharedText } from './share';
 
 translatePage(PAGE_IN_ENGLISH);
+// Hidden until now (public/theme.js)
+delete document.documentElement.dataset.translating;
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -791,10 +793,10 @@ function setCommitted(session: MaskSession) {
   else saveMapping(session);
 }
 
-/** Fixes the mapping behind the masked text once it goes to the AI */
 /** Whether the mapping has a value of another text than the example */
 let ownValues = false;
 
+/** Fixes the mapping behind the masked text once it goes to the AI */
 function commitSession() {
   ownValues ||= scanned !== EXAMPLE;
   setCommitted(pending.clone());
@@ -1223,7 +1225,10 @@ els.preview.addEventListener('focusin', (e) => {
 els.preview.addEventListener('copy', (e) => {
   e.preventDefault();
   if (scanning || drawn === null) return;
-  e.clipboardData?.setData('text/plain', waiting.size > 0 ? maskedText : getSelection()!.toString());
+  const text = waiting.size > 0 ? maskedText : getSelection()!.toString();
+  // The program copies by its own way, which stays out of the clipboard history of Windows
+  if (program) void copyText(text).catch(() => sayNotCopied(els.maskedNote));
+  else e.clipboardData?.setData('text/plain', text);
   commitSession();
 });
 els.copyMasked.addEventListener('click', () => {
@@ -1581,7 +1586,7 @@ mappingFile = setUpMappingFile({
   },
   replace(data) {
     resetAll();
-    setCommitted(MaskSession.fromMapping(PACK, data));
+    setCommitted(MaskSession.fromMapping(PACK, data, committed.numbers));
     ownValues = true;
     render();
   },
@@ -1607,7 +1612,7 @@ setUpLanguageChoice(
     return (
       (text !== '' && text !== EXAMPLE) ||
       (els.answer.value.trim() !== '' && els.answer.value !== demoAnswer) ||
-      (committed.size > 0 && ownValues && !keepOn()) ||
+      (committed.size > 0 && ownValues && !isKept()) ||
       (els.dictionary.value.trim() !== '' && !keepWords.checked)
     );
   },

@@ -23,6 +23,15 @@ export function keepOn(): boolean {
   }
 }
 
+/** Whether the mapping is there again when the page opens anew: storing it can fail */
+export function isKept(): boolean {
+  try {
+    return keepOn() && sessionStorage.getItem(MAPPING) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Turns keeping on or off, and saves or removes the mapping to match */
 export function setKeep(on: boolean, session: MaskSession): void {
   try {
@@ -53,6 +62,11 @@ export function saveMapping(session: MaskSession): void {
     if (keepOn() && Object.keys(session.numbers).length) sessionStorage.setItem(MAPPING, JSON.stringify({ ...session.toMapping(), numbers: session.numbers }));
     else sessionStorage.removeItem(MAPPING);
   } catch {
-    // Storage can be blocked; the mapping then lives in memory only
+    // Storage can be full or blocked; the mapping then lives in memory only, and an older one is no use
+    try {
+      sessionStorage.removeItem(MAPPING);
+    } catch {
+      // Blocked
+    }
   }
 }

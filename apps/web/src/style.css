@@ -25,6 +25,11 @@
   --dim: rgb(0 0 0 / 0.6);
 }
 
+/* Until the page is in English (public/theme.js) */
+:root[data-translating] body {
+  visibility: hidden;
+}
+
 *,
 *::before,
 *::after {

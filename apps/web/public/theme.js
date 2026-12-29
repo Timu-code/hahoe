@@ -37,6 +37,32 @@
   // The header button sets the theme itself (src/main.ts)
   new MutationObserver(paintBar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  // The page is written in Korean, and src/main.ts puts it into English for everybody else. Until then its text is
+  // hidden (style.css), so that nobody sees it change. The choice is made as in packages/texts/src/language.ts.
+  function inEnglish() {
+    var choice = null;
+    try {
+      choice = localStorage.getItem('hahoe-language');
+    } catch (e) {
+      // The browser's language
+    }
+    if (choice === 'ko' || choice === 'en') return choice === 'en';
+    for (var i = 0; i < navigator.languages.length; i++) {
+      var code = navigator.languages[i].toLowerCase().split('-')[0];
+      if (code === 'ko' || code === 'en') return code === 'en';
+    }
+    return true;
+  }
+  if (document.documentElement.hasAttribute('data-app-screen') && inEnglish()) {
+    document.documentElement.dataset.translating = '';
+    var show = function () {
+      delete document.documentElement.dataset.translating;
+    };
+    // Better in Korean than not at all
+    window.addEventListener('error', show, true);
+    setTimeout(show, 10000);
+  }
+
   // The installed app on a touch screen gets a phone app's screen (src/app-screen.ts), on the page that
   // has one. Decided once, so turning the phone never swaps the layout under the user. The same check
   // as installed() in src/keep.ts.

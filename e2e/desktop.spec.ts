@@ -516,6 +516,14 @@ test('text copied by hand also stays out of the clipboard history', async ({ pag
   await page.keyboard.press('Control+X');
   await expect(page.locator('#source')).toHaveValue('');
   expect(await asked(page)).toContainEqual(['copy', { text: '새벽 프로젝트' }]);
+
+  // And a selection in the masked text
+  await page.fill('#source', '연락처 010-1234-5678');
+  await expect(page.locator('#preview')).toContainText('[전화1]');
+  await asked(page);
+  await page.locator('#preview').selectText();
+  await page.keyboard.press('Control+C');
+  expect(await asked(page)).toEqual([['copy', { text: expect.stringContaining('[전화1]') }]]);
 });
 
 test('a file still being read when the user starts over does not come back', async ({ page }) => {
