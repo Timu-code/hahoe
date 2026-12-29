@@ -94,9 +94,38 @@ describe('the files that are downloaded', () => {
     });
     expect(new Uint8Array(await siteFile(path))).toEqual(new Uint8Array(bytes));
     expect(fetched.map((f) => f.url)).toEqual([DEMO_SITE + path, NEW_SITE + path]);
-    expect(fetched[1]!.init).toEqual(fetched[0]!.init);
+    expect(fetched[1]!.init).toEqual({ ...fetched[0]!.init, signal: expect.any(AbortSignal) });
     await siteFile(path);
     expect(fetched).toHaveLength(2);
+  });
+
+  it.each([
+    ['never answers', 20_000, false],
+    ['stops in the middle of a file', 600_000, true],
+  ])('downloads from the new address when the old one %s, with its whole time left', async (_, wait, begins) => {
+    vi.useFakeTimers();
+    // Node keeps the time of its own AbortSignal.timeout, which the clock of the test does not move
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const over = new AbortController();
+      setTimeout(() => over.abort(), ms);
+      return over.signal;
+    });
+    try {
+      vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+        fetched.push({ url, init });
+        if (!url.startsWith(DEMO_SITE)) return new Response(new Uint8Array(bytes));
+        const aborted = new Promise<never>((_, reject) => init!.signal!.addEventListener('abort', () => reject(new Error('aborted'))));
+        return begins ? ({ ok: true, arrayBuffer: () => aborted } as unknown as Response) : aborted;
+      });
+      const file = siteFile(path);
+      await vi.waitFor(() => expect(fetched).toHaveLength(1));
+      await vi.advanceTimersByTimeAsync(wait);
+      expect(new Uint8Array(await file)).toEqual(new Uint8Array(bytes));
+      expect(fetched[1]).toMatchObject({ url: NEW_SITE + path, init: { signal: { aborted: false } } });
+    } finally {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    }
   });
 
   it('asks for no other file', async () => {
