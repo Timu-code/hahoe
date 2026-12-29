@@ -49,6 +49,8 @@ interface Send {
   text: string;
   /** The chat box the user was in then */
   entered: HTMLElement | null;
+  /** Other boxes of the same send button that hold a text. Which of them the site sends is not known. */
+  others: HTMLElement[];
 }
 
 interface Checked {
@@ -207,14 +209,14 @@ export function checkSends(options: SendCheckOptions): void {
       // The box the user was in or typed in last, if this is its button, or else the one by the button. An empty one
       // is passed over: the site may still send what is in another.
       const own = [entered, composer].filter((b) => b?.isConnected && sendButtonOf(b, options) === button);
-      const box = [...own, boxOf(button, options)].find((b) => b && textIn(b));
-      if (box) stop(e, box);
+      const [box, ...others] = new Set([...own, boxOf(button, options)].filter((b) => b && textIn(b)) as HTMLElement[]);
+      if (box) stop(e, box, others);
     },
     true,
   );
 
   /** Let a clean message go, or stop the send and check it */
-  function stop(e: Event, box: HTMLElement) {
+  function stop(e: Event, box: HTMLElement, others: HTMLElement[] = []) {
     if (!options.on) return;
     const text = textIn(box);
     if (!text) return;
@@ -223,10 +225,10 @@ export function checkSends(options: SendCheckOptions): void {
       return;
     }
     const known = checked?.text === text && settled(checked.model) ? checked : null;
-    if (known && known.spans.length === 0) return;
+    if (known && known.spans.length === 0 && others.length === 0) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const send = { box, text, entered };
+    const send = { box, text, entered, others };
     if (!busy) void decide(send, known);
     else if (box !== busy.box || text !== busy.text) {
       next = send;
@@ -236,31 +238,11 @@ export function checkSends(options: SendCheckOptions): void {
 
   async function decide(send: Send, known: Checked | null) {
     busy = send;
-    const { box, text, entered: from } = send;
-    // The user changed the text meanwhile, or went on to another box, and will send it again
-    const movedOn: MovedOn = (now = text) => !box.isConnected || textIn(box) !== now || (entered !== from && entered !== box);
+    const { box, text, entered: from, others } = send;
     try {
-      for (let found = known; ; found = null) {
-        let why = SITE.notSentYet;
-        try {
-          return await checkAndSend(box, text, found, movedOn);
-        } catch (err) {
-          if (err instanceof NamesNotChecked) why = SITE.namesNotChecked;
-          else console.error(err);
-        }
-        if (movedOn()) return;
-        const choice = await asked(confirmUnchecked(text, why, box));
-        if (choice === 'edit') next = null;
-        if (movedOn()) return;
-        if (choice === 'edit') {
-          box.focus();
-          return;
-        }
-        if (choice === 'send') {
-          await sendAgain(box, text, movedOn);
-          return;
-        }
-      }
+      // The other boxes first: their texts may go out with this one
+      for (const other of others) if (!(await settle(other, textIn(other), null, [from, box, ...others], false))) return;
+      await settle(box, text, known, [from, box, ...others], true);
     } finally {
       busy = null;
       const then = next;
@@ -269,6 +251,33 @@ export function checkSends(options: SendCheckOptions): void {
       // Unless the user typed on after it, went on to another box, or turned the check off
       const stands = then && options.on && then.box.isConnected && textIn(then.box) === then.text && then.entered === entered;
       if (stands) void decide(then, null);
+    }
+  }
+
+  /**
+   * Check the text of one box and do what the user picks. The answer is whether the send may go on; the box it was made
+   * in is the last, and its text is sent.
+   */
+  async function settle(box: HTMLElement, text: string, known: Checked | null, stayed: readonly (HTMLElement | null)[], last: boolean): Promise<boolean> {
+    // The user changed the text meanwhile, or went on to another box, and will send it again
+    const movedOn: MovedOn = (now = text) => !box.isConnected || textIn(box) !== now || !stayed.includes(entered);
+    for (let found = known; ; found = null) {
+      let why = SITE.notSentYet;
+      try {
+        return await checkAndSend(box, text, found, movedOn, last);
+      } catch (err) {
+        if (err instanceof NamesNotChecked) why = SITE.namesNotChecked;
+        else console.error(err);
+      }
+      if (movedOn()) return false;
+      const choice = await asked(confirmUnchecked(text, why, box));
+      if (choice === 'edit') next = null;
+      if (movedOn()) return false;
+      if (choice === 'edit') {
+        box.focus();
+        return false;
+      }
+      if (choice === 'send') return !last || sendAgain(box, text, movedOn);
     }
   }
 
@@ -282,7 +291,7 @@ export function checkSends(options: SendCheckOptions): void {
   }
 
   /** Check a stopped message and do what the user picks. Throws if it could not be checked in full or masked. */
-  async function checkAndSend(box: HTMLElement, text: string, known: Checked | null, movedOn: MovedOn) {
+  async function checkAndSend(box: HTMLElement, text: string, known: Checked | null, movedOn: MovedOn, last: boolean): Promise<boolean> {
     let found = known;
     if (!found) {
       const download = await within(CHECK_START, waitsForDownload(text));
@@ -296,12 +305,11 @@ export function checkSends(options: SendCheckOptions): void {
       });
       found = { text, spans: r.spans ?? [], model: r.model };
     }
-    if (movedOn()) return;
+    if (movedOn()) return false;
     const rulesOnly = !settled(found.model);
     if (found.spans.length === 0) {
       if (rulesOnly) throw new NamesNotChecked();
-      await sendAgain(box, text, movedOn);
-      return;
+      return !last || sendAgain(box, text, movedOn);
     }
     const question = confirmSend({
       text,
@@ -312,14 +320,13 @@ export function checkSends(options: SendCheckOptions): void {
     });
     const choice = await asked(question);
     if (choice === 'edit') next = null;
-    if (movedOn()) return;
+    if (movedOn()) return false;
     if (choice === 'edit') {
       box.focus();
-      return;
+      return false;
     }
     if (choice === 'send') {
-      await sendAgain(box, text, movedOn);
-      return;
+      return !last || sendAgain(box, text, movedOn);
     }
     // Masking waits for the model, as a paste does
     const doing = (await within(CHECK_START, waitsForDownload(text))) ? SITE.downloadingModel : SITE.masking;
@@ -329,26 +336,28 @@ export function checkSends(options: SendCheckOptions): void {
       clearTimeout(masking);
       dismiss(doing);
     });
-    if (movedOn()) return;
+    if (movedOn()) return false;
     await replaceText(box, masked.masked);
     await nextFrame();
     // Never send a value the user chose to mask: an editor may have left it beside the masked text
     const now = textIn(box);
-    if (movedOn(now)) return;
-    if (leftBehind(now, text, found.spans)) {
+    if (movedOn(now)) return false;
+    if (leftBehind(now, text, found.spans, masked.spans.map((s) => s.tag))) {
       notify(SITE.notReplaced, 'error', 10_000, box);
       box.focus();
-      return;
+      return false;
     }
     // Typed while the text was being replaced: it has not been checked yet, so it is before it goes
     if (spaced(now) !== spaced(masked.masked)) {
-      next = { box, text: now, entered };
-      return;
+      next = { box, text: now, entered, others: [] };
+      return false;
     }
+    if (!last) return true;
     const gone = await sendAgain(box, now, movedOn);
     if (gone && masked.model !== 'ready' && masked.model !== 'off') {
       notify(SITE.maskedByRulesSent, 'warn', 10_000, box);
     }
+    return gone;
   }
 
   /**

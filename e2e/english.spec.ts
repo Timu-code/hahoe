@@ -261,3 +261,31 @@ test.describe('with the models', () => {
     });
   });
 });
+
+test('never shows the Korean page to a browser that asks for English', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'en-US' });
+  const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  let go = () => {};
+  const held = new Promise<void>((resolve) => (go = resolve));
+  await page.route('**/assets/main-*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('h1')).toBeAttached();
+  await expect(page.locator('h1')).toBeHidden();
+  go();
+  await expect(page.locator('h1')).toBeVisible();
+  await speaks(page, 'en');
+  await context.close();
+});
+
+test('shows the page as it is when its script does not come', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'en-US' });
+  const page = await context.newPage();
+  await page.route('**/assets/main-*.js', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+  await context.close();
+});

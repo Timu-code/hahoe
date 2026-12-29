@@ -59,6 +59,8 @@ export function readsAsName(value: string, least = 1): boolean {
 
 const EMPTY = /^(?:null|nil|none|n\/?a|nan|undefined|unknown|empty|blank|tbd|tbc|not (?:specified|provided|applicable|known|given|available|stated|recorded|disclosed|set|found|assigned|listed|yet known)|to be (?:confirmed|advised|decided|announced|determined)|(?:same )?as above|withheld|redacted|pending|anonymous|true|false|yes|no|string|varchar.*|text|int(?:eger)?|date|required|optional|-+|\.+|\\n|x+|\*+|\?+|\[.*\]|<.*>|\{.*\}|\$\{.*|%s|:\w+)$/i;
 const DAYS = new RegExp(`^(?:${DAY}|\\d{8}|\\d{6}|(?:19|20)\\d\\d-\\d\\d-\\d\\dT.*)$`, 'i');
+/** Six or eight digits may be a day as well as a number: under 'Employee ID' they are the number */
+const PLAIN_DIGITS = /^(?:\d{6}|\d{8})$/;
 const digits = (v: string) => v.replace(/\D/g, '').length;
 /** A variable that holds a secret, in 'apiKey = newApiKey' */
 const VARIABLE = /^[a-z]+(?:[A-Z][a-z]+)*(?:Key|Token|Secret|Password|Passwd|Pwd|Hash)$|^[a-z]+(?:_[a-z]+)*_(?:key|token|secret|password|passwd|pwd|hash)$/;
@@ -99,6 +101,6 @@ export function fits(kind: string, value: string): boolean {
       return /^(?=.*\d)[A-Z\d][A-Z\d -]{3,17}$/i.test(value);
     default:
       // Numbers: a national id, a passport, a licence, a number of an organisation
-      return /^[A-Z\d][A-Z\d ./-]{2,24}$/i.test(value) && digits(value) >= (kind === 'GENERIC_ID' ? 2 : 4) && !DAYS.test(value);
+      return /^[A-Z\d][A-Z\d ./-]{2,24}$/i.test(value) && digits(value) >= (kind === 'GENERIC_ID' ? 2 : 4) && (PLAIN_DIGITS.test(value) || !DAYS.test(value));
   }
 }

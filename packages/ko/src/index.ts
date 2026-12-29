@@ -1,4 +1,5 @@
-import { createRuleDetector, type Detector, type LanguagePack, type RuleSpec } from '@hahoe/core';
+import { createRuleDetector, type Detector, type LanguagePack, type RuleSpec, type Span } from '@hahoe/core';
+import { createColumnDetector } from './columns';
 import { DEFAULT_TYPES, englishLabel, label, LABELS, labels } from './labels';
 import { visiblePart } from './partial';
 import { adjustFollowing } from './particles';
@@ -25,7 +26,8 @@ export const ko: LanguagePack = {
 export const koInEnglish: LanguagePack = { ...ko, label: englishLabel };
 
 export function createKoRuleDetector(): Detector {
-  return createRuleDetector(rules, validators, 'ko-rules');
+  const parts = [createRuleDetector(rules, validators, 'ko-rules'), createColumnDetector()];
+  return { ...parts[0]!, detect: (text) => parts.flatMap((d) => d.detect(text) as Span[]) };
 }
 
 export { ENGLISH_KINDS, KOREAN_KINDS, type KindTexts } from './english';
@@ -46,5 +48,5 @@ export {
   validators,
 } from './validators';
 export { alignTokens, chunkText, groupEntities } from './align';
-export { refineModelSpans } from './refine';
+export { clockApart, refineModelSpans } from './refine';
 export type { Chunk, Entity, Offset, TokenPrediction } from './align';

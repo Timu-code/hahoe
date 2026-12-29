@@ -535,6 +535,13 @@ export default defineContentScript({
       e.preventDefault();
       e.stopImmediatePropagation();
       hold?.();
+      const conversation = location.pathname;
+      /** The files belong to the conversation they were picked in, and the user may have opened another one meanwhile */
+      const movedOn = () => {
+        if (location.pathname === conversation) return false;
+        notify(SITE.filesElsewhere, 'warn', 10_000);
+        return true;
+      };
       try {
         if (late || orphaned()) {
           notify(SITE.reloadFiles, 'error', 10_000, anchor);
@@ -579,7 +586,11 @@ export default defineContentScript({
           const noModel = model === 'ready' || model === 'off' ? '' : download ? SITE.notDownloaded : SITE.noModel;
           const warn = [noModel, kept].filter(Boolean).join(' ');
           const yes = await preview({ ...shownText(upload), anchor, files: true, pictures: upload.pictures, summary, ...(warn && { warn }) });
-          if (yes) hand(upload.files);
+          if (yes && !movedOn()) hand(upload.files);
+          return;
+        }
+        if (movedOn()) {
+          notBusy();
           return;
         }
         hand(upload.files);

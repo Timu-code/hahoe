@@ -131,7 +131,10 @@ export function lengthenSpans(text: string, spans: readonly Span[]): Span[] {
 
 /** Finds that are settled, with those marked `aside` where they leave room for them */
 function addAside(text: string, settled: Span[], spans: readonly Span[]): Span[] {
-  const aside = spans.filter((s) => s.aside);
+  const taken = new Uint8Array(text.length);
+  for (const s of settled) taken.fill(1, s.start, s.end);
+  // A rule reads a form. Where another find holds a part of it, as 홍길동 of 홍길동과 졸업, it was read wrong.
+  const aside = spans.filter((s) => s.aside && (s.source !== 'rule' || !taken.subarray(s.start, s.end).includes(1)));
   if (!aside.length) return settled;
   const all = mergeSpans(text, aside, settled);
   return spreadSpans(text, all, all.filter((s) => s.aside));
@@ -191,10 +194,12 @@ function withoutPlaceholders(text: string): string {
 
 /**
  * Whether a masked text still holds a value found in `text`. What stands in the text more often than it was found was
- * left there on purpose (the 1 of 'room 1' beside '1 kg').
+ * left there on purpose (the 1 of 'room 1' beside '1 kg'). `written` is what was put in for the values: the 1 of the
+ * made-up mail1@example.com is no value.
  */
-export function leftBehind(masked: string, text: string, spans: readonly Span[]): boolean {
-  const [now, before] = [masked, text].map((t) => placesIn(withoutPlaceholders(t))) as [(v: string) => number, (v: string) => number];
+export function leftBehind(masked: string, text: string, spans: readonly Span[], written: readonly string[] = []): boolean {
+  const rest = [...new Set(written)].filter(Boolean).sort((a, b) => b.length - a.length).reduce((t, w) => t.replaceAll(w, ' '), masked);
+  const [now, before] = [rest, text].map((t) => placesIn(withoutPlaceholders(t))) as [(v: string) => number, (v: string) => number];
   const found = new Map<string, number>();
   for (const s of spans) {
     const value = text.slice(s.start, s.end);

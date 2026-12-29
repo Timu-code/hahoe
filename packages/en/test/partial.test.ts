@@ -20,6 +20,8 @@ function masked(type: string, value: string) {
 it.each([
   ['214 Maple Street, Springfield, IL 62704', '[ADDRESS1], Springfield, IL [ZIPCODE1]'],
   ['350 Fifth Avenue, Suite 300, New York, NY 10118-0110, USA', '[ADDRESS1], New York, NY [ZIPCODE1], USA'],
+  ['214 Maple Street, Suite Five, CA 94577', '[ADDRESS1]'],
+  ['12 Mill Road, Flat Rock, MI 48134', '[ADDRESS1], Flat Rock, MI [ZIPCODE1]'],
   ['8 Overlook Lane\nOverland Park, KS', '[ADDRESS1]\nOverland Park, KS'],
   ['77 King Street West, Toronto, ON M5K 1A1', '[ADDRESS1], Toronto, ON [ZIPCODE1]'],
   ['12 Rose Lane, Headington, Oxford OX3 7AB', '[ADDRESS1], Oxford [ZIPCODE1]'],

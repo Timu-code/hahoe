@@ -270,3 +270,37 @@ describe('long input', () => {
     expect(performance.now() - started).toBeLessThan(2000);
   });
 });
+
+describe('columns of a table', () => {
+  const values = (text: string) => found(text).map((s) => `${s.type} ${s.value}`);
+
+  it.each([
+    ['이름,사번\n홍길동,482913\n김철수,20190412', ['GENERIC_ID 482913', 'GENERIC_ID 20190412']],
+    ['부서\t사원번호\n영업\tA-1021\n인사\tA-1022', ['GENERIC_ID A-1021', 'GENERIC_ID A-1022']],
+    ['| 부서 | 생년월일 |\n|---|---|\n| 영업 | 900102 |', ['BIRTHDATE 900102']],
+    ['부서,비밀번호\n영업,moon#22a\n인사,(없음)', ['SECRET moon#22a']],
+    ['"부서","우편번호"\n"영업, 1팀","04524"\n', ['ZIPCODE 04524']],
+    ['부서;계좌번호\r\n영업;3333012345678\r\n', ['ACCOUNT_NUMBER 3333012345678']],
+  ])('finds what is under a head: %j', (text, expected) => {
+    expect([...new Set(values(text))].sort()).toEqual(expected.sort());
+  });
+
+  it.each(['부서,수량\n영업,482913', '사번과 부서, 이름을 적어 주세요.\n영업, 482913', '부서,사번\n\n영업부에서 482913'])('leaves the rest alone: %j', (text) => {
+    expect(values(text)).toEqual([]);
+  });
+});
+
+describe('labels and quotes', () => {
+  const values = (text: string) => [...new Set(found(text).map((s) => `${s.type} ${s.value}`))];
+
+  it('keeps a surname whole', () => {
+    expect(values("Name: Mary Jane O'Neill")).toEqual(["NAME Mary Jane O'Neill"]);
+    expect(values('Name: Anne Marie de la Cruz')).toEqual(['NAME Anne Marie de la Cruz']);
+  });
+
+  it('takes a password with spaces whole, and no hint in its place', () => {
+    expect(values('비밀번호: "푸른 호수 1739"')).toEqual(['SECRET 푸른 호수 1739']);
+    expect(values("비번은 '바다 1739'입니다")).toEqual(['SECRET 바다 1739']);
+    expect(values('비밀번호: "8자리 이상 입력"')).toEqual([]);
+  });
+});

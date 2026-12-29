@@ -58,3 +58,14 @@ describe('detectAll', () => {
     expect(found.map((s) => s.type)).toEqual(['NAME', 'PHONE', 'NAME']);
   });
 });
+
+it('finds a word that is written in another form of Unicode, and one with underscores in a file name', async () => {
+  const text = '별빛프로젝트와 CASE ALPHA, CASE_ALPHA';
+  const found = await createDictionaryDetector([{ text: '별빛프로젝트'.normalize('NFD') }, { text: 'CASE_ALPHA' }]).detect(text);
+  expect(found.map((s) => text.slice(s.start, s.end)).sort()).toEqual(['CASE ALPHA', 'CASE_ALPHA', '별빛프로젝트']);
+});
+
+it('marks what a rule for a kind that is off by default finds', async () => {
+  const found = await createRuleDetector([{ id: 'major', type: 'MAJOR', pattern: '[가-힣]+과', score: 0.75, aside: true }]).detect('경영학과');
+  expect(found).toEqual([{ start: 0, end: 4, type: 'MAJOR', source: 'rule', score: 0.75, aside: true }]);
+});

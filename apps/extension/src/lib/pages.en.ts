@@ -19,7 +19,7 @@ export const WELCOME_IN_ENGLISH: Readonly<Record<string, string>> = {
   전화1: 'PHONE1',
   시작하기: 'Getting started',
   '열어 둔 ChatGPT, Claude, Gemini 탭을 새로고침해 주세요.': 'Reload the ChatGPT, Claude and Gemini tabs you have open.',
-  '새로고침하기 전에는 그 탭에서 붙여넣기와 파일 올리기를 막습니다.': 'Until you do, pasting and uploading files are blocked in those tabs.',
+  '새로고침하기 전에는 그 탭에서 단축키로 붙여넣는 것과 파일 올리기를 막습니다.': 'Until you reload them, pasting with a keyboard shortcut and uploading files are blocked in those tabs.',
   '평소처럼 붙여넣거나 파일을 올리세요.': 'Paste text or upload files as usual.',
   '개인정보가 자리표시자로 바뀌어 들어가고, 직접 친 글은 보내기 전에 확인합니다.':
     'Personal data is replaced with placeholders, and text you type into the chat is checked before it is sent.',

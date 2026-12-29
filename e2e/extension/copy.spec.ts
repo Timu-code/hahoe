@@ -172,3 +172,16 @@ test('after an update, only the new script answers a copy in a tab that was open
     await close();
   }
 });
+
+test('leaves a placeholder in the address of a link or a picture alone, but not in a mail link', async ({ page }) => {
+  await chatWithAnswer(page);
+  await page.evaluate(() => {
+    document.getElementById('answer')!.innerHTML =
+      '<p><a href="https://example.com/?q=[이름1]">[이름1]</a> <a href="mailto:[이메일1]">메일</a> <img alt="" src="data:image/gif;x=[전화1],"></p>';
+  });
+  await page.locator('#copy-rich').click();
+  await expect.poll(() => clipboardHtml(page)).toContain('>홍길동</a>');
+  const html = await clipboardHtml(page);
+  expect(html).toContain('mailto:gildong.hong@example.com');
+  expect(html).not.toMatch(/q=(?:홍길동|%ED)|010-1234-5678/);
+});

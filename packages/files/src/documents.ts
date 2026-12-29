@@ -83,14 +83,29 @@ function startsWith(bytes: Uint8Array, signature: number[]): boolean {
   return bytes.length >= signature.length && signature.every((b, i) => bytes[i] === b);
 }
 
-/** UTF-8 or UTF-16 with a byte order mark, else the older Korean encoding (EUC-KR, CP949) */
+/**
+ * Whether bytes that are not UTF-8 were written by a Windows of Western Europe or America, whose letters take one byte:
+ * the ’ of O’Brien or the é of José stands alone between plain letters, while a Korean syllable takes two.
+ */
+function isWestern(bytes: Uint8Array): boolean {
+  let high = 0;
+  let alone = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    if (bytes[i]! < 0x80) continue;
+    high++;
+    if (!(bytes[i - 1]! >= 0x80) && !(bytes[i + 1]! >= 0x80)) alone++;
+  }
+  return alone * 2 > high;
+}
+
+/** UTF-8 or UTF-16 with a byte order mark, else the older encoding of a Korean Windows (EUC-KR, CP949) or a Western one */
 export function decodeText(bytes: Uint8Array<ArrayBuffer>): string {
   if (startsWith(bytes, [0xff, 0xfe])) return new TextDecoder('utf-16le').decode(bytes);
   if (startsWith(bytes, [0xfe, 0xff])) return new TextDecoder('utf-16be').decode(bytes);
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
-    return new TextDecoder('euc-kr').decode(bytes);
+    return new TextDecoder(isWestern(bytes) ? 'windows-1252' : 'euc-kr').decode(bytes);
   }
 }
 
@@ -137,21 +152,69 @@ function numbered(names: Iterable<string>, pattern: RegExp): string[] {
     .map((p) => p.name);
 }
 
+/** A relationship target as a part name, from the folder of the part it belongs to */
+export function resolveTarget(folder: string, target: string): string {
+  let path = target;
+  try {
+    path = decodeURIComponent(target);
+  } catch {
+    // left as written
+  }
+  const out: string[] = [];
+  for (const step of (path.startsWith('/') ? path.slice(1) : folder + path).split('/')) {
+    if (step === '..') out.pop();
+    else if (step !== '.' && step !== '') out.push(step);
+  }
+  return out.join('/');
+}
+
+/** The relationships file of a part: word/_rels/document.xml.rels for word/document.xml */
+export const relsOf = (name: string) => name.replace(/([^/]*)$/, '_rels/$1.rels');
+
+/** The parts that a relationships file names, with the last word of their type: header, footnotes, officeDocument */
+function related(xml: string, folder: string): { type: string; part: string }[] {
+  const out: { type: string; part: string }[] = [];
+  visit(xml, {
+    open(tag) {
+      const of = (name: string) => tag.attributes.find((a) => a.local === name)?.value ?? '';
+      if (tag.local === 'Relationship' && of('TargetMode') !== 'External') out.push({ type: of('Type').replace(/^.*\//, ''), part: resolveTarget(folder, of('Target')) });
+    },
+  });
+  return out;
+}
+
+/**
+ * The parts of a DOCX that hold its text, in the order a page shows them: header, body, notes, footer. Word names them
+ * document.xml and header1.xml, but only the relationships say so, and other programs write document2.xml or header.xml.
+ */
+async function docxParts(entries: Map<string, ZipEntry>, xml: (name: string) => Promise<string>): Promise<string[] | null> {
+  const named = new Map([...entries.keys()].map((name) => [name.toLowerCase(), name]));
+  const relations = async (rels: string, folder: string) =>
+    named.has(rels.toLowerCase()) ? related(await xml(named.get(rels.toLowerCase())!), folder).map((r) => ({ ...r, part: named.get(r.part.toLowerCase()) })) : [];
+  const body = (await relations('_rels/.rels', '')).find((r) => r.type === 'officeDocument' && r.part && /\.xml$/i.test(r.part))?.part ?? named.get('word/document.xml');
+  if (!body || !/^word\//i.test(body)) return null;
+  const others = await relations(relsOf(body), body.replace(/[^/]*$/, ''));
+  // A whole document of another format, put in for Word to read when it opens: nothing here could mask it
+  if (others.some((r) => r.type === 'aFChunk')) throw new UnreadableFile('unknown');
+  const of = (type: string, pattern: RegExp) => [...new Set([...numbered(entries.keys(), pattern), ...others.flatMap((r) => (r.type === type && r.part ? [r.part] : []))])];
+  return [
+    ...of('header', /^word\/header(\d+)\.xml$/),
+    body,
+    ...of('footnotes', /^word\/footnotes()\.xml$/),
+    ...of('endnotes', /^word\/endnotes()\.xml$/),
+    ...of('footer', /^word\/footer(\d+)\.xml$/),
+  ];
+}
+
 async function zipDocument(bytes: Uint8Array<ArrayBuffer>, budget: Budget): Promise<ZipDocument> {
   const entries = readZip(bytes);
   const parts = new Map<string, string>();
   const xml = async (name: string) => decodeXml(await unpack(bytes, entries.get(name)!, budget));
   const doc = textBuilder();
   let kind: ZipDocument['kind'];
-  if (entries.has('word/document.xml')) {
+  const names = await docxParts(entries, xml);
+  if (names) {
     kind = 'docx';
-    // In the order a page shows them: header, body, notes, footer
-    const names = [
-      ...numbered(entries.keys(), /^word\/header(\d+)\.xml$/),
-      'word/document.xml',
-      ...['word/footnotes.xml', 'word/endnotes.xml'].filter((name) => entries.has(name)),
-      ...numbered(entries.keys(), /^word\/footer(\d+)\.xml$/),
-    ];
     for (const name of names) {
       const part = await xml(name);
       parts.set(name, part);

@@ -352,6 +352,7 @@ export const SITE: typeof ko.SITE = {
   reloadFiles: 'Files cannot be masked in this tab, so nothing was uploaded. Reload the tab and upload again.',
   lateFiles: 'Files cannot be masked in this tab, so the upload was stopped. If a file went up anyway, remove it, then reload the tab and upload again.',
   stray: 'Text pasted outside the message box was not put in. Click the message box and paste again.',
+  filesElsewhere: 'The chat changed while the files were being masked, so they were not uploaded. Upload them again in the right chat.',
   strayDrop: 'Text dropped outside the message box was not put in. Drop it on the message box.',
   masking: 'Masking personal data…',
   maskingPdf: 'Finding and masking personal data in the PDF. Each page takes a few seconds…',

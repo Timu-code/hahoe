@@ -20,11 +20,14 @@ function partsOf(type: string, value: string): Part[] {
   return [{ type, start: 0, end: town.index }, ...(at ? [{ type: 'ZIPCODE', start: at[0], end: at[1] }] : [])];
 }
 
+/** A flat whose number is a word: Suite Five, Apt AA. Not Flat Rock, a town. */
+const FLAT_IN_WORDS = /^(?:apartment|apt|flat(?! (?:gap|lick|rock|top)$)|floor|fl|level|room|rm|ste|suite|unit)\.? /i;
+
 /** Whether what was read as the town is one, and no building or street, which has to be masked */
 function isTown([, name = '', state, code]: RegExpExecArray, before: string): boolean {
   const noTown = NO_TOWN.test(name) && !(state && LIKE_BUILDING.test(name));
   const onlyFlat = ONLY_FLAT.test(before);
-  if (STREET_GOES_ON.test(name)) return false;
+  if (STREET_GOES_ON.test(name) || FLAT_IN_WORDS.test(name)) return false;
   return state ? !noTown || (TOWN_OR_STREET.test(name) && !onlyFlat) : !!code && !noTown && !onlyFlat;
 }
 

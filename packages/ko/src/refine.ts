@@ -21,6 +21,15 @@ export function refineModelSpans(text: string, spans: readonly Span[]): Span[] {
 const DATE =
   /(?<![\p{L}\p{N}./-])(?:(?:(?:19|20)\d{2}|['’]?\d{2})년 ?(?:0?[1-9]|1[0-2])월(?: ?(?:[12]\d|3[01]|0?[1-9])일)?|(?:0?[1-9]|1[0-2])월 ?(?:[12]\d|3[01]|0?[1-9])일|(?:19|20)\d{2}(?:[-/](?:0?[1-9]|1[0-2])[-/](?:[12]\d|3[01]|0?[1-9])|\. ?(?:0?[1-9]|1[0-2])\. ?(?:[12]\d|3[01]|0?[1-9])\.?))(?![\d/-]|\.\d)/gu;
 
+const CLOCK = /^([^:]*\d)(T|,? )(\d{1,2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?(?: ?[ap]\.?m\.?|Z| ?[+-]\d{2}:?\d{2})?)$/iu;
+
+/** The time behind a day is a find of its own, as each of the two can be turned on alone: 2026-12-29 10:00 */
+export function clockApart(text: string, s: Span): Span[] {
+  const m = s.type === 'DATE' ? CLOCK.exec(text.slice(s.start, s.end)) : null;
+  if (!m) return [s];
+  return [{ ...s, end: s.start + m[1]!.length }, { ...s, start: s.end - m[3]!.length, type: 'TIME', aside: true }];
+}
+
 const PARTICLE = /^(?:[이가은는을를에의도로과와]|까지|부터|에[는도서]|이[다고며면]|쯤|경)$/;
 
 /**
@@ -33,7 +42,7 @@ function writtenDates(text: string, spans: Span[]): Span[] {
   const written = [...text.matchAll(DATE)]
     .map((m): Span => ({ start: m.index, end: m.index + m[0].length, type: 'DATE', source: 'model', score: 0.6, aside: true }))
     .filter((d) => !taken.subarray(d.start, d.end).includes(1));
-  if (!written.length) return spans;
+  if (!written.length) return spans.flatMap((s) => clockApart(text, s));
   const dates: Span[] = [];
   /** Where the last one that is written in full ends */
   let whole = 0;
@@ -46,7 +55,7 @@ function writtenDates(text: string, spans: Span[]): Span[] {
     const now = dates.at(-1)!;
     if (whole > now.start && PARTICLE.test(text.slice(whole, now.end))) now.end = whole;
   }
-  return [...spans.filter((s) => s.type !== 'DATE'), ...dates].sort((a, b) => a.start - b.start);
+  return [...spans.filter((s) => s.type !== 'DATE'), ...dates.flatMap((d) => clockApart(text, d))].sort((a, b) => a.start - b.start);
 }
 
 /**
@@ -203,6 +212,7 @@ const NOT_NAMES = new Set([
   '에휴', '어휴', '으휴', '후우', '크흠', '웅웅', '에헤이', '헤이', '하이', '오키', '오키요', '아멘', '짜식', '이자식',
   '임마', '우왓', '우왁', '참나', '크크크', '쏘리', '베이베', '아이고', '어머', '성함', '이름',
   '엄마', '엄만', '아빠', '아빤', '언니', '오빠', '누나', '동생', '이모', '삼촌', '고모',
+  '사번', '학번', '군번', '교번',
   '대괄호', '중괄호', '소괄호', '이모지', '두괄식', '서론', '파이썬',
 ]);
 

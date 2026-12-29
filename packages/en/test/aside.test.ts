@@ -50,6 +50,13 @@ describe('kinds that a user turns on', () => {
     expect(aside(text, span(text, 'Friday, 3 March', 'DATE'))).toEqual(["DATE Friday, 3 March '26"]);
   });
 
+  it('hold a day and the time behind it apart', () => {
+    for (const between of [' ', 'T']) {
+      const text = `The appointment is on 2026-12-29${between}10:00.`;
+      expect(aside(text, span(text, `2026-12-29${between}10:00`, 'DATE'))).toEqual(['DATE 2026-12-29', 'TIME 10:00']);
+    }
+  });
+
   it('never take the place of another find', async () => {
     const text = 'Born 04/17/1958. The file says 04/17/1958 again, and 05/02/2026.';
     const model: Detector = { name: 'model', source: 'model', detect: (t) => refineEnglishSpans(t, [span(t, '04/17/1958', 'BIRTHDATE')]) };

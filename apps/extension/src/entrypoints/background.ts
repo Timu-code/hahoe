@@ -117,6 +117,17 @@ function serial<T>(change: () => Promise<T>): Promise<T> {
  * Mask text with the stored mapping and store the placeholders it adds. marks: where they are in the
  * masked text. spans: the values masked, with their placeholders.
  */
+/** Links to an address or a number, which are values themselves */
+const CONTACT_LINK = /\shref\s*=\s*["']?(?:mailto|tel|sms):/i;
+
+/** Restores the text of copied HTML. The address of a link or a picture stays masked: opened, it would go out to a site. */
+function restoreHtml(html: string, session: MaskSession) {
+  const tags: string[] = [];
+  const bare = html.replace(/<\/?[a-z](?:"[^"]*"|'[^']*'|[^'">])*>/gi, (tag) => (CONTACT_LINK.test(tag) ? tag : `<\uE000${tags.push(tag) - 1}\uE001>`));
+  const r = restore(bare, session, { escape: escapeHtml });
+  return { ...r, text: r.text.replace(/<\uE000(\d+)\uE001>/g, (_, i) => tags[Number(i)]!) };
+}
+
 function commit(text: string, spans: readonly Span[], until = Infinity): Promise<{ masked: string; marks: [number, number][]; spans: MaskedSpan[] }> {
   return serial(async () => {
     const [session, partial] = await Promise.all([store.getMapping(), store.getPartialTypes()]);
@@ -177,9 +188,13 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
       }, screens);
       const model = stateOf(found.models, languages);
       if (!found.spans) return { spans: null, model };
-      // What was masked before is in the text as placeholders, which are not personal data
+      // What was masked before is in the text as placeholders, which are not personal data. The model may take one for
+      // a value, with a letter beside it. A rule that finds one has read what is typed around it: 'Password: xx[NAME1]zz'.
       const held = findPlaceholders(req.text).filter(isOwn);
-      const spans = (await store.getMapping()).notOwn(req.text, found.spans).filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
+      const { numbers } = await store.getMapping();
+      /** Higher than any number given out, so the user wrote it: [CVC 123] */
+      const typed = ({ key }: PlaceholderAt) => Number(/\d+$/.exec(key)) > Math.max(0, ...Object.values(numbers));
+      const spans = (await store.getMapping()).notOwn(req.text, found.spans).filter((s) => types.has(s.type) && !held.some((p) => (s.source === 'rule' ? p.start <= s.start && s.end <= p.end && !typed(p) : s.start < p.end && p.start < s.end)));
       return { spans, model };
     }
     case 'standIns': {
@@ -191,7 +206,7 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
     case 'restore': {
       const session = await store.getMapping();
       const r = restore(req.text, session);
-      const rich = req.html === undefined ? undefined : restore(req.html, session, { escape: escapeHtml });
+      const rich = req.html === undefined ? undefined : restoreHtml(req.html, session);
       // A placeholder split over tags stays in the HTML. Then only the plain text goes out, with every value in it.
       const html = rich && rich.restored >= r.restored ? rich.text : undefined;
       return { text: r.text, html, restored: r.restored, unknown: r.unknown.length };
@@ -205,7 +220,8 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
     case 'adopt':
       return serial(async () => {
         if (req.replace) {
-          const session = MaskSession.fromMapping(PACK, req.mapping);
+          // The count goes on, as after starting over
+          const session = MaskSession.fromMapping(PACK, req.mapping, (await store.getMapping()).numbers);
           await store.setMapping(session);
           return { added: session.size, clashes: 0 };
         }

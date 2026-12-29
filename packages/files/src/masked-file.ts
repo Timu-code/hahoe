@@ -20,6 +20,8 @@ import {
   isZip,
   MAX_XML_BYTES,
   readZipDocument,
+  relsOf,
+  resolveTarget,
   UnreadableFile,
   WORD,
   type DocumentFile,
@@ -131,26 +133,36 @@ function linkScrubber(values: Map<string, string>): (s: string) => string {
   };
 }
 
-/** Mail and phone links, up to where a Hangul hyperlink command goes on */
-const CONTACT = /\b(mailto|tel|sms|callto):([^\s"'<>;]+)/gi;
+/** Mail and phone links, up to where a Hangul hyperlink command goes on. A mail may go to several, parted by semicolons as well. */
+const CONTACT = /\b(mailto|tel|sms|callto):([^\s"'<>;]+(?:;[^\s"'<>;]*(?:@|%40)[^\s"'<>;]*)*)/gi;
+/** An address in a web link, behind a mark: '…?email=kim@example.com'. The one of 'https://kim@host' is the name of an account. */
+const MAIL_IN_LINK = /(?<=[=/?&,:#]|%3[aAdDfF]|%2[cCfF])[\w.+-]+(?:%2[bB][\w.+-]+)*(?:@|%40)[\w-]+(?:\.[\w-]+)+/g;
+/** The phone number of a web link that opens a chat or a call */
+const PHONE_IN_LINK = /(?<=\bwa\.me\/|[?&](?:phone|tel|mobile|number)=)(?:\+|%2[bB])?\d{7,15}(?!\d)/gi;
+const WEB_LINK = /\bhttps?:\/\/[^\s"'<>]+/gi;
 
 /**
- * Masks the values where the text was not read from, and empties mail and phone links whose address
- * is not in the text read: nothing looked for personal data in them, and a link that says 메일 보내기
+ * Masks the values where the text was not read from, and empties links to an address or a number that is
+ * not in the text read: nothing looked for personal data in them, and a link that says 메일 보내기
  * often hides the address itself. An address the text shows, masked or kept, is left to `scrub`.
+ * What a mail link fills in goes as well (cc, subject, body).
  */
 function hiding(scrub: (s: string) => string, read: string): (s: string) => string {
+  const shows = (written: string) => {
+    try {
+      return read.includes(decodeURIComponent(written));
+    } catch {
+      return read.includes(written);
+    }
+  };
   return (s) =>
-    scrub(s).replace(CONTACT, (link, scheme: string, address: string) => {
-      if (address.startsWith('[')) return link; // a placeholder
-      let shown = address.replace(/\?.*$/, '');
-      try {
-        shown = decodeURIComponent(shown);
-      } catch {
-        // left as written
-      }
-      return read.includes(shown) ? link : `${scheme}:`;
-    });
+    scrub(s)
+      .replace(CONTACT, (_, scheme: string, address: string) => {
+        // A placeholder stands for what was masked
+        const to = address.replace(/\?.*$/s, '').split(/([,;]|%2[cC])/).filter((one, i, all) => i % 2 === 0 && one && (/^\[[^\]]*\]$/.test(one) || shows(one) || (all.length === 1 && shows(address))));
+        return `${scheme}:${to.join(',')}`;
+      })
+      .replace(WEB_LINK, (link) => link.replace(MAIL_IN_LINK, (at) => (shows(at) ? at : '')).replace(PHONE_IN_LINK, (number) => (shows(number) ? number : '')));
 }
 
 /** Put together first: macOS may give a name with its Hangul broken into letters, in which nothing is found */
@@ -161,14 +173,16 @@ function nameParts(given: string): [base: string, extension: string] {
   return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
 }
 
-/** A day, and the time after it, as in the name of a screenshot: with spaces for the marks between */
-const TAKEN = /(?<!\d)20\d{2}([-. ]?)\d{2}\1\d{2}(?:[- ]*(?:오[전후] |at )?\d{2}[-.: ]?\d{2}[-.: ]?\d{2,5})?(?!\d)/g;
+/** A day, and the time after it, as in the name of a screenshot: with spaces for the marks between. A birth date is one of somebody. */
+const TAKEN = /(?<!\d|(?:생년월일|생일|출생|dob|birth ?date|date of birth|birthday|born)[ :,(-]{0,3})20\d{2}([-. ]?)\d{2}\1\d{2}(?:[- ]*(?:오[전후] |at )?\d{2}[-.: ]?\d{2}[-.: ]?\d{2,5})?(?!\d)/gi;
+/** An underscore that is no part of an e-mail address */
+const UNDERSCORE = /(?<![\w.+-])_|_(?![\w.+-]*@)/g;
 
 /**
  * A file name as text to look for values in, each character where it is in the name. 홍길동_계약서 is one
  * word to the detectors, and the time a screenshot was taken looks like a phone number to them.
  */
-export const nameText = (name: string): string => nameParts(name)[0].replace(/_/g, ' ').replace(TAKEN, (at) => ' '.repeat(at.length));
+export const nameText = (name: string): string => nameParts(name)[0].replace(UNDERSCORE, ' ').replace(TAKEN, (at) => ' '.repeat(at.length));
 
 /** The file name with the values found in its nameText masked */
 export function maskName(name: string, spans: readonly MaskedSpan[]): string {
@@ -248,9 +262,6 @@ const DOCX_DROPPED = [
   /^word\/glossary\//i,
 ];
 
-/** The relationships file of a part: word/_rels/document.xml.rels for word/document.xml */
-const relsOf = (name: string) => name.replace(/([^/]*)$/, '_rels/$1.rels');
-
 function droppedDocxParts(entries: Map<string, ZipEntry>): Set<string> {
   const dropped = new Set<string>();
   for (const name of entries.keys()) {
@@ -259,22 +270,6 @@ function droppedDocxParts(entries: Map<string, ZipEntry>): Set<string> {
     if (entries.has(relsOf(name))) dropped.add(relsOf(name));
   }
   return dropped;
-}
-
-/** A relationship target as a part name, from the folder of the part it belongs to */
-function resolveTarget(folder: string, target: string): string {
-  let path = target;
-  try {
-    path = decodeURIComponent(target);
-  } catch {
-    // left as written
-  }
-  const out: string[] = [];
-  for (const step of (path.startsWith('/') ? path.slice(1) : folder + path).split('/')) {
-    if (step === '..') out.pop();
-    else if (step !== '.' && step !== '') out.push(step);
-  }
-  return out.join('/');
 }
 
 type Context = {
@@ -512,8 +507,16 @@ function cleanDocxPart(name: string, xml: string, edits: Edit[], context: Contex
   if (name === '[Content_Types].xml') return cleanContentTypes(xml, edits, context);
   if (name.endsWith('.rels')) return cleanRels(name, xml, edits, context);
   const dropping = new Set<Tag>();
+  /** The pieces of one field code. Word may write a link over several runs, and a value with it. */
+  let code: { value: string; start: number; end: number }[] = [];
+  const endCode = () => {
+    const edit = code.length && scrubbed(code.map((c) => c.value).join(''), code[0]!.start, code[0]!.end, context.scrub);
+    if (edit) edits.push(edit, ...code.slice(1).map(({ start, end }) => ({ start, end, text: '' })));
+    code = [];
+  };
   visit(xml, {
     open(tag, around) {
+      if (tag.local === 'fldChar' || tag.local === 'p') endCode();
       if ((WORD.has(tag.uri) && WORD_DROPPED.has(tag.local)) || (tag.uri === COMPATIBILITY && tag.local === 'Fallback')) {
         dropping.add(tag);
       }
@@ -535,12 +538,14 @@ function cleanDocxPart(name: string, xml: string, edits: Edit[], context: Contex
         if (inner < end) edits.push({ start: inner, end, text: '' });
       }
     },
-    text(value, start, end) {
+    text(value, start, end, around) {
       if (context.masked.has(start)) return;
+      if (around.at(-1)?.local === 'instrText') return void code.push({ value, start, end });
       const edit = scrubbed(value, start, end, context.scrub);
       if (edit) edits.push(edit);
     },
   });
+  endCode();
 }
 
 /** Drops the relationships to dropped parts, and masks the values in links to outside the file */
@@ -594,6 +599,8 @@ function cleanHwpxPart(name: string, xml: string, edits: Edit[], context: Contex
   const relayout = edits.length > 0 && /^Contents\/(section|masterpage)\d+\.xml$/i.test(name);
   const hpf = /\.hpf$/i.test(name);
   const dropping = new Set<Tag>();
+  /** What an older Hangul shows in place of a newer form (hp:switch). It is not read, and a value may be split in it. */
+  let instead: { value: string; start: number; end: number }[] = [];
   visit(xml, {
     open(tag) {
       if (relayout && tag.local === 'linesegarray') dropping.add(tag);
@@ -613,9 +620,17 @@ function cleanHwpxPart(name: string, xml: string, edits: Edit[], context: Contex
     },
     close(tag, _inner, end) {
       if (dropping.delete(tag)) edits.push({ start: tag.start, end, text: '' });
+      if ((tag.local !== 'p' && tag.local !== 'default') || !instead.length) return;
+      const edit = scrubbed(instead.map((t) => t.value).join(''), instead[0]!.start, instead[0]!.end, context.scrub);
+      if (edit) edits.push(edit, ...instead.slice(1).map((t) => ({ start: t.start, end: t.end, text: '' })));
+      instead = [];
     },
     text(value, start, end, around) {
       if (context.masked.has(start)) return;
+      if (around.at(-1)?.local === 't' && around.some((t, i) => t.local === 'default' && around[i - 1]?.local === 'switch')) {
+        instead.push({ value, start, end });
+        return;
+      }
       const holder = around[around.length - 1];
       const hidden =
         // Alt text, which Hangul fills with the picture's file name
