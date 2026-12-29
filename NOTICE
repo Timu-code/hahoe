@@ -18,6 +18,10 @@ apps/extension/src/public/third-party-notices.txt에 있다.
   BCCard/privacy-filter-openpii-masking(모두 CC BY 4.0)으로 더 학습했다.
   BCCard 데이터는 Ai4Privacy / Ai Suisse SA의 ai4privacy/pii-masking-openpii-1.5m(CC BY 4.0)에서 나왔다.
   https://huggingface.co/datasets/ai4privacy/pii-masking-openpii-1.5m
+- hahoe-en-pii-ner (Timu-code): Apache License 2.0
+  https://huggingface.co/Timu-code/hahoe-en-pii-ner
+  MiniLM-L12-H384-uncased (Microsoft, MIT License)를 여러 공개 데이터와 직접 만든 글로 더 학습했다.
+  데이터와 라이선스는 위의 third-party-notices.txt에 있다.
 - PP-OCRv6_tiny_det_onnx, korean_PP-OCRv5_mobile_rec_onnx (PaddlePaddle): Apache License 2.0
   그림 속 글자를 읽는 모델. https://github.com/PaddlePaddle/PaddleOCR
 - PDF.js (Mozilla): Apache License 2.0

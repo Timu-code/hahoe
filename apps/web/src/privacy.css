@@ -13,6 +13,17 @@
   text-decoration: none;
 }
 
+.doc .other-language {
+  margin-left: auto;
+  padding: 8px 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.doc .other-language:hover {
+  color: var(--ink);
+}
+
 .doc main {
   margin-top: 56px;
   padding-bottom: 96px;

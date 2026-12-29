@@ -2,27 +2,33 @@
 import { MaskSession, restorations } from '@hahoe/core';
 import { LANGUAGE, PAGE } from '@hahoe/texts';
 import { PACK } from '@hahoe/ui/language';
-import { calm } from '@hahoe/ui/motion';
+import { calm, flyIn, placeOf, pop } from '@hahoe/ui/motion';
+import { press } from './places';
 
 const byId = (id: string) => document.getElementById(id)!;
 
-/** The name in the opening sentence becomes its placeholder once the sentence has been read */
+/** Under the question of the visitor somebody writes, and once the answer is there the name in the question is masked */
 function maskOpening() {
   const name = byId('flip');
+  const reply = byId('reply');
   const mask = () => {
     const width = name.offsetWidth;
-    name.className = 'pill goes';
-    const bracket = (text: string) => Object.assign(document.createElement('i'), { textContent: text });
-    name.replaceChildren(bracket('['), `${PACK.label('NAME')}1`, bracket(']'));
+    name.className = 'tag';
+    // Its brackets are those of the mark
+    name.textContent = `${PACK.label('NAME')}1`;
+    if (calm()) return;
     // The words around it make room rather than jump
-    if (!calm()) name.animate([{ width: `${width}px` }, { width: `${name.offsetWidth}px` }], { duration: 350, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+    name.animate([{ width: `${width}px` }, { width: `${name.offsetWidth}px` }], { duration: 350, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+    pop(name);
   };
   if (calm()) return mask();
+  reply.classList.add('typing');
   const seen = new IntersectionObserver(
     (entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       seen.disconnect();
       setTimeout(mask, 900);
+      setTimeout(() => reply.classList.remove('typing'), 1900);
     },
     { threshold: 1 },
   );
@@ -35,7 +41,9 @@ function maskOpening() {
  */
 function setUpParticles() {
   const ANSWER = PAGE.namesAnswer;
-  byId('particles-from').textContent = ANSWER;
+  byId('particles-from').append(
+    ...ANSWER.split(/(\[[^\]]+\])/).map((text) => (text.startsWith('[') ? Object.assign(document.createElement('span'), { className: 'tag', textContent: text }) : text)),
+  );
   const said = byId('particles-to');
   const pick = (name: string) => {
     if (said.dataset.name === name) return;
@@ -97,14 +105,53 @@ function setUpJobs() {
       // Read in between, so the drawing plays again when its job is pressed once more
       void drawings[i]!.offsetWidth;
       drawings[i]!.hidden = false;
+      send(drawings[i]!);
       // What closed above it was tall: the pressed one stays under the finger
       scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' });
     });
   });
 }
 
+/** What is found goes over to where it is written next, once the drawing has come up: into the box, or back into the answer */
+function send(drawing: HTMLElement) {
+  const [from, to] = drawing.dataset.sends?.split(' > ') ?? [];
+  if (!to || calm()) return;
+  setTimeout(() => {
+    const sources = drawing.querySelectorAll(from!);
+    drawing.querySelectorAll(to).forEach((el, i) => flyIn(el, placeOf(sources[i]), 3, i * 150));
+  }, 1100);
+}
+
+/** The tabs of the drawn phone change its screen, as those of the app do. A finger or a mouse plays with them: the drawing is hidden from readers. */
+function setUpPhone() {
+  const phone = document.querySelector<HTMLElement>('.phone')!;
+  const views = phone.querySelectorAll<HTMLElement>('.phone-view');
+  const tabs = phone.querySelectorAll('.phone-tabs > span');
+  tabs.forEach((tab, i) =>
+    tab.addEventListener('click', () => {
+      if (tab.classList.contains('on')) return;
+      tabs.forEach((other, j) => {
+        other.classList.toggle('on', i === j);
+        views[j]!.hidden = i !== j;
+      });
+    }),
+  );
+}
+
+/** The drawn phone and messenger show the time where the visitor is, written as their browser writes it, like a phone without AM and PM */
+function setClocks() {
+  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  const clocks = document.querySelectorAll('.now');
+  const tick = () => {
+    const now = time.formatToParts().filter((part) => part.type !== 'dayPeriod').map((part) => part.value).join('').trim();
+    for (const clock of clocks) clock.textContent = now;
+    setTimeout(tick, 60_000 - (Date.now() % 60_000));
+  };
+  tick();
+}
+
 /** Holds what plays by itself until a part of it is on the screen (.waits in style.css) */
-function playOnceSeen(scene: Element, part: Element) {
+function playOnceSeen(scene: Element, part: Element, then = () => {}) {
   if (calm()) return;
   scene.classList.add('waits');
   const seen = new IntersectionObserver(
@@ -112,6 +159,7 @@ function playOnceSeen(scene: Element, part: Element) {
       if (!entries.some((e) => e.isIntersecting)) return;
       seen.disconnect();
       scene.classList.remove('waits');
+      then();
     },
     // Well inside the window, however low the window is. What lies above the window counts as seen: after
     // a jump past it, the rest of the scene is on the screen before it when coming back up.
@@ -151,11 +199,28 @@ function setUpLinks() {
   }
 }
 
+/** The header stays while the page moves under it, and stands out from it then */
+function floatHeader() {
+  const header = document.querySelector('.top')!;
+  const told = () => header.classList.toggle('up', scrollY > 24);
+  addEventListener('scroll', told, { passive: true });
+  told();
+}
+
+/** A row that names keys presses them when the pointer comes to it */
+function setUpKeys() {
+  for (const row of document.querySelectorAll('.table [role="row"]:has(kbd), .for-windows dl > div')) row.addEventListener('pointerenter', () => press(row));
+}
+
 export function setUpScenes() {
+  floatHeader();
   setUpLinks();
+  setUpKeys();
   maskOpening();
   setUpParticles();
   setUpJobs();
-  playOnceSeen(byId('stage'), byId('stage'));
+  setUpPhone();
+  setClocks();
+  playOnceSeen(byId('stage'), byId('stage'), () => send(byId('stage').querySelector<HTMLElement>(':scope > :not([hidden])')!));
   playOnceSeen(document.querySelector('.tally')!, document.querySelector('.meter')!);
 }

@@ -116,8 +116,8 @@ test('lists each placeholder in a short selection with its value', async ({ page
 test('shows nothing once the setting is off', async ({ context, page, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: '자리표시자에 마우스를 올리면 원래 값 보기' }).uncheck();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: '자리표시자에 마우스를 올리면 원래 값 보기' }).uncheck();
   await chatWithAnswer(page);
   const phone = await centerOf(page, '[전화1]');
   await page.mouse.move(phone.x, phone.y);

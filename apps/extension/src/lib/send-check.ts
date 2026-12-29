@@ -20,8 +20,8 @@
  */
 import type { Span } from '@hahoe/core';
 import { SITE } from '@hahoe/texts';
-import { ask } from './messages';
-import type { ModelState } from './panel';
+import type { ModelState } from '@hahoe/ui/models';
+import { ask, waitsForDownload } from './messages';
 import { editableFrom, insert, realTarget } from './paste';
 import { closePreview, confirmSend, confirmUnchecked } from './preview';
 import type { EditPlace } from './sites';
@@ -280,11 +280,14 @@ export function checkSends(options: SendCheckOptions): void {
   async function checkAndSend(box: HTMLElement, text: string, known: Checked | null, movedOn: MovedOn) {
     let found = known;
     if (!found) {
+      const download = await within(CHECK_START, waitsForDownload(text));
+      const doing = download ? SITE.downloadingModel : SITE.checking;
       // Not over the notice that a changed text is checked next
-      const slow = setTimeout(() => next || notify(SITE.checking, 'info', 0, box), 300);
-      const r = await within(limit(text, CHECK_START), ask({ type: 'check', text })).finally(() => {
+      const slow = setTimeout(() => next || notify(doing, 'info', 0, box), 300);
+      // The check comes after the wait for the download, with the time it always has
+      const r = await within(limit(text, download ? MASK_START + CHECK_START : CHECK_START), ask({ type: 'check', text, send: true })).finally(() => {
         clearTimeout(slow);
-        dismiss(SITE.checking);
+        dismiss(doing);
       });
       found = { text, spans: r.spans ?? [], model: r.model };
     }
@@ -314,11 +317,12 @@ export function checkSends(options: SendCheckOptions): void {
       return;
     }
     // Masking waits for the model, as a paste does
-    const masking = setTimeout(() => notify(SITE.masking, 'info', 0, box), 300);
+    const doing = (await within(CHECK_START, waitsForDownload(text))) ? SITE.downloadingModel : SITE.masking;
+    const masking = setTimeout(() => notify(doing, 'info', 0, box), 300);
     const ms = limit(text, MASK_START);
     const masked = await within(ms, ask({ type: 'paste', text, until: Date.now() + ms }).finally(options.masked)).finally(() => {
       clearTimeout(masking);
-      dismiss(SITE.masking);
+      dismiss(doing);
     });
     if (movedOn()) return;
     await replaceText(box, masked.masked);

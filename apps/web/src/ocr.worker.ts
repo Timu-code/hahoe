@@ -10,7 +10,7 @@ import type { InitOptions } from './model.worker';
 let models: OcrModels | null = null;
 
 const api = {
-  async init({ base, blobThreads }: Omit<InitOptions, 'browserCache'>): Promise<void> {
+  async init({ base, blobThreads }: Pick<InitOptions, 'base' | 'blobThreads'>): Promise<void> {
     ort.env.wasm.wasmPaths = new URL('ort/', base).href;
     ort.env.wasm.numThreads = wasmThreads();
     if (blobThreads) await startThreadsFromBlob(new URL('ort/ort-wasm-simd-threaded.mjs', base));

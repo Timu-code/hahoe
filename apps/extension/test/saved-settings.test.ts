@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { DEFAULT_TYPES, LABELS } from '@hahoe/ko';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fromSettingsFile, type SettingsValues } from '../src/lib/settings-file';
+import { fromSettingsFile, toSettingsFile, type SettingsValues } from '../src/lib/settings-file';
 import { SITES } from '../src/lib/sites';
-import { applySettings, getKeepDictionary, getMapping, getSettings } from '../src/lib/store';
+import { applySettings, getEnabledTypes, getKeepDictionary, getMapping, getSettings, setEnabledTypes } from '../src/lib/store';
 
 type Stored = Record<string, unknown>;
 let local: Stored = {};
@@ -44,8 +44,9 @@ const VERSIONS: [version: string, chosen: SettingsValues][] = [
   ['0.6.0', { ...FIRST, placeholderPeek: true, sendCheck: false, partialTypes: ['ADDRESS'] }],
   ['0.7.0', { ...FIRST, placeholderPeek: true, sendCheck: false, partialTypes: ['ADDRESS'], standIns: true }],
 ];
-/** What a version did not know yet is as it was before it came */
+/** What a version did not know yet is as it was before it came, and a kind it did not know is masked */
 const LATER: SettingsValues = { placeholderPeek: true, sendCheck: true, partialTypes: [], standIns: false };
+const since = (chosen: SettingsValues): SettingsValues => ({ ...LATER, ...chosen, enabledTypes: [...chosen.enabledTypes!, 'NATIONAL_ID'] });
 
 describe('settings saved by an older version', () => {
   it.each(VERSIONS)('open from a file of %s', async (version, chosen) => {
@@ -54,15 +55,26 @@ describe('settings saved by an older version', () => {
     // Turned on before in this browser: the file replaces them
     Object.assign(local, { standIns: true, partialTypes: ['BIRTHDATE'] });
     await applySettings(settings!);
-    expect(await getSettings(true)).toEqual({ ...LATER, ...chosen });
+    expect(await getSettings(true)).toEqual(since(chosen));
   });
 
   it.each(VERSIONS)('stay after an update from %s', async (version, chosen) => {
     local = JSON.parse(fixture(`storage-${version}.json`)) as Stored;
-    expect(await getSettings(true)).toEqual({ ...LATER, ...chosen });
+    expect(await getSettings(true)).toEqual(since(chosen));
     expect(await getKeepDictionary()).toBe(true);
     // Kept since 0.7.0: the numbers go on, so an answer from before the update never gets a new value
     expect((await getMapping()).tagFor('독막로 396', 'ADDRESS')).toBe(version === '0.7.0' ? '[주소2]' : '[주소1]');
+  });
+
+  it('keep a kind off that came later once it was turned off, in this browser and in a file', async () => {
+    await setEnabledTypes(new Set(['NAME', 'CUSTOM']));
+    expect([...(await getEnabledTypes())]).toEqual(['NAME', 'CUSTOM']);
+    const file = toSettingsFile(await getSettings(false));
+    local = {};
+    await applySettings(fromSettingsFile(file, known)!);
+    expect([...(await getEnabledTypes())]).toEqual(['NAME', 'CUSTOM']);
+    await setEnabledTypes(new Set(['NAME', 'NATIONAL_ID', 'CUSTOM']));
+    expect([...(await getEnabledTypes())]).toEqual(['NAME', 'NATIONAL_ID', 'CUSTOM']);
   });
 
   it('are the defaults when nothing was changed', async () => {

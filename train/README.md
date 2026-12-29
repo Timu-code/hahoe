@@ -2,7 +2,9 @@
 
 한국어 · [English](../docs/en/training.md)
 
-이름과 주소를 찾는 모델 [hahoe-ko-pii-ner](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)를 만드는 방법이다.\
+한국어 글에서 이름과 주소를 찾는 모델 [hahoe-ko-pii-ner](https://huggingface.co/Timu-code/hahoe-ko-pii-ner)를 만드는 방법이다.\
+영어 모델은 [맨 아래](#영어-모델)에 있다.
+
 공개된 모델 [atonlee/koelectra-ko-pii-ner](https://huggingface.co/atonlee/koelectra-ko-pii-ner)를 한국어 대화로 더 학습한다.\
 원래 모델은 "존심", "현타" 같은 흔한 말을 이름으로 가렸다.
 
@@ -64,3 +66,32 @@ KDPII v2에는 평가에 쓰는 test 문장이 들어 있어 쓰지 않는다.
 | 학습한 모델 | 13 | 36 |
 
 그 뒤로 규칙이 바뀌었다. 지금 숫자는 [평가](../docs/evaluation.md)에 있다.
+
+## 영어 모델
+
+[hahoe-en-pii-ner](https://huggingface.co/Timu-code/hahoe-en-pii-ner)는 [MiniLM-L12](https://huggingface.co/microsoft/MiniLM-L12-H384-uncased)를 영어 글로 학습한 것이다.\
+큰 모델 셋이 먼저 배우고, 작은 모델은 데이터의 표시와 큰 모델의 답을 함께 배운다.
+
+1. 공개 데이터 여섯 가지를 `eval/external/en/`에 받는다. 이름과 판, 라이선스는 [public.py](en/public.py)와 [bundle.py](en/bundle.py)에 있다.
+
+2. 공개 데이터와 `train/en/`의 문장으로 학습 데이터를 만들어 zip 하나로 묶는다.\
+   첫 줄은 pandas와 pyarrow가 있는 파이썬으로 돌린다.
+
+   ```sh
+   python train/en/public.py
+   train/.venv/Scripts/python train/en/prepare.py
+   train/.venv/Scripts/python train/en/prepare.py --tokens
+   train/.venv/Scripts/python train/en/bundle.py
+   ```
+
+3. GPU 환경에서 `train/out/en/hahoe-en.zip`을 풀고 `python run.py`를 돌린다.\
+   바탕 모델 2.1GB는 그때 내려받는다.
+
+4. 나온 `results.zip`을 풀고, 그 안의 `minilm12` 폴더를 ONNX로 바꿔 평가한다.\
+   `--pack`은 가중치를 4비트로 담아 파일을 반으로 줄인다.
+
+   ```sh
+   train/.venv/Scripts/python train/export.py minilm12 hahoe/en1 \
+     --valid train/out/en/data/valid-texts.jsonl --pack train/out/en/data/train.jsonl
+   HAHOE_MODEL=hahoe/en1 npm run eval:en -- en0
+   ```

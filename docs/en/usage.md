@@ -2,29 +2,29 @@
 
 [한국어](../usage.md) · English
 
-Hahoe replaces personal data with words such as `[이름1]` ([Name1]), called placeholders, and writes down what it replaced in a table, the **mapping**.\
+Hahoe replaces personal data with words such as `[NAME1]`, called placeholders, and writes down what it replaced in a table, the **mapping**.\
 It uses this table to put the original values back into the answer.\
 The mapping never leaves your device, and it is [gone](#the-mapping) when you close the browser or quit the program.
 
-You only need the part for where you use it. The screens are in Korean for now, so buttons are named in Korean here.
+You only need the part for where you use it.
 
 - ChatGPT, Claude, Gemini in the browser: [Chrome extension](#chrome-extension)
 - Anywhere you paste on Windows (ChatGPT app, Slack, email, etc.): [Windows program](#windows-program)
-- Phones, any other AI service, or without installing: [Demo](#demo)
+- On a phone, with any other AI service, or without installing: [Demo](#demo)
 
 ## Chrome extension
 
 1. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg). It also works in Edge. Reload any AI site you already have open.
-2. Paste into the input box as usual. 김철수 (Kim Cheolsu) goes in as `[이름1]`.\
-   Check that nothing was missed, then send it.
-3. Copy the answer, with the site's copy button or by selecting the text. In the copied text `[이름1]` is 김철수 again.\
-   On the page it stays `[이름1]`, and hovering over it shows 김철수.
+2. Paste into the input box as usual. Emily Carter goes in as `[NAME1]`. Check that nothing was missed, then send it.
+3. Copy the answer: use the site's copy button, or select the text and copy it.\
+   In the copied text `[NAME1]` is Emily Carter again.\
+   On the page it stays `[NAME1]`, and hovering over it shows Emily Carter.
 
 ### Check before sending
 
 If there is unmasked personal data in the input box, the extension asks before sending whether to mask it.
 
-<img src="../assets/usage/send.png" alt="The window that asks before sending. It shows the unmasked name and phone number in yellow, with buttons to edit, to send as it is, and to mask and send" width="640">
+<img src="../assets/usage/send.en.png" alt="The window that asks before sending. It shows the unmasked name and phone number in yellow, with buttons to edit, to send as it is, and to mask and send" width="640">
 
 ### Uploading files
 
@@ -43,16 +43,16 @@ HWP is the older format of Hancom Office, a Korean office suite, and HWPX is the
 
 | Original | Uploaded copy |
 |---|---|
-| <img src="../assets/usage/slip.png" alt="A picture of a refund form in Korean with a made-up name, contact, address and bank account" width="400"> | <img src="../assets/usage/slip-masked.png" alt="The same form with the four values painted over and placeholders written there" width="400"> |
+| <img src="../assets/usage/slip.en.png" alt="A picture of a refund request with a made-up name, phone number, address and email address" width="400"> | <img src="../assets/usage/slip-masked.en.png" alt="The same form with the four values painted over and placeholders written there" width="400"> |
 
 - If a PDF has more than 40 pages, or a file to mask is larger than 50 MB, it is not uploaded and Hahoe tells you.
 - Text in pictures and PDFs can be misread and so missed.\
-  Turn on "넣거나 올리기 전에 가린 글 보기" (show the masked text before pasting or uploading) in the settings to see the result before it is uploaded.
+  Turn on "Show me the masked text before it is pasted or uploaded" in the settings to see the result first.
 
 ### Side panel
 
 The Hahoe icon to the right of the address bar opens it. If you do not see the icon, it is under the puzzle-piece button.\
-This is where you see the mapping, change the settings, and turn `[이름1]` back into 김철수 in files the AI made.
+This is where you see the mapping, change the settings, and turn `[NAME1]` back into Emily Carter in files the AI made.
 
 ## Windows program
 
@@ -67,33 +67,33 @@ It can also mask what you send to a person rather than an AI.
 - **If something was missed or masked by mistake:** fix it in the program's window.\
   Copy the text again in that window, and paste it with Ctrl+V.
 - **To quit:** the shortcuts keep working when you close the window.\
-  To end the program, right-click the Hahoe icon at the right end of the taskbar and choose "끝내기" (quit).
-- **If the installation is blocked:** the program has no code signature, which proves who made it, so Windows or an antivirus may block it.\
+  To end the program, right-click the Hahoe icon at the right end of the taskbar and choose "Quit".
+- **If the installation is blocked:** Windows or an antivirus may block the program, as it is not signed with a certificate.\
   Use the demo in that case.
 
 ## Demo
 
 The [demo](https://hahoe.timu.kr/) is a web page you use without installing anything.\
-If you are new, press "예시" (example). You can go through all the steps with a made-up text and answer.
+When you open it, an example with made-up values shows how a text is masked and an answer restored.
 
-1. Paste text and press "가리기" (mask), or open a file.\
+1. Paste text under "Your text", or open a file with "Open file". It is masked right away.\
    Check the masked text: click anything that was masked by mistake to unmask it, and select anything that was missed to mask it.
 2. Copy the masked text and paste it into the AI chat. For a file, save the masked copy and upload that.\
    Do not close or reload the demo tab until you have restored the answer.
-3. Paste the AI's answer into the demo and press "되돌리기" (restore). Copy the restored answer.
+3. Paste the AI's answer under "AI answer" in the demo. It is restored right away. Copy the restored answer.
 
 ### On a phone
 
-- **Install it as an app:** on Android, press the install button (앱 설치) at the top of the page.\
+- **Install it as an app:** on Android, press "Install app" at the top of the page.\
   On an iPhone, choose "Add to Home Screen" from the share menu in Safari.
 - **Keep the mapping:** when you switch to the AI app, the phone may close Hahoe, and the mapping is gone with it.\
-  To prevent this, turn on "앱을 오가도 대응표 유지" (keep the mapping when switching apps).\
+  To prevent this, turn on "Keep the mapping while I switch apps".\
   You find it below the mapping in the installed app.
 - **Mask from the share menu:** on Android, choose Hahoe in the share menu of another app to mask or restore text right away.
 
 ## The mapping
 
-**Once the mapping is gone, answers you got before that can no longer be restored.**
+**Once the mapping is gone, answers you got before that can no longer be restored, unless you saved it.**
 
 | Where you use it | When the mapping is gone |
 |---|---|
@@ -101,8 +101,8 @@ If you are new, press "예시" (example). You can go through all the steps with 
 | Windows program | When you quit the program. Closing only the window keeps it |
 | Demo | When you close or reload the tab |
 
-To restore answers later, save the mapping as a password-protected file with "내보내기" (export).\
-When you want to restore an answer, open that file with "가져오기" (import).\
+To restore answers later, save the mapping as a password-protected file with "Export".\
+When you want to restore an answer, open that file with "Import".\
 If you forget the password, the file cannot be opened.
 
 ## What is masked
@@ -111,7 +111,7 @@ If you forget the password, the file cannot be opened.
 |---|---|
 | Person | Name, date of birth, blood type, religion |
 | Contact | Phone number, email, address, postal code, links that show who someone is |
-| ID numbers | Resident and foreigner registration numbers (Korea's national IDs), passport numbers, driver's license numbers, vehicle and business registration numbers |
+| ID and registration numbers | National ID numbers such as US Social Security, UK National Insurance and Korean resident registration numbers, passport and driver's license numbers, license plates, Korean business registration numbers |
 | Money | Card number, expiry date and CVC, bank account number |
 | Accounts | User ID, password, member number, IP address, API keys and tokens |
 
@@ -119,14 +119,17 @@ If you forget the password, the file cannot be opened.
 
 - **Kinds to mask:** names of companies and organizations, departments, positions, places and dates are masked only if you turn them on.\
   You can turn off kinds you do not want masked.
-- **Words always masked:** list the names of projects or business partners, and they are masked as `[비공개1]` ([Private1]).
-- **Masking only a part:** keeps an address down to its city, county or district and only the year of a birth date, and masks the rest.
-- **Made-up values:** replaces names, phone numbers and emails with made-up ones instead of placeholders, such as 탁도헌 (Tak Doheon) instead of `[이름1]`.
+- **Words always masked:** list the names of projects or business partners, and they are masked as `[PRIVATE1]`.
+- **Masking only a part:** keeps the city and state of an address and only the year of a birth date, and masks the rest.
+- **Language:** the same as your browser or Windows at first. You can choose English or Korean.\
+  Hahoe finds personal data in both languages, whichever you choose.
+- **Made-up values:** replaces names, phone numbers and emails with made-up ones instead of placeholders, such as Arden Whitlock instead of `[NAME1]`.
 
 ## Good to know
 
 - **Check it yourself before you send.**\
-  Names in Latin letters, and birth dates given as a bare date without a word such as "birthday", are easily missed.\
+  Birth dates without a word such as "birthday" are easily missed, and so are customer numbers without a label.\
+  Lowercase names that are also words, such as `mark`, can be missed too.\
   A common word is sometimes taken for a name and masked.
 - **Restored text has the real personal data in it.**\
   If Windows clipboard history (Win+V) is on, it also keeps what you copy from the extension or the demo.

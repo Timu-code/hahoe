@@ -17,6 +17,7 @@
     "preview": "npm run preview -w @hahoe/web",
     "eval": "tsx eval/run.ts",
     "eval:kdpii": "tsx eval/kdpii.ts",
+    "eval:en": "tsx eval/en.ts",
     "e2e": "playwright test"
   },
   "engines": {

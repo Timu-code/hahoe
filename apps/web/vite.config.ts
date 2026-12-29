@@ -1,16 +1,25 @@
+import { readdirSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { PAGE_IN_ENGLISH } from './src/page.en';
+
+/** About the page, as in its head */
+const DESCRIPTION = 'AI 채팅에 보내는 한국어·영어 글과 파일의 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.';
+/** This build is for the window of the Windows program (beforeBuildCommand in apps/desktop/src-tauri/tauri.conf.json) */
+const PROGRAM = process.env.TAURI_ENV_PLATFORM !== undefined;
 
 /**
  * Add a CSP to the production build only. Every file (page, NER model, WASM) comes from the same site,
  * so connect-src 'self' blocks all external requests. The dev server is skipped because of HMR.
  * GitHub Pages cannot set response headers, so the policy goes in a <meta> tag.
+ * The program alone may reach the demo site, for the model for English (DEMO_SITE in packages/ui/src/site-files.ts).
  */
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  "connect-src 'self'",
+  `connect-src 'self'${PROGRAM ? ' https://timu-code.github.io https://hahoe.timu.kr' : ''}`,
   "style-src 'self'",
   "img-src 'self' data:",
   // blob: for the model worker, which inherits this policy (see src/blob-worker.ts)
@@ -30,11 +39,25 @@ function csp(): Plugin {
   };
 }
 
+/** The program holds the model for Korean, the default, and downloads those of other languages when they are needed */
+function koreanOnly(): Plugin {
+  let models: string;
+  return {
+    name: 'hahoe-korean-only',
+    apply: 'build',
+    configResolved: ({ root, build }) => void (models = resolve(root, build.outDir, 'models/Timu-code')),
+    writeBundle() {
+      for (const name of readdirSync(models)) if (!name.startsWith('hahoe-ko-')) rmSync(resolve(models, name), { recursive: true });
+    },
+  };
+}
+
 export default defineConfig({
   // Relative paths, so the page also works under a subpath such as GitHub Pages (/hahoe/)
   base: './',
   plugins: [
     csp(),
+    PROGRAM && koreanOnly(),
     VitePWA({
       // src/offline.ts registers the service worker itself, so it can wait for it before loading the model
       injectRegister: false,
@@ -44,8 +67,11 @@ export default defineConfig({
       manifest: {
         name: 'Hahoe 하회',
         short_name: 'Hahoe',
-        description: 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.',
-        lang: 'ko',
+        // A browser that does not know the Korean variant shows the English one to everybody
+        description: PAGE_IN_ENGLISH[DESCRIPTION],
+        lang: 'en',
+        // Not in the plugin's types yet
+        ...{ description_localized: { ko: DESCRIPTION } },
         start_url: './',
         scope: './',
         display: 'standalone',
@@ -87,8 +113,6 @@ export default defineConfig({
       },
     }),
   ],
-  // English screens are written but not offered yet (packages/texts/src/language.ts)
-  define: { __HAHOE_ENGLISH__: process.env.HAHOE_ENGLISH === '1' },
   // The model worker uses code splitting, which needs ES module output
   worker: { format: 'es' },
   resolve: {
@@ -107,6 +131,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('index.html', import.meta.url)),
         privacy: fileURLToPath(new URL('privacy.html', import.meta.url)),
+        privacyInEnglish: fileURLToPath(new URL('privacy.en.html', import.meta.url)),
       },
     },
     // The transformers.js chunk (about 490 KB) only loads in the model worker, so raise the warning limit

@@ -1,0 +1,439 @@
+===
+make this readable for the van sheet pls
+⟦NAME|Rob⟧ at ⟦ADDRESS|7 Sallow Bank, Kendal LA9 5QT⟧, ⟦PHONE|07700 900318⟧. boiler bangs when the hot tap runs. side gate code ⟦SECRET|2917⟧, dog is friendly. no parking before 9
+===
+⟦NAME|Will⟧ 08:41: is the lift still stuck?
+⟦NAME|Hope⟧ 08:43: yes, third floor. will ring them again
+⟦NAME|Will⟧ 08:44: ok. key safe is ⟦SECRET|6-1-9-4⟧ if the engineer gets there before me
+office 08:50: engineer booked for 11
+⟦NAME|Hope⟧ 08:52: hope he brings the part this time
+===
+Tidy this into a handover note:
+ward 6, bed 3. moved from bay 2 on ⟦DATE|Tuesday⟧. ⟦NAME|Eilidh Strachan⟧, born ⟦BIRTHDATE|4 October 1951⟧, hospital no ⟦GENERIC_ID|RX-407118⟧. eating a bit, no pain today. bell is on the left side of the bed. her niece ⟦NAME|Morag⟧ rings at 4, please put her through
+===
+Is this real? "⟦NAME|Grace⟧, your parcel is held at the depot. Pay £1.45 within 24 hours to release it." I am not waiting for a parcel
+===
+repair table, saturday
+
+10:05 Hoover upright, ticket RT-014. belt snapped, new one fitted
+10:25 ⟦NAME|Oyelaran⟧, lamp. plug changed
+10:40 Singer 201, treadle stiff. oiled
+11:00 tea
+11:15 ⟦NAME|Bronagh Tully⟧, ⟦PHONE|07700 900471⟧, music box. spring gone, will post it back
+11:45 empty, keep for walk-ins
+
+can you count how many we fixed
+===
+the old white van ⟦VEHICLE_NUMBER|FT13 KWO⟧ is ours and may stay by the skip. the blue one isn't. can you write a sign that says so without sounding cross
+===
+the temporary code has gone back to ⟦SECRET|07316⟧. ⟦NAME|Devi⟧ tried it twice and it works, the pad shows ERR first and then goes green. write that for the noticeboard but WITHOUT the code obviously
+===
+Learner car ⟦VEHICLE_NUMBER|KA 05 MN 6120⟧
+Lesson 7, 45 min
+⟦NAME|Prakash R.⟧ still brakes late at the roundabout, mirrors better. Next time: hill start, reverse to the right.
+Licence for the learner is ⟦DRIVER_LICENSE|KA05 20250071934⟧, test on ⟦DATE|9 June⟧.
+
+Turn into two friendly lines for his father.
+===
+Abeg help me write this message for my landlord. Water don finish since morning and the pump no dey work. Make it polite but strong. No insult.
+===
+chale the light went off again and my laptop died before I saved. how do i get back a word file that i never saved
+===
+what does "fob" mean in "leave the lift fob in the blue bowl"? my flatmate wrote that and i thought it was a person lol
+===
+front door: small gold key. lift: grey fob in the bowl. bins: tuesday, blue one every second week. code for the bike shed ⟦SECRET|4408⟧. wifi is ⟦SECRET|plum-ferry-61⟧. if anything breaks ring ⟦NAME|Tamsin⟧ next door, not the agency
+
+make a one page guide out of this for guests
+===
+Bay plan for tonight
+Bay 1 closed
+Bay 2 flour, ⟦ORGANIZATION|Baker & Sons⟧
+Bay 3 ⟦NAME|Kerr⟧, 18 pallets, call him on ⟦PHONE|07700 900226⟧ when the ramp is free
+Bay 4 dispatch only
+Bay 5 returns
+is there a rule for which bay gets loaded first?
+===
+dispatch: rider is outside, gate shut
+⟦NAME|Karim⟧: which gate
+dispatch: north one, by the bins
+rider: i can see two gates
+dispatch: the green one. code ⟦SECRET|5520⟧
+===
+support: Hi, how can I help?
+customer: the app keeps logging me out
+support: Which phone do you use?
+customer: an old one. my login is ⟦USER_ID|petra.n⟧ and the mail is ⟦EMAIL|petra.novotna@example.org⟧
+support: Thanks. I have reset it. Try again please.
+customer: works!! thank you
+
+rate this support chat from 1 to 5 and say why
+===
+A caller rang about the lost cat. Tabby, white socks, answers to ⟦?|Biscuit⟧. Caller did not leave a name. She said the corner of ⟦PLACE|Mill Street⟧ and the park. I told her we would ring the owner, Mrs ⟦NAME|Abernathy⟧, on ⟦PHONE|01539 555 0182⟧.
+===
+KENNEL INTAKE
+Dog: ⟦?|Rufus⟧, beagle, 6
+Owner: ⟦NAME|Siobhan Crilly⟧
+Mobile: ⟦PHONE|087 555 0136⟧
+Vet: ⟦ORGANIZATION|Ferry Road Vets⟧
+Food: half a cup, twice
+Collar tag no: 3318
+Pick up: Sunday before noon
+Card on file ends ⟦?|0091⟧
+
+What is missing on this form? We also board cats.
+===
+who has the kennel key? ⟦NAME|Joy⟧ said on the hook, the hook is empty. bell is broken too so knock
+===
+09:02 ⟦NAME|Mercy Achterberg⟧ signed in, badge ⟦GENERIC_ID|V-0338⟧
+09:10 courier, two boxes, no signature
+09:31 fire bell test
+09:40 Mr ⟦NAME|Tan⟧ for ⟦NAME|Lindiwe⟧, room 5
+10:15 bell again, false alarm
+10:20 ⟦NAME|Mercy⟧ out
+
+Put this in a table with time, who, what. Leave the who empty if it was nobody.
+===
+Ada validates the file, Hopper queues it and Pascal writes the report. Those are three services, not people. Ada tells Hopper when a file is ready. Why does Pascal sometimes read an empty file?
+===
+We call our build machines Marvin, Gertrude and Bob. Gertrude ran out of disk last night, so Marvin took all the jobs and Bob stood idle. How do I make the scheduler use Bob first? ⟦NAME|Anneliese⟧ from ops thinks it's the labels.
+===
+Storm Edith is coming in on ⟦DATE|Friday⟧. Write a short notice for the campsite: tents down by 3, caravans on the lower field, reception stays open. Contact is ⟦NAME|Gareth Pugh⟧, ⟦PHONE|01766 555 0119⟧.
+===
+i named the sourdough starter Clint Yeastwood and my sister's is Bread Pitt. need five more names like that
+===
+the printer upstairs is Percy, the one by the kitchen is Agnes. Percy eats paper. how do i move all queued jobs from Percy to Agnes on windows
+===
+ok so the oven is Bertha, the dishwasher is Doris. if Doris beeps three times press the left button. if Bertha smokes open the window and ring ⟦NAME|Dom⟧ ⟦PHONE|0412 555 078⟧
+===
+Church notices
+Flowers this week: in memory of ⟦NAME|Walter Pennock⟧
+Reader: ⟦NAME|Ngozi⟧
+Coffee: the ⟦NAME|Hallorans⟧
+Bell ringing practice moved to ⟦DATE|Wednesday⟧
+The heating fund stands at £2,140
+⟦PLACE|Grace Hall⟧ is booked on Saturday, use the vestry
+
+Is the order ok or should the money come first?
+===
+Rota for the mosque kitchen, last ten nights
+odd nights: brother ⟦NAME|Yusuf⟧, sister ⟦NAME|Hanan⟧
+even nights: ⟦NAME|Bilal A.⟧ and whoever is free
+rice is in the blue drum. lentils run out by ⟦DATE|Thursday⟧
+Please make a table. Ramadan starts on the 18th, so night 1 is the 17th.
+===
+choir. altos in at bar 41, tenors hold till 44. sopranos too loud at letter C. ⟦NAME|Winifred⟧ takes the solo if ⟦NAME|Marta⟧ still has no voice. what does "senza vib" mean at bar 52
+===
+U12 at 5, U14 at 6, seniors 7.30. pitch 2 is waterlogged. registration for new kids is on the club site. fee 45. somebody write this up for the parents please, i have no patience left
+===
+Registration ⟦GENERIC_ID|FC-2287⟧ came back "duplicate". Player: ⟦NAME|Tomasz Wrona⟧, DOB ⟦BIRTHDATE|12/03/2013⟧. He played U12 last year for another club and is U14 now. The form will not let me pick U14. What should I write to the league?
+===
+Lost and found, week 32
+- umbrella, black
+- one glove, left
+- phone, cracked, lock screen says ⟦NAME|Jun⟧
+- library card in the name of ⟦NAME|Aoife Drennan⟧, no. ⟦GENERIC_ID|2 0418 77120⟧
+- lunch box with a dinosaur
+- a book, "Emma", water damage
+- earring, silver
+Write a post that lets the owners find their things but doesn't give away too much.
+===
+hi, pls translate to simple english for my mum
+"Mrs ⟦NAME|Olabisi⟧ is discharged today. Take one tablet morning and night for seven days. Do not stop early. Ring the ward if the leg swells. Clinic on ⟦DATE|14 May⟧ at 10.20, bring this letter."
+===
+May is full. June has two Saturdays. July: ask ⟦NAME|July Baptiste⟧, she keeps the hall diary. Price for the evening is 180 with chairs. Write a reply to the couple
+===
+Mark every row where the total is wrong. Don't mark the ones where only the date is off. ⟦NAME|Mark⟧ did the first two pages already.
+===
+Will the van fit under the arch? It is 2.31 m with the rack. ⟦NAME|Will⟧ says yes, the sign says 2.3. I trust the sign
+===
+can a landlord keep the deposit because of one (1) nail hole. ⟦PLACE|Ontario⟧. the ad said "art friendly". art is allowed but nails are not??
+===
+frank answer please: is this poem any good
+"The kettle sings, the window weeps,
+the hall is full of coats.
+My mother irons while she sleeps
+and folds the sea in boats."
+===
+Bill for the hall: 180
+Bill for the band: 420
+Bill for the cake: ⟦NAME|Bill⟧ paid it himself
+Total?
+===
+the bill is in ⟦NAME|Penny Ashworth⟧'s name but i pay it. account ⟦ACCOUNT_NUMBER|40217735⟧, sort code ⟦?|20-44-19⟧. how do i get it moved to my name, ⟦NAME|Rich Ashworth⟧
+===
+Dear Sir, I bought a gazebo from ⟦ORGANIZATION|Argos⟧ for £64.99 and it folded in the first wind. They say wind is not covered. The box says "all weather". Am I right to be angry? What do I quote?
+===
+weekly shop, ⟦ORGANIZATION|Tesco⟧ or ⟦ORGANIZATION|Lidl⟧ whatever is cheaper, 40 quid, four of us, one eats no meat. we have rice, half a jar of Patak's, eggs and a sad cabbage
+===
+got a ⟦ORGANIZATION|Boots⟧ voucher and a ⟦ORGANIZATION|Halfords⟧ one, 15 each. what's a present for a man of 70 who says he wants nothing
+===
+⟦ORGANIZATION|Woolies⟧ was out of the good bread so I went to ⟦ORGANIZATION|Coles⟧, then ⟦ORGANIZATION|Bunnings⟧ for hooks. Budget says groceries 210, hardware 35. Where do the hooks go if they're for the pantry
+===
+We are a two-person firm, ⟦ORGANIZATION|Briar & Moss Photography⟧. Rain clause: if it rains we move to the barn or pick another day once, free of charge. Say that in normal words for the contract. Couple is ⟦NAME|Ines⟧ and ⟦NAME|Callum⟧.
+===
+⟦ORGANIZATION|SMITHY LANE JOINERY⟧
+Quote 0412
+Oak door, hung: 640
+Two hinges: 18
+Old door taken away: 25
+Valid for 30 days
+is it normal to add vat on top of this for a private house
+===
+NOTICE TO ALL TENANTS
+The water is off on ⟦DATE|Thursday⟧ from 9 to 1. Fill a pan. The caretaker, ⟦NAME|Zbigniew⟧, has the key to the pump room. Ring ⟦PHONE|020 7946 0733⟧ if it's still off at 2.
+
+Make it shorter.
+===
+Block C, stair 2. Light above the landing flickers. Reported ⟦DATE|3 March⟧, ticket 700218. Handrail loose, ticket 700219. ⟦PLACE|Darwin House⟧ is not ours, send those to the council.
+===
+caretaker log
+mon: gutter, north side. ladder borrowed from no. 9
+tue: nothing
+wed: Yale lock on store, new. old key does nothing now
+thu: Mrs ⟦NAME|Okonedo⟧, flat ⟦?|11⟧, tap. fixed
+fri: rats? called pest people
+write the monthly report from this, ⟦NAME|Horace⟧ signs it
+===
+Can you check my cover letter for the visa? I am ⟦NAME|Thandeka Mbatha⟧, passport ⟦PASSPORT|M00418827⟧, and I will stay with my aunt at ⟦ADDRESS|22 Harrow Weald Close, Leicester LE4 7RB⟧ from ⟦DATE|2 July⟧ to ⟦DATE|30 July⟧. I have a job and a cat and I will go home.
+===
+my son's birth certificate has the day and the month swapped. it says ⟦BIRTHDATE|05/11/2025⟧ but he was born on ⟦BIRTHDATE|11 May 2025⟧. his name is spelled right, ⟦NAME|Ilyas Berrada⟧. the clerk wants a letter. what goes in it
+===
+The registrar asks for my religion. I wrote ⟦ATTRIBUTE|Sikh⟧ on the first form and left it empty on the second. Do I have to answer at all?
+===
+blood drive sheet
+name / group / time
+⟦NAME|N. Farrugia⟧ / ⟦ATTRIBUTE|O-⟧ / 10.10
+⟦NAME|Kwesi⟧ / ⟦ATTRIBUTE|B+⟧ / 10.20
+⟦NAME|Dot Hallam⟧ / not sure / 10.30
+walk-in / – / 10.40
+which of them can give to anyone?
+===
+flight moved from ⟦DATE|6 Sept⟧ to ⟦DATE|7 Sept⟧. booking ⟦?|QX7RTM⟧. passengers ⟦NAME|OKPARA⟧/⟦NAME|CHIDI⟧ MR and ⟦NAME|OKPARA⟧/⟦NAME|ADAEZE⟧ MRS. we lose one hotel night. what can i claim and how do i write it so they don't just send a voucher
+===
+car hire people took 200 for a scratch that was there before. agreement 88-10427, plate ⟦VEHICLE_NUMBER|191-WH-2204⟧. card ending ⟦?|7716⟧. i have photos with the time on them. write to them, firm not rude, signed ⟦NAME|Fintan Creagh⟧
+===
+parking fine. they say red Corsa, mine is a grey Polo, ⟦VEHICLE_NUMBER|LV68 HNA⟧. notice no ⟦?|PC 5571 0384⟧. was at my nan's in ⟦PLACE|Margate⟧ that day. draft the appeal
+===
+Dear parents, the bus leaves at 7.10 and not at 7.20. Stop 3 is now outside the bakery.
+Seats:
+1 ⟦NAME|Lola⟧
+2 ⟦NAME|Bas⟧
+3 empty
+4 ⟦NAME|Noor⟧ and her brother ⟦NAME|Idris⟧
+5 teacher
+
+Add a line that food is not allowed.
+===
+teacher asked me to find the main verb: "Hunter runs and Chase falls." it's from a story about two dogs. is it runs or falls or both
+===
+is "Summer" a name in this sentence or the season? "Summer came late and left the door open."
+===
+⟦NAME|Summer⟧ can't do Friday, ⟦NAME|Drew⟧ can't do Monday, I can do both. two shifts a day. ⟦NAME|Skip⟧ is on leave till the 9th. make the week
+===
+"Drew" or "drawn"? I ___ the short straw. Also: skip the explanation, just the word
+===
+the short straw goes to ⟦NAME|Art⟧ again. third time. he thinks we cheat
+===
+stock check
+
+BR-2291  Lincoln clamp      14
+BR-2292  Hamilton filter     0
+BR-2310  Wellington cover    6
+BR-2311  Kelly hinge         52
+044-17-3310  Baxter washer   200
+
+which ones do I reorder if the limit is 10
+===
+```python
+PRICES = [
+    ("KL-0419", "Franklin lamp", 41.90),
+    ("KL-0420", "Stella chair", 89.00),
+    ("KL-0533", "Oliver desk", 210.00),
+]
+TOTAL = sum(p for _, _, p in PRICES)
+```
+round it to whole euros and add a discount for more than three
+===
+{"thread":"stairs","items":[{"at":"17:02","by":"⟦USER_ID|marek.w⟧","text":"who left the pram on the landing"},{"at":"17:05","by":"⟦USER_ID|ines_o⟧","text":"sorry, moving it"},{"at":"17:06","by":"system","text":"⟦USER_ID|ines_o⟧ added a photo"}]}
+
+sum it up in one line, no names
+===
+owner: ⟦USER_ID|chidi.o⟧
+backup_owner: ⟦USER_ID|lwalsh⟧
+schedule: "0 6 * * 1-5"
+notify: ⟦EMAIL|chidi.okparaebo@example.net⟧
+retries: 3
+region: eu-west-1
+
+why does this never run on saturday
+===
+operator_name: "⟦NAME|Zanele Khoza⟧"
+operator: "⟦USER_ID|zanele.k⟧"
+shift: night
+line: 4
+stop_code: E17
+note: "belt slipped twice, ⟦NAME|zanele⟧ reset it"
+
+convert to json
+===
+From: Backup Robot <⟦EMAIL|backup@example.org⟧>
+To: ops <⟦EMAIL|ops@example.org⟧>
+Date: ⟦DATE|Mon, 03 Aug 2026⟧ 02:14:09 +0000
+Subject: [FAILED] nightly dump of shop_db
+
+Started 02:00:01, stopped 02:14:08. Disk full on /mnt/vault. 0 files copied. Exit code 28.
+
+what do i do first
+===
+Mail delivery failed: returning message to sender. The address ⟦EMAIL|r.fenwick@example.com⟧ does not exist (550 5.1.1). Reporting-MTA: dns; mx2.example.net. Final-Recipient: rfc822. Is that my fault or his?
+===
+BEGIN:VCARD
+VERSION:3.0
+N:⟦NAME|Quigley⟧;⟦NAME|Orla⟧;;;
+FN:⟦NAME|Orla Quigley⟧
+ORG:⟦ORGANIZATION|Harbour Dental⟧
+TITLE:Hygienist
+TEL;TYPE=CELL:⟦PHONE|+353 85 555 0147⟧
+ADR;TYPE=WORK:;;⟦ADDRESS|3 Quay Street;Westport;Co. Mayo;F28 X4K7;Ireland⟧
+END:VCARD
+
+my phone says "invalid contact". what's wrong
+===
+appointment book, tuesday
+9 ⟦NAME|Chantelle⟧ cut + blow dry
+9.45 Ms ⟦NAME|Petrova⟧ roots, patch test done
+11 CLOSED (boiler man)
+12 ⟦NAME|Faith⟧ and little ⟦NAME|Theo⟧, fringe
+1 lunch
+1.30 new client, mob ⟦PHONE|07700 900642⟧, didn't give a name
+3 colour, ⟦NAME|Gail⟧
+
+where could i squeeze in a 40 min trim
+===
+Coach ⟦NAME|Danso⟧ says the U9s need bibs. ⟦NAME|Pat⟧ has the bibs. ⟦NAME|Pat⟧ is in ⟦PLACE|Spain⟧. pat on the back for whoever solves this by saturday
+===
+tenants' group
+⟦NAME|Lorcan⟧: has anyone got heating
+⟦NAME|Svetlana⟧ 4B: no
+Uncle ⟦NAME|Femi⟧: cold here too
+admin: please report it in the app, not here
+⟦NAME|Lorcan⟧: the app is down
+admin: noted
+is admin being rude or am i too sensitive
+===
+Food bank, Friday list. Household 3: ⟦NAME|Farida N.⟧, no pork, client ⟦GENERIC_ID|FB-2094⟧. Household 1: Mr ⟦NAME|Sorensen⟧, tins only, no cooker. Household 5: baby milk, stage 2, will send a cousin. Pickup 10 to 12.
+Make three labels for the bags. Initials only.
+===
+Tutor notes. ⟦NAME|Rohan⟧ (yr 9) mixes up area and perimeter. ⟦NAME|Elspeth⟧ did fractions, all right, 9/12 simplified without help. Next lesson ratio. Paid till ⟦DATE|end of March⟧. Rate 28/h. write a mail to both families, separate, nice
+===
+taxi log. job 118: pick up ⟦ADDRESS|14 Chapel Row, Truro⟧, drop hospital, Mrs ⟦NAME|Tregenza⟧, wheelchair. job 119: station, no name, two bags. job 120: cancelled. ⟦NAME|Pav⟧ has car 6, ⟦NAME|Len⟧ car 2. fare for 118 was 11.40
+how much did we make if 119 was 8.20
+===
+radio schedule
+06.00 Breakfast with ⟦NAME|Nuala⟧
+09.00 The Rose Garden Show (repeat)
+10.00 News
+10.05 Jack of All Trades: tool talk
+12.00 Midday Grace, prayers
+13.00 DJ ⟦NAME|Kojo⟧
+15.00 School run
+write a teaser for the 10.05 one
+===
+jury summons came. it says juror ⟦GENERIC_ID|0077315904⟧, report ⟦DATE|19 October⟧ 8:15. I'm ⟦NAME|Darnell Whitlock⟧, self employed, two kids. can i move it. what do i say
+===
+tax letter: assessment for last year, amount 1,204.60, reference ⟦GENERIC_ID|8831 40277⟧. name on it: ⟦NAME|Ananya Deshpande⟧. PAN ⟦NATIONAL_ID|BQTPD4417L⟧. i already paid in ⟦DATE|February⟧. explain to me like im tired
+===
+Pension question. I worked in ⟦PLACE|Cork⟧ 1988 to 1994 and then in ⟦PLACE|Bristol⟧. NI number ⟦NATIONAL_ID|JT 40 77 12 B⟧. Which country pays what? I turn 66 next ⟦DATE|August⟧.
+===
+sent 300 to the wrong person. meant ⟦NAME|Amaka Eze⟧, got some ⟦NAME|Amara Eze⟧. account ⟦ACCOUNT_NUMBER|0123394417⟧, same bank. app says "contact the recipient". i don't know the recipient!! what now
+===
+vaccination card, please read it for me
+BCG   at birth   ✓
+MMR   May        ✓
+Polio June       ✓
+Hep B            –
+child ⟦NAME|Junia Rasul⟧  no ⟦GENERIC_ID|KD 20817⟧
+does the May tick mean first or second dose
+===
+Dentist texted: "Hi ⟦NAME|Ray⟧, your check-up is due. Reply YES to confirm Tue 14:20 or call ⟦PHONE|0161 496 0188⟧." write a reply that moves it to a morning
+===
+"Ray" as in ray of light, 7 letters, crossword, starts with S
+===
+Write a birthday poem for my neighbour ⟦NAME|Ottoline⟧, 80, roses, crosswords, hates fuss. Four lines. It may rhyme but it doesn't have to.
+===
+what do i write to my ex ⟦NAME|Brandon⟧ who still has my drill. it's a good drill. Makita. no feelings, just the drill
+===
+reference for ⟦NAME|Solveig Aune⟧, two years in our kitchen, never late, fast hands, once put out a fire. she goes to a hotel in ⟦PLACE|Bergen⟧. 5 sentences, signed chef ⟦NAME|Marlow⟧
+===
+explain this letter to my mother: "Your cover will lapse unless we hear from you by ⟦DATE|30/09⟧. Policy ⟦GENERIC_ID|HX 552 018 3⟧." she thinks lapse means laps, like swimming
+===
+plan a party. guests: ⟦NAME|Ned⟧, ⟦NAME|Oyin⟧, both ⟦NAME|Sarah⟧s, my boss (sadly), ⟦NAME|Lev⟧ who can't eat nuts. garden if dry. 60 pounds. no karaoke
+===
+translate to spanish, informal: "Leave the keys with ⟦NAME|Paqui⟧ at the bar downstairs, she knows. The alarm is ⟦SECRET|8836⟧, you have 30 seconds."
+===
+my boss wrote "noted." with a full stop. ⟦NAME|Henrike⟧ got "noted!" am i in trouble
+===
+rash on both shins, no fever, new socks. is it the socks. i'm 34 if that matters
+===
+Compare a Pell grant and a loan for a kid who'll likely drop out. Be frank. His uncle ⟦NAME|Frank⟧ will cosign.
+===
+We need a caption: ⟦NAME|Bea⟧ on the harbour wall, ice cream, gull in the air behind her, about to steal it. funny, short
+===
+Handle with care, says the box. The handle came off. Is that covered? Order 5512-0083, bought at ⟦ORGANIZATION|John Lewis⟧ in ⟦DATE|May⟧, £39
+===
+follow me ⟦USER_ID|@willow.stitches⟧ or on the other one, handle ⟦USER_ID|@willowmends⟧. old site is dead. bio in 150 characters: mending, moths, no hype. name's ⟦NAME|Willow Bright⟧
+===
+From the minutes: "Chair opened at 7. Apologies: Cllr ⟦NAME|Bright⟧. Treasurer reported 1,902. Secretary to write to the council about the bell tower. Chair closed at 8.10."
+who has something to do after this
+===
+Speaker 1: so the bridge opens in May
+Speaker 2: May next year?
+Speaker 1: this May
+Host: we'll come back to that after the news
+Caller: hello? am I on?
+Host: you are, ⟦NAME|Declan⟧ from ⟦PLACE|Sligo⟧
+clean this transcript, keep who speaks
+===
+Interviewer: Why this job?
+Me: my old one ended
+Interviewer: And before?
+Me: bakery, nights
+how do i answer the first one better
+===
+nurse: any allergies
+me: penicillin
+nurse: date of birth
+me: ⟦BIRTHDATE|9 9 88⟧
+nurse: and you came with
+me: my brother ⟦NAME|Tevita⟧
+turn into a short summary for my own notes
+===
+mum: did you ring gran
+me: yes
+mum: which one
+me: both
+dad: ⟦NAME|Peg⟧ says you didn't
+write a funny reply to dad
+===
+lesson 3. ⟦NAME|Xiulan⟧: bow hold better. bar 12 too fast. homework: page 9, slow. ⟦NAME|Xiulan⟧'s mum pays cash, 30, last two still open. remind her gently
+===
+notes to self: ring vet, ring ⟦NAME|vee⟧, NOT the same thing. vet 2pm. ⟦NAME|vee⟧ after six ⟦PHONE|0733 555 0171⟧
+===
+1200 – 1210 set up
+1210 – 1230 Prof. ⟦NAME|Achterhof⟧, rivers
+1230 – 1250 ⟦NAME|Dawn Oduya⟧, dams
+1250 – 1300 questions
+1300 dawn to dusk cycle demo (slides only)
+one speaker is ill, i don't know which yet. how should i write the programme so it still works
+===
+Delivery round
+07:05 – ⟦NAME|Nolan⟧, ⟦ADDRESS|2 Weir Cottages, Galway⟧, milk x4
+07:12 – shut, leave at the back
+07:20 – Mrs ⟦NAME|Joyce⟧, eggs, pays monthly
+07:31 – school, back door
+07:44 – ⟦NAME|Joyce Keane⟧, bread, door code ⟦SECRET|1379⟧
+sort by street? i only know two of the streets
+===
+0610 first bake. 0700 van one. 0715 van two, driver ⟦NAME|Sunny⟧. sunny till noon then rain so cover the crates. 0900 bank. 1000 ⟦NAME|Clement⟧ from the mill
+===
+which of these are people? "Ward 4, Bed 12, Bay C, ⟦?|Rose⟧, ⟦?|Dean⟧, Chapel End, ⟦NAME|Dean Ward⟧". The last one is my consultant, the rest is on a door

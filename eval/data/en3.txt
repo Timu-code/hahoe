@@ -1,0 +1,803 @@
+=== boiler-again | landlord message
+can you write my landlord Mr. ⟦NAME|Will Carter⟧ a text? boiler's gone again at ⟦ADDRESS|18 Larkspur Mews, Leeds LS7 2QH⟧. i'm ⟦NAME|Nadia Saleh⟧ in flat 2. if he wants to ring it's ⟦PHONE|07700 900143⟧, after six pls
+
+=== nana-poem | birthday poem
+a birthday poem for Aunt ⟦NAME|Grace⟧, from me and the dog ⟦?|Toast⟧. She's ⟦?|72⟧. Please rhyme something with cake but don't say she's young at heart. She hates that.
+
+=== no-more-boxes | text to an ex
+make this sound like an actual text: hey ⟦NAME|mark⟧, it's ⟦NAME|jo⟧. i can leave the boxes with the concierge sunday. please take ⟦EMAIL|jo.rivett@example.org⟧ off the grocery app. got another receipt this morning 🙃
+
+=== late-carton | customer service reply
+Write a reply to IKEA about order 381955021. The Billy bookcase arrived but carton 2 of 2 is missing. Ticket 58172 says delivered at 16:05 on 12 June. Can they send just the missing carton?
+
+=== rain-shot | photo caption
+need a caption for a photo of ⟦NAME|Seola Han⟧ holding our canoe above her head in the rain. that's her account ⟦USER_ID|@seola_paddles⟧. no inspirational quote pls, we were trying to keep the sandwiches dry
+
+=== borrowed-whisk | wedding toast
+Can you do a 40 sec toast for ⟦NAME|Aoife Quinn⟧ and ⟦NAME|Declan Quinn⟧? Same surname before the wedding, different families. The best story I have is they both turned up to borrow the same whisk.
+
+=== new-badge | LinkedIn post
+LinkedIn post in my own voice please. I'm ⟦NAME|Temilade Adebayo⟧ and I started at Indigo Pumps on 6 October. My supervisor ⟦NAME|I. Okafor⟧ showed me how to read the test bench. My profile is ⟦URL|https://example.org/people/temilade-adebayo⟧.
+
+=== small-print | recruiter reply
+Reply to this recruiter: “Would 11:30 Dublin time on 7 April suit? It's a 12-month contract, €52k, hybrid out of the Joyce Building.” Say yes to the call and ask whether the onsite days are fixed.
+
+=== for-the-clinic | translation request
+Translate to Tagalog for my aunt: “I'm ⟦NAME|Lourdes Villanueva⟧. My date of birth is ⟦BIRTHDATE|3 Feb 1968⟧ and my patient number is ⟦GENERIC_ID|PX-60491⟧. Do I need to fast before the 8 am blood test on Monday?”
+
+=== odd-login | scam question
+is this a scam? “⟦NAME|Suresh Iyer⟧, login from ⟦IP_ADDRESS|198.51.100.73⟧. Reply with your recovery code ⟦SECRET|VM9P-K2XN⟧ to cancel.” they already had the code in the text which seems weird
+
+=== spare-chair | pasted chat
+17:02 ⟦NAME|Njeri⟧: ask ⟦NAME|Kiprono Bett⟧ if his boot fits six chairs
+17:04 ⟦NAME|Kiprono Bett⟧: four max. mine's the grey one ⟦VEHICLE_NUMBER|KDL 608Q⟧
+17:05 ⟦NAME|Njeri⟧: grand i'll bring two
+to ai: just tell me who's bringing what
+
+=== lift-down | rewrite request
+Make this sound nicer for the building chat. The Otis lift at Mandela Court has been out since 9:10. Job 400891 still says “assigned”. Some of us need it for the 4 pm delivery, can we have an ETA please?
+
+=== weekend-shifts | cover letter
+Short cover letter pls. I'm ⟦NAME|Talia Va'a⟧ in Porirua, available Saturdays, did stocktake at a garden centre. Contact ⟦EMAIL|talia.vaa@example.net⟧. My old staff no was ⟦GENERIC_ID|04827⟧, only put that in if it matters.
+
+=== table-for-five | party planning
+Plan an easy birthday dinner. ⟦NAME|Hana Pham⟧ is ⟦ATTRIBUTE|Buddhist⟧ and eats fish, ⟦NAME|Pavel Rybak⟧ is bringing two kids. Actually put this on the invite as “⟦NAME|Hana⟧ is ⟦ATTRIBUTE|Buddhist⟧” only if that helps explain why we picked the venue.
+
+=== swipe-record | message to a boss
+what do i say to my boss ⟦NAME|Noor Aziz⟧? scanner missed me again. swipe 07:54, badge ⟦GENERIC_ID|B-82714⟧. i know the door code ⟦SECRET|7083⟧ works but we're meant to badge in.
+
+=== not-a-diagnosis | letter explanation
+Explain this to Mum in very plain English: “Your session at the Parkinson Centre on 16 May has moved to Room 6. The talk on Parkinson's disease begins at 14:00. No referral is required.” She thinks it's a bill.
+
+=== no-fridge | meal plan
+Can you plan five packed lunches for ⟦NAME|Pita⟧, my son, who's ⟦?|14⟧? He has ⟦?|coeliac disease⟧ and says the school fridge smells like feet. He's got a small insulated bag.
+
+=== watch-strap | health question
+Does this sound like a rash from a watch strap? It's for my brother ⟦NAME|Euan Price⟧, born ⟦BIRTHDATE|2001-11-08⟧. He's ⟦ATTRIBUTE|O negative⟧ if that's relevant. Red square exactly where the buckle sits.
+
+=== loading-bay | legal question
+I'm trying to understand a sample lease for a shop in Birmingham. It says “the Tenant shall keep the loading bay clear between 07:00 and 19:00” but the attached plan labels that bit “shared access”. There is also a paragraph referring to the Landlord and Tenant Act 1954. Can you explain the difference between what the plan shows and what the clause requires, in language I can use when asking about Saturday deliveries?
+
+=== closing-checklist | reference request
+Could you draft a reference for my former colleague ⟦NAME|Whitaker, Hope⟧? We worked together on evenings at a cinema in Halifax from May 2021 to February 2024. ⟦NAME|Hope⟧ trained new starters on the closing checklist and was the one I'd ask to count the till again if it was off. Her employee record was ⟦GENERIC_ID|EMP-16638⟧. They told her to provide a number for me, ⟦PHONE|+1 (902) 555-0158⟧. Sign it ⟦NAME|M. Brooks⟧, former shift lead. Please don't make it sound like I was her manager.
+
+=== wrong-digits | pasted support exchange
+09:06 ⟦NAME|Lucas Peña⟧: it ends in 4242, the full one is ⟦CARD_NUMBER|4242 4242
+4242 4242⟧. exp ⟦CARD_EXPIRY|07/29⟧ and the little number is ⟦CVC|631⟧.
+09:08 ⟦NAME|Bec Chin⟧: hey please delete that from this chat. I meant the number on the receipt, top left.
+09:11 ⟦NAME|Lucas⟧: oh. 008391. can you check if that was the one for $36.80? i have two that day.
+Can you sum up what's still unresolved in one sentence? I need to put it in my shift handover.
+
+=== boarding-change | travel message
+Could you turn this into a message for the travel desk, just ask whether I must collect the bag in Singapore. Passenger ⟦NAME|Anjali Raman⟧, passport ⟦PASSPORT|Z6842913⟧, booking ⟦?|R7K4QD⟧. The app puts the two flights on one page but shows separate receipts. It also has my old surname, ⟦NAME|Krishnan⟧, under the meal request, while the boarding pass says ⟦NAME|Anjali Raman⟧. I'll be at the airport from 05:40 on 19 July and can talk on ⟦PHONE|+65 8555 0194⟧ if that's easier.
+
+=== missing-deposit | email rewrite
+Can you redo this so it sounds firm but not like a threat? Hi ⟦NAME|Ifeoma Nwosu⟧, my deposit was due back on 1 August. You said it went out on Friday, but I can't see it. The account to use is ⟦ACCOUNT_NUMBER|0091837462⟧ and the name on it is ⟦NAME|Samira Bello⟧. I handed the keys for ⟦ADDRESS|12 Fern Kite Close, Yaba, Lagos⟧ to your caretaker at 4 on the 27th. He wrote “all clear” on the inventory. Could you send the transfer confirmation or tell me what is holding this up?
+
+=== weird-spreadsheet | spreadsheet question
+Why is Excel sorting dates like this? Column A goes 1/12/26, 10/12/26, 2/12/26. It's a rota for the Wellington warehouse and those are all meant to be December dates. Column B has bins like A-410 and A-27, column C has courier tracking numbers. I need the bin and tracking columns to move with the date. My sheet is called “Newton 2026” after the branch. Please give me the steps for the desktop app, as if I hardly ever use it.
+
+=== changed-plates | insurance message
+Can you help me write a note asking the insurer to correct the car on my policy? ⟦NAME|Georgios Vassos⟧ here. Policy ⟦GENERIC_ID|MOT-701936⟧, claim ⟦?|CL-729514⟧. The plate on the form is ⟦VEHICLE_NUMBER|KT26 WZU⟧ but the replacement has ⟦VEHICLE_NUMBER|JR26 VPK⟧. My driving licence is ⟦DRIVER_LICENSE|VASSO805142GV9QK⟧. Keep the bit about the quote at £318.70. They quoted me before I collected the car and I need to know if that price still stands.
+
+=== rota-export | technical help
+why won't my importer read the last line? this is copied out of the admin panel and the separator is supposed to be a tab. please show what the columns should be.
+name         user         badge       source
+⟦NAME|min-jun seo⟧   ⟦USER_ID|mjseo7⟧    ⟦GENERIC_ID|778163⟧        ⟦IP_ADDRESS|10.32.6.18⟧
+service      ⟦?|postgres⟧      -             ⟦IP_ADDRESS|2001:db8:8:a::40⟧
+The API key on the connection screen is ⟦SECRET|vk_live_8pJ6qL1mvR4tW9cXe3YsA7dN⟧. It says import 311 finished but the last row isn't there.
+
+=== moved-office | reply to a letter
+Could you write a short reply for my mum, ⟦NAME|Eileen Duffy⟧? Her PPS number on the form is ⟦NATIONAL_ID|7254068TB⟧. Letter came from the old office. She sent the proof of address on 09/04 but the new office says they haven't got it. They told her over the phone to put case ⟦?|IR-602183⟧ on the envelope and gave her ⟦ZIPCODE|D08 H6F2⟧ separately. Ask whether she can send a copy or if they need the original again. She doesn't want to lose the only copy she has.
+
+=== cold-room | science question
+Can you explain why the windows in our workroom look wet on some mornings even when it hasn't rained? This is for the notes we send to the building team, so a rough explanation and a suggested measurement would be great. We're in the Darwin Building in Adelaide. The sticker on the window says Model 440-A, and the room usually gets down to 16°C overnight. At 08:20 on Tuesday, the little desk meter said 21°C and 66% relative humidity. By 10:10 the glass was clear. The café downstairs switches on its dishwasher around 07:50. Facilities says the vent was last serviced on 18 November and put job 671405 in the queue. Someone brought up Boyle's law at morning tea, but I couldn't tell if it had anything to do with it. Can you also tell me what to look for to work out whether the wet side of the glass is inside or outside? The windows don't open, and for the lower panes I can only get to the room side.
+
+=== broken-transfer | bank message
+Help me write a secure inbox message to the bank. I want them to tell me where the €184.60 went. I'm ⟦NAME|Katarzyna Zielińska⟧, member ⟦GENERIC_ID|CU-392847⟧. The outgoing transfer dated 12 March shows as completed, but the room deposit is still showing as unpaid. I already sent the letting office a copy of the receipt and they checked their list for that morning.
+The details I typed were ⟦ACCOUNT_NUMBER|GB29 NWBK 6016 1331 9268 19⟧ and ⟦?|60-16-13⟧ where it asked for sort code. Recipient was ⟦NAME|Marios Petrou⟧. The letting office called the transfer “March room 3” in their email. My app shows a different description because it picked up the one from a transfer I made in January, so please ask if that could affect how it was matched.
+If the bank needs to check my address, they have ⟦ADDRESS|7 Sedge Kite Lane, Bristol BS4 3QF⟧. I moved in on 1 February. The number to call is ⟦PHONE|07700 900628⟧. Last time they called while I was on the bus and asked when I was born. It's ⟦BIRTHDATE|18 September 1992⟧. Please make it sound like me, just less wound up.
+
+=== form-with-two-boxes | form explanation
+Can you help me work out what to ask the school office? The form is for my daughter ⟦NAME|Amara Dlamini⟧. Her student number is ⟦GENERIC_ID|ST-019482⟧. She is staying with her gran during the week while I do the early shift, and there are two boxes on the form that both sound like they want the same thing. One says “usual address” and the other says “address during term”. I put ⟦ADDRESS|26 Weaver Finch Crescent, Morningside, Durban 4001⟧ in the first one. Gran's place is ⟦ADDRESS|9 Paperbark Row, Glenwood, Durban 4001⟧. Nobody is moving permanently and she still comes home on Friday after netball.
+The emergency contact is Aunt ⟦NAME|Zinhle Khumalo⟧, ⟦PHONE|+27 82 555 0176⟧, because she works a few streets away. The office has my email ⟦EMAIL|thandi.dlamini@example.org⟧ but their reply addressed me as ⟦NAME|Mrsizi⟧, which is a surname I've never used. Please ask them to fix that too. The bottom of the form has a field for the parent ID. Mine is ⟦NATIONAL_ID|8906140286084⟧. I can take the card in on Thursday morning if they need to see it. Sign it ⟦NAME|Thandi Dlamini⟧.
+
+=== tap-drip | plumber's job sheet
+can you make this sound ok for the invoice? ⟦NAME|Will Carter⟧, ⟦ADDRESS|14 Plover Mews, Leeds LS8 4QJ⟧. fixed dripping tap, tenant says leave old bits under sink. if ⟦NAME|Will⟧ rings use ⟦PHONE|07700 900143⟧.
+
+=== fringe-slot | hair salon's appointment book
+fri 4.15 ⟦NAME|ngoc tran⟧ fringe only / cash
+⟦PHONE|415.555.0146⟧
+don't put colour on the reminder again pls, ⟦NAME|ngoc⟧ got charged for that last time. can u write the reminder?
+
+=== bruised-pears | farm shop order
+Order FS-11848 | Friday 07:30 | 4 trays Williams pears, 2 sacks Jersey Royals. Put the bruised fruit in the £1 boxes. Can you turn this into a note for the van?
+
+=== wet-roundabout | driving school's lesson notes
+⟦NAME|O'Rourke, Niamh⟧ • 17 Nov, 11 am • licence ⟦DRIVER_LICENSE|814603927⟧. Good mirror checks till it rained. Next time do the roundabout from the other side. Write a kind text about practising slower entries.
+
+=== spare-lead | kennel's intake form
+Owner: ⟦NAME|Tavita Leota⟧
+Dog: ⟦?|Pudding⟧, scared of dryers
+Pickup: Sun arvo. Call ⟦PHONE|+64 21 555 0198⟧ if the blue lead isn't in the bag. Can you make me a crate card?
+
+=== late-kit | football club's registration
+U14 form came back wet. ⟦NAME|Kofi Boateng⟧, born ⟦BIRTHDATE|6 Feb 2013⟧, member ⟦GENERIC_ID|004819⟧. Shirt says ⟦NAME|Kofi⟧. Can you write a quick note asking for the missing shorts size?
+
+=== back-door | caretaker's log
+06.40 back door sticking again. ⟦NAME|E. Papadakis⟧ says use ⟦SECRET|4817#⟧ till the keypad gets changed. can you write a handover for the late shift? ⟦NAME|E. Papadakis⟧ has the spare latch.
+
+=== scarf-box | lost and found note
+Lost box inventory, 12 October: blue Stanley cup, Jack Wolfskin scarf, one left glove. Ref LF-00174. Can you make a sign for room 12? Collection ends at 18:15.
+
+=== leaking-stopcock | plumber's job sheet
+Mississauga callout, Mon 08:30
+⟦ADDRESS|82 Tern Landing, Mississauga, ON L5N 7T4⟧
+Tenant ⟦NAME|Iga Wróbel⟧ | ⟦EMAIL|iga.wrobel@example.org⟧
+Building office says get a photo before touching the stopcock. ⟦NAME|Iga⟧ says the wet patch is on the hall side and has doubled since breakfast. Invoice PL-04478 belongs to the upstairs job. Write a short update for the office asking whether they'll cover opening the wall. Leave the quote at $180 plus materials for now.
+
+=== boxed-eggs | farm shop order
+Forwarded from: ⟦NAME|Morenike Adebayo⟧ <⟦EMAIL|m.adebayo@example.com⟧>
+Subject: Saturday eggs / correction
+Please keep six trays for me. I wrote four on the paper beside the till but that was before the caterer rang. My customer number is ⟦GENERIC_ID|FS-60218⟧. Delivery is to ⟦ADDRESS|27 Binta Close, Yaba, Lagos⟧, through the grey gate. Call ⟦PHONE|0800 555 0168⟧ when you reach the junction.
+Can you tidy this up so I can send it to the dispatch rider?
+
+=== harvest-board | church bulletin
+St Luke's Hall notices for 4 October
+
+Harvest tins go in the brown boxes by the Philips radio. The Dyson in the store is waiting for part 967483-01. Parkinson's UK information leaflets are by the kettle. The collection from the 09:30 service was £186.40. The hall has been booked from 18:00 on 16 October for the next rehearsal. Can you get this down to four lines for the bottom of the bulletin?
+
+=== shoe-rack | mosque's volunteer rota
+Friday setup, Birmingham
+12.10  ⟦NAME|Huda Al-Masri⟧       shoe racks
+12.25  ⟦NAME|Sami Al-Masri⟧  side door + tea urn
+13.45  ⟦NAME|Huda⟧         stay till the last trolley is in
+The name on the volunteer portal is ⟦USER_ID|sami.moves.chairs⟧. ⟦NAME|Sami⟧ says texts are easier during work, ⟦PHONE|07700 900287⟧. Can you make this readable for the rota group? Put a note that the smaller urn takes longer. We keep setting it up at the last minute.
+
+=== missing-verse | choir's mail
+From ⟦NAME|Grace Mercer⟧ <⟦EMAIL|grace.mercer@example.org⟧>
+Subject: Alto sheet
+Could you write a reply to this? Friendly but I do need an answer before Tuesday.
+
+The copy I took home goes straight from verse two to the last page. ⟦NAME|Grace⟧'s copy at the piano had the middle verse, I think. Mine has choir number ⟦GENERIC_ID|C-0817⟧ in pencil at the top. I can collect a new one at rehearsal. If the hall is locked can someone text me on ⟦PHONE|+1 902-555-0113⟧?
+
+=== spare-bags | food bank's list
+Wednesday pickup / rear table
+⟦NAME|Achieng Otieno⟧    ⟦GENERIC_ID|FB-7018⟧   two bags, no tins
+⟦NAME|P. Wekesa⟧        ⟦GENERIC_ID|FB-7031⟧   can only come after 5
+Don't put ⟦NAME|Achieng⟧ down for delivery. She rang back and will borrow a trolley. It was ⟦NAME|P. Wekesa⟧ who asked about the bus. Phone ends in 0192, the full one is ⟦PHONE|+254 700 555 0192⟧.
+Can you put these notes into a clean handover? We keep reading across the wrong line.
+
+=== stuck-bearings | repair cafe's sign-up sheet
+Saturday bench sheet
+09:45 Bosch sander, ticket RC-0231, bearing 608-2RS
+10:10 Russell Hobbs kettle, ticket RC-0232, switch sticks
+10:40 Brother HL-L2350DW, ticket RC-0233, paper skew since update 1.22
+Room B14 has one extension reel. Please turn this into a bench plan with enough time to clear the table between jobs. The bus from Nelson Street arrives at 10:06, so leave the kettle where it is in the queue.
+
+=== fractions-again | tutoring agency's chat
+20:11 parent: hi its ⟦NAME|Priya Tharmalingam⟧. portal says session done but we waited 20 mins no one came on
+20:13 office: can u send student ref
+20:14 parent: ⟦GENERIC_ID|TU-709031⟧. login is ⟦USER_ID|vennandback⟧ if that helps
+20:15 parent: pls dont reset it again, last time the worksheet went missing
+Can you write back for me? Say I'll take the Thursday slot if it's still free. My daughter wants to go over fractions before the quiz.
+
+=== market-rank | taxi dispatcher's messages
+06:42 dispatch: market entrance is closed, use the lay-by after the florist
+06:43 car 12: ⟦VEHICLE_NUMBER|AB 42 KV GP⟧, sitting by the bins
+06:44 dispatch: passenger ⟦NAME|Zanele Mokoena⟧, booking ⟦?|K-90811⟧. ⟦PHONE|+27 71 555 0148⟧
+06:46 car 12: got her. receipt needs to go to ⟦EMAIL|zanele.mokoena@example.org⟧
+Can you make sense of this for the morning report? There was a second car waiting at the old entrance. I need one line to explain why.
+
+=== brass-tag | lost and found note
+Could you write a lost-property post from this, with just enough detail that the owner can recognise the bag? It was handed in at the bowls club after Sunday's rain. One brass tag says ⟦NAME|Hope Bell⟧ and has ⟦PHONE|+61 491 570 083⟧ on the back. There is a card with ⟦EMAIL|hope.bell@example.net⟧ tucked in the side pocket. The front zip sticks halfway and the strap has been sewn up with green thread. It is in the locked cabinet next to the scorecards.
+
+=== boiler-clock | caretaker's log
+23:10 Boiler 2 showed E118. Reset once and left running at 1.4 bar. The Honeywell panel clock is six minutes ahead of the wall clock. Work order 881520 goes to the heating contractor. Parts delivery booked for 18 January, 07:00–10:00. Spare box in room 04, shelf B2. Can you turn this into a handover with the readings together? I took the second reading at 23:28, still 1.4 bar.
+
+=== caught-the-bus | school bus list
+can you put this in route order, driver has the old sheet again
+
+stop D / ⟦NAME|Marisol Dizon⟧ / student ⟦GENERIC_ID|S-042871⟧ / collect at ⟦ADDRESS|19 Sampaguita Lane, Marikina City 1800⟧
+stop B / ⟦NAME|Enzo de Vera⟧ / pass ⟦GENERIC_ID|B-1831⟧ / guardian ⟦PHONE|+63 917 555 0180⟧
+stop C / skip Wed only, roadworks
+
+⟦NAME|Marisol⟧ gets on in front of the house, even if the gate looks shut. ⟦NAME|Enzo⟧ has the orange pass wallet. Please put Wednesday in full because W looks like M on the printout.
+
+=== wet-weather-portraits | wedding photographer's contract
+Can you check whether this reads as if we agreed to pay extra for the wet-weather room? I'm trying to work out what to ask before we sign.
+
+Clients: ⟦NAME|Seo Min-ji⟧ and ⟦NAME|Owen Price⟧. Ceremony 22 May at 14:00. The photographer will arrive at ⟦ADDRESS|16 Wattle Quay, Hobart TAS 7000⟧ at 12:45 for getting-ready photos. The package is $2,600, with $400 due on signing. Send the invoice to ⟦EMAIL|minji.seo@example.net⟧.
+
+If the garden is closed, portraits move to the upstairs room subject to venue availability. Room hire may be payable on the day. ⟦NAME|Owen⟧ asked about this on the phone and was told it was included, but I can't find that in the draft.
+
+The supplier put these transfer details at the bottom: BSB ⟦?|084-217⟧, account ⟦ACCOUNT_NUMBER|80419362⟧. Send the preview gallery to ⟦NAME|Min-ji⟧. Her work is at ⟦URL|https://minjiseo.example.org/about⟧ if you need to match the spelling of her name. She'd rather have a link than an attachment.
+
+=== drain-vote | tenants' group
+Could you write minutes from this? We need something to drop in the letterboxes before the management meeting. I typed what I could on my phone with wet hands.
+
+19.02 ⟦NAME|Mark Weaver⟧ has photos of the courtyard drain at ⟦ADDRESS|6 Alder Court, Bristol BS5 8QH⟧. It was dry Monday morning and flooded again after the school run. Three people saw water coming up through the grate.
+19.11 Mrs. ⟦NAME|L. Sayeed⟧ says the contractor visited her flat first. Case number ⟦?|HSG-48216⟧. She was told to call back Thursday. The office has the old contact number, use ⟦PHONE|07700 900612⟧ for the call back.
+19.20 ⟦NAME|Mark⟧ suggests keeping the gate closed while the grate is lifted. Code on the pad is ⟦SECRET|7246⟧ and the little key is still with the caretaker.
+19.31 vote was six for a joint letter, one abstained because they hadn't seen the quotes. ⟦NAME|L. Sayeed⟧'s email for corrections is ⟦EMAIL|l.sayeed@example.org⟧. The next meeting is 8 June at 19:00 in the laundry room.
+
+=== missing-donor-card | blood donation drive
+Please turn this into a handover for the registration desk. We had to switch rooms midway and the bits in pencil are what I wrote after people started queuing again.
+
+10:15. ⟦NAME|Aarav Venkatesan⟧ brought the old donor card ⟦GENERIC_ID|DNR-072608⟧. Birth date ⟦BIRTHDATE|19 September 1996⟧. Form says ⟦ATTRIBUTE|B positive⟧. The printer produced two stickers, but only one was used. There's a spare stuck to the back of the clipboard, which is why the count is off by one.
+
+10:50. ⟦NAME|Farah Lim⟧ left before the screening. Asked if she could come back next month because she has ⟦?|anaemia⟧ and is waiting for a follow-up. Her phone is ⟦PHONE|+65 800 555 0137⟧. I wrote the callback on the white card, which is still by the stapler.
+
+11:25. ⟦NAME|Aarav⟧ rang from the car park about a missing wallet. He remembered the donor number as ⟦GENERIC_ID|DNR-072608⟧ and said the wallet had a ripped corner. It was found under the spare chair. Keep it at the main desk until the afternoon shift.
+
+=== bridge-closure | community radio schedule
+Can you give me a running order for the studio wall? This came out of two spreadsheets and there's a gap after the weather that nobody has claimed.
+
+07:00 News relay, 3 min 20 sec
+07:04 Bridge closure bulletin, copy BR-0614
+07:06 Weather, 1 min 40 sec
+07:10 Borough Museum what's on, pre-recorded, file MUSEUM_V4
+07:20 Station trail, 30 sec
+07:22 Reading from the parks newsletter, 2 min
+07:30 News relay
+
+Studio B is booked until 08:15. The Marshall monitor buzzes if the kettle is on. The old booth uses Audacity 3.7.0. Its clock ran 42 seconds fast throughout the Tuesday recording. The file called 07-10-FINAL is the one with the corrected date, 14 June. The previous one still says the Victoria Street closure starts on the 12th. We can run the canal trail once in the gap if it fits. Leave enough space for the 07:30 relay because that feed starts whether our microphones are down or not.
+
+=== wobbly-lamp | repair cafe's sign-up sheet
+Please put this in a legible Saturday list with one line for the job and one line for what we owe the visitor. The marks down the side are initials from the bench sheet and I don't know what order anything happened in.
+
+09:40 ⟦NAME|João Ribeiro⟧, member ⟦GENERIC_ID|RC-4197⟧, anglepoise lamp. The switch is fine. The arm drops when the large spring gets warm. ⟦NAME|João⟧ left with the lamp to see if he has the right spring at home. Text ⟦PHONE|+1 613-555-0174⟧ before ordering it.
+
+10:15 ⟦NAME|Beata Krawiec⟧ brought a tablet that boots but won't join the workshop Wi-Fi. The device was showing ⟦IP_ADDRESS|192.168.44.27⟧ on the settings page. She gave us the temporary tablet PIN ⟦SECRET|928604⟧ on a scrap of envelope. She needs it back before the bus at 12:05.
+
+10:45 The label printer jammed after ticket RC-48106. A sticker with ⟦EMAIL|b.krawiec@example.org⟧ came out half blank. Match that to ⟦NAME|Beata Krawiec⟧. The other roll is in the biscuit tin. We still have enough labels for the afternoon if the printer feeds straight.
+
+=== renewals-envelope | football club's registration
+Can you check the wording of this reply? The parent has sent the same question twice and I think the reply from the committee went into junk.
+
+From: ⟦NAME|Kwame Mensah⟧ <⟦EMAIL|kwame.mensah@example.com⟧>
+Subject: Renewal came back
+
+My daughter ⟦NAME|Abena Mensah⟧ is moving up to the next age group. She was born on ⟦BIRTHDATE|27/08/2013⟧. Her membership number is ⟦GENERIC_ID|J-27140⟧. The website still shows the smaller pitch on Tuesday. We can make that time but the other ground is too far if training starts at half past five. Could someone confirm before I pay?
+
+The league office had me write her passport number on the paper registration because the online form timed out. I wrote it across two lines exactly like this:
+⟦PASSPORT|P74
+603192⟧
+
+She's down as ⟦NAME|Abby⟧ on the kit bag list. That's what she goes by at training. Please use the full name when you send the league form back. I can bring the signed paper on Sunday. My player portal username is ⟦USER_ID|km_touchline⟧ if you need to find the payment screen I was seeing.
+
+=== foldaway-table | church bulletin
+Could you make this fit the back of an A5 sheet? The lift notice needs to be easy to spot. People have been arriving with their bags at the main steps and then having to go all the way round.
+
+The lift at the side entrance is available from 09:10 on Sunday. The sign with the arrow will go on the low wall. ⟦NAME|Moira Quinn⟧ has offered to stand there for the first ten minutes. If the door sticks, ring the bell twice. Please bring clean jam jars for the flower stall and put them under the foldaway table. We have enough ribbons left from August.
+
+Next Sunday there will be a short collection for the heating fund. Bank details for anyone who asked at the last coffee morning are IBAN ⟦ACCOUNT_NUMBER|IE29 AIBK 9311 5212 3456 78⟧. Please use HALL HEAT in the reference so the treasurer can find it.
+
+The volunteer form has a space for ⟦ATTRIBUTE|Roman Catholic⟧ under religion. ⟦NAME|Conor Keane⟧ wants to know if he needs to tick it again since that's already on his original form. Put his copy in a plain envelope by the tea tray. ⟦NAME|Moira⟧ can bring it over after the collection.
+
+=== early-airport | taxi dispatcher's messages
+Can you turn this into a plain email for the fleet office? They're asking why the airport trip appears twice on yesterday's closeout. All times are from the dispatch screen.
+
+04:41 ⟦NAME|Rina Tan⟧ took booking ⟦?|AP-65082⟧ out of the queue when the first car wouldn't start. There was a repeat receipt for $38.50, printed at 04:43, when the desk terminal came back. Customer ⟦NAME|Hassan Noor⟧ had already given the driver his card details by phone. The training receipt we use for matching has card ⟦CARD_NUMBER|5555 5555 5555 4444⟧, expiry ⟦CARD_EXPIRY|08/29⟧, CVC ⟦CVC|613⟧. I copied the last four as 4444 on the paper copy.
+
+04:52 The relief cab started from the north rank. Its plate is ⟦VEHICLE_NUMBER|SMP 4621 K⟧. The driver said the drop-off went through normally and the passenger got both receipts.
+
+05:17 ⟦NAME|Hassan⟧ asked for the duplicate by email so he could pass it to work. Address is ⟦EMAIL|h.noor@example.net⟧. Screenshot of dispatch shows ⟦IP_ADDRESS|198.51.100.84⟧ in the corner. ⟦NAME|Rina⟧ reckons there is only one payment, but her shift balance won't open until noon.
+
+=== reverse-around | driving school's lesson notes
+Please write up my notes so I can send the pupil a useful summary. We're doing the same car park next week and he gets flustered if I give him three things to fix at once.
+
+Pupil ⟦NAME|Declan Byrne⟧, learner permit ⟦DRIVER_LICENSE|730419628⟧. Lesson on 11 September. Picked up at ⟦ADDRESS|9 Larkspur View, Cork T12 K8D4⟧, about five minutes late because of roadworks by the school. His file has PPS number ⟦NATIONAL_ID|5831046TA⟧ from the grant paperwork. He asked me to check whether the office had put his two paid lessons on the same receipt.
+
+He managed the reverse into the space when there was nobody behind us. The second time he saw a van in the left mirror and stopped, which was the right call. Ask ⟦NAME|Declan⟧ to try the turn a little later next time. Leave his clutch work for another week.
+
+Car was the silver hatchback, reg ⟦VEHICLE_NUMBER|221-C-41872⟧. The body shop wants the VIN ⟦VEHICLE_NUMBER|1HGCM82633A004352⟧ off the service card before it orders the mirror. The pupil's own question was whether 17:30 is still free next Tuesday. Text him on ⟦PHONE|+353 85 555 0184⟧ when that's confirmed.
+
+=== after-school-place | tutoring agency's chat
+can u turn this into one msg for the office please. i gave the registration twice and it keeps coming back asking for the same thing
+
+16.08 ⟦NAME|Amihan Reyes⟧: i can do mon any time from 4, wed only after 5:30
+16.12 office: can you confirm date of birth and student number? we have two forms in queue
+16.13 ⟦NAME|Amihan⟧: ⟦BIRTHDATE|2009-11-24⟧ and ⟦GENERIC_ID|ST-540071⟧. the one i sent on Tuesday has the timetable with the green blocks
+16.18 office: first session link went to the guardian address
+16.19 ⟦NAME|Amihan⟧: dad put ⟦EMAIL|r.reyes@example.com⟧ but he hardly ever checks it. mine is ⟦EMAIL|amihan.r@example.org⟧. the portal asks for a recovery code and the one i have is ⟦SECRET|Q7PH-V4DC-9TMW⟧
+16.23 office: send a screenshot of the front page if it still says registered
+
+i can see the class if i use the old login ⟦USER_ID|amihan_after4⟧ but there's no join button. i have the books now. the English folder on the portal still says room 3 and the welcome pdf says room 5. ask which one to go to if the call doesn't work.
+
+=== pantry-shelves | food bank's list
+Please turn this into a one-page sheet we can clip to the trolley. Leave room by each item for a tally. Deliveries start at 08:30 and the first pickup slot is 10:15.
+
+Shelf A, front: 24 tins of Heinz beans, 12 tins of sweetcorn, 8 cans of coconut milk. The beans with the dented cardboard sleeve came in order WH-80142. The tins inside were checked on 12 March and can go out first.
+Shelf B, middle: 18 bags of rice and 9 packets of oats. There are three torn outer cases under the bench. The sealed packets from those cases are already included in the counts.
+Shelf C, room 11: 16 bottles of washing-up liquid and two boxes of size 4 nappies. The door marked C2 used to lead to the pantry. Use C4 while the floor dries.
+
+The trolley with the red tape is for Nelson Road. It needs four boxes, two small and two large. The blue trolley has a loose wheel, so leave it folded by the Bosch fridge. The orange delivery tags cost £3.80 a roll. Put invoice 10477 back in the till drawer after checking the quantity.
+
+=== spare-room | housing
+can you make this sound normal? i'm ⟦NAME|mai linh trần⟧. after the spare room from 6 feb. evenings are best, ⟦PHONE|07700 900143⟧. if i don't pick up, text ⟦NAME|mai⟧ at the same number.
+
+=== sunday-connection | travel
+Need a 4-line note asking to move the first leg to Sunday. Passenger is ⟦NAME|Will Mercer⟧, booking ⟦?|Q7L4VD⟧. Keep ⟦NAME|Will⟧ on the return as booked. Email ⟦EMAIL|will.mercer@example.org⟧.
+
+=== meter-bits | housing
+what does each bit on this box do? Landis+Gyr E470, firmware 8.14, reading 003918, screen says 01:06. The flat is on Victoria Road. The display went blank after I pressed B twice.
+
+=== checkup-text | health
+Remind me what they're asking me to confirm.
+Tue 09:10 • Patient ⟦NAME|Kowalska, Iga⟧ • File ⟦GENERIC_ID|004812⟧
+Please reply YES from ⟦PHONE|+1 416-555-0146⟧ or ring reception to move the visit.
+
+=== vat-and-payee | money
+pls untangle this transfer note: payee ⟦NAME|Kwame Adebayo⟧, acct ⟦ACCOUNT_NUMBER|44710382⟧, sort ⟦?|12-34-56⟧. £76.40 was for invoice 81306. I put the VAT amount in the reference field somehow.
+
+=== exhibit-transfer | state
+Put this into a cleaner handover note. Box 15 goes to Room 204 at 14:30. The Jackson Street depot takes deliveries until 16:00. Use form 2025-B, rev 3.2. The courier charge is £18.50.
+
+=== meter-appeal | state
+can u do a parking appeal in 3 sentences? plate ⟦VEHICLE_NUMBER|DEMO42⟧, notice ticket PK-60391. I paid at 8:05, fine says 8:03. It was my sister ⟦NAME|Tala Reyes⟧'s car and I was driving.
+
+=== shelf-life | health
+Compare the two labels for me. Box A says 30 capsules, lot 61105, EXP 07/28. Box B says 28 capsules, lot 61150, EXP 11/28. Both say 10 mg and store below 25 C.
+
+=== keys-back | housing
+could you turn this into something i can send the letting agent
+
+Moved out 12 Aug. I handed both keys to ⟦NAME|Grace North⟧ at 16:45. The checkout sheet for ⟦ADDRESS|27 Kestrel Fold, Leeds LS9 8QX⟧ says one key, and it also says there was food in the fridge. ⟦NAME|Grace⟧ took a photo of the empty fridge while I was there. The deposit portal wants my tenant ref ⟦GENERIC_ID|TN-008714⟧ on every page. Ask for the £35 back and for them to correct the sheet. Don't make it sound like I'm threatening anyone.
+
+=== receipt-in-two-currencies | travel
+Fwd: additional information requested
+From: ⟦NAME|Sorcha Devlin⟧ <⟦EMAIL|s.devlin@example.net⟧>
+Claim ⟦?|TR-68104⟧ / trip delayed 22 Nov
+
+Could you draft the reply in my voice? I'm in Cork again now. I paid for the hotel in euros but the statement lists £119.86. The card ends in ⟦CARD_NUMBER|1111⟧, the full one on the form is ⟦CARD_NUMBER|4111 1111 1111 1111⟧. I want to explain that the receipt timestamp is after midnight because the queue at the desk was an hour long. There are two PDFs but one is just the hotel breakfast menu.
+
+=== downstairs-noise | housing
+The letting portal asks for a description of the issue in under 400 characters. Can you cut this down? The Worcester boiler in the downstairs plant room makes a low hum around 05:40 and again at 23:15. It started after the service on 14 March. The sound is loudest in the corridor by Flat 6. Work order WO-52719 was closed on 18 March. The note on it says pressure checked and no further visit planned, but the hum came back the next morning.
+
+=== second-copy | state
+I'm answering a letter from the tax office in Bengaluru. Please tidy without adding facts.
+
+Assessee: ⟦NAME|V. Thirunavukkarasu⟧
+PAN: ⟦NATIONAL_ID|ABCPV4827Q⟧
+Assessment year: 2025–26
+The first scan cropped the bottom of page 2. The response filed on 9 June includes that page. PAN ⟦NATIONAL_ID|ABCPV4827Q⟧ is visible on the new scan. Could the office please confirm they received the second upload? I have the acknowledgement for the upload and can send it if required. I'd like to put the answer in the message box, not attach another letter.
+
+=== two-pensions | money
+I'm ⟦NAME|Mereana Va'a⟧ in Lower Hutt. Can you put these questions in order for a call with the scheme? The old pension statement says member ⟦GENERIC_ID|NZR-403987⟧. The new one has ⟦GENERIC_ID|NZR-407120⟧. Both show my birth date as ⟦BIRTHDATE|19/07/1963⟧. I changed jobs on 1 April 2010 and expect to finish up next May. Is it worth asking whether those two pots are linked before asking for a projection? I'd like five questions I can read aloud without losing my place.
+
+=== clinic-copy | health
+Could you type this up so mum can read it? I think the dose numbers are the far right column.
+⟦NAME|Ji-won Bae⟧     DOB ⟦BIRTHDATE|2009. 11. 03⟧       chart ⟦GENERIC_ID|CH449072⟧
+12 Feb 2024   HPV9      H41B     1
+16 Aug 2024    HPV9       H80M   2
+5 Sept 2024   influenza  IN-803    1
+Copy given to Mrs. ⟦NAME|Sun-hee Bae⟧ on 6 Sept 2024. Call back ⟦PHONE|+61 2 5550 0164⟧.
+Also, can you tell if the influenza row is the start of a new series or if that number just means one dose?
+
+=== offset-calculator | money
+Can you turn this into a comparison table? The offset loan is $482,000 at 5.84%, with $36,000 in the linked account. The fixed offer is 5.62% for two years with a $395 annual package fee. The quote expires Friday 17 July at 5 pm. Product references are HL-208 and FX-771. Use 26 fortnightly payments a year. The broker's sheet has the same $660 valuation fee in both columns and a blank column for the discharge fee. I want the blanks to stay visible.
+
+=== queue-at-the-consulate | travel
+Can you make this short enough for the consulate's message box? I am ⟦NAME|Hana al-Mazroui⟧, passport ⟦PASSPORT|N7038421⟧. I last saw the passport on 4 October at about 20:30 in the arrivals queue in Dublin. The person at the desk gave me lost property case ⟦?|LP-60427⟧. I fly back on 11 October. If they need a callback, my host is Mr. ⟦NAME|Rónán Keane⟧ on ⟦PHONE|+353 89 000 0417⟧. Please put the flight date near the start. I don't know if I'll still have Wi-Fi by the time they reply.
+
+=== wrong-vial | health
+hi can you help me write what to ask the pharmacist. label reads:
+
+⟦NAME|Kofi Mensah⟧     patient no. ⟦GENERIC_ID|PH-790142⟧
+Take one capsule nightly for seven days. Dispensed 06/06/2026.
+Repeat on file from Dr. ⟦NAME|Njeri Waweru⟧.
+
+The tablets from my last visit were blue and this bottle has white capsules. I only noticed after getting home. The receipt says 250 mg but I can't find a strength on the bottle. Can you give me the wording for the call? I'll have the bottle and the receipt open in front of me.
+
+=== portal-date | state
+My jury portal shows juror ⟦GENERIC_ID|J-284-610⟧ and a login of ⟦USER_ID|opal.fen72⟧. The letter is addressed to ⟦NAME|Opal Fenwick⟧ at ⟦ADDRESS|118 Lantern Ash Court, Madison, WI 53703⟧. It says to check after 5 p.m. on May 3, but the portal says May 4. I have to book time away from work. Can you make a two-sentence email asking which date I need to check and whether I need to ring if the status is blank? The form asks me for ⟦GENERIC_ID|J-284-610⟧ again in the subject.
+
+=== missed-train | travel
+Help me make sense of what counts as the departure for this refund form. The itinerary shows London Victoria 08:12, Gatwick Airport 08:44, a connection at South Terminal and a 10:55 departure on flight NX608. The train order is RAIL-0791183 and the fare was £18.90. The train left at 08:41, and the bag drop closed at 10:10. The form has separate fields for the first scheduled departure and the time the delay began. Can you fill in whatever follows from this and leave the rest empty?
+
+=== no-upload-button | state
+Please rewrite this for the benefits phone appointment. I applied on 3 July and updated my income on 10 July after my shift changed. The account is ⟦USER_ID|bisi_o73⟧ and the claimant number is ⟦GENERIC_ID|CB-750144⟧. They keep putting my first name as ⟦NAME|Bisi⟧ on letters, which is what my friends call me. The payslip says ⟦NAME|Abisola Ogunleye⟧. The postcode they ask for on the phone is ⟦ZIPCODE|SE15 2QJ⟧. I can see both payslips in the app but last month's one still says pending. I'd like them to confirm which month they're using.
+
+=== inspection-availability | housing
+Hi, could you make our rental application sound less stiff? We viewed the place Saturday morning and the agent said to put our timing in the first paragraph. We can start the lease on 16 February and have some flexibility around the inspection. My partner works nights most Thursdays. We have a cat called ⟦?|Pickle⟧. The advert says pets considered, so please ask whether the cat needs a separate form.
+
+Applicant details as entered in the portal
+⟦NAME|Hope Fletcher⟧ / ⟦EMAIL|hope.fletcher@example.com⟧
+⟦NAME|K. Balogun⟧ / ⟦PHONE|+61 2 5550 0192⟧
+Current rental: ⟦ADDRESS|15 Paperbark Rise, Marrickville NSW 2204⟧
+I was hired on 9 May 2022, and the employer letter has that right. For ⟦NAME|Hope⟧ the portal asks for the licence again, ⟦DRIVER_LICENSE|46028517⟧. I put my first name in one box and my middle initial in the other, which might be why it isn't matching. At this stage I'd only send the intro and ask when they expect to decide. The portal already has the attachments.
+
+=== short-stay-purpose | travel
+I am applying from Singapore and have drafted the following for a short stay visa. Please correct the grammar, and keep it in the first person. I am travelling to Galway for three days of meetings and will take annual leave for the last two days. My flight gets in late on 17 April and I will go straight to the hotel. I have paid for the Monday night already even though I may not reach the hotel until Tuesday morning.
+
+I, ⟦NAME|Asha Pillai⟧, hold passport ⟦PASSPORT|K8462073⟧. My date of birth is ⟦BIRTHDATE|8 February 1989⟧. The accommodation reservation is ⟦?|GY4N8D⟧. The hotel confirmation uses ⟦NAME|Asha⟧, and the letter from work uses my full name. I can be reached at ⟦EMAIL|asha.pillai@example.net⟧ while travelling. My colleague Ms. ⟦NAME|Eimear Lydon⟧ will meet me at the office on Wednesday at 9. The company letter gives her direct line as ⟦PHONE|+353 89 000 0520⟧. On the form I accidentally wrote 26 April for my flight home. The paid itinerary says 25 April. Could you phrase the correction without making it a big deal?
+
+=== affordability-followup | money
+Broker chat, pasted below. Could you tell me what they've actually asked me to send before Friday? Our offer expires on 30 June. The survey isn't booked yet and I can do that separately. I'm reading this on a phone and the export has put the replies in a funny order.
+
+10:42 ⟦NAME|Dimitra Hale⟧: got the statement for account ⟦ACCOUNT_NUMBER|28-0614-0478216-00⟧. Is that still where your wages go?
+10:48 me: yep, name on it is ⟦NAME|Wiremu Rangi⟧. April looks lower because the public holiday pushed payday to May 1.
+10:49 ⟦NAME|Dimitra⟧: understood. Can you send March as well? The screenshot for April cuts off the deposit and the bank logo.
+11:02 me: got it. did you also want the letter from payroll?
+11:07 ⟦NAME|Dimitra⟧: only if the March statement has the same issue. Mortgage applicant ref ⟦GENERIC_ID|MA-67209⟧ goes in the file name. You can use my upload page ⟦URL|https://advisers.example.org/dimitra-hale⟧.
+11:12 me: was that where i went last week? browser history says ⟦IP_ADDRESS|192.0.2.86⟧
+11:15 ⟦NAME|Dimitra⟧: use the profile link I just sent. The lender's checklist also shows the valuation as pending.
+
+=== evening-medicines | health
+help me turn this into a list for my auntie, she is coming over tonight and the printer has chopped the right side. Please keep the dose words as written. There's a separate pharmacy booklet in the bag, but the notes on the back here are what the nurse pointed to before we left.
+
+WARD COPY / wet signature on original
+Patient: ⟦NAME|Nasreen Durrani⟧
+Hospital no: ⟦GENERIC_ID|H0036184⟧
+Admitted 13/10/26. Discharged 15/10/26 after treatment for ⟦?|pneumonia⟧.
+Discharge medicines: see pharmacy label for dose. Take with food if the label says to. Check the evening box only after tablets have been taken.
+The ward system lists blood group ⟦ATTRIBUTE|B positive⟧.
+Transport collected at 16:40. Property bag sent with patient. Follow-up appointment to come by post.
+If the letter hasn't come within five working days, ring the clinic and quote ⟦GENERIC_ID|H0036184⟧. Ms. ⟦NAME|Anwen Pritchard⟧ has the spare key. Door code ⟦SECRET|6194#⟧ still works until Monday.
+Handwritten on the back: ⟦NAME|Nasreen⟧ has tonight's dose in the little white bag. The sealed box is for tomorrow. Check with the pharmacy if any labels are hard to read.
+
+=== place-on-appeal | state
+Dear admissions panel,
+
+I am asking for a place for my son, ⟦NAME|Mateo de Vera⟧, in Year 7. The decision says our application was received after the cut-off on 15 January. I received the submission screen at 19:46 on 14 January. I did not save a screenshot then, but I did save the confirmation email and can forward it. The later date may be when I uploaded the new tenancy page, because the original copy had a blank signature box.
+
+The application has student number ⟦GENERIC_ID|S-918403⟧ and gives his birth date as ⟦BIRTHDATE|17 September 2014⟧. His old school used ⟦NAME|Teo⟧ on class lists and that appears on the attendance letter. We were still living at ⟦ADDRESS|8 Larkspur Mews, Bristol BS5 8JL⟧ on the day I applied. The tenancy began on 2 February. The new address is ⟦ADDRESS|31 Beckett Orchard, Bristol BS5 9TR⟧.
+
+Can you make this easier for the panel to follow? The original dates matter because I don't want to sound as though I already lived at the new place when I submitted the form. The case number on their reply is ⟦?|AP-21861⟧. Sign it ⟦NAME|Liza de Vera⟧ and use ⟦EMAIL|liza.dv@example.org⟧ for correspondence.
+
+=== register-after-lunch | state
+Can you reorganise the bits below to match this checklist? It asks for child, parents, place, contact. The birth centre printed one sheet and someone at the council gave us another. We want to bring both as we booked the appointment for next Thursday and there aren't any earlier slots. I don't know whether they expect the parent's name on the first line or the baby's.
+
+Child: ⟦NAME|Niko Fa'atoese⟧, ⟦BIRTHDATE|2026-08-21⟧, 02:14 local time, Auckland.
+Parents: ⟦NAME|Lupe Fa'atoese⟧ and ⟦NAME|Tessa Ngata⟧. Please keep the apostrophe in ⟦NAME|Fa'atoese⟧. It's missing on the parking receipt but that isn't the document we're using.
+⟦NAME|Lupe⟧ was born ⟦BIRTHDATE|4/12/1991⟧, written day/month on the original. ⟦NAME|Tessa⟧'s passport no. ⟦PASSPORT|LP483607⟧.
+Address on the clinic sheet is ⟦ADDRESS|16 Tui Lantern Lane, Māngere, Auckland 2022⟧. The last confirmation went to ⟦EMAIL|t.ngata@example.com⟧. If it asks for religion, the answer we supplied for ⟦NAME|Lupe⟧ was ⟦ATTRIBUTE|Methodist⟧. The front desk said to use appointment booking ⟦?|REG-8C2M⟧ if we need to change the time. We can be there after 1 pm.
+
+=== station-copy | state
+this is what i wrote straight after. pls put it in time order for my statement and leave the bits where i'm guessing as guesses. i was waiting for a lift near the pharmacy on 19 nov. the car park light was on by the entrance but the row by the trolley bay was dark.
+
+20.15ish white hatchback reversed across two spaces. I only saw the back. I wrote ⟦VEHICLE_NUMBER|KDN 482Q⟧ in my phone at 20:18. The driver pulled out towards the main road. The parked car made a noise like the bumper had come loose. I didn't take a photo of the driver.
+20.21 ⟦NAME|Achieng Ouma⟧ came out of the pharmacy and asked whose car it was. I gave ⟦NAME|Achieng⟧ my mobile ⟦PHONE|+254 700 000 284⟧ so she could send the photo she took. She sent it at 20:43.
+Officer ⟦NAME|J. Mutiso⟧ called at 09:05 the next day and asked me to bring the original photo if I had it. I only have the one sent to me. Case ⟦?|OB/37/20/11/2026⟧. My name is ⟦NAME|Musa Kamau⟧ and I work the afternoon shift on weekdays. The station is across from the bus stage.
+
+=== held-by-bank | money
+Please write a secure message to the bank for me. The transfer left on Tuesday but the receiving bank says no credit as of Friday morning. The amount was €840.00. The invoice was due on the 10th and the supplier will give us until Monday if we can show the bank is looking into it. The person on chat told me to see if I could find the full beneficiary details. I've pasted the relevant bit of my notes.
+
+Sender shown on receipt: ⟦NAME|Klara Vogel⟧
+Beneficiary saved as ⟦NAME|Oisín Coyle⟧
+IBAN as copied from the bank app over two lines:
+⟦ACCOUNT_NUMBER|IE29 AIBK 9311
+5212 3456 78⟧
+Reference on my transfer was INV-66514. The beneficiary had asked for the final digits ⟦ACCOUNT_NUMBER|5678⟧ to be read back before sending and I did that.
+On chat: I signed in as ⟦USER_ID|kvogel.31⟧. They gave investigation ref ⟦?|TXQ-8192⟧. I got a recovery code ⟦SECRET|J4WP-K9RX-V7Q2⟧ while on chat and accidentally pasted it into these notes. Please leave it out of the message. Ask them for the transfer status and what reference the receiving bank can use to locate it. I can attach the receipt to the message.
+
+=== freeze-and-replace | money
+Can you write down the sequence of events for my call? I'm in Cape Town and the card team said to have the last two transactions ready. On 6 September at about 13:05 the first payment for R289.00 showed pending. The second showed as complete for R289.00 at 13:07. The till printed one receipt, docket 008714. I checked again after work and the first line was still there. The shop said to allow until Thursday, which I did. I have screenshots from both days.
+
+Cardholder ⟦NAME|Lethabo Dlamini⟧. Card shown in my notes as ⟦CARD_NUMBER|5555 5555 5555 4444⟧, ⟦CARD_EXPIRY|09/29⟧, ⟦CVC|618⟧. The bank app still shows ending ⟦CARD_NUMBER|4444⟧, but the replacement message has a different ending. My online ID is ⟦USER_ID|ldlamini78⟧ and I used the temporary PIN ⟦SECRET|3706⟧ this morning.
+Agent ⟦NAME|Priya Naidoo⟧ said a pending transaction can disappear on its own. The contact centre gave me case ⟦?|ZA-490710⟧ and asked me to ring once both lines had posted. Please put the amounts and times in order. Give me a sentence to ask if the replacement will affect the refund and keep the call notes short enough to read from my phone.
+
+=== access-and-drainage | housing
+Could you take the emotion out of this and turn it into a repair request with a clear chronology? I'm preparing it for the housing portal, which shows case ⟦?|RPR-47018⟧. The kitchen floor was dry at 07:30 when I left on Monday. When I got back at 18:20 there was water under the kickboard. I put towels down and shut off the valve as directed by the emergency desk. On Tuesday the plumber said he needed access to the empty unit above and would come back Thursday. The paper he left says the appointment is for Friday.
+
+I'm ⟦NAME|Elena Markou⟧ in ⟦ADDRESS|62 Rowan Ferry Road, Glasgow G51 3PX⟧. My tenant reference is ⟦GENERIC_ID|GL-007418⟧. My neighbour ⟦NAME|Hassan Sayegh⟧ is around on Friday afternoon and offered to let them into the close. Please use the bell marked ⟦NAME|Markou⟧ if I'm home. The entry code ⟦SECRET|5481⟧ was changed after the last visit, so take that line out of the request and ask the contractor to ring me on ⟦PHONE|07700 900672⟧. I can move the fridge before they come. I want them to confirm the date and tell me whether I should leave the valve off until then.
+
+=== west-door-schedule | state
+Can you condense this into one notice for the council building? It goes on the west entrance and needs to be readable from outside the glass. The full operational notes are below. Keep the hours and point people to a working public entrance.
+
+Public counters move from Ground Floor West to Level 1 East on Monday 20 July. The west entrance on Queen Street will shut at 08:30 that morning. Use the Albert Square entrance between 08:30 and 16:30, Monday through Friday. The lift from that entrance stops on Level 1. The Jackson Room is booked for contractor induction from 09:00 to 10:15 and has no public counter.
+
+Parking payments still go through terminal P-06 in the lobby. Card payments may show as pending for up to 24 hours after the scheduled terminal update to version 4.19.2 on Tuesday. Replacement permit forms are in tray A4 by the lift. The standard replacement fee is £12.40. Work order E-44106 covers the entrance doors and the temporary signs. Signs can come down at 17:00 on Friday 24 July if the doors pass inspection. The public notice only needs the details for people coming in during the works.
+
+=== auth-tail | server log
+why did only the last one pass?
+09:14:02 login user=⟦USER_ID|will.c⟧ ip=⟦IP_ADDRESS|192.0.2.44⟧ denied
+09:14:05 login user=⟦USER_ID|will.c⟧ ip=⟦IP_ADDRESS|192.0.2.44⟧ denied
+09:15:11 login user=⟦USER_ID|will.c⟧ ip=⟦IP_ADDRESS|192.0.2.44⟧ ok
+
+=== local-settings | config file
+which bits does dotenv eat here?
+OWNER=⟦NAME|Grace Dube⟧
+USER=⟦USER_ID|grace.d⟧
+API_KEY=⟦SECRET|vk_test_d8Ls2_JQ7xp4mV0nT6⟧
+DB_USER=⟦?|postgres⟧
+DB_PASSWORD="⟦SECRET|okra # mist 204⟧"
+FEATURES=sync,dry-run
+
+=== duplicate-member | sql query
+can u make this update only one row pls
+UPDATE members SET display_name='⟦NAME|Mark⟧'
+WHERE member_no='⟦GENERIC_ID|MB-004178⟧'
+   OR email='⟦EMAIL|mark.p@example.org⟧';
+rolled back. ⟦NAME|Mark⟧ is in there twice.
+
+=== parser-lock | dependency list
+Is the caret the reason staging picked up a newer parser?
+Jackson Databind  2.17.2
+Newtonsoft.Json   13.0.3
+Ada               ^0.8.1
+Room              220
+Build             2026.08.14
+Ticket            DEV-08731
+
+=== import-release | changelog
+Make this sound less grumpy.
+2.4.0 (14 October 2026)
+- Darwin builds get the same defaults as Linux.
+- Grace period is 90 s. At 91 s we drop the lock.
+- Order #081-552 was a fixture; remove it from the screenshot.
+
+=== night-run | cron mail
+From: ⟦EMAIL|cron@example.org⟧
+Subject: Cron <⟦?|root⟧@kettle> /opt/bin/pull-ledger
+03:10:00 connected to ⟦IP_ADDRESS|198.51.100.38⟧
+03:10:01 export for ⟦NAME|ejiro⟧ skipped
+why am i still getting this when it exits 0
+
+=== blank-export | crash report
+Can you make sense of this? Only happens after I switch profile.
+Account ⟦USER_ID|nhi_ng⟧, build 418
+/home/⟦USER_ID|nhi_ng⟧/Downloads/report.tmp
+panic: column 7 out of bounds
+last value: ⟦NAME|Nguyễn Thảo Nhi⟧
+
+=== dates-fixture | test data generator
+Need this to also generate leap-day hire dates.
+hire_days = ["2024-02-29", "2026-08-17"]
+sites = ["Hamilton", "Darwin", "Alice Springs"]
+order_prefix = "ORD-00555"
+room = 101
+rate = 21.50
+
+=== counter-chat | chat export as JSON
+can you pull out just what we agreed to do, not all the back and forth
+[
+ {"t":"17:08","from":"⟦USER_ID|jojo-l⟧","text":"it's ⟦NAME|Latu, Sione⟧ on the form. just put ⟦NAME|jojo⟧ on the board"},
+ {"t":"17:09","from":"⟦USER_ID|m.reyes⟧","text":"ok ⟦NAME|jojo⟧ 🙂 pickup Thursday 5:30?"},
+ {"t":"17:10","from":"⟦USER_ID|jojo-l⟧","text":"yep just ring ⟦PHONE|202-555-0108⟧ once you're outside. desk shuts at 6"},
+ {"t":"17:12","from":"⟦USER_ID|m.reyes⟧","text":"sweet, order P-55291 is paid. i'll bring a trolley"}
+]
+
+=== returns-export | customer table as CSV
+Please tell me why the last row ends up with an extra column in LibreOffice. The return date is the day it came in.
+customer_no,name,return_date,email,postcode,note
+⟦GENERIC_ID|C-07160⟧,⟦NAME|Hope York⟧,12/09/26,⟦EMAIL|hyork@example.com⟧,⟦ZIPCODE|YO24 1AB⟧,"box torn, seals intact"
+⟦GENERIC_ID|C-07211⟧,⟦NAME|Peter York⟧,13/09/26,⟦EMAIL|pyork@example.com⟧,⟦ZIPCODE|YO24 1AB⟧,"hold for ⟦NAME|Hope York⟧"
+⟦GENERIC_ID|C-07300⟧,⟦NAME|M. Carpenter⟧,14/09/26,⟦EMAIL|mc@example.org⟧,⟦ZIPCODE|SW18 3PN⟧,left charger, keep till Fri
+
+=== contact-fold | address book in vCard form
+The postcode comes out as part of the town in the new contacts app. Can you fix the ADR line?
+BEGIN:VCARD
+VERSION:4.0
+FN:⟦NAME|Aoife Brennan⟧
+N:⟦NAME|Brennan⟧;⟦NAME|Aoife⟧;;Dr.;
+NICKNAME:⟦NAME|Effie⟧
+TEL;TYPE=cell:⟦PHONE|+44 7700 900164⟧
+EMAIL;TYPE=home:⟦EMAIL|effie.b@example.org⟧
+BDAY:⟦BIRTHDATE|1985-06-27⟧
+ADR;TYPE=home:;;⟦ADDRESS|19 Paperwick Close;Belfast;;BT7 2QX⟧;United Kingdom
+URL:⟦URL|https://example.org/people/aoife-brennan⟧
+NOTE:Ask for Dr. ⟦NAME|Brennan⟧ at reception.
+END:VCARD
+
+=== queued-mail | email with full headers
+Received: from relay.example.org (relay.example.org [⟦IP_ADDRESS|203.0.113.61⟧]) by mx.example.com; Mon, 12 Oct 2026 08:22:16 -0400
+From: ⟦NAME|Zofia Wójcik⟧ <⟦EMAIL|z.wojcik@example.org⟧>
+To: ⟦NAME|Malik Hassan⟧ <⟦EMAIL|mhassan@example.com⟧>
+Date: Mon, 12 Oct 2026 08:22:07 -0400
+Message-ID: <queue.55408@relay.example.org>
+Subject: Re: import window
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Hi ⟦NAME|Malik⟧,
+The importer sees ⟦PHONE|+1 416-555-0146⟧ as two fields. Is the plus sign why? I can hold off the second batch till 11.
+
+⟦NAME|Zofia⟧
+
+=== mirror-job | Kubernetes file
+This works in dev but the pod in staging says it can't find the key. Where have I stuffed up the nesting?
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shelf-mirror
+  annotations:
+    oncall: "⟦NAME|Mele Tuala⟧"
+    contact: "⟦EMAIL|mele.ops@example.org⟧"
+type: Opaque
+stringData:
+  MIRROR_TOKEN: "⟦SECRET|mr_test_U6qmK8Ztw3-R4yn9bA2⟧"
+  TARGET_HOST: "⟦IP_ADDRESS|10.28.0.19⟧"
+# deployment bit pasted below
+envFrom:
+  - secretRef:
+      name: shelf-mirrors
+# ⟦NAME|Mele⟧ checked project shelf-staging at 7:45 NZDT
+
+=== mailbox-diff | git diff
+Could you word the review comment? The change came in with the whitespace fix.
+diff --git a/fixtures/intake.tsv b/fixtures/intake.tsv
+index d819eca..a65e900 100644
+--- a/fixtures/intake.tsv
++++ b/fixtures/intake.tsv
+@@ -16,2 +16,2 @@
+-OPS	⟦NAME|J. Okonkwo⟧	⟦EMAIL|j.okonkwo@example.com⟧	⟦GENERIC_ID|E-13317⟧
++OPS	⟦NAME|Jide Okonkwo⟧	⟦EMAIL|j.okonkwo@example.com⟧	⟦GENERIC_ID|E-13317⟧
+ FIN	queued	-	-
+I'd like to ask whether ⟦NAME|Jide⟧'s row has to be there at all. The test only reads the first column.
+
+=== gate-scanner | bug report
+App 6.2.11, Android 15. Hi, pa-check please. The dash disappears from the plate after I rotate the phone, then Save is grey. I did Test Gate > Add vehicle > back to portrait.
+User on the test is ⟦NAME|Marisol de Vera⟧, login ⟦USER_ID|sol.dv⟧.
+First scan: ⟦VEHICLE_NUMBER|NGT-6427⟧
+After rotate: ⟦VEHICLE_NUMBER|NGT6427⟧
+The six-digit thing the guard enters is ⟦SECRET|819407⟧. That part still works. Ticket GATE-620, raised 4 Aug at 14:05. Can you tidy this so QA can follow?
+
+=== sheet-paste | spreadsheet pasted with tabs
+why is only one row sorting properly when i sort by the date column?
+badge	worker	started	dob	return locker
+⟦GENERIC_ID|00827⟧	⟦NAME|Min-jun Park⟧	03/11/2024	⟦BIRTHDATE|1990-12-06⟧	B14
+⟦GENERIC_ID|00901⟧	⟦NAME|Eun-seo Park⟧	12/02/2025	⟦BIRTHDATE|17 Feb 1996⟧	B03
+⟦GENERIC_ID|00926⟧	⟦NAME|Nadia Haddad⟧	2025-03-17	⟦BIRTHDATE|04/10/1988⟧	C11
+Dates in this sheet are day/month unless the year comes first. The rows for ⟦NAME|Min-jun⟧ and ⟦NAME|Eun-seo⟧ came from the old workbook. I need to sort on started, not dob.
+
+=== payroll-reject | payroll row
+Payroll says the leading zero wasn't there when they got the file. Can you tell which bit spreadsheet import might treat as a number?
+name,payroll_id,hire_date,NI,sort,account,gross
+⟦NAME|Priya Nair⟧,⟦GENERIC_ID|004019⟧,2026-02-16,⟦NATIONAL_ID|QQ 12 34 56 C⟧,⟦?|04-00-81⟧,⟦ACCOUNT_NUMBER|01842673⟧,2140.00
+Forwarded note: The account ends in 2673. Full one is ⟦ACCOUNT_NUMBER|01842673⟧. Please keep ⟦NAME|Priya⟧'s hire date as ISO in the output.
+
+=== intake-json | API reply
+Which field should I use as the join key? This endpoint is giving me a fresh `ref` each time but the patient screen stays the same.
+{
+  "ref": "⟦?|BK-8004192⟧",
+  "state": "checked_in",
+  "patient": {"number":"⟦GENERIC_ID|PT-014809⟧","name":"⟦NAME|Akinyi Otieno⟧","blood_group":"⟦ATTRIBUTE|O positive⟧"},
+  "visit":{"at":"2026-07-13T08:40:00+03:00","room":"12A"},
+  "notes":"⟦NAME|Akinyi⟧ mentioned ⟦?|asthma⟧ on the paper form",
+  "page":1
+}
+
+=== renewal-hook | webhook body
+Can you turn this into the field mapping for our test receiver? The legacy reader calls `expires` an integer, which seems wrong.
+event=card.renewal.accepted
+message=evt_000018
+sent_at=2026-10-02T01:04:55Z
+subscriber=⟦NAME|Farah Binte Aziz⟧
+member=⟦GENERIC_ID|SG-M-061428⟧
+pan=⟦CARD_NUMBER|4000 0000 0000 0002⟧
+expires=⟦CARD_EXPIRY|10/29⟧
+check=⟦CVC|039⟧
+delivery_attempt=2
+comment=For ⟦NAME|Farah⟧, preserve the zero in the check field. The end of the PAN is 0002.
+
+=== wiki-mirror | wiki page about a service
+Please tighten up this page. New starter cohort is due in on 7 September and I want them to be able to follow it cold.
+
+# Darwin mirror
+Mirror wraps the Darwin and Windows SDK bundles and publishes the manifest at https://example.org/docs/mirror/manifest. The Rochester room is booked for Thursday's handover, 10:00–10:30. The demo uses Ford sample catalogues, order 001-55702, and the Grace queue with a retry delay of 15 seconds. If the read-only banner stays on after the demo, raise ticket MIR-402. Set the component to Release Tools.
+
+=== component-names | design discussion about a system whose parts have names like people
+Could you turn this into an ADR? The choice is whether to let the scheduler or the client decide when a failed read gets retried. This is from the notes in the Glasgow room. We ran out of time at 4:20.
+
+Grace owns the lease. Will is the client-side adapter. Mark is the watermark table, singular, even though the migration calls it `marks`. None of these labels make it into the SDK. When Grace says a lease has expired, Will can still finish a read from cache for up to 45 s, provided the response never goes back into Mark.
+
+The question from Sydney was whether to apply the same window to writes. In the August demo, batch ORD-004-770 hit the same partition twice using fixture kit 555-0164. That string is the supplier's kit number. With retries at both ends, release 1.18.0 made four requests and showed two successes. We want one retry budget and one counter. Leave the 20 November cutover date in the decision if it still fits.
+
+=== stock-import | fixed-width table
+Can someone make this into a tidy table for the migration doc? The spacing below is what I get when I paste from the warehouse console. The dates in the middle are put-away and collection dates. The numbers at far right are shelf positions with leading zeroes, so please keep those. Melbourne and Hamilton can both use the same location code because the warehouse column is part of the key.
+
+warehouse     range             put away     collect       unit     order        shelf
+Hamilton      Ford clips        07/10/2026   09/10/2026    $0.75    WH-018248    0017
+Melbourne     Parker caps       09/10/2026   10/10/2026    $4.90    WH-018249    1002
+Darwin        Hudson brackets   11/10/2026   15/10/2026    $1.15    WH-018251    0118
+
+The #555-0184 stamp on the Parker crate is the tooling part number. It goes in the notes column if you're adding one. Invoice W-007814 covers all three rows. Collection starts at 08:30. Version 4.6 of the importer used to drop the first zero from any shelf under 1000.
+
+=== parser-benchmark | metrics report
+Please write a five-line summary I can paste into the release notes. This is the benchmark on the clean corpora, run on 16 July 2026 at 06:40 UTC. There was a second run at 07:10 because the room booking system rebooted the test rig at seven. Only use the second run for the comparison.
+
+suite                   old median   new median     corpus
+Jackson bind                18 ms       12 ms       Darwin fixture 02
+Newtonsoft read             25 ms       20 ms       Hamilton fixture 08
+Pascal grammar              61 ms       60 ms       Ada grammar pack 3.1
+Priority import             47 ms       31 ms       Grace queue v2
+
+The Ontario Accessibility for Ontarians with Disabilities Act fixture is a schema test, run separately. The Parkinson disease vocabulary file is also a separate fixture. It is just a terminology file in this benchmark. Neither belongs in the performance totals. Ticket BENCH-2080 includes the original charts. The report workbook keeps reformatting corpus 02 as a date. Leave that value alone.
+
+=== licence-import | validation log
+Can you see why the line reader thinks there are five records here? We are bringing over the licences from the old dispatch screen. It is one person and two vans. The export was taken on 15 July at 06:40 AEST. I pasted what the console prints, including the blank on the continuation line. The client trims that blank before it hands the text off.
+
+record 001 | employee ⟦GENERIC_ID|AU-D00714⟧ | ⟦NAME|Kendall Brooks⟧
+home=⟦ADDRESS|28 Wattleglass Lane, Bendigo VIC 3550⟧
+driver_licence=⟦DRIVER_LICENSE|30 581
+ 469⟧
+vehicle_1=⟦VEHICLE_NUMBER|BQT-824⟧
+vehicle_2=⟦VEHICLE_NUMBER|1YS-6LR⟧
+gate=Dock 3, book in before 7:15
+callback=⟦PHONE|+61 491 570 063⟧
+
+At the bottom it says `bad delimiter after 469`, then logs `skipped callback for ⟦NAME|Kendall⟧`. On the dispatcher screen the licence is displayed as ⟦DRIVER_LICENSE|30581469⟧. Both vans should be attached to ⟦GENERIC_ID|AU-D00714⟧. The other import, ticket DISP-719, was for the dock schedule.
+
+=== profile-loop | support transcript
+Please turn the useful bits into a repro for the identity team. If there's an assumption about when the page refreshes, flag that in the draft.
+
+08:41  ⟦NAME|Kofi Mensah⟧: i signed in as ⟦USER_ID|kmensah_ops⟧ and clicked edit profile. the preview shows my old city.
+08:42  ⟦NAME|Eleni Vassou⟧: do you mean the directory card or the settings preview?
+08:42  ⟦NAME|Kofi⟧: directory card. https://example.org/help/directory is the help article, mine is ⟦URL|https://example.org/directory/kmensah_ops⟧
+08:43  ⟦NAME|Eleni⟧: what is in the address field if you go back?
+08:44  ⟦NAME|Kofi⟧: ⟦ADDRESS|47 Lantern Quay, Bristol BS1 6PX⟧. preview keeps showing Leeds. i moved in May but only changed it today.
+08:45  ⟦NAME|Kofi⟧: post code field says ⟦ZIPCODE|BS1 6PX⟧ on its own. changing just that doesn't help either
+08:46  ⟦NAME|Eleni⟧: got it. I'll link ticket DIR-806 and try with a clean session. can the test mailbox reach you at ⟦EMAIL|k.mensah@example.org⟧?
+08:46  ⟦NAME|Kofi⟧: yes, ⟦EMAIL|k.mensah@example.org⟧. pls don't reset the profile till after 10.
+
+=== travel-form | form persistence bug
+I'm trying to write a short issue for the team that owns the staff travel form. It looks like Save works but the second time you open the page the ID field is empty. I can hit it on either browser. It only shows up if I open the receipt preview in between. Putting the ordinary traveller details here in case the format matters.
+
+Staff traveller: ⟦NAME|Tesfaye Bekele⟧
+Passport shown in the receipt preview: ⟦PASSPORT|EP0741896⟧
+DOB on both screens: ⟦BIRTHDATE|29 Nov 1987⟧
+Cost centre: TR-08
+Outbound: 2026-11-10 07:55 from Nairobi
+Booking reference: ⟦?|H7T4QZ⟧
+
+In the importer output below, the dashes are literal. The date at the end is when the row was copied.
+⟦GENERIC_ID|TRV-003557⟧ -- ⟦NAME|Bekele, Tesfaye⟧ -- ⟦PASSPORT|EP0741896⟧ -- 2026-10-28
+
+The receipt then says `Call ⟦PHONE|+1 613-555-0162⟧ for corrections`. That's ⟦NAME|Tesfaye⟧'s work mobile and it survives the refresh. No problem with the names or date fields. The browser console just prints `hydrate: empty doc number`. Build 2.17.6.
+
+=== payout-preview | payment reconciliation table
+The spreadsheet is treating the beneficiary key as a duplicate of the remittance key and merging the two rows. I need a formula for a warning in column H before the file goes to the importer. The bank export has one row per payee but the workbook has one row per transfer. Here's roughly what I see, with the last two columns wrapped by the preview.
+
+remittance | payee | beneficiary_key | amount
+REM-09041 | ⟦NAME|Lech Zieliński⟧ | ⟦GENERIC_ID|BEN-004591⟧ | EUR 412.00
+REM-09042 | ⟦NAME|Lech Zieliński⟧ | ⟦GENERIC_ID|BEN-004591⟧ | EUR 38.00
+
+Bank detail for ⟦GENERIC_ID|BEN-004591⟧
+IBAN: ⟦ACCOUNT_NUMBER|GB82 WEST 1234 5698 7654 32⟧
+Bank branch sort: ⟦?|12-34-56⟧
+Notify: ⟦EMAIL|lech.z@example.com⟧
+
+Reconciliation note, 16 September at 15:10: ⟦NAME|Lech⟧ confirmed the account ends in 5432. Run both remittances on 18 September. The import sheet prints `⟦ACCOUNT_NUMBER|GB82WEST12345698765432⟧` without spaces. If column H has to strip spaces before comparing, that's fine. It should still distinguish the two remittances.
+
+=== admissions-map | ETL mapping notes
+Can you rewrite this as instructions for the part-timer doing the next upload? They only have the roster view. They shouldn't need the intake screen to check the output. The main gotcha is that the roster's registration date is not the date of birth. It's the date we received the form. Keep the submitted order because the importer uses line positions in its warnings.
+
+intake sample:
+student_no=⟦GENERIC_ID|IN-262701⟧
+legal_name=⟦NAME|Kavitha Muthusamy⟧
+registered=19/08/2026
+born=⟦BIRTHDATE|2004-10-08⟧
+national_id=⟦NATIONAL_ID|9999 6013 7248⟧
+faith=⟦ATTRIBUTE|Hindu⟧
+age_at_entry=⟦?|21⟧
+
+For ⟦NAME|Kavitha⟧ the campus mailbox is ⟦EMAIL|kavitha.m@example.org⟧. The roster shows the applicant as ⟦NAME|Muthusamy, Kavitha⟧ and the number as ⟦GENERIC_ID|IN-262701⟧. In the UI the last four of the national ID show as 7248. Don't carry the masked display into the required-field check. Forms with a registration date before 1 August go into the prior intake even if the first class is in September.
+
+=== device-handoff | onboarding export
+Could you tell me where to put the newline escape in this import? I copied from a two-column panel and the recovery value showed up on two physical lines. The backslash isn't on the original screen. I think the new parser treats a bare newline in a quoted value as the end of a record. I want one record in the JSON example for the issue.
+
+assigned_to = ⟦NAME|Siobhan Keane⟧
+staff_no = ⟦GENERIC_ID|IR-05914⟧
+PPS = ⟦NATIONAL_ID|7654321TF⟧
+handle = ⟦USER_ID|shiv.k⟧
+recovery = "⟦SECRET|VM7K-RD42-
+6QJ9-GTF3⟧"
+assigned_at = 2026-09-14T16:11:09+01:00
+kit = LAP-722181
+locker = 4C
+
+I asked ⟦NAME|Siobhan⟧ to look at the status page from home and it said `⟦USER_ID|shiv.k⟧: recovery available`. Once you click the copy button it comes out as ⟦SECRET|VM7K-RD42-6QJ9-GTF3⟧. The other thing that looks like a code, 4C, is painted on the locker. The helpdesk ticket is SETUP-1418. The assignment timestamp is right.
+
+=== baggage-sync | queue inspection
+The webhook reached us three times and our consumer sent the same acknowledgement twice. Can you lay out what an idempotency check should compare? The record is from test run 301. The sender reuses `event_id` when its HTTP request times out. It also sends a separate event with a new ID if the traveller changes the bag notes. The acknowledgement returned 202 each time.
+
+14:00:03 event_id=evt_013842 account=⟦USER_ID|romy_s⟧ case=⟦?|BG-617092⟧ attempt=1
+14:00:06 event_id=evt_013842 account=⟦USER_ID|romy_s⟧ case=⟦?|BG-617092⟧ attempt=2
+14:01:20 event_id=evt_013844 account=⟦USER_ID|romy_s⟧ case=⟦?|BG-617092⟧ attempt=1
+
+name on delivery: ⟦NAME|Romina Santos⟧
+delivery: ⟦ADDRESS|83 Lanternfern Street, Quezon City 1103⟧
+contact: ⟦EMAIL|romy.s@example.org⟧
+bag note from ⟦NAME|Romy⟧: Blue soft case with a tag that says ⟦?|Pandesal⟧. That's the dog's name. Please ring the bell once. The previous tracking number was TRK-901471-233 and the delivery window was 10 to 12. The third event changes the bell instruction to leave it with reception.

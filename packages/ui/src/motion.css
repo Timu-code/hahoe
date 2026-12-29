@@ -14,23 +14,21 @@
   display: inline-block;
 }
 
-/* A value and its placeholders, while the pointer or the keyboard is on one of them (linkTwins in marks.ts) */
+/*
+ * A value and its placeholders, while the pointer or the keyboard is on one of them (linkTwins in marks.ts):
+ * each a step deeper in its own colour, as if it were pointed at itself
+ */
 .twin[data-twin] {
-  --marked: var(--butter);
-
-  background-image: linear-gradient(var(--marked), var(--marked));
-  background-position: 50%;
-  background-repeat: no-repeat;
-  color: var(--butter-ink);
+  background-color: var(--tag-hover);
 }
 
-.twin[data-twin] i {
-  color: inherit;
+.twin[data-twin]:is(.value, .held) {
+  background-color: var(--value-hover);
 }
 
-/* Butter already: the marker is a step deeper */
-.twin[data-twin]:is(.tile, .value) {
-  --marked: color-mix(in srgb, var(--butter), var(--bracket) 55%);
+/* The two in a row of the mapping are marked, not the row */
+.twin[data-twin].tile {
+  background: none;
 }
 
 /* A tick before 복사됨 */
@@ -67,7 +65,7 @@ button.copied::before {
       transform 0.5s var(--spring);
   }
 
-  :is(button:enabled, .store, a.icon-button):not(.window-bar *, .link-row, .jobs *):active {
+  :is(button:enabled, .store, a.icon-button):not(.window-bar *, .parts > nav *, .jobs *):active {
     transform: scale(0.92);
     transition-duration: 0.15s, 0.15s, 0.15s, 0.08s;
   }
@@ -84,30 +82,35 @@ button.copied::before {
     z-index: -1;
     inset: 0;
     border-radius: inherit;
-    background: var(--stroke, var(--sky-deep));
+    background: var(--stroke, var(--wash-deep));
     clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
     transition: clip-path 0.35s cubic-bezier(0.2, 0, 0, 1);
   }
 
   /* One step on from the colour the button takes when pointed at */
   button.primary,
-  .closing .store {
+  .store.filled,
+  .top .store {
     --stroke: color-mix(in srgb, var(--primary-hover), var(--ink) 45%);
+  }
+
+  .closing :is(.store, .primary) {
+    --stroke: #dfe4fa;
   }
 
   button.soft,
   .ai button.ghost {
-    --stroke: color-mix(in srgb, var(--sky-deep), var(--primary) 22%);
+    --stroke: color-mix(in srgb, var(--wash-deep), var(--primary) 22%);
   }
 
   button.add,
   .mapping button.ghost {
-    --stroke: color-mix(in srgb, var(--butter), var(--bracket) 25%);
+    --stroke: color-mix(in srgb, var(--value), var(--bracket) 25%);
   }
 
   /* Light words stand on it in the dark */
   :root[data-theme='dark'] .mapping button.ghost {
-    --stroke: color-mix(in srgb, var(--cream), var(--bracket) 30%);
+    --stroke: color-mix(in srgb, var(--window), var(--bracket) 30%);
   }
 
   button.danger {
@@ -125,12 +128,6 @@ button.copied::before {
       transform: translateY(-2px) scale(1.04);
     }
 
-    /* A value is picked up a little */
-    button.tile:hover:not(:active) {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 16px var(--shade);
-    }
-
     .names button:hover:not(:active) {
       transform: translateY(-4px);
     }
@@ -143,15 +140,6 @@ button.copied::before {
     .wordmark:hover .bracket:not(:first-of-type),
     mark.on:hover i:last-child {
       transform: translateX(0.18em);
-    }
-
-    /* One word of the headline pulls the other along */
-    .intro h1:has(.pill:hover) .stays {
-      transform: rotate(-5deg) scale(1.06);
-    }
-
-    .intro h1:has(.pill:hover) .goes {
-      transform: rotate(4deg) scale(1.06);
     }
 
     .turn:hover svg {
@@ -204,12 +192,33 @@ button.copied::before {
       transform 0.5s var(--spring);
   }
 
-  .twin[data-twin] {
-    animation: marker 0.35s cubic-bezier(0.3, 0, 0.1, 1);
+  /* The brackets open around a placeholder that is marked, and in the mapping it and its value turn to each other */
+  :is(.twin, .tile:is(:hover, :focus-visible) small) > i:first-child,
+  .tile.twin small > i:first-child {
+    transform: translateX(-0.18em);
+  }
+
+  :is(.twin, .tile:is(:hover, :focus-visible) small) > i:last-child,
+  .tile.twin small > i:last-child {
+    transform: translateX(0.18em);
+  }
+
+  .tile > * {
+    transition:
+      background-color 0.15s,
+      translate 0.5s var(--spring);
+  }
+
+  .tile:is(:hover, :focus-visible, .twin) > :first-child {
+    translate: 4px;
+  }
+
+  .tile:is(:hover, :focus-visible, .twin) > small {
+    translate: -4px;
   }
 
   .bracket,
-  mark i,
+  :is(mark, .tag, .tile small) > i,
   .icon-button svg {
     transition: transform 0.5s var(--spring);
   }
@@ -234,25 +243,13 @@ button.copied::before {
     animation: draw 0.24s 0.04s ease-out backwards;
   }
 
-  input[type='checkbox']:not([role='switch'], .switch *):checked {
+  input[type='checkbox']:not([role='switch']):checked {
     animation: jump 0.4s var(--spring);
   }
 
   /* The model is ready: its light spreads once */
   .status[data-state='ready']::before {
     animation: spread 0.9s ease-out;
-  }
-
-  /* The headline shows what it says: the name is marked and stays, and what stands for it slides out from under it */
-  .intro .pill.stays {
-    position: relative;
-    z-index: 1;
-    animation: mark-up 0.45s 0.15s cubic-bezier(0.3, 0, 0.1, 1) backwards;
-  }
-
-  .intro .pill.goes {
-    transform-origin: 0 50%;
-    animation: slide-out 0.7s 0.55s cubic-bezier(0.5, 0, 0.1, 1) backwards;
   }
 
   /* What was cleared can be brought back until the line has run out (BRING_BACK_MS in motion.ts) */
@@ -278,11 +275,6 @@ button.copied::before {
   :is(.note[data-warn='true'], .lock-error):not([hidden]) {
     border-radius: 6px;
     animation: heed 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-
-  /* The answer is next */
-  .panel.next {
-    animation: beckon 1s ease-out;
   }
 
   .step-body {
@@ -364,7 +356,8 @@ button.copied::before {
 
   /* What is under the tool comes up as the page is scrolled to it */
   @supports (animation-timeline: view()) {
-    .scenes :is(h2, .big, .under, .names, .received, .said, .jobs, .stage, .tally),
+    .scenes :is(h2, .big, .reply, .names, .talk, .jobs, .stage, .table, .tally),
+    .faq > *,
     .closing > *,
     .for-windows > *,
     .promises > p {
@@ -425,7 +418,7 @@ button.copied::before {
 
 @keyframes spread {
   from {
-    box-shadow: 0 0 0 0 var(--ok);
+    box-shadow: 0 0 0 0 var(--ink);
   }
 
   to {
@@ -456,13 +449,7 @@ button.copied::before {
 @keyframes heed {
   from {
     transform: translateX(-14px);
-    background-color: color-mix(in srgb, var(--warn) 30%, transparent);
-  }
-}
-
-@keyframes marker {
-  from {
-    background-size: 0% 100%;
+    background-color: color-mix(in srgb, var(--ink) 30%, transparent);
   }
 }
 
@@ -475,38 +462,12 @@ button.copied::before {
 /* The name is there from the start; the marker goes over it */
 @keyframes mark-up {
   from {
-    background: linear-gradient(var(--butter), var(--butter)) 0 0 / 0% 100% no-repeat transparent;
+    background: linear-gradient(var(--value), var(--value)) 0 0 / 0% 100% no-repeat transparent;
     color: var(--ink);
   }
 
   to {
-    background: linear-gradient(var(--butter), var(--butter)) 0 0 / 100% 100% no-repeat transparent;
-  }
-}
-
-@keyframes slide-out {
-  /* Smaller than the name, so nothing of it shows before it moves */
-  from {
-    transform: translateY(-1.36em) scale(0.7, 0.8);
-    opacity: 0;
-  }
-
-  15% {
-    opacity: 1;
-  }
-}
-
-@keyframes beckon {
-  from {
-    box-shadow:
-      0 0 0 3px var(--butter),
-      0 0 0 3px var(--butter);
-  }
-
-  to {
-    box-shadow:
-      0 0 0 3px var(--butter),
-      0 0 0 24px transparent;
+    background: linear-gradient(var(--value), var(--value)) 0 0 / 100% 100% no-repeat transparent;
   }
 }
 

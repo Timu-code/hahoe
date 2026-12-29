@@ -1,0 +1,661 @@
+my ssn is {ssn}, is it safe to send that by email
+
+SSN: {ssn}
+DOB: {dob}
+Fill in the rest of the form for me.
+
+the last page asks for my social ({ssn}) and my date of birth ({dob}). do they need both
+
+NI number: {nino}
+Tax code: 1257L
+Why did my tax code change?
+
+SIN {sin}, born {dob}. Which benefits can I apply for in Ontario?
+
+My Aadhaar is {aadhaar} and the name on it is spelled {name}. The bank has {name2}. How do I fix it?
+
+National ID: {natid}
+Passport: {passport}
+Nationality: dual
+Is this enough for the visa form?
+
+Taxpayer: {name}
+ID number: {natid}
+Filing status: single
+Turn it into a table.
+
+passport no {passport}, issued in 2019, expires in 2029. how many blank pages do i need for kenya
+
+Passport number: {passport}
+Surname: {LAST}
+Given names: {FIRST}
+Date of birth: {dob}
+Is the machine readable line built from these?
+
+Travellers:
+{name}, passport {passport}, born {dob}
+{name2}, passport {passport2}, born {dob2}
+Write the hotel an email with both.
+
+Driver's license number {license}, issued in {city}. It was stolen on Friday. What do I do first?
+
+DL# {license}
+Class C, no restrictions
+What does class C let me drive?
+
+License: {license}
+Plate: {plate}
+Write a statement for the insurance company about the scratch.
+
+the car that hit me was a gray sedan, plate {plate}, heading north on {street}
+
+Vehicle: 2019 hatchback
+VIN: {vin}
+Registration: {plate}
+Mileage: 61,200
+Write a listing that sells it in a day.
+
+VIN {vin} has an open recall. What do I ask the dealer?
+
+Parking permit for {plate}, visitor of {name}, unit 14.
+
+reg {plate}, silver estate, blocking the bins since monday
+
+Card number: {card}
+Expiry: {expiry}
+CVV: {cvc}
+Name on card: {NAME}
+Is it safe to keep this in a note on my phone?
+
+{card} {expiry} {cvc} thats my card, can you check if it is visa or mastercard
+
+my card {card} was charged twice, once for {amount} and once for {amount2}
+
+Please bill the card ending in 4471, not {card}.
+
+Card: {card}, exp {expiry}. The terminal says "do not honor". What does that mean?
+
+Wire to:
+Beneficiary: {name}
+Account: {account}
+Bank: First Harbor Bank
+Reference: {order}
+Check that nothing is missing.
+
+acct {account}, routing on the check. why was my deposit returned
+
+IBAN: {iban}
+Name: {name}
+Is a BIC still needed inside the EU?
+
+send the rent to {iban}, reference "flat 6, {last}"
+
+Account number {account} shows a fee of {amount}. Write to the bank and ask for it back.
+
+Direct deposit form
+Employee: {name}
+Employee ID: {genid}
+Account: {account}
+Type: checking
+
+email {email} or call {phone} before noon
+
+Contact: {name}, {phone}, {email}
+
+{name}
+{address}
+{phone}
+{email}
+
+{name} | {email} | {phone}
+{name2} | {email2} | {phone2}
+{name3} | {email3} | {phone3}
+Which of these is missing an area code?
+
+you can reach me at {phone} during the day and {phone2} after six
+
+tel: {phone}
+fax: {phone2}
+mobile: {phone3}
+
+Call the dentist at {phone} and move {first}'s cleaning to the week after next. Write what I should say.
+
+text {nick} at {phone}, she has the keys
+
+ph {phone} em {email} make this look like a proper signature: {name}, plumber
+
+phone numbers in this list are a mess, make them all look the same:
+{phone}
+{phone2}
+{phone3}
+{phone4}
+
+{email} bounced. {email2} works.
+
+forward this to {email} and cc {email2}
+
+To: {email}
+From: {email2}
+Subject: Leak in the hallway
+There is water under the radiator again. Can somebody come today?
+
+My email is {email} but the invite went to {email2}. Can I change it myself?
+
+Ship to: {name}, {address}. Leave it with the neighbour if nobody answers.
+
+Deliver to {address}. Buzz {last}, third floor.
+
+we live at {address} and the school says we're outside the zone. how do i appeal
+
+Address: {address}
+Phone: {phone}
+Move-in date: {date}
+
+From {address} to {address2}: how long with a moving van?
+
+The inspection for {address} is on {date}. What should I look at in the basement?
+
+{address} is a corner lot. Can I put a fence up to the sidewalk?
+
+can the moving company park in front of {address} on a sunday
+
+Return address: {address}. The label printer cut off the last line, how do I shrink the font?
+
+Hi, I'm outside {address} but there's no bell. Which door?
+
+Property: {address}
+Tenant: {name}
+Landlord: {name2}
+Rent: {amount} a month
+Draft a one-page lease from this.
+
+Emergency contact: {name} ({phone}), relationship: sister
+
+zip code {uszip}, any good vets nearby?
+
+Zip: {uszip}
+Country: United States
+Shipping: standard
+
+how much is shipping to {zip}
+
+Postcode {ukzip}, two adults, gas and electric. What should I be paying?
+
+born {dob} in {city}. am i a gemini or a cancer
+
+Date of birth: {dob}
+Appointment: {date}
+How old will the patient be on that day?
+
+{first} was born on {dob} and started school on {date}. Too early?
+
+{name} (b. {dob}) and {name2} (b. {dob2}) are siblings. Who is older?
+
+patient: {name}
+dob: {dob}
+mrn: {genid}
+allergies: penicillin
+Rewrite as one sentence for the referral.
+
+Patient {name}, MRN {genid}, seen on {date} for a follow-up. Blood pressure 128/82. Plan: repeat labs in six weeks.
+
+Member: {name}
+Member ID: {genid}
+Group: 0042
+Effective: {date}
+What does "effective" mean here?
+
+policy number {genid}, water damage in the kitchen, happened on {date}. write the claim
+
+Employee {genid} forgot to clock out twice this week. What do I write to payroll?
+
+Student number {genid}
+Course: Organic Chemistry I
+I would like to move from section 2 to section 4 because of work.
+
+student id {genid} name {name} major undecided. write to the registrar for a transcript
+
+library card {genid}, they say i owe {amount} for a book i returned
+
+Loyalty number {genid}. My points are gone since the update. Write a short complaint.
+
+Frequent flyer {genid}, booking {order}. Did I get the miles?
+
+badge {genid} doesn't open the side door
+
+User: {user}
+Pass: {password}
+It logs in on the phone but not on the laptop.
+
+username {user} password {password} and it still says invalid credentials
+
+my login is {user}, i forgot the password. how do i reset it without the old phone
+
+{user} / {password}
+{user2} / {password2}
+Put these in a table with a column for the site.
+
+pw: {password}
+is that strong enough?
+
+My password was {password} for ten years. Give me rules for a better one that I can remember.
+
+changed the wifi password to {password}, tell the guests politely
+
+Safe code: {pin}
+Alarm: {pin2}
+Back door: {pin3}
+Write this up for the cleaner.
+
+the garage opens with {pin}, then press enter. rewrite so my dad gets it
+
+ATM pin is {pin}, can i change it at any machine
+
+Voicemail PIN {pin}, conference code {pin2}#
+
+Your verification code is {pin}. It expires in 10 minutes. Is this text a scam?
+
+DB_HOST={ip}
+DB_USER={user}
+DB_PASSWORD={password}
+DB_NAME=shop
+psql says no pg_hba.conf entry. What do I add?
+
+OPENAI_API_KEY={modelkey}
+MODEL=small
+Why do I get a 429 on the first request?
+
+api_key = "{key}"
+client = Client(api_key)
+How do I move the key out of the code?
+
+token: {key}
+expires: {date}
+Rotate it with a cron job?
+
+Authorization: Bearer {key}
+The server answers 403 on POST but GET works.
+
+aws configure
+AWS Access Key ID [None]: {cloudkey}
+Default region name [None]: eu-west-1
+
+git remote set-url origin https://{user}:{gitkey}@example.com/team/site.git
+Is it bad to have this in the history?
+
+recovery codes:
+{recovery}
+{recovery2}
+where do i keep these
+
+{"user": "{user}", "email": "{email}", "ip": "{ip}", "active": true}
+Write a type for this in TypeScript.
+
+{
+  "name": "{name}",
+  "phone": "{phone}",
+  "address": "{address1}",
+  "newsletter": false
+}
+Turn it into CSV.
+
+[{"first": "{first}", "last": "{last}", "born": "{dob}"}, {"first": "{first2}", "last": "{last2}", "born": "{dob2}"}]
+Sort by age.
+
+id,name,email,city
+1,{name},{email},{city}
+2,{name2},{email2},{city2}
+3,{name3},{email3},{city3}
+
+name;phone;note
+{name};{phone};call after 5
+{name2};{phone2};prefers email
+
+| Guest | Phone | Table |
+|---|---|---|
+| {name} | {phone} | 4 |
+| {name2} | {phone2} | 7 |
+Who sits at table 7?
+
+- name: {name}
+  email: {email}
+  role: editor
+- name: {name2}
+  email: {email2}
+  role: viewer
+Add a third one.
+
+<li>{name} <a href="mailto:{email}">write</a></li>
+<li>{name2} <a href="mailto:{email2}">write</a></li>
+How do I line these up?
+
+INSERT INTO customers (name, phone, zip) VALUES ('{name}', '{phone}', '{zip}');
+ERROR: value too long for type character varying(10)
+
+SELECT * FROM users WHERE email = '{email}';
+No rows, but I can see the user in the admin.
+
+BEGIN:VCARD
+FN:{name}
+TEL:{phone}
+EMAIL:{email}
+END:VCARD
+My phone won't import this.
+
+{date} 08:14:02 login failed user={user} ip={ip}
+{date} 08:14:09 login failed user={user} ip={ip}
+{date} 08:14:31 account locked user={user}
+Is this somebody guessing?
+
+{ip} - - "GET /admin HTTP/1.1" 404 153
+{ip2} - - "POST /login HTTP/1.1" 200 5120
+Which one should I block?
+
+ping {ip} works but ssh {user}@{ip} times out
+
+server {ip} port 8443, firewall allows {ip2} only. how do i add a range
+
+Host web1
+  HostName {ip}
+  User {user}
+  IdentityFile ~/.ssh/id_ed25519
+
+Traceback (most recent call last):
+  File "/home/{user}/app/main.py", line 12, in <module>
+KeyError: 'total'
+
+C:\Users\{user}\Documents\taxes.xlsx is locked for editing by '{name}'. How do I close it?
+
+/Users/{user}/Desktop/photos is 80 GB. How do I find the duplicates?
+
+follow {handle} for cat pictures and {handle2} for bread
+
+insta is {handle}, tiktok is {handle2}, write a bio that fits both
+
+{handle} commented on your post: this is so us
+Think of a funny answer.
+
+my gamertag is {user}, my friend's is {user2}. come up with a team name
+
+discord: {discord}
+timezone: CET
+roles: healer, tank
+
+Portfolio: {url}
+Phone: {phone}
+{name}, illustrator
+
+my linkedin is {linkedin}, can you write a headline for a nurse who wants to move into teaching
+
+find me here {url} or here {url2}
+
+I'm {religion} and my partner is {religion2}. What should we ask before the wedding?
+
+{first} is {religion}, so no pork please. What can I cook for eight?
+
+Religion: {religion}
+Dietary needs: none
+Is an employer allowed to ask this?
+
+Blood type {blood}, donated on {date}. When can I donate again?
+
+blood type: {blood}
+weight: 71 kg
+allergies: none
+
+The baby is {blood} and I'm {blood2}. Is that a problem?
+
+Order {order} arrived without the screws. Tracking said {tracking}.
+
+where is my package {tracking}
+
+Invoice {order}, due {date}, total {amount}. Write a second reminder, still friendly.
+
+Ticket {order}: printer on floor 3 prints blank pages. Priority low.
+
+Purchase order {order} for 40 chairs was approved on {date}. Ask {company} for a delivery date.
+
+Version {version}, build {order}, released on {date}. Write the release note in one sentence.
+
+Part {part} is out of stock, {part2} fits too. Tell the customer.
+
+Look at {page} and tell me what a good pricing page has that this one lacks.
+
+commit {commit} broke the build, how do i revert only that one
+
+git log --oneline
+{commit} fix the footer
+{commit2} add dark mode
+{commit3} first version
+Write a changelog from this.
+
+request id {uuid} came back with a 500. what do i search for in the logs
+
+ISBN {isbn}, is there a newer edition?
+
+Is {isbn} the paperback or the hardcover?
+
+Error: listen EADDRINUSE: address already in use :::{port}
+Which process is that?
+
+SKU {part}, 14 left, reorder at 20. SKU {part2}, 3 left. What do I order first?
+
+Quote {order}: labour {amount}, parts {amount2}. Is that a fair price for a boiler?
+
+we upgraded from {version} to {version2} and the tests got slower. where do i start
+
+"traceId": "{uuid}", "spanId": "{commit}", "status": 504
+What timed out here?
+
+NHS number {nhs}. The surgery still has my old address, how do I change it?
+
+NRIC {nric}, name as in passport {NAME}. Is that enough for the bank?
+
+my sin is {sin} and the letter from the tax office has a different one
+
+NINO {nino}, date of birth {dob}. Am I old enough for the state pension?
+
+{discord} wants to join our server, write a short welcome
+
+the docs at {page} say one thing and the error says another
+
+Source: {page}, read on {date}. How do I cite this?
+
+{last}, {first}
+{last2}, {first2}
+{last3}, {first3}
+Put the first name first.
+
+{LAST}, {FIRST} - 14 pts
+{LAST2}, {FIRST2} - 9 pts
+{LAST3}, {FIRST3} - 21 pts
+
+Seating:
+1A {name}
+1B {name2}
+2A {name3}
+2B empty
+
+Witness list: {name}, {name2}, {name3} and {name4}. Put them in alphabetical order.
+
+{ilast}, {ilast2} and {ilast3} (2021). A study of shift work and sleep. Sleep Notes, 14(2), 88-97.
+Is this APA?
+
+{name}, {name2} and I started {company} in {city} in 2016.
+
+Dr. {last} moved me from 20 mg to 40 mg. Is it normal to feel dizzy?
+
+Prof. {last}'s office hours are Tuesday 2 to 4. Write a mail to ask for another time.
+
+Mr. and Mrs. {last} request the pleasure of your company at the wedding of their daughter {first} to {name2} on {date}.
+
+Dear {first},
+Thank you for the flowers. Mum loved them.
+{first2} xx
+
+hey {nick}, {nick2} and me are at the lake til sunday. bring the big cooler
+
+{nick} is driving, {nick2} brings the tent, {nick3} still owes me {amount}
+
+ask {nick} if she can swap shifts with {nick2} on {date}
+
+{nick}: whos bringing dessert
+{nick2}: not me
+{nick3}: fine i will
+
+is {nick} short for {first} or for something else
+
+Beneficiary 1: {name}, 60%
+Beneficiary 2: {name2}, 40%
+Executor: {name3}
+
+Next of kin: {name}, {phone}
+
+Name: {name}
+Address: {address}
+Date of birth: {dob}
+Phone: {phone}
+Email: {email}
+Occupation: electrician
+Shorten this to three lines.
+
+CV
+{name}
+{address}
+{phone} | {email} | {url}
+Experience: six years as a line cook, two as a sous chef.
+
+Applicant: {name}
+SSN: {ssn}
+Driver's license: {license}
+Current address: {address}
+Employer: {company}
+Monthly income: {amount}
+
+Booking for {name}, 2 nights from {date}, room with a balcony. Card {card}, valid until {expiry}.
+
+Caller {name}, account {genid}, wants to cancel. Reason: too expensive. Offered two months free, declined.
+
+agent: can i have your date of birth and postcode please
+customer: {dob}, {zip}
+agent: thank you {first}, how can i help
+
+Agent: For security, the last four digits of your card?
+Customer: It's {card}, the whole thing, I don't care.
+Agent: Thank you, Mr. {last}.
+
+{company} hired {name} as head of sales on {date}. Write a press line.
+
+We at {company} are sorry to say goodbye to {first} after nine years.
+
+{city} office: {phone}
+{city2} office: {phone2}
+
+Meet me in {city} at the station, {first}. My train gets in at 6:40.
+
+The flight from {city} to {city2} on {date} is booked for {name} and {name2}.
+
+back gate code {pin}. don't ring, the baby sleeps at noon
+
+key safe {pin}, next to the meter box. put the key back after
+
+The temporary code has gone back to {pin}. The pad shows ERR first and then turns green.
+
+Door pad: {pin}. Wait for the light, then push.
+
+code for the bike shed is {pin} again, someone reset it
+
+alarm off with {pin}, you have thirty seconds. what if i'm slower
+
+the keypad wants {pin} and then the hash key
+
+side gate {pin}, garage {pin2}. which one sticks in winter?
+
+the lift to the top floor needs a code, {pin}, then hold the button
+
+{first} left the key under the pot, the store room opens with {pin}. Write that so a new cleaner gets it.
+
+guest wifi {password}, printer pin {pin}, coffee is free. make a small sign
+
+{first} said to bring the paper receipt. Which one is that?
+
+{first} says the pump is fine, I say it isn't. What do I check?
+
+{name} is coming at six to talk about the seed swap. What should I ask?
+
+{first} at {address}, {phone}. boiler bangs at night
+
+{first}, toll notice for plate {plate}. Pay $4.15 now or face a fee. is this fake
+
+{first} from next door still has my drill. Write a nice reminder.
+
+{first} asked, {first2} answered, nobody wrote it down. Write the minutes.
+
+{first} can't do Friday. {first2} can. Swap them in the rota.
+
+{first} wants it shorter. {first2} wants it longer. Write both.
+
+{first} did the first two pages already, start on page 3
+
+{name} has the key, {name2} has the code. who do i call first
+
+{name}: absent. {name2}: late. Everyone else: here.
+
+{first} {phone}
+{first2} {phone2}
+sort by name
+
+{first} - {phone} - after six
+
+{last}, {first}: pays on the 3rd
+{last2}, {first2}: pays when he feels like it
+
+{first} is off sick, {first2} is on holiday, so it's just me and the printer
+
+{first} booked it, {first2} paid for it, and I get the blame. Two lines, dry.
+
+Name on the portal: {name}. The amount is wrong and the year too. What do I write to them?
+
+Name on the ticket: {name}
+Name in the passport: {name2}
+Will they let us board?
+
+Signed in as {user}, then signed out by itself. Happens since the update.
+
+The run log says owner={user} but the footer still says {name}. Which one is right?
+
+operator: "{user}"
+operator_label: "{name}"
+shift: night
+Why does the form show the login and not the name?
+
+{"at":"18:42","by":"{user}","msg":"moved it to thursday"}
+{"at":"18:47","by":"{user2}","msg":"ok"}
+who moved it?
+
+changed by {user} on {date}, approved by {user2}. Make a sentence of it for the report.
+
+maintainer {user}, backup {user2}, pager goes to {phone}
+
+I reset the box and the login is {user} again. The password is what {first} set, {password}. Is that safe enough?
+
+"payment": {"pan":"{card}","expires":"{expiry}","check":"{cvc}"}
+Is it all right that this shows up in our log?
+
+Refund went to the card ending in 0192, but {first} paid with another one. Who do we ask?
+
+The vendor's part number is 044-17-2025 and ours is 07700-900-243. Which goes on the label?
+
+Date: Thu, 15 Jan 2026 09:12:44 +0000. What time was that in {city}?
+
+appointment at 09:12, not 09:21, for {name}. the text said 21
+
+07:12 {name}, two pints. 07:19 {name2}, eggs. 07:24 nobody, leave it by the gate.
+
+{religion} is what I put on the first form, the second one doesn't ask. Do they need it?
+
+The registrar asked for my religion and I wrote {religion}. Do I have to answer that?
+
+Blood group {blood}, no allergies. Fits on one line of the card?
+
+mum is {blood}, dad is {blood}. what can i be

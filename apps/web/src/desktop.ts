@@ -37,6 +37,8 @@ export interface Masked {
   spans: MaskedSpan[];
   /** The model was off or had failed, so most names and addresses were missed */
   rulesOnly: boolean;
+  /** The model for English could not be downloaded, so names and addresses in English may have been missed */
+  withoutEnglish: boolean;
   /** The text went out. The next one is masked only after this or undo, so that a mapping taken back holds no other text's. */
   keep(): void;
   /** Takes its values out of the mapping again, when the text went nowhere */
@@ -47,13 +49,18 @@ export interface Masked {
   current(): boolean;
 }
 
-/** The model is wanted but could not be loaded, so names and addresses would go out as they are */
+/** The model is wanted but could not be loaded, so names and addresses would go out as they are. The message is for the user. */
 export class NoModel extends Error {}
 
 export interface ShortcutHooks {
-  /** Masks a text and puts its values in the mapping. Throws when it could not be checked, and then nothing is pasted. */
-  mask(text: string): Promise<Masked>;
+  /**
+   * Masks a text and puts its values in the mapping. Null if it had to wait for a download until it was not `wanted` any
+   * more. Throws when it could not be checked, and then nothing is pasted.
+   */
+  mask(text: string, wanted?: () => boolean): Promise<Masked | null>;
   restore(text: string): { text: string; found: number; left: number };
+  /** Whether a model has to be downloaded first for this text */
+  downloads(text: string): Promise<boolean>;
   /** A masked text went into another program */
   pasted(masked: Masked): void;
   /** Whether to say what was done. What went wrong is always said. */
@@ -100,12 +107,18 @@ const WHY: Record<string, string> = {
   clipboard: PROGRAM.clipboardBusy,
 };
 
-/** The colour and the sign of a notice: what goes to the AI, what stays here, and what went wrong */
+/** The sign of a notice: what goes to the AI, what stays here, and what went wrong */
 type Kind = 'mask' | 'restore' | 'info' | 'busy' | 'warn' | 'fail';
 
 /** Says something in the corner of the screen. Never a value. */
 export const notify = (kind: Kind, title: string, detail = '') =>
   void tauri().core.invoke('notice', { note: { kind, title, detail, dark: document.documentElement.dataset.theme === 'dark' } });
+
+/** What the program says by itself follows the screens: the menu of its tray and of the installer */
+export const speakEnglish = () => void tauri().core.invoke('speak_english');
+
+/** Opens the page again, which clears the mapping. The program refuses it otherwise (reopen in main.rs). */
+export const reopen = () => void tauri().core.invoke('reopen');
 
 export const appWindow = () => tauri().window.getCurrentWindow();
 export const version = () => tauri().app.getVersion();
@@ -131,17 +144,20 @@ function kinds(spans: readonly MaskedSpan[]): string {
 
 export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
   const { core, event } = tauri();
+  /** The notice of a download is up. It takes long, so it is said even without the notices, and so is what comes after it. */
+  let downloading = false;
   const say = (kind: Kind, title: string, detail = '') => {
-    if (kind === 'warn' || kind === 'fail' || hooks.talks()) notify(kind, title, detail);
+    if (['info', 'warn', 'fail'].includes(kind) || downloading || hooks.talks()) notify(kind, title, detail);
+    if (kind !== 'busy') downloading = false;
   };
   /** Hands the result back: done, not, or left on the clipboard since no program has read it */
-  const give = async (command: 'paste' | 'copy', id: number, text: string, masked = true) => {
+  const give = async (command: 'paste' | 'copy', id: number, text: string, masked = true, missed = '') => {
     try {
       await core.invoke(command, { id, text });
       return 'done';
     } catch (why) {
       if (why === 'unread') {
-        say('fail', PROGRAM.notYetPasted, masked ? PROGRAM.maskedWaits : PROGRAM.originalWaits);
+        say('fail', PROGRAM.notYetPasted, `${masked ? PROGRAM.maskedWaits : PROGRAM.originalWaits} ${missed}`.trim());
         return 'left';
       }
       // A newer press of the shortcut has its own notice
@@ -156,44 +172,56 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
   /** Tells the program that the page is alive. Without this it says itself that nothing will come (ask_page in main.rs). */
   const heard = (id: number) => void core.invoke('heard', { id });
 
+  /**
+   * The newest press, by its number: the text of an older one may come later, when its clipboard was slow. The program takes
+   * nothing from an older one any more (paste in main.rs), so that does not hold up the newest.
+   */
+  let newest = 0;
+
   await event.listen<Job>('mask', async ({ payload: { id, text, busy } }) => {
     heard(id);
+    newest = Math.max(newest, id);
     if (busy) return say('fail', PROGRAM.clipboardUnread, WHY.clipboard);
     if (!text.trim()) return say('fail', PROGRAM.nothingToMask, PROGRAM.copyFirst);
-    const slow = setTimeout(() => say('busy', PROGRAM.finding), 700);
+    let working = true;
+    const slow = setTimeout(async () => {
+      const download = await hooks.downloads(text);
+      if (!working) return;
+      downloading ||= download;
+      if (download) notify('busy', PROGRAM.downloading, PROGRAM.downloadingOnce);
+      else say('busy', PROGRAM.finding);
+    }, 700);
     let result;
     try {
-      result = await hooks.mask(text);
+      result = await hooks.mask(text, () => id === newest);
     } catch (err) {
       console.error(err);
-      return say(
-        'fail',
-        PROGRAM.notPasted,
-        err instanceof NoModel
-          ? PROGRAM.modelNotOpened
-          : PROGRAM.notChecked,
-      );
+      return say('fail', PROGRAM.notPasted, err instanceof NoModel ? err.message : PROGRAM.notChecked);
     } finally {
+      working = false;
       clearTimeout(slow);
     }
-    const given = await give('paste', id, result.text, result.spans.length > 0);
+    if (!result) return;
+    const missed = result.rulesOnly ? PROGRAM.mayHaveMissed : result.withoutEnglish ? PROGRAM.withoutEnglish : '';
+    const given = await give('paste', id, result.text, result.spans.length > 0, missed);
     if (given === 'not') return result.undo();
     result.keep();
     if (result.current()) hooks.pasted(result);
     if (given === 'left') return;
     const found = result.spans.length;
     const done = found > 0 ? PROGRAM.pasted(found) : PROGRAM.pastedAsIs;
-    if (result.rulesOnly) say('warn', done, PROGRAM.mayHaveMissed);
+    if (missed) say('warn', done, missed);
     else if (found > 0) {
       say('mask', done, kinds(result.spans) + plain);
       if (hooks.talks()) plain = '';
     }
     // Said even without the notices: the text went out as it was
-    else notify('info', done, PROGRAM.checkOnce);
+    else say('info', done, PROGRAM.checkOnce);
   });
 
   await event.listen<Job>('restore', async ({ payload: { id, text, busy } }) => {
     heard(id);
+    newest = Math.max(newest, id);
     if (busy) return say('fail', PROGRAM.clipboardUnread, WHY.clipboard);
     const { text: restored, found, left } = hooks.restore(text);
     if (found === 0) {

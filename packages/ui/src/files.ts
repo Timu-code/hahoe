@@ -4,14 +4,15 @@ import { MAX_FILE_BYTES, restoreFile, UnreadableFile, type RestoredFile, type Un
 import { SHARED } from '@hahoe/texts';
 
 /** Why a file the AI made could not be restored */
-const UNRESTORABLE: Record<Unreadable, string> = {
-  pdf: SHARED.restorePdf,
-  hwp: SHARED.restoreHwp,
-  doc: SHARED.restoreDoc,
-  broken: SHARED.unreadable,
-  'too-big': SHARED.tooBig(MAX_FILE_BYTES / 1024 / 1024),
-  unknown: SHARED.restoreTypes,
-};
+const unrestorable = (why: Unreadable) =>
+  ({
+    pdf: SHARED.restorePdf,
+    hwp: SHARED.restoreHwp,
+    doc: SHARED.restoreDoc,
+    broken: SHARED.unreadable,
+    'too-big': SHARED.tooBig(MAX_FILE_BYTES / 1024 / 1024),
+    unknown: SHARED.restoreTypes,
+  })[why];
 
 /**
  * A copy of a file the AI made, with the values of the mapping back in place of its placeholders, and
@@ -28,7 +29,7 @@ export async function restoreAiFile(file: File, session: MaskSession): Promise<{
     return { note: SHARED.fileRestored(file.name, restored.restored, unknown), warn: unknown !== '', file: restored };
   } catch (err) {
     if (!(err instanceof UnreadableFile)) console.error(err);
-    return { note: UNRESTORABLE[err instanceof UnreadableFile ? err.reason : 'broken'], warn: true };
+    return { note: unrestorable(err instanceof UnreadableFile ? err.reason : 'broken'), warn: true };
   }
 }
 

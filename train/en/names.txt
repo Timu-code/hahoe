@@ -1,0 +1,234 @@
+# Common first and last names from many parts of the world, which the public data has few of. For each group a line of
+# first names and a line of last names. "last first" marks groups that often write the family name first.
+
+England, older
+Winifred|Mabel|Ethel|Cyril|Reginald|Doreen|Maureen|Edna|Norman|Beryl|Audrey|Clifford|Percy|Muriel|Hilda|Stanley|Wilfred|Gladys|Enid|Horace|Marjorie|Geoffrey|Nora|Sidney|Phyllis|Bernard|Vera|Leonard|Olive|Harold|Dorothy|Ernest|Elsie|Albert|Ivy|Cecil|Joyce|Rita|Trevor|Glenys
+Braithwaite|Entwistle|Ashworth|Hargreaves|Pickering|Whitcombe|Ramsbottom|Thistlethwaite|Butterworth|Clegg|Sugden|Ollerenshaw|Fairclough|Heathcote|Wainwright|Bracegirdle|Penhaligon|Trescothick|Tregear|Polkinghorne|Whittle|Shufflebottom|Greenhalgh|Rowbottom|Hebblethwaite|Oakeshott|Winterbottom|Dalrymple|Farthing|Sidebotham
+
+England, younger
+Imogen|Poppy|Alfie|Freya|Callum|Gemma|Nigel|Jemima|Archie|Tilly|Kieran|Maisie|Freddie|Isobel|Ollie|Phoebe|Dominic|Bethan|Elliot|Harriet|Toby|Millie|Rowan|Jasmin|Lewis|Darcey|Reece|Tamsin|Felix|Niall|Rosalind|Barnaby|Verity|Jago|Morwenna|Kerensa|Demelza|Piers|Cordelia|Rupert
+Atkinson|Barraclough|Cartwright|Dewhurst|Eastwood|Fothergill|Goodwin|Holroyd|Ingham|Jessop|Kershaw|Lumley|Marsden|Naylor|Openshaw|Pemberton|Quarmby|Redfern|Stanhope|Tattersall|Underhill|Venables|Wetherby|Yardley|Beckett|Crowther|Haigh|Illingworth|Priestley|Womersley
+
+Scotland
+Eilidh|Hamish|Morag|Iain|Catriona|Fergus|Ailsa|Struan|Mhairi|Rory|Isla|Lachlan|Kirsty|Angus|Fiona|Gregor|Shona|Ruaridh|Senga|Malcolm|Elspeth|Alasdair|Mairi|Finlay|Rhona|Craig|Lorna|Murdo|Iona|Euan|Una|Calum|Heather-Ann|Ewan|Moira|Dougal|Kenna|Blair|Jeannie|Sorley
+MacLeod|Sutherland|Drummond|Abernethy|Buchan|Geddes|Carmichael|Dalgleish|MacGregor|Urquhart|Strachan|Kinnaird|Cairns|Lockhart|Farquharson|MacInnes|Ogilvie|Colquhoun|Rennie|Pettigrew|McCrae|Galbraith|MacAskill|Wotherspoon|Auchterlonie|Tulloch|McKechnie|Laidlaw|Dunbar|Menzies
+
+Ireland
+Aoife|Siobhan|Oisin|Niamh|Cillian|Saoirse|Caoimhe|Eoghan|Ciaran|Grainne|Padraig|Roisin|Fionn|Orla|Declan|Bronagh|Tadhg|Sinead|Darragh|Aisling|Conor|Deirdre|Ruairi|Maeve|Cormac|Clodagh|Fergal|Nuala|Donal|Muireann|Eamon|Dearbhla|Colm|Sorcha|Diarmuid|Fionnuala|Ronan|Brid|Lorcan|Eimear
+Kelleher|O'Sullivan|Byrne|Doherty|Gallagher|McCarthy|Quigley|Brennan|O'Donoghue|Kinsella|Hennessy|Mulcahy|Tierney|Ni Bhriain|Lonergan|Crowley|Fitzgerald|Heffernan|Keogh|McLoughlin|O'Shaughnessy|Scanlon|Toomey|Cullinane|Geraghty|Hanrahan|Mac Giolla|O'Rourke|Prendergast|Sweeney
+
+Wales
+Rhys|Gethin|Angharad|Llinos|Carys|Emrys|Ffion|Dylan|Bronwen|Huw|Siân|Nia|Eirlys|Geraint|Owain|Tegan|Catrin|Iestyn|Lowri|Gwilym|Mared|Aled|Menna|Ieuan|Heledd|Dafydd|Non|Macsen|Cerys|Alun|Seren|Idris|Rhiannon|Gareth|Mali|Tudur|Myfanwy|Osian|Delyth|Bryn
+Llewellyn|Pritchard|Bevan|Griffiths|Prosser|Vaughan|Cadwallader|Gwynne|Beddoes|Morgan|Probert|Maddocks|Rees|Tudor|Bowen|Howells|Penry|Watkins|Ellis|Lloyd|Parry|Gittins|Emanuel|Yorath|Meredith
+
+America, modern
+Brayden|Kaylee|Jaxon|Skylar|Harper|Paisley|Maverick|Nevaeh|Kenzie|Colton|Addison|Ryder|Brynlee|Tucker|Peyton|Kinsley|Brody|Delaney|Trace|Oakley|Weston|Mckenna|Bentley|Kendall|Zane|Ainsley|Cody|Tatum|Dakota|Presley|Gunnar|Laney|Beckham|Reagan|Tanner|Kaitlyn|Bryce|Shelby|Easton|Teagan
+Stubblefield|McAllister|Hollingsworth|Culpepper|Yarbrough|Blankenship|Hatfield|Ledbetter|Funderburk|Higginbotham|Whisenhunt|Satterfield|Killebrew|Lovelady|Pennington|Rutledge|Sizemore|Tuttle|Vandiver|Westbrook|Youngblood|Zimmerman|Abernathy|Birdsong|Crabtree|Dillard|Eubanks|Goforth|Honeycutt|Pettway
+
+America, African American
+Latoya|DeShawn|Keisha|Tyrone|Jamal|Shanice|Darnell|Tanisha|Marquis|Ebony|Lakeisha|Terrell|Imani|Malik|Aaliyah|Trayvon|Shaniqua|Jermaine|Tamika|Darius|Monique|Rashad|Kiara|Lamar|Nia-Simone|Tevin|Precious|Demetrius|Chanel|Kwame-John|Raven|Antwan|Deja|Cedric|Jazmine|Javon|Yolanda|Reggie|Octavia|Devonte
+Washington|Jefferson|Booker|Gaines|Broadnax|Mosley|Pinkney|Tolliver|Battle|Muhammad|Dorsey|Ruffin|Hairston|Broussard|Beasley|Peoples|Goodman|Merriweather|Sharpe|Whitaker|Roundtree|Bankhead|Gadsden|Hightower|Fontenot|Drayton|Purnell|Speights|Whitfield|Boykin
+
+Spanish-speaking America
+Ximena|Joaquín|Itzel|Lupita|Rodrigo|Yesenia|Guadalupe|Camila|Mateo|Rocío|Araceli|Esteban|Marisol|Paloma|Ignacio|Xochitl|Emiliano|Graciela|Néstor|Maribel|Santiago|Yolotzin|Fernanda|Hernán|Consuelo|Leandro|Milagros|Ezequiel|Dayana|Ulises|Nayeli|Germán|Pilar|Facundo|Azucena|Rigoberto|Micaela|Wilmer|Soledad|Álvaro
+Quispe|Huamán|Villanueva|Zamora|Arriaga|Cárdenas|Ocampo|Mamani|Benítez|Escobedo|Fuentes|Gallardo|Hinojosa|Iturbe|Jaramillo|Leyva|Montoya|Nájera|Olvera|Pacheco|Quintero|Rentería|Saldívar|Tapia|Uribe|Valdivia|Yupanqui|Zúñiga|Barrientos|de la Torre
+
+Spain
+Íñigo|Leire|Jordi|Montserrat|Gorka|Nerea|Pau|Mercè|Iker|Ainhoa|Borja|Lourdes|Xavi|Macarena|Asier|Begoña|Aitor|Candela|Eneko|Rosalía|Unai|Triana|Oriol|Blanca|Mikel|Remedios|Quim|Itziar|Curro|Noa
+Etxeberria|Puig|Casals|Goikoetxea|Ferrer|Vidal|Arrizabalaga|Bosch|Camps|Echevarría|Feliu|Garay|Ibarra|Llorente|Mendizábal|Navarro|Olmos|Peñalver|Roig|Serrat|Urrutia|Vilanova|Zabala|Ybarra|Carrasco
+
+Brazil and Portugal
+Thiago|João|Luana|Caio|Beatriz|Vinícius|Iara|Rafaela|Gonçalo|Inês|Tainá|Murilo|Leonor|Afonso|Jaqueline|Wellington|Catarina|Otávio|Fabíola|Heitor|Lívia|Tomás|Raimunda|Edson|Débora|Nuno|Yasmim|Cauã|Marlene|Duarte|Larissa|Rui|Vitória|Everton|Matilde|Joaquim|Priscila|Adilson|Graça|Vasco
+Carvalho|Nogueira|Figueiredo|Teixeira|Moura|Cavalcanti|Azevedo|Barbosa|Coutinho|Drummond de Andrade|Esteves|Fonseca|Guimarães|Junqueira|Lacerda|Magalhães|Neves|Oliveira|Pinheiro|Queiroz|Rezende|Sampaio|Tavares|Vasconcelos|Xavier|da Silva|dos Santos|do Nascimento|Bittencourt|Quaresma
+
+France and Quebec
+Élodie|Mathis|Océane|Thibault|Maëlle|Guillaume|Aurélie|Loïc|Noémie|Anaïs|Bastien|Capucine|Étienne|Fleur|Ghislaine|Hugo|Ségolène|Jérôme|Laurence|Marie-Claude|Gaëtan|Odile|Pascal|Quentin|Solène|Théo|Véronique|Yannick|Zoé|Jean-Baptiste|Clémence|Sylvain|Mireille|Rémi|Chantal|Benoît|Coralie|Fabrice|Josée|Gilles
+Lefebvre|Moreau|Tremblay|Gagnon|Bélanger|Charbonneau|Desrosiers|Fournier|Girard|Hébert|Jacquet|Lavoie|Mercier|Pelletier|Rousseau|Simard|Thériault|Villeneuve|Beauchamp|Chevalier|Delacroix|Fontaine|Gauthier|Lambert|Marchand|Poirier|Renaud|St-Pierre|Vaillancourt|Duchesne
+
+Italy
+Giulia|Lorenzo|Chiara|Matteo|Federica|Alessio|Ilaria|Davide|Benedetta|Niccolò|Serena|Gianluca|Martina|Fabrizio|Donatella|Riccardo|Ludovica|Ettore|Rosaria|Emanuele|Carmela|Tommaso|Ornella|Gennaro|Silvia|Pasquale|Beatrice|Salvatore|Fiorella|Gaetano
+Esposito|Bianchi|Ricci|Marino|Greco|Lombardi|Moretti|Barbieri|Fontana|Santoro|Mariani|Rinaldi|Caruso|Ferrara|Galli|Martinelli|Longo|Gentile|D'Angelo|Lo Bianco|Bellini|Pellegrini|Sorrentino|Zanetti|De Luca
+
+Germany and Austria
+Jürgen|Annika|Lukas|Heike|Torsten|Anneliese|Björn|Sabine|Uwe|Steffi|Friederike|Klaus|Katrin|Detlef|Greta|Matthias|Ulrike|Holger|Lena|Rüdiger|Birgit|Florian|Renate|Sven|Ilse|Dieter|Leonie|Götz|Marlies|Henrik|Gudrun|Jannik|Waltraud|Kai-Uwe|Theresa|Wolfgang|Dörte|Felicitas|Ansgar|Hannelore
+Schröder|Köhler|Krüger|Vogel|Lindemann|Baumgartner|Dietrich|Engelhardt|Fuchs|Grünwald|Hoffmann|Jäger|Kaltenbach|Löffler|Möller|Neumann|Ostermann|Pfeiffer|Reinhardt|Schäfer|Trautmann|Ullrich|Voss|Weidner|Zimmermann|von Bergen|Steinbach|Haberland|Hinterhuber|Obermeier
+
+Netherlands and Flanders
+Sanne|Joost|Femke|Pieter|Maartje|Sjoerd|Anouk|Wouter|Lieke|Bram|Jeroen|Marieke|Thijs|Fleur|Ruben|Saskia|Koen|Tineke|Bart|Willemijn|Daan|Hilde|Jasper|Neeltje|Gijs|Roos|Maarten|Els|Tijs|Karlijn|Dirk|Annelies|Freek|Mirjam|Stijn|Hanneke|Ward|Greetje|Rutger|Yvonne
+de Vries|van Dijk|Bakker|Visser|Hoekstra|van den Berg|Dijkstra|Smits|Vermeulen|de Boer|Postma|Kuipers|van der Linden|Peeters|Claes|Wouters|Mertens|Janssens|De Smet|Verbeke|Huisman|Schouten|Veenstra|Brouwer|van Leeuwen|Zijlstra|Kok|Terpstra|Goossens|Maes
+
+Scandinavia
+Åsa|Bjørn|Ingrid|Lars|Sigrid|Søren|Mette|Astrid|Leif|Solveig|Torbjørn|Freja|Magnus|Gunnhild|Henrik|Kirsten|Øyvind|Linnea|Anders|Birgitte|Håkon|Annika|Rasmus|Tove|Sindre|Pernille|Göran|Ragnhild|Jesper|Maja|Einar|Lise|Vidar|Sofie|Knut|Ebba|Mikkel|Signe|Oddvar|Britt-Marie
+Lindqvist|Johansen|Halvorsen|Nygaard|Sørensen|Bergström|Christensen|Dahlgren|Eriksson|Fredriksen|Gustafsson|Hedlund|Iversen|Jørgensen|Knudsen|Lundgren|Mikkelsen|Nordström|Olsen|Pedersen|Rasmussen|Sandvik|Thorsen|Ulriksen|Vestergaard|Wikström|Åkesson|Østergaard|Haugen|Kjellberg
+
+Iceland
+Guðrún|Sigurður|Björk|Einar|Þóra|Gunnar|Hildur|Ólafur|Katrín|Snorri|Ásta|Ragnar|Birta|Kjartan|Sólveig|Þór|Hrafnhildur|Ari|Unnur|Egill
+Jónsdóttir|Sigurðsson|Gunnarsdóttir|Einarsson|Ólafsdóttir|Stefánsson|Þorsteinsdóttir|Magnússon|Kristjánsdóttir|Björnsson|Helgadóttir|Ragnarsson
+
+Finland and Estonia
+Eero|Aino|Mikko|Outi|Jukka|Päivi|Kaisa|Tuomas|Kalle|Maarja|Heikki|Sanna|Petri|Riikka|Tarmo|Liisa|Antti|Kadri|Ville|Merja|Juhani|Tiina|Rasmus|Elina|Veikko|Triin|Sampo|Hanna-Leena|Urmas|Noora|Lauri|Siiri|Pekka|Katriin|Ilkka|Marjatta|Toomas|Venla|Aarne|Pirjo
+Virtanen|Korhonen|Mäkelä|Laine|Tamm|Kask|Nieminen|Heikkinen|Saar|Lehtonen|Kuusk|Salonen|Rautio|Ilves|Hämäläinen|Mägi|Karjalainen|Peltola|Sepp|Tuominen|Jokinen|Rebane|Laitinen|Ahonen|Koppel
+
+Poland
+Agnieszka|Krzysztof|Zofia|Ewa|Grzegorz|Katarzyna|Paweł|Łukasz|Małgorzata|Borys|Halina|Wojciech|Joanna|Zbigniew|Danuta|Mateusz|Beata|Przemysław|Iwona|Tadeusz|Kinga|Jacek|Bożena|Szymon|Jadwiga|Rafał|Aleksandra|Mirosław|Teresa|Bartosz|Grażyna|Sławomir|Weronika|Leszek|Dorota|Kacper|Urszula|Janusz|Magda|Stanisław
+Kowalczyk|Wójcik|Kamiński|Zieliński|Szymański|Woźniak|Dąbrowski|Kaczmarek|Mazur|Krawczyk|Piotrowska|Grabowski|Pawlak|Michalska|Zając|Król|Wieczorek|Jabłoński|Wrona|Majewska|Olszewski|Stępień|Malinowska|Jaworski|Adamczyk|Dudek|Nowicka|Pietrzak|Sikora|Walczak
+
+Czechia and Slovakia
+Ondřej|Jiří|Zdeněk|Tereza|Lenka|Radka|Vojtěch|Jitka|Matěj|Alžběta|Zuzana|Bohumil|Květa|Miroslav|Hana|Štěpán|Ľubica|Jaroslav|Ivana|Radovan|Markéta|Peter|Milena|Dušan|Kateřina|Ľuboš|Vlasta|Stanislav|Simona|Jozef
+Novák|Dvořák|Svoboda|Procházka|Horák|Nováková|Černý|Kučerová|Veselý|Krejčí|Marek|Pospíšilová|Hájek|Jelínek|Růžičková|Beneš|Fiala|Sedláčková|Kolář|Horváthová|Kováč|Baláž|Molnárová|Tkáč|Hudák
+
+Hungary, last first
+Gábor|Zsófia|Ildikó|László|Attila|Réka|Balázs|Eszter|Zoltán|Katalin|Ferenc|Boglárka|Gergő|Ágnes|Tamás|Noémi|István|Judit|Bence|Erzsébet|Csaba|Dóra|Sándor|Krisztina|Levente|Piroska|Miklós|Fruzsina|Béla|Márta
+Szabó|Horváth|Nagy|Tóth|Kiss|Varga|Molnár|Németh|Farkas|Balogh|Papp|Takács|Juhász|Lakatos|Mészáros|Oláh|Simon|Rácz|Fekete|Szilágyi|Török|Fehér|Gál|Kocsis|Orsós
+
+Romania
+Ioana|Radu|Mihai|Bogdan|Ileana|Cătălin|Raluca|Dragoș|Simona|Vlad|Crina|Gheorghe|Loredana|Ștefan|Anca|Marius|Doina|Costin|Alina|Sorin|Mirela|Ciprian|Daciana|Florin|Oana|Nicolae|Roxana|Liviu|Magdalena|Răzvan
+Popescu|Ionescu|Dumitru|Stoica|Munteanu|Constantinescu|Marinescu|Gheorghiu|Lungu|Dobre|Barbu|Nistor|Florea|Rusu|Moldovan|Enache|Preda|Vasilescu|Cojocaru|Dinu|Tudose|Ciobanu|Sandu|Matei|Oprea
+
+Serbia, Croatia, Bosnia, Slovenia, Bulgaria
+Jelena|Goran|Marko|Milica|Tihana|Dragan|Vesna|Zoran|Snežana|Ivo|Boyana|Stoyan|Nenad|Ljiljana|Hrvoje|Mirela|Edin|Amra|Matej|Tjaša|Plamen|Desislava|Aleksandar|Dunja|Srđan|Biljana|Zvonimir|Emina|Blaž|Neža|Krasimir|Ralitsa|Miloš|Jasna|Damir|Lejla|Rok|Mateja|Vasil|Yordanka
+Petrović|Jovanović|Marković|Horvat|Kovačević|Dimitrov|Georgiev|Nikolić|Babić|Hadžić|Novak|Ilić|Knežević|Begović|Zupan|Todorov|Stanković|Perić|Delić|Krajnc|Ivanova|Popov|Pavlović|Vuković|Mujić|Kos|Hristov|Milošević|Jurić|Petkova
+
+Greece and Cyprus
+Yiannis|Eleni|Kostas|Dimitra|Nikos|Stavroula|Giorgos|Despina|Vasilis|Katerina|Panagiotis|Sofia|Thanasis|Evangelia|Spyros|Ioanna|Christos|Vasiliki|Manolis|Chrysoula|Stelios|Foteini|Lefteris|Areti|Andreas|Kyriaki|Michalis|Aspasia|Theodoros|Zoi
+Papadopoulos|Pappas|Nikolaidis|Georgiou|Karagiannis|Vlachos|Papanikolaou|Christodoulou|Makris|Ioannou|Papageorgiou|Kontos|Demetriou|Samaras|Oikonomou|Hatzis|Angelopoulos|Konstantinou|Stathopoulos|Tsakiris|Xenakis|Michaelides|Galanis|Alexiou|Zervas
+
+Ukraine
+Olena|Taras|Oksana|Dmytro|Svitlana|Andriy|Yuliia|Bohdan|Halyna|Oleksandr|Iryna|Volodymyr|Kateryna|Serhiy|Nadiya|Mykola|Solomiya|Vasyl|Lesia|Yaroslav|Daryna|Ihor|Liudmyla|Maksym|Zoryana|Petro|Anastasiia|Ostap|Tetiana|Vitaliy
+Shevchenko|Bondarenko|Kovalenko|Tkachenko|Kravchenko|Oliynyk|Shevchuk|Polishchuk|Lysenko|Marchenko|Savchenko|Rudenko|Moroz|Petrenko|Klymenko|Pavlenko|Hrytsenko|Melnyk|Ponomarenko|Vasylenko|Koval|Hnatiuk|Romaniuk|Stepanenko|Zaytseva
+
+Russia and Central Asia
+Natasha|Sergei|Anatoly|Galina|Yevgeny|Lyudmila|Aleksei|Ekaterina|Nurlan|Aigerim|Ruslan|Zarina|Vyacheslav|Irina|Timur|Madina|Oleg|Raisa|Azamat|Gulnara|Gennady|Vera|Bakhyt|Dilnoza|Kirill|Tamara|Sardor|Nigora|Pyotr|Alla|Yerlan|Feruza|Stepan|Zhanna|Rustam|Saltanat|Arkady|Darya|Jasur|Aizhan
+Volkov|Ivanova|Petrova|Smirnov|Kuznetsova|Sokolov|Lebedeva|Morozov|Novikova|Orlov|Makarova|Zakharov|Vinogradova|Bogdanov|Vorobyova|Nazarbekov|Abdullayev|Karimova|Yusupov|Omarov|Suleimenov|Rakhimova|Tashkentov|Iskakov|Bekova|Akhmetov|Umarova|Zhukov|Belova|Gusev
+
+Lithuania and Latvia
+Jonas|Rūta|Mindaugas|Ieva|Jānis|Līga|Darius|Giedrė|Kęstutis|Aušra|Andris|Zane|Vytautas|Eglė|Raimonds|Inga|Gintaras|Jurgita|Kaspars|Dace|Tomas|Živilė|Uldis|Baiba|Saulius|Rasa|Edgars|Vineta
+Kazlauskas|Petrauskas|Bērziņš|Ozoliņš|Jankauskas|Stankevičius|Kalniņš|Liepiņa|Vasiliauskas|Butkus|Krūmiņš|Balodis|Žukauskaitė|Urbonas|Zariņa|Eglītis|Kavaliauskas|Navickas|Jansons|Vītola
+
+Albania and Kosovo
+Arben|Blerta|Ilir|Drita|Besnik|Valbona|Agim|Mirjeta|Luan|Shpresa|Fatos|Teuta|Gent|Albana|Bekim|Vjosa|Dritan|Arta|Kujtim|Linda
+Hoxha|Krasniqi|Gashi|Berisha|Shala|Kelmendi|Hoti|Bytyqi|Rama|Morina|Çela|Dervishi|Leka|Prifti|Zogu|Basha
+
+Turkey
+Emre|Ayşe|Mehmet|Elif|Aylin|Selin|Burak|Zeynep|Cem|Deniz|Gizem|Hakan|Şule|Murat|Nazlı|Kerem|Fatma|Oğuz|Sevgi|Volkan|Esra|Tolga|Gülay|Serkan|Merve|Barış|Hatice|Orhan|Büşra|Yusuf|Tuğba|Kaan|Nermin|İbrahim|Pınar|Umut|Songül|Ozan|Defne|Halil
+Yılmaz|Kaya|Demir|Çelik|Şahin|Öztürk|Aydın|Arslan|Doğan|Kılıç|Aslan|Çetin|Kara|Koç|Kurt|Özdemir|Şimşek|Polat|Korkmaz|Erdoğan|Güneş|Yıldırım|Aksoy|Bulut|Taş|Yavuz|Keskin|Tekin|Uçar|Ünal
+
+Lebanon, Syria, Palestine, Jordan
+Layla|Omar|Karim|Rania|Tariq|Yasmin|Khaled|Nour|Samira|Faisal|Hanan|Youssef|Mariam|Walid|Huda|Ziad|Lina|Marwan|Dima|Bassel|Reem|Nabil|Suha|Rami|Ghada|Majd|Hiba|Elias|Salma|Jamil|Dalia|Anwar|Zeina|Fadi|Lama|Issa|Rasha|Tarek|Maysoon|Hadi
+Haddad|Khoury|Nasser|Mansour|Hamdan|Qasim|Saleh|Darwish|Shaheen|Najjar|Sabbagh|Khalil|Barakat|Zeidan|Abu Laban|Awad|Tannous|Hijazi|Masri|Odeh|Jaber|Kanaan|Saad|Aoun|Makhoul|Issa|Rahal|Tamimi|Halabi|Ghanem
+
+Egypt, Sudan, the Gulf, Iraq
+Mahmoud|Doaa|Sherif|Eman|Mostafa|Shaimaa|Abdulrahman|Noura|Hassan|Zahra|Saif|Moza|Haitham|Amal|Sultan|Hessa|Osama|Sawsan|Bader|Maha|Ibrahim|Nadia|Hamad|Afaf|Mazin|Shahd|Ayman|Israa|Turki|Lulwa|Muhannad|Reham|Yasser|Manal|Jassim|Wafa|Alaa|Basma|Khalifa|Suad
+El-Sayed|Al-Rashid|Farouk|Abdelrahman|Al-Harbi|Soliman|Al-Mutairi|Gamal|Al-Khatib|El-Masry|Al-Dosari|Elhassan|Al-Obaidi|Fahmy|Al-Zahrani|Osman|Al-Jabouri|Ragab|Al-Otaibi|Shalaby|Al-Mansoori|Idris|Al-Shammari|Hegazy|Bashir|Al-Balushi|Zaki|Al-Hashimi|Tantawy|Al-Kaabi
+
+Morocco, Algeria, Tunisia
+Amine|Nadia|Rachid|Imane|Mehdi|Soukaina|Bilal|Salma|Hicham|Khadija|Yassine|Meriem|Abdelkader|Ghita|Sofiane|Houda|Zakaria|Naima|Riadh|Ines|Mounir|Loubna|Slimane|Hajar|Anis|Wided|Driss|Fatiha|Walid|Asma
+Benali|Berrada|Bouazza|Haddou|Cherif|Mebarki|El Idrissi|Bouzid|Tazi|Zerouali|Benkirane|Trabelsi|Belkacem|Ouali|Chraibi|Hamidi|Ben Salah|Khelifi|Lahlou|Amrani|Boukhari|Jebali|Saidi|Mansouri|Ziani
+
+Iran, Afghanistan, Kurdistan
+Dariush|Parisa|Reza|Shirin|Farhad|Niloufar|Behrouz|Golnaz|Kaveh|Azadeh|Zarmina|Rojda|Mohsen|Leila|Siavash|Maryam|Hamid|Setareh|Najib|Freshta|Azad|Berivan|Mehrdad|Nasrin|Arash|Mahsa|Jawad|Shabnam|Kamran|Roya|Bahram|Elham|Omid|Taraneh|Sherko|Zilan|Farzad|Laleh|Habib|Nargis
+Karimi|Hosseini|Ahmadi|Tehrani|Rezaei|Moradi|Noorzai|Jafari|Rahimi|Mousavi|Shirazi|Akbari|Popal|Barzani|Ghorbani|Sadeghi|Nazari|Farahani|Yousafzai|Ebrahimi|Rostami|Stanekzai|Kazemi|Talabani|Mohammadi|Bagheri|Safavi|Wardak|Heidari|Amini
+
+Israel
+Noam|Tal|Shira|Eitan|Yael|Avi|Rivka|Moshe|Tzipi|Oren|Chaim|Dafna|Gilad|Hadas|Itai|Keren|Lior|Malka|Nir|Orly|Shlomo|Ronit|Uri|Tamar|Yossi|Ziva|Amit|Batya|Dov|Efrat
+Levi|Mizrahi|Peretz|Friedman|Katz|Ben-David|Biton|Dahan|Azoulay|Goldberg|Avraham|Shapira|Ohana|Rosenthal|Malka|Yosef|Gabay|Segal|Hadad|Ben-Ami|Shalom|Weinstein|Amar|Barak|Feldman
+
+Northern India
+Aarav|Priyanka|Rohit|Neha|Vikram|Sunita|Anjali|Deepak|Pooja|Rahul|Kavya|Manish|Shweta|Amit|Rekha|Nikhil|Swati|Sanjay|Preeti|Gaurav|Aditi|Mukesh|Ritu|Yash|Nandini|Suresh|Isha|Vivek|Poonam|Kunal|Jyoti|Akshay|Mansi|Rakesh|Tanvi|Hemant|Vandana|Siddharth|Komal|Dinesh
+Sharma|Gupta|Verma|Agarwal|Mishra|Chauhan|Yadav|Saxena|Srivastava|Tiwari|Joshi|Pandey|Kapoor|Malhotra|Khanna|Bhatia|Mehta|Shah|Patel|Desai|Trivedi|Jain|Kulkarni|Deshpande|Patil|Shinde|Rathore|Solanki|Dubey|Bansal
+
+Punjab
+Gurpreet|Harpreet|Simran|Jaspreet|Manjit|Balwinder|Amrit|Navdeep|Kulwinder|Parminder|Sukhdeep|Harjinder|Rupinder|Jagdeep|Kiranjit|Paramjit|Lovepreet|Tejinder|Mandeep|Satnam|Ravneet|Gurdeep|Prabhjot|Daljit|Inderjit|Jasleen|Karamjit|Bhupinder|Ramandeep|Sarbjit
+Sandhu|Dhillon|Gill|Grewal|Sidhu|Bains|Singh|Kaur|Brar|Dhaliwal|Sekhon|Randhawa|Bajwa|Cheema|Atwal|Johal|Virk|Mann|Sohal|Purewal|Toor|Pannu|Sahota|Chahal|Hundal
+
+Bengal and Bangladesh
+Anik|Sharmin|Tanvir|Mousumi|Debashish|Rafiq|Nusrat|Subrata|Farzana|Arindam|Shahana|Partha|Rumana|Sourav|Tahmina|Biplab|Nasreen|Kaushik|Jesmin|Mizanur|Ananya|Shafiq|Paromita|Rezaul|Sutapa|Mahbub|Ishita|Zahid|Moumita|Kamrul
+Chatterjee|Banerjee|Mukherjee|Chowdhury|Rahman|Islam|Sarkar|Bhattacharya|Hossain|Das|Ghosh|Akter|Dutta|Miah|Begum|Bose|Uddin|Roy|Khatun|Sengupta|Talukdar|Ahmed|Biswas|Mondal|Haque
+
+Southern India
+Lakshmi|Karthik|Meenakshi|Senthil|Divya|Murugan|Kavitha|Anand|Revathi|Balaji|Deepa|Ganesh|Padma|Srinivas|Vidya|Raghavan|Shanthi|Harish|Sudha|Venkatesh|Aparna|Prasad|Geetha|Naveen|Bhavani|Ramesh|Keerthana|Suresh Babu|Indira|Arvind|Radhika|Mahesh|Saraswathi|Vijay|Anitha|Kiran|Uma|Sathish|Malathi|Gopal
+Iyer|Raman|Subramanian|Pillai|Nair|Menon|Reddy|Krishnamurthy|Naidu|Rajan|Venkataraman|Balasubramaniam|Chandrasekhar|Gowda|Hegde|Iyengar|Kurup|Murthy|Natarajan|Panicker|Ramaswamy|Selvam|Thomas|Varghese|Rao|Shetty|Sundaram|Kumar|Govindan|Mathew
+
+Sri Lanka
+Nuwan|Thilini|Chaminda|Dilani|Ruwan|Sachini|Kasun|Nadeesha|Lasith|Ishara|Mahinda|Chathurika|Suresh|Tharushi|Prasanna|Sanduni|Arjuna|Kumari|Roshan|Dinusha
+Perera|Fernando|Jayawardena|de Silva|Wickramasinghe|Gunawardena|Bandara|Rajapaksa|Dissanayake|Herath|Senanayake|Karunaratne|Ratnayake|Mendis|Sivakumar|Weerasinghe|Amarasinghe|Kumaranatunga
+
+Pakistan
+Nadeem|Zainab|Usman|Ayesha|Bilquis|Imran|Sana|Kashif|Rabia|Asad|Hina|Shahid|Mehwish|Waqas|Saima|Junaid|Amna|Farhan|Rukhsana|Zeeshan|Iqra|Tahir|Noreen|Adeel|Fariha|Naveed|Sadia|Hamza|Shazia|Rizwan
+Qureshi|Siddiqui|Malik|Chaudhry|Butt|Khattak|Bhatti|Sheikh|Mirza|Awan|Raza|Hashmi|Javed|Afridi|Baig|Dar|Gondal|Iqbal|Janjua|Khokhar|Memon|Niazi|Rana|Shah|Soomro
+
+Nepal
+Binod|Sarita|Prakash|Sunita|Bishnu|Kabita|Rajendra|Laxmi|Dipak|Sabina|Nabin|Gita|Suman|Pramila|Tenzing|Dolma|Kiran|Anita|Mingma|Puja
+Thapa|Gurung|Shrestha|Adhikari|Tamang|Rai|Magar|Karki|Sherpa|Bhandari|Poudel|Limbu|Maharjan|Basnet|Khadka|Acharya|Lama|Bista
+
+China and Taiwan, last first
+Wei|Xiulan|Jianhong|Meiling|Jing|Haoran|Yuxin|Zihan|Lijuan|Xiaoming|Guoqiang|Yan|Junjie|Shu-fen|Chih-ming|Ruixue|Peng|Yiting|Zhiyuan|Fang|Mei-hua|Bowen|Xinyi|Dawei|Huiling|Tian|Qiang|Chia-hao|Wenjing|Yifan|Lan|Hsin-yi|Kai|Rong|Zemin|Yulan|Shihan|Jiaqi|Ling|Tao
+Wang|Zhang|Liu|Chen|Zhao|Huang|Zhou|Xu|Sun|Zhu|Hu|Guo|He|Gao|Lin|Luo|Zheng|Liang|Xie|Tang|Deng|Feng|Cao|Peng|Zeng|Xiao|Tian|Dong|Pan|Yuan|Tsai|Hsu|Hsieh|Chiu|Ouyang
+
+Hong Kong, Singapore, Malaysia, last first
+Ka Ming|Siew Ling|Wai Kit|Mei Fong|Chee Keong|Hui Min|Boon Kiat|Yee Ling|Kok Wai|Pui Shan|Jun Hao|Li Ting|Tze Wei|Sook Yee|Wing Yan|Kah Hoe|Shu Hui|Chun Wai|Lai Kuan|Zhi Hao|Hoi Yan|Ah Seng|Xin Yi|Yong Sheng|Bee Leng|Tsz Ching|Kian Seng|Jia En|Man Yee|Swee Lian
+Tan|Lim|Ng|Wong|Cheung|Lau|Ong|Goh|Chua|Teo|Koh|Yeo|Chong|Foo|Ho|Kwan|Leung|Mak|Quek|Sim|Tay|Yip|Chan|Loh|Phua|Seah|Toh|Khoo|Heng|Kwok
+
+Japan
+Haruka|Kenji|Yuki|Sakura|Takeshi|Ayumi|Hiroshi|Naoko|Daiki|Misaki|Kazuo|Emi|Ryota|Chiyo|Shinji|Aiko|Tetsuya|Mariko|Satoshi|Rina|Makoto|Yoko|Kaito|Hana|Noboru|Mio|Akira|Tomoko|Shota|Keiko|Isamu|Nanami|Hideo|Megumi|Junichi|Saori|Masato|Fumiko|Ren|Asuka
+Suzuki|Kobayashi|Tanaka|Watanabe|Yamamoto|Saito|Nakamura|Takahashi|Ito|Kato|Yoshida|Yamada|Sasaki|Matsumoto|Inoue|Kimura|Hayashi|Shimizu|Mori|Abe|Ikeda|Hashimoto|Ishikawa|Ogawa|Okada|Hasegawa|Fujita|Goto|Murakami|Aoki
+
+Korea, last first
+Min-jun|Seo-yeon|Ji-won|Hye-jin|Dong-hyun|Soo-bin|Jiho|Eunji|Tae-yang|Yuna|Sung-min|Ha-eun|Jae-ho|Mi-kyung|Hyun-woo|Bo-ram|Young-soo|Da-hye|Kyung-ho|Sora|Jin-ah|Chan-woo|Ye-jin|Sang-hoon|Na-young|Woojin|Eun-hye|Joon|Hyo-rin|Gyeong-su|Subin|Minseok|Ara|Geon|Somin|In-ho|Yerin|Seungho|Haneul|Myung-hee
+Kim|Lee|Park|Choi|Jung|Kang|Yoon|Han|Seo|Shin|Kwon|Hwang|Ahn|Song|Yoo|Hong|Jeon|Moon|Bae|Baek|Noh|Ha|Joo|Koo|Min|Oh|Ryu|Cho|Jang|Lim
+
+Vietnam, last first
+Thanh|Linh|Duc|Huong|Minh|Trang|Quang|Thuy|Khanh|Ngoc|Tuan|Hanh|Phuong|Bao|Thi Lan|Dung|Van Hung|Mai|Hieu|Thao|Long|Thi Hoa|Son|Yen|Tien|Bich|Khoa|Loan|Anh|Van Nam|Nhung|Phuc|Oanh|Trung|Diep|Hai|Quynh|Thang|Xuan|Cuong
+Nguyen|Tran|Le|Pham|Hoang|Vu|Dang|Bui|Do|Ngo|Duong|Ly|Phan|Truong|Huynh|Dinh|Vo|Lam|Mai|Trinh|Cao|Luong|Ho|To|Ta
+
+Thailand, Laos, Cambodia, Myanmar
+Somchai|Nattaya|Prasit|Malee|Kanya|Sokha|Bopha|Aung|Thiri|Khin|Anong|Chaiwat|Ploy|Wichai|Sopheap|Dara|Min Thu|Hnin|Khamla|Bounmy|Suda|Arthit|Nok|Rithy|Chanthou|Zaw|Su Su|Kittisak|Pim|Vannak
+Saetang|Srisuk|Chaiyaporn|Wongsakul|Sok|Chea|Htun|Phommasan|Rattanakorn|Suwannarat|Keo|Heng|Myint|Lwin|Vongphakdy|Boonmee|Thongchai|Sar|Naing|Sisavath|Intharat|Charoensuk|Pich|Oo
+
+Philippines
+Maricel|Jomar|Rowena|Analyn|Rodel|Marites|Arnel|Kristel|Jhun|Ligaya|Dindo|Cherrylyn|Reynaldo|Lorna|Jayson|Imelda|Renato|Glenda|Ariel|Rosalie|Edgardo|Princess|Ronaldo|Aileen|Benjie|Teresita|Mark Anthony|Jocelyn|Nestor|Divina|Rommel|Charito|Danilo|Liezel|Efren|Mylene|Ernesto|Girlie|Wilfredo|Carmencita
+Reyes|Santos|Dela Cruz|Bautista|Villanueva|Magbanua|Pangilinan|Dimaculangan|Aquino|Manalo|Salonga|Catacutan|Macaraeg|de Guzman|Abad|Lacson|Tolentino|Batungbakal|Cabrera|Dimaandal|Evangelista|Fajardo|Galang|Ilagan|Javier|Katigbak|Lualhati|Mangubat|Navarro|Sison
+
+Indonesia and Malaysia
+Putu|Wayan|Siti|Rizky|Agus|Dewi|Budi|Nurul|Ahmad|Farah|Hafiz|Aisyah|Zulkifli|Ketut|Rina|Joko|Fitri|Made|Azman|Sri|Hendra|Intan|Faizal|Ratna|Bambang|Izzati|Dimas|Wulan|Syafiq|Yanti|Iwan|Puteri|Slamet|Ayu|Khairul|Endang|Fajar|Norhayati|Eko|Lestari
+Santoso|Wijaya|Siregar|Hidayat|Nasution|binti Ismail|bin Abdullah|Setiawan|Kusuma|Harahap|bin Osman|Simanjuntak|Pratama|Halim|binti Hassan|Suryadi|Gunawan|Lubis|bin Yusof|Purnomo|Situmorang|Saputra|binti Rahman|Hartono|Mahendra
+
+New Zealand, Samoa, Tonga, Fiji, Hawaii
+Wiremu|Aroha|Tui|Sione|Litia|Hinemoa|Manaia|Leilani|Kahu|Ropata|Semisi|Ngaire|Mele|Tevita|Kiri|Losa|Sefa|Hemi|Anahera|Viliame|Moana|Pania|Ioane|Keoni|Marama|Tavita|Salote|Rangi|Kalani|Mereana|Epeli|Fetu|Tama|Lupe|Ratu|Hone|Noelani|Sina|Koro|Ana-Lisa
+Tamihana|Ngata|Parata|Tuilagi|Faleolo|Kealoha|Te Kanawa|Taufa|Vakatawa|Pomare|Leota|Fifita|Ratima|Naholo|Sopoaga|Wetere|Tuala|Moala|Kahale|Cakobau|Paewai|Te Aho|Seumanutafa|Havili|Waqa
+
+Nigeria
+Ngozi|Chidi|Amaka|Femi|Tunde|Yetunde|Emeka|Folake|Obinna|Adaeze|Musa|Halima|Chinedu|Bukola|Uche|Aisha|Segun|Ifeoma|Kunle|Zainab|Nnamdi|Titilayo|Ikenna|Funmi|Abubakar|Chioma|Olumide|Hauwa|Kelechi|Ronke|Sani|Nkechi|Dayo|Ebere|Babatunde|Uju|Gbenga|Somto|Yakubu|Temitope
+Okafor|Adeyemi|Bakare|Eze|Nwosu|Balogun|Lawal|Abubakar|Okonkwo|Adebayo|Bello|Chukwu|Danjuma|Ekwueme|Fashola|Igwe|Obi|Ogunleye|Okeke|Olawale|Nnadi|Salami|Uzoma|Usman|Anyanwu|Afolabi|Onyekachi|Yusuf|Ibekwe|Mohammed
+
+Ghana
+Kwame|Akua|Kofi|Abena|Yaw|Ama|Kojo|Efua|Esi|Kwabena|Adwoa|Kwaku|Afia|Kwesi|Akosua|Nii|Naa|Selorm|Dzifa|Edem|Mawuli|Yaa|Fiifi|Araba|Ekow|Maame|Nana|Elikem|Korkor|Paa Kwesi
+Mensah|Asante|Owusu|Boateng|Osei|Appiah|Agyeman|Darko|Frimpong|Gyasi|Antwi|Bonsu|Danso|Quartey|Lamptey|Amoah|Tetteh|Addo|Ofori|Sarpong|Nkrumah|Adjei|Ansah|Opoku|Acheampong
+
+Kenya, Uganda, Tanzania, Rwanda
+Wanjiru|Otieno|Achieng|Kamau|Njeri|Zuri|Juma|Neema|Kiprono|Chebet|Mutua|Wambui|Baraka|Akinyi|Mwajuma|Okello|Nakato|Mugisha|Uwase|Jabari|Nyambura|Musyoka|Rehema|Onyango|Atieno|Hamisi|Keza|Ssebo|Moraa|Kipchoge|Nasra|Omondi|Muthoni|Salim|Babirye|Jelimo|Rashidi|Anyango|Mwende|Ishimwe
+Mwangi|Odhiambo|Kiplagat|Kariuki|Wafula|Njoroge|Mutiso|Ochieng|Kimani|Cheruiyot|Museveni|Nabirye|Mushi|Mbeki|Ndayishimiye|Habimana|Karanja|Ouma|Kibet|Maina|Massawe|Tumusiime|Wekesa|Nyong'o|Kilonzo
+
+Ethiopia, Eritrea, Somalia
+Abebe|Selam|Tigist|Abdi|Hodan|Dawit|Mahlet|Yonas|Hirut|Asha|Liban|Fikru|Senait|Warsan|Tesfaye|Ayaan|Biniam|Eden|Guled|Meseret|Faisa|Kebede|Rahel|Mohamud|Almaz|Sahra|Haile|Bethlehem|Idil|Getachew
+Bekele|Warsame|Tadesse|Haile|Abdullahi|Mulugeta|Gebremariam|Farah|Desta|Girma|Jama|Woldemariam|Hirsi|Alemu|Nur|Berhane|Tekle|Osman|Worku|Dirie
+
+South Africa and Zimbabwe
+Thandeka|Sipho|Lindiwe|Nomsa|Bongani|Thabo|Zanele|Lerato|Tendai|Farai|Rudo|Themba|Busisiwe|Mandla|Palesa|Tatenda|Nokuthula|Sibusiso|Refilwe|Chipo|Kagiso|Ayanda|Tsepo|Rutendo|Vusi|Nthabiseng|Simphiwe|Tapiwa|Zodwa|Katlego|Lungile|Tinashe|Boitumelo|Nkosana|Rumbidzai|Mpho|Xolani|Dineo|Andile|Sizwe
+Dlamini|Khumalo|Nkosi|Mokoena|Moyo|Ndlovu|Sithole|Mahlangu|Mthembu|Zulu|Molefe|Chikwanha|Mabaso|Radebe|Mudenda|Naidoo|Govender|Pillay|Maseko|Ncube|Tshabalala|Motsepe|Zwane|Mutasa|Sibanda|Mbatha|Buthelezi|Phiri|Hlongwane|Masondo
+
+Afrikaans
+Pieter|Annelie|Johan|Marelize|Hennie|Riaan|Elmarie|Kobus|Sunette|Francois|Hester|Gerhard|Liezl|Andre|Mariette|Jaco|Rina|Schalk|Christelle|Deon|Tertia|Wynand|Estelle|Ruan|Magriet|Neels|Zelda|Barend|Ilse|Tiaan
+Botha|van der Merwe|Pretorius|Venter|Nel|Coetzee|du Plessis|Fourie|Kruger|Steyn|Swanepoel|van Zyl|Joubert|Labuschagne|le Roux|Marais|Oosthuizen|Viljoen|Bezuidenhout|Erasmus|Engelbrecht|van Rensburg|Lombard|Grobler
+
+French-speaking Africa
+Mamadou|Fatou|Aïssatou|Moussa|Aminata|Ousmane|Kossi|Awa|Ibrahima|Mariama|Cheikh|Adjoa|Boubacar|Kadiatou|Souleymane|Rokia|Serge|Clarisse|Abdoulaye|Ndeye|Seydou|Bintou|Pape|Oumou|Désiré|Salimata|Modou|Hawa|Koffi|Assetou
+Diallo|Traoré|Ndiaye|Diop|Koné|Camara|Coulibaly|Sow|Ouattara|Bah|Sarr|Touré|Keita|Kouassi|Mbaye|Cissé|Fall|Ouédraogo|Sy|Mbemba|Nzeyimana|Barry|Gueye|Kaboré|Sissoko
+
+The Caribbean
+Shanique|Delroy|Keshawn|Marva|Winston|Althea|Orville|Shevonne|Jerome|Nadine|Kemar|Tamoya|Desmond|Yanique|Leroy|Camille|Rohan|Shelly-Ann|Clive|Renée|Kelvin|Petrona|Omari|Sasha-Gay|Vincent|Anthea|Garfield|Mikayla|Errol|Jhanelle
+Campbell|Baptiste|Ramkissoon|Persaud|Bartley|Charles|Mohammed|Francis|Pinnock|Grandison|Joseph|Ramdin|Gayle|Bolt|Maharaj|Samuda|Thompson|Rampersad|Toussaint|Pierre|Blackwood|Hinds|Brathwaite|Dacosta|Seecharan
+
+Armenia, Georgia, Azerbaijan
+Anahit|Giorgi|Nino|Armen|Leyla|Tigran|Tamar|Rashad|Lusine|Levan|Aygün|Hayk|Ketevan|Elchin|Narine|Irakli|Sevda|Gevorg|Mariam|Orkhan
+Petrosyan|Beridze|Aliyev|Harutyunyan|Kapanadze|Mammadova|Sargsyan|Gelashvili|Huseynov|Grigoryan|Lomidze|Hasanova|Hakobyan|Maisuradze|Guliyev|Karapetyan|Tsiklauri|Ismayilova

@@ -32,6 +32,7 @@ npm run fetch-model   # 탐지 모델 등 받기 (처음 한 번)
 | [packages/core](packages/core) | 가리기와 되돌리기 (언어와 상관없는 부분) |
 | [packages/ko](packages/ko) | 한국어: 규칙, 조사 맞추기, 탐지 모델 연결 |
 | [packages/files](packages/files) | 파일 읽기, 가린 사본 만들기, 파일 되돌리기 |
+| [packages/en](packages/en) | 영어 규칙과 탐지 결과 정리 |
 | [packages/texts](packages/texts) | 화면에 나오는 글 |
 | [packages/ui](packages/ui) | 함께 쓰는 색, 글꼴, 움직임 |
 | [apps/web](apps/web) | 데모. 윈도우 프로그램의 화면도 이것이다 |

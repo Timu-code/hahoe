@@ -118,6 +118,23 @@ describe('refineModelSpans', () => {
     }
   });
 
+  it.each([
+    ['서울 마포구 독막로 999', '로 가'],
+    ['성남시 분당구 판교역로 166', '으로 와'],
+    ['인천 연수구 송도과학로 32-1', '로 갑니다'],
+    ['대전 서구 둔산동 1420번지', '로 가'],
+    ['정자일로 95 101동 1203호', '로 와'],
+    ['테헤란로 152 7층', '으로 와'],
+  ])('gives the particle behind %s back to the sentence', (address, rest) => {
+    const text = address + rest;
+    expect(refined(text, span(text, address + rest.split(' ')[0]!, 'ADDRESS'))).toEqual([{ type: 'ADDRESS', value: address }]);
+  });
+
+  it.each(['서울 마포구 월드컵로', '서울 금천구 가산디지털1로', '대구 중구 3.1로'])('keeps the end of the road %s', (road) => {
+    const text = `${road} 쪽으로 가`;
+    expect(refined(text, span(text, road, 'ADDRESS'))).toEqual([{ type: 'ADDRESS', value: road }]);
+  });
+
   it('cuts an IP address that runs into the next line', () => {
     const text = 'IP 211.36.140.77\nMAC 00:1A';
     expect(refined(text, span(text, '211.36.140.77\nMA', 'IP_ADDRESS'))).toEqual([{ type: 'IP_ADDRESS', value: '211.36.140.77' }]);

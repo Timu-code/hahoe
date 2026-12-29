@@ -11,6 +11,8 @@ import { createRequire } from 'node:module';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const english = JSON.parse(readFileSync(new URL('../packages/en/src/model-files.json', import.meta.url), 'utf8'));
+
 /** Each file with its SHA-256 at `revision`. Downloads and files already on disk are checked against these. */
 const MODELS = [
   {
@@ -28,6 +30,9 @@ const MODELS = [
   // The extension downloads the same files from the demo site and checks them against this list too.
   // When they change, keep the old ones here with their folder: extensions installed before still ask for them.
   ...JSON.parse(readFileSync(new URL('../packages/files/src/ocr-files.json', import.meta.url), 'utf8')).map((m) => ({ ...m, folder: `${m.id}/${m.revision}` })),
+  // Reads English. Installed extensions ask the demo site for it as well, so a newer one comes beside it, not in its
+  // place. Its folder is named in packages/en/src/model-files.ts.
+  { ...english, folder: `${english.id}-${english.revision.slice(0, 7)}` },
 ];
 const REPO = 'Timu-code/hahoe';
 /**

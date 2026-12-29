@@ -23,28 +23,33 @@ import {
   type MaskedFile,
   type Unreadable,
 } from '@hahoe/files';
+import type { Finds } from '@hahoe/en';
 import type { PageBox, Pages } from '@hahoe/files/pages';
-import {
-  createKoRuleDetector,
-  DEFAULT_TYPES,
-  PARTIAL_TYPES,
-} from '@hahoe/ko';
-import { PAGE, SHARED } from '@hahoe/texts';
+import { DEFAULT_TYPES, PARTIAL_TYPES } from '@hahoe/ko';
+import { LANGUAGE, PAGE, PROGRAM, SHARED } from '@hahoe/texts';
+import { createRules, inParts, languagesFor } from '@hahoe/ui/detectors';
 import { restoreAiFile, saveFile } from '@hahoe/ui/files';
 import { KINDS, PACK, translatePage } from '@hahoe/ui/language';
 import { keyOf, linkTwins, placeholderParts, spanTitle, stepMark } from '@hahoe/ui/marks';
+import { setUpModels } from '@hahoe/ui/models';
 import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyIn, glide, hop, oneByOne, placeOf, pop } from '@hahoe/ui/motion';
+import { modelMissing } from '@hahoe/ui/site-files';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
-import { copyText, desktop, NoModel } from './desktop';
+import { copyText, desktop, NoModel, reopen, speakEnglish } from './desktop';
+import { setUpGuide } from './guide';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
-import { loadModelDetector, type PageModel } from './model-client';
+import { startModels } from './model-client';
 import { reviewPages } from './pages-sheet';
 import { offlineReady } from './offline';
 import { setUpMappingFile } from './mapping-file';
 import { keepNumbers, keepOptions, savedOptions, savedNumbers } from './options';
 import { PAGE_IN_ENGLISH } from './page.en';
 import { setUpProgramScreen } from './program-screen';
+import { faceHolds, setUpFace } from './face';
+import { setUpLook } from './look';
+import { setUpPlaces } from './places';
+import { setUpSettings } from './settings';
 import { setUpScenes } from './scenes';
 import { sharedText } from './share';
 
@@ -57,11 +62,11 @@ const els = {
   statusTip: byId('status-tip'),
   maskPanel: byId('panel-mask'),
   source: byId<HTMLTextAreaElement>('source'),
+  sourceMarks: byId('source-marks'),
   preview: byId('preview'),
   count: byId('found-count'),
   example: byId<HTMLButtonElement>('example'),
   clearSource: byId<HTMLButtonElement>('clear-source'),
-  editSource: byId<HTMLButtonElement>('edit-source'),
   addWord: byId<HTMLButtonElement>('add-word'),
   openFile: byId<HTMLButtonElement>('open-file'),
   fileInput: byId<HTMLInputElement>('file-input'),
@@ -69,24 +74,22 @@ const els = {
   reading: byId<HTMLProgressElement>('reading'),
   maskedNote: byId('masked-note'),
   fileNote: byId('file-note'),
-  showMasked: byId<HTMLButtonElement>('show-masked'),
   copyMasked: byId<HTMLButtonElement>('copy-masked'),
   saveMasked: byId<HTMLButtonElement>('save-masked'),
   types: byId('types'),
   typesDefault: byId<HTMLButtonElement>('types-default'),
+  ways: byId('ways'),
+  waysDefault: byId<HTMLButtonElement>('ways-default'),
   optionsMeta: byId('options-meta'),
   useModel: byId<HTMLInputElement>('use-model'),
   modelHint: byId('model-hint'),
   dictionary: byId<HTMLInputElement>('dictionary'),
   restorePanel: byId('panel-restore'),
-  answerTitle: byId('h-answer'),
   answer: byId<HTMLTextAreaElement>('answer'),
+  answerMarks: byId('answer-marks'),
   restored: byId('restored'),
   restoredCount: byId('restored-count'),
-  exampleAnswer: byId<HTMLButtonElement>('example-answer'),
   newAnswer: byId<HTMLButtonElement>('new-answer'),
-  rawAnswer: byId<HTMLButtonElement>('raw-answer'),
-  showRestored: byId<HTMLButtonElement>('show-restored'),
   copyRestored: byId<HTMLButtonElement>('copy-restored'),
   restoreNote: byId('restore-note'),
   restoreFile: byId<HTMLButtonElement>('restore-file'),
@@ -111,7 +114,6 @@ const app = isAppScreen()
   ? setUpAppScreen({
       commit: () => commitSession(),
       masked: () => maskedText,
-      pasted: (tab) => (tab === 'mask' ? showMasked() : showRestored()),
       refresh: () => syncButtons(),
     })
   : null;
@@ -120,6 +122,7 @@ const program = desktop
   ? setUpProgramScreen({
       mask: maskForShortcut,
       restore: restoreForShortcut,
+      downloads: async (text) => els.useModel.checked && modelMissing(languagesFor(text, LANGUAGE)),
       startOver: () => els.reset.click(),
       missed: (word, { source, spans: found }) => canAdd(word, source, found),
       always: alwaysMask,
@@ -134,22 +137,37 @@ const here = desktop ? PAGE.thisPc : app ? PAGE.thisDevice : SHARED.thisBrowser;
 const again = desktop ? PAGE.restartToLoad : PAGE.refreshToLoad;
 
 const EXAMPLE = PAGE.example;
-/** The names in it. A first visitor sees the example before the model has arrived, masked as the model masks it. */
+/** The name in it. A first visitor sees the example before the model has arrived, masked as the model masks it. */
 const exampleNames: Detector = {
-  ...createDictionaryDetector([PAGE.exampleValues[0]!, PAGE.exampleValues[2]!].map((text) => ({ text, type: 'NAME' }))),
+  ...createDictionaryDetector([{ text: PAGE.exampleValues[0]!, type: 'NAME' }]),
   name: 'example',
 };
 
-const rules = createKoRuleDetector();
-let model: PageModel | null = null;
-/** Names, addresses and other free-form data are only found while the model is on and ready. */
-let modelState: 'loading' | 'ready' | 'failed' | 'off' = 'loading';
-/** Stops the model that is loading or running */
-let modelStop: AbortController | null = null;
-let modelLoading: Promise<void> = Promise.resolve();
+const rules = createRules();
+/** The languages of the text in the panel, whose models find in it */
+let needed = languagesFor('', LANGUAGE);
+/** The models are out of order since a scan went wrong, and not because one could not be loaded */
+let stopped = false;
+/**
+ * The models run in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. Names,
+ * addresses and other free-form data are only found while they are on and ready.
+ */
+const models = setUpModels(
+  async (stop) => {
+    // The service worker saves a model as the page loads it, so it must control the page first
+    const offline = await offlineReady();
+    // No progress callback: with one, transformers.js 4 requests every model file once more to size the
+    // total, and without a service worker that downloads the model twice.
+    const base = new URL('./', document.baseURI).href;
+    return startModels({ base, browserCache: !offline && !desktop, blobThreads: desktop, downloads: desktop }, stop);
+  },
+  (ready) => {
+    if (ready) stopped = false;
+    showModelState();
+    if (ready && needed.includes(ready)) void runDetection();
+  },
+);
 
-/** The text panel is a box to write in, or shows the text with its values masked */
-let editing = true;
 let scanning = false;
 /** The text changed and its scan has not started yet */
 let scanDue = false;
@@ -158,14 +176,16 @@ let scanDue = false;
  * cannot slip when the text box has changed and its new scan has not finished yet.
  */
 let scanned = '';
+/** What was found in it, and the same as it is masked (inParts) */
+let detected: Span[] = [];
 let spans: Span[] = [];
 /** What goes to the AI, with every value masked from the start, also while values still move on screen */
 let maskedText = '';
 /** The masked part of each span that is on, by the span's end */
 let masks = new Map<number, MaskedSpan>();
-/** The text drawn with its values in the panel, or null while it is being written or scanned */
+/** The text drawn with its values masked, or null before the first and once a whole new text came in */
 let drawn: string | null = null;
-/** Values on their way to the mapping: the text still shows them (keyOf) */
+/** Values on their way to the mapping: the masked text still shows them (keyOf) */
 let waiting = new Set<string>();
 let stopDropping = () => {};
 /** Text selected by the user that nothing found */
@@ -180,11 +200,9 @@ let pending = committed.clone();
 /** The buttons that save the mapping to a file and take it back */
 let mappingFile: ReturnType<typeof setUpMappingFile> | undefined;
 
-/** The answer panel is a box to paste in, or shows the answer restored */
-let answering = true;
-/** The answer is shown as it came from the AI */
-let raw = false;
 let restoredText = '';
+/** How many placeholders of the answer have a value */
+let restorable = 0;
 /** How many values are back in the answer; the others still show their placeholder */
 let landed = Infinity;
 /** What stands in the answer for each value not back yet, with what takes its place */
@@ -210,7 +228,7 @@ const overrides = new Map<string, boolean>();
 let runId = 0;
 
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
-/** A text too long for its panel scrolls inside it, where a moving value would be cut off */
+/** A text too long for its bubble scrolls inside it, where a moving value would be cut off */
 const isLong = (text: string) => text.length > 600 || text.split('\n').length > 12;
 
 /** The status line: what is going on in a few words, and in its tip what that means for finding */
@@ -218,6 +236,28 @@ function setStatus(title: string, detail: string, state: 'busy' | 'ready' | 'err
   els.statusTitle.textContent = title;
   els.statusTip.textContent = detail;
   els.status.dataset.state = state;
+}
+
+/** What a model weighs that is downloaded, in MB */
+const WEIGHS = { ko: 14.7, en: 18 };
+/** The Windows program holds the model for Korean. It downloads the one for English from the demo site once a text needs it. */
+const downloads = (languages: readonly Finds[]) => desktop && languages.includes('en');
+
+/** How far the models are that the text in the panel needs */
+function showModelState() {
+  const state = models.state(needed);
+  if (state === 'off') setStatus(PAGE.modelOff, PAGE.modelOffDetail, 'off');
+  else if (state === 'ready') setStatus(PAGE.modelReady, SHARED.readyDetail(here), 'ready');
+  else if (state === 'loading') {
+    const missing = needed.filter((l) => models.state([l]) !== 'ready' && (!desktop || downloads([l])));
+    const coming = missing.length ? PAGE.modelDownload(here, missing.reduce((sum, l) => sum + WEIGHS[l], 0)) : PAGE.modelOpening;
+    setStatus(SHARED.modelLoading, `${coming} ${PAGE.meanwhile}`, 'busy');
+  } else if (stopped) setStatus(PAGE.modelStopped, PAGE.modelStoppedDetail + ' ' + again, 'error');
+  else if (downloads(needed) && models.state(['en']) === 'failed') {
+    setStatus(SHARED.modelFailed, SHARED.modelNotDownloaded + ' ' + SHARED.rulesOnlyDetail, 'error');
+  }
+  else setStatus(SHARED.modelFailed, SHARED.rulesOnlyDetail + ' ' + again, 'error');
+  updateMaskedNote();
 }
 
 const dictionaryWords = () => els.dictionary.value.split(/[,，\n]/).filter((w) => w.trim());
@@ -234,55 +274,48 @@ function setScanning(on: boolean) {
   syncButtons();
 }
 
-/** Which buttons show, for the step each panel is at. The filled one is the next thing to do. */
+/** Which buttons show. The filled one is the next thing to do. */
 function syncButtons() {
   mappingFile?.sync();
   const text = els.source.value;
   const hasText = text.trim() !== '';
-  els.source.hidden = !editing;
-  els.preview.hidden = editing;
-  els.clearSource.hidden = !editing || !hasText;
-  els.example.hidden = !editing || hasText;
-  els.showMasked.hidden = !editing;
-  els.showMasked.disabled = !hasText;
-  els.editSource.hidden = editing;
+  const hasAnswer = els.answer.value.trim() !== '';
+  els.clearSource.hidden = !hasText;
   // The example is not the visitor's own text: this button is where their own goes in
-  els.editSource.textContent = text === EXAMPLE ? PAGE.insertOwn : PAGE.changeText;
-  els.copyMasked.hidden = editing;
+  els.clearSource.textContent = text === EXAMPLE ? PAGE.insertOwn : PAGE.clearText;
+  els.example.hidden = hasText && text !== EXAMPLE;
+  els.example.textContent = hasText ? PAGE.playAgain : PAGE.tryExample;
+  els.copyMasked.hidden = !hasText;
   els.copyMasked.disabled = scanning || !maskedText;
-  els.addWord.hidden = editing || !picked;
+  els.addWord.hidden = !picked;
   els.addWord.textContent = picked ? SHARED.alwaysMask(picked) : '';
-  // A file can be saved masked while the panel still holds its text, once that text is scanned
-  els.saveMasked.hidden = editing || !opened || text !== opened.text;
+  // A file can be saved masked while its text is in the box, once that text is scanned
+  els.saveMasked.hidden = !opened || text !== opened.text;
   els.saveMasked.disabled = scanning || saving || scanned !== opened?.text;
   els.saveMasked.textContent = opened?.pages ? PAGE.checkAndSave : PAGE.saveFile;
 
-  const hasAnswer = els.answer.value.trim() !== '';
-  els.answer.hidden = !answering;
-  els.restored.hidden = answering;
-  els.exampleAnswer.hidden = !answering || hasAnswer || !exampleAnswer();
-  els.newAnswer.hidden = answering;
-  els.rawAnswer.hidden = answering;
-  els.restoreFile.hidden = !answering;
-  els.showRestored.hidden = !answering;
-  els.showRestored.disabled = !hasAnswer;
-  els.copyRestored.hidden = answering;
-  els.copyMasked.classList.toggle('soft', sent || !answering);
-  els.restorePanel.classList.toggle('next', sent && answering && !hasAnswer);
+  els.newAnswer.hidden = !hasAnswer;
+  els.copyRestored.hidden = !hasAnswer;
+  const demoShown = els.answer.value === demoAnswer;
+  els.copyMasked.classList.toggle('soft', sent || (hasAnswer && !demoShown) || !els.saveMasked.hidden);
+  els.copyRestored.classList.toggle('soft', demoShown);
+  els.restorePanel.classList.toggle('next', sent && !hasAnswer);
 
-  els.reset.hidden = pending.size === 0 && answering && !hasAnswer && !program?.holds();
+  els.reset.hidden = pending.size === 0 && !hasAnswer && !hasText && !program?.holds();
   app?.sync();
 }
 
 /** The note under the masked text warns while only the rules are running, and otherwise says what comes next */
 function updateMaskedNote() {
+  const state = models.state(needed);
+  const hasText = els.source.value.trim() !== '';
   // The example comes out the same before the model has arrived
-  const warn = !editing && !scanning && modelState !== 'ready' && !(modelState === 'loading' && els.source.value === EXAMPLE);
+  const warn = hasText && !scanning && state !== 'ready' && !(state === 'loading' && els.source.value === EXAMPLE);
   let note = '';
-  if (editing) note = '';
+  if (!hasText) note = '';
   else if (scanning) note = PAGE.scanning;
-  else if (warn && modelState === 'loading') note = SHARED.loadingNote;
-  else if (warn && modelState === 'failed') note = SHARED.failedNote;
+  else if (warn && state === 'loading') note = SHARED.loadingNote;
+  else if (warn && state === 'failed') note = SHARED.failedNote;
   else if (warn) note = PAGE.modelOffNote;
   else if (sent) note = app ? PAGE.nextInApp : PAGE.nextInChat;
   else note = PAGE.addMissed;
@@ -299,25 +332,31 @@ async function runDetection() {
   scanDue = false;
   const text = els.source.value;
   setScanning(true);
-  if (!editing && text !== scanned) drawPreview();
+  needed = languagesFor(text, LANGUAGE);
+  // A download that failed is tried again a minute later, as the status says then (modelNotDownloaded)
+  void models.load(needed, downloads(needed) ? { again: 60_000 } : {});
+  showModelState();
   const found = committed.notOwn(text, await findSpans(text));
   if (id !== runId) return; // a newer scan has started, or the text has changed
-  const settled = drawn === text && sameSpans(spans, found);
-  // Values still on their way are not there yet, so they go on moving
-  const before = new Set(drawn === text ? [...masked()].filter((key) => !waiting.has(key)) : []);
+  const settled = drawn === text && sameSpans(detected, found);
+  // Values still on their way are not there yet, so they go on moving. In a text that is being written, only the new ones move.
+  const before = new Set(drawn === null ? [] : [...masked()].filter((key) => !waiting.has(key)));
   scanned = text;
-  spans = found;
+  detected = found;
+  spans = inParts(text, found, partialTypes);
   setScanning(false);
   // Found the same again, as when the model arrives: what is on screen stays, with any value still moving
   if (!settled) render(before);
+  if (demo === 'due' && text === EXAMPLE) playAnswer();
 }
 
 /** If the model fails, carry on with the rules and say so. */
 async function findSpans(text: string): Promise<Span[]> {
   if (!text.trim()) return [];
   const base = [dictionaryDetector(), rules];
-  const ner = model;
-  if (!ner) return detectAll(text, modelState === 'loading' && text === EXAMPLE ? [...base, exampleNames] : base);
+  if (text === EXAMPLE && models.state(needed) === 'loading') base.push(exampleNames);
+  const ner = models.running?.page;
+  if (!ner) return detectAll(text, base);
   const id = runId;
   // detectAll may look at a text twice, and a second look would stop the scan of a newer one
   const fromModel: Detector = { ...ner, detect: async (t) => (id === runId ? ner.detect(t) : []) };
@@ -325,10 +364,8 @@ async function findSpans(text: string): Promise<Span[]> {
     return await detectAll(text, [...base, fromModel]);
   } catch (err) {
     console.error(err);
-    modelStop?.abort();
-    model = null;
-    modelState = 'failed';
-    setStatus(PAGE.modelStopped, PAGE.modelStoppedDetail + ' ' + again, 'error');
+    stopped = true;
+    models.fail();
     return detectAll(text, base);
   }
 }
@@ -343,22 +380,54 @@ function titleOf(value: string, s: Span, on: boolean): string {
 /** The found value that holds the preview's one stop in the tab order */
 let rove = 0;
 
-/** Draws the text with its values: a placeholder when masked, the value itself when not */
+/**
+ * Marks values in the copy of a text that lies behind its box. The copy also gives the bubble its size, so it has
+ * the text the moment it is written, and a line that is still empty.
+ */
+function drawBehind(behind: HTMLElement, box: HTMLTextAreaElement, places: readonly { start: number; end: number; twin: string; key?: string }[], look: string) {
+  const text = box.value;
+  behind.replaceChildren();
+  let pos = 0;
+  for (const { start, end, twin, key } of places) {
+    const m = Object.assign(document.createElement('b'), { className: look, textContent: text.slice(start, end) });
+    m.dataset.twin = twin;
+    if (key) m.dataset.key = key;
+    behind.append(text.slice(pos, start), m);
+    pos = end;
+  }
+  behind.append(text.slice(pos) || (text ? '' : box.placeholder), '\u200b');
+  behind.parentElement!.classList.toggle('long', isLong(text));
+}
+
+/** The user's text, with the masked values marked. While it is written, they are where the last scan knew them from. */
+function drawWritten() {
+  const text = els.source.value;
+  const on = spans.filter((s) => masks.has(s.end));
+  if (text === scanned) {
+    return drawBehind(els.sourceMarks, els.source, on.map((s) => {
+      const start = masks.get(s.end)!.start;
+      return { start, end: s.end, twin: scanned.slice(s.start, s.end), key: keyOf(scanned, s) };
+    }), 'kept');
+  }
+  const known = [...new Set(on.map((s) => scanned.slice(masks.get(s.end)!.start, s.end)))].sort((a, b) => b.length - a.length);
+  const places = known.length
+    ? [...text.matchAll(new RegExp(known.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'))].map((m) => ({ start: m.index, end: m.index + m[0].length, twin: m[0] }))
+    : [];
+  drawBehind(els.sourceMarks, els.source, places, 'kept');
+}
+
+/** Draws the text as it goes to the AI: a placeholder for a masked value, the value itself for one that is not */
 function drawPreview() {
   const focused = els.preview.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.i : undefined;
-  const text = els.source.value;
+  // Never the box: what was written since the last scan has not been looked through yet
+  const text = scanned;
   els.preview.replaceChildren();
   els.preview.classList.toggle('long', isLong(text));
-  drawn = null;
   const count = els.count.textContent;
   els.count.textContent = '';
-  if (editing) return;
-  if (text !== scanned) {
-    // Still being scanned: the text as it is, which cannot be copied yet
-    els.preview.textContent = text;
-    return;
-  }
   drawn = text;
+  drawWritten();
+  if (!text.trim()) return;
   if (rove >= spans.length) rove = 0;
   let pos = 0;
   spans.forEach((s, i) => {
@@ -391,6 +460,8 @@ function drawPreview() {
   if (focused !== undefined) els.preview.querySelector<HTMLElement>(`mark[data-i="${focused}"]`)?.focus();
 }
 
+/** Where a value stands in the user's own text */
+const writtenOf = (key: string) => [...els.sourceMarks.querySelectorAll<HTMLElement>('b')].find((b) => b.dataset.key === key);
 /** The values masked in the text on screen (keyOf) */
 const masked = () => new Set(spans.filter((s) => masks.has(s.end)).map((s) => keyOf(scanned, s)));
 const markOf = (key: string) =>
@@ -404,7 +475,9 @@ function makeTile(tag: string, original: string, key: string | undefined): HTMLL
   tile.dataset.tag = tag;
   tile.dataset.twin = original;
   const value = Object.assign(document.createElement('span'), { className: 'tile-value', textContent: original });
-  tile.append(value, ' ', Object.assign(document.createElement('small'), { textContent: tag }));
+  const written = document.createElement('small');
+  written.append(...placeholderParts(tag));
+  tile.append(value, ' ', written);
   if (key === undefined) tile.title = PAGE.keptValue(original);
   else {
     (tile as HTMLButtonElement).type = 'button';
@@ -473,10 +546,11 @@ function render(before?: ReadonlySet<string>) {
   landed = Infinity;
   waiting = new Set();
   pending = committed.clone();
+  spans = inParts(scanned, detected, partialTypes);
   const result = mask(scanned, spans.filter((s) => isOn(scanned, s)), pending, { partial: partialTypes });
   maskedText = result.masked;
   masks = new Map(result.spans.map((s) => [s.end, s]));
-  const fresh = before && !editing ? [...masked()].filter((key) => !before.has(key)) : [];
+  const fresh = before ? [...masked()].filter((key) => !before.has(key)) : [];
   if (fresh.length > 0 && !calm() && !isLong(scanned) && placeOf(els.shelf.parentElement)) {
     waiting = new Set(fresh);
     stopDropping = oneByOne(fresh, 350, drop);
@@ -489,11 +563,13 @@ function render(before?: ReadonlySet<string>) {
 
 /** Moves values from the text into the mapping */
 function drop(keys: readonly string[]) {
-  const from = keys.map((key) => placeOf(markOf(key)));
+  const from = keys.map((key) => placeOf(writtenOf(key)));
   for (const key of keys) waiting.delete(key);
   closeOn(new Set(keys));
   drawMapping();
   app?.sync();
+  const shown = spans.find((s) => keyOf(scanned, s) === keys[0] && masks.has(s.end));
+  if (shown) faceHolds(scanned.slice(shown.start, shown.end), masks.get(shown.end)!.tag);
   keys.forEach((key, i) => flyIn(tileOf(key), from[i]!, 3, Math.min(i * 30, 300)));
 }
 
@@ -513,56 +589,70 @@ function toggle(s: Span) {
   const key = keyOf(scanned, s);
   const on = isOn(scanned, s);
   // In a long text nothing flies: finding the two places has the browser lay out all of it twice
-  const from = isLong(scanned) ? null : placeOf(on ? tileOf(key) : markOf(key));
+  const from = isLong(scanned) ? null : placeOf(on ? tileOf(key) : writtenOf(key) ?? markOf(key));
   overrides.set(key, !on);
   render();
   if (!on) closeOn(new Set([key]));
   if (from) flyIn(on ? markOf(key) : tileOf(key), from, on ? -3 : 3);
 }
 
-/** Shows the text with its values masked, in place of the box it was written in */
-function showMasked() {
-  if (!els.source.value.trim()) {
-    els.source.focus();
-    return;
-  }
-  editing = false;
-  sent = false;
-  updateMaskedNote();
-  if (scanDue || (!scanning && scanned !== els.source.value)) void runDetection();
-  else if (scanning) {
-    drawPreview(); // the scan under way draws the rest
-    syncButtons();
-  } else render(new Set());
-}
-
-/** Back to the box. The example is only there to look at, so the box starts empty after it. */
-function editSource() {
-  if (els.source.value === EXAMPLE) return clearSource();
-  editing = true;
-  setPicked('');
-  updateMaskedNote();
-  render();
-  els.source.focus();
-}
-
-/** Puts a text in the panel and shows it masked */
+/** Puts a whole text in the box. Its values all go into the mapping again, also those that were there before. */
 function takeText(text: string) {
   forget();
+  stopDemo();
   els.source.value = text;
+  drawn = null;
+  sent = false;
   scanDue = true;
-  showMasked();
+  drawWritten();
+  void runDetection();
 }
 
+/** Empties the box. The answer to the example belongs to the example, so it goes as well. */
 function clearSource() {
-  els.source.value = '';
-  editing = true;
-  sent = false;
-  setPicked('');
+  const example = els.source.value === EXAMPLE;
+  if (example && demoAnswer !== null && els.answer.value === demoAnswer) clearAnswer();
   noteSource('');
   noteFile('');
-  void runDetection();
+  setPicked('');
+  takeText('');
   els.source.focus();
+}
+
+/** The example goes through the whole conversation: once it is masked, an answer to it comes in */
+let demo: 'due' | 'playing' | null = null;
+let demoTimer: ReturnType<typeof setTimeout> | undefined;
+/** The answer that came with the example */
+let demoAnswer: string | null = null;
+
+function stopDemo() {
+  clearTimeout(demoTimer);
+  demo = null;
+  els.answerMarks.parentElement!.classList.remove('typing');
+}
+
+function playExample() {
+  noteSource('');
+  noteFile('');
+  if (els.answer.value === demoAnswer) clearAnswer();
+  takeText(EXAMPLE);
+  if (!els.answer.value.trim()) demo = 'due';
+}
+
+function playAnswer() {
+  const answer = exampleAnswer();
+  demo = answer === null ? null : 'playing';
+  if (answer === null) return;
+  const show = () => {
+    stopDemo();
+    els.answer.value = demoAnswer = answer;
+    showRestored();
+  };
+  if (calm()) return show();
+  demoTimer = setTimeout(() => {
+    els.answerMarks.parentElement!.classList.add('typing');
+    demoTimer = setTimeout(show, 900);
+  }, 900 + waiting.size * 180);
 }
 
 /** Whether text holds Hahoe's placeholders, in any language, as an AI answer to masked text does */
@@ -589,24 +679,22 @@ function drawRestored() {
   els.restoredCount.textContent = '';
   els.restoreNote.textContent = '';
   const { found, unknown } = restorations(answer, pending);
-  els.answerTitle.textContent = answering || raw || !found.length ? SHARED.aiAnswer : SHARED.restoredAnswer;
-  els.rawAnswer.textContent = raw ? PAGE.showRestored : PAGE.showRaw;
-  if (els.copyRestored.textContent !== SHARED.copied) els.copyRestored.textContent = found.length ? PAGE.copyRestored : PAGE.copyAnswer;
+  restorable = found.length;
+  drawBehind(els.answerMarks, els.answer, found.map((r) => ({ start: r.start, end: r.start + r.written.length, twin: r.value })), 'stands');
+  els.copyRestored.setAttribute('aria-label', found.length ? PAGE.copyRestored : PAGE.copyAnswer);
   restoredText = '';
-  if (!answering) {
+  if (answer.trim()) {
     let pos = 0;
     found.forEach((r, i) => {
       const between = answer.slice(pos, r.start);
       restoredText += between + r.text;
-      if (!raw) {
-        const nodes = i < landed ? restoredParts(r) : waitingParts(r.written, answer.slice(r.start + r.written.length, r.end));
-        els.restored.append(between, ...nodes);
-        if (i >= landed) returning.push({ nodes, value: r });
-      }
+      const nodes = i < landed ? restoredParts(r) : waitingParts(r.written, answer.slice(r.start + r.written.length, r.end));
+      els.restored.append(between, ...nodes);
+      if (i >= landed) returning.push({ nodes, value: r });
       pos = r.end;
     });
     restoredText += answer.slice(pos);
-    els.restored.append(raw ? answer : answer.slice(pos));
+    els.restored.append(answer.slice(pos));
     els.restored.classList.toggle('long', isLong(answer));
 
     const left = [...new Set(unknown)];
@@ -620,7 +708,7 @@ function drawRestored() {
     else if (!found.length) note = SHARED.nothingToRestore;
     els.restoreNote.textContent = note;
     els.restoreNote.dataset.warn = String(warn);
-    if (found.length && landed >= found.length && !raw) sayRestored(found.length);
+    if (found.length && landed >= found.length) sayRestored(found.length);
   }
   els.restoreNote.hidden = !els.restoreNote.textContent;
 }
@@ -631,7 +719,7 @@ const keepTip = () =>
   installed() && !keepOn() ? ' ' + PAGE.keepTip : '';
 
 function restoredParts(r: Restoration): Node[] {
-  const value = Object.assign(document.createElement('span'), { className: 'value', textContent: r.value });
+  const value = Object.assign(document.createElement('span'), { className: r.value.length > 24 ? 'value long' : 'value', textContent: r.value });
   value.dataset.twin = r.value;
   const particle = r.text.slice(r.value.length);
   return particle ? [value, Object.assign(document.createElement('u'), { textContent: particle })] : [value];
@@ -642,18 +730,12 @@ function waitingParts(written: string, particle: string): Node[] {
   return [Object.assign(document.createElement('b'), { textContent: written }), document.createTextNode(particle)];
 }
 
-/** Shows the answer restored: each value rises from the mapping into its place */
-function showRestored() {
-  const answer = els.answer.value;
-  if (!answer.trim()) {
-    els.answer.focus();
-    return;
-  }
+/** Shows the answer restored. With `move`, each value rises from the mapping into its place. */
+function showRestored(move = true) {
   stopReturning();
-  answering = false;
-  raw = false;
+  const answer = els.answer.value;
   const { found } = restorations(answer, pending);
-  const moves = found.length > 0 && !calm() && !isLong(answer) && placeOf(els.shelf);
+  const moves = move && found.length > 0 && !calm() && !isLong(answer) && placeOf(els.shelf);
   landed = moves ? 0 : Infinity;
   drawRestored();
   syncButtons();
@@ -679,23 +761,25 @@ function showRestored() {
   });
 }
 
-function newAnswer() {
-  stopReturning();
+function clearAnswer() {
   els.answer.value = '';
-  answering = true;
   noteAnswer('');
-  drawRestored();
-  syncButtons();
+  showRestored();
+}
+
+function newAnswer() {
+  stopDemo();
+  clearAnswer();
   els.answer.focus();
 }
 
 /** An answer to try with the example, written with the placeholders its values have now, while all are masked */
 function exampleAnswer(): string | null {
-  if (editing || scanned !== EXAMPLE) return null;
+  if (scanned !== EXAMPLE) return null;
   const tags = PAGE.exampleValues.map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
   if (tags.some((t) => !t)) return null;
-  const [customer, account, sender] = tags;
-  return PAGE.exampleAnswer(customer!, account!, sender!);
+  const [customer, paidTo, phone] = tags;
+  return PAGE.exampleAnswer(customer!, paidTo!, phone!);
 }
 
 /** Puts another mapping in the place of the fixed one, and keeps what outlasts the page */
@@ -771,7 +855,7 @@ function setPicked(word: string) {
 }
 
 document.addEventListener('selectionchange', () => {
-  if (editing || scanning || waiting.size > 0) return setPicked('');
+  if (scanning || waiting.size > 0) return setPicked('');
   const s = getSelection();
   const word = s?.rangeCount && els.preview.contains(s.anchorNode) && els.preview.contains(s.focusNode) ? s.toString().trim() : '';
   setPicked(canAdd(word, scanned, spans) ? word : '');
@@ -814,10 +898,11 @@ const keepWords = byId<HTMLInputElement>('keep-words');
 const typeBoxes = new Map<string, HTMLInputElement>();
 const partialBoxes = new Map<string, HTMLInputElement>();
 /** Made-up values instead of placeholders, off until the user turns it on */
-const standInsBox = Object.assign(document.createElement('input'), { type: 'checkbox' });
+const standInsBox = Object.assign(document.createElement('input'), { type: 'checkbox', id: 'stand-ins' });
+standInsBox.setAttribute('role', 'switch');
 
 /** A box per type that adds it to the set or takes it out */
-function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>, text: string) {
+function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElement>) {
   const box = document.createElement('input');
   box.type = 'checkbox';
   box.checked = set.has(t);
@@ -828,66 +913,91 @@ function typeBox(t: string, set: Set<string>, boxes: Map<string, HTMLInputElemen
     render();
   });
   boxes.set(t, box);
-  const lab = document.createElement('label');
-  lab.append(box, text);
-  return lab;
+  return box;
 }
 
 /** One set of boxes per group, so assistive tech reads the group's name with each box */
-function typeGroup(title: string, labels: HTMLElement[], wide = false) {
+function typeGroup(title: string, types: readonly string[]) {
   const group = document.createElement('fieldset');
   group.className = 'type-group';
-  const legend = document.createElement('legend');
-  legend.textContent = title;
-  const grid = document.createElement('div');
-  grid.className = wide ? 'type-grid wide' : 'type-grid';
-  grid.append(...labels);
-  group.append(legend, grid);
+  const kinds = Object.assign(document.createElement('div'), { className: 'kinds' });
+  for (const t of types) {
+    const label = document.createElement('label');
+    label.append(typeBox(t, enabledTypes, typeBoxes), KINDS.name(t));
+    kinds.append(label);
+  }
+  // In view rather than in a tooltip, which a phone never shows
+  const hints = Object.assign(document.createElement('ul'), { className: 'hint' });
+  for (const t of types) {
+    if (KINDS.hints[t]) hints.append(Object.assign(document.createElement('li'), { textContent: `${KINDS.name(t)}: ${KINDS.hints[t]}` }));
+  }
+  group.append(Object.assign(document.createElement('legend'), { textContent: title }), kinds, hints);
   return group;
 }
 
-function buildTypeOptions() {
-  for (const [title, types] of KINDS.groups) {
-    const group = typeGroup(title, types.map((t) => typeBox(t, enabledTypes, typeBoxes, KINDS.name(t))));
-    // In view rather than in a tooltip, which a phone never shows
-    const hints = document.createElement('ul');
-    hints.className = 'hint type-hints';
-    for (const t of types) {
-      if (!KINDS.hints[t]) continue;
-      const line = document.createElement('li');
-      line.textContent = `${KINDS.name(t)}: ${KINDS.hints[t]}`;
-      hints.append(line);
-    }
-    group.append(hints);
-    els.types.append(group);
+/** A text whose placeholders look like those in the texts that are masked */
+function withPlaceholders(text: string): (string | Node)[] {
+  return text.split(/(\[[^\]]+\])/).map((part) => {
+    if (!part.startsWith('[')) return part;
+    const tag = Object.assign(document.createElement('span'), { className: 'tag' });
+    tag.append(...placeholderParts(part));
+    return tag;
+  });
+}
+
+/** A row of the settings with a switch, like the ones in the HTML */
+function switchLine(box: HTMLInputElement, name: string, note?: string) {
+  const line = Object.assign(document.createElement('div'), { className: 'line' });
+  line.append(Object.assign(document.createElement('label'), { htmlFor: box.id, textContent: name }), box);
+  if (note) {
+    line.append(Object.assign(document.createElement('p'), { id: `${box.id}-hint`, className: 'hint' }));
+    line.lastElementChild!.append(...withPlaceholders(note));
+    box.setAttribute('aria-describedby', `${box.id}-hint`);
   }
-  const partial = typeGroup(SHARED.partial, PARTIAL_TYPES.map((t) => typeBox(t, partialTypes, partialBoxes, KINDS.partial[t]!)), true);
-  const hint = document.createElement('p');
-  hint.className = 'hint';
-  hint.textContent = KINDS.partialHint;
-  partial.append(hint);
-  const box = document.createElement('label');
-  box.append(standInsBox, SHARED.standInsBox);
-  const standIns = typeGroup(SHARED.standIns, [box], true);
-  standIns.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: SHARED.standInsHint }));
+  return line;
+}
+
+function buildTypeOptions() {
+  els.types.append(...KINDS.groups.map(([title, types]) => typeGroup(title, types)));
+  for (const t of PARTIAL_TYPES) {
+    const box = typeBox(t, partialTypes, partialBoxes);
+    box.id = `partial-${t.toLowerCase()}`;
+    box.setAttribute('role', 'switch');
+    els.ways.append(switchLine(box, KINDS.partial[t]!, KINDS.partialHints[t]));
+  }
+  els.ways.append(switchLine(standInsBox, SHARED.standIns, SHARED.standInsNote));
   standInsBox.addEventListener('change', () => {
     committed.standIns = standInsBox.checked;
     syncOptions();
     render();
   });
-  els.types.append(partial, standIns);
 }
+
+const typesOn = () => [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
 
 /** The closed options still say what they hold, and the way back to the defaults shows once they differ */
 function syncOptions() {
   if (desktop) keepOptions(enabledTypes, partialTypes, standInsBox.checked, keepWords.checked ? els.dictionary.value : null);
-  const on = [...typeBoxes.keys()].filter((t) => enabledTypes.has(t)).length;
   const words = dictionaryWords().length;
-  const masked = words ? PAGE.typesAndWords(on, words) : PAGE.types(on);
+  const masked = words ? PAGE.typesAndWords(typesOn(), words) : PAGE.types(typesOn());
   els.optionsMeta.textContent = els.useModel.checked ? masked : PAGE.withoutModel(masked);
-  els.typesDefault.hidden = !standInsBox.checked && partialTypes.size === 0 && [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+  els.typesDefault.hidden = [...typeBoxes.keys()].every((t) => enabledTypes.has(t) === DEFAULT_TYPES.has(t));
+  els.waysDefault.hidden = !standInsBox.checked && partialTypes.size === 0;
   // Masking a type in part means nothing while it is not masked
-  for (const [t, box] of partialBoxes) box.disabled = !enabledTypes.has(t);
+  for (const [t, box] of partialBoxes) {
+    const off = !enabledTypes.has(t);
+    if (box.disabled === off) continue;
+    box.disabled = off;
+    byId(`${box.id}-hint`).replaceChildren(...withPlaceholders(off ? SHARED.kindIsOff : KINDS.partialHints[t]!));
+  }
+}
+
+/** Draws a part that is back at its defaults. The button hides itself, so focus goes back to what it changed. */
+function wentBack(boxes: Map<string, HTMLInputElement>, said: string) {
+  syncOptions();
+  render();
+  ([...boxes.values()].find((box) => !box.disabled) ?? standInsBox).focus();
+  announce(said);
 }
 
 els.typesDefault.addEventListener('click', () => {
@@ -896,14 +1006,14 @@ els.typesDefault.addEventListener('click', () => {
     if (box.checked) enabledTypes.add(t);
     else enabledTypes.delete(t);
   }
+  wentBack(typeBoxes, SHARED.typesReset);
+});
+
+els.waysDefault.addEventListener('click', () => {
   for (const box of partialBoxes.values()) box.checked = false;
   partialTypes.clear();
   committed.standIns = standInsBox.checked = false;
-  syncOptions();
-  render();
-  // The button hides itself, so focus goes back to the list it changed
-  typeBoxes.values().next().value?.focus();
-  announce(SHARED.typesReset);
+  wentBack(partialBoxes, SHARED.waysReset);
 });
 
 function debounce(fn: () => void, ms: number) {
@@ -928,45 +1038,18 @@ function modelSwitchOn(): boolean {
 function syncModelHint() {
   els.modelHint.textContent = els.useModel.checked
     ? desktop
-      ? PAGE.modelHintProgram
+      ? `${PAGE.modelHintProgram} ${PAGE.modelsInProgram}`
       : SHARED.howFound
     : desktop
       ? PAGE.rulesHintProgram
       : PAGE.rulesHint;
 }
 
-/** The model runs in a worker (about 500 KB of transformers.js), so the rules find matches in the meantime. */
-async function loadModel() {
-  const stop = new AbortController();
-  modelStop = stop;
-  modelState = 'loading';
-  const coming = desktop ? PAGE.modelOpening : PAGE.modelDownload(here);
-  setStatus(SHARED.modelLoading, `${coming} ${PAGE.meanwhile}`, 'busy');
-  updateMaskedNote();
-  try {
-    // The service worker saves the model as the page loads it, so it must control the page first
-    const offline = await offlineReady();
-    // No progress callback: with one, transformers.js 4 requests every model file once more to size the
-    // total, and without a service worker that downloads the model twice.
-    const loaded = await loadModelDetector({ base: new URL('./', document.baseURI).href, browserCache: !offline && !desktop, blobThreads: desktop }, stop.signal);
-    model = loaded;
-    modelState = 'ready';
-    setStatus(PAGE.modelReady, SHARED.readyDetail(here), 'ready');
-    void runDetection();
-  } catch (err) {
-    if (stop.signal.aborted) return; // turned off while loading
-    console.error(err);
-    modelState = 'failed';
-    setStatus(SHARED.modelFailed, SHARED.rulesOnlyDetail + ' ' + again, 'error');
-    updateMaskedNote();
-  }
-}
-
 /** Done once the last text masked for the program went out or was taken back */
 let settled = Promise.resolve();
 
-/** Masks a text for the program and fixes the mapping, apart from the text in the panel */
-async function maskForShortcut(text: string) {
+/** Masks a text for the program and fixes the mapping, apart from the text in the panel. Null when it is not `wanted` any more. */
+async function maskForShortcut(text: string, wanted = () => true) {
   const begun = starts;
   const current = () => begun === starts;
   const last = settled;
@@ -974,21 +1057,51 @@ async function maskForShortcut(text: string) {
   settled = new Promise((done) => (settle = done));
   await last;
   try {
-    return await maskNext(text, settle, current);
+    const masked = await maskNext(text, settle, current, wanted);
+    if (!masked) settle();
+    return masked;
   } catch (err) {
     settle();
     throw err;
   }
 }
 
-async function maskNext(text: string, settle: () => void, current: () => boolean) {
-  // Pressed right after the program opened: the names would be missed without the model
-  await modelLoading;
-  // Failed before: once more, since the program cannot be refreshed. Without it nothing is pasted, unless the user turned it off.
-  if (modelState === 'failed') await (modelLoading = loadModel());
-  if (modelState === 'failed') throw new NoModel();
-  const found = committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules, ...(model ? [model.forShortcut] : [])]));
-  if (!current()) throw new Error('Started over while the text was checked');
+/** The user was told that the model for English is not there. From then on a text goes out without it, with a warning each time. */
+let toldMissing = false;
+
+/** Gets the models for a text of a shortcut ready. False if the one for English is not there, null if nobody waits for it any more. */
+async function readyForShortcut(languages: readonly Finds[], wanted: () => boolean): Promise<boolean | null> {
+  // Pressed right after the program opened: the names would be missed without the model. One that failed before is tried
+  // once more, since the program cannot be refreshed.
+  let done = false;
+  const loaded = models.load(languages, { again: 0 }).then(() => void (done = true));
+  if (!downloads(languages)) await loaded;
+  // Whoever waits for a download goes on to something else after a while, and does not want to wait as long every time
+  const end = performance.now() + (toldMissing ? 10_000 : 60_000);
+  while (!done && wanted() && performance.now() < end) await Promise.race([loaded, new Promise((r) => setTimeout(r, 200))]);
+  if (['ready', 'off'].includes(models.state(languages))) return true;
+  if (!wanted()) return null;
+  // Without its model nothing is pasted, unless the user turned it off
+  const english = models.state(['en']);
+  if (!downloads(languages) || english === 'ready') throw new NoModel(PROGRAM.modelNotOpened);
+  if (!toldMissing) {
+    toldMissing = true;
+    throw new NoModel(english === 'failed' ? PROGRAM.notDownloaded : PROGRAM.stillDownloading);
+  }
+  // Some networks never let it through. The model in the program finds some of the names in English too.
+  await models.load(['ko'], { again: 0 });
+  if (models.state(['ko']) !== 'ready') throw new NoModel(PROGRAM.modelNotOpened);
+  return false;
+}
+
+async function maskNext(text: string, settle: () => void, current: () => boolean, wanted: () => boolean) {
+  const startedOver = 'Started over while the text was checked';
+  const complete = await readyForShortcut(languagesFor(text, LANGUAGE), () => current() && wanted());
+  if (!current()) throw new Error(startedOver);
+  if (complete === null) return null;
+  const ner = models.running?.shortcut;
+  const found = inParts(text, committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules, ...(ner ? [ner] : [])])), partialTypes);
+  if (!current()) throw new Error(startedOver);
   const before = committed;
   const session = committed.clone();
   const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
@@ -1012,7 +1125,7 @@ async function maskNext(text: string, settle: () => void, current: () => boolean
       if (current()) void (before === undefined ? overrides.delete(key) : overrides.set(key, before));
     };
   };
-  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !model, keep: settle, undo, leave, current };
+  return { source: text, text: result.masked, spans: result.spans, rulesOnly: !ner, withoutEnglish: !complete, keep: settle, undo, leave, current };
 }
 
 function restoreForShortcut(text: string) {
@@ -1026,16 +1139,6 @@ function restoreForShortcut(text: string) {
   return { text: restored + text.slice(pos), found: found.length, left: unknown.length };
 }
 
-/** Stop the model and free its memory. The rules keep finding what has a fixed form. */
-function stopModel() {
-  modelStop?.abort();
-  modelStop = null;
-  model = null;
-  modelState = 'off';
-  setStatus(PAGE.modelOff, PAGE.modelOffDetail, 'off');
-  void runDetection();
-}
-
 els.useModel.addEventListener('change', () => {
   const on = els.useModel.checked;
   try {
@@ -1046,14 +1149,16 @@ els.useModel.addEventListener('change', () => {
   }
   syncModelHint();
   syncOptions();
-  if (on) modelLoading = loadModel();
-  else stopModel();
+  models.turn(on);
+  if (on) void models.load(needed);
+  else void runDetection();
 });
 
 const detectSoon = debounce(() => {
   if (scanDue) void runDetection();
 }, 200);
 const onEdit = () => {
+  drawWritten();
   // A scan under way is of the text before this edit, so its result no longer counts
   runId++;
   scanDue = true;
@@ -1061,34 +1166,27 @@ const onEdit = () => {
   setScanning(true);
   detectSoon();
 };
-els.source.addEventListener('input', onEdit);
+els.source.addEventListener('input', () => {
+  stopDemo();
+  // The example was changed into a text of the user's own
+  if (els.answer.value === demoAnswer) clearAnswer();
+  onEdit();
+});
 els.dictionary.addEventListener('input', () => {
   syncOptions();
   onEdit();
 });
-// A text pasted into an empty box, or over all of it, is whole: show it masked at once
-for (const [box, show] of [
-  [els.source, showMasked],
-  [els.answer, showRestored],
-] as const) {
+// A text pasted into an empty box, or over all of it, is a whole new one
+{
   let whole = false;
-  box.addEventListener('paste', () => (whole = box.selectionStart === 0 && box.selectionEnd === box.value.length));
-  box.addEventListener('input', (e) => {
-    if (whole && (e as InputEvent).inputType === 'insertFromPaste') show();
+  els.source.addEventListener('paste', () => (whole = els.source.selectionStart === 0 && els.source.selectionEnd === els.source.value.length));
+  els.source.addEventListener('input', (e) => {
+    if (whole && (e as InputEvent).inputType === 'insertFromPaste') takeText(els.source.value);
     whole = false;
   });
 }
-els.showMasked.addEventListener('click', () => {
-  showMasked();
-  els.copyMasked.focus({ preventScroll: true });
-});
-els.editSource.addEventListener('click', editSource);
 els.clearSource.addEventListener('click', clearSource);
-els.example.addEventListener('click', () => {
-  noteSource('');
-  noteFile('');
-  takeText(EXAMPLE);
-});
+els.example.addEventListener('click', playExample);
 linkTwins();
 fillFrom();
 els.preview.addEventListener('click', (e) => {
@@ -1143,21 +1241,7 @@ els.shelf.addEventListener('click', (e) => {
   if (document.activeElement === document.body) (els.shelf.querySelector('button') ?? document.querySelector<HTMLElement>('dialog[open] .sheet-close'))?.focus();
 });
 
-els.showRestored.addEventListener('click', () => {
-  showRestored();
-  els.copyRestored.focus({ preventScroll: true });
-});
 els.newAnswer.addEventListener('click', newAnswer);
-els.rawAnswer.addEventListener('click', () => {
-  stopReturning();
-  landed = Infinity;
-  raw = !raw;
-  drawRestored();
-});
-els.exampleAnswer.addEventListener('click', () => {
-  els.answer.value = exampleAnswer() ?? '';
-  showRestored();
-});
 els.copyRestored.addEventListener('click', () => {
   // What is copied is the whole answer, so the rest of it shows at once
   if (returning.length > 0) {
@@ -1165,13 +1249,12 @@ els.copyRestored.addEventListener('click', () => {
     landed = Infinity;
     drawRestored();
   }
-  void copy(restoredText, els.copyRestored, els.copyRestored.textContent === PAGE.copyAnswer ? SHARED.answerCopied : SHARED.restoredCopied).then((ok) => {
+  void copy(restoredText, els.copyRestored, restorable ? SHARED.restoredCopied : SHARED.answerCopied).then((ok) => {
     const failedBefore = els.restoreNote.textContent!.startsWith(NOT_COPIED);
     if (ok && !failedBefore) return;
     // Show the restored answer, which is what the user would select and copy by hand, with its own note
     stopReturning();
     landed = Infinity;
-    raw = false;
     drawRestored();
     if (!ok) sayNotCopied(els.restoreNote);
   });
@@ -1303,7 +1386,10 @@ async function saveMaskedFile() {
       if (!(await reviewPages(pages, masked, file.painted))) return;
     }
     const title = nameText(file.name);
-    const found = (await findSpans(title)).filter((s) => isOn(title, s));
+    // The name may be in another language than the text
+    const more = languagesFor(title, LANGUAGE).filter((l) => !needed.includes(l));
+    if (more.length) await models.load(more);
+    const found = inParts(title, await findSpans(title), partialTypes).filter((s) => isOn(title, s));
     const name = maskName(file.name, mask(title, found, own, { partial: partialTypes }).spans);
     const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
     if (begun !== starts) return;
@@ -1358,8 +1444,11 @@ els.restoreInput.addEventListener('change', () => {
 });
 els.answer.addEventListener('input', () => {
   forget();
+  stopDemo();
   noteAnswer('');
-  syncButtons();
+  const before = restorable;
+  // Written by hand, the values stay put until another one has its place
+  showRestored(restorations(els.answer.value, pending).found.length > before);
 });
 /** A file dropped anywhere on a panel is taken like one picked with its button */
 function takeDrops(panel: HTMLElement, take: (file: File) => void) {
@@ -1387,7 +1476,7 @@ takeDrops(els.restorePanel, (file) => void restoreFromAi(file));
 let starts = 0;
 
 /** What starting over took away. It can be brought back for a moment, until something new comes in; then nothing holds it. */
-let gone: { committed: MaskSession; overrides: Map<string, boolean>; source: string; editing: boolean; sent: boolean; answer: string; answering: boolean; opened: Opened | null } | null = null;
+let gone: { committed: MaskSession; overrides: Map<string, boolean>; source: string; sent: boolean; answer: string; opened: Opened | null } | null = null;
 let forgetTimer: ReturnType<typeof setTimeout> | undefined;
 
 function forget() {
@@ -1408,14 +1497,8 @@ function bringBack() {
   for (const [key, on] of was.overrides) overrides.set(key, on);
   opened = was.opened;
   els.answer.value = was.answer;
-  answering = was.answering;
   landed = Infinity;
-  raw = false;
-  if (was.editing) {
-    els.source.value = was.source;
-    editing = true;
-    void runDetection();
-  } else takeText(was.source);
+  takeText(was.source);
   sent = was.sent;
   updateMaskedNote();
   render();
@@ -1427,7 +1510,7 @@ function bringBack() {
 function resetAll() {
   const fall = dropTiles(els.shelf.querySelectorAll('.tile'));
   forget();
-  const was = { committed, overrides: new Map(overrides), source: els.source.value, editing, sent, answer: els.answer.value, answering, opened: saving ? null : opened };
+  const was = { committed, overrides: new Map(overrides), source: els.source.value, sent, answer: els.answer.value === demoAnswer ? '' : els.answer.value, opened: saving ? null : opened };
   starts++;
   mappingFile?.cancel();
   if (saving) setOpened(null);
@@ -1435,7 +1518,7 @@ function resetAll() {
   setCommitted(new MaskSession(PACK));
   overrides.clear();
   scanned = '';
-  spans = [];
+  detected = spans = [];
   program?.clear();
   newAnswer();
   clearSource();
@@ -1500,45 +1583,27 @@ els.resetConfirm.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeResetConfirm();
 });
 
-/** public/theme.js picked the first theme. The button overrides it and remembers the choice. */
-const THEME_KEY = 'hahoe-theme';
-const root = document.documentElement;
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-// The tooltip says where the button goes; the pressed state says where the page is
-const syncThemeButton = () => {
-  const dark = root.dataset.theme === 'dark';
-  els.theme.setAttribute('aria-pressed', String(dark));
-  els.theme.title = dark ? SHARED.toLight : SHARED.toDark;
-};
-els.theme.addEventListener('click', () => {
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  fadeOver(() => (root.dataset.theme = next));
-  try {
-    // Choosing what the system shows means following the system again
-    if ((next === 'dark') === systemDark.matches) localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, next);
-  } catch {
-    // Storage can be blocked; the choice then lasts until the page is closed
-  }
-});
-new MutationObserver(syncThemeButton).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-syncThemeButton();
-
+setUpLook();
 setUpSheet(byId<HTMLDialogElement>('settings-sheet'), byId('open-settings'));
 const VISITED = 'hahoe-visited';
 setUpLanguageChoice(
   desktop,
   () => {
     const text = els.source.value.trim();
-    return (text !== '' && text !== EXAMPLE) || els.answer.value.trim() !== '' || (committed.size > 0 && !keepOn());
+    return (text !== '' && text !== EXAMPLE) || (els.answer.value.trim() !== '' && els.answer.value !== demoAnswer) || (committed.size > 0 && !keepOn());
   },
   () => {
     // The example comes again in the new language, as on the first visit
     if (!app && els.source.value === EXAMPLE) localStorage.removeItem(VISITED);
-    location.reload();
+    if (desktop) reopen();
+    else location.reload();
   },
 );
-if (!app && !desktop) setUpScenes();
+if (!app && !desktop) {
+  setUpFace([PAGE.names[0]!, `[${PACK.label('NAME')}1]`]);
+  setUpPlaces();
+  setUpScenes();
+}
 offerInstall(byId<HTMLButtonElement>('install'), byId<HTMLButtonElement>('install-end'));
 
 // The command that installs the Windows program
@@ -1547,6 +1612,8 @@ copyCommand.addEventListener('click', async () => {
   if (!(await copy(byId('install-command').textContent!, copyCommand, PAGE.commandCopied))) sayNotCopied(byId('command-note'));
 });
 if (desktop) {
+  if (LANGUAGE === 'en') speakEnglish();
+  setUpGuide();
   const { words, standIns } = savedOptions(enabledTypes, partialTypes);
   committed.standIns = standInsBox.checked = standIns;
   els.dictionary.value = words ?? '';
@@ -1557,6 +1624,22 @@ buildTypeOptions();
 els.useModel.checked = modelSwitchOn();
 syncModelHint();
 syncOptions();
+
+/** What a list of the settings has chosen, or null while that is the default */
+const chosenIn = (id: string) => {
+  const list = document.getElementById(id) as HTMLSelectElement | null;
+  return list?.value ? list.selectedOptions[0]!.text : null;
+};
+const keysOf = (id: string) => [...byId(id).children].map((key) => key.textContent).join('+');
+setUpSettings(Boolean(app) || desktop, {
+  keys: () => `${keysOf('key-mask')}, ${keysOf('key-restore')}`,
+  window: () => PROGRAM.startsAlong(byId<HTMLInputElement>('start-with-windows').checked),
+  find: () => SHARED.findsWith(els.useModel.checked, dictionaryWords().length),
+  types: () => SHARED.kinds(typesOn()),
+  ways: () => [standInsBox.checked ? SHARED.madeUp : SHARED.placeholders, ...(partialTypes.size ? [SHARED.partial] : [])].join(', '),
+  screen: () => ['language', 'look'].map(chosenIn).filter(Boolean).join(', ') || SHARED.system,
+  update: () => byId('program-version').textContent!,
+});
 
 // The status tip hides on Escape while pointed at or focused, and comes back the next time (WCAG 1.4.13)
 const statusWrap = els.status.parentElement!;
@@ -1577,14 +1660,15 @@ function firstVisit(): boolean {
 
 const fromShare = location.hash === '#shared';
 render();
-if (els.useModel.checked) modelLoading = loadModel();
+models.turn(els.useModel.checked);
+if (els.useModel.checked) void models.load(needed);
 else {
   // Still register the service worker, so the page opens offline
   void offlineReady();
-  stopModel();
+  void runDetection();
 }
 // A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
-if (!app && !desktop && !fromShare && firstVisit()) takeText(EXAMPLE);
+if (!app && !desktop && !fromShare && firstVisit()) playExample();
 // Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
 // text is masked, and the page shows the result and its copy button.
 void sharedText().then(async (text) => {

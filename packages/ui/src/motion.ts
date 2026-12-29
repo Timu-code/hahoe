@@ -83,7 +83,7 @@ function overlay(el: HTMLElement) {
 
 /** More than this many at once are only seen as a blur */
 const MOST_HOPPING = 40;
-const COLOURS = ['--bracket', '--primary', '--butter', '--link'];
+const COLOURS = ['--bracket', '--own', '--value-hover', '--tag-hover'];
 
 /** Copied: brackets fly out of the button, and what was copied hops from its first value to its last */
 export function cheer(button: Element | null | undefined, copied: Iterable<Element> = []) {
@@ -124,7 +124,7 @@ export function drop(tiles: Iterable<Element>): () => void {
       if (!at) continue;
       const blank = document.createElement('span');
       overlay(blank);
-      Object.assign(blank.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px`, borderRadius: '10px', background: 'var(--butter)' });
+      Object.assign(blank.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px`, borderRadius: '10px', background: 'var(--value)' });
       const end = `translate(${(Math.random() - 0.5) * 160}px, ${innerHeight - at.top + 80}px) rotate(${(Math.random() - 0.5) * 140}deg)`;
       blank.animate([{ transform: 'none' }, { transform: 'translateY(-14px) rotate(3deg)', offset: 0.2 }, { transform: end }], {
         duration: 750,

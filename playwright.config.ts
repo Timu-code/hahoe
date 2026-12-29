@@ -24,6 +24,10 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}/`,
     headless: true,
+    // The screens follow the browser. The tests in English say so themselves.
+    locale: 'ko-KR',
+    // Every step of the second try and what the page showed. CI keeps the file (ci.yml).
+    trace: 'on-first-retry',
   },
   projects: [
     { name: 'chrome', testIgnore: 'extension/**', use: { browserName: 'chromium', channel: 'chrome' } },

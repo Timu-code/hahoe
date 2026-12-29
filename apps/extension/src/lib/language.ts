@@ -2,7 +2,7 @@
  * The language chosen in the settings, for every part of the extension. It is in chrome.storage.local, which
  * the AI sites' scripts and the background script can read too.
  */
-import { LANGUAGE, languageOf, OFFERED } from '@hahoe/texts';
+import { LANGUAGE, languageOf } from '@hahoe/texts';
 import { useLanguage } from '@hahoe/ui/language';
 import { browser } from 'wxt/browser';
 
@@ -20,17 +20,15 @@ function onLanguageChange(cb: (choice: string) => void): void {
 
 /** Call back with the choice, now and whenever it changes, from this page or another one */
 export function watchLanguageChoice(cb: (choice: string) => void): void {
-  if (!OFFERED) return;
   void stored().then(cb);
   onLanguageChange(cb);
 }
 
 /** Once this is done, texts and placeholders are in the chosen language */
-export const languageReady: Promise<void> = OFFERED ? stored().then((choice) => useLanguage(languageOf(choice)), () => {}) : Promise.resolve();
+export const languageReady: Promise<void> = stored().then((choice) => useLanguage(languageOf(choice)), () => {});
 
 /** For the scripts without a page of their own: what they say next is in the new language */
 export function followLanguage(changed = () => {}): void {
-  if (!OFFERED) return;
   onLanguageChange((choice) => {
     useLanguage(languageOf(choice));
     changed();
@@ -39,7 +37,6 @@ export function followLanguage(changed = () => {}): void {
 
 /** For the pages: they open again in the new language, unless that would lose what was typed there */
 export function reopenInLanguage(wouldLose: () => boolean = () => false): void {
-  if (!OFFERED) return;
   onLanguageChange((choice) => {
     if (languageOf(choice) !== LANGUAGE && !wouldLose()) location.reload();
   });

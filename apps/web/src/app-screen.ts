@@ -23,8 +23,6 @@ interface Hooks {
   commit(): void;
   /** The masked text, to hand to another app */
   masked(): string;
-  /** A box was filled from the clipboard: show what comes out of it */
-  pasted(tab: Tab): void;
   /** Sets which buttons show. It ends with sync(). */
   refresh(): void;
 }
@@ -59,9 +57,9 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
 
   const source = byId<HTMLTextAreaElement>('source');
   const answer = byId<HTMLTextAreaElement>('answer');
-  const showMasked = byId<HTMLButtonElement>('show-masked');
   const copyMasked = byId<HTMLButtonElement>('copy-masked');
-  const showRestored = byId<HTMLButtonElement>('show-restored');
+  const openFile = byId<HTMLButtonElement>('open-file');
+  const newAnswer = byId<HTMLButtonElement>('new-answer');
   const copyRestored = byId<HTMLButtonElement>('copy-restored');
   const pasteSource = byId<HTMLButtonElement>('paste-source');
   const pasteAnswer = byId<HTMLButtonElement>('paste-answer');
@@ -78,16 +76,21 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
   wordmark.setAttribute('aria-level', '1');
 
   // The main buttons go down to the thumb, with the paste and share buttons
-  share.before(showMasked, copyMasked);
-  pasteAnswer.after(showRestored, copyRestored);
+  pasteSource.before(openFile);
+  share.after(copyMasked);
+  pasteAnswer.before(newAnswer);
+  pasteAnswer.after(copyRestored);
+  byId('panel-mask').append(byId('example'));
+  document.querySelector('.state')!.prepend(document.querySelector('.status-wrap')!);
+  for (const button of [copyMasked, copyRestored]) button.textContent = button.getAttribute('aria-label');
 
   const mappingSheet = byId<HTMLDialogElement>('mapping-sheet');
   mappingSheet.append(document.querySelector('section.mapping')!);
+  document.querySelector('.mapping-head')!.append(byId('reset'), byId('bring-back'));
   setUpSheet(mappingSheet, openMapping);
 
-  // The settings open from the app bar, beside the mapping, and hold the theme
+  // The settings open from the app bar, beside the mapping
   openMapping.after(byId('open-settings'));
-  byId('theme-label').after(byId('theme'));
 
   // The notes sheet, over the settings: what Hahoe does, what it promises, and the links
   const infoSheet = byId<HTMLDialogElement>('info-sheet');
@@ -132,23 +135,23 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
     say('');
   }
 
-  // What to do now: paste while the box is empty, then mask and copy (or share), or restore and copy
+  // What to do now: paste while the box is empty, then copy (or share) what comes out of it
   const canPaste = typeof navigator.clipboard?.readText === 'function';
   const canShare = typeof navigator.share === 'function' && (navigator.canShare?.({ text: '[이름1]' }) ?? true);
 
   /** The page has already set its buttons for the step each panel is at; this keeps the current tab's */
   function sync() {
     const masking = current === 'mask';
-    const paste = (box: HTMLTextAreaElement) => canPaste && !box.hidden && box.value.trim() === '';
+    const paste = (box: HTMLTextAreaElement) => canPaste && box.value.trim() === '';
     pasteSource.hidden = !masking || !paste(source);
     pasteAnswer.hidden = masking || !paste(answer);
     share.hidden = !masking || copyMasked.hidden || !canShare;
     share.disabled = copyMasked.disabled;
-    if (!masking || !pasteSource.hidden) showMasked.hidden = true;
     if (!masking) copyMasked.hidden = true;
-    if (masking || !pasteAnswer.hidden) showRestored.hidden = true;
+    openFile.hidden = !masking || source.value.trim() !== '';
+    if (masking) newAnswer.hidden = true;
     if (masking) copyRestored.hidden = true;
-    const buttons = [pasteSource, showMasked, copyMasked, share, pasteAnswer, showRestored, copyRestored];
+    const buttons = [openFile, pasteSource, copyMasked, share, pasteAnswer, newAnswer, copyRestored];
     actions.hidden = buttons.every((b) => b.hidden) && !hint.textContent;
 
     const n = shelf.childElementCount;
@@ -167,7 +170,7 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
   }
 
   /** Puts the clipboard's text in a box, as typing it would. Where reading is not allowed, the box takes a paste by hand. */
-  async function paste(box: HTMLTextAreaElement, tab: Tab) {
+  async function paste(box: HTMLTextAreaElement) {
     try {
       const text = await navigator.clipboard.readText();
       if (!text.trim()) {
@@ -177,14 +180,13 @@ export function setUpAppScreen(hooks: Hooks): AppScreen {
       box.value = text;
       box.dispatchEvent(new Event('input', { bubbles: true }));
       say('');
-      hooks.pasted(tab);
     } catch {
       box.focus();
       say(PAGE.pasteByHand);
     }
   }
-  pasteSource.addEventListener('click', () => void paste(source, 'mask'));
-  pasteAnswer.addEventListener('click', () => void paste(answer, 'restore'));
+  pasteSource.addEventListener('click', () => void paste(source));
+  pasteAnswer.addEventListener('click', () => void paste(answer));
 
   // Sharing hands the masked text to the app picked in the share sheet, such as an AI app
   share.addEventListener('click', async () => {

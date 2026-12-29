@@ -12,7 +12,7 @@ import { notPlaceholder } from './validators';
 export function refineModelSpans(text: string, spans: readonly Span[]): Span[] {
   const out: Span[] = [];
   for (const span of spans) {
-    const s = retype(text, cutIp(text, widenLink(text, widen(text, cutEmail(text, trim(text, span))))));
+    const s = retype(text, cutIp(text, widenLink(text, widen(text, cutEmail(text, cutParticle(text, trim(text, span)))))));
     if (s.end > s.start && keep(text, s)) out.push(s);
   }
   return joinAddresses(text, wholeNames(text, joinOverlaps(out)));
@@ -112,6 +112,16 @@ function widenLink(text: string, s: Span): Span {
   if (s.type !== 'URL') return s;
   const link = /^https?:\/\/[\w\-./~%?=&#+:@!$*,;]*[\w/=&#-]/.exec(text.slice(s.start, s.start + 2000));
   return link ? { ...s, end: Math.max(s.end, s.start + link[0].length) } : s;
+}
+
+/**
+ * Before a verb of going, the model takes the 로 behind an address for the end of a road (독막로 999로 가). It is given
+ * back behind a number that stands alone, and stays in a road (월드컵로, 가산디지털1로), also in one its number follows.
+ */
+function cutParticle(text: string, s: Span): Span {
+  if (s.type !== 'ADDRESS' || /^[ \t]*\d/.test(text.slice(s.end, s.end + 8))) return s;
+  const particle = /(?<=[\s-]\d+(?:번지|동|층|호)?)으?로$/.exec(text.slice(s.start, s.end));
+  return particle ? { ...s, end: s.end - particle[0].length } : s;
 }
 
 /** An email address that runs on into another line (…@\nADMIN) is cut to the line with the @ */

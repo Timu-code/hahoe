@@ -7,16 +7,12 @@
  */
 import { SITE } from '@hahoe/texts';
 import { calm, SPRING } from '@hahoe/ui/motion';
-import { MARK_CREAM, MARK_INDIGO, MARK_LEFT, MARK_OCHRE, MARK_RIGHT } from './mark';
+import { C, RAISED } from './colours';
+import { MARK_INDIGO, MARK_LEFT, MARK_OCHRE, MARK_RIGHT } from './mark';
+import { ask } from './messages';
 
+/** News goes by itself and can be turned off; a warning, or an error that stopped something, stays longer and always shows */
 export type ToastKind = 'info' | 'warn' | 'error';
-
-/** The side panel's colors: sky for news, butter for warnings, red for what was stopped */
-const COLORS: Record<ToastKind, { bg: string; ink: string }> = {
-  info: { bg: '#e1e6fa', ink: '#2a3158' },
-  warn: { bg: '#f6dfa7', ink: '#4a3508' },
-  error: { bg: '#b4322a', ink: '#ffffff' },
-};
 
 /** The side panel's typeface when the browser has it (the extension's own copy does not reach the page) */
 export const FONT_FAMILY = '"Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif';
@@ -28,6 +24,7 @@ const READ_MS = 3000;
 
 let box: HTMLDivElement | null = null;
 let message: HTMLSpanElement;
+let panelButton: HTMLButtonElement;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let hideAfter = 0;
 /** The notice that shows, and when it goes (0: it stays) */
@@ -47,12 +44,11 @@ function svg(viewBox: string, size: number, shapes: Record<string, string>[]): S
   return el;
 }
 
-/** The mark on its tile, so the notice says whose it is on any of the three colors */
+/** The mark, so that the notice says whose it is */
 export const logo = () =>
-  svg('0 0 64 64', 20, [
-    { tag: 'rect', width: '64', height: '64', rx: '14', fill: MARK_INDIGO },
-    { tag: 'path', d: MARK_LEFT, fill: MARK_OCHRE },
-    { tag: 'path', d: MARK_RIGHT, fill: MARK_CREAM },
+  svg('9 9 46 46', 24, [
+    { tag: 'path', d: MARK_LEFT, fill: MARK_INDIGO },
+    { tag: 'path', d: MARK_RIGHT, fill: MARK_OCHRE },
   ]);
 
 /** The notice on its way out */
@@ -110,26 +106,26 @@ function ensureBox(): HTMLDivElement {
     zIndex: '2147483647',
     display: 'none',
     alignItems: 'flex-start',
-    gap: '10px',
+    gap: '12px',
     boxSizing: 'border-box',
     width: 'max-content',
     maxWidth: `min(480px, calc(100vw - ${EDGE * 2}px))`,
-    padding: '11px 12px 11px 16px',
-    borderRadius: '22px',
-    boxShadow: '0 6px 24px rgba(42, 49, 88, 0.28)',
-    font: `500 14px/1.55 ${FONT_FAMILY}`,
+    padding: '14px 12px 14px 14px',
+    borderRadius: '18px',
+    background: C.panel,
+    color: C.ink,
+    boxShadow: RAISED,
+    font: `500 14px/1.6 ${FONT_FAMILY}`,
     wordBreak: 'keep-all',
     overflowWrap: 'break-word',
   } satisfies Partial<CSSStyleDeclaration>);
 
   const mark = logo();
-  mark.style.marginTop = '1px';
   // The live region holds the message alone, so the close button's name is not read out with it.
   // The logo is hidden from screen readers, so the name it shows is said in words they read whole.
   const region = document.createElement('span');
   region.setAttribute('role', 'status');
   region.setAttribute('aria-atomic', 'true');
-  Object.assign(region.style, { flex: '1', minWidth: '0', alignSelf: 'center' } satisfies Partial<CSSStyleDeclaration>);
   const name = document.createElement('span');
   name.textContent = 'Hahoe: ';
   Object.assign(name.style, {
@@ -142,6 +138,31 @@ function ensureBox(): HTMLDivElement {
   } satisfies Partial<CSSStyleDeclaration>);
   message = document.createElement('span');
   region.append(name, message);
+
+  // For what could not be done here and can be in the side panel. Chrome opens it for a click only.
+  panelButton = document.createElement('button');
+  panelButton.type = 'button';
+  panelButton.textContent = SITE.openPanel;
+  Object.assign(panelButton.style, {
+    display: 'none',
+    margin: '8px 0 0',
+    padding: '6px 14px',
+    border: '0',
+    borderRadius: '10px',
+    background: C.panel,
+    boxShadow: `inset 0 0 0 1px ${C.line}`,
+    color: 'inherit',
+    font: `600 13px/1.5 ${FONT_FAMILY}`,
+    cursor: 'pointer',
+  } satisfies Partial<CSSStyleDeclaration>);
+  panelButton.addEventListener('mouseenter', () => (panelButton.style.background = C.wash));
+  panelButton.addEventListener('mouseleave', () => (panelButton.style.background = C.panel));
+  panelButton.addEventListener('click', (e) => {
+    if (e.isTrusted) ask({ type: 'openPanel' }).then(leave, () => (panelButton.style.display = 'none'));
+  });
+  const words = document.createElement('div');
+  Object.assign(words.style, { flex: '1', minWidth: '0', alignSelf: 'center' } satisfies Partial<CSSStyleDeclaration>);
+  words.append(region, panelButton);
 
   const close = document.createElement('button');
   close.type = 'button';
@@ -176,7 +197,7 @@ function ensureBox(): HTMLDivElement {
     if (hideAfter > 0) timer = setTimeout(leave, READ_MS);
   });
 
-  box.append(mark, region, close);
+  box.append(mark, words, close);
   root.append(box);
   document.documentElement.append(host);
   return box;
@@ -212,6 +233,18 @@ export function place(el: HTMLDivElement, anchor?: Element | null) {
   }
 }
 
+/** News in its first sentence, with what there is to know under it. A warning is all of one weight, to be read whole. */
+function say(text: string, kind: ToastKind): void {
+  const [, first = text, rest = ''] = (kind === 'info' && /^(.+?[.])( .+)$/s.exec(text)) || [];
+  message.replaceChildren(first);
+  message.style.fontWeight = rest ? '650' : '';
+  if (!rest) return;
+  const more = document.createElement('span');
+  more.textContent = rest;
+  Object.assign(more.style, { display: 'block', color: C.muted, fontWeight: '450' } satisfies Partial<CSSStyleDeclaration>);
+  message.append(more);
+}
+
 /**
  * Show a notice. ms = 0 keeps it until the next one or until it is closed.
  * anchor: the text box the notice is about.
@@ -221,9 +254,8 @@ export function notify(text: string, kind: ToastKind = 'info', ms = 5000, anchor
   // An older copy of this script, cut off by an update, may have just said that the same file went up
   const { host } = el.getRootNode() as ShadowRoot;
   for (const other of document.querySelectorAll('hahoe-toast')) if (other !== host) other.remove();
-  message.textContent = text;
-  el.style.background = COLORS[kind].bg;
-  el.style.color = COLORS[kind].ink;
+  say(text, kind);
+  panelButton.style.display = [SITE.notPasted, SITE.copyWatched, SITE.copyFailed].some((t) => text.includes(t)) ? 'block' : 'none';
   const shown = el.style.display !== 'none';
   el.style.display = 'flex';
   el.style.transform = 'translateX(-50%)';

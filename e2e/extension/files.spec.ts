@@ -5,6 +5,7 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
 import {
+  cacheEnglishModel,
   cacheOcrModels,
   clickInPreview,
   drop,
@@ -146,8 +147,8 @@ test('uploads none of the files when one it should mask cannot be read', async (
 test('takes down the Claude "drop here" layer when masked files dropped on it are not put in', async ({ context, page, extensionId }, testInfo) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /가린 글 보기/ }).check();
   await page.goto(SITES[1]!.home);
   await drop(page, '#editor', '', await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678' }));
   await expect.poll(() => previewText(page)).toContain('고객 (가림).txt');
@@ -160,8 +161,8 @@ test('takes down the Claude "drop here" layer when masked files dropped on it ar
 test('shows uploaded files masked first when previews are on, and uploads them only on a yes', async ({ context, page, extensionId }, testInfo) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /가린 글 보기/ }).check();
   await page.goto(SITES[0]!.home);
   const [path, image] = (await onDisk(testInfo, { '고객.txt': '연락처 010-1234-5678', '점.gif': GIF })) as [string, string];
 
@@ -300,8 +301,8 @@ test('shows a masked picture in the preview, and uploads it only on a yes', asyn
   await cacheOcrModels(context, extensionId);
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /가린 글 보기/ }).check();
   await page.goto(SITES[0]!.home);
   await drop(page, '#editor', '', [PICTURE]);
   await expect.poll(() => previewText(page), { timeout: 30_000 }).toContain('[전화1]');
@@ -344,6 +345,8 @@ function reportPdf() {
 
 test('uploads a PDF anew with nothing in it to mask too, and leaves behind what shows on no page', async ({ context, page, extensionId }, testInfo) => {
   await cacheOcrModels(context, extensionId);
+  // The PDF is in English
+  await cacheEnglishModel(context, extensionId);
   await page.goto(SITES[1]!.home);
   const original = reportPdf();
   const hidden = await open(original);
@@ -363,6 +366,8 @@ test('uploads a PDF anew with nothing in it to mask too, and leaves behind what 
 
 test('masks a name that only the file name has, and leaves the time of a screenshot in it', async ({ context, page, extensionId }, testInfo) => {
   await cacheOcrModels(context, extensionId);
+  // The PDF is in English
+  await cacheEnglishModel(context, extensionId);
   await page.goto(SITES[1]!.home);
   await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '김민수_상담.txt': '내일 다시 연락드리기로 함', '박서연_보고서.pdf': reportPdf(), '캡처 2026-12-22 110203.txt': '회의록' }));
   const [text, pdf, shot] = await received(page, 3);

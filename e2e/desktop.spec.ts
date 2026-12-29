@@ -1,74 +1,18 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { lockMapping, MaskSession } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
+import { notice, openProgram, press, type Fake } from './program';
+import { openSettings, turnTo } from './settings';
 
-/**
- * The page's side of the Windows program (apps/web/src/desktop.ts) and its window (program-screen.ts), with a
- * stand-in for the program: the tests hand it the text of a clipboard and read what it asks the program to do.
- * No real clipboard, and no shortcut of the system.
- */
-
-type Call = [command: string, args?: { id?: number; text?: string; note?: { kind: string; title: string; detail: string }; mask?: string; restore?: string; on?: boolean; sure?: boolean }];
-interface Fake {
-  calls: Call[];
-  hear: Record<string, (e: { payload: unknown }) => Promise<void> | void>;
-  refuse: Record<string, string>;
-  /** Shortcuts another program has */
-  taken: string[];
-  maximized: boolean;
-  startsWithWindows: boolean;
-}
+// The page's side of the Windows program (apps/web/src/desktop.ts) and its window (program-screen.ts)
 
 test.use({ viewport: { width: 404, height: 661 } });
 
 test.beforeEach(async ({ page }, { project }) => {
   // The program runs on Chromium only, in a window on a computer
   test.skip(project.name !== 'chrome');
-  await page.addInitScript(() => {
-    const fake: Fake = { calls: [], hear: {}, refuse: {}, taken: [], maximized: false, startsWithWindows: false };
-    const invoke = async (command: string, args?: object) => {
-      fake.calls.push([command, args]);
-      if (fake.refuse[command]) throw fake.refuse[command];
-      if (command === 'starts_with_windows') return (fake.startsWithWindows = (args as { on?: boolean }).on ?? fake.startsWithWindows);
-      const { mask, restore, on } = (args ?? {}) as { mask: string; restore: string; on: boolean };
-      return command === 'set_shortcuts' ? [mask, restore].filter((key) => on && fake.taken.includes(key)) : undefined;
-    };
-    const listen = async (name: string, hear: Fake['hear'][string]) => void (fake.hear[name] = hear);
-    const did = (what: string) => async () => void fake.calls.push([what]);
-    const appWindow = {
-      minimize: did('minimize'),
-      close: did('close'),
-      setAlwaysOnTop: async (on: boolean) => void fake.calls.push(['on top', { on }]),
-      isMaximized: async () => fake.maximized,
-      toggleMaximize: async () => {
-        fake.maximized = !fake.maximized;
-        dispatchEvent(new Event('resize'));
-      },
-    };
-    Object.assign(window, { fake, __TAURI_INTERNALS__: {}, __TAURI__: { core: { invoke }, event: { listen }, window: { getCurrentWindow: () => appWindow }, app: { getVersion: async () => '0.7.0' } } });
-  });
-  await page.goto('/');
-  // The program turns the shortcuts on when the page says it listens
-  await expect.poll(() => page.evaluate(() => (window as unknown as { fake: Fake }).fake.calls.map(([c]) => c))).toContain('set_shortcuts');
+  await openProgram(page);
 });
-
-/** Presses a shortcut with this text on the clipboard. Returns what the page asked for, without the note that it is working. */
-async function press(page: Page, name: 'mask' | 'restore', text: string, refuse: Record<string, string> = {}, busy = false): Promise<Call[]> {
-  const calls = await page.evaluate(
-    async ([name, text, refuse, busy]) => {
-      const { fake } = window as unknown as { fake: Fake };
-      Object.assign(fake, { calls: [], refuse });
-      await fake.hear[name]!({ payload: { id: 7, text, busy } });
-      return fake.calls;
-    },
-    [name, text, refuse, busy] as const,
-  );
-  // It says at once that it heard the shortcut
-  expect(calls.shift()).toEqual(['heard', { id: 7 }]);
-  return calls.filter(([, args]) => args?.note?.kind !== 'busy');
-}
-
-const notice = (kind: string, title: string, detail: unknown): [string, unknown] => ['notice', { note: expect.objectContaining({ kind, title, detail }) }];
 
 test('masks a paste and restores the answer with the same mapping', async ({ page }) => {
   // Right after opening: it waits for the model rather than miss the name
@@ -165,7 +109,6 @@ test('keeps the text of the other tab apart from the last paste', async ({ page 
   await press(page, 'mask', '강하늘 님께 알려 주세요.');
   await page.click('#tab-manual');
   await page.fill('#source', '윤서진 님 번호는 010-2222-3333입니다.');
-  await page.click('#show-masked');
   await expect(page.locator('#preview')).toHaveText('[이름2] 님 번호는 [전화1]입니다.');
   await page.click('#copy-masked');
   // Through the program, so it stays out of the clipboard history
@@ -183,7 +126,6 @@ test('a copy that fails is not made in another way', async ({ page }) => {
   });
   await page.click('#tab-manual');
   await page.fill('#source', '윤서진 님 번호는 010-2222-3333입니다.');
-  await page.click('#show-masked');
   await page.click('#copy-masked');
   await expect(page.locator('#announce')).toContainText('복사');
   await expect(page.locator('#copy-masked')).not.toHaveText('복사됨');
@@ -243,7 +185,7 @@ test('turns the shortcuts off here or in the tray', async ({ page }) => {
 test('changes a shortcut, and keeps the old one when the new one cannot be used', async ({ page }) => {
   const last = async () => (await asked(page)).at(-1)![1];
   await page.evaluate(() => (window as unknown as { fake: Fake }).fake.taken.push('Ctrl+Shift+K'));
-  await page.click('#open-settings');
+  await openSettings(page, '단축키');
   await page.click('#key-mask');
   // Off meanwhile, so the old one can be pressed without pasting
   expect(await last()).toMatchObject({ on: false });
@@ -265,7 +207,7 @@ test('changes a shortcut, and keeps the old one when the new one cannot be used'
   await expect(page.locator('#recent-start')).toContainText('CtrlShiftM');
 
   // Escape gives up without closing the settings
-  await page.click('#open-settings');
+  await openSettings(page, '단축키');
   await page.click('#key-mask');
   await page.keyboard.press('Escape');
   await expect(page.locator('#key-mask')).toHaveText('CtrlShiftM');
@@ -273,7 +215,7 @@ test('changes a shortcut, and keeps the old one when the new one cannot be used'
 });
 
 test('only says what went wrong once the notices are off', async ({ page }) => {
-  await page.click('#open-settings');
+  await openSettings(page, '단축키');
   await page.uncheck('#notices');
   await page.keyboard.press('Escape');
   expect((await press(page, 'mask', '010-2222-3333')).map(([command]) => command)).toEqual(['paste']);
@@ -317,9 +259,11 @@ test('says once that a closed window goes on in the tray', async ({ page }) => {
 
 test('starts with Windows once asked to, and opens the menu of the installer', async ({ page }) => {
   await page.click('#open-settings');
-  await expect(page.locator('#program-version')).toHaveText('Hahoe 0.7.0');
+  await expect(page.locator('#settings-parts > nav')).toContainText('Hahoe 0.7.0');
   await asked(page);
+  await turnTo(page, '창');
   await page.check('#start-with-windows');
+  await turnTo(page, '업데이트');
   await page.click('#open-installer');
   expect(await asked(page)).toEqual([
     ['starts_with_windows', { on: true }],
@@ -372,7 +316,7 @@ test('a word taken back is masked even when its kind is off, and a copy that fai
   await text.locator('mark').click();
   await add.click();
   await expect(text).toHaveText('010-2222-3333 연락');
-  await page.locator('#open-settings').click();
+  await openSettings(page, '가릴 종류');
   await page.getByLabel('전화', { exact: true }).uncheck();
   await page.keyboard.press('Escape');
   await text.evaluate((el) => getSelection()!.setBaseAndExtent(el.firstChild!, 0, el.firstChild!, 13));
@@ -381,7 +325,7 @@ test('a word taken back is masked even when its kind is off, and a copy that fai
 });
 
 test('leaves the whole of a value that is masked in part', async ({ page }) => {
-  await page.locator('#open-settings').click();
+  await openSettings(page, '바꾸는 방식');
   await page.getByLabel('주소는 시·군·구까지 남기기').check();
   await page.keyboard.press('Escape');
   await press(page, 'mask', '받는 곳: 서울특별시 마포구 월드컵로 12');
@@ -392,8 +336,8 @@ test('leaves the whole of a value that is masked in part', async ({ page }) => {
 });
 
 test('keeps writing made-up values after the program starts again, and restores them', async ({ page }) => {
-  await page.locator('#open-settings').click();
-  await page.getByRole('group', { name: '가명으로 바꾸기' }).getByRole('checkbox').check();
+  await openSettings(page, '바꾸는 방식');
+  await page.getByRole('switch', { name: '가명으로 바꾸기' }).check();
   await page.reload();
   await expect.poll(async () => (await calls(page)).map(([c]) => c)).toContain('set_shortcuts');
   const [paste] = await press(page, 'mask', '연락처 010-2222-3333');
@@ -433,46 +377,41 @@ test('ends at once with an empty mapping, and asks while it holds values', async
 test('says each time that nothing was masked, and once that a plain paste is the original', async ({ page }) => {
   expect((await press(page, 'mask', '010-2222-3333'))[1]).toEqual(notice('mask', '1곳을 가려 붙여넣었습니다', '전화 1. Ctrl+V로는 원문이 붙습니다.'));
   expect((await press(page, 'mask', '010-2222-3333'))[1]).toEqual(notice('mask', '1곳을 가려 붙여넣었습니다', '전화 1'));
-  await page.locator('#open-settings').click();
+  await openSettings(page, '단축키');
   await page.getByLabel('단축키를 쓸 때 알림 보기').uncheck();
   expect(await press(page, 'mask', '010-2222-3333')).toHaveLength(1);
   expect((await press(page, 'mask', '내일 만나요'))[1]).toEqual(notice('info', '가릴 것을 찾지 못해 그대로 붙여넣었습니다', '보내기 전에 한 번 확인해 주세요.'));
 });
 
 test('keeps what to mask for the next time, and the words only when asked', async ({ page }) => {
-  await page.locator('#open-settings').click();
+  await openSettings(page, '가릴 종류');
   await page.getByLabel('전화', { exact: true }).uncheck({ timeout: 5000 });
+  await turnTo(page, '찾기');
   await page.locator('#dictionary').fill('새벽프로젝트');
+  await turnTo(page, '창');
   await page.getByLabel('창을 항상 위에 두기').check();
   await page.reload();
   await expect.poll(async () => (await calls(page)).some(([c, args]) => c === 'on top' && args?.on)).toBe(true);
   expect((await press(page, 'mask', '새벽프로젝트 010-2222-3333'))[0]).toEqual(['paste', { id: 7, text: '새벽프로젝트 010-2222-3333' }]);
-  await page.locator('#open-settings').click();
+  await openSettings(page, '찾기');
   await page.locator('#dictionary').fill('새벽프로젝트');
   await page.getByLabel('항상 가릴 말을 이 PC에 저장').check();
   await page.reload();
   await expect.poll(async () => (await calls(page)).map(([c]) => c)).toContain('set_shortcuts');
   expect((await press(page, 'mask', '새벽프로젝트 010-2222-3333'))[0]).toEqual(['paste', { id: 7, text: '[비공개1] 010-2222-3333' }]);
-  await page.locator('#open-settings').click();
+  await openSettings(page, '찾기');
   await page.getByLabel('항상 가릴 말을 이 PC에 저장').uncheck();
   expect(await page.evaluate(() => localStorage.getItem('hahoe-options'))).not.toContain('새벽프로젝트');
 });
 
-test('fits the start screen in the smallest window, with the rest a press away', async ({ page }) => {
-  const notes = page.locator('#good-to-know');
+test('fits the start screen in the smallest window', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 520 });
-  await expect(notes).not.toHaveAttribute('open');
   await page.click('#practice');
+  await expect(page.locator('#practice-note')).toContainText('Ctrl');
   expect(await page.locator('#recent-start').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
-  // Never folded away: what would send the plain text
-  await expect(page.getByText('원문이 그대로 붙습니다')).toBeInViewport({ ratio: 1 });
-  await expect(notes.locator('summary')).toBeInViewport({ ratio: 1 });
-  await notes.locator('summary').click();
-  await expect(notes).toHaveAttribute('open');
-  await page.setViewportSize({ width: 420, height: 700 });
-  await expect(notes).toHaveAttribute('open');
-  await page.setViewportSize({ width: 360, height: 520 });
-  await expect(notes).not.toHaveAttribute('open');
+  for (const text of ['원문이 그대로 붙습니다', '가린 값이 여기에 모입니다']) await expect(page.locator('main').getByText(text)).toBeInViewport({ ratio: 1 });
+  // Both shortcuts, and the way to take a mapping back
+  for (const id of ['#program-keys', '#import-mapping']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
 });
 
 test('the buttons of the window never cover the settings, whatever the switch says', async ({ page }) => {
@@ -483,7 +422,7 @@ test('the buttons of the window never cover the settings, whatever the switch sa
     await expect(page.locator('#switch-state')).toHaveText(['켜짐', '하나만 켜짐', '안 켜짐'][taken.length]!);
     for (const width of [360, 415, 416, 420, 480, 481, 860, 861]) {
       await page.setViewportSize({ width, height: 520 });
-      const [settings, bar, name, state] = await Promise.all(['#open-settings', '#window-smallest', '.wordmark', '#switch-label'].map(async (id) => (await page.locator(id).boundingBox())!));
+      const [settings, bar, name, state] = await Promise.all(['#open-settings', '#window-smallest', '.top .wordmark', '#switch-label'].map(async (id) => (await page.locator(id).boundingBox())!));
       expect(settings!.x + settings!.width, `${width}, ${taken.length} taken`).toBeLessThanOrEqual(bar!.x);
       expect(name!.x + name!.width).toBeLessThanOrEqual(state!.x);
     }
@@ -545,7 +484,7 @@ test('hands out a made-up text for a first try', async ({ page }) => {
   await page.getByRole('button', { name: '연습용 글 복사' }).click();
   await expect(page.locator('#practice-note')).toContainText('Ctrl + Alt + V');
   const text = (await calls(page)).at(-1)![1]!.text!;
-  expect((await press(page, 'mask', text))[0]![1]!.text).toMatch(/^\[이름1\] 고객님\(\[전화1\]\).*\[주소1\].*\[이메일1\]/);
+  expect((await press(page, 'mask', text))[0]![1]!.text).toMatch(/안녕하세요, \[이름1\]입니다\..*\[주소1\]입니다\..*\[전화1\]이나 \[이메일1\]으로/s);
 });
 
 test('goes on counting after a restart, so an old answer never gets the value of someone else', async ({ page }) => {
@@ -566,9 +505,9 @@ test('text copied by hand also stays out of the clipboard history', async ({ pag
   await press(page, 'mask', '강하늘 님께 알려 주세요.');
   await page.click('#tab-manual');
   await page.fill('#answer', '[이름1]이 확인했습니다.');
-  await page.click('#show-restored');
   await expect(page.locator('#restored')).toContainText('강하늘');
   await asked(page);
+  await page.locator('#restored').click({ position: { x: 40, y: 8 } });
   await page.locator('#restored').selectText();
   await page.keyboard.press('Control+C');
   expect(await asked(page)).toEqual([['copy', { text: expect.stringContaining('강하늘') }]]);
@@ -620,7 +559,88 @@ test('pastes nothing while the model cannot be loaded, unless the user turned it
   // The next press tries again
   await page.unroute('**/*.onnx');
   expect((await press(page, 'mask', '강하늘(010-2222-3333)'))[0]).toEqual(['paste', { id: 7, text: '[이름1]([전화1])' }]);
-  await page.click('#open-settings');
+  await openSettings(page, '찾기');
   await page.uncheck('#use-model');
   expect((await press(page, 'mask', '최민호(010-4444-5555)'))[1]).toEqual(notice('warn', '1곳을 가려 붙여넣었습니다', expect.stringContaining('탐지 모델 없이')));
+});
+
+test.describe('the first start', () => {
+  const guide = (page: Page) => page.locator('#guide');
+  test.beforeEach(async ({ page }) => {
+    // Each opens a page of its own, on which nothing is stored yet
+    await page.close();
+  });
+  const first = async (context: BrowserContext, stored: Record<string, string> = {}) => {
+    const page = await context.newPage();
+    // A step that is still coming in counts as wider
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript((stored) => {
+      if (sessionStorage.getItem('began')) return;
+      sessionStorage.setItem('began', 'yes');
+      localStorage.clear();
+      for (const [key, value] of Object.entries(stored)) localStorage.setItem(key, value);
+    }, stored);
+    await openProgram(page, { firstStart: true });
+    return page;
+  };
+
+  test('goes through three steps once, at every size of the window', async ({ context }) => {
+    const page = await first(context);
+    for (const [width, height] of [[360, 520], [404, 661], [1100, 760]] as const) {
+      await page.setViewportSize({ width, height });
+      for (const step of [1, 2, 3]) {
+        await page.getByRole('button', { name: `${step}단계` }).click();
+        await expect(page.locator(`#guide [data-step="${step}"]`)).toBeVisible();
+        expect(await page.locator('.guide-steps').evaluate((el) => el.scrollWidth - el.clientWidth), `${width}, step ${step}`).toBeLessThanOrEqual(0);
+        await expect(page.locator('#guide-next')).toBeInViewport({ ratio: 1 });
+      }
+    }
+    await page.getByRole('button', { name: '1단계' }).click();
+    await page.click('#guide-next');
+    await expect(guide(page).getByText('가려서 붙여넣기')).toBeVisible();
+    await expect(guide(page)).toContainText('CtrlAltV');
+    await page.click('#guide-next');
+    await expect(page.locator('#guide-skip')).toBeHidden();
+    await page.click('#guide-next');
+    await expect(guide(page)).toBeHidden();
+    await expect(page.locator('#recent-start')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('#recent-start')).toBeVisible();
+    await expect(guide(page)).toBeHidden();
+  });
+
+  test('shows what the practice text turns into, and steps aside for it', async ({ context }) => {
+    const page = await first(context);
+    await page.getByRole('button', { name: '3단계' }).click();
+    const [before, after] = await Promise.all(['#guide-before', '#guide-after'].map((id) => page.locator(id).textContent()));
+    await page.click('#guide-practice');
+    await expect(page.locator('#guide-practice-note')).toContainText('Ctrl');
+    const text = (await calls(page)).at(-1)![1]!.text!;
+    expect(text).toContain(before!);
+    expect((await press(page, 'mask', text))[0]![1]!.text).toContain(after!);
+    await expect(guide(page)).toBeHidden();
+    await expect(page.locator('#recent-last')).toBeVisible();
+  });
+
+  test('keeps the look chosen in it, and can be left at once', async ({ context }) => {
+    const page = await first(context);
+    await expect(page.locator('#guide-choices select')).toHaveCount(2);
+    await page.selectOption('#guide-look', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.click('#guide-skip');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(guide(page)).toBeHidden();
+  });
+
+  test('comes again when the program ended in it, and never for who has used an earlier version', async ({ context }) => {
+    const page = await first(context);
+    await expect(guide(page)).toBeVisible();
+    await page.reload();
+    await expect(guide(page)).toBeVisible();
+    await page.close();
+    const earlier = await first(context, { 'hahoe-options': '{}' });
+    await expect(earlier.locator('#recent-start')).toBeVisible();
+    await expect(guide(earlier)).toBeHidden();
+  });
 });

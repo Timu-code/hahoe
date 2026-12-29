@@ -1,0 +1,601 @@
+===
+will a 9V battery hurt me if i lick it
+===
+is may the fifth month in every calendar or only ours
+===
+whats the isbn check digit for 978-0-306-40615-?
+===
+I've been reading about how lighthouses used to tell each other apart and I don't quite get it. The leaflet from the visitor centre says each light had its own "character", like Fl(3) 15s, and that keepers had to keep the clockwork wound all night. So if I'm a ship's master in fog and I count three flashes every fifteen seconds, what do I do with that? Did everyone carry a book listing them all? And what happened when two neighbouring ones were changed, was there a notice? Explain it like I'm sharp but have never been on anything bigger than a pedalo.
+===
+"I might" or "I may" in a formal letter
+===
+how long do you roast a 1.8 kg chicken, fan oven
+===
+pls rewrite this so it doesnt sound like a robot wrote it, its the text on the back of our hot sauce bottle:
+
+"Our product is manufactured using carefully selected scotch bonnet peppers which are combined with mango and lime to deliver a flavour experience that is both intense and refreshing. Shake well before use. Refrigerate after opening and consume within 6 weeks. Heat rating 8/10. Batch no. and best before date on cap. Made in small batches."
+
+keep the safety bits exactly, the rest can be fun, max 50 words, we print 2,000 labels on friday so no pressure lol
+===
+did ⟦?|Newton⟧ really get hit by an apple or is that made up
+===
+basil leaves going black at the edges, too cold or too wet
+===
+RTX 3060 12GB or RX 6700 XT for 1440p on a budget
+===
+I'm the only person in our office who knows the alarm panel, the franking machine and where the spare toner lives, and I'm about to take three weeks off. Help me write a handover document that somebody will actually read. It should have a part for "things that will go wrong" and a part for "things that look wrong but are fine", because the second list is longer than you'd think: the radiator in the back room knocks, the fridge beeps if the door's open for twelve seconds, and the printer says Tray 3 missing although there has never been a Tray 3.
+===
+can you hum me through the chords of a slow song in D, something with a harmony part for two
+===
+port 5432 already in use, how do i see whats holding it
+===
+Question about tides and a sandcastle competition. We're running one for ages 5 to 12 on the second Saturday of the school holidays. High water that day is 13:50, range is apparently quite big, and the beach is very flat so the sea comes in fast. The committee suggested judging at 2pm, which seems to me like judging a pile of wet rubble. Work out a sensible schedule for me: setup, building, judging, prizes, with a safety margin, and a sentence explaining to parents why it's so early.
+===
+what's a good rhyme for "orange" that isn't cheating
+===
+Is the 43 bus route the same as the X43 or are they different things
+===
+My daughter's history project is on the postal system and she has decided, firmly, that the first stamp was invented because people were cheating the post by drawing little codes on the outside of letters, so the receiver could read the code and then refuse to pay. Is this true, partly true or a nice story? She is ten and will not accept "historians disagree" without details. She also wants to know why some countries don't print their name on stamps. Please answer both in a way she can copy into her own words, not yours.
+===
+does the ⟦ORGANIZATION|John Lewis⟧ price match still exist
+===
+turn 17:45 IST into ⟦PLACE|Toronto⟧ time
+===
+my amber warning light came on and then went off again, ignore?
+===
+Can you turn these rough figures into a short paragraph for the trustees. Visitors 2024: 18,402. Visitors 2025: 17,910. School groups up from 41 to 63. Café takings up 9% even though footfall fell. Gift shop down 14%, mostly because the roof leak shut it for five weeks. Donations box: £3,211.40 plus a button, a Canadian dollar and a note reading "lovely teapots". I want it honest, not gloomy, and I'd quite like to keep the note about the teapots if it can be done with dignity.
+===
+Write a haiku about a robin that will not leave.
+===
+HTTP 418 vs 429, explain like i'm tired
+===
+I keep getting this from our build and I've stared at it for an hour:
+
+error[E0502]: cannot borrow `self.items` as mutable because it is also borrowed as immutable
+  --> src/inventory.rs:142:9
+    |
+138 |         let first = &self.items[0];
+    |                      ---------- immutable borrow occurs here
+142 |         self.items.push(first.clone());
+
+I thought clone() would fix it. Why is it still holding the first borrow, and what's the idiomatic way out? I'd rather understand it than sprinkle more clones about until it shuts up.
+===
+SKU 88-2041-BL shows 0 in stock but there are six on the shelf
+===
+jenkins job #4471 stuck in the queue since lunch, how to kill it
+===
+art supplies list for a 7yr old, under $30
+===
+We're writing the instructions for a tabletop game we made at a youth club. Each player is a harbour. You roll two dice to see which boats arrive, you can only unload if you have a free crane, and storm cards can send everyone home. The problem is that the oldest kids found a way to win by building eleven cranes and doing nothing else. Suggest three rule changes that stop this without adding bookkeeping, and tell me which one you'd test first and how we'd know if it worked. Games last about 25 minutes at the moment.
+
+Some background, in case it matters. We made it over about ten Friday evenings out of cereal boxes, bottle tops and a map somebody drew of a coastline that does not exist. The storm cards were the youngest group's idea and they are fiercely protective of them, so anything that removes storms is politically impossible. There are twelve crane pieces in the box, which is how one team could take eleven. We also have a rule that nobody likes, where you pay a coin to move a boat, and it gets forgotten roughly every other turn. If one of your changes could quietly replace that rule with something people remember, I would be grateful beyond words.
+===
+I keep confusing Austria and Australia on quizzes. A trick please
+===
+what size is a UK 10 in EU
+===
+Is there a tidy explanation for why you can't divide by zero that would satisfy a bright twelve year old who has already rejected "because the calculator says so" and "because it's infinity"? They pointed out that if ten sweets shared among no people is undefined, the sweets still exist, so where do they go. I'm a plumber, not a maths teacher, and I'm losing this argument at my own kitchen table on a nightly basis.
+===
+kafka consumer lag 1.2M on partition 7, is that bad
+===
+reset password link never arrives, what are the usual reasons
+===
+Advert for our parish newsletter, please tidy it up. WANTED: volunteer drivers for the hospital run, one morning a fortnight. Own car, clean licence, patience with car parks. Mileage paid at 45p. You will be given a thermos and a list of which lifts are broken. Ring the office on ⟦?|0300 555 0170⟧ between 9 and 12, or email ⟦?|office@brookvale-transport.org⟧. We especially need cover for Mondays, when apparently everyone in the valley has a clinic.
+===
+how do i cite a tweet in APA 7
+===
+Sue or settle: in general, when is small claims worth it?
+===
+pls explain the offside rule to my dad, simply
+===
+Astronomy club question. A new member asked why we can see the Moon in the daytime if it's "the night thing", and three of us gave three answers and two of them contradicted each other. I'd like one correct, friendly explanation with something she can demonstrate with a ball and a torch in the village hall, and a note about which phases are visible in the morning and which in the afternoon, because I can never keep that straight either and I've been a member since the hall had a different roof.
+===
+Hi team, quick one: is the fire drill still on Thursday?
+===
+can dogs eat blueberries
+===
+my code review bot says this function has "cognitive complexity 27" and wont let me merge. it's a parser for our config file, it reads lines, skips comments starting with # or ;, splits key=value, handles sections in square brackets, and has special cases for quoted values and for a value continuing onto the next line with a backslash. can you show me how you'd break it up so a human could follow it, python 3.11, no external libraries. also is 27 actually bad or is the bot just being precious
+===
+The ⟦ORGANIZATION|Mercedes⟧ dealer quoted 4 hours labour for a cabin filter. Normal?
+===
+⟦?|John Doe⟧, DOB DD/MM/YYYY, is that how a blank form example should look?
+===
+We're moving a small museum's catalogue out of a spreadsheet with 6,000 rows. The accession numbers look like 1987.14.3, meaning year, group and item, but some are 87.14.3, some have letters for parts of a set (1987.14.3a), and a few say "old number?" which is not a number at all. What rules would you write down before anyone touches the data, what would you fix automatically, and what would you leave for a human? Assume the human is me and I have two afternoons.
+
+Other things I've noticed while scrolling: the "date made" column holds 1890, c.1890, 1890s, "Victorian", "before the war" (which war) and one cell that just says "old". Locations are written as Store 2 Shelf B, S2/B, store two bee, and in a few hundred rows not at all. Dimensions are a mix of cm and inches, usually without saying which, so a teapot is currently either 9 inches or 9 centimetres tall. There is also a column headed "X" that nobody can explain, containing ticks. I am reluctant to delete it and equally reluctant to keep it.
+===
+i need the atomic mass of ruby's main mineral
+===
+which came first, the Julian or the Gregorian calendar
+===
+ticket 40218 is mine but the system shows it under member ⟦GENERIC_ID|40281⟧, who is me apparently? i'm member ⟦GENERIC_ID|40218⟧. someone swapped them
+===
+General question about employment law, no particular case. If a shop changes the rota with two days' notice, repeatedly, is that something an employee can push back on, or does it depend entirely on what the contract says? I've seen people online claim there's a fixed legal minimum notice and others say there isn't. Tell me what usually decides it, what I should look for in a contract, and which kind of free advice service would be the sensible first stop. I'm in ⟦PLACE|Northern Ireland⟧ if the answer differs there.
+===
+⟦NAME|Mark⟧, mark this: the answer to Q7 is wrong in the key, it should be 12.5 not 125. ⟦NAME|Mark⟧ will know which paper.
+===
+is it rude to tell ⟦NAME|Rosemary⟧ her rosemary is dead
+===
+I'm cooking for twenty on Sunday and the only large pan I own is 12 litres. The plan is a vegetable chilli with dried beans, not tinned, because I already bought them. Please give me quantities, a timeline that starts the night before, and the point at which I should be worried. One guest can't eat celery and another says they can't eat onions but has been observed eating onion rings, so make it work without celery and let's treat the onions as negotiable.
+===
+my pin for the gym locker is ⟦SECRET|2290⟧ and the locker is 2209, i've been yanking on the wrong door for ten minutes. make this a funny caption
+===
+Price list, spring:
+Heather, 9cm pot, £2.80
+Ivy (variegated), 1L, £4.50
+Holly 'Golden King', 3L, £14.00
+Jasmine, 2L, £9.75
+Sage and basil trays of 6, £5.20
+Can you sort it by price and round everything to the nearest 50p?
+===
+Release notes 4.12.0 (build 20931)
+- Fixed: export to CSV dropped the last row when the sheet had 1,048 rows
+- Fixed: crash on Android 13 when rotating during upload
+- Changed: default timeout raised from 30s to 45s
+- Removed: the old /v1/reports endpoint
+Write this as a friendly in-app message, under 60 words.
+===
+The label inside the fuse box says MCB B32 cooker, B16 kitchen ring, B6 lights, and one breaker is unlabelled and always off. I'm not going to poke about, I'm renting and I'm not daft, but I want to know what the letters and numbers mean so I can describe the problem properly to the agent when the lights trip again. Also what's an RCD and why does mine have a button marked T that the agent says to press every six months? Nobody has pressed it, I suspect, since it was fitted.
+===
+Empty onboarding form, please tidy the wording:
+
+Full name:
+Date of birth:
+National Insurance number:
+Home address:
+Emergency contact (name and phone):
+Bank sort code and account number:
+Do you have a passport? Y / N
+===
+Compare these for a family of five going to ⟦PLACE|Lisbon⟧ in ⟦DATE|April⟧: apartment at €142 a night with 2 beds and a sofa, or two hotel rooms at €88 each with breakfast. Six nights.
+===
+Our brass band has been offered a slot at the harvest festival between the tractor display and the vegetable auction. We have fifteen minutes, no cover if it rains, and a sousaphone that needs a chair. Suggest a short programme that a crowd will know, order it so the hardest piece isn't first, and write two lines of patter between each one. Nothing about marrows in the patter, the auctioneer has already claimed all the marrow jokes and was quite firm about it at the meeting.
+===
+Lesson plan check, data formats: students see ⟦?|123-45-6789⟧ as the shape of a US SSN... I wrote ⟦?|123-45-6789⟧ and ⟦?|555-0100⟧ on the slide as obviously fake examples. Are these the safe ones to use, or is there a better convention?
+===
+I inherited a box of paperbacks and one has ISBN 0-14-044913-2. How do I work out the edition and whether it's worth anything? The spine is cracked and someone has underlined half of chapter two in green.
+===
+Been trying to understand compound interest on a credit card. APR says 24.9%, balance is 1,840, minimum payment is 2% or £25. If I only paid the minimum and never used it again, how long would it take and how much would I pay in total? Then show what happens at a flat £100 a month. Please show the method so I can redo it if the numbers change, and don't lecture me, I already feel bad enough and that's why I'm doing the sums.
+===
+My 2011 hatchback shows P0420 on the reader. The guy at the parts counter says catalytic converter, a forum says try the downstream O2 sensor first. Which is cheaper to rule out, and can I still drive 300 km on ⟦DATE|Saturday⟧ with it lit?
+===
+Flight BA 2490 is showing "delayed 01:55" and I have a 2h10 connection at ⟦PLACE|Gatwick⟧. Both on one booking. In general, who has to rebook me if I miss it, the airline or me?
+===
+Make a table of these planets with diameter and day length: Mercury, Venus, Mars, Jupiter. Then tell me which one has a day longer than its year.
+===
+EXTRACT FROM THE ALLOTMENT ASSOCIATION RULES, please put into plain English:
+
+"7.3 No tenant shall erect any structure exceeding 2.4 metres in height, nor keep livestock save for hens not exceeding six in number and rabbits, without the prior written consent of the Committee, such consent not to be unreasonably withheld. 7.4 Bonfires are permitted only between the first day of November and the last day of February, and never within three metres of a boundary."
+===
+when i type `python --version` it says 3.9.7 but i installed 3.12 yesterday, windows, help
+===
+So the company picnic thing. It was the Friday, then it moved, now HR says it is the ⟦DATE|14th of August⟧ at ⟦PLACE|Fernhill Park⟧ unless it rains, in which case the canteen, which is being repainted. I have to write the reminder email and make it sound like anybody is in control. Please help me. Keep it short, cheerful and do not mention paint. Also we need people to say by the ⟦DATE|7th⟧ whether they are bringing children, dogs are not allowed, and the vegetarian option is the same as last year, which people did not enjoy, so maybe don't mention that either.
+===
+We've had frost three nights running and my neighbour says to water the lemon tree more, the man at the nursery says less, and the label says "keep moist but not wet", which is no help to anyone. It's in a big pot against a south wall, the lower leaves are going yellow with green veins, and there are two tiny fruit I'm irrationally attached to. What's going on, what do I do this week, and should I bring it in or wrap it? We get down to about minus four at worst.
+===
+I'm restoring an old sewing machine that was in my loft. The plate underneath reads serial EH 372819 and there's a patent date stamped near the wheel. It turns by hand but the needle bar sticks halfway. I've put a few drops of oil on every hole I could find and it is slightly better. What should I do next, in what order, and is there anything I absolutely shouldn't use on it? I don't want to strip the gold decals, which are mostly still there. I have white spirit, sewing machine oil, a toothbrush and an alarming amount of cotton buds.
+===
+Can you explain Bayes' theorem with a medical test example that isn't the usual one? My students have seen the 99% accurate test for a rare disease so many times that they recite the answer without thinking. I'd like something from everyday life, maybe a smoke alarm or a spam filter, with numbers that come out to something surprising but easy to check by hand. Then give me two follow-up questions, one that's a trap and one that's honest.
+===
+I'm putting together an escape room in the school library for book week. The final lock takes a four digit number and the clue should come from the Dewey system. Year 6, teams of five, 20 minutes. I've got: 595 is insects, 796 is sport, 641 is food. Build me a chain of three puzzles that ends in a four digit code, with a hint for each in case a team gets stuck, and make sure nothing needs a phone or gives away the answer if the books are shelved slightly wrong, which they will be.
+===
+Weather for our sailing day looks iffy. The forecast says SW 4 to 5, occasionally 6 later, showers, visibility good, sea state moderate. We have two total beginners and a 26 foot boat. Should we go out on ⟦DATE|Sunday⟧ or move it? I know you can't decide for us, but what would you want to know before saying yes, and what would make it a definite no?
+===
+Here's a poem I wrote at seventeen and found again. Be honest but kind.
+
+"August comes in heavy boots,
+the orchard drops its plums,
+I count the stars I cannot name
+and nobody else comes."
+===
+How many tiles for a 3.4 m by 2.1 m floor if each is 30x60 cm, plus 10% spare? The box holds 8 and costs $47.
+===
+Why do ships use knots and nautical miles instead of kilometres? My uncle says it's tradition and nothing else. I have a feeling it's to do with the size of the Earth and minutes of latitude, but I want to be certain before I say so at dinner because he keeps score. Give me the explanation, the history of the knotted rope with the sand glass, and one gracious sentence I can use so that winning doesn't ruin the meal for everybody else at the table.
+===
+my sister's cat is called ⟦?|Biscuit⟧ and has eaten a lily. how urgent is this
+===
+what time is the tide tomorrow, no wait you can't know that. how do i find it
+===
+Draft needed for a company "About" page. We repair accordions and concertinas. There are four of us, the workshop is above a bakery so everything smells of bread, average turnaround is six weeks, and we've had instruments posted to us from ⟦PLACE|Argentina⟧, ⟦PLACE|Finland⟧ and the ⟦PLACE|Isle of Skye⟧. We do not do melodeons on Fridays, this is a joke between us but customers keep asking about it. Warm, not twee, about 120 words.
+===
+The Dijkstra algorithm, but for negative edges. Possible or not?
+===
+my printer is an HL-L2350DW and it says Drum End Soon. how soon is soon
+===
+do you capitalise the seasons, as in summer and autumn
+===
+Every autumn we get the same argument on our street about whose leaves are whose. Three houses, one very large sycamore, which stands on council land at the end. Is there any general rule about who has to clear fallen leaves from a private drive when the tree belongs to the council? I don't want to start a war, I want to end one. If the answer is "nobody has to", say so plainly and then suggest how I might propose a shared Saturday without sounding like I'm in charge.
+===
+is ⟦?|bill gates⟧ the reason we say "bill" for money (i know, i know)
+===
+best order to watch a trilogy of trilogies when you hate prequels
+===
+I've written the opening of a detective story and it's flat. "The rain came down on the harbour town. Inspector ⟦?|Harrow⟧ looked at the body and sighed. He had seen many bodies in his long career, but never one holding a ticket to a show that closed in 1962." I like the last bit. Rewrite the first two sentences three different ways: one dry, one eerie, one comic. Keep the ticket. Don't give him a drinking problem, every one of them has a drinking problem.
+===
+⟦ORGANIZATION|wendy's⟧ or ⟦ORGANIZATION|Five Guys⟧ for the better chips
+===
+how do you pronounce Siobhan, Niamh and Aoife? just in general
+===
+Explain what a "leap second" was for and why they decided to stop adding them, or are going to, I'm not sure which. I run a small website with a countdown timer on it and someone emailed to say it will be wrong by a second "eventually". I'd like to know if that person has a point, whether my server's NTP sync handles it for me, and how much I should care, on a scale from ignore to drop everything.
+===
+Ginger ale vs ginger beer, what's actually different
+===
+we lost 4-1. write something comforting for under-nines
+===
+is Ada still used for anything real
+===
+I teach adult evening classes in spoken English and next week is "complaining politely". I need four role cards in pairs: a hotel room facing the bins, a soup that is cold on purpose (gazpacho, but the customer doesn't know), a haircut that is shorter than agreed, and a parcel left in a wheelie bin. Each card says what the person wants, what they can offer and one phrase to use. Level is roughly B1. Avoid idioms about weather or cricket, they baffle half the room and delight the other half, and then we never get back to the complaint.
+===
+Nurse said "take with food". does a biscuit count
+===
+whats destiny in one sentence, not the game
+===
+My sourdough starter has been in the fridge untouched since the spring. There is a dark liquid on top and it smells like nail varnish remover. No pink, no orange, no fuzz. Is it dead? If not, walk me through bringing it back day by day with weights, assuming a cold kitchen, around 17 degrees, and only plain white flour because the shop was out of rye. And how will I know it's ready, apart from the float test, which has lied to me before.
+===
+any song with "amber" in the title that isn't sad
+===
+Desk 14 has no power again. Who do facilities usually want told, and how?
+===
+We are a family of four moving from a house with a garden to a second floor flat. I have to decide what goes. List the things people commonly regret getting rid of and the things they regret keeping, then give me a way to decide about the 300 or so board game pieces, cables, half tins of paint and "useful" boxes that doesn't involve my partner and me discussing each one individually. We have tried discussing each one. We got through eleven items in an evening and one of them was a box for a box.
+===
+The recycling centre on ⟦PLACE|Quarry Lane⟧ shuts at what time on a bank holiday, roughly, for council ones?
+===
+why is a jay noisier than a robin
+===
+can you fix this regex: ^\d{3}-\d{4}$ should also allow a space
+===
+--- chapter 3 draft, comments welcome ---
+The road into the village ran down past the chapel and turned at the pump, where ⟦PLACE|Cobbler's Row⟧ began. Old ⟦?|Widow Penny⟧ said the row had not had a cobbler since before the railway, but it had had three fishmongers and a man who sold nothing but string. At the bottom stood the inn, and beyond it the water, which everyone called the Mere although on the county maps it was marked as a reservoir.
+--- is "had had" too clumsy there? ---
+===
+how much is 6 ft 2 in cm
+===
+is charity shop donation tax deductible in general
+===
+I'm doing a presentation on why octopuses are clever and I want to avoid the usual "it opened a jar" opening. Give me three less worn examples that are actually well documented, say how confident we can be about each, and flag anything that's mostly internet folklore. Ten minutes, audience is my marine biology elective, the lecturer asks "how do you know that?" after every single slide and I would like to survive at least the first three of them.
+===
+say "i cannot attend" five nicer ways
+===
+grant me patience. the excel formula =VLOOKUP(A2,Stock!A:D,4,0) returns #N/A for half the rows
+===
+hunter green or forest green for a front door facing north
+===
+Please compare these two broadband quotes for me and tell me the real cost over two years.
+Plan A: £24.50 a month for 18 months, then £39. Setup £0. Router included. 67 Mbps.
+Plan B: £31 a month fixed for 24 months, £29.95 setup, 150 Mbps, £10 voucher.
+There are two of us, one works from home on video calls most days, the other streams. Do we even need 150? And what should I ask about price rises each April, because the small print mentions inflation plus something.
+===
+How do I ask for the bill in Portuguese without sounding rude?
+===
+⟦NAME|Will⟧ will bring the will. can you make that read less like a tongue twister in an email to my aunt, the solicitor wants the original on ⟦DATE|Monday 3 March⟧
+===
+Is there such a thing as a rule for how many times you can use "however" on one page? My supervisor circled nine of them on page four and wrote "no" next to the tenth. Here's the worst paragraph: "The results were significant. However, the sample was small. However, the effect was consistent. However, one site differed. This, however, may reflect the weather." Fix it without losing any of the caution, because the caution is the whole point of the paragraph.
+===
+I've got a folder called the ⟦NAME|Cooper⟧ file and it's about a cooper, an actual barrel maker we're interviewing for the museum, so inside I keep writing "⟦NAME|Cooper⟧ the cooper". Suggest a clearer way.
+===
+The sticker on my router says admin / ⟦SECRET|7hQv-3mKd⟧ and the model is AX1800. I want to change the wifi name without breaking anything.
+===
+The handbook for our swimming club says lane ropes come out at 8:45, the timetable on the wall says 9:00 and the pool's own website says the public session starts at 8:30. I'm the new volunteer secretary and I have to send one clear message to forty-odd parents tonight. Write it so that it tells them what time to arrive without claiming the other two are wrong, since I haven't yet worked out which of them is, and the person who knows is on a canal boat with no signal.
+===
+Miles to go before I sleep, and my mate ⟦NAME|Miles⟧ owes me £40. Write a two-line text that does both jokes.
+===
+our new intern's login is ⟦USER_ID|rsunday⟧ and the printer only accepts 6 characters. what are my options on a typical office MFP
+===
+⟦NAME|Summer⟧, ⟦NAME|Summer Adeyinka⟧ that is, not the season, wants the summer rota by Friday. Make me a blank one, Mon to Sun, early and late.
+===
+Physics homework, please check my working not just the answer. A 1200 kg car brakes from 27 m/s to rest in 45 m. Find the braking force. I used v² = u² + 2as and got a = -8.1, then F = ma = 9720 N. The second part asks how the stopping distance changes if speed doubles and I wrote "it doubles", which now that I type it out seems too easy to be right. Is it?
+===
+i told ⟦NAME|Hope⟧ i hope she gets well and she said that's the fortieth time she's heard it, give me a better card message
+===
+Policy wording question: does "accidental damage" normally include a phone dropped in soup?
+===
+My cat allergy is not the question, the question is about houseplants. We're getting a rescue cat from ⟦ORGANIZATION|Pawsworth Shelter⟧ and I need to know which of these have to go: monstera, peace lily, spider plant, snake plant, a small lemon tree, an aloe and something trailing whose name I never knew, with heart shaped leaves. Sort into dangerous, mildly unpleasant and fine, and tell me how to identify the trailing one from the leaves alone.
+===
+I need help with a cover letter for a job at a garden centre. I'm sixty-one, took early retirement, got bored within a month, and have grown tomatoes competitively (second place, twice, do not ask who came first). I can lift, I can use a till, I cannot do evenings. The advert mentions "customer-focused horticultural advice", which I take to mean telling people their olive tree wants less water. Keep it under half a page and don't make me sound like I'm eighteen.
+===
+FAILED tests/test_billing.py::test_rounding - AssertionError: assert Decimal('10.00') == 10.005
+1 failed, 212 passed, 3 skipped in 48.21s
+
+is the test wrong or is my function wrong
+===
+We had a lovely, chaotic village show and I have to write it up for the local paper in under 200 words. Highlights: the longest runner bean was 61 cm, the children's category "animal made from vegetables" had 34 entries, mostly hedgehogs, the marquee blew over at 2pm with nobody in it, and the cake judge asked for a second opinion for the first time in living memory. Raffle raised £412 for the roof. Make it sound like a paper that takes beans seriously.
+===
+Station announcement practice for my accent class: "The 14:08 service to ⟦PLACE|Aberdeen⟧ will depart from platform 6, calling at ⟦PLACE|Stirling⟧, ⟦PLACE|Perth⟧ and ⟦PLACE|Dundee⟧." Mark the stressed syllables.
+===
+Dockerfile line 7: COPY failed: stat app/dist: file does not exist. it exists. i can see it.
+===
+Tell me about ⟦?|Ada Lovelace⟧ in the style of a museum label, 80 words.
+===
+Trying to decide between an air fryer and a second-hand slow cooker for a student kitchen shared by five. One plug socket that works, a worktop about the width of a laptop, and a landlord who has views about smells. Budget £40. We mostly eat pasta, frozen things and the occasional ambitious curry that someone abandons halfway. Recommend one, explain the running cost per use roughly, and give me three meals that would feed five without anyone needing to stand over it.
+===
+Stock codes are changing: old format AB1234, new format AB-01234-26. Write the Excel formula to convert a column of them.
+===
+Someone left a comment on our product page saying the lamp "died after 9 days". We sell the LUMA-3 desk lamp, 2 year warranty, support is ⟦?|support@brightfen.co⟧. Draft a public reply that doesn't argue and doesn't grovel.
+===
+I don't understand daylight saving across time zones. I have a weekly call, always at 9:00 for the people in ⟦PLACE|Auckland⟧, with others in ⟦PLACE|Chicago⟧ and ⟦PLACE|Berlin⟧. Twice a year the calendar goes mad for a few weeks. Explain why the gap isn't constant, list the windows when it changes, and suggest how to word the invite so nobody turns up an hour early. Last time someone did, they were alone on the line for so long that they started reorganising their desk.
+===
+kubectl get nodes shows worker-3 NotReady since 02:14. disk pressure. what do i clean first without breaking stuff
+===
+If I invest 200 a month at 5% for 15 years, roughly what do I end up with? Just the sum and the formula, no advice about pensions please.
+===
+Chemistry: 25.0 cm³ of NaOH needed 21.4 cm³ of 0.100 mol/dm³ HCl. Find the concentration. I keep getting an answer that's upside down.
+===
+For our stall at the makers' market I need price cards and a little bit of signage. Candles: 120 g tin £8, 220 g jar £14, three tins for £21. Wax melts £4.50 a bag or 3 for £12. Refills if you bring the jar back, £10. We take cash and cards, no cheques. Please write card text that is short enough to read from a metre away, and one sign about not sniffing the lids so hard, phrased so nobody feels told off.
+===
+what phase is the moon on the 23rd of next month, or how do i work it out from today's
+===
+In our D&D game my bard ⟦?|Pip Thistlewood⟧ has to talk a toll troll out of charging by the leg, and we have a horse. Give me three arguments, one of which is terrible.
+===
+General medical curiosity, not about me: why does a doctor tap on your back and listen? I watched it on a programme and the narrator just said "percussion" and moved on. What can they actually hear, what's a dull sound versus a hollow one, and has scanning made it pointless or do they still learn it? I used to tune drums for a living, so feel free to use that comparison if it holds up, and tell me where it stops holding up.
+===
+sandy soil, full sun, lazy gardener. what survives
+===
+rob a bank in minecraft, is there a village with one
+===
+I've inherited the job of running the office sweepstake and the spreadsheet is haunted. Column D should pull each person's horse from the sheet called Draw, but when I sort column A the horses stay where they are and everyone gets a new one. There was nearly a fight. I'm using =Draw!B2 copied downwards. Explain why that happens and give me a formula that follows the name rather than the row. Assume I can follow instructions but cannot be trusted with macros.
+===
+colt, foal, filly, which is which
+===
+does a van count as a car for the toll
+===
+who won the Booker Prize the year i was born, never mind, how do i look up any year
+===
+Choosing a reading for a winter wedding where the couple have asked for "nothing soppy, nothing religious, under a minute, ideally with a dog in it". I'm the officiant's assistant and this is the hardest brief we've had all year. Suggest a few options that are out of copyright, say where each comes from, and if nothing with a dog really works, write me eight lines of my own that I can offer as a fallback, plain and unfussy, the kind of thing a nervous uncle can get through.
+===
+charger says 20V 3.25A, can i use a 65W usb-c one
+===
+dial 111 or 999 for a deep cut that's stopped bleeding? general uk advice
+===
+We keep bees, two hives, and this is the first winter. The top bar hive feels very light when I heft it from one end compared with the other. It's too cold to open it properly. What are my options for feeding now, is fondant better than syrup at this time of year and why, and how often can I peek without doing harm? The books I have disagree and one of them was clearly written by somebody who lives somewhere with no rain at all.
+===
+Recommend films like the one where the whole town is a stage set.
+===
+exit code 137 in CI, out of memory right?
+===
+Write me a polite but firm template to send to a supplier whose deliveries keep arriving short. Leave these blank for me to fill: [supplier name], [PO number], [items ordered], [items received], [date of delivery]. It should ask for a credit note or the balance within five working days, say what happens if it recurs, and not sound like it was written in a temper, even though the first draft in my head certainly was. Sign off as the purchasing team rather than a person.
+===
+lance the boil or leave it
+===
+whats 15% of 68.40
+===
+what does the little snowflake light on the dash want from me
+===
+My son is convinced that sharks are older than trees and has bet a week of washing up on it. I took the other side with total confidence and now I'm worried. Please tell me the truth, with rough dates for both, and if I've lost, give me some respectable way of pointing out that "shark" and "tree" are both doing a lot of work in that sentence. I realise this is beneath both of us but it's a lot of washing up and the roasting tin is involved.
+===
+"May I" or "Can I" — my nan corrects me every time
+===
+the chip is an ESP32-S3, the sketch won't upload, "Failed to connect"
+===
+Proofread the wording for this plaque before it goes to the engraver, there's no second chance and it's £14 a letter: "This bench is in memory of all those who walked this path, and loved it's views in every season. Please sit awhile. Erected by the Friends of ⟦PLACE|Gallows Hill⟧, ⟦DATE|June 2026⟧." Also is there a shorter way to say the first sentence that keeps the feeling, given the price per letter?
+===
+how old is the universe, to the nearest billion
+===
+my knee clicks when i go upstairs but doesn't hurt. normal at my age (⟦?|52⟧)?
+===
+can you star a message on the Signal app
+===
+In our fantasy campaign the kingdom of ⟦PLACE|Vell⟧ is ruled by a council of nine, elected by guilds, and I need the politics to be interesting without a single evil advisor. Give me three factions with reasonable aims that can't all be met, a law everyone breaks, a festival that used to mean something else, and a rumour about the sewers that is one third true. Players are two new and three very suspicious, and the suspicious ones will interrogate any innkeeper for an hour.
+===
+i owe ⟦NAME|Bill⟧ the electricity bill money, £63.20, write a sheepish text
+===
+text from my landlord ⟦NAME|Mason⟧: "the mason is coming friday for the wall". is mason doing it himself or hiring one lol
+===
+The bus company has withdrawn the only evening service to our village and I want to write to the councillor. Facts: the last bus is now 17:55, the college finishes at 18:00, at least six students are affected, and the nearest station is 7 km along a road with no pavement. I want it to be one page, calm, with a specific request and not just a complaint. What would make a councillor more likely to do something rather than send back a paragraph about budgets?
+===
+When ⟦NAME|Dawn⟧ says "see you at dawn" does ⟦NAME|Dawn⟧ mean 6ish? we're going fishing and i don't want to ask again
+===
+Our WiFi guest password is ⟦SECRET|harbour-lantern-22⟧, make me a little sign for the table with it, something nicer than "WIFI PASSWORD".
+===
+Can you explain the Monty Hall problem to me one more way? I've had the doors, I've had the hundred doors, I've had a man drawing it on a napkin in a pub. I accept that switching wins two times in three, the simulations say so, but my gut remains unpersuaded and I would like to make peace with my gut. Perhaps start from what the host knows, and show what changes if he opens a door at random and just happens to find a goat.
+===
+I sent ⟦NAME|Joy⟧ the wrong file. Instead of the budget it was my list of puns about joy. Draft a follow up.
+===
+⟦NAME|Art⟧ teaches art on ⟦DATE|Tuesdays⟧... no that's silly, he does. Write the poster line so people don't think it's a typo.
+===
+The reading for meter 21E5083017 is 04417 on ⟦DATE|1 February⟧ and it was 03980 on ⟦DATE|1 November⟧. Units used and roughly what at 27p each?
+===
+Knitting maths. Pattern is written for 22 stitches to 10 cm and I'm getting 19 with the yarn I want to use. The back panel says cast on 110, decrease 1 each end every 6th row eight times, then work to 58 cm. What do I cast on instead, how do I adjust the shaping so the armholes don't end up somewhere near my elbows, and is it worth just going down a needle size and swatching again before doing any of this?
+===
+⟦NAME|Grant⟧ applied for the grant. ⟦NAME|Grant⟧ did not get the grant. Is there any way to write the committee minute that isn't ridiculous?
+===
+Lost property: one child's blue fleece, label says ⟦NAME|Ruby O.⟧, found in ⟦PLACE|Larch⟧ Room. Make a polite notice that doesn't put the name on the door.
+===
+I'm writing up the changelog for our little open source map viewer and need it to read well. Raw commit notes: fix tile flicker on zoom; bump min node to 20; drop IE shim (finally); add dark theme toggle, thanks to a first-time contributor; labels overlapping at zoom 3 still broken, documented; renamed option `centre` to `center`, old one works until 4.0; search box no longer eats the escape key.
+
+Group into Added, Changed, Fixed, Known issues. Call out the breaking bit clearly and give one line of upgrade advice. Version is 3.7.0 and it goes out tomorrow.
+===
+Printed on the gym receipt: Member ⟦GENERIC_ID|MX-55180⟧, Terminal 03, Auth 009214. What's the auth code for, is it safe to bin this?
+===
+I'm naming the allotment newsletter. Contenders: The Weekly Dill, Lettuce Inform, The Plot Thickens. The secretary wants something "dignified". There is nothing dignified about a man in waders arguing over a water butt, which is how our last meeting ended. Pick one and defend it in three sentences, then give me a fourth option that would get past the secretary without boring the rest of us to death.
+===
+My neighbour and I are splitting the cost of a new fence, 18 metres, posts every 2.4 m, panels 1.8 m high. He has quoted me a figure for materials that seems high but I don't know what these things cost. Tell me what I need in the way of posts, panels, gravel boards, concrete and caps, so I can price it myself at the builders' merchant. Then suggest how to raise the difference with him, if there is one, in a way that leaves us still able to borrow each other's ladders.
+
+Also, is there a normal convention about which side gets the "good" face? I've heard both and would rather not learn the local custom after it's concreted in.
+===
+IndexError: list index out of range
+  File "scraper.py", line 88, in parse_prices
+    price = cells[3].text.strip()
+
+the page changed layout i think. how do i make it not blow up when a row is short
+===
+The warranty card says to register within 30 days with the serial number found "on the rating plate". Where is a rating plate on a washing machine, usually?
+===
+What's the best way to get candle wax out of a tablecloth that I did not borrow without asking.
+===
+This is a section of the appliance manual and I can't follow it at all:
+
+"In event of the drum indicating imbalance (code Ub), the appliance shall attempt redistribution not more than three occasions, after which spinning is performed at reduced velocity or omitted. The user is advised to avoid laundering single voluminous articles. Should code OE manifest, inspect drain filter situated behind the lower service flap, having first placed a shallow vessel beneath."
+
+Rewrite as a troubleshooting table with what I see, what it means and what to do. Our duvet cover is currently a very heavy wet lump.
+===
+Homework: write a limerick about an isotope. Has to mention half-life.
+===
+We're planning a road trip from ⟦PLACE|Adelaide⟧ to ⟦PLACE|Alice Springs⟧ in ⟦DATE|July⟧. How many days if we don't drive after dusk, and where do people usually stop? We have one spare tyre and a lot of optimism.
+===
+Planning a week of dinners for someone with no oven, one hob ring and a microwave, during a kitchen refit. There are two adults and a baby who eats mashed versions of what we eat. Budget is about 45 a week, we have a freezer in the garage that's mostly peas, and washing up happens in the bath, so fewer pans is a matter of dignity. Please give me seven dinners, a shopping list sorted by aisle, and note which ones make enough for lunch the next day. No lentils on consecutive nights; we've learned.
+===
+Quiz round: name the element from the symbol. W, Sn, Na, Pb, Au, Fe. Give answers upside down if you can, so I can print it.
+===
+Is there a polite way to say "stop replying all"
+===
+The allotment's water is off from ⟦DATE|1 November⟧. Which crops can sit in the ground all winter without it?
+===
+I volunteer on a heritage railway and have been asked to write the guard's script for the Christmas specials. The run is 25 minutes each way behind a small steam tank engine, with mince pies handed out at the passing loop. It needs a welcome, a safety bit about leaning out of windows that children will actually listen to, a filler story for when we're held at the signal (we are always held at the signal), and a goodbye. Nothing that depends on snow, we've had it once in eleven years, and nothing that promises the whistle, because it depends on the driver's mood.
+
+The loop, for your story, is beside a field with two donkeys and an old water tower.
+===
+Gardening club talk, 20 minutes, on slugs. Structure it so the murderous methods come last and the squeamish can leave for tea.
+===
+A sentence for my grammar test: "Neither the manager nor the staff was/were informed." Which, and why?
+===
+There's a dispute in our pub quiz team over whether the question "What is the capital of ⟦PLACE|Australia⟧?" was too easy to include, but that's not why I'm here. The real dispute is question 14, "Which is further east, ⟦PLACE|Edinburgh⟧ or ⟦PLACE|Bristol⟧?" The quizmaster accepted ⟦PLACE|Edinburgh⟧ and we lost by one point. I'm fairly sure ⟦PLACE|Bristol⟧ is further east. Please settle it with the longitudes, explain why the map in people's heads is tilted, and draft me a sporting message to the quizmaster that requests a recount of our dignity if not the points.
+===
+Car won't start, one click then nothing. Lights come on fine. Battery or starter motor, how do I tell without tools?
+===
+Mr ⟦NAME|Rich⟧ is not rich. he wants me to say so nicely on his behalf to the raffle committee. how
+===
+I want to start running and I am not a runner. I get out of breath climbing to the second floor, I have a pair of trainers bought for fashion reasons, and the only time available is before the school run, which in winter means dark. Give me a gentle eight week plan in a table, tell me what's normal discomfort and what's a sign to stop and see someone, and how not to give up in week three, which is historically when I give up on things, including a ukulele, sourdough and a course in bookkeeping.
+
+For context: the school run is at 8:10, we live at the top of a hill so every route starts downhill and ends in misery, and there's a canal path that is flat but unlit. I can manage three mornings a week, possibly four if somebody else does the packed lunches, which is under negotiation. I don't want an app that congratulates me. I don't want to sign up for a race. I would like, by spring, to be able to get to the bus stop at speed without needing to sit down afterwards and think about my life. If walking counts for the first fortnight, say that clearly, because otherwise I'll assume it's cheating and skip to the hard part and hurt something.
+===
+text: "⟦NAME|Jack⟧ has the jack." meaning the car one. make it clear
+===
+did ⟦?|Florence Nightingale⟧ invent the pie chart
+===
+my booking at the dentist says "ref 0412 room 2", that's not a date is it
+===
+Our community choir is applying for a small arts grant and the form has a box, 250 words max, headed "Describe the need your project addresses". My draft says people like singing. That's true but I suspect insufficient. Facts I can use: 46 members, ages 19 to 83; rehearsals in a church hall at £22 an hour; the nearest other choir is 14 miles away and auditions; we lost a third of members when the evening bus was cut and several now car share. The project is twelve weeks of free taster sessions.
+
+Write it plainly, no words like "vibrant" or "empower", the last panel apparently groans audibly at them.
+
+The other boxes, in case they change what should go in this one: "What will you do" (12 taster sessions, Mondays, no audition, no need to read music), "How will you know it worked" (I've put "people come back", which again I suspect is thin), and "Budget", which is hall hire, photocopying, a pianist for six of the twelve weeks at £45 a session, and tea. The funder's guidance says they favour projects that reduce isolation and reach people who don't usually take part in the arts. We do both, I think, but every time I write it down it sounds like I've copied it off their own website. Can you show me how to say it with the bus and the miles instead of the slogans?
+===
+⟦NAME|Faith⟧ lost faith in the vending machine, log it: unit 7, took £1.50, gave nothing
+===
+tell ⟦NAME|Basil⟧ the basil is in the fridge, but funny
+===
+I'm learning to sail and the instructor keeps saying "no-go zone", "tacking" and "gybing" as if these are things I was born knowing. Explain all three with a clock face, where the wind comes from 12 o'clock. Then tell me why a gybe is the one people are nervous about, what the person at the helm should shout and in what order, and give me five quick questions I can test myself with on the train. I've bought the book but its diagrams are tiny and the boats all look like they're going the same way.
+===
+door code at the allotment is ⟦SECRET|1967⟧, which is also the year on the shed. coincidence? how would i pick a better one
+===
+⟦NAME|Robin⟧'s robin cake needs a red icing that isn't pink
+===
+A request about an old family mystery, no names needed. In a box of papers there is a ration book, a train ticket stub to ⟦PLACE|Crewe⟧ and a postcard stamped ⟦DATE|4 August 1943⟧ saying only "Arrived safe, the hens are a disgrace, do not tell Mother". I'm writing it up as a short story for my writing group. Don't pretend to know who wrote it. Give me three plausible historical settings for such a card, what details of daily life would make each convincing, and which anachronisms people usually let slip when they write about that period.
+===
+my student number ⟦GENERIC_ID|20448817⟧ gets rejected on the exam portal, the course code is 20448 so maybe it's mixing them up?
+===
+is "⟦NAME|Ivy⟧'s ivy" an alliteration or assonance
+===
+Please reword for the noticeboard: "Whoever keeps taking the oat milk labelled ⟦NAME|Pearl⟧, ⟦NAME|Pearl⟧ knows." Friendly, but only just.
+===
+We run a tiny escape-from-the-city campsite, eight pitches, compost loos, no generators. The booking page gets the same questions every week: can I have a fire, can I bring my dog, is there phone signal, what time can I arrive, is there hot water, can I charge my e-bike. Answers: fire pits yes, ground fires no; dogs on leads, max two; signal at the top gate only; arrive 2 to 8pm; solar showers, warm if sunny; no charging. Turn that into a friendly FAQ and add one line about the cockerel, who starts at 4:30 and cannot be reasoned with.
+===
+I changed my handle to ⟦USER_ID|@quietkettle⟧ and now my old links are dead. Is that normal on most sites?
+===
+⟦NAME|Chase⟧ asked me to chase the courier, parcel JD0002 1599 4471 0038, last scan ⟦PLACE|Coventry⟧ hub. What do I say on the phone?
+===
+Trying to understand why my home network is slow only in the evenings. Setup: provider's router by the front door, a mesh node upstairs, TV wired, two laptops and three phones on wifi, a smart doorbell, and a games console that downloads updates whenever it likes. Speed test says 68 down at 10am and 11 down at 8pm. Give me an ordered list of things to test, cheapest and most likely first, and what each result would tell me. I can follow instructions and I own one ethernet cable of unknown vintage.
+
+If it turns out to be the provider's fault, what evidence should I collect before ringing them?
+
+Other details that might or might not matter: the router is about eight years old and has a sticker that's faded to nothing, the mesh node was bought second-hand, and there is a thick chimney breast between the front door and the back bedroom where one of the laptops lives. The doorbell drops off about once a day. When the console is updating you can tell because everyone else starts shouting. Last week I turned everything off at the wall for ten minutes and it was lovely for one evening and then went back to normal, which I assume tells us something but I don't know what. Please don't suggest buying anything until step four at the earliest.
+===
+birthday message for someone turning ⟦?|40⟧ who hates birthdays
+===
+My NHS number is ⟦NATIONAL_ID|943 476 5919⟧ and the form wants it without spaces but then says "too long". It's ten digits, right?
+===
+⟦NAME|April⟧ can't do April. New dates for the fun run: ⟦DATE|3 May⟧ or ⟦DATE|10 May⟧? Make a quick poll message.
+===
+Draft a short speech for the opening of a repaired footbridge. The mayor has cancelled and I, who chair a residents' group of seven people and a dog, have been promoted. It took three years, two surveys and one petition with 1,140 signatures, some of which were the same enthusiastic person. The bridge connects the allotments to the school. I'd like two minutes, one joke, proper thanks to the volunteers without listing them, and no ribbon puns. There is a ribbon. It's actually a length of bunting and it will probably not cut cleanly.
+===
+is it ok that my blood type is ⟦ATTRIBUTE|O negative⟧ and i've never donated, what's the process
+===
+Cheque from ⟦NAME|Harmony⟧ for the choir harmony books, £84. Write a one line thank you receipt.
+===
+For a school assembly on kindness I want to retell an old fable without it turning into a sermon. The one with the sun and the north wind competing to get a traveller's coat off. Audience is ages 5 to 11, about six minutes, with two chances for them to join in with a sound or action. Then give me one honest discussion question for the older ones about whether gentle persuasion always works, because the Year 6s will spot a too-neat moral from across the hall and they are not forgiving.
+===
+How do I get my ex off the shared streaming account, in general. The login is mine, ⟦EMAIL|ferncooke88@mailpond.net⟧, but the card being charged was theirs and I don't want that either.
+===
+Please can you check the grammar, I'm sending it to the school office:
+
+My son ⟦NAME|Hunter⟧ will be absent on ⟦DATE|Friday 14 February⟧ for an orthodontist appointment. He is not, as the register once had it, on a hunting trip.
+===
+I've been asked to value a small stamp and coin collection for a probate form. I'm not a collector. There are two albums, a tin of pre-decimal coins, some crowns and a few notes that look foreign. General guidance please: what's the difference between catalogue value and what a dealer would pay, what kinds of thing are usually worth a specialist looking at, what I should not do (I was about to polish the coins), and how people normally document such a thing for the form. I'd rather be thorough than clever.
+===
+The label on the returned drill says serial 4471-BX-2209 and the box says 4471-BX-2290. Customer is ⟦NAME|Aurelio Bastienne⟧. Draft a neutral note saying the numbers don't match, without accusing anyone.
+===
+Sanity check on splitting the cottage bill. Total £642 for the week. ⟦NAME|Sky⟧ stayed 7 nights, ⟦NAME|Jade⟧ stayed 4, I stayed 5. Per person per night, what does each of us owe?
+===
+Note from the pharmacy counter: "collect for Mrs ⟦NAME|Holly⟧" — sorry, ⟦NAME|Holly⟧ is the surname, and the holly wreath order is under the same name at the florist, which is why I'm confused. Is it normal for a chemist to ask for date of birth when you collect for someone else?
+===
+Code question. We have a nightly job that reads a CSV of stock movements and posts each line to an API. If it dies halfway, rerunning it posts the first half twice. Columns are warehouse, sku, qty, moved_at, reason. The API accepts an optional Idempotency-Key header. What should I build the key from, what happens if two identical movements genuinely occur in the same second, and how would you checkpoint progress without adding a database? Python, runs from cron at 02:00 on a small VM.
+===
+I'm ⟦NAME|Siew Ling⟧, I volunteer at the ⟦PLACE|Ashgrove⟧ library and need a sign: the photocopier takes coins only, 10p a side, no cards.
+===
+Writing a reference for ⟦NAME|Temperance Oyelowo⟧, who is the least temperate and most useful person who has ever run our tea tent. Make it sound like a compliment, because it is one.
+===
+Settle a thing about etiquette. At a buffet, is it acceptable to take the last vol-au-vent if you first announce, loudly, that you are doing so? My club is divided. One faction holds that announcement equals consent, another that it's a form of intimidation, and a third has pointed out that nobody under sixty knows what a vol-au-vent is. Give me a mock legal judgment, with a dissenting opinion, a ruling on costs, and a footnote on the history of the pastry that is actually accurate.
+===
+The fire alarm panel says ZONE 4 FAULT. The engineer's sticker reads "call ⟦PHONE|07700 900318⟧ and ask for ⟦NAME|Dean⟧". Before I ring ⟦NAME|Dean⟧, is there anything a warden should check?
+===
+My great-grandmother's papers give her birth as ⟦BIRTHDATE|17 March 1904⟧ in one place and 1906 in another. How common was it to fudge a year, and where would I check?
+===
+Winter is here and our old stone house has black mould in the north bedroom behind the wardrobe. We've wiped it twice and it comes back. Explain what's causing it in terms of temperature and moisture, how to tell condensation from a leak or rising damp, and what we can do ourselves this week that costs under £50 before we pay anybody. Also tell me what not to do, because my father-in-law's advice is to paint over it. We dry washing indoors, I admit, and we rarely open that window because it sticks and then it doesn't shut again without a fight.
+===
+⟦NAME|Lungelo⟧ says our Wi-Fi is slow because of the microwave. Is that a real thing or is ⟦NAME|Lungelo⟧ winding me up? Router is in the kitchen.
+===
+Ping ⟦?|192.168.1.1⟧ works, ping ⟦IP_ADDRESS|10.20.4.37⟧ times out, that's my work desktop from the VPN. Where do I start?
+===
+Hi! It's a silly one. My car reg is ⟦VEHICLE_NUMBER|MK19 RSE⟧ and the kids call it Rose. Write a short song about Rose who rose at dawn and would not start.
+===
+I have a list of 40 words for a spelling bee and need example sentences that make the meaning obvious without giving away the spelling, since the pronouncer reads them aloud. Start with these: necessary, rhythm, accommodate, separate, occurrence, conscience, fluorescent, millennium, embarrass, liaison. Keep them suitable for twelve year olds, no sentence over fifteen words, and nothing that uses another word from the list, which I did by accident last year and it caused a formal objection from a parent.
+===
+Gift tags for a book swap. One is for ⟦NAME|Olive⟧, who hates olives. One is for ⟦NAME|Sage⟧, who is not wise. One line each.
+===
+The visitor book at the chapel has an entry from ⟦NAME|Corwin Ashdale⟧, ⟦PLACE|Vermont⟧, saying their great-uncle carved the lectern. We had always been told it was bought from a catalogue. I want to write back a friendly letter asking what they know, without promising anything, and I want to mention that the lectern has a small mouse carved on the base which they may or may not be aware of.
+===
+Looking at getting a second-hand piano into a first floor flat. The stairs turn 180 degrees on a half landing that is 92 cm deep, the ceiling there is low, and the instrument is an upright about 125 cm tall, 150 wide and 60 deep. Will it go? Show me the geometry as simply as you can, say what professional movers would do that I wouldn't think of, and roughly what questions they'll ask when I ring for a quote. I'm not attempting it with friends, I've read how that goes.
+===
+Reorder sheet. ⟦NAME|Cassandra⟧ does the ordering on Mondays and has asked for it as a list by supplier:
+oat milk x24, ⟦ORGANIZATION|Northfold Dairy⟧
+paper cups 8oz x500, ⟦ORGANIZATION|Sable Packaging⟧
+decaf beans 3kg, ⟦ORGANIZATION|Sable Packaging⟧
+semi-skimmed x12, ⟦ORGANIZATION|Northfold Dairy⟧
+===
+SMS from the delivery firm: "Your driver ⟦NAME|Jay⟧ is 4 stops away." Then nothing for three hours. Draft a complaint that is cross but not about ⟦NAME|Jay⟧, who is probably having a worse day than me.
+===
+My colleague's extension is ⟦PHONE|ext. 4471⟧ and the room is 4417. I booked the wrong one for the third time. Make me a memory trick.
+===
+I'm compiling a glossary for new staff at a garden centre and want one-line definitions a teenager would understand: perennial, annual, biennial, hardy, half-hardy, bare root, plug plant, ericaceous, mulch, deadheading, pricking out, hardening off, grafted. Add the one question customers usually mean when they use each word wrongly, if there is one. For instance, people ask for a perennial when they really mean something that flowers all year, and we have to break it to them gently by the till.
+===
+The pottery studio card machine keeps asking for a supervisor code and ⟦NAME|Bev⟧ told me it's ⟦SECRET|8812#⟧ but it says invalid. Common causes?
+===
+I need the minutes to read properly: it was resolved that the Treasurer, Mr ⟦NAME|Baker⟧, be reimbursed £14.60 for baking supplies. Yes, really. No jokes in the minutes.
+===
+Help me argue the other side. I believe supermarket self-checkouts are a menace and I have been asked to argue in favour of them at our speaking club, three minutes, no notes. Give me the three strongest honest points, an anecdote shape I can fill in from my own life, a way to deal with "unexpected item in the bagging area" before my opponent raises it, and a closing line. I want to be persuasive enough to annoy myself, which is the club's official measure of success.
+===
+Hallo, my English is not so good. I send to my neighbour this: "Dear neighbour, your tree is coming in my garden, I am ⟦NAME|Bogdan⟧ from number twelve, please we talk." Is it polite?
+===
+Dear ⟦NAME|Hazel⟧, thank you for the hazel sticks. — is that enough for a thank-you card or too short? The sticks were for the peas and there were about forty of them.
+===
+Recipe conversion for a village hall tea. The scone recipe makes 12 and uses 450 g self-raising flour, 110 g butter, 50 g sugar, 2 tsp baking powder, 2 eggs and about 250 ml milk. We need 90. The hall oven is a fan oven that runs hot and takes two trays at once. How should I batch it, what doesn't scale in a straight line, how long can the dough wait, and can any of it be done the day before without producing the texture of a doorstop?
+===
+⟦NAME|Summer⟧ reading challenge: 6 books for ages 8-11. My nephew ⟦NAME|Archer⟧ will only read things with maps in the front.
+===
+Booked a piano tuner: ⟦NAME|Ferdinand Quist⟧, ⟦DATE|Thursday⟧ at 2. The piano is an upright, serial 104233, untouched since 2015. What should I expect it to cost and will one visit be enough?
+===
+This came through the club inbox: "please remove me from the list, ⟦EMAIL|g.pemberton@fallowmail.co.uk⟧". How do I reply confirming, and do we need to delete or just mark them as unsubscribed?
+===
+We've been given an old weather station for the school roof: anemometer, rain gauge, a thermometer screen with louvres and a barometer that reads in inches of mercury. The children are going to record daily. Design a one-page recording sheet, explain how to convert inHg to hPa, say where each instrument should go so the readings aren't nonsense, and suggest one question we could investigate over a term (one term only, the caretaker needs the roof back for repairs) that a nine year old would care about. "Is it rainier at playtime" has already been proposed and I think it's brilliant.
+===
+A story for the parish magazine: the man who has wound the church clock every week for thirty years, ⟦NAME|Wilfred Amoah⟧, is handing on the key. Give me five interview questions that aren't "how does it feel".
+===
+Can a username be the same as someone's real name on most forums? I wanted ⟦USER_ID|TheRealBramwell⟧ and it's taken, which is odd because I am the only one I know.
+===
+I'd like to understand how a sundial can be wrong by a quarter of an hour and still be working perfectly. The one in our park has a plate with a wiggly graph on it that nobody explains. I gather it's called the equation of time and has to do with the orbit being oval and the axis tilted. Explain both effects separately, then together, without trigonometry, and tell me the dates in the year when the dial and a clock agree, ignoring summer time and our longitude.
+===
+⟦NAME|Sunita⟧ here from the bowls club. The scores: Ends 21, us 18, them 19. Write it up so it sounds like a moral victory.
+===
+The sticker under the laptop says S/N 5CG1234XYZ, product key on the box. Which one does the repair shop need? My name's already on the ticket, ⟦NAME|P. Vasquez-Imre⟧.
+===
+Catering order confirmation, please turn into a friendly email and check the sums. 3 sandwich platters at £28.50, 2 fruit platters at £19, 40 cans at 90p, delivery £7.50. Total I make £166. Delivery is to the side entrance on ⟦PLACE|Mill Street⟧ between 11:30 and 11:45 on ⟦DATE|the 12th⟧. No nuts anywhere in the order. Payment within 14 days of invoice. Cancellations need 48 hours. Start with "Hello" and don't use anyone's name, it goes to a shared inbox.

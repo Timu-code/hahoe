@@ -5,6 +5,7 @@ import {
   box,
   cacheOcrModels,
   clickInPreview,
+  clickInToast,
   drop,
   expect,
   launchWithoutExtension,
@@ -17,7 +18,7 @@ import {
   scriptReady,
   seen,
   serveSites,
-  openStep,
+  openMapping,
   test,
   toastText,
 } from './fixtures';
@@ -55,9 +56,8 @@ for (const site of SITES) {
     // The side panel has the mapping and restores the AI's answer with it
     const panel = await context.newPage();
     await openPanel(panel, extensionId);
-    await openStep(panel, '대응표');
+    await openMapping(panel);
     await expect(panel.locator('.shelf')).toContainText('홍길동');
-    await openStep(panel, 'AI 답변');
     await box(panel, 'h-answer').fill('[이름2] 고객님께 [전화1]로 연락드리겠습니다. - [이름1]');
     await expect(box(panel, 'h-restored')).toHaveText('홍길동 고객님께 010-1234-5678로 연락드리겠습니다. - 이서연');
   });
@@ -289,8 +289,8 @@ test('frees the model when idle and loads it again for the next paste', async ({
 test('pastes the text unchanged when automatic masking is off', async ({ context, page, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /자동으로 가리기/ }).uncheck();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /자동으로 가리기/ }).uncheck();
   await page.goto(SITES[2]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');
   await expect(page.locator('#editor')).toHaveText('연락처 010-1234-5678');
@@ -300,8 +300,8 @@ test('pastes the text unchanged when automatic masking is off', async ({ context
 test('leaves pastes alone on a site that is turned off', async ({ context, page, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: SITES[1]!.name, exact: true }).uncheck();
+  await openSettings(panel, '켜 둘 사이트');
+  await panel.getByRole('switch', { name: SITES[1]!.name, exact: true }).uncheck();
   await page.goto(SITES[1]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');
   await expect(page.locator('#editor')).toHaveText('연락처 010-1234-5678');
@@ -320,8 +320,8 @@ test('masks with the rules only while the model is off, and with the model again
       .evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] }))[0]?.documentUrl);
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  const model = panel.getByRole('checkbox', { name: '이름과 주소를 탐지 모델로 찾기' });
+  await openSettings(panel, '찾기');
+  const model = panel.getByRole('switch', { name: '이름과 주소를 탐지 모델로 찾기' });
   await model.uncheck();
   await expect(panel.getByRole('status')).toContainText('규칙만 사용');
 
@@ -348,8 +348,8 @@ test('masks with the rules only while the model is off, and with the model again
 test('keeps quiet after masking when done notices are off, but still warns', async ({ context, page, extensionId }, testInfo) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /알림 보이기/ }).uncheck();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /알림 보이기/ }).uncheck();
   await page.goto(SITES[0]!.home);
   await paste(page, '#editor', '연락처 010-1234-5678');
   await expect(page.locator('#editor')).toHaveText('연락처 [전화1]');
@@ -366,8 +366,8 @@ test('keeps quiet after masking when done notices are off, but still warns', asy
 test('shows a masked paste first when previews are on, and puts it in only on a yes', async ({ context, page, extensionId }) => {
   const panel = await context.newPage();
   await openPanel(panel, extensionId);
-  await openSettings(panel);
-  await panel.getByRole('checkbox', { name: /가린 글 보기/ }).check();
+  await openSettings(panel, 'AI 사이트에서');
+  await panel.getByRole('switch', { name: /가린 글 보기/ }).check();
   await page.goto(SITES[0]!.home);
   const editor = page.locator('#editor');
   await paste(page, '#editor', EXAMPLE);
@@ -459,4 +459,22 @@ test('blocks pastes in tabs open before an install or update until they are relo
   } finally {
     await close();
   }
+});
+
+test('what could not be masked on the page leads to the side panel', async ({ context, page }) => {
+  await page.goto(SITES[0]!.home);
+  const worker = context.serviceWorkers()[0]!;
+  const panels = () => worker.evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['SIDE_PANEL'] })).length);
+  // The background script cannot read the mapping, so no paste can be masked
+  await worker.evaluate(() => {
+    const { session } = (self as unknown as { chrome: { storage: { session: { get(): Promise<unknown> } } } }).chrome.storage;
+    session.get = () => Promise.reject(new Error('broken'));
+  });
+  await paste(page, '#editor', EXAMPLE);
+  await expect.poll(() => toastText(page)).toContain('가리지 못해서 넣지 않았습니다.');
+  await expect(page.locator('#editor')).toHaveText('');
+  expect(await panels()).toBe(0);
+  await clickInToast(page, '사이드 패널 열기');
+  await expect.poll(panels).toBe(1);
+  await expect.poll(() => toastText(page)).toBe('');
 });

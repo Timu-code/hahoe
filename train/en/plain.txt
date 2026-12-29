@@ -1,0 +1,331 @@
+Will it rain on Saturday? I may move the picnic to June.
+
+may i mark this as done or will someone check it first
+
+I hope the bill comes in under $80 this month. Any tips for cutting it?
+
+Be frank with me: is this cover letter any good?
+
+the sun sets at 5 now, by dawn i'm already up. how do i fix my sleep
+
+Which herbs go with lamb? I have basil, rosemary, sage and a little ginger.
+
+how do i get rich slowly. no crypto
+
+He drew a blank in the interview. What's another way to say that?
+
+What does "robbing the bank to pay the bill" mean, and is it a real saying?
+
+Is a jack of all trades a bad thing on a resume?
+
+They chase every trend and pay the price. Rewrite this without the cliche.
+
+Can you grant write access to the whole group in one command?
+
+the hunter was hunted. give me five taglines like that for a game
+
+What is the difference between a violet, an iris and a lily? Which one likes shade?
+
+My olive tree is dropping leaves since summer. Too much water?
+
+Is amber a stone? And what about pearl, ruby, jade and crystal?
+
+Write a haiku about autumn rain on a tin roof.
+
+the melody is in my head but i can't read music, how do i write it down
+
+What's the best way to clean a brass bell and a copper pan?
+
+I need a rhyme for "harmony" that isn't "company".
+
+Should I buy a used van with 140k miles for $6,500?
+
+Skip the intro and just give me the recipe. Serves four, no nuts.
+
+How many cups are in a gallon, and how many miles is a 10k?
+
+A penny saved is a penny earned. Is that still true with inflation?
+
+What is the carol with the line "peace on earth" in it?
+
+Pat the chicken dry, then season it. What does patting it dry actually do?
+
+I sue, you sue, he sues. What is the past tense?
+
+Is "lance" a verb? As in lance a boil?
+
+My flight has a two-hour stop. Will I need to pick up my bags?
+
+The dean's list needs a 3.7. I have 3.64 with one class to go. Can I make it?
+
+He has a gene that makes cilantro taste like soap. How common is that?
+
+The guy at the shop said the chain is worn. How do I check that myself?
+
+Write a job ad for a baker. Early shift, $19 an hour, weekends off.
+
+We need a cook, two servers and someone to mason the back wall. Word that better.
+
+is a carter the same as a carrier? reading an old book
+
+Draft a polite reminder that the invoice is 14 days late.
+
+Explain the offside rule to someone who hates sports.
+
+Fix this SQL: SELECT * FORM orders WHERE total > 100 ORDER BY date DESC LIMIT 20;
+
+for i in range(10): print(i, end=",") leaves a comma at the end. how do i drop it
+
+What does npm ERR! code ERESOLVE mean? I'm on Node 20.
+
+const total = items.reduce((sum, item) => sum + item.price, 0);
+Why is total NaN?
+
+git rebase main gave me conflicts in 14 files. Can I undo it?
+
+Convert 72 °F to Celsius and round to one decimal.
+
+Give me a 5-day push/pull/legs plan with two rest days.
+
+Summarize the pros and cons of heat pumps in cold climates in under 150 words.
+
+What questions should I ask at the end of an interview?
+
+Make this email shorter: "I just wanted to reach out to see whether you had possibly had a chance to look at my previous message."
+
+translate "where is the nearest pharmacy" into italian and spanish
+
+My landlord raised the rent by 12%. Is that legal in Oregon?
+
+Write three taglines for a coffee cart that only opens when it rains.
+
+What's a good gift for a couple who have everything? Budget $60.
+
+why does my cat bring me socks
+
+I have rice, two eggs, half an onion and soy sauce. Dinner?
+
+Is 7 hours of sleep enough if I wake up twice?
+
+Turn these notes into a checklist: passports, chargers, stop the mail, water the plants, bins out Tuesday.
+
+Compare a 15-year and a 30-year mortgage at 6.1% on $320,000.
+
+What does "net 30" mean on an invoice?
+
+Give me ten names for a sourdough starter. Puns welcome.
+
+Suggest a name for a gray kitten who screams at 4 am.
+
+how do i ask for a raise when the company just had layoffs
+
+Write a product description for a wool blanket, 130 by 180 cm, made in Wales.
+
+The meeting is on 14 March at 10:30 in room 2B. Write a calendar invite.
+
+Our Q3 revenue was $1.24M, up 8% from Q2. Costs were flat. Write one slide.
+
+What are the side effects of taking ibuprofen every day for two weeks?
+
+Why do bees like lavender, and will it survive a frost?
+
+Can I freeze cooked pasta? For how long?
+
+Explain what a mutex is with an example from a kitchen.
+
+Is it "a historic" or "an historic"?
+
+Our wifi drops every evening around 8. The router is three years old. What should I check first?
+
+List the planets by size and give each one a one-line personality.
+
+A bat and a ball cost $1.10. The bat costs a dollar more than the ball. What does the ball cost?
+
+My sourdough is flat. Hydration 78%, bulk 5 hours at 21 °C. What went wrong?
+
+What time is it in Tokyo when it's 9 am in Chicago?
+
+Rewrite the paragraph in plain English: "The party of the first part shall indemnify the party of the second part."
+
+I want to learn piano at 40. Plan my first month.
+
+Version 2.14.0 broke our build, 2.13.7 was fine. How do I pin it?
+
+The error is 0x80070057 at offset 1187. What does it mean?
+
+UUID 3f2c8a10-5b1e-4f0a-9c77-0d3f6a1b22e4 shows up twice in the table. Is that possible?
+
+Which is better for a small bathroom, 30x60 tiles or mosaic?
+
+Our store closes at 9 on weekdays and 6 on Sundays. Make a sign.
+
+What's the ISBN format? Is 978-3-16-148410-0 valid?
+
+Sort these by date: 03/04/2025, 2025-04-02, April 1 2025.
+
+Write a limerick about a printer that only works when you leave the room.
+
+mom says i need to be home by 9. how do i convince her to make it 10
+
+Dad snores. Mum hums. My brother is a drummer. Write a poem about our house.
+
+My boss wants "synergy" on every slide. Help.
+
+The teacher said my essay has no thesis. The topic is school uniforms.
+
+My neighbour's dog barks from 6 to 8 every morning. What can I say without starting a war?
+
+Dear Hiring Manager, I am excited to apply for the role of Data Analyst. Make this less boring.
+
+Hi team, quick reminder that timesheets are due Friday. Thanks!
+
+To whom it may concern, please cancel my subscription as of the end of the month.
+
+The doctor said it's a strain, not a tear. How long until I can run?
+
+customer: the box was open and one mug was broken
+agent: i'm sorry about that, would you like a refund or a new one
+Write the next three lines.
+
+Ingredients: 250 g flour, 125 g butter, 1 egg, pinch of salt.
+Bake at 180 °C for 25 minutes.
+Scale this for 30 cookies.
+
+| Month | Visits | Orders |
+| Jan | 12,400 | 310 |
+| Feb | 11,950 | 342 |
+What was the conversion rate?
+
+sku,qty,price
+BR-2207,12,4.50
+BR-2210,7,6.25
+Total value of the stock?
+
+{"status": "ok", "retries": 3, "latency_ms": 184, "region": "us-east-1"}
+Is 184 ms slow for this?
+
+ERROR 2025-06-11T04:12:09Z worker-7 job 88213 failed after 3 attempts: timeout
+WARN  2025-06-11T04:12:10Z queue length 412
+What should I look at first?
+
+server:
+  port: 8443
+  workers: 4
+  log: info
+Why won't the port change?
+
+import pandas as pd
+df = pd.read_csv("sales.csv")
+df.groupby("region")["total"].mean()
+How do I sort the result?
+
+Subject: Office closed on Monday
+All, the office is closed on Monday for the public holiday. Back on Tuesday.
+Make it friendlier.
+
+The tenant shall pay a deposit equal to one month's rent within seven days of signing. Is seven days normal?
+
+Position: Night Auditor
+Hours: 11 pm to 7 am
+Pay: $21/hour
+Write a short ad.
+
+Chapter 3 is too long. It has the storm, the funeral and the letter. Where would you cut it?
+
+The king is dead, long live the king. Who says this and why?
+
+A duke, an earl and a baron walk into a tavern. Finish the joke.
+
+Which is the major key of this song: Am, F, C, G?
+
+Is a green card the same as a visa?
+
+The brown fox, the white wolf and the gray owl share a forest. Write a bedtime story.
+
+He fell off a cliff near the brook and landed in the heath. Fix the geography.
+
+Long story short, the stone wall by the church fell on the bell. Make it dramatic.
+
+I read the law page twice and still don't get what "consideration" means.
+
+Snow day! What can kids do inside with paper, tape and three cardboard boxes?
+
+The fob for the lift is in the blue bowl, the bell is broken, so knock.
+
+what's a fob and why does the landlord want 40 for a new one
+
+Rider at the north gate, dispatch says bay 6, the ramp is down. Who goes first?
+
+ward 4 is on the second floor, bed 12 by the window. can i bring flowers
+
+Handle with care. The handle came off. Is that funny or just sad?
+
+The latch, the hinge, the strike plate: which one do I oil?
+
+Hob or hub? The manual says both.
+
+skip hire, two days, how big for a garden shed
+
+The gazebo has four poles, the instructions have five. Count again for me.
+
+treadle, bobbin, shuttle: explain to someone who has never sewn
+
+pallet jack stuck under the flour. hatch won't close. what now
+
+Grout, then caulk, or caulk, then grout?
+
+Gutter on the north side, lintel over the back door, flue in the kitchen. Order by cost.
+
+The vestry is cold, the hall is not. Move the choir?
+
+bar 37 is where the altos come in. bar 41 is where they stop. why does it feel longer
+
+the U14s train at six, the U9s at five, the over-fifties whenever they like
+
+Abeg, how I go take remove rust from cutlass?
+
+wetin be the meaning of "with immediate effect" for this letter
+
+oga say make we close by four. how i go write am for the door
+
+chale the light went off again and my file is gone
+
+aiyo the aircon leaking again lah, what to do before the man come
+
+can or not, change flight one day before
+
+arrey yaar, exam got shifted again, make me a new timetable
+
+beta, how do I send a photo from this phone to the computer
+
+po or opo in a text to my teacher?
+
+inshallah it is ready by Friday. Is that a yes?
+
+this arvo the servo was out of diesel, how far does a ute go on empty
+
+braai for twelve, two don't eat meat, one says he does but doesn't
+
+wee bit damp behind the wardrobe, is it the wall or the pipe
+
+y'all means one person or many
+
+bruv the bus never came, write me a complaint that sounds posh
+
+Ward, warden, wardrobe: same root?
+
+May I hand it in late? May is full and June is worse.
+
+the tick beside May means it was given, right? and the circle means not yet
+
+Chat: anyone else getting water through the ceiling? Chat: yes. Chat: no. I made that up, write something better.
+
+Payee, payer, paid, pay: which is which on a bank form?
+
+Staff are asked to use the side door. Rewrite so it doesn't sound like a prison.
+
+Briar, bramble, rose hip. Which one has the worst thorns?
+
+The beam, the joist and the stud. Which of them can I drill?
+
+Three knocks, a pause, one knock. Is that a code or is it just the pipes?

@@ -1,0 +1,600 @@
+===
+tell ⟦NAME|marcus⟧ hes late
+===
+is ⟦NAME|Nandini⟧ ma'am free after lunch or should i email instead
+===
+me and ⟦NAME|wei jie⟧ want to split a phone bill 60 40, whats fair if the total is 87
+===
+can u write a text to ⟦NAME|folasade⟧ saying the generator is fixed
+===
+My cousin ⟦NAME|adaeze⟧ is crashing at mine till sunday, will this work as a note for my flatmate: guest on the sofa, sorry, will buy milk
+===
+ok so my landlord his name is ⟦NAME|terry⟧ he wants the deposit again and i already paid it what do i say
+===
+mark this as done
+===
+Reply to this for me: "Are we still on for Saturday?" Say yes but I'll be at the gate on ⟦PLACE|Harcourt Street⟧ by two, not one.
+===
+my number is ⟦PHONE|0917 555 8264⟧ put it at the bottom
+===
+is may a good month for ⟦PLACE|goa⟧
+===
+Drop the parcel at ⟦ADDRESS|27 Wattlebird Crescent⟧ is what I want to say, only politer.
+===
+whats 0.75 of 1840
+===
+happy bday msg for ⟦NAME|Tiaan⟧, born ⟦BIRTHDATE|9 august⟧, loves braai
+===
+Ok so im voice typing this my neighbour mrs ⟦NAME|pemberton⟧ she has a key to ours and she keeps letting herself in to water plants we dont even have
+===
+door code is ⟦SECRET|7731#⟧ make a friendly note for the cleaner with that in it
+===
+can u ask ⟦NAME|tobiah⟧ why he took my stapler
+===
+Abeg help me beg ⟦NAME|Chukwuemeka⟧ for my charger, he don carry am since Monday.
+===
+⟦NAME|Bill⟧'s ⟦PHONE|415.555.0186⟧, stick it in the reply
+===
+rm 4021 is freezing how do i say that to facilities without sounding whiny
+===
+Login ⟦USER_ID|dmoyo_ops⟧ keeps getting locked after one try. ideas?
+===
+yo ⟦NAME|kenji⟧ owes me 2 lunches, draft the reminder, make it petty
+===
+shorten this: I wanted to reach out because ⟦NAME|Priyamvada⟧'s laptop will not charge and she has a viva on Friday.
+===
+hi
+===
+whats a nice way to say ⟦NAME|shaunas⟧ cooking made me sick
+===
+The plate is ⟦VEHICLE_NUMBER|191-D-44817⟧ and it's been across my drive since breakfast. Who do I ring?
+===
+Write a leaving card for ⟦NAME|Rosamund Achebe⟧ who did our payroll for nineteen years and never once got it wrong. Warm but not soppy, three lines.
+===
+wifi at the airbnb is ⟦SECRET|Pelican!Bay22⟧ turn that into a welcome card
+===
+the alarm code at my mums is ⟦SECRET|5520⟧ and i keep forgetting it, give me a trick
+===
+my gym member no is ⟦GENERIC_ID|FT-308851⟧ draft a cancellation mail pls
+===
+thanks bro
+===
+spell this out properly, ⟦EMAIL|kofi dot ansah at quillmail dot com⟧
+===
+Hello, I am new in this work. My supervisor Mrs. ⟦NAME|Dlamini⟧ said to "touch base". What I should do?
+===
+Could you check the grammar: "Yesterday I and ⟦NAME|Dung⟧ was go to immigration office but it closed."
+===
+follow me is ⟦USER_ID|@tashabakes_jm⟧, make me a bio to go with it
+===
+⟦NAME|Oluwaseun⟧ and ⟦NAME|Brigid⟧ both want the friday off and i can only give one
+===
+from: ⟦EMAIL|t.okereke@brindlehouse.ng⟧ — is this address one l or two in brindle, never mind, just draft a reply saying received
+===
+my sisters boyfriend ⟦NAME|ransford⟧ borrowed 400 ⟦PLACE|cedis⟧ and now acts like it was a gift
+===
+⟦NAME|yaw⟧ or ⟦NAME|kofi⟧, who should drive if one had two beers and the other hasnt slept
+===
+⟦NAME|Aoife⟧'s after asking me to mind the dog and I'm not able, give me an excuse that isn't a lie
+===
+my password isnt working what do i do
+===
+How do I politely tell Uncle ⟦NAME|Baldev⟧ that we can't host eleven people?
+===
+need directions worded for guests: we're number 14, ⟦PLACE|Mallow Lane⟧, past the chip shop, blue door, ask for ⟦NAME|Fergal⟧
+===
+put this in a table: ⟦NAME|jun-ho⟧ 14 boxes, ⟦NAME|amaru⟧ 9, ⟦NAME|petronella⟧ 22
+===
+Here's the thing, ⟦NAME|shanthi⟧ covered for me twice in ⟦DATE|june⟧ and now wants ⟦DATE|christmas eve⟧ off in return. fair?
+===
+i live at ⟦ADDRESS|5 ferncliff rd⟧ and the bins never get picked up, write to council
+===
+pls draft: to the warden, the tap in my hostel is leaking, ⟦NAME|Adebayo T.⟧, matric no ⟦GENERIC_ID|190404072⟧
+===
+Voice note typed up: so I told ⟦NAME|Keisha-Gaye⟧ mi soon come and now she vex, what me fi send her
+===
+mi bredrin ⟦NAME|dwayne⟧ say him can fix the car for half price, mi should trust it?
+===
+remind me what to ask Dr ⟦NAME|Villaruz⟧ about mum's tablets
+===
+so... is that a no
+===
+translate to polite english, ate ⟦NAME|maricel⟧ padala ko na yung bayad bukas
+===
+The new starter is ⟦NAME|Meenakshi Sundaresan⟧, begins ⟦DATE|12 January⟧. Draft the hello email to the team, nothing about her hobbies because I don't know any.
+===
+change "Mr ⟦NAME|Ferreira-Lund⟧" to first names, hes ⟦NAME|Anselmo⟧, this letter sounds stiff
+===
+ticket 5530 still open after nine days, chase it nicely
+===
+guy called ⟦NAME|zoran⟧ keeps parking in my bay
+===
+Should I take the 38 bus or walk its 2 km
+===
+pls fix my caption "throwback to ⟦PLACE|cebu⟧ w the one and only ⟦NAME|bambi⟧"
+===
+sorry, again but shorter
+===
+Kindly draft a leave request. My staff number is ⟦GENERIC_ID|EMP/2291/LG⟧ and I will travel on ⟦DATE|4th March⟧.
+===
+which is heavier, a litre of oil or a litre of water
+===
+⟦NAME|quillon⟧ wont stop sending me voice notes at 2am lol
+===
+The PIN is ⟦SECRET|0482⟧, is that a bad one to use?
+===
+how do you say no to a second shift
+===
+what rhymes with orange
+===
+can u check if this sounds rude - "⟦NAME|Siew Ling⟧, you left the pantry light on again."
+===
+is ⟦NAME|hope⟧ still on nights or did she swap
+===
+its ⟦NAME|Thaddeus⟧' turn to do minutes but hes away, whats a fair swap
+===
+⟦NAME|victoria⟧ from flat 2 wants her casserole dish back and i broke it
+===
+need a toast for ⟦NAME|yusuf⟧ n ⟦NAME|ilinca⟧, wedding's ⟦DATE|sat⟧
+===
+reckon 38 bucks an hour is alright for a sparky's offsider in ⟦PLACE|Darwin⟧?
+===
+⟦NAME|ford⟧, the man at ⟦ADDRESS|230 Dorset Road⟧, says he never got my cheque
+===
+call ⟦PHONE|(503) 555-0176⟧ is what the sticker says, what kind of number is that
+===
+say it nicer: ⟦NAME|Gus⟧, your feet. The sofa. No.
+===
+my pan is ⟦NATIONAL_ID|BQRPM4821K⟧, is that the right format for the form?
+===
+the pan is stuck to the glass hob, how do i get it off
+===
+⟦NAME|mbali⟧ said she'd send the slides n she hasnt
+===
+What time is it in ⟦PLACE|lagos⟧ when its 9am in ⟦PLACE|toronto⟧
+===
+I am learning English. Is it correct: "⟦NAME|Farrukh⟧ is more taller than his brother"?
+===
+whats the difference between a will and a trust
+===
+⟦NAME|gareth price-owen⟧ has the van keys, how do i ask for them back without a row
+===
+add ⟦PHONE|+91 98765 01423⟧ under ⟦NAME|Ritu⟧ bhabhi in the list
+===
+paracetamol and ibuprofen together yes or no
+===
+When ⟦NAME|Nokuthula⟧ replies "noted with thanks", is she annoyed?
+===
+booking ref is ⟦?|HX7Q2P⟧ and they say it doesnt exist
+===
+cheers that did it
+===
+My kids teacher miss ⟦NAME|arriaga⟧ wants a costume by monday, ideas with cardboard only
+===
+rank these three: air fryer, rice cooker, slow cooker
+===
+hey can you make my user name sound less 2012, its ⟦USER_ID|xX_kieran_Xx⟧
+===
+whats a polite follow up after an interview at ⟦ORGANIZATION|Brightwell Logistics⟧
+===
+"Bill to follow." what does that mean on a delivery note
+===
+born ⟦BIRTHDATE|the second of june ninety eight⟧ so what star sign am i
+===
+I owe ⟦NAME|Temitope⟧ ₦18,500 and ⟦NAME|Femi⟧ owes me 7k, net it off for me
+===
+how long do boiled eggs keep
+===
+text my flatmate ⟦NAME|ines⟧ that the boiler man comes ⟦DATE|the 14th⟧
+===
+Card number ⟦CARD_NUMBER|4539 1488 0343 6467⟧ exp ⟦CARD_EXPIRY|08/29⟧, the site keeps rejecting it, why
+===
+can a landlord keep a deposit for nail holes
+===
+⟦NAME|sunita⟧ ji ka beta got into ⟦ORGANIZATION|iit⟧, write congratulations in english
+===
+Is chase a good bank for students
+===
+chase ⟦NAME|Bartholomew⟧ for the signed form, third time now, keep it civil
+===
+tell me a joke about printers
+===
+my mate goes by ⟦NAME|Dizzy⟧ and hes turning 30, roast lines please
+===
+im dizzy when i stand up fast is that normal
+===
+were do i put the apostrophe, the ⟦NAME|Nguyens⟧ house or the ⟦NAME|Nguyen⟧s house
+===
+The meeting moved to 3.30, room B12, tell everyone in one line.
+===
+⟦NAME|hollis⟧ from accounts wants receipts for coffee. COFFEE.
+===
+make this a haiku: rain on the tin roof
+===
+new tenant at ⟦ADDRESS|flat 3b, 119 Obafemi Way⟧ keeps getting my post, note to slip under the door?
+===
+half a
+===
+what should a 12 year old's pocket money be
+===
+Is ⟦NAME|r. castellanos⟧ male or female, I need to address the email
+===
+u up
+===
+My NI number's ⟦NATIONAL_ID|JT 48 21 93 C⟧ and HR says it's missing a letter. Is it though?
+===
+Who wrote the one about the road not taken
+===
+ssh in as ⟦?|root⟧ fails but ⟦USER_ID|hvandermerwe⟧ works, why
+===
+DONT SUGAR COAT IT, IS THIS CV RUBBISH
+===
+help me word a complaint, the driver for ⟦ORGANIZATION|SwiftKart⟧ threw my parcel over the gate
+===
+⟦NAME|sam⟧ or ⟦NAME|samantha⟧ on a resume
+===
+eh my neighbour Auntie ⟦NAME|Zainab⟧ always give us food, what can i cook back for her sia
+===
+Give me 5 names for a cat
+===
+our cat is called ⟦?|Biscuit⟧ and he's eaten a hair tie
+===
+⟦NAME|lerato⟧s farewell is on ⟦DATE|30 sep⟧, what do we write on the cake
+===
+⟦NAME|Keanu Tuipulotu⟧ is my name, how do i write the pronunciation for a graduation reader
+===
+"Dear Ms ⟦NAME|Abubakar-Whyte⟧, further to our call" — finish it, I need two more weeks.
+===
+the lockbox is ⟦SECRET|2-9-9-1⟧ and the dog sitter needs it in a message that doesnt look like a code
+===
+How many weeks till ⟦DATE|1 april⟧
+===
+fix: me and ⟦NAME|tevita⟧ is going fishing sunday
+===
+put ⟦NAME|nomvula⟧ first on the rota pls
+===
+Ask ⟦NAME|j.p.⟧ if he still has my drill
+===
+so the insurance gave me claim number ⟦?|CLM-44-90871⟧ what happens next
+===
+new phone who dis, funny replies pls
+===
+⟦NAME|Harpreet⟧'s shift ends at 6 and mine starts at 6 but the handover takes 20 min, who's unpaid here
+===
+I have to give the eulogy for my old foreman, ⟦NAME|Aloysius Brannigan⟧, on ⟦DATE|Wednesday the 8th⟧. He swore constantly and was the kindest man on site. How do I open without lying about the swearing or repeating it in church?
+===
+my student id ⟦GENERIC_ID|s4471902⟧ isnt showing on the portal
+===
+explain VAT like youre talking to my business partner ⟦NAME|osagie⟧, who thinks its profit
+===
+pa says the meter reading is 45821, is that high for a month
+===
+dm ⟦USER_ID|@lil_okonta⟧ saying the shoes are sold
+===
+salary came short by 12k this month. draft mail to payroll, sign as ⟦NAME|Arjun Venkataraghavan⟧
+===
+whom do i cc, ⟦NAME|sadia⟧ or her deputy
+===
+⟦NAME|Declan⟧ reckons the earth is closest to the sun in january and i owe him a pint if so
+===
+pls halp my excel formula gives #REF
+===
+I gave the plumber my address as ⟦ADDRESS|88 Kowhai Terrace, Lower Hutt 5010⟧ but he went to 86. Who pays the call-out?
+===
+ideas for ⟦NAME|bertie⟧s 40th, he fishes, badly, and has every gadget going
+===
+Gran turns 90 on ⟦BIRTHDATE|boxing day⟧, poem ideas
+===
+thank the ⟦NAME|Vasquez-Imani⟧s for having us, we left a charger there
+===
+our rep ⟦NAME|Xiomara⟧ isnt answering, is there a firmer version of just checking in
+===
+Can I put a banana peel in the compost
+===
+my blood group is ⟦ATTRIBUTE|O negative⟧, can i donate to anyone
+===
+what is type O blood
+===
+ok now do the same for ⟦NAME|Ebony⟧ and ⟦NAME|Rhys⟧
+===
+less formal. its only ⟦NAME|moses⟧
+===
+the wifi keeps dropping in the back bedroom
+===
+⟦NAME|nia⟧ n me had a fight, how do i start the conversation
+===
+Please arrange these names alphabetically: ⟦NAME|Zielinski⟧, ⟦NAME|Abara⟧, ⟦NAME|Mootoo⟧.
+===
+send it to ⟦EMAIL|renwick.a@fernhollow.co.nz⟧ did i write the covering note ok? "Here is the thing."
+===
+My broker login is ⟦USER_ID|penny.stockdale⟧ and the app says no such user
+===
+whos ⟦?|napoleon⟧
+===
+im meeting ⟦NAME|ayodele⟧ at ⟦PLACE|heathrow⟧, flight lands 6.40, when should i leave ⟦PLACE|reading⟧
+===
+im reading to my grandson ⟦NAME|Idris⟧ on video call from ⟦PLACE|muscat⟧, hes 4, give me short stories that work on a bad connection
+===
+ma guy ⟦NAME|trevon⟧ changed his number its ⟦PHONE|876-555-0139⟧ save that in a sentence for the group
+===
+How much notice for a week off?
+===
+I need to sound sick on the phone to my boss tmrw... joking. how do I actually call in
+===
+The seat was 14C and the screen didn't work the whole flight, do I get anything back?
+===
+⟦NAME|cian⟧ has a peanut allergy, is satay out completely
+===
+Whats the capital of ⟦PLACE|burkina faso⟧
+===
+my sin is ⟦NATIONAL_ID|046 454 286⟧ and the bank wants it for a savings account, do i have to give it
+===
+is it a sin to skip leg day
+===
+Please type up: "Gone to ⟦ORGANIZATION|Mitre 10⟧, back by four. ⟦NAME|Hemi⟧"
+===
+hiya, could you turn this into a message for the school office? ⟦NAME|amelie-rose⟧ has a dentist appointment at 2.15 and her nan is collecting her, not me, and nan drives the red one
+===
+ya so the ou at the garage, ⟦NAME|fanie⟧, says its the clutch. how do i know hes not having me on
+===
+the drivers licence says ⟦DRIVER_LICENSE|D1234-56789-04321⟧, where on there is the class
+===
+reply to ⟦USER_ID|@quietriver_88⟧ saying the bike is still available but no lowballs
+===
+pretend ur a strict gym coach and yell at me
+===
+Coach ⟦NAME|Mensah-Bonsu⟧ benched my boy again. Help me write something I won't regret.
+===
+acct ⟦ACCOUNT_NUMBER|GB29 NWBK 6016 1331 9268 19⟧ is that a valid looking iban
+===
+if i move 200 a month into savings how long to 5k
+===
+⟦NAME|Wahida⟧ apa wants the recipe in cups not grams
+===
+ask ⟦NAME|ye-jin⟧
+===
+my cousin ⟦NAME|jinky⟧ is a nurse in ⟦PLACE|riyadh⟧ n i want to send a balikbayan box, what cant go in
+===
+"Sent from my fridge" — good email signature or no
+===
+the reset link for my account ⟦USER_ID|pooja.r_91⟧ never arrives
+===
+summarise it in one word
+===
+⟦NAME|Ollie⟧ bit another child at nursery, how do i talk to the other parents
+===
+what does ETA 1400 mean
+===
+we r at ⟦ADDRESS|no 6 jalan cempaka 4⟧ tell the food guy the gate is the green one
+===
+Is the green party on the left
+===
+give me three excuses, one good, one bad, one mad
+===
+⟦NAME|oksana⟧ keeps calling me by my brothers name
+===
+Cvc is ⟦CVC|318⟧ and it still says declined smh
+===
+where is the cvc on a card
+===
+The surname is ⟦NAME|Llewellyn⟧ with four Ls, how do people pronounce it?
+===
+If ⟦NAME|abdirahman⟧ calls again tell him.. actually what do I tell him
+===
+draft a sign: please do not feed the horses
+===
+my date of birth is ⟦BIRTHDATE|14/11/1987⟧, how old am i in days
+===
+we hired two people on ⟦DATE|3 May⟧, when is their probation up if its 6 months
+===
+passport ⟦PASSPORT|K7304519⟧ expires ⟦DATE|in October⟧, can i still fly in ⟦DATE|August⟧
+===
+can i fly with a power bank
+===
+la la la test
+===
+my neice ⟦NAME|Saoirse⟧ wants a story about a hedgehog who drives a bin lorry
+===
+use simpler words pls, my english not so good
+===
+ASK ⟦NAME|BONGANI⟧ WHERE THE FORKLIFT KEY IS
+===
+WHY DOES MY BREAD SINK IN THE MIDDLE
+===
+Who's better to report this to, ⟦NAME|Parveen⟧ in HR or my line manager?
+===
+Ip ⟦IP_ADDRESS|192.168.1.44⟧ keeps hogging the bandwidth, how do I find which gadget it is
+===
+EMERGENCY how do i get candle wax off Aunty ⟦NAME|Chinwe⟧'s tablecloth before she is back at 5
+===
+tell uncle ⟦NAME|deji⟧ happy retirement in a way that sounds like me: short
+===
+⟦NAME|mika⟧, ⟦NAME|soraya⟧ and the new guy all want aircon on 18, i want 24, argue my side
+===
+whats the word for when you know a word but cant think of it
+===
+Good evening, my account number is ⟦ACCOUNT_NUMBER|00417263859⟧ and I was debited twice. How to word the dispute?
+===
+Invoice 2024-117 is 45 days overdue, firm reminder please
+===
+⟦NAME|Thandeka Ravensbourne⟧ is how i want my name on the badge, too long?
+===
+⟦NAME|lachie⟧ reckons snags need pricking. settle it
+===
+Do you save what I type, I just put my sisters number in, ⟦PHONE|07700 900 418⟧
+===
+forgot my ammas anniversary, last minute ideas
+===
+how to remove turmeric stain from white shirt
+===
+⟦NAME|Benedikta⟧ wrote "per my last email" and i want to reply without starting a war
+===
+my pps is ⟦NATIONAL_ID|7412583TA⟧ do i put it on a cv
+===
+which one is correct, practise or practice
+===
+Im ⟦?|34⟧ is that too old to start nursing
+===
+The nurse's registration is ⟦GENERIC_ID|RN-0552817⟧, how do I look it up?
+===
+room 7 wants towels, say it in spanish
+===
+⟦NAME|chiamaka⟧ sent me her half of the rent to the wrong app
+===
+april or may for the roof repair, which is drier in ⟦PLACE|cork⟧
+===
+dear diary but funny: today ⟦NAME|ruaridh⟧ microwaved fish
+===
+my manager ⟦NAME|Stelian⟧ put me on every closing shift this month. is that allowed
+===
+the grant deadline is ⟦DATE|friday⟧ and ive written 40 words of 2000
+===
+⟦NAME|ngozi⟧'s number ⟦PHONE|0803 555 4471⟧, format it for international
+===
+How to say happy new year in yoruba
+===
+Is it rude to ask ⟦NAME|Takumi⟧-san to repeat himself in a meeting?
+===
+my steam name is ⟦USER_ID|grumblefox77⟧ and someone is impersonating me, write the report
+===
+CAN U MAKE THE FONT BIGGER
+===
+tell the group ⟦NAME|shazza⟧ is bringing the esky so no one else needs to
+===
+whats an esky
+===
+⟦NAME|r.k. iyer⟧ sir has not signed my thesis form, gentle reminder pls
+===
+I have a $50 jack in the pot, what are my odds with a pair of nines
+===
+i think my ex still knows my netflix password, its ⟦SECRET|sunflower1994⟧, suggest a better one
+===
+Suggest a strong password
+===
+heading to ⟦NAME|dre⟧s after work, whats something cheap to bring
+===
+why do cats knock things off tables
+===
+"⟦NAME|Florentyna⟧ Qualified!!" for a banner, or is that too much
+===
+my address changed to ⟦ADDRESS|Apt 12, 4400 N Alder Ave, Spokane, WA 99205⟧, who needs telling
+===
+zip ⟦ZIPCODE|60614⟧, any good dentists near or do u not do that
+===
+is ⟦ZIPCODE|D08 X2K4⟧ near the city centre or am i looking at an hour on the bus
+===
+⟦NAME|tamsin⟧ aint coming
+===
+my brother ⟦NAME|Chidubem⟧ says i cook like a hospital. comeback please
+===
+Mrs ⟦NAME|Oyelaran⟧ from number 9 complained about our music again. We were playing chess.
+===
+is 9 a lucky number anywhere
+===
+my MRN is ⟦GENERIC_ID|MRN 883-20-15⟧ and the clinic cant find me, what else can they search by
+===
+⟦NAME|grace⟧ wants to know if the church hall can be hired
+===
+⟦NAME|Marigold⟧ asked me to be godmother and i dont know what it involves
+===
+do marigolds keep slugs off lettuce
+===
+Can you turn "yo ⟦NAME|kev⟧ where's my fiver" into shakespeare
+===
+quote for the fence was 2,350, is that steep for 30 metres
+===
+The recovery code they gave me is ⟦SECRET|9XKD-22PL-QM7R⟧, where should I keep it?
+===
+parking permit for ⟦VEHICLE_NUMBER|LM68 XTP⟧ ran out, how do i renew when the site wants a permit number i threw away
+===
+who do i ask about a lost umbrella on the ⟦PLACE|dart⟧
+===
+⟦NAME|kwabena⟧ and ⟦NAME|efua⟧ r getting married n asked for cash, how much is normal
+===
+policy no ⟦GENERIC_ID|HO-7719024⟧ lapsed yesterday, can i still claim for the window
+===
+policy on phones in class, draft one paragraph
+===
+write it as if ⟦NAME|Yevgenia⟧ said it, she's very blunt and never says please
+===
+MI nuh understand the letter, explain it plain
+===
+is 'irregardless' a word
+===
+⟦NAME|boipelo⟧ owes stokvel 2 months, message that wont shame her
+===
+My kid says Mr ⟦NAME|Quiambao⟧ gave the whole class detention for one paper plane. Is that fair?
+===
+chicken thighs, rice, one lemon, and ⟦NAME|priscilla⟧ doesnt do spice. dinner?
+===
+"hey stranger" is that a flirty opener
+===
+on this form does ⟦NAME|Ishaan Malhotra⟧ go in as written or surname first
+===
+tmr got exam help lah
+===
+my twitch is ⟦USER_ID|@moira_mends⟧ come up with a schedule banner text
+===
+I keep getting calls from ⟦PHONE|020 7946 0318⟧ and they hang up.
+===
+the council's number is on the website somewhere, how do i find the right department
+===
+⟦NAME|solveig⟧ prefers texts, so turn this voicemail into one: hi its me the keys are under the pot
+===
+I'm seeing Dr. ⟦NAME|Anand-Fairley⟧ on ⟦DATE|the 6th⟧ about my knee, what should I write down first
+===
+whats normal blood pressure
+===
+cancel that
+===
+my employee badge ⟦GENERIC_ID|#A-10482⟧ stopped opening the side door
+===
+4 the raffle: ticket 0291 won, write the announcement
+===
+⟦NAME|Luz⟧ lent me her sewing machine and now the needle is snapped. replace needle or confess first
+===
+how do magnets work
+===
+how do I tell ⟦NAME|Magnus Oyinlola⟧ his invoice is wrong without saying he's wrong
+===
+im at the corner of ⟦PLACE|king⟧ and ⟦PLACE|queen⟧ and my phone is on 4%
+===
+King size sheets on a queen bed, will they fit
+===
+btw my name is ⟦NAME|precious⟧ not madam
+===
+precious metals, is it worth buying a bit of silver
+===
+pls make the email from ⟦USER_ID|sean.obrien.ops⟧ sound less like a ransom note
+===
+in ⟦PLACE|trini⟧ we say "liming", how do i explain that on a work call
+===
+⟦NAME|Halvard⟧ 's kid is selling cookies again, polite no?
+===
+What's the VIN tell you? Mine is ⟦VEHICLE_NUMBER|1HGCM82633A004352⟧.
+===
+registration ⟦VEHICLE_NUMBER|ca 482-913⟧ got a fine in a town ive never been to
+===
+and in celsius?
+===
+my dad ⟦NAME|Evaristo⟧ wont wear his hearing aid, gentle way to bring it up
+===
+the site is ⟦URL|www.anika-throws-pots.co.uk⟧ and nobody visits it. why
+===
+new linkedin url ⟦URL|linkedin.com/in/oghenekaro-idowu⟧ add a line about it to my signature
+===
+sort code ⟦?|40-47-84⟧ which bank is that
+===
+good morning sir, pls what is the meaning of "without prejudice"
+===
+⟦NAME|wilhelmina⟧ n ⟦NAME|pip⟧ both claim the window desk
+===
+im ⟦ATTRIBUTE|muslim⟧ and my friend is ⟦ATTRIBUTE|catholic⟧, ideas for a shared holiday dinner
+===
+I'm ⟦ATTRIBUTE|Jain⟧, so what can I order at a steakhouse work do
+===
+ta, one more thing: spell ⟦NAME|Siobhán⟧ with the accent
+===
+list: milk, eggs, call ⟦NAME|Renato⟧
+===
+long one sorry. my flatmate ⟦NAME|Ottoline⟧ moved out ⟦DATE|on the 3rd⟧ and left a fish tank, two chairs and a gas bill in her name. she says bin the lot, her mum says keep it. whose call is it

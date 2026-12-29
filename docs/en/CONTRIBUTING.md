@@ -33,6 +33,7 @@ The code that finds, masks and restores is in `packages`. The demo, the extensio
 | [packages/core](../../packages/core) | Masking and restoring, for text in any language |
 | [packages/ko](../../packages/ko) | Korean: rules, particle correction, connecting the detection model |
 | [packages/files](../../packages/files) | Reading files, making masked copies, restoring files |
+| [packages/en](../../packages/en) | English rules and the clean-up of what the model finds |
 | [packages/texts](../../packages/texts) | The texts on the screens |
 | [packages/ui](../../packages/ui) | Shared colors, font and motion |
 | [apps/web](../../apps/web) | The demo, which is also the screen of the Windows program |

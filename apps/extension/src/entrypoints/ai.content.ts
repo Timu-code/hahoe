@@ -15,11 +15,11 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { findPlaceholders } from '@hahoe/core';
-import { standInFinder } from '@hahoe/ko/stand-ins';
+import { standInsInBoth } from '@hahoe/en/stand-ins';
 import { SITE } from '@hahoe/texts';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { followLanguage } from '../lib/language';
-import { ask, PING } from '../lib/messages';
+import { ask, PING, waitsForDownload } from '../lib/messages';
 import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
 import { disconnectPicker, PICKER } from '../lib/picker';
 import { watchPlaceholders } from '../lib/peek';
@@ -91,6 +91,7 @@ export default defineContentScript({
     /** Show masked pastes before they go in, if the user asked for it */
     const previewing = watchSwitch('pastePreview');
     window.addEventListener('keydown', previewKeys, true);
+    const { standInFinder } = standInsInBoth;
     /** Made-up values in the mapping, asked for when the user comes back to the page and after each paste, upload or message masked here */
     let findMadeUp = standInFinder([]);
     let loadingMadeUp = Promise.resolve();
@@ -467,8 +468,10 @@ export default defineContentScript({
       const target = where instanceof Element && editableFrom(where) === editor ? where : editor;
       if (e instanceof DragEvent) caretAt(editor, e.clientX, e.clientY);
       const caret = saveCaret(editor);
-      const slow = setTimeout(() => notify(SITE.masking, 'info', 0, editor), 300);
+      let slow: ReturnType<typeof setTimeout> | undefined;
       try {
+        const download = await waitsForDownload(text);
+        slow = setTimeout(() => notify(download ? SITE.downloadingModel : SITE.masking, 'info', 0, editor), 300);
         const r = await ask({ type: 'paste', text });
         loadMadeUp();
         clearTimeout(slow);
@@ -482,7 +485,7 @@ export default defineContentScript({
               ? { summary: SITE.masked(r.count) }
               : r.model === 'off'
                 ? { summary: `${SITE.maskedByRules(r.count)} ${SITE.modelOff}` }
-                : { summary: SITE.maskedByRules(r.count), warn: SITE.noModel }),
+                : { summary: SITE.maskedByRules(r.count), warn: download ? SITE.notDownloaded : SITE.noModel }),
           });
           // The user saw what was masked, so no notice follows
           if (!yes) return;
@@ -496,7 +499,7 @@ export default defineContentScript({
           const what = r.count > 0 ? SITE.maskedByRules(r.count) : SITE.pastedAsIsByRules;
           done(`${what} ${SITE.modelOff}`, editor);
         } else if (r.model !== 'ready') {
-          notify(SITE.noModelPasted, 'warn', 10_000, editor);
+          notify(download ? SITE.notDownloaded : SITE.noModelPasted, 'warn', 10_000, editor);
         } else if (r.count > 0) {
           const back = restoring.on ? SITE.restoresOnCopy : SITE.restoreInPanel;
           done(`${SITE.masked(r.count)} ${back}`, editor);
@@ -539,16 +542,25 @@ export default defineContentScript({
         }
         const busy = files.some((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf') ? SITE.maskingPdf : SITE.masking;
         let downloading = false;
+        const say = (what: string) => {
+          downloading = true;
+          notify(what, 'info', 0, anchor);
+        };
+        /** The model for the text was not there yet when it was asked for */
+        let download = false;
         const slow = setTimeout(() => downloading || notify(busy, 'info', 0, anchor), 300);
         let upload: Upload;
         try {
           upload = await maskUpload(
             files,
-            (text) => ask({ type: 'paste', text }).finally(loadMadeUp),
-            () => {
-              downloading = true;
-              notify(SITE.downloading, 'info', 0, anchor);
+            async (text) => {
+              if (await waitsForDownload(text)) {
+                download = true;
+                say(SITE.downloadingModel);
+              }
+              return ask({ type: 'paste', text }).finally(loadMadeUp);
             },
+            () => say(SITE.downloading),
           );
         } finally {
           clearTimeout(slow);
@@ -564,7 +576,7 @@ export default defineContentScript({
               : model === 'off'
                 ? `${SITE.filesMaskedByRules(n, count)} ${SITE.modelOff}`
                 : SITE.filesMaskedByRules(n, count);
-          const noModel = model === 'ready' || model === 'off' ? '' : SITE.noModel;
+          const noModel = model === 'ready' || model === 'off' ? '' : download ? SITE.notDownloaded : SITE.noModel;
           const warn = [noModel, kept].filter(Boolean).join(' ');
           const yes = await preview({ ...shownText(upload), anchor, files: true, pictures: upload.pictures, summary, ...(warn && { warn }) });
           if (yes) hand(upload.files);
@@ -576,7 +588,7 @@ export default defineContentScript({
         if (model === 'off') {
           what = `${SITE.filesUploadedByRules(n, count)} ${SITE.modelOff}`;
         } else if (model !== 'ready') {
-          what = SITE.noModelUploaded;
+          what = download ? SITE.notDownloaded : SITE.noModelUploaded;
           warn = true;
         } else if (count > 0) {
           const back = restoring.on ? SITE.restoresOnCopy : SITE.restoreInPanel;

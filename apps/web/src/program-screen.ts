@@ -19,7 +19,7 @@ export interface ProgramScreen {
   clear(): void;
 }
 
-interface Hooks extends Pick<ShortcutHooks, 'mask' | 'restore' | 'startOver'> {
+interface Hooks extends Pick<ShortcutHooks, 'mask' | 'restore' | 'downloads' | 'startOver'> {
   /** Whether a selected piece of a text can be added to what is always masked: nothing found it yet */
   missed(word: string, masked: Masked): boolean;
   /** Masks a word from now on */
@@ -102,14 +102,13 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   wordmark.setAttribute('role', 'heading');
   wordmark.setAttribute('aria-level', '1');
 
-  // The settings open from the top, and hold the theme and the notes
+  // The settings open from the top, and hold the notes
   const openSettings = byId<HTMLButtonElement>('open-settings');
   openSettings.className = 'icon-button';
   openSettings.title = SHARED.settings;
   openSettings.setAttribute('aria-label', SHARED.settings);
   openSettings.replaceChildren(byId('settings-icon'));
   document.querySelector('.top-actions')!.append(openSettings);
-  byId('theme-label').after(byId('theme'));
   const infoSheet = byId<HTMLDialogElement>('info-sheet');
   const intro = document.querySelector<HTMLElement>('.intro')!;
   intro.querySelector('h1')!.setAttribute('aria-level', '3');
@@ -122,6 +121,14 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   }
 
   setUpTitleBar();
+
+  // What the page has over its window goes to where it is used here
+  byId('panel-mask').querySelector('.actions')!.append(byId('example'), byId('open-file'));
+  // In one column, what was found stands between the text and the answer
+  byId('panel-restore').before(document.querySelector('section.mapping')!);
+  document.querySelector('.mapping-head')!.append(byId('reset'), byId('bring-back'));
+  document.querySelector('.state')!.prepend(document.querySelector('.status-wrap')!);
+  for (const id of ['copy-masked', 'copy-restored']) byId(id).textContent = byId(id).getAttribute('aria-label');
 
   // The two tabs
   const tabs = { recent: byId<HTMLButtonElement>('tab-recent'), manual: byId<HTMLButtonElement>('tab-manual') };
@@ -250,6 +257,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
 
   // Ending the program clears the mapping, so it asks while there is one
   const quitSheet = byId<HTMLDialogElement>('quit-sheet');
+  /** The first start (guide.ts). Whoever uses a shortcut meanwhile sees what came of it. */
+  const guide = byId<HTMLDialogElement>('guide');
   byId('quit-yes').addEventListener('click', () => quit(true));
   byId('quit-no').addEventListener('click', () => quitSheet.close());
 
@@ -306,7 +315,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   const recentNote = byId('recent-note');
   const add = byId<HTMLButtonElement>('recent-add');
   const RECENT_HINT = recentNote.textContent!;
-  const RULES_ONLY = SHARED.failedNote;
+  /** What may still be in a text because a model did not read it */
+  const missedIn = ({ rulesOnly, withoutEnglish }: Masked) => (rulesOnly ? SHARED.failedNote : withoutEnglish ? PROGRAM.withoutEnglish : '');
 
   function drawWhen() {
     if (!last) return;
@@ -339,7 +349,6 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   function draw() {
     byId('recent-start').hidden = last !== null;
     byId('recent-last').hidden = last === null;
-    byId('program-keys').hidden = last === null;
     recentText.replaceChildren();
     pick('');
     if (!last) return;
@@ -367,8 +376,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     }
     recentText.append(last.source.slice(pos));
     recentText.scrollTop = 0;
-    if (last.rulesOnly) sayRecent(RULES_ONLY, true);
-    else sayRecent(RECENT_HINT);
+    const missed = missedIn(last);
+    sayRecent(missed || RECENT_HINT, missed !== '');
     drawWhen();
   }
 
@@ -404,9 +413,9 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     try {
       const masked = await hooks.mask(paste.source);
       // Another text was pasted meanwhile, or the user started over
-      if (last !== paste) {
+      if (!masked || last !== paste) {
         back?.();
-        return masked.undo();
+        return masked?.undo();
       }
       masked.keep();
       await copyText(masked.text);
@@ -414,7 +423,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       last = { ...masked, at: paste.at };
       draw();
       const again = PROGRAM.recopied;
-      sayRecent(leave ? PROGRAM.recopiedWithout(word, again) : PROGRAM.recopiedWith(word, again));
+      const missed = missedIn(last);
+      sayRecent(`${leave ? PROGRAM.recopiedWithout(word, again) : PROGRAM.recopiedWith(word, again)} ${missed}`.trim(), missed !== '');
     } catch (err) {
       console.error(err);
       back?.();
@@ -423,29 +433,28 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   });
   draw();
 
-  // A small window has room for the two shortcuts and the first try, and the rest a press away
-  const goodToKnow = byId<HTMLDetailsElement>('good-to-know');
-  const roomy = matchMedia('(min-height: 660px), (min-width: 861px)');
-  const fit = () => (goodToKnow.open = roomy.matches);
-  roomy.addEventListener('change', fit);
-  fit();
-
-  const practice = byId<HTMLButtonElement>('practice');
-  practice.addEventListener('click', async () => {
-    const copied = await copyText(PROGRAM.practice).then(() => true, () => false);
-    byId('practice-note').textContent = !copied
-      ? PROGRAM.tryAgain
-      : masks
-        ? PROGRAM.tryNow(keys.mask.replaceAll('+', '\u00a0+\u00a0'))
-        : on.checked ? PROGRAM.tryChange : PROGRAM.tryTurnOn;
-  });
+  // On the first screen, and in the guide of the first start
+  for (const id of ['practice', 'guide-practice']) {
+    byId(id).addEventListener('click', async () => {
+      const copied = await copyText(PROGRAM.practice).then(() => true, () => false);
+      byId(`${id}-note`).textContent = !copied
+        ? PROGRAM.tryAgain
+        : masks
+          ? PROGRAM.tryNow(keys.mask.replaceAll('+', '\u00a0+\u00a0'))
+          : on.checked ? PROGRAM.tryChange : PROGRAM.tryTurnOn;
+      // The keys to press now, one after the other
+      if (copied && masks) [...byId('start-keys').children].forEach((key, i) => hop(key, i * 90));
+    });
+  }
 
   void hearShortcuts({
     mask: hooks.mask,
     restore: hooks.restore,
+    downloads: hooks.downloads,
     startOver: hooks.startOver,
     talks: () => talk.checked,
     pasted(masked) {
+      guide.close();
       last = { ...masked, at: Date.now() };
       draw();
       recentText.querySelectorAll('mark').forEach((m, i) => i < 40 && hop(m, i * 45));
@@ -463,6 +472,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       void apply();
     },
     showLast() {
+      guide.close();
       show('recent');
       hooks.turned();
     },

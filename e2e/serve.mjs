@@ -1,4 +1,4 @@
-// Static server for apps/web/dist used by the end-to-end tests.
+// Static server for apps/web/dist (or the folder next to it that E2E_DIST names) used by the end-to-end tests.
 // Besides serving files it counts requests per path and can pretend to be offline, through test-only routes:
 //   GET  /__e2e/hits    request counts since the last reset, as JSON
 //   POST /__e2e/reset   clear the counts
@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../apps/web/dist/', import.meta.url));
+const root = fileURLToPath(new URL(`../apps/web/${process.env.E2E_DIST ?? 'dist'}/`, import.meta.url));
 const port = Number(process.env.E2E_PORT ?? 4180);
 const types = {
   '.html': 'text/html; charset=utf-8',

@@ -16,7 +16,6 @@ const choose = (newValue?: string) => listeners.forEach((cb) => cb({ language: {
 const reload = vi.fn();
 beforeEach(() => {
   vi.resetModules();
-  vi.stubGlobal('__HAHOE_ENGLISH__', true);
   vi.stubGlobal('navigator', { languages: ['ko-KR'] });
   vi.stubGlobal('location', { reload });
   reload.mockClear();
@@ -64,16 +63,4 @@ it('opens a page again only for another language, and not while it holds a text'
   text = '';
   choose('en');
   expect(reload).toHaveBeenCalledOnce();
-});
-
-it('does nothing in a build that offers Korean only', async () => {
-  vi.unstubAllGlobals();
-  stored = { language: 'en' };
-  const { followLanguage, languageReady, reopenInLanguage, watchLanguageChoice } = await import('../src/lib/language');
-  await languageReady;
-  followLanguage();
-  reopenInLanguage();
-  watchLanguageChoice(() => {});
-  expect(listeners).toEqual([]);
-  expect((await import('@hahoe/texts')).LANGUAGE).toBe('ko');
 });

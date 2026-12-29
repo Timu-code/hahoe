@@ -45,5 +45,8 @@ export const PARTIAL_LABELS: Readonly<Record<string, string>> = {
 
 export const PARTIAL_TYPES: readonly string[] = Object.keys(PARTIAL_LABELS);
 
-/** Under the boxes: what the AI then sees */
-export const PARTIAL_HINT = '남긴 부분은 AI에게 그대로 보입니다. 예: 서울\u00a0마포구\u00a0[주소1], 1990년\u00a0[생년월일1]';
+/** Under each box: what the AI then sees */
+export const PARTIAL_HINTS: Readonly<Record<string, string>> = {
+  ADDRESS: '시·군·구는 AI에게 그대로 보입니다. 예:\u00a0서울\u00a0마포구\u00a0[주소1]',
+  BIRTHDATE: '태어난 해는 AI에게 그대로 보입니다. 예:\u00a01990년\u00a0[생년월일1]',
+};

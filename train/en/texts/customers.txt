@@ -1,0 +1,525 @@
+===
+hiya my card is gone. had it in ⟦PLACE|Lidl⟧ at lunch, not there now. last 4 are 7731 i think
+===
+I manage lettings and this came in overnight. Before I answer I want to know what we are actually obliged to do and by when.
+
+"Hi, it's ⟦NAME|Tendai Chikwanha⟧ at ⟦ADDRESS|Flat 5, Orchard Mill, 2 Dyer Street, Stroud GL5 3AA⟧. The black mould in the little bedroom is back, worse than in ⟦DATE|January⟧. My son is ⟦?|three⟧ and has been to the GP twice with his chest (⟦?|wheeze⟧, they gave him an inhaler). We wipe it, we open windows, we bought a dehumidifier out of our own money. Your man ⟦NAME|Lee⟧ painted over it last time and said it was because we dry washing indoors. We have a garden the size of a doormat. I've copied in ⟦ORGANIZATION|Shelter⟧'s advice page. My number is ⟦PHONE|07700 900552⟧, after 4 please."
+===
+is a verbal quote binding? asking for a friend who is me
+===
+can you make this nicer, i've rewritten it three times and it still sounds like a threat
+
+Dear Mr ⟦NAME|Haworth⟧,
+The boiler at ⟦ADDRESS|Flat 3, 18 Carlisle Road, Hove BN3 4FR⟧ has been dead since ⟦DATE|Friday 4 December⟧. I have a nine week old. You said a man was coming and no man came. If nobody is here by tomorrow night I am getting my own engineer and taking it off the rent.
+⟦NAME|Priyanka Vellaturi⟧
+⟦PHONE|07700 900318⟧
+===
+[09:02] ⟦NAME|Kofi⟧: morning, the lady for the 9:30 valuation just rang, she's running late
+[09:03] ⟦NAME|Siân⟧: which lady
+[09:03] ⟦NAME|Kofi⟧: Mrs ⟦NAME|Bellamy-Ruiz⟧, the clocks
+[09:05] ⟦NAME|Siân⟧: fine, put the kettle on
+===
+From the call centre floor, typed as it happened:
+
+13:41 inbound, cust gives name ⟦NAME|Hamish Drummond⟧, wants balance. ID check: postcode ⟦ZIPCODE|IV2 4QT⟧ ok, DOB ⟦BIRTHDATE|12/03/1957⟧ ok, 2nd and 5th char of password ok.
+13:44 says he's ALSO calling for his wife ⟦NAME|Morag⟧. Explained she has to come to the phone.
+13:45 she comes on. Sounds about ⟦?|20⟧. DOB given without hesitation.
+13:47 I asked for the last payee. Long pause. Male voice in background says "the gas".
+13:48 line cut.
+
+I flagged the account, customer ref ⟦GENERIC_ID|880-2214-073⟧. Did I do the right thing and what do I write on the fraud form so that it doesn't sound like I just had a funny feeling?
+===
+Order #4471-90228 arrived with one mug in three pieces. The other five are fine. What do I say to get just the one replaced and not do the whole return dance?
+===
+CALL NOTE ⟦DATE|11/03/2026⟧ 14:22
+Caller: ⟦NAME|Dorothea Mbeki⟧, policy ⟦GENERIC_ID|HM-55821903⟧
+DOB confirmed ⟦BIRTHDATE|02/09/1949⟧
+Water through kitchen ceiling since last night, flat above is let, tenant not answering. Electrics off at the box. Advised not to touch the ceiling. Emergency plumber booked, job 118204. Claim opened ⟦?|CLM-2026-004417⟧. Caller very upset, has a cat, daughter ⟦NAME|Lerato⟧ coming over, ring ⟦PHONE|082 555 0196⟧ not the landline.
+===
+what's the difference between a chargeback and a refund. the shop says they already "did the refund" but i've seen nothing
+===
+Hello, I need help writing to the airline and I keep getting angry halfway through.
+
+Booking reference ⟦?|QK7F2P⟧. Me and my husband, ⟦NAME|Babak Shirazi⟧, flew ⟦PLACE|Toronto⟧ to ⟦PLACE|Istanbul⟧ on ⟦DATE|2 October⟧. My wheelchair did not arrive. It is not a suitcase, it is how I get to the toilet. It came 52 hours later with the left brake snapped and no footplate. The person at the desk, her badge said ⟦NAME|Ebru⟧, was kind and gave me a loan chair that was two sizes too big. We lost both days of the tour we paid €480 for. I have photos, the damage report ⟦?|ISTTK41877⟧, and a repair quote from ⟦ORGANIZATION|Ability Motion⟧ for CAD 610. My frequent flyer number is ⟦GENERIC_ID|TK 448 190 227⟧ if that gets it read faster.
+
+What can I claim, and write it firmly.
+===
+Rewrite "your call is important to us" so it doesn't make people want to scream.
+===
+I run a two-chair barbershop and somebody left this on our page: "Waited 40 min past my time, got a fade that looks like a map of ⟦PLACE|Italy⟧. Never again." He was actually 25 minutes late himself. Write me a reply that's short, doesn't grovel and doesn't call him a liar. My name's ⟦NAME|Declan⟧, shop is ⟦ORGANIZATION|The Gilded Comb⟧.
+===
+My landlord is called ⟦NAME|Amber⟧ and she wants to keep the whole deposit over an amber stain on the worktop. Is that normal wear after four years?
+===
+hey so long story. i do mobile dog grooming, been going 8 months. customer ⟦NAME|Paloma⟧ booked her two spaniels for friday, i drove 40 mins to ⟦PLACE|Kilmacanogue⟧, nobody home. no answer on ⟦PHONE|085 555 0174⟧. then saturday she messages saying SHE is out of pocket because she took a half day and i never showed?? turns out her eircode in my app is ⟦ZIPCODE|A98 X2F7⟧ and the one on her texts is ⟦ZIPCODE|A98 X2E7⟧, one letter. she typed it into my booking form herself, i have the screenshot with the timestamp. i don't want to lose her, she has friends with dogs, but i also don't want to pay for petrol and then apologise for it. how do i say it was her typo without saying it was her typo
+===
+Good afternoon.
+I wish to lodge a complaint concerning a debit of KSh 18,450 on my account ⟦ACCOUNT_NUMBER|0112 8847 2290 15⟧ on ⟦DATE|3rd September⟧, described as "POS NAIVASHA". I have not been to ⟦PLACE|Naivasha⟧ since last year and my card was in my possession the entire day. I visited your ⟦PLACE|Moi Avenue⟧ branch and was told to write. I request reversal within fourteen days.
+Yours faithfully,
+⟦NAME|Wanjiru Kamau-Otieno⟧
+ID No. ⟦NATIONAL_ID|27449013⟧
+⟦PHONE|+254 722 555 019⟧
+===
+name,booking,pickup,pax
+"⟦NAME|Lindgren, Tove⟧",⟦?|TRV-88120⟧,06:15 Hotel Marisol,2
+"⟦NAME|Achebe, Ifeanyi⟧",⟦?|TRV-88121⟧,06:30 Harbour Gate,1
+"⟦NAME|Sato, Harumi⟧",⟦?|TRV-88134⟧,06:30 Harbour Gate,4
+
+sort by pickup time and total the heads, the van only takes 14
+===
+u said ur driver "attempted delivery" at 11:47. i was sat on the step at 11:47. parcel JD0092 4418 7730 1556 . where is it actually
+===
+Please turn this into a proper incident report for head office.
+
+Branch 0412, ⟦PLACE|Parramatta⟧. ⟦DATE|Tuesday 8 December⟧ about quarter to four. Man at counter 2 wanted to withdraw $9,500 cash from account ⟦ACCOUNT_NUMBER|062-118 1044 5571⟧. Showed licence in the name ⟦NAME|Gregory Pattinson⟧, number ⟦DRIVER_LICENSE|18442907⟧. Photo was roughly him. Signature not close. I asked him for his date of birth and he read it off the card, turning it to see. I said I needed my supervisor, ⟦NAME|Thu Trang⟧, and he said the car was on a meter and left without the licence. We have it in an envelope in the drawer. CCTV covers counter 2 and the door but the car park camera has been out since ⟦DATE|November⟧. I rang the number on the file, the real customer is eighty one and was at home in ⟦PLACE|Dubbo⟧.
+===
+my parcel says delivered. my porch says otherwise
+===
+⟦NAME|Rain Takahashi-Whitfield⟧ has asked to move their fitting from Tuesday to the following week. Draft a two line confirmation, warm but not gushing, from the alterations desk.
+===
+Excess: £350. Reference: ⟦?|MTR/26/190442⟧. Vehicle ⟦VEHICLE_NUMBER|LR21 KXF⟧. Courtesy car: not included on your level of cover.
+
+Explain this to me like I'm not an idiot but like I've never crashed before. Someone went into the back of me at a roundabout, I didn't do anything, why am I paying £350??
+===
+what my customer sent me vs what she ordered. she wants her money back and calls me a cheat on every group she's in. please look at the chat and tell me honestly if i'm wrong
+
+[⟦DATE|12/09⟧ 10:14] Me: so ankara fabric, the blue one, gown with puff sleeve, size as per ur measurement
+[⟦DATE|12/09⟧ 10:20] ⟦NAME|Blessing⟧: yes but make the sleeve small small
+[⟦DATE|12/09⟧ 10:21] Me: small puff?
+[⟦DATE|12/09⟧ 10:40] ⟦NAME|Blessing⟧: 👍
+[⟦DATE|28/09⟧ 18:02] ⟦NAME|Blessing⟧: what is this sleeve
+[⟦DATE|28/09⟧ 18:03] ⟦NAME|Blessing⟧: i said NO puff
+[⟦DATE|28/09⟧ 18:30] Me: you sent thumbs up
+[⟦DATE|28/09⟧ 18:31] ⟦NAME|Blessing⟧: i was thumbing the gown
+
+she paid ₦40,000. i can remove the puff in one evening. she says she doesn't want my hand on it again
+===
+Pls rewrite for WhatsApp, to a customer who keeps saying tomorrow: "Sir, your balance of ₦85,000 for the generator repair is three weeks old. My apprentices also eat."
+===
+Dear ⟦ORGANIZATION|Northgate Pensions⟧,
+
+Re: policy ⟦GENERIC_ID|NG-PEN-0048817⟧, Mr. ⟦NAME|Aurelio Banfi⟧, born ⟦BIRTHDATE|4 April 1951⟧
+
+My father moved into residential care at ⟦ORGANIZATION|Larchfield House⟧ on ⟦DATE|11 September⟧. I hold a registered lasting power of attorney, certified copy enclosed. Since then I have sent this to you twice. The first time I was told the copy was not certified, which it was. The second time I was told it had not arrived, and I have the signed-for slip. Meanwhile his statements go to an empty house at ⟦ADDRESS|77 Beacon Rise, Malvern WR14 2BB⟧, where the post sits on the mat in full view of the street.
+
+Please change the address to mine, confirm in writing that the attorney is registered, and tell me the name of a person I can ring.
+
+⟦NAME|Chiara Banfi⟧
+
+is the tone ok? i've deleted a much ruder one
+===
+Mr ⟦NAME|Van der Merwe⟧ says the invoice has him down for two call-outs. There was one. Job sheet 55-2210 shows one. Can somebody in accounts just fix it before he rings a fourth time?
+===
+My mum keeps getting calls from "her bank's fraud team" asking her to move money to a safe account. She is 81 and very polite to them. What do I put on a card next to the phone, big letters, few words?
+===
+How many days notice do I need to give a cleaner I've used for two years?
+===
+From: ⟦EMAIL|r.delacroix@fennmail.ca⟧
+Subject: cancel. today.
+
+This is the third email. I moved out of province on ⟦DATE|August 31⟧ and you are still billing me $64.99 a month for internet to an apartment I don't live in. I sent the new tenant's name, I sent the lease, I sat on hold for an hour and ten minutes while a recording told me my call matters. Account holder ⟦NAME|Renaud Delacroix⟧, customer number ⟦GENERIC_ID|7740-118-902⟧, old address ⟦ADDRESS|4-1190 Wellington Crescent, Winnipeg, MB R3M 0A9⟧. The modem went back by courier, tracking 7023 4411 8802 9917, signed for. I want the two charges reversed and written confirmation that it is closed. If I see a third charge I'm going to the ombudsman and I will attach every one of these.
+===
+Can you read this quote like a suspicious person would.
+
+⟦ORGANIZATION|BrightPath Lofts⟧, quotation 2291-B
+Prepared for: ⟦NAME|Hollie and Sam Ferreira⟧
+Dormer conversion, one bedroom, one shower room. £46,800 inc VAT.
+Deposit 30% on signature, 40% on "commencement", 25% on first fix, 5% on completion.
+Scaffold: provided. Building control: client to arrange. Party wall: client responsibility. Stairs: "standard softwood, subject to survey".
+Start window: ⟦DATE|February⟧ to ⟦DATE|May⟧. Quote valid 7 days.
+"Any variation will be charged at cost plus."
+
+The salesman, ⟦NAME|Tony⟧, rang twice today to say steel prices go up Monday. My other quote was £52k from a smaller outfit who came round, went in the loft with a torch and hasn't rung at all.
+===
+serial on the back of the dishwasher is FD9-22-0481736, model sticker half gone. does that tell me the year it was made?
+===
+⟦USER_ID|@brightwell_bakes⟧ hi!! can i change my cake pickup from sat to fri? also can the writing say happy 40th ⟦NAME|Shaz⟧ not happy birthday
+===
+Am I being scammed or is my bank being weird? Got a call from a woman saying she was ⟦NAME|Rebecca⟧ from the fraud department of ⟦ORGANIZATION|Harbourstone Bank⟧. She knew my name, the last four of my card and that I'd been to ⟦PLACE|Auckland⟧ last weekend. She asked me to read her the six digit code that had just come to my phone "to block the transaction". I said I'd ring back on the number on the card. She said there was no time. I hung up anyway and now my hands are shaking. I haven't read her anything. The text with the code says "Do not share. Code ⟦SECRET|448190⟧ to add your card to a new device."
+
+What should I do right now, in order?
+===
+Phone script needed for new starters on the lost luggage desk. Must cover: greeting, file reference, description of the bag, where to send it, what we pay for in the meantime. Keep it human. People are usually tired and some are crying.
+===
+I need to dispute this and I don't know which box to tick.
+
+Statement, ⟦ORGANIZATION|Cobalt Union Bank⟧, card ⟦CARD_NUMBER|4929 1188 3402 6675⟧
+⟦DATE|02 Oct⟧  ⟦ORGANIZATION|PARKEZE⟧ ⟦PLACE|LEEDS⟧      4.50
+⟦DATE|02 Oct⟧  ⟦ORGANIZATION|PARKEZE⟧ ⟦PLACE|LEEDS⟧      4.50
+⟦DATE|03 Oct⟧  ⟦ORGANIZATION|NVM*STREAMBOX⟧    38.99
+⟦DATE|05 Oct⟧  ⟦ORGANIZATION|SAINSBURYS⟧       61.20
+
+The parking twice is fair, I went twice. Streambox I've never heard of.
+===
+Our bakery is called Amber & Rye. Does "amber" work as the colour for the loyalty card or is that too on the nose?
+===
+Customer row dump from the old till, I need them as a clean table, and flag anything that looks like the same person twice.
+
+⟦GENERIC_ID|10231⟧;⟦NAME|Ruiz, Ana-Lucía⟧;⟦PHONE|(520) 555-0133⟧;⟦EMAIL|analu.r@cactusmail.com⟧;pts 410
+⟦GENERIC_ID|10232⟧;⟦NAME|Whitehorse, Dale⟧;⟦PHONE|520-555-0190⟧;;pts 85
+⟦GENERIC_ID|10258⟧;⟦NAME|Ana Ruiz⟧;⟦PHONE|520 555 0133⟧;⟦EMAIL|analu.r@cactusmail.com⟧;pts 120
+⟦GENERIC_ID|10260⟧;⟦NAME|Petrakis, Yannis⟧;;⟦EMAIL|yp@olivegrove.net⟧;pts 0
+⟦GENERIC_ID|10301⟧;⟦NAME|D. Whitehorse⟧;⟦PHONE|520.555.0190⟧;;pts 300
+
+The first column is our old loyalty number, people still quote it at the counter. If two get merged the points should be added together.
+===
+Kindly assist. I sent money to the wrong number, ⟦PHONE|0244 555 0712⟧ instead of ⟦PHONE|0244 555 0721⟧. GHS 600. The person has switched off. What do I tell the mobile money agent?
+===
+CRM export, please tidy the capitals and tell me who hasn't been contacted since summer
+
+| id | name | town | last contact |
+| ⟦GENERIC_ID|C-30011⟧ | ⟦NAME|bartholomew nkemelu⟧ | ⟦PLACE|enugu⟧ | ⟦DATE|14/02/2026⟧ |
+| ⟦GENERIC_ID|C-30012⟧ | ⟦NAME|SAOIRSE QUILTY⟧ | ⟦PLACE|Ennis⟧ | ⟦DATE|30/09/2026⟧ |
+| ⟦GENERIC_ID|C-30017⟧ | ⟦NAME|jun-ho baek⟧ | ⟦PLACE|AUCKLAND⟧ | ⟦DATE|08/06/2026⟧ |
+| ⟦GENERIC_ID|C-30024⟧ | ⟦NAME|Marisol ibáñez⟧ | ⟦PLACE|tucson⟧ | ⟦DATE|21/07/2026⟧ |
+===
+TENANCY APPLICATION – SECTION 2
+Full name: ⟦NAME|Oluwaseun Adebayo-Finch⟧
+Date of birth: ⟦BIRTHDATE|19 July 1996⟧
+NI number: ⟦NATIONAL_ID|QQ 45 81 29 C⟧
+Current address: ⟦ADDRESS|9b Mafeking Terrace, Salford M6 5TR⟧
+Employer: ⟦ORGANIZATION|Pennine Lift Services⟧, since ⟦DATE|March 2024⟧
+Monthly take-home: £2,140
+
+is £895 rent too much on that or will they laugh at me
+===
+I want to complain about a courier but be fair, because I think the man himself was having a terrible day.
+
+Yesterday the parcel with my mother's ashes (yes, really, from the crematorium in ⟦PLACE|Durban⟧, sent registered) was left with a neighbour I have never spoken to, and the card through my door said "left in safe place". It took me four hours of knocking. The tracking number is ⟦?|PX 4410 0927 3318⟧. The driver, ⟦NAME|Sipho⟧, had rung the bell, I was in the bath. The depot on ⟦PLACE|Umgeni Road⟧ says it's policy.
+
+I don't want him sacked. I want the policy changed for this kind of item. Who does that and how do I put it so it gets past the first person who reads it?
+===
+The ferry was cancelled, so was the hotel's sympathy. Can I claim the night from my travel insurance or is weather excluded?
+===
+hey it's ⟦NAME|Ferry⟧ from number 22, the sink you did is dripping again. no rush but the bucket is filling
+===
+whats a polite way to tell a customer the part is discontinued
+===
+Help me answer this review without making it worse. We're a family garage.
+
+★★☆☆☆ "Took my ⟦?|Corolla⟧ in for brakes, came out with a bill for brakes, two tyres and a wiper. ⟦NAME|Dmitri⟧ showed me the tyres and they did look bald, fine, but nobody rang before doing it. Also there was a greasy print on my steering wheel. Won't be back unless my mate ⟦NAME|Ollie⟧ drags me."
+
+Facts: we did ring, at 11:20, the call log shows 3 minutes to the number on the job card, ⟦PHONE|021 555 0148⟧. I think their partner answered and said go ahead. The partner is not the owner of the car. The greasy print I believe completely. Plate was ⟦VEHICLE_NUMBER|KLM482⟧ if I need to pull the job.
+===
+Whoever took the call from ⟦NAME|June Albescu⟧ this morning, please note it properly. She says the direct debit date was changed without her agreeing and it bounced. I can't find anything.
+===
+⟦ORGANIZATION|MARLOW & SONS REMOVALS⟧
+Quote ref Q-20931
+Customer: Mr ⟦NAME|H. Iqbal⟧
+From: ⟦ADDRESS|42 Jinnah Avenue, Block C, Islamabad 44000⟧
+To: ⟦ADDRESS|House 8, Street 14, F-7/2, Islamabad⟧
+Move date: ⟦DATE|Saturday 6 June⟧
+2 men, 1 truck, piano NOT included
+Total Rs 38,000, deposit Rs 10,000 received
+
+customer now says the piano was included. it says right there. help me say so politely
+===
+Morning. I'm the bookkeeper at a small wholesaler and one of our biggest customers has just emailed that their bank details have changed.
+
+"Dear ⟦NAME|Farzana⟧, kindly note our account is now ⟦ACCOUNT_NUMBER|PK36 SCBL 0000 0011 2345 6702⟧. Please process refund of credit note there today as auditors are with us. Regards, ⟦NAME|Imran Qureshi⟧, Finance Manager"
+
+The address it came from is ⟦EMAIL|imran.qureshi@alnoor-tradlng.com⟧. Our file has ⟦EMAIL|imran.qureshi@alnoor-trading.com⟧. I almost paid it. My director wants a one page note for all staff about this by lunch, without making me sound like an idiot.
+===
+Morning ⟦NAME|Farid⟧, three things from the overnight inbox. (1) The ⟦NAME|Castellanos⟧ family want adjoining rooms, not just same floor. (2) Group booking ⟦?|GRP-5520⟧ dropped from 18 to 15. (3) Guest in 6 says the shower runs brown for a full minute, get maintenance before she checks the reviews box.
+===
+Chat transcript, please summarise for the handover in four lines
+
+⟦ORGANIZATION|Lumen Fibre⟧ Support | ⟦DATE|19 Nov 2026⟧
+16:04 Agent ⟦NAME|Tamsin⟧: Hi, you're through to ⟦NAME|Tamsin⟧. Can I take your account email?
+16:05 Customer: ⟦EMAIL|hollis.oyinlola@quillpost.org⟧
+16:05 Agent ⟦NAME|Tamsin⟧: Thanks ⟦NAME|Hollis⟧. And the postcode?
+16:06 Customer: ⟦ZIPCODE|CF24 3AB⟧
+16:09 Customer: router light is red since the storm
+16:11 Agent ⟦NAME|Tamsin⟧: I can see a fault at the cabinet, ticket INC-7730194, engineer Thursday am
+16:12 Customer: i work from home. thats 2 days.
+16:14 Agent ⟦NAME|Tamsin⟧: I can add 20GB to your mobile as a stopgap, and credit 3 days
+16:15 Customer: fine. but if nobody comes i want out of the contract
+===
+Travel insurance claim, the story part. Please tighten it, the box only takes 800 characters.
+
+On ⟦DATE|14 July⟧ my wife ⟦NAME|Hye-jin⟧ and I were having coffee near ⟦PLACE|Termini station⟧ in ⟦PLACE|Rome⟧. A man asked us for directions with a big map which he put on the table, over her phone and her small bag. When he left both were gone. In the bag: phone, passport number ⟦PASSPORT|M71824490⟧, about €200 and her reading glasses. We went to the police at 4pm, the report is ⟦?|2026/RM/88213⟧. The embassy gave her an emergency travel document on ⟦DATE|16 July⟧ and we had to change our flight, €310. Our policy is ⟦GENERIC_ID|WN-7720-4419⟧. The phone was bought ⟦DATE|December⟧ last year and I still have the email receipt.
+===
+The roman blind I ordered is 10cm short. I measured twice. Who eats the cost on made to measure?
+===
+The customer's IBAN on file is ⟦ACCOUNT_NUMBER|DE44 5001 0517 5407 3249 31⟧ but the refund bounced. Is there a digit wrong or is it something else? Name on the account ⟦NAME|Annelie Brückner⟧.
+===
+Meter reading 0048213, serial E19K 55027. Bill says 0084213. Somebody has flipped it and I'm not paying £600 for a typo.
+===
+my manager wants a script for when people phone to cancel their subscription box and we're meant to "save" them. i've done this job 6 weeks and the current one is horrible, it makes you ask three times. yesterday a man, Mr. ⟦NAME|Clive Arbuthnot⟧, told me his wife had died and she was the one who got the box, and the screen told me to offer him 20% off. i just cancelled it and refunded ⟦DATE|December⟧ and now i've got a meeting about it on ⟦DATE|Monday 28th⟧. can you help me with both: a kinder script, and what to say in the meeting. company is ⟦ORGANIZATION|Posy & Parcel⟧, the team lead is called ⟦NAME|Janine⟧ and she's not a monster, she has targets
+===
+My nan's pension didn't come in. She asked me to ring but they won't talk to me. Her sort code is ⟦?|40-17-22⟧, account ⟦ACCOUNT_NUMBER|81440927⟧, she's sat next to me. What's the quickest way to get them to let me speak for her?
+===
+REVIEW ★☆☆☆☆ by ⟦USER_ID|gazza_h77⟧
+"Booked the 'sea view'. You can see the sea if you stand in the bath and lean. ⟦NAME|Roman⟧ on the desk was very nice about it and did nothing."
+
+We're a small guest house in ⟦PLACE|Whitby⟧ and it is, to be fair, a bathroom view. Reply?
+===
+A tour of the Roman baths got sold twice for the same slot, 40 people turned up for 20 places. Draft an apology with a choice of another day or money back.
+===
+Booking ⟦?|SAF-2207⟧ — 4 adults, ⟦PLACE|Maasai Mara⟧, 3 nights from ⟦DATE|9 August⟧.
+
+Lead guest: Dr ⟦NAME|Ingrid Solheim⟧, ⟦EMAIL|ingrid.solheim@fjellpost.no⟧
+Passports: ⟦PASSPORT|32188407⟧, ⟦PASSPORT|32188408⟧ (two more to follow)
+Dietary: one coeliac, one vegetarian
+Medical: one guest carries an adrenaline pen (⟦?|bee stings⟧)
+Transfer: meet at ⟦PLACE|Wilson Airport⟧, driver ⟦NAME|Barasa⟧, plate ⟦VEHICLE_NUMBER|KDG 418Q⟧
+Balance: USD 3,860 due ⟦DATE|9 July⟧
+
+Turn it into a friendly confirmation email to the lead guest. Don't put the passport numbers or the plate in the email.
+===
+till won't balance, £10 over. is over as bad as under?
+===
+Hi! We're flying ⟦PLACE|Manila⟧ to ⟦PLACE|Vancouver⟧ on ⟦DATE|Dec 18⟧ and I just saw my daughter's passport says ⟦NAME|Ma. Cristina Dimaculangan⟧ but the ticket says ⟦NAME|Cristina Dimaculangan⟧. Passport ⟦PASSPORT|P4418820B⟧. Do they really stop you for that? The agent ⟦NAME|Jomar⟧ at ⟦ORGANIZATION|Bayanihan Travel Hub⟧ isn't replying.
+===
+I'm trying to work out my own electricity bill and I'm losing. Customer no ⟦GENERIC_ID|3009 4417 82⟧, meter ⟦?|21L4481907⟧, supply number ⟦GENERIC_ID|1200 0381 4471 208⟧.
+
+Previous reading ⟦DATE|3 August⟧: 18422 (E)
+Current reading ⟦DATE|2 November⟧: 19977 (A)
+Units 1555 at 27.03p
+Standing charge 91 days at 60.1p
+VAT 5%
+Balance brought forward £112.40 debit
+Direct debits received 3 x £95.00
+Amount due £315.61
+
+Two questions. Does "E" mean they guessed the August one? Because we were away in ⟦PLACE|Portugal⟧ for most of July and there's no way the house used much. And is the total even right?
+===
+⟦DATE|27/11⟧ – spoke to Mr ⟦NAME|Thaddeus Mwangale⟧ re arrears on loan ⟦?|LN-2209-7741⟧. Says harvest money late, can pay 5,000 on the ⟦DATE|15th⟧ and the rest after New Year. Sounded genuine. Recommend we don't send the letter yet. His wife answers ⟦PHONE|0733 555 0164⟧ if he's in the field.
+===
+Kindly draft a letter for me. I am a retired headmaster and I wish it to be correct.
+
+The ⟦ORGANIZATION|Lagoon Continental Bank⟧ has deducted "maintenance charge" from my pension account, number ⟦ACCOUNT_NUMBER|2044918837⟧, on eleven occasions since ⟦DATE|January⟧, although pensioner accounts are exempt. My BVN is ⟦NATIONAL_ID|22418807715⟧. I have attended the branch at ⟦PLACE|Ikorodu⟧ four times. On the last occasion a young officer, Miss ⟦NAME|Funmilayo⟧, informed me that the system does not know that I am a pensioner, although I have been one for nine years and am ⟦?|seventy-four⟧ years of age. I desire a refund of every charge, correction of my account category, and a written reply. I shall copy the Central Bank.
+
+Yours faithfully,
+Chief ⟦NAME|B. A. Ogunleye⟧
+===
+To whom it may concern,
+
+I am writing about the roof. In ⟦DATE|April⟧ your two lads replaced what you described as the whole flashing round the chimney, and I paid £1,240 the same afternoon because the older one, ⟦NAME|Craig⟧, said there was a discount for that. On Sunday night water came through into the back bedroom in exactly the same place. My neighbour, who did thirty years on sites, went up a ladder and says there is new lead on the front face and the old lead, painted, on the other three. I have photographs with the date on them. I am not a difficult person. I am seventy three and I would like it done properly or I would like the money back, and I would like to hear which by the end of the week.
+
+⟦NAME|Margaret Oyelowo-Banks⟧
+⟦ADDRESS|3 Coppice Close, Nuneaton CV11 6QJ⟧
+===
+pls can u tell if this text is a scam: "Your parcel is held. Pay £1.45 fee at the link to reschedule."
+===
+Tracking has said "at local depot" for six days, number ⟦?|LX 449 102 778 GB⟧. Lost or just slow?
+===
+i rent a room in a shared house and the landlord's sent everyone this. is any of it allowed?
+
+"Hi all, ⟦NAME|Vikram⟧ here. From ⟦DATE|1st⟧ rent goes up $40 a week. Anyone who doesnt agree can give notice, I have people waiting. No overnight guests. I will be doing room checks Sundays. ⟦NAME|Aroha⟧ you still owe for the window. Bond stays with me, I dont use the bond office, never had a problem. New front door code is ⟦SECRET|90417⟧ dont give it to boyfriends girlfriends delivery anyone."
+
+i'm the one on a student visa so i really cant afford to get kicked out mid exams. we're in ⟦PLACE|Christchurch⟧. my name is on a bit of paper that says "boarder" if that changes things
+===
+Can a letting agent just walk in? I came out of the shower and there was ⟦NAME|Kieran⟧ from ⟦ORGANIZATION|Sable & Crane Lettings⟧ in my hallway with a couple viewing the place.
+===
+Here is my draft reply to a guest who says we charged him for a minibar he never touched. Please fix the grammar only, don't change what I say.
+
+Dear Mr ⟦NAME|Lindholm⟧,
+Thank you for your message regarding your stay from ⟦DATE|3⟧ to ⟦DATE|5 November⟧. I have check with our housekeeping supervisor ⟦NAME|Nimmi⟧ and she confirm that the two bottle of water and one chocolate was missing when the room was made up. However we understand that maybe it was the previous guest and the fridge was not restocked, for this we have no record. Therefore we have return the amount of LKR 3,400 to your card which end 6612. We hope to welcome you again to ⟦PLACE|Kandy⟧.
+With warm regards,
+⟦NAME|Ruwan Jayasuriya⟧
+Front Office, ⟦ORGANIZATION|Lake Crest Hotel⟧
+===
+we're moving the salon bookings to a new system. write the text to regulars, mention they'll need to set a new password, do NOT send anyone their old one
+===
+Hi, I'm locked out of online banking. Username ⟦USER_ID|p.ramasamy84⟧, I tried the password ⟦SECRET|Marigold#1984⟧ and then the old one and now it's frozen for 24h. I have rent going out tomorrow. Is there any way round the 24 hours?
+===
+I drive for a parcel firm and I've got a complaint against me that isn't true. Need to write my side before ⟦DATE|Friday 18th⟧.
+
+They say I threw a box and swore at a lady on ⟦PLACE|Chestnut Avenue⟧. My scanner shows I did that street at 14:12. Parcel MX 7781 0042 9915. I did not throw it, I slid it under the porch bench because of the rain, and I said "bloody hell" because I cracked my head on her hanging basket. She heard it through the doorbell thing. My depot manager is ⟦NAME|Carys⟧ and my driver ID is ⟦GENERIC_ID|DRV-20417⟧. I've had two years with no complaints and a thank you card from an old boy on the same street, Mr ⟦NAME|Pugh⟧, who I could ask. Keep it short and honest, including the swear.
+===
+CLAIM FORM (contents)
+Claimant: ⟦NAME|Fetu Leiataua⟧
+Policy no: ⟦GENERIC_ID|CT-91-448213⟧
+Date of loss: ⟦DATE|16/08/2026⟧
+Items:
+1. Laptop, serial 5CD0482KQ1, bought 2024, $1,899
+2. Outboard motor, serial 6B4-1029385, $3,200
+3. Ukulele (gift, no receipt)
+Police event no. ⟦?|P0812/44719⟧
+Payment to: ⟦ACCOUNT_NUMBER|12-3109-0448217-00⟧
+
+what do i put for proof on the ukulele
+===
+my debit card: ⟦CARD_NUMBER|5355 2201 9984 1173⟧ exp ⟦CARD_EXPIRY|08/29⟧ cvc ⟦CVC|406⟧
+
+can you fill in this train refund form for me
+===
+A lady came into the branch with a cheque made out to "⟦NAME|Jenkins⟧". Just the surname. The account is for Mr and Mrs. Can we take it?
+===
+Somebody has opened a phone contract in my name. I found out because a debt letter came from ⟦ORGANIZATION|Redmile Recoveries⟧ addressed to ⟦NAME|Alicia Monique Baptiste⟧ at ⟦ADDRESS|2214 Flatbush Ct, Apt 6C, Brooklyn, NY 11234⟧ for $1,187.60. I have never had a phone with that carrier. The letter shows the last four of my social, which is right, ⟦NATIONAL_ID|078-22-4191⟧ is the full thing, and an application date of ⟦DATE|May 19⟧ when I was in ⟦PLACE|Trinidad⟧ burying my grandmother. I have the boarding passes.
+
+I need: a dispute letter to the collector, the police report wording, and whatever you call the thing where you lock your credit. In that order or a better one.
+===
+The CI server we pay you to host, the one running Jenkins, has been down since 6 this morning and your status page says all green. Invoice 55019 says 99.9% uptime. Explain.
+===
+⟦NAME|Jenkins⟧ at unit 5 says she'll collect Saturday. Put it on the whiteboard.
+===
+Refund approved: $412.00 to card ending 0923, 5–10 business days. Case ⟦?|88-1402-7⟧.
+
+Customer is asking why 10 days when we took the money in 10 seconds. Give me an answer that is true.
+===
+Kitchen fitting, snag list for the customer to sign off. Make it look professional, I've written it on the back of a box.
+
+Job: Mr & Mrs ⟦NAME|Delgado⟧, ⟦ADDRESS|58 Fernleigh Road, Mount Roskill, Auckland 1041⟧
+- left wall unit door catches, adjust hinge
+- plinth under oven missing, on order, ETA ⟦DATE|Wed 17th⟧
+- silicone behind sink, redo (my fault)
+- scratch on worktop near kettle: was there on delivery, photo taken, supplier ref 77-4410-228
+- dishwasher not wired, waiting for sparky ⟦NAME|Wiremu⟧
+- customer wants extra socket, NOT in quote, $180
+Balance $3,200 on completion. She says she'll pay half now. I say fine if she signs.
+===
+Selling my flat. The agent's email says the buyer's solicitor is asking for "proof of the FENSA cert". I have no idea what that is or where mine would be.
+===
+can i get a refund on a gift card if the shop is closing down
+===
+Thank you for your order!
+Order no. 302-5518840-2291
+Ship to: ⟦NAME|Ebony Castellano-Reid⟧, ⟦ADDRESS|17 Hibiscus Drive, Kingston 6⟧
+1 x standing fan 16"
+1 x extension lead 4m
+Total J$11,450
+Paid: Visa ending 4402
+
+the fan came, the lead didnt. how do i say that in one message
+===
+pretend you're the customer. i'm practising for my first week on the complaints desk at a furniture store and my trainer ⟦NAME|Precious⟧ says i fold too fast. scenario: wardrobe delivered with one door the wrong colour, third visit, the person took unpaid leave each time, wants compensation for lost wages which we don't do. policy allows: replacement door, 10% refund, free assembly, a £40 voucher at my discretion. don't go easy. if i offer the voucher in the first two replies tell me off. name yourself something ordinary, not ⟦NAME|Karen⟧ please, my aunt is called that and she's lovely
+===
+Can you check the sums on this statement, I think the landlord's double counted water.
+
+Rent ⟦DATE|Oct⟧ 1,450.00
+Water ⟦DATE|Oct⟧ 38.20
+Late fee 50.00
+Water ⟦DATE|Oct⟧ (adj) 38.20
+Paid ⟦DATE|3 Oct⟧ -1,500.00
+Balance 76.40
+===
+Script check for outbound calls: "Hello, am I speaking with Mr ⟦NAME|Sample⟧?" Do we have to say who we are before we ask that? Compliance says yes, the floor manager says no.
+===
+ok so i hired a car in ⟦PLACE|Cork⟧ and now 3 weeks later theres a €180 charge for a "scratch". i took a video when i dropped it off. what now
+===
+The ombudsman wants a timeline. Here's everything, out of order, please sort it and point out the gaps.
+
+- ⟦DATE|6 May⟧ rang, told claim approved
+- ⟦DATE|2 April⟧ storm, roof tiles off
+- ⟦DATE|3 April⟧ reported online, claim ⟦?|HC/448120/26⟧
+- ⟦DATE|19 April⟧ assessor came, a Mr. ⟦NAME|Fonseka⟧, stayed ten minutes
+- ⟦DATE|30 June⟧ letter: declined, "wear and tear"
+- ⟦DATE|11 April⟧ paid my own roofer €640 to make safe
+- ⟦DATE|1 July⟧ complained by email
+- ⟦DATE|27 August⟧ "final response", same answer, signed ⟦NAME|A. Kavanagh⟧
+- sometime in ⟦DATE|May⟧ a woman rang and said the approval had been "an error on the system"
+
+Policy ⟦GENERIC_ID|HOM-2291-0078⟧ with ⟦ORGANIZATION|Claddagh Mutual⟧, house is in ⟦PLACE|Salthill⟧.
+===
+Write a polite no. A customer wants a refund on a wedding dress, altered to her measurements, because the wedding is off. I feel awful for her. I also can't resell it.
+===
+Is 8% a normal letting agent fee or are they having me on?
+===
+From the till log: refund of 249.00 by staff ⟦GENERIC_ID|0417⟧ at 21:58, no receipt scanned, shop closed at 21:30. I'm the owner. How do I ask about this without accusing anyone? The staff number is ⟦NAME|Jerome⟧'s.
+===
+Passenger ⟦NAME|Nandakumar, Revathi⟧ / PNR ⟦?|X7QK2M⟧ / seat 31C. Missed connection in ⟦PLACE|Doha⟧ because our first leg was late. What are we owed, and don't say a voucher
+===
+I sell at the Saturday market and take card payments on a little reader. A man bought a carved stool for R1,850 on ⟦DATE|21 November⟧, carried it to his bakkie, waved. Now the payment company says he has disputed it as "goods not received" and they've held the money. I have no signature. What I do have: the reader slip with card ending 3308, a photo my friend ⟦NAME|Lungile⟧ took of the stall with him in the background holding the stool, and his number plate because he parked across my space, ⟦VEHICLE_NUMBER|CY 204-771⟧. Is the plate something I'm even allowed to send them? Write the response. Stall name is ⟦ORGANIZATION|Ironwood & Daughter⟧, I'm the daughter.
+===
+The car in bay 7 has been there nine days, ticket 004812 on the screen. Draft the last warning before we call the tow firm.
+===
+⟦NAME|Bay Lindqvist⟧ rang about the gutters. Wants a quote, not an estimate, and knows the difference.
+===
+chat with the bot on the gas company site, then a human, copying it so you can tell me if they actually promised anything
+
+Bot: Hello! I'm ⟦?|Sparky⟧. What's your account number?
+me: ⟦GENERIC_ID|55-0192-8834⟧
+Bot: Thanks. Are you calling about a smell of gas?
+me: NO about the bill
+Bot: Connecting you…
+⟦NAME|Devendra⟧ joined
+⟦NAME|Devendra⟧: hi, i see the catch up bill of £610
+me: you didnt read the meter for 2 years
+⟦NAME|Devendra⟧: under the back billing rules we can only charge 12 months where the delay is ours
+⟦NAME|Devendra⟧: ill raise it with the team
+me: so whats it now
+⟦NAME|Devendra⟧: they will be in touch
+chat ended
+===
+Subject: Re: Re: Your claim
+
+Dear Ms ⟦NAME|Thorne-Akintola⟧,
+Further to our call, we are unable to consider the damage to your patio doors as accidental. The assessor's report of ⟦DATE|21 January⟧ refers to gradual seal failure.
+Kind regards,
+⟦NAME|Owen Pryce⟧, Claims, ⟦ORGANIZATION|Hartsmoor Mutual⟧
+
+That's their letter. I want to appeal. The doors were fine until the scaffolder put a pole through the frame, and I have his text admitting it: "sorry love, clipped it". His firm is ⟦ORGANIZATION|Apex Access⟧. What do I send and in what order?
+===
+Three star review, no words, just stars. Do we reply or leave it?
+===
+Translate to Tagalog for our rider group: "Do not hand over the parcel until the customer reads you the code."
+===
+Customer ⟦GENERIC_ID|100482⟧ and customer ⟦GENERIC_ID|100428⟧ are both ⟦NAME|D. Nguyen⟧ and somebody has been posting one's payments to the other. Order 100482 is a third thing altogether, don't touch it. How do I explain this mess to my manager in five lines
+===
+Please help me write to my travel agent. We are taking my parents on pilgrimage, the group leaves ⟦PLACE|Hyderabad⟧ on ⟦DATE|3 March⟧. My father ⟦NAME|Abdul Raheem Siddiqui⟧ (born ⟦BIRTHDATE|15-08-1954⟧) uses a wheelchair for long distances, my mother ⟦NAME|Nasreen⟧ is diabetic (⟦?|type 2⟧). The agent Mr. ⟦NAME|Faizan⟧ promised a hotel within 300 metres and ground floor or lift. The itinerary he sent yesterday shows a hotel 1.4 km away. We paid ₹2,10,000 advance, receipt 0917. I want to be respectful because he is known to our family, but also very clear that we will not travel on these terms and want either the hotel promised or the money.
+===
+Good day. The solar company installed 8 panels but the quote says 10. Before I shout, is there a reason an installer would do that?
+===
+The pharmacy's text says my repeat is ready, but it's addressed to someone else: "Hi ⟦NAME|Winston⟧, your prescription (ref ⟦GENERIC_ID|4471029⟧) is ready at ⟦ORGANIZATION|Greenacre Pharmacy⟧. DOB on collection please." I'm not ⟦NAME|Winston⟧, I've had this number for three years, and it's the fourth one. I've told them at the counter twice. Last time the girl said she'd "put a note on". This one even names the medicine (I won't repeat it, it's clearly something private). Who do I report this to if the shop won't fix it, and can you write two sentences I can hand to the manager that will make them take it seriously?
+===
+[⟦DATE|Mar 3⟧, 7:41 PM] Auntie ⟦NAME|Bev⟧: the man for the fridge never come
+[⟦DATE|Mar 3⟧, 7:42 PM] Auntie ⟦NAME|Bev⟧: all me meat spoiling
+[⟦DATE|Mar 3⟧, 7:50 PM] Me: which company
+[⟦DATE|Mar 3⟧, 7:52 PM] Auntie ⟦NAME|Bev⟧: ⟦ORGANIZATION|Coolrite⟧ on ⟦PLACE|Constant Spring Road⟧
+
+help me write something to them for her, strong
+===
+VIP arrival sheet, proofread please.
+14:00 Dame ⟦NAME|Rosalind Achterberg⟧, feather allergy (⟦?|severe⟧)
+15:30 Mr & Mrs ⟦NAME|Oyelaran⟧, anniversary, fizz in room
+18:00 ⟦NAME|Kenji Morimoto-Hale⟧, late checkout agreed, do not offer the room next to the lift
+===
+the van hire place wants a £750 hold on a CREDIT card only. is that usual
+===
+Monthly statement query for our accounts inbox. Can you draft the reply, I'm out of patience.
+
+"We dispute invoices 40912, 40913 and 40977. Our PO was for 200 units, you delivered 200 and billed 220. Further, account ⟦GENERIC_ID|CUST-00917⟧ shows a late fee although payment of ₱84,500 was made on ⟦DATE|October 30⟧. Kindly issue a credit memo. — ⟦NAME|Rowena Macaraeg⟧, Purchasing, ⟦ORGANIZATION|Sampaguita Trading⟧"
+
+Our side: the extra 20 were a free replacement for breakages in ⟦DATE|September⟧ and should never have been on the invoice, so she's right on that. The late fee is also wrong. Basically she's right about everything and I'd like to say so without grovelling.
+===
+Hello, this is regarding my visa appointment package. I paid your agency ₹42,500 on ⟦DATE|8th July⟧. My Aadhaar ⟦NATIONAL_ID|4821 7730 9156⟧ and PAN ⟦NATIONAL_ID|BQZPS4417K⟧ were given to your executive Mr ⟦NAME|Harpreet⟧. Nothing has been filed, he does not pick up, and the office on ⟦PLACE|MG Road⟧ was shut when I went. I want a full refund and written confirmation that my documents are destroyed.
+⟦NAME|Sunita Raghunathan⟧
+⟦EMAIL|sunita.rag@tealbox.in⟧
+===
+Customer's dog bit our meter reader. Small bite, he's fine, tetanus done. What goes on the incident form and what do we say to the household, they've been customers 20 years
+===
+Got a letter saying I owe council tax at ⟦ADDRESS|Flat 12, Kestrel House, Poplar Way, Luton LU3 1AB⟧. I left in ⟦DATE|June 2025⟧. My account number with them is ⟦GENERIC_ID|6004418827⟧. How do I prove I wasn't there?
+===
+I run the desk at a self storage place. A woman came in today asking to get into unit 114. The unit is in her ex's name, ⟦NAME|Corey Vandenberg⟧, and she says half of what's in there is hers, including her late father's tools. She had photos, she was crying, and she knew the gate code ⟦SECRET|7702*⟧ which he must have given her at some point. I said no, I couldn't, and she called me a jobsworth. Was I right? And I suppose I should tell him the code needs changing, but I don't want to start something. His number on the contract is ⟦PHONE|587-555-0119⟧ and the unit is paid up till ⟦DATE|April⟧.
+===
+Profile link for the tradesman I hired, in case the small claims form wants it: ⟦URL|https://www.findatrade.example/pros/mick-orourke-joinery⟧ . He took €900 up front on ⟦DATE|2 February⟧ and I've had one shelf.
+===
+Claim for a delayed flight, filled in as far as I can. Check it.
+
+Passenger 1: ⟦NAME|Matteo Bianchi-Osei⟧
+Passenger 2: ⟦NAME|Zawadi Bianchi-Osei⟧, age ⟦?|6⟧
+Booking: ⟦?|LMN8RT⟧
+Ticket numbers: ⟦?|220-4471882190⟧, ⟦?|220-4471882191⟧
+Route: ⟦PLACE|Nairobi⟧ – ⟦PLACE|Amsterdam⟧ – ⟦PLACE|Glasgow⟧
+Scheduled arrival: ⟦DATE|2 Aug⟧ 11:05. Actual: ⟦DATE|3 Aug⟧ 09:40
+Reason given at gate: "operational"
+Pay to IBAN ⟦ACCOUNT_NUMBER|GB29 NWBK 6016 1331 9268 19⟧
+Contact: ⟦EMAIL|m.bianchiosei@ferncroft.me⟧
+
+Do I fill one form or two, and can my daughter claim at all?
+===
+What does "subject to contract" mean on the bottom of the removal firm's email
+===
+A man says his religion forbids interest and wants to know if our savings account can be opened without it. ⟦NAME|Yusuf Demirtaş⟧, very courteous, waiting at desk 2. He mentioned he's ⟦ATTRIBUTE|Muslim⟧. Do we have a product or not?
+===
+Please turn my scribbles into a CRM note.
+met w/ ⟦NAME|Liesel Grobler⟧ @ the nursery (⟦ORGANIZATION|Sunbird Early Learning⟧) - wants quote for 2nd fire door + closer, budget tight, decision after board meets ⟦DATE|12 Aug⟧, not before. her cell ⟦PHONE|+27 83 555 0147⟧. prefers afternoons
+===
+Warranty claim for a kettle. Proof of purchase attached, batch L2409. They want my "registration number". Is that the one on the base, SN 880-41-2276? That looks alarmingly like a social security number.
+===
+The woman who cleans our holiday let, ⟦NAME|Ilse⟧, says the last guests left it in a state and wants an extra £60. The guests, a family called the ⟦NAME|Marchbanks⟧, say they left it spotless and it must have been the plumber. The plumber was ⟦NAME|Gaz⟧ and he was there for twenty minutes with his boots on. I have to take £60 off somebody's deposit, or pay it myself and keep everyone. ⟦NAME|Ilse⟧ sent photos: sand in the bath, a nappy in the recycling, footprints in the hall. Write the message to the guests. Gentle, but I'm not pretending a plumber brought a nappy.
+===
+I'm the executor for my late uncle, ⟦NAME|Ambrose Kettlewell⟧. He had a savings book, number ⟦ACCOUNT_NUMBER|20-44-18 / 33091847⟧, and a funeral plan ref ⟦GENERIC_ID|FP-77120⟧. What will the building society ask me for?
+===
+Our SMS to customers is 171 characters and costs double. Trim: "Hi there, just a friendly reminder that your vehicle is due for its annual service. Please give us a call at your earliest convenience to arrange a suitable time."

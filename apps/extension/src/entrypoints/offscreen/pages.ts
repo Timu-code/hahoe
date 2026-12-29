@@ -10,7 +10,8 @@ import { openPages, type Pages } from '@hahoe/files/pages';
 import { decodeParts, encodePart, partsOf } from '../../lib/base64';
 import type { PagesAnswer, PagesStep } from '../../lib/messages';
 import { OCR_PATHS } from '@hahoe/files/ocr-model';
-import { haveOcrFiles, OcrDownloadFailed, ocrFile } from '../../lib/ocr-files';
+import { setLanguage } from '@hahoe/texts';
+import { DownloadFailed, haveFiles, siteFile } from '@hahoe/ui/site-files';
 import type { OcrWorkerApi } from '../../lib/ocr.worker';
 
 /** Pages of a PDF read at most: the user waits for the upload meanwhile */
@@ -67,9 +68,9 @@ async function read(file: Held, name: string, type: string): Promise<PagesAnswer
   try {
     // Downloaded here first, so a failure is told apart from a file that cannot be read. The worker then finds them in the cache.
     try {
-      for (const path of OCR_PATHS.keys()) await ocrFile(path);
+      for (const path of OCR_PATHS.keys()) await siteFile(path);
     } catch (err) {
-      if (!(err instanceof OcrDownloadFailed)) throw err;
+      if (!(err instanceof DownloadFailed)) throw err;
       console.error(err);
       file.parts = [];
       return { failed: 'download' };
@@ -99,7 +100,7 @@ export async function handlePages(id: string, step: PagesStep): Promise<PagesAns
     drop(id);
     return {};
   }
-  if (step.do === 'models') return { download: !(await haveOcrFiles()) };
+  if (step.do === 'models') return { download: !(await haveFiles(OCR_PATHS.keys())) };
   const file: Held = held.get(id) ?? { parts: [] };
   if (!held.has(id)) {
     if (step.do !== 'put') throw new Error('The file is not here any more');
@@ -114,7 +115,10 @@ export async function handlePages(id: string, step: PagesStep): Promise<PagesAns
       case 'read':
         return await inTurn(() => read(file, step.name, step.fileType));
       case 'save': {
-        file.masked = await inTurn(() => file.pages!.save(step.name, step.spans));
+        file.masked = await inTurn(() => {
+          setLanguage(step.language);
+          return file.pages!.save(step.name, step.spans);
+        });
         const { name, type, bytes } = file.masked;
         return { file: { name, type, parts: partsOf(bytes) } };
       }

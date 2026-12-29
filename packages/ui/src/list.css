@@ -40,7 +40,7 @@
   }
 
   option:hover {
-    background: var(--sky);
+    background: var(--wash);
   }
 
   option:focus-visible {

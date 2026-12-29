@@ -1,0 +1,1282 @@
+===
+sort by surname pls
+
+⟦NAME|Ngozi Ibekwe⟧
+⟦NAME|Ruaridh Sinclair⟧
+⟦NAME|Farida Haqqani⟧
+⟦NAME|Bartek Zielinski⟧
+⟦NAME|Keola Kahananui⟧
+===
+Staff no.	Name	Locker	Door PIN
+⟦GENERIC_ID|EMP-20418⟧	⟦NAME|Priyesh Raman⟧	L-20418	⟦SECRET|7719⟧
+⟦GENERIC_ID|EMP-20419⟧	⟦NAME|Grace Adeyemo⟧	L-20502	⟦SECRET|0364⟧
+⟦GENERIC_ID|EMP-20423⟧	⟦NAME|Will Castellanos⟧	L-20419	⟦SECRET|5820⟧
+
+make this a markdown table, and the EMP ones are people, the L ones are just lockers
+===
+add these to my phone, correct format
+
+⟦NAME|Ama Serwaa⟧ ⟦PHONE|0244 555 019⟧
+Uncle ⟦NAME|Fiifi⟧ ⟦PHONE|0201 555 044⟧
+===
+turn into csv
+
+| SKU | Product | Qty | Unit price |
+|---|---|---|---|
+| 88-1042 | Oat flour 1kg | 24 | 2.15 |
+| 88-1043 | Rye flour 1kg | 12 | 2.40 |
+| 88-1077 | Malt extract 500g | 6 | 3.95 |
+===
+Member
+⟦NAME|Halvard Brekke⟧
+Membership number
+⟦GENERIC_ID|408812⟧
+Order number
+408817
+Date of birth
+⟦BIRTHDATE|2 May 1969⟧
+Delivery
+⟦ADDRESS|17 Quarry Bank Road, Matlock DE4 3LF⟧
+===
+Departures from ⟦PLACE|Harbour Street⟧, Saturday
+
+Route  Dep.   Arr.   Bay
+14     07:05  07:48  3
+14A    07:35  08:26  3
+22     08:10  08:41  7
+X9     08:15  09:30  1
+
+which one gets me there before half 8
+===
+{
+  "ticket": "SUP-55821",
+  "device_serial": "C02-55821-KQ",
+  "reported_by": "⟦NAME|Tamsin Oduya⟧",
+  "staff_id": "⟦GENERIC_ID|C02-33190⟧",
+  "extension": "⟦PHONE|x4471⟧",
+  "room": "B-4471",
+  "opened": "⟦DATE|2026-09-14T08:12:44Z⟧"
+}
+
+pretty print isnt the issue, i need it as one line for a form: who, what device, which room
+===
+BEGIN:VCARD
+VERSION:3.0
+UID:⟦?|8685550-173⟧
+N:⟦NAME|Vasquez-Lindo⟧;⟦NAME|Ottoline⟧;;;
+FN:⟦NAME|Ottoline Vasquez-Lindo⟧
+ORG:⟦ORGANIZATION|Brightwater Physio⟧
+TEL;TYPE=CELL:⟦PHONE|+1-868-555-0137⟧
+EMAIL:⟦EMAIL|otto.vl@brightwaterphysio.tt⟧
+ADR;TYPE=WORK:;;⟦ADDRESS|52 Ariapita Avenue⟧;⟦PLACE|Port of Spain⟧;;;⟦PLACE|Trinidad⟧
+BDAY:⟦BIRTHDATE|1990-12-04⟧
+END:VCARD
+===
+which is cheapest per litre
+
+oil A  750ml  6.30
+oil B  2L  15.00
+oil C  5L  39.50
+===
+name,badge,company,dietary
+"⟦NAME|Oyelaran, Temitope⟧",⟦GENERIC_ID|V-0091⟧,"⟦ORGANIZATION|Lagoon Freight Ltd⟧",halal
+"⟦NAME|MacAuley, Fergus⟧",⟦GENERIC_ID|V-0092⟧,"⟦ORGANIZATION|Northgate Surveyors⟧",none
+"⟦NAME|Nair, Devika⟧",⟦GENERIC_ID|V-0093⟧,"self-employed",vegan
+
+make name badges from this, first name big. badge numbers stay off
+===
+SELECT order_id, total FROM orders WHERE placed_at >= '⟦DATE|2026-01-01⟧' ORDER BY total DESC;
+
+make it give the top 10 per month instead
+===
+From: ⟦NAME|Annelise Kruger⟧ <⟦EMAIL|annelise@vineyardgate.co.za⟧>
+To: ⟦EMAIL|accounts@thornhillcooperage.co.za⟧
+Date: Mon, ⟦DATE|6 Jul 2026⟧ 09:02:11 +0200
+Subject: Statement query, inv INV-30771
+
+Our customer code is ⟦GENERIC_ID|VG-0042⟧. Invoice INV-30771 shows 14 barrels, we signed for 12. Delivery note DN-30771 attached. Call me on ⟦PHONE|021 555 0164⟧.
+
+write the reply asking for a week to check with the driver
+
+Also on the statement, for your records:
+INV-30702  ⟦DATE|2 Jun⟧   6 barrels, paid
+INV-30771  ⟦DATE|1 Jul⟧   14 barrels, disputed
+CR-30780   none issued yet
+===
+Trip sign-up, ⟦PLACE|Giant's Causeway⟧, Sat ⟦DATE|18 April⟧
+
+1. ⟦NAME|Aoife⟧ - paid - veg
+2. ⟦NAME|Declan Murtagh⟧ - owes £12
+3. ⟦NAME|Sunita B.⟧ - paid
+4. ⟦NAME|Kwabena⟧ - paid, needs front seat (travel sick)
+5.
+6. ⟦NAME|Siobhán⟧ + 1
+
+how much money should i have if it's £24 a head
+===
+wifi card for the guest room
+network: Heron-Guest
+password: ⟦SECRET|kettle-on-42⟧
+router serial RX-440291
+make it rhyme?
+===
+host=db-replica-3
+[server]
+port = 8443
+workers = 8
+
+[database]
+user = ⟦?|admin⟧
+password = ⟦SECRET|plum-Ferry-2291!⟧
+pool_size = 2291
+
+why would workers=8 and pool_size=2291 be a bad combo
+===
+GET /api/v2/bookings?surname=⟦NAME|Thistlewood⟧&dob=⟦BIRTHDATE|1958-02-19⟧&ref=BK77120&loyalty=⟦GENERIC_ID|LY77188⟧ HTTP/1.1
+Host: booking.example.test
+Authorization: Bearer ⟦SECRET|tk_9fQ2mZr7Lx0pVb4Nw8sHc1Yd⟧
+X-Forwarded-For: ⟦IP_ADDRESS|203.0.113.77⟧
+
+is it bad that the date of birth is in the url? explain for a manager
+===
+ERR ⟦DATE|2027-01-02⟧ 04:11:09 fridge-07 temp=9.8C door=closed
+
+should i be worried
+===
+SEATING - ⟦NAME|Rahul⟧ & ⟦NAME|Meher⟧'s reception
+
+Table 1: Dadi ⟦NAME|Kamla⟧, ⟦NAME|Vikram Sethi⟧, ⟦NAME|Pooja Sethi⟧, ⟦NAME|Ishaan⟧ (high chair)
+Table 2: ⟦NAME|Farhan Qureshi⟧, ⟦NAME|Zoya⟧, ⟦NAME|Arjun Bhatt⟧, ⟦NAME|Neelam Bhatt⟧
+Table 3: college lot: ⟦NAME|Sid⟧, ⟦NAME|Tanvi⟧, ⟦NAME|Harpreet⟧, ⟦NAME|Joel D'Cruz⟧, ⟦NAME|Ananya⟧
+
+⟦NAME|Arjun⟧ and ⟦NAME|Farhan⟧ are not speaking. fix it without splitting couples
+===
+PACKING SLIP
+⟦ORGANIZATION|Tidewater Ceramics⟧
+Slip no: PS-7034-118
+Order: SO-7034-090
+Customer no: ⟦GENERIC_ID|CU-7034-552⟧
+
+Ship to:
+⟦NAME|Imogen Achebe⟧
+⟦ADDRESS|Flat 3, 88 Cannon Hill Lane⟧
+⟦PLACE|Birmingham⟧
+⟦ZIPCODE|B13 8PH⟧
+
+Lines:
+2 x salt glaze mug (lot L-441)
+1 x serving platter, 34cm (lot L-452)
+
+customer says she only got one mug. draft a message to her, friendly
+===
+ID | first | last | joined | referrer_id
+---+-------+------+--------+------------
+311 | ⟦NAME|Mateus⟧ | ⟦NAME|Ferreira⟧ | ⟦DATE|2024-03-02⟧ |
+312 | ⟦NAME|Hye-jin⟧ | ⟦NAME|Moon⟧ | ⟦DATE|2024-03-09⟧ | 311
+313 | ⟦NAME|Chipo⟧ | ⟦NAME|Mutasa⟧ | ⟦DATE|2024-04-21⟧ | 311
+
+sql to count referrals per person
+===
+price list, winter
+
+espresso        2.60
+flat white      3.40
+chai latte      3.75
+toastie (ham)   5.90
+soup of the day 6.20
+
+put it up 5% and round to the nearest 10p
+===
+Vehicle      Reg          Driver            Licence no.            MOT due
+Van 1        ⟦VEHICLE_NUMBER|LM22 XRT⟧     ⟦NAME|Gareth Probyn⟧      ⟦DRIVER_LICENSE|PROBY753116GA9XY⟧    ⟦DATE|12/02⟧
+Van 2        ⟦VEHICLE_NUMBER|YD19 KLP⟧     ⟦NAME|Mo Bashir⟧         ⟦DRIVER_LICENSE|BASHI801234MB7TQ⟧    ⟦DATE|30/05⟧
+Trailer      TR-0042      -                 -                      ⟦DATE|01/07⟧
+
+who do i need to remind first
+===
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mailer-config
+  namespace: billing
+data:
+  SMTP_HOST: smtp.postbird.example
+  SMTP_PORT: "2525"
+  SMTP_USER: "⟦EMAIL|billing-bot@cedarloop.io⟧"
+  SMTP_PASS: "⟦SECRET|Vx7!rope-candle-19⟧"
+  ALERT_TO: "⟦EMAIL|y.tanaka@cedarloop.io⟧"
+
+should any of this not be in a configmap
+===
+Night rota wk commencing ⟦DATE|16 Feb⟧
+
+        Mon  Tue  Wed  Thu  Fri  Sat  Sun
+⟦NAME|Blessing⟧  N    N    N    -    -    -    -
+⟦NAME|Ramil⟧     -    -    N    N    N    -    -
+⟦NAME|Kirsty⟧    -    -    -    -    N    N    N
+⟦NAME|Yusuf⟧     N    -    -    N    -    N    N
+
+every night needs two. which night is short
+===
+whats missing here
+
+Patient: ⟦NAME|Bronwen Sithole⟧
+Hosp. no: ⟦GENERIC_ID|H4471902⟧
+NHS no: ⟦NATIONAL_ID|485 777 3456⟧
+DOB: ⟦BIRTHDATE|22.11.1946⟧
+Ward: 7B  Bed: 14
+Allergies:
+Next of kin:
+Sample ref: ⟦?|S4471920⟧
+===
+Exam results, form 4B (out of 100)
+
+Adm No   Candidate               Maths  Eng  Bio
+⟦GENERIC_ID|2291/22⟧  ⟦NAME|Achieng Otieno⟧            71     64   80
+⟦GENERIC_ID|2292/22⟧  ⟦NAME|Brian Kiplagat⟧            48     55   51
+⟦GENERIC_ID|2295/22⟧  ⟦NAME|Faith Wanjiru⟧             88     79   91
+⟦GENERIC_ID|2301/22⟧  ⟦NAME|Hamisi Juma⟧               39     62   44
+
+average per pupil and rank them
+===
+user_agent,path,status,count
+curl/8.4.0,/health,200,8812
+kube-probe/1.29,/ready,200,40112
+Mozilla/5.0,/pricing,200,377
+Mozilla/5.0,/old-pricing,404,91
+
+which of these should i ignore in the dashboard
+===
+[⟦DATE|12/10/2026⟧, 18:04] Coach ⟦NAME|Ade⟧: team sheet for sat
+[⟦DATE|12/10/2026⟧, 18:05] Coach ⟦NAME|Ade⟧: GK ⟦NAME|Rory⟧, pitch 3017, kit bag KB-2208, back four ⟦NAME|Jamal⟧ ⟦NAME|Pio⟧ ⟦NAME|Ewan⟧ ⟦NAME|Dmitri⟧
+[⟦DATE|12/10/2026⟧, 18:09] ⟦NAME|Pio⟧'s mum: he's at his nans, can't make it x
+[⟦DATE|12/10/2026⟧, 18:30] ⟦PHONE|+64 21 555 0193⟧: hi this is ⟦NAME|Tane⟧ new lad, what time
+
+make a clean list of who's actually playing
+===
+UPDATE stock SET qty = qty - 4 WHERE sku = 'BRG-6204-2RS' AND warehouse = 'W2';
+
+does this need a transaction on its own
+===
+⟦NAME|Leilani Faumuina⟧ ........ 04 Jan
+⟦NAME|Tobias Renner⟧ ........... 19 Jan
+⟦NAME|Amara⟧ (reception) ....... 02 Feb
+Big ⟦NAME|Steve⟧ ............... 29 Feb
+⟦NAME|Noor Haddad⟧ ............. 11 Mar
+
+these are birthdays. who do i need a cake for in feb
+===
+pls make csv
+asset,serial,user
+LAP-3308,5CG3308XQ,⟦USER_ID|fnwosu⟧
+LAP-3309,5CG3309XR,⟦USER_ID|a.petrakis⟧
+===
+[error] ⟦DATE|2026/03/08⟧ 11:42:17 [crit] 1022#0: *55810 SSL_do_handshake() failed, client: ⟦IP_ADDRESS|198.51.100.23⟧, server: 0.0.0.0:443
+
+normal?
+===
+convert to yaml
+
+<printer>
+  <name>2nd floor colour</name>
+  <model>LaserPro 4400</model>
+  <ip>10.0.4.40</ip>
+  <asset>PRN-0440</asset>
+  <location>by the kitchen</location>
+</printer>
+===
+Holiday requests
+
+who           from        to          days  approved
+⟦NAME|Xiomara⟧       ⟦DATE|03 Aug⟧      ⟦DATE|14 Aug⟧      10
+⟦NAME|Declan P⟧      ⟦DATE|10 Aug⟧      ⟦DATE|12 Aug⟧      3
+⟦NAME|Sadia⟧         ⟦DATE|17 Aug⟧      ⟦DATE|28 Aug⟧      10    yes
+
+we cant have two people off the same day, who clashes
+===
+BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:88213-clinic@example
+DTSTART:20260922T093000
+SUMMARY:Physio - Mr ⟦NAME|Lathan⟧ follow up
+LOCATION:Room 4, ⟦ORGANIZATION|Elmside Health Centre⟧
+ATTENDEE;CN=⟦NAME|Corwin Lathan⟧:mailto:⟦EMAIL|corwin.lathan@quillmail.com⟧
+DESCRIPTION:Patient ref ⟦GENERIC_ID|88231⟧. Bring knee brace.
+END:VEVENT
+END:VCALENDAR
+
+why does my calendar show this a day early
+===
+alphabetise: ⟦NAME|Zukowski, Ola⟧; ⟦NAME|Amoah, Yaw⟧; ⟦NAME|de la Cruz, Bea⟧; ⟦NAME|Ng, Terrence⟧
+===
+Bin collection 2027
+Green (garden): ⟦DATE|6 Jan⟧, ⟦DATE|20 Jan⟧, ⟦DATE|3 Feb⟧
+Blue (paper): ⟦DATE|13 Jan⟧, ⟦DATE|27 Jan⟧
+Black: weekly, Tuesday
+
+make me reminders for the night before
+===
+Raffle stubs, hall fundraiser
+ticket  name                 phone
+0451    Mrs. ⟦NAME|Dunleavy⟧         
+0452    ⟦NAME|Kofi A.⟧              ⟦PHONE|055 555 0144⟧
+0453    the ⟦NAME|Haraldsen⟧s       ⟦PHONE|07700 900318⟧
+0454    ⟦NAME|Bea⟧                  ⟦PHONE|07700 900455⟧
+
+drawn number was 0453, write the text to send
+===
+Label: value dump from the old CRM, need it as a table
+
+Contact: ⟦NAME|Ebony Clarke-Whitfield⟧
+Company: ⟦ORGANIZATION|Hollin & Sons Joinery⟧
+Account: ⟦GENERIC_ID|70014-B⟧
+Mobile: ⟦PHONE|07700 900 671⟧
+Postcode: ⟦ZIPCODE|HX7 8AD⟧
+
+Contact: ⟦NAME|Piotr Wrona⟧
+Company: ⟦ORGANIZATION|Calder Roofing⟧
+Account: ⟦GENERIC_ID|70015-B⟧
+Mobile: ⟦PHONE|07700 900 702⟧
+Postcode: ⟦ZIPCODE|OL14 5QJ⟧
+
+Contact: ⟦NAME|Meera Pillai⟧
+Company: ⟦ORGANIZATION|Lock Gate Cafe⟧
+Account: ⟦GENERIC_ID|70019-C⟧
+Mobile: ⟦PHONE|07700 900 033⟧
+Postcode: ⟦ZIPCODE|HX6 2QG⟧
+
+Contact: ⟦NAME|Lachlan Aird⟧
+Company: ⟦ORGANIZATION|Upper Mill Glazing⟧
+Account: ⟦GENERIC_ID|70022-A⟧
+Mobile: ⟦PHONE|07700 900 418⟧
+Postcode: ⟦ZIPCODE|HX7 5TT⟧
+
+Two of these are on credit hold according to ⟦NAME|Shirin⟧ in accounts but the dump doesn't say which.
+===
+STATEMENT OF ACCOUNT
+⟦ORGANIZATION|Kingsway Feed Merchants⟧
+Customer: ⟦NAME|R. M. Oosthuizen⟧        Account no: ⟦GENERIC_ID|100482⟧
+Our bank: ⟦ACCOUNT_NUMBER|ZA 6200 4481 0093 2210⟧
+
+⟦DATE|01/10⟧  Inv 100479   layer pellets 40 x 25kg    11,240.00
+⟦DATE|08/10⟧  Inv 100511   mineral lick x 6            1,890.00
+⟦DATE|15/10⟧  Pmt          thank you                 -11,240.00
+⟦DATE|29/10⟧  Inv 100602   calf starter 10 x 50kg      6,020.00
+
+what do I still owe and which invoice is it from
+
+The bookkeeper is off until ⟦DATE|5 November⟧ and they've stopped my delivery, so I need to pay the old part today. If I can't work it out from this, write me two lines to ask them.
+===
+user_id,handle,signup_ip,last_seen
+90412,⟦USER_ID|pixelmoth⟧,⟦IP_ADDRESS|192.0.2.14⟧,⟦DATE|2026-12-01⟧
+90413,⟦USER_ID|kestrel_88⟧,⟦IP_ADDRESS|192.0.2.14⟧,⟦DATE|2026-12-01⟧
+90414,⟦USER_ID|ohana.j⟧,⟦IP_ADDRESS|198.51.100.201⟧,⟦DATE|2026-12-02⟧
+90415,⟦USER_ID|qz_tomas⟧,⟦IP_ADDRESS|192.0.2.14⟧,⟦DATE|2026-12-02⟧
+
+same ip three times, sock puppets or a school?
+===
+bus 36: 06:40, 07:05, 07:35, 08:20
+school starts 8:30, ride is 50 min. latest one?
+===
+SELECT sku, SUM(qty) FROM lines;
+
+why is it complaining about group by
+===
+Hi, can you pull the details out of this into name / phone / address
+
+⟦NAME|Winston Gyamfi⟧, ⟦ADDRESS|House 14, 3rd Close, Airport Residential Area, Accra⟧, ⟦PHONE|+233 24 555 0119⟧
+⟦NAME|Abena Ofori-Atta⟧ - ⟦PHONE|0205550143⟧ - lives at ⟦ADDRESS|7 Nsawam Road⟧
+⟦NAME|Selorm⟧ (no surname given) ⟦PHONE|027 555 0176⟧, pick up at ⟦PLACE|Osu⟧ junction, parcel GH-0205550
+===
+{"members":[{"name":"⟦NAME|Rhiannon Pugh⟧","no":"⟦GENERIC_ID|SC-1184⟧","blood":"⟦ATTRIBUTE|O neg⟧","ice":"⟦PHONE|07700 900812⟧"},{"name":"⟦NAME|Idris Vaughan⟧","no":"⟦GENERIC_ID|SC-1190⟧","blood":null,"ice":""}],"kit":["⟦?|SC-1184-R⟧","⟦?|SC-1190-R⟧"]}
+
+the climbing club app spits this out. which members can't go on the trip without filling something in
+===
+sum this
+
+timber 184.20
+screws 12.75
+paint 2x 31.00
+skip hire 260
+===
+ssh ⟦USER_ID|dokeke⟧@⟦IP_ADDRESS|10.20.4.18⟧
+⟦USER_ID|dokeke⟧@⟦IP_ADDRESS|10.20.4.18⟧: Permission denied (publickey).
+
+worked yesterday
+===
+.env.production
+
+STRIPE_MODE=test
+SESSION_SECRET=⟦SECRET|9a1e77c04bd24f0e8c6a2b5d31f0aa91⟧
+ADMIN_EMAIL=⟦EMAIL|ops@marigoldbakes.ng⟧
+ADMIN_PASSWORD=⟦SECRET|Puff-puff#2026⟧
+STORE_ID=30017
+
+my cousin sent me this on whatsapp so i can fix the site. tell him why thats bad, nicely
+===
+EMPLOYEE CHANGE FORM
+
+Employee name
+⟦NAME|Lucinda Marwick⟧
+Employee ID
+⟦GENERIC_ID|0046213⟧
+Position number
+0046218
+Old address
+⟦ADDRESS|3/19 Ferry Parade, Devonport TAS 7310⟧
+New address
+⟦ADDRESS|26 Wattle Grove, Ulverstone TAS 7315⟧
+Effective from
+⟦DATE|1 March 2027⟧
+Emergency contact
+⟦NAME|Hamish Marwick⟧
+Their phone
+⟦PHONE|0491 570 156⟧
+
+check the dates and tell me if anything is blank
+
+I'm payroll, not HR, and this came to me half done. Changing ⟦PLACE|Devonport⟧ to ⟦PLACE|Ulverstone⟧ moves them closer to the depot, so does the travel allowance need to stop? Draft the question to HR.
+===
+⟦DATE|2026-07-19⟧T23:58:02Z pump-03 pressure=4.1bar flow=212 state=RUN
+⟦DATE|2026-07-19⟧T23:59:02Z pump-03 pressure=2.2bar flow=48 state=RUN
+⟦DATE|2026-07-20⟧T00:00:02Z pump-03 pressure=0.3bar flow=0 state=FAULT E-17
+
+what happened in those two minutes
+===
+menu costing
+
+dish               cost   price   margin
+jerk chicken       610    1800
+curry goat         890    2400
+ackee & saltfish   720    1900
+festival (3)       90     350
+
+fill in margin %
+===
+Subject: RE: RE: locker allocation
+From: ⟦NAME|Haruka Sato⟧ <⟦EMAIL|h.sato@kitayama-gakuen.example.jp⟧>
+Cc: ⟦NAME|Bilal Ahmed⟧; ⟦NAME|Greta Lindahl⟧
+Sent: Wednesday ⟦DATE|3 June 2026⟧ 08:15
+
+Locker 2207 is now yours. Student number on the key tag should read ⟦GENERIC_ID|2270⟧, please check.
+===
+Sign-up: bring a dish, street party ⟦DATE|June 14⟧
+
+No. 2 - the ⟦NAME|Nwachukwu⟧s - jollof
+No. 5 - ⟦NAME|Pat⟧ - paper plates
+No. 9 - Mr. ⟦NAME|Feeney⟧ - "something"
+No. 11 - ⟦NAME|Lupe⟧ & ⟦NAME|Ray⟧ - tamales
+
+what's nobody bringing
+===
+badge export
+
+badge	holder	dept	issued
+⟦GENERIC_ID|B-7781⟧	⟦NAME|Sanjay Kulkarni⟧	Finance	⟦DATE|12-Jan-26⟧
+⟦GENERIC_ID|B-7782⟧	⟦NAME|Ifeoma Eze⟧	Stores	⟦DATE|12-Jan-26⟧
+B-7790	VISITOR 3	-	-
+⟦GENERIC_ID|B-7791⟧	⟦NAME|Callum Reid⟧	Stores	⟦DATE|02-Feb-26⟧
+
+the badge numbers belong to people except the visitor ones. anonymise it for the auditors
+===
+def fare(km, night=False):
+    base = 3.20
+    rate = 1.85 if not night else 2.30
+    return round(base + rate * max(km - 1, 0), 2)
+
+write tests
+===
+room 3.14 booked twice on ⟦DATE|9 Feb⟧, 10:00 yoga and 10:30 fire training. draft a polite bump for yoga
+===
+name        ⟦NAME|Delphine Arceneaux⟧
+born        ⟦BIRTHDATE|7/21/1979⟧
+ssn         ⟦NATIONAL_ID|436-55-0192⟧
+phone       ⟦PHONE|(337) 555-0128⟧
+claim       ⟦?|CLM-436-0192⟧
+policy      ⟦GENERIC_ID|HO-4365501⟧
+adjuster    ⟦NAME|T. Boudreaux⟧
+
+ref on the letter ⟦?|CL-436-55⟧
+
+email this to my sister? no. just tell me which of these i should black out before i post it asking for help
+===
+tbl lost its columns lol
+
+Name Plate Bay
+⟦NAME|Jerome Baptiste⟧ ⟦VEHICLE_NUMBER|PDK 4417⟧ 12
+⟦NAME|Anushka Ramdeen⟧
+⟦VEHICLE_NUMBER|PCX 902⟧ 14
+⟦NAME|Kevon St. Hill⟧ ⟦VEHICLE_NUMBER|HDA 7731⟧
+9
+
+permit batch 4418, 4419, 7732
+
+line it up again
+===
+INSERT INTO donors (id, full_name, email, blood_group, last_gift) VALUES
+(5012, '⟦NAME|Zainab Balogun⟧', '⟦EMAIL|zbalogun@harmattanmail.ng⟧', '⟦ATTRIBUTE|B+⟧', '⟦DATE|2026-05-04⟧'),
+(5013, '⟦NAME|Chidi Anyanwu⟧', '⟦EMAIL|chidi.a@harmattanmail.ng⟧', '⟦ATTRIBUTE|O-⟧', '⟦DATE|2026-07-19⟧'),
+(5014, '⟦NAME|Femi Adebayo⟧', NULL, '⟦ATTRIBUTE|AB+⟧', NULL);
+
+postgres says syntax error somewhere?
+===
+Item,Location,On hand,Reorder at
+Nitrile gloves M,Shelf A3,14,20
+Nitrile gloves L,Shelf A4,31,20
+Sharps bin 5L,Cage 2,3,6
+Couch roll,Cage 1,40,15
+
+reorder list please
+===
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 8080
+CMD ["node","dist/index.js"]
+
+make it smaller
+===
+⟦NAME|Thandeka Mokoena⟧
+Cell ⟦PHONE|082 555 0171⟧
+ID number ⟦NATIONAL_ID|9304110234087⟧
+Bank: ⟦ORGANIZATION|Umzimkhulu Savings⟧, acc ⟦ACCOUNT_NUMBER|62844105937⟧, branch ⟦?|250655⟧
+Staff no. ⟦GENERIC_ID|62844⟧
+
+put this on the letterhead as a payment request, invoice CT-62850, amount R3,450 for catering on ⟦DATE|9 Sept⟧
+===
+ferry times (winter)
+⟦PLACE|Mallaig⟧   dep 0730  1015  1400  1645
+⟦PLACE|Armadale⟧  dep 0815  1100  1445  1730
+no sailings ⟦DATE|25 Dec⟧ or ⟦DATE|1 Jan⟧
+
+last one i can get back if i arrive at noon?
+===
+chat export - flat 4B
+
+⟦DATE|3/2/26⟧, 9:14 PM - ⟦NAME|Nadia⟧: wifi pw is ⟦SECRET|mangoTree_88⟧
+⟦DATE|3/2/26⟧, 9:15 PM - ⟦NAME|Osric⟧: rent sent
+⟦DATE|3/2/26⟧, 9:15 PM - ⟦NAME|Osric⟧: ref 4B-MARCH
+⟦DATE|3/9/26⟧, 7:40 AM - ⟦NAME|Priti⟧: who used my oat milk, parcel 88-4471-02 is on the stairs btw
+⟦DATE|3/9/26⟧, 8:02 AM - ⟦NAME|Nadia⟧: may have been me
+
+summarise the money stuff only
+===
+https://shop.example.com/search?q=waders&size=10&sort=price_asc&page=3&utm_source=newsletter&utm_campaign=spring
+
+which bits can i strip before sending the link to my dad
+===
+HONOUR ROLL entries for the plaque
+
+Year   Club Champion        Junior
+2023   ⟦NAME|M. Te Rangi⟧          ⟦NAME|L. Ngata⟧
+2024   ⟦NAME|S. O'Halloran⟧        ⟦NAME|K. Wirihana⟧
+2025   ⟦NAME|M. Te Rangi⟧          ⟦NAME|A. Fonoti⟧
+
+full caps, engraver wants it that way
+===
+Name: ⟦NAME|Rosalind Ferncastle-Muir⟧
+Student no: ⟦GENERIC_ID|s4471802⟧
+Course: BIOL4471
+
+does this go in the header or footer
+===
+SENSOR,ZONE,MIN_C,MAX_C
+TH-01,propagation,18.2,27.9
+TH-02,tomatoes,14.8,33.4
+TH-03,seed store,4.1,9.0
+
+anything outside 10-30 that shouldn't be
+===
+ping 10.0.0.1
+Request timed out.
+Request timed out.
+
+printer is on tho??
+===
+Wedding invite list, addresses
+
+Aunt ⟦NAME|Bernadette⟧ | ⟦ADDRESS|12 Chapel Street⟧ | ⟦PLACE|Ennis⟧ | ⟦ZIPCODE|V95 X2K4⟧
+⟦NAME|Cormac⟧ & ⟦NAME|Jess Hanrahan⟧ | ⟦ADDRESS|Apt 6, 40 Dock Road⟧ | ⟦PLACE|Galway⟧ | ⟦ZIPCODE|H91 F3PX⟧
+Dr. ⟦NAME|Femke de Wit⟧ | ⟦ADDRESS|Lindenstraat 8⟧ | ⟦PLACE|Utrecht⟧ | ⟦ZIPCODE|3512 JK⟧
+
+format for address labels
+===
+Can you check the maths on this receipt?
+
+⟦ORGANIZATION|Bayview Hardware⟧
+Till 03   Receipt 0098812
+2 x sandpaper      7.98
+1 x wood glue      6.49
+3 x hinge pk      11.97
+TOTAL             28.44
+Card **** 4417
+Rewards member ⟦GENERIC_ID|0098814⟧
+===
+Guest folio
+Room 0412        Folio 55190
+Guest: Mr ⟦NAME|Tobiah Ransome⟧
+Passport: ⟦PASSPORT|K4471902⟧
+Card: ⟦CARD_NUMBER|4929 0012 3456 7788⟧ exp ⟦CARD_EXPIRY|09/28⟧ cvc ⟦CVC|311⟧
+Arr ⟦DATE|11 Nov⟧ Dep ⟦DATE|14 Nov⟧
+Minibar 18.00, laundry 24.50
+
+night audit wants this as a single line in the handover, without anything we shouldn't be writing down
+===
+SEAT 23A  PNR ⟦?|LQ4T8N⟧  ⟦NAME|MBEKILUND/SANNE⟧ MS  GATE B23
+
+is it safe to post this pic on insta
+===
+Invoice 55120 | PO 55102 | Vendor 55012
+which one do i quote when i chase ⟦ORGANIZATION|Quillon Paper⟧
+===
+[Unit]
+Description=Queue worker
+After=network.target redis.service
+
+[Service]
+User=deploy
+WorkingDirectory=/srv/app
+ExecStart=/usr/bin/python3 worker.py
+Restart=always
+===
+contacts.vcf got mangled, this is one entry
+
+TEL;HOME:⟦PHONE|(02) 5550 4417⟧
+FN:⟦NAME|Nan Doreen⟧
+NOTE:gate code ⟦SECRET|2580#⟧, key under the blue pot
+UID:⟦?|5550-4471-2580⟧
+ADR:;;⟦ADDRESS|9 Banksia Street⟧;⟦PLACE|Orange⟧;NSW;⟦ZIPCODE|2800⟧
+
+repair it into a proper vcard
+===
+HDMI-2.1, 3 m, qty 4
+USB-C dock, qty 2
+Cat6 5 m, qty 10
+
+turn into a polite PO request
+===
+Below is the onboarding sheet HR exported for next month's intake. IT needs a second sheet with only what they require to set up accounts: full name, preferred name, team, manager, start date and asset tag. Please drop everything else and don't retype the values wrong.
+
+Full name	Preferred	Team	Manager	Start	Employee no.	Asset tag	Personal email	Mobile	Date of birth
+⟦NAME|Oluwaseun Fashola⟧	⟦NAME|Seun⟧	Claims	⟦NAME|Harriet Vance⟧	⟦DATE|04/01/2027⟧	⟦GENERIC_ID|700318⟧	700381	⟦EMAIL|seun.fashola@peppermail.co.uk⟧	⟦PHONE|07700 900164⟧	⟦BIRTHDATE|19/03/1996⟧
+⟦NAME|Katarzyna Wójcik⟧	⟦NAME|Kasia⟧	Claims	⟦NAME|Harriet Vance⟧	⟦DATE|04/01/2027⟧	⟦GENERIC_ID|700319⟧	700402	⟦EMAIL|kwojcik88@peppermail.co.uk⟧	⟦PHONE|07700 900587⟧	⟦BIRTHDATE|02/11/1988⟧
+⟦NAME|Tendai Chikafu⟧	-	Finance	⟦NAME|Owen Pritchard⟧	⟦DATE|11/01/2027⟧	⟦GENERIC_ID|700320⟧	700417	⟦EMAIL|t.chikafu@peppermail.co.uk⟧	⟦PHONE|07700 900923⟧	⟦BIRTHDATE|27/07/1991⟧
+⟦NAME|Iolo Meredith⟧	-	Finance	⟦NAME|Owen Pritchard⟧	⟦DATE|11/01/2027⟧	⟦GENERIC_ID|700321⟧	700433	⟦EMAIL|iolo.m@peppermail.co.uk⟧	⟦PHONE|07700 900275⟧	⟦BIRTHDATE|05/05/2001⟧
+⟦NAME|Amrit Sandhu⟧	⟦NAME|Amy⟧	Legal	⟦NAME|Cecily Barraclough⟧	⟦DATE|18/01/2027⟧	⟦GENERIC_ID|700322⟧	700449	⟦EMAIL|amritsandhu@peppermail.co.uk⟧	⟦PHONE|07700 900742⟧	⟦BIRTHDATE|14/12/1984⟧
+⟦NAME|Nokuthula Ndlovu⟧	⟦NAME|Thuli⟧	Legal	⟦NAME|Cecily Barraclough⟧	⟦DATE|18/01/2027⟧	⟦GENERIC_ID|700323⟧	700460	⟦EMAIL|thuli.ndlovu@peppermail.co.uk⟧	⟦PHONE|07700 900816⟧	⟦BIRTHDATE|30/09/1999⟧
+
+Notes typed under the table by HR:
+- ⟦NAME|Kasia⟧ needs a screen reader licence before day one.
+- ⟦NAME|Tendai⟧'s right to work check is booked for ⟦DATE|6 January⟧.
+- ⟦NAME|Seun⟧ is coming back to us, old account was ⟦USER_ID|ofashola⟧, don't make a second one.
+- ⟦NAME|Amy⟧ starts remote for two weeks, courier the laptop to ⟦ADDRESS|17 Tanner's Row, York YO1 8QT⟧.
+
+Put a short list of those extra jobs under your table, with who they're about.
+===
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Parish Office//EN
+BEGIN:VEVENT
+UID:hall-2027-0014@stbrigid.example
+DTSTAMP:20261201T101500Z
+DTSTART:20270213T140000
+DTEND:20270213T180000
+SUMMARY:Christening party - ⟦NAME|Okonjo⟧ family
+LOCATION:⟦ORGANIZATION|St Brigid's⟧ parish hall
+ORGANIZER;CN=⟦NAME|Maire Tully⟧:mailto:⟦EMAIL|office@stbrigid.example⟧
+ATTENDEE;CN=⟦NAME|Adaeze Okonjo⟧:mailto:⟦EMAIL|adaeze.okonjo@fernpost.ie⟧
+DESCRIPTION:Deposit paid, receipt 2027-0014. Contact ⟦NAME|Adaeze⟧ on ⟦PHONE|083 555 0126⟧. Key safe ⟦SECRET|4071⟧. No confetti.
+END:VEVENT
+END:VCALENDAR
+
+Turn this into a friendly confirmation letter to the family. Leave out anything they shouldn't get before the day.
+===
+I run the stall on Saturdays and my niece does Sundays. She writes the sales in the notebook like this and I want it as a table with totals per item for the weekend.
+
+SAT
+honey 340g - 11 sold @ 6.50
+honey 500g - 4 @ 8.75
+beeswax candle pair - 7 @ 9
+lip balm - 19 @ 3
+propolis tincture - 2 @ 12.50
+
+SUN
+honey 340g - 8 @ 6.50
+honey 500g - 9 @ 8.75
+candle pair - 1 @ 9
+lip balm - 6 @ 3
+comb honey - 3 @ 14
+
+card machine said 231.25 for sat and i think 172 for sunday but check, the rest was cash in the tin
+===
+⟦DATE|Nov 04⟧ 06:12:01 gw sshd[8812]: Failed password for root from ⟦IP_ADDRESS|203.0.113.190⟧ port 40122 ssh2
+⟦DATE|Nov 04⟧ 06:12:04 gw sshd[8812]: Failed password for root from ⟦IP_ADDRESS|203.0.113.190⟧ port 40122 ssh2
+⟦DATE|Nov 04⟧ 06:12:09 gw sshd[8815]: Failed password for invalid user ⟦?|oracle⟧ from ⟦IP_ADDRESS|203.0.113.190⟧ port 40188 ssh2
+⟦DATE|Nov 04⟧ 06:14:55 gw sshd[8901]: Accepted password for ⟦USER_ID|lmbatha⟧ from ⟦IP_ADDRESS|198.51.100.6⟧ port 51544 ssh2
+⟦DATE|Nov 04⟧ 06:15:02 gw sudo: ⟦USER_ID|lmbatha⟧ : TTY=pts/0 ; PWD=/home/⟦USER_ID|lmbatha⟧ ; USER=root ; COMMAND=/usr/bin/apt update
+
+Is the last login part of the attack or is that just a normal person? The office is on a 198.51.100.x line.
+===
+Property inspection - quarterly
+
+Address: ⟦ADDRESS|Unit 4, 71 Kauri Point Road, Birkenhead, Auckland 0626⟧
+Tenants: ⟦NAME|Manaia Parata⟧, ⟦NAME|Joanna Liu⟧
+Inspector: ⟦NAME|Craig Ellison⟧, ⟦ORGANIZATION|Tidal Property Management⟧
+Inspection date: ⟦DATE|12 November 2026⟧
+Tenancy ref: ⟦GENERIC_ID|T-0626-71⟧
+Bond lodgement no: ⟦?|0626-7104⟧
+
+Kitchen ...... clean, rangehood filter greasy
+Bathroom ..... mould on ceiling above shower, extractor not working
+Bedroom 1 .... fine
+Bedroom 2 .... window latch broken
+Outside ...... gutter full on north side
+Smoke alarms . 2 of 3 tested ok, hallway one chirping
+
+Please split this into two lists, what the landlord has to fix and what the tenants have to do, then write an email to the landlord, Mr. ⟦NAME|Desai⟧, in plain words. He gets worried easily.
+===
+| Flight | Date | From | To | Dep | Seat | Booking |
+|---|---|---|---|---|---|---|
+| KA 410 | ⟦DATE|3 Mar⟧ | ⟦PLACE|Nairobi⟧ | ⟦PLACE|Kigali⟧ | 07:40 | 14C | ⟦?|QZP7LM⟧ |
+| RW 205 | ⟦DATE|6 Mar⟧ | ⟦PLACE|Kigali⟧ | ⟦PLACE|Entebbe⟧ | 16:05 | 9A | ⟦?|QZP7LM⟧ |
+| UG 118 | ⟦DATE|9 Mar⟧ | ⟦PLACE|Entebbe⟧ | ⟦PLACE|Nairobi⟧ | 11:20 | 22F | ⟦?|HRT4KD⟧ |
+
+Traveller: ⟦NAME|Njeri Kamau⟧
+Frequent flyer: ⟦GENERIC_ID|FF 004 118 205⟧
+Passport: ⟦PASSPORT|AK0418205⟧, expires ⟦DATE|2 June 2027⟧
+
+I need an itinerary for my out of office and one for the travel desk. The first one should be vague enough that strangers can't tell much, and the second can have everything they need to amend a ticket.
+===
+{
+  "user": {
+    "id": 55012,
+    "handle": "⟦USER_ID|@brineandbark⟧",
+    "display": "⟦NAME|Saoirse⟧",
+    "profile": "⟦URL|https://forum.example.net/u/brineandbark⟧"
+  },
+  "posts": [
+    {"id": 55013, "title": "My sourdough is flat", "replies": 14},
+    {"id": 55027, "title": "Sauerkraut mould or yeast?", "replies": 31},
+    {"id": 55102, "title": "Selling my old crock, ⟦PLACE|Leeds⟧ pickup", "replies": 2}
+  ],
+  "warnings": 0,
+  "last_ip": "⟦IP_ADDRESS|81.2.69.144⟧"
+}
+
+I'm a new mod. A member asked for "all the data you hold on me". Which parts of this do I send, and is there anything in here that isn't really theirs?
+===
+Cricket Sunday XI, batting and bowling, last match
+
+Batter              R    B   4s  6s
+⟦NAME|A. Siddiqui⟧         54   41   7   1
+⟦NAME|J. Fernando⟧         12   30   1   0
+⟦NAME|P. Vandermerwe⟧       0    2   0   0
+⟦NAME|R. Chaudhry⟧         33   29   3   2
+⟦NAME|L. Thibodeaux⟧         21*  18   2   0
+extras 17
+
+Bowler              O    M    R   W
+⟦NAME|L. Thibodeaux⟧         8    1   31   3
+⟦NAME|K. Mensah⟧           7    0   44   1
+⟦NAME|A. Siddiqui⟧         6    2   19   4
+⟦NAME|T. Brophy⟧           4    0   38   0
+
+Write me a match report for the club newsletter, about 150 words, a bit of banter but nobody gets hurt. We won by 6 runs against ⟦ORGANIZATION|Hatherley CC⟧ at ⟦PLACE|Mill Meadow⟧.
+===
+WARRANTY REGISTRATION
+
+Product ............ Heat pump water heater
+Model .............. AquaLift 270
+Serial number ...... 2704-118-55902
+Install date ....... ⟦DATE|22/09/2026⟧
+Installer licence .. ⟦GENERIC_ID|2704-55⟧
+Installer .......... ⟦NAME|Darren Koh⟧, ⟦ORGANIZATION|Southern Flow Plumbing⟧
+Owner .............. ⟦NAME|Elizabeth Varghese⟧
+Address ............ ⟦ADDRESS|Blk 118 Ang Mo Kio Avenue 4, #09-221, Singapore 560118⟧
+Phone .............. ⟦PHONE|9123 4471⟧
+Email .............. ⟦EMAIL|liz.varghese@sunbirdmail.sg⟧
+
+The website form keeps saying "serial not recognised". Write to the maker, attach nothing, and include only what they need to find the unit and reply to me.
+===
+apt	resident	parking	fob	monthly fee	arrears
+101	Mrs ⟦NAME|Halloway⟧	P-101	⟦GENERIC_ID|F-20881⟧	145	0
+102	⟦NAME|Benedek Szabo⟧	P-117	⟦GENERIC_ID|F-20884⟧	145	290
+103	vacant	P-103	F-20000 (spare)	145	145
+201	⟦NAME|Rosa Quintanilla⟧	-	⟦GENERIC_ID|F-20902⟧	160	0
+202	the ⟦NAME|Mahlangu⟧ family	P-202	⟦GENERIC_ID|F-20915⟧	160	480
+203	⟦NAME|Ansel Grieve⟧	P-118	⟦GENERIC_ID|F-20921⟧	160	160
+
+The residents' committee meets on Thursday ⟦DATE|14th⟧. Make me a summary of arrears for the meeting that does not say who owes what, only how many flats and how much in total, and tell me if anything looks odd.
+===
+services:
+  web:
+    image: registry.example.com/shop/web:2.14.3
+    ports:
+      - "8080:3000"
+    environment:
+      NODE_ENV: production
+      DB_HOST: db
+      DB_USER: shop
+      DB_PASSWORD: ⟦SECRET|walrus-Canoe-58⟧
+    depends_on:
+      - db
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ⟦SECRET|walrus-Canoe-58⟧
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  backup:
+    image: registry.example.com/tools/pgdump:1.2
+    environment:
+      CRON: "0 3 * * *"
+volumes:
+  pgdata:
+
+web starts before the db is ready and crashes. fix it and move the password somewhere sensible
+===
+Prize giving running order, can you make it flow as a script for the MC
+
+1. Welcome - headteacher Mrs. ⟦NAME|Ramdass⟧
+2. Guest of honour - Councillor ⟦NAME|Iyer⟧
+3. Attendance award - ⟦NAME|Kaylee Booysen⟧, 4A
+4. Reading cup - ⟦NAME|Micah Levi⟧, 2C
+5. Maths shield - ⟦NAME|Zara Hussain⟧, 6B (absent, collected by her brother ⟦NAME|Bilaal⟧)
+6. Sports person of the year - ⟦NAME|Joaquín Ibarra⟧, 6A
+7. Kindness award - ⟦NAME|Ruby-Mae Sutton⟧, 3B
+8. Staff farewell - Mr ⟦NAME|Penrose⟧, caretaker, 22 years
+9. Vote of thanks - PTA chair
+
+Date: ⟦DATE|16 July⟧. Venue: main hall. About 40 minutes, the little ones can't sit longer.
+===
+Parcel manifest, van 7, ⟦DATE|2026-12-19⟧
+
+"drop","tracking","recipient","address","postcode","phone","note"
+"1","PK-7003918","⟦NAME|Harjit Sohal⟧","⟦ADDRESS|14 Larch Close⟧","⟦ZIPCODE|WV3 9DT⟧","⟦PHONE|07700 900246⟧","leave with no. 16"
+"2","PK-7003922","⟦NAME|Elena Marinescu⟧","⟦ADDRESS|3 Orchard Mews⟧","⟦ZIPCODE|WV3 7HL⟧","","side gate code ⟦SECRET|1962⟧"
+"3","PK-7003940","⟦ORGANIZATION|Penn Road Dental⟧","⟦ADDRESS|220 Penn Road⟧","⟦ZIPCODE|WV4 4AA⟧","⟦PHONE|01902 496 0318⟧","signature needed"
+"4","PK-7003951","⟦NAME|D Okoro⟧","⟦ADDRESS|Flat 9, Sandpiper House, Mill Lane⟧","⟦ZIPCODE|WV6 0JN⟧","⟦PHONE|07700 900733⟧",""
+
+put these in a sensible driving order if you can, and tell me which ones i should ring first
+===
+From: ⟦EMAIL|no-reply@kestrelpay.example⟧
+Reply-To: ⟦EMAIL|support-desk@kestre1pay-secure.example⟧
+Return-Path: ⟦EMAIL|bounce@mailer.kestre1pay-secure.example⟧
+Received: from mailer.kestre1pay-secure.example (⟦IP_ADDRESS|185.220.101.47⟧) by mx.fernpost.ie with ESMTPS id 4XyZ9q2; Tue, ⟦DATE|8 Dec 2026⟧ 02:11:09 +0000
+To: ⟦EMAIL|gobnait.f@fernpost.ie⟧
+Subject: Your account will be closed in 24 hours
+Message-ID: <20261208021109.4417@mailer>
+
+Dear ⟦NAME|Gobnait⟧,
+We detected unusual activity. Confirm your card within 24 hours.
+
+My mum got this and nearly clicked. Explain in simple words how she could have spotted it.
+===
+STOCKTAKE - back bar, closing ⟦DATE|31 December⟧
+
+Line              Full  Open  Par   Cost
+House gin 70cl     6    0.4    8   11.20
+Spiced rum 70cl    3    0.9    4   13.75
+Vodka 1.5L         2    0.1    3   24.00
+Tonic 200ml       47      -   96    0.31
+Ginger beer       12      -   48    0.44
+Lager keg 50L      1    0.6    3   92.00
+Cider keg 30L      0    0.2    1   61.00
+
+Work out stock value and an order to bring everything up to par, rounded to full cases: tonic and ginger beer come in 24s, spirits in 6s. Supplier is ⟦ORGANIZATION|Harbourside Drinks⟧, they stop taking orders at 3 pm on Mondays.
+
+Last month we ran out of ginger beer twice and threw away nothing, and the month before we had three cases of cider go out of date. If the pars look wrong to you given that, say so, but give me the order to the current pars first and your suggested pars separately underneath so I can show the owner both.
+===
+MEMBERSHIP RENEWAL
+
+Surname
+⟦NAME|Adebisi⟧
+Forenames
+⟦NAME|Morenike Ayo⟧
+Member no.
+⟦GENERIC_ID|LIB-009-4471⟧
+Barcode on last loan
+BK-009-4417
+Born
+⟦BIRTHDATE|8 August 2014⟧
+Parent or guardian
+⟦NAME|Yewande Adebisi⟧
+Contact number
+⟦PHONE|0803 555 0192⟧
+Home address
+⟦ADDRESS|5 Alhaji Bello Street, Surulere, Lagos⟧
+
+The child's card is blocked for an overdue book. Write a kind SMS to the parent, under 160 characters. The library closes early on Fridays and the mum works shifts, so mention the drop box by the side door. No fine for children, we just want the book back: it's the second one in the dragon series and three others are waiting.
+===
+Monthly figures, depot energy
+
+Month,Meter,kWh,Cost,Note
+Jun,E14-221903,11840,2901.20,
+Jul,E14-221903,11215,2747.65,
+Aug,E14-221903,10990,2692.55,
+Sep,E14-221903,14720,3606.40,new compressor
+Oct,E14-221903,19830,4858.35,
+Nov,E14-221903,20115,4928.18,
+Jun,G22-004417,3310,268.11,
+Sep,G22-004417,2980,241.38,
+Nov,G22-004417,9120,738.72,heating on
+
+Chart the electricity and tell me whether the compressor alone can explain the jump. It's a 15 kW unit and it's supposed to run about 4 hours a day.
+
+Some background so you don't guess: the second meter feeds the office and the staff room only. We had two new starters in ⟦DATE|October⟧, the roller door has been sticking open since about the same time, and somebody brought in two fan heaters. The finance lead wants one paragraph and one chart, no jargon, and wants to know whether to ask the landlord about the meter before we pay ⟦DATE|November⟧'s bill.
+===
+Sports day heats, 100 m, under 11
+
+Lane  Heat 1                 time    Heat 2                 time
+1     ⟦NAME|Tamati Rewi⟧            16.8    ⟦NAME|Elsie Crabtree⟧         17.4
+2     ⟦NAME|Divya Menon⟧            17.1    ⟦NAME|Abdi Warsame⟧           15.9
+3     ⟦NAME|Harvey Nkosi⟧           DNS     ⟦NAME|Lola Fitzgibbon⟧        16.2
+4     ⟦NAME|Mei-Ling Chow⟧          16.1    ⟦NAME|Sonny Arkwright⟧        18.0
+5     ⟦NAME|Jonah Weiss⟧            18.3    ⟦NAME|Ada Kruger-Bell⟧        16.5
+
+Who goes through to the final if it's the fastest 4 overall? Then print it as a start list, lanes drawn so the two fastest are in the middle.
+===
+{
+  "invoice": "INV-2026-00981",
+  "issued": "⟦DATE|2026-10-28⟧",
+  "due": "⟦DATE|2026-11-27⟧",
+  "supplier": {
+    "name": "⟦ORGANIZATION|Lumo Signs⟧",
+    "iban": "⟦ACCOUNT_NUMBER|IE29 AIBK 9311 5212 3456 78⟧"
+  },
+  "bill_to": {
+    "name": "⟦ORGANIZATION|The Copper Kettle⟧",
+    "attn": "⟦NAME|Orla Devane⟧",
+    "address": "⟦ADDRESS|27 Quay Street, Westport, Co. Mayo⟧"
+  },
+  "lines": [
+    {"desc": "Fascia sign, hand painted", "qty": 1, "net": 940.00},
+    {"desc": "A-board", "qty": 2, "net": 170.00},
+    {"desc": "Fitting", "qty": 1, "net": 120.00}
+  ],
+  "vat_rate": 0.23,
+  "total": 1512.90
+}
+
+Check the total. I think they've added it wrong, and if so write a short note to accounts at their end.
+===
+Allotment waiting list, as of ⟦DATE|1 Sept⟧
+
+pos  name                      joined      phone            plot wanted
+1    ⟦NAME|Gerald Ambrose⟧             ⟦DATE|03/2023⟧     ⟦PHONE|01632 960417⟧     half
+2    ⟦NAME|Nirmala Devi⟧               ⟦DATE|06/2023⟧     ⟦PHONE|07700 900358⟧     full
+3    ⟦NAME|Sean⟧ and ⟦NAME|Val Cusack⟧        ⟦DATE|11/2023⟧     ⟦PHONE|07700 900629⟧     half
+4    ⟦NAME|Abdullahi Yusuf⟧            ⟦DATE|02/2024⟧     -                any
+5    ⟦NAME|Freya Stenmark⟧            ⟦DATE|05/2024⟧     ⟦PHONE|07700 900874⟧     half
+
+Shed key tags 960-417 and 900-358 are spare. Plot 4 (half) and plot 17 (full) have come free. Who gets offered what? Our rule is strictly by position, you can turn one offer down and keep your place, two and you go to the bottom. ⟦NAME|Gerald⟧ turned one down last spring.
+===
+⟦DATE|2026-12-24⟧ 22:14:03.118 INFO  [worker-3] Charging order=884120 customer=⟦GENERIC_ID|884102⟧ amount=59.90
+⟦DATE|2026-12-24⟧ 22:14:03.502 DEBUG [worker-3] request body {"email":"⟦EMAIL|hollis.pettaway@kitemail.com⟧","card":"⟦CARD_NUMBER|5425233430109903⟧","exp":"⟦CARD_EXPIRY|04/29⟧","cvc":"⟦CVC|907⟧"}
+⟦DATE|2026-12-24⟧ 22:14:04.771 ERROR [worker-3] gateway timeout after 1200ms, txn=884120-A
+⟦DATE|2026-12-24⟧ 22:14:04.772 INFO  [worker-3] retry 1/3
+⟦DATE|2026-12-24⟧ 22:14:06.010 INFO  [worker-3] charged order=884120 txn=884120-B
+⟦DATE|2026-12-24⟧ 22:14:06.015 INFO  [worker-5] Charging order=884121 customer=⟦GENERIC_ID|880017⟧ amount=12.00
+
+Christmas Eve and I'm the only one here. Two problems I think: did that customer get charged twice, and that debug line should not exist, right? What do I do first?
+===
+Shift handover sheet, line 2
+
+time      event                                  batch        operator
+06:00     start of shift, CIP done               -            ⟦NAME|Wes⟧
+06:40     first pallet off                       B-61207      ⟦NAME|Wes⟧
+08:15     labeller jam, 12 min                   B-61207      ⟦NAME|Ilinca⟧
+09:50     metal detector reject x3               B-61208      ⟦NAME|Ilinca⟧
+10:05     reject bin checked, staple found       B-61208      ⟦NAME|Ilinca⟧, QA ⟦NAME|Tobi Adekunle⟧
+11:30     changeover 500 g to 1 kg               B-61209      ⟦NAME|Wes⟧
+13:55     hand over to lates                     B-61209      ⟦NAME|Wes⟧
+
+The quality manager wants a paragraph on the staple for the customer. Stick to what's written, don't invent a cause, and don't name anyone. ⟦ORGANIZATION|Fenland Foods⟧ is the customer.
+===
+Summer camp medical sheet (confidential), can you pull out anyone the cook needs to know about
+
+name: ⟦NAME|Arlo Penhallow⟧ | age: ⟦?|9⟧ | allergy: ⟦?|peanut⟧, carries pen | parent: ⟦NAME|Kit Penhallow⟧ ⟦PHONE|0417 555 208⟧
+name: ⟦NAME|Simran Dhaliwal⟧ | age: ⟦?|11⟧ | allergy: none | diet: vegetarian | parent: ⟦NAME|Gurpreet⟧ ⟦PHONE|0422 555 913⟧
+name: ⟦NAME|Levi Tauiliili⟧ | age: ⟦?|10⟧ | ⟦?|asthma⟧, blue inhaler | parent: ⟦NAME|Sina⟧ ⟦PHONE|0431 555 077⟧
+name: ⟦NAME|Hollie Marsh⟧ | age: ⟦?|8⟧ | ⟦?|coeliac⟧ | Medicare ⟦NATIONAL_ID|2954 16782 1⟧ | parent: ⟦NAME|Jade Marsh⟧ ⟦PHONE|0409 555 364⟧
+name: ⟦NAME|Noam Feld⟧ | age: ⟦?|12⟧ | no pork, no shellfish | parent: ⟦NAME|Talia⟧ ⟦PHONE|0455 555 120⟧
+
+Bus booking 0417-5520. Camp runs ⟦DATE|5-9 January⟧ at ⟦PLACE|Lake Eppalock⟧. She only needs food, no phone numbers.
+===
+commit 7c0e1b2
+Author: ⟦USER_ID|dependabot⟧
+Date:   Mon ⟦DATE|Dec 7⟧ 2026
+
+    Bump urllib3 from 2.2.1 to 2.5.0
+
+commit 1fa99d4
+Author: ⟦NAME|Ivana Horvat⟧ <⟦EMAIL|ivana@plumtree-labs.example⟧>
+Date:   Fri ⟦DATE|Dec 4⟧ 2026
+
+    hotfix: hardcode api token until vault is back
+
+    TOKEN=⟦SECRET|plm-test-6f2a9c81d4⟧
+
+commit 88b3e05
+Author: ⟦NAME|Ivana Horvat⟧ <⟦EMAIL|ivana@plumtree-labs.example⟧>
+Date:   Fri ⟦DATE|Dec 4⟧ 2026
+
+    add retry to invoice sync (refs #4417)
+
+It's pushed. Public repo. Tell me exactly what to do and in what order.
+===
+Hotel breakfast orders, hang tags from last night
+
+room 204 | Mr ⟦NAME|Aaltonen⟧ | 07:30 | full cooked, no beans, coffee
+room 207 | Ms. ⟦NAME|Oyinlola⟧ | 08:00 | porridge, fruit, green tea
+room 301 | (no name) | 07:00 | continental x2
+room 305 | Dr ⟦NAME|Castellane⟧ | 07:15 | eggs benedict, OJ
+room 310 | ⟦NAME|Pereira-Santos⟧ | 09:00 | vegan cooked, oat milk
+room 312 | ⟦NAME|Grace⟧ | 07:00 | toast, will collect
+
+make a kitchen list by time, with room numbers, and leave the names off since the sheet goes on the wall
+===
+Council tax style bill, typed out because the scan is unreadable
+
+⟦ORGANIZATION|Borough of Eastmere⟧
+Account reference: ⟦GENERIC_ID|7001 448 219⟧
+Bill number: ⟦?|7001 448 912⟧
+Issued ⟦DATE|12 March 2027⟧
+Mr ⟦NAME|Leopold Ashgrove⟧
+⟦ADDRESS|The Old Forge, 2 Pound Lane, Eastmere EM4 7QR⟧
+
+Charge for year              1,846.20
+Single person discount 25%    -461.55
+Arrears brought forward        112.00
+Total due                    1,496.65
+
+Instalments: 1st on ⟦DATE|1 April⟧, then the 1st of each month to ⟦DATE|1 January⟧.
+
+My dad can't follow this. Explain what he pays each month, and why there's an "arrears" line when he swears he paid everything. I'm filling in for him while he's in hospital.
+===
+<?xml version="1.0"?>
+<patients exported="⟦DATE|2026-06-30⟧">
+  <patient mrn="⟦GENERIC_ID|MR-118204⟧">
+    <name>⟦NAME|Cornelius Bramble⟧</name>
+    <dob>⟦BIRTHDATE|1949-10-02⟧</dob>
+    <species>dog owner</species>
+    <pet>⟦?|Biscuit⟧</pet>
+    <microchip>⟦?|981000011820455⟧</microchip>
+    <phone>⟦PHONE|0118 496 0725⟧</phone>
+  </patient>
+  <patient mrn="⟦GENERIC_ID|MR-118219⟧">
+    <name>⟦NAME|Lakshmi Venkataraman⟧</name>
+    <pet>⟦?|Mango⟧</pet>
+    <microchip>⟦?|981000011821901⟧</microchip>
+    <phone>⟦PHONE|0118 496 0880⟧</phone>
+  </patient>
+</patients>
+
+Our vet practice is moving systems. Write a script that turns this into CSV, one row per animal.
+===
+Seating plan, exam hall, Paper 2
+
+Row A: A1 ⟦GENERIC_ID|24011⟧ | A2 ⟦GENERIC_ID|24014⟧ | A3 ⟦GENERIC_ID|24019⟧ | A4 ⟦GENERIC_ID|24022⟧
+Row B: B1 ⟦GENERIC_ID|24025⟧ | B2 ⟦GENERIC_ID|24031⟧ | B3 empty | B4 ⟦GENERIC_ID|24040⟧
+Row C: C1 ⟦GENERIC_ID|24041⟧ | C2 ⟦GENERIC_ID|24052⟧ | C3 ⟦GENERIC_ID|24053⟧ | C4 ⟦GENERIC_ID|24060⟧
+
+candidate ⟦GENERIC_ID|24031⟧ = ⟦NAME|Ines Carvalho⟧, needs 25% extra time
+candidate ⟦GENERIC_ID|24052⟧ = ⟦NAME|Rufus Adair⟧, separate room
+
+Please rearrange so those two are by the door and nobody else moves more than one seat.
+
+Candidate ⟦GENERIC_ID|24022⟧ has a broken wrist and writes left-handed, so an aisle seat on their left would help if it costs no extra moves. Print the new plan as the same grid, numbers only, because it goes on the door where everyone can read it.
+===
+Weekly mileage claim
+
+Driver: ⟦NAME|Palesa Dlodlo⟧
+Payroll no: ⟦GENERIC_ID|PY-30915⟧
+Car reg: ⟦VEHICLE_NUMBER|CA 482-917⟧
+
+date        from                     to                       km
+⟦DATE|7 Dec⟧       depot                    ⟦PLACE|Paarl⟧ clinic             61
+⟦DATE|8 Dec⟧       depot                    ⟦PLACE|Stellenbosch⟧             52
+⟦DATE|9 Dec⟧       ⟦PLACE|Stellenbosch⟧             ⟦PLACE|Somerset West⟧            19
+⟦DATE|11 Dec⟧      depot                    ⟦PLACE|Worcester⟧ (WO 30915)    109
+
+Rate is R4.84 a km. Total it, and tell me which entries are missing the return trip because I always forget those.
+===
+Kennel bookings, Easter weekend
+
+run  dog       owner                  in        out       food
+1    ⟦?|Pickle⟧    ⟦NAME|J. Morrow⟧             Fri ⟦DATE|26⟧     Mon ⟦DATE|29⟧     own
+2    ⟦?|Bruno⟧     ⟦NAME|Candice Du Toit⟧       Fri ⟦DATE|26⟧     Sun ⟦DATE|28⟧     ours
+3    ⟦?|Nala⟧      ⟦NAME|Hussein Mwinyi⟧        Sat ⟦DATE|27⟧     Mon ⟦DATE|29⟧     own, raw
+4    ⟦?|Ziggy⟧     the ⟦NAME|Lockhart⟧s         Sat ⟦DATE|27⟧     Sat ⟦DATE|3⟧      ours
+
+Make a feeding chart for the weekend staff, big print, one row per run.
+
+Notes from the drop-off:
+⟦?|Bruno⟧ had an upset stomach last visit, half portions on the first night.
+⟦?|Nala⟧'s food is in the second freezer, labelled, thaw the night before.
+Owner of run 1 can be reached on ⟦PHONE|07700 900512⟧ if ⟦?|Pickle⟧ won't eat.
+===
+Hello, I am translating my documents for a visa. Is this layout ok, and did I translate the headings correctly?
+
+CERTIFICATE OF EMPLOYMENT
+Company: ⟦ORGANIZATION|Golden Reef Logistics Inc.⟧
+Employee: ⟦NAME|Marilou S. Dimaculangan⟧
+Position: Inventory Clerk
+Employee Number: ⟦GENERIC_ID|GR-2019-0442⟧
+Tax Identification Number: ⟦NATIONAL_ID|284-119-503-000⟧
+Date Hired: ⟦DATE|June 17, 2019⟧
+Monthly Basic Salary: PHP 24,500.00
+Home Address: ⟦ADDRESS|Blk 7 Lot 12, Sampaguita St., Brgy. San Isidro, Parañaque City 1700⟧
+Signed by: ⟦NAME|Ronaldo P. Abad⟧, HR Officer
+Issued on: ⟦DATE|November 3, 2026⟧
+===
+Club race results, 10 km, ⟦PLACE|Phoenix Park⟧, Sun ⟦DATE|7 June⟧
+
+pos  bib   name                    cat    time
+1    311   ⟦NAME|Cathal Ó Briain⟧          M35    34:12
+2    87    ⟦NAME|Yetunde Sowande⟧          F      36:48
+3    402   ⟦NAME|Lars Ekström⟧             M50    37:05
+4    19    ⟦NAME|Priyanka Bose⟧            F40    39:30
+5    230   ⟦NAME|Gearóid Mulqueen⟧           M      40:02
+6    55    ⟦NAME|Hollis Abernethy⟧         F35    41:19
+
+Write up the category winners for our Facebook page. First names and initial only, some of them are funny about it.
+===
+Network cabinet audit, ⟦PLACE|Building C⟧, ground floor
+
+U    device            asset       serial           port count   firmware
+42   patch panel       NET-00412   -                24           -
+41   core switch       NET-00413   FCW2231-0413     48           15.2(7)E4
+39   edge switch       NET-00418   FCW2231-0977     24           15.2(4)E1
+37   firewall          NET-00421   FG100-TK-00421   10           7.4.3
+30   UPS 2200VA        PWR-00077   AS2150-00077     8            09.1
+01   fibre tray        -           -                12           -
+
+Two questions. Which of these is most overdue for a firmware update going only by the version strings, and can a 2200 VA unit hold this lot for twenty minutes if the switches draw about 90 W each and the firewall 40 W? Show the arithmetic, my boss will ask.
+
+Notes from the walk round: the label on U39 says edge-2 but the config calls it edge-1. The UPS front panel shows a battery replacement date of ⟦DATE|08/2025⟧ and it beeps once an hour. Two patch leads run out of the top of the door so it doesn't close, which also means it isn't locked. Nobody can find the key anyway. Put those into a short list of actions, worst first, with a rough idea of what each one costs in time.
+===
+Bake sale pricing, can you check nothing sells below cost
+
+item                  ingredients  packaging  price   batch
+brownie slab          0.62         0.08       2.00    24
+lemon drizzle slice   0.41         0.08       1.50    16
+cheese scone          0.38         0.05       1.20    20
+rocky road            0.95         0.08       1.00    18
+vegan flapjack        0.57         0.08       1.50    30
+gluten free sponge    1.35         0.22       1.75    12
+cookies, bag of 3     0.66         0.15       2.00    25
+
+Stall fee is 35.00 and it all goes to the ⟦ORGANIZATION|Lakeside Primary⟧ library. If we sell everything, what do we clear? And if only three quarters goes, do we still make 100? Round sensibly, I'm doing this on my phone in the car park.
+===
+[general]
+schema = 4
+site = warehouse-east
+
+[conveyor.1]
+motor_addr = 0x11
+speed_mm_s = 450
+ramp_ms = 800
+photo_eye = DI3
+
+[conveyor.2]
+motor_addr = 0x12
+speed_mm_s = 600
+ramp_ms = 200
+photo_eye = DI4
+
+[conveyor.3]
+motor_addr = 0x12
+speed_mm_s = 450
+ramp_ms = 800
+photo_eye = DI5
+
+[alarms]
+jam_timeout_ms = 2500
+estop_input = DI0
+
+Conveyor 3 does whatever conveyor 2 does since the retrofit. I have a feeling the answer is in here. The electrician who did it has since left and there's no drawing. The PLC cabinet key is with stores. Explain what you think is wrong and what I should check, in order, before I change a single line, because the line runs from 6 tomorrow.
+===
+TRAIN DIVERSIONS - engineering works
+
+Saturday ⟦DATE|6 March⟧
+06:12  ⟦PLACE|Ashcombe⟧ → ⟦PLACE|Port Ellery⟧   rail replacement bus, stop D
+07:40  ⟦PLACE|Ashcombe⟧ → ⟦PLACE|Port Ellery⟧   train from platform 2, calls at all stations
+09:05  ⟦PLACE|Ashcombe⟧ → ⟦PLACE|Port Ellery⟧   cancelled
+
+Sunday ⟦DATE|7 March⟧
+08:30  ⟦PLACE|Ashcombe⟧ → ⟦PLACE|Port Ellery⟧   bus, stop D
+10:30  ⟦PLACE|Ashcombe⟧ → ⟦PLACE|Port Ellery⟧   bus, stop D, no bicycles
+12:30  ⟦PLACE|Ashcombe⟧ → ⟦PLACE|Port Ellery⟧   bus, stop F, wheelchair space must be booked
+
+Journey time by bus is 55 minutes against 32 by train. I've got a bike and need to be in ⟦PLACE|Port Ellery⟧ by 11 on one of these days. Which departures actually work?
+===
+Tournament group B, under 14 netball
+
+              P  W  D  L  For  Ag  Pts
+⟦ORGANIZATION|Kingsmead⟧     2  2  0  0  41   22  4
+⟦ORGANIZATION|Hillview⟧      2  1  0  1  30   31  2
+⟦ORGANIZATION|St Aidan's⟧    2  1  0  1  28   29  2
+⟦ORGANIZATION|Brookfield⟧    2  0  0  2  19   36  0
+
+remaining: ⟦ORGANIZATION|Kingsmead⟧ v ⟦ORGANIZATION|Brookfield⟧, ⟦ORGANIZATION|Hillview⟧ v ⟦ORGANIZATION|St Aidan's⟧
+top two go through. who is safe already and what does ⟦ORGANIZATION|hillview⟧ need
+===
+Support queue export, can you tag each one billing / bug / how-to and draft nothing yet
+
+id,opened,customer_no,name,order_ref,summary
+55231,⟦DATE|2026-11-02⟧,⟦GENERIC_ID|40871⟧,⟦NAME|Demetrius Okwuosa⟧,40817,"charged twice for the yearly plan, please refund one"
+55232,⟦DATE|2026-11-02⟧,⟦GENERIC_ID|41990⟧,⟦NAME|Silje Haugen⟧,41909,"export button greys out after 500 rows"
+55233,⟦DATE|2026-11-03⟧,⟦GENERIC_ID|38812⟧,⟦NAME|Farid Nazari⟧,38821,"how do I add a second user? write to ⟦EMAIL|farid.n@copperfinch.example⟧"
+55234,⟦DATE|2026-11-03⟧,⟦GENERIC_ID|42007⟧,⟦NAME|Bich Ngoc Tran⟧,42070,"invoice shows the old company name, we are now ⟦ORGANIZATION|Lotus Bay Trading⟧"
+55235,⟦DATE|2026-11-04⟧,⟦GENERIC_ID|39455⟧,⟦NAME|Ruben Castellanos-Vey⟧,39454,"app crashes on the old tablet in the workshop"
+===
+Library of parts for the school robotics cupboard, please sort by box then by name
+
+tag       box   part                    qty
+RB-0101   3     micro servo             14
+RB-0102   1     9V battery clip         30
+RB-0103   2     ultrasonic sensor       8
+RB-0104   1     jumper leads (M-F)      120
+RB-0105   3     DC gear motor           11
+RB-0106   2     light sensor            19
+RB-0107   4     acrylic chassis         6
+RB-0108   4     wheel 65mm              23
+RB-0109   1     breadboard half size    17
+
+We have 12 pairs coming in on Monday and each pair needs one chassis, two motors, two wheels and a sensor. Do we have enough, and if not what goes on the shopping list?
+===
+Employee	ID	Ext	Desk	Laptop	Phone model
+⟦NAME|Mbali Ncube⟧	⟦GENERIC_ID|E-3317⟧	⟦PHONE|3371⟧	D-3317	LT-3317	A15
+⟦NAME|Cedric Vandenbussche⟧	⟦GENERIC_ID|E-3320⟧	⟦PHONE|3372⟧	D-3102	LT-2981	A15
+⟦NAME|Noelani Akana⟧	⟦GENERIC_ID|E-3325⟧	⟦PHONE|3380⟧	D-3210	LT-3325	S23
+⟦NAME|Vusumuzi Dube⟧	⟦GENERIC_ID|E-3326⟧	⟦PHONE|3381⟧	D-3211	LT-3018	A15
+
+desk move on friday. print one label per desk with name and extension only
+===
+roster for the soup kitchen is a mess, someone typed it in one go: Mon ⟦DATE|1⟧ - ⟦NAME|Hester⟧ + ⟦NAME|Rafiq⟧; Tue ⟦DATE|2⟧ - ⟦NAME|Rafiq⟧ only!!; Wed ⟦DATE|3⟧ - Fr. ⟦NAME|Anselm⟧, ⟦NAME|Dot⟧; Thu ⟦DATE|4⟧ - ⟦NAME|Dot⟧ (needs lift, ⟦PHONE|07700 900991⟧); Fri ⟦DATE|5⟧ - ??? 
+
+make it a proper table
+===
+Return slip
+RMA: RMA-88120
+Order: 881-204-77
+Customer ref: ⟦GENERIC_ID|881-204-09⟧
+Item: cordless drill, serial DR18-881204
+From: ⟦NAME|Oksana Hrytsenko⟧, ⟦ADDRESS|62 Fennel Street, Unit B, Saskatoon SK S7K 3R2⟧
+Reason: chuck wobbles
+
+is this enough to send or do they need the receipt
+===
+menu allergens matrix
+
+dish            gluten  dairy  egg  nuts  sesame
+flatbread       Y       N      N    N     Y
+baba ganoush    N       N      N    N     Y
+halloumi fries  Y       Y      N    N     N
+orange cake     N       N      Y    Y     N
+
+a guest at table 12 can't have sesame or egg. what's left

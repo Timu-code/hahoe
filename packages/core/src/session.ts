@@ -215,7 +215,7 @@ export class MaskSession {
   /** What gives made-up values for a text, unlike anything in it or in this mapping. null while they are off. */
   standInsFor(text: string): StandInGiver | null {
     if (!this.standIns) return null;
-    return this.pack.standInsFor?.([text, ...this.list.map((e) => e.original)].join('\n'), this.named) ?? null;
+    return this.pack.standInsFor?.([text, ...this.list.map((e) => e.original)].join('\n'), this.named, text) ?? null;
   }
 
   /**

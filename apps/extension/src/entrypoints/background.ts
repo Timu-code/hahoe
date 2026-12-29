@@ -5,7 +5,11 @@
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type Span } from '@hahoe/core';
+import { LANGUAGE } from '@hahoe/texts';
+import { inParts, languagesFor } from '@hahoe/ui/detectors';
 import { PACK } from '@hahoe/ui/language';
+import { stateOf } from '@hahoe/ui/models';
+import { modelMissing } from '@hahoe/ui/site-files';
 import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type PagesAnswer, type Request, type Requests } from '../lib/messages';
 import { followLanguage, languageReady } from '../lib/language';
 import { markRanges } from '../lib/marks';
@@ -17,7 +21,7 @@ const OFFSCREEN = 'offscreen.html';
 const PASTE_SCRIPT = '/content-scripts/ai.js' satisfies PublicPath;
 const PAGE_SCRIPTS = ['/content-scripts/ai-clipboard.js', '/content-scripts/ai-files.js'] satisfies PublicPath[];
 /** Every kind of request, as a record so that the type check misses none */
-const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, paste: 0, check: 0, restore: 0, standIns: 0, commit: 0, reset: 0, pages: 0, adopt: 0 } satisfies Record<keyof Requests, 0>));
+const KINDS = new Set(Object.keys({ warmup: 0, detect: 0, missing: 0, paste: 0, check: 0, restore: 0, standIns: 0, commit: 0, reset: 0, pages: 0, adopt: 0, openPanel: 0 } satisfies Record<keyof Requests, 0>));
 
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -56,11 +60,11 @@ async function ensureOffscreen(): Promise<void> {
 }
 
 /** Ask the offscreen document, opening it first if needed. It is not closed while a request is out. */
-async function viaOffscreen<R>(req: OffscreenRequest): Promise<R> {
+async function viaOffscreen<R>(req: OffscreenRequest, screens = LANGUAGE): Promise<R> {
   inFlight++;
   try {
     await ensureOffscreen();
-    return await askOffscreen<R>(req);
+    return await askOffscreen<R>({ ...req, screens });
   } finally {
     inFlight--;
   }
@@ -116,7 +120,7 @@ function commit(text: string, spans: readonly Span[], until = Infinity): Promise
   });
 }
 
-async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
+async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Requests[keyof Requests]['res']> {
   await languageReady;
   switch (req.type) {
     case 'warmup':
@@ -132,8 +136,12 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
       });
       return { ...r, spans: r.spans && (await store.getMapping()).notOwn(req.text, r.spans) };
     }
+    case 'missing':
+      return { missing: (await store.getSwitch('useModel')) && (await modelMissing(languagesFor(req.text, LANGUAGE))) };
     case 'paste': {
-      const [dictionary, types] = await Promise.all([store.getDictionary(), store.getEnabledTypes()]);
+      // The language of the screens can change while this waits. What is looked for and what is said of it go by one.
+      const screens = LANGUAGE;
+      const [dictionary, types, partial] = await Promise.all([store.getDictionary(), store.getEnabledTypes(), store.getPartialTypes()]);
       const found = await viaOffscreen<Requests['detect']['res']>({
         target: 'offscreen',
         type: 'detect',
@@ -142,11 +150,13 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         // Every paste gets its own channel, so nothing else can cancel its scan
         channel: `paste:${crypto.randomUUID()}`,
         waitForModel: true,
-      });
-      const spans = (await store.getMapping()).notOwn(req.text, found.spans ?? []).filter((s) => types.has(s.type));
-      return { ...(await commit(req.text, spans, req.until)), count: spans.length, model: found.model };
+      }, screens);
+      const spans = inParts(req.text, (await store.getMapping()).notOwn(req.text, found.spans ?? []), partial).filter((s) => types.has(s.type));
+      return { ...(await commit(req.text, spans, req.until)), count: spans.length, model: stateOf(found.models, languagesFor(req.text, screens)) };
     }
     case 'check': {
+      const screens = LANGUAGE;
+      const languages = languagesFor(req.text, screens);
       const [dictionary, types] = await Promise.all([store.getDictionary(), store.getEnabledTypes()]);
       const found = await viaOffscreen<Requests['detect']['res']>({
         target: 'offscreen',
@@ -154,13 +164,14 @@ async function handle(req: Request): Promise<Requests[keyof Requests]['res']> {
         text: req.text,
         dictionary,
         channel: `check:${req.channel ?? crypto.randomUUID()}`,
-        waitForModel: false,
-      });
-      if (!found.spans) return found;
+        waitForModel: !!req.send && languages.includes('en'),
+      }, screens);
+      const model = stateOf(found.models, languages);
+      if (!found.spans) return { spans: null, model };
       // What was masked before is in the text as placeholders, which are not personal data
       const held = findPlaceholders(req.text);
       const spans = (await store.getMapping()).notOwn(req.text, found.spans).filter((s) => types.has(s.type) && !held.some((p) => s.start < p.end && p.start < s.end));
-      return { spans, model: found.model };
+      return { spans, model };
     }
     case 'standIns': {
       const { entries } = await store.getMapping();
@@ -283,6 +294,11 @@ export default defineBackground(() => {
     },
     async (req, sender) => {
       if (!allowed(req, sender)) throw new Error(`"${req.type}" is not allowed from a content script`);
+      if (req.type === 'openPanel') {
+        // At once, before anything is waited for: Chrome opens it only while it counts as an answer to the click
+        await browser.sidePanel.open({ tabId: sender.tab!.id! });
+        return {};
+      }
       return handle(req);
     },
   );

@@ -1,6 +1,7 @@
 /**
  * Type names follow the labels of the NER model (hahoe-ko-pii-ner, which keeps those of atonlee/koelectra-ko-pii-ner).
- * BRN (business registration number) and CUSTOM (user dictionary) come only from rules and the user.
+ * BRN (business registration number) and CUSTOM (user dictionary) come only from rules and the user, and NATIONAL_ID only
+ * from what reads English (packages/en).
  * MAJOR is split off the model's ATTRIBUTE (refine.ts) so that it can stay visible by default.
  * Values are the Korean names used in placeholders, e.g. NAME → [이름1].
  */
@@ -8,6 +9,7 @@ export const LABELS: Readonly<Record<string, string>> = {
   // Identify a person on their own
   RRN: '주민번호',
   ALIEN_ID: '외국인번호',
+  NATIONAL_ID: '신분번호',
   PASSPORT: '여권번호',
   DRIVER_LICENSE: '면허번호',
   IPIN: '아이핀',
@@ -44,7 +46,7 @@ export const LABELS: Readonly<Record<string, string>> = {
 };
 
 export const TIERS = {
-  tier1: ['RRN', 'ALIEN_ID', 'PASSPORT', 'DRIVER_LICENSE', 'IPIN', 'CARD_NUMBER', 'CARD_EXPIRY', 'CVC', 'ACCOUNT_NUMBER', 'SECRET'],
+  tier1: ['RRN', 'ALIEN_ID', 'NATIONAL_ID', 'PASSPORT', 'DRIVER_LICENSE', 'IPIN', 'CARD_NUMBER', 'CARD_EXPIRY', 'CVC', 'ACCOUNT_NUMBER', 'SECRET'],
   tier2: [
     'NAME', 'PHONE', 'EMAIL', 'ADDRESS', 'ZIPCODE', 'BIRTHDATE', 'USER_ID', 'GENERIC_ID',
     'VEHICLE_NUMBER', 'IP_ADDRESS', 'URL', 'DEPARTMENT', 'POSITION', 'ATTRIBUTE', 'MAJOR',
@@ -64,6 +66,7 @@ export const TYPE_GROUPS: readonly (readonly [title: string, types: readonly str
 
 /** What a kind covers, for the names that do not say it on their own (from the model card's label table) */
 export const TYPE_HINTS: Readonly<Record<string, string>> = {
+  NATIONAL_ID: '다른 나라의 주민번호, 예: 미국 사회보장번호(SSN)',
   IPIN: '아이핀 번호와 연계정보',
   SECRET: '비밀번호, API 키, 토큰 같은 인증 정보',
   GENERIC_ID: '사번, 회원번호처럼 부여받은 번호',
