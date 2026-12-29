@@ -11,7 +11,7 @@ import { inParts, languagesFor } from '@hahoe/ui/detectors';
 import { PACK } from '@hahoe/ui/language';
 import { stateOf } from '@hahoe/ui/models';
 import { modelMissing } from '@hahoe/ui/site-files';
-import { askOffscreen, OFFSCREEN_IDLE, PING, serve, SITE_REQUESTS, type OffscreenRequest, type PagesAnswer, type Request, type Requests } from '../lib/messages';
+import { askOffscreen, MODEL_WAIT_MS, OFFSCREEN_IDLE, PING, SEND_WAIT_MS, serve, SITE_REQUESTS, type OffscreenRequest, type PagesAnswer, type Request, type Requests } from '../lib/messages';
 import { followLanguage, languageReady } from '../lib/language';
 import { markRanges } from '../lib/marks';
 import { SITES } from '../lib/sites';
@@ -140,7 +140,7 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
         text: req.text,
         dictionary: req.dictionary,
         channel: `panel:${req.channel}`,
-        waitForModel: false,
+        wait: 0,
       });
       return { ...r, spans: r.spans && (await store.getMapping()).notOwn(req.text, r.spans) };
     }
@@ -157,7 +157,7 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
         dictionary,
         // Every paste gets its own channel, so nothing else can cancel its scan
         channel: `paste:${crypto.randomUUID()}`,
-        waitForModel: true,
+        wait: MODEL_WAIT_MS,
       }, screens);
       const spans = inParts(req.text, (await store.getMapping()).notOwn(req.text, found.spans ?? []), partial).filter((s) => types.has(s.type));
       return { ...(await commit(req.text, spans, req.until)), count: spans.length, model: stateOf(found.models, languagesFor(req.text, screens)) };
@@ -166,13 +166,14 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
       const screens = LANGUAGE;
       const languages = languagesFor(req.text, screens);
       const [dictionary, types] = await Promise.all([store.getDictionary(), store.getEnabledTypes()]);
+      const wait = !req.send ? 0 : (await modelMissing(languages)) ? MODEL_WAIT_MS : SEND_WAIT_MS;
       const found = await viaOffscreen<Requests['detect']['res']>({
         target: 'offscreen',
         type: 'detect',
         text: req.text,
         dictionary,
         channel: `check:${req.channel ?? crypto.randomUUID()}`,
-        waitForModel: !!req.send && languages.includes('en'),
+        wait,
       }, screens);
       const model = stateOf(found.models, languages);
       if (!found.spans) return { spans: null, model };
@@ -198,7 +199,8 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
     case 'commit':
       return { masked: (await commit(req.text, req.spans)).masked };
     case 'reset':
-      await serial(() => store.setMapping(new MaskSession(PACK)));
+      // The count goes on, so an answer from before never gets the value of someone else
+      await serial(async () => store.setMapping(new MaskSession(PACK, (await store.getMapping()).numbers)));
       return {};
     case 'adopt':
       return serial(async () => {

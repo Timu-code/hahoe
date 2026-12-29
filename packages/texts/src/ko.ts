@@ -435,7 +435,6 @@ export const SITE = {
   // The check before a message is sent
   checking: '보내기 전에 개인정보를 확인하는 중입니다…',
   checkingAgain: '고친 글을 이어서 확인하고 있습니다…',
-  sentByRules: '탐지 모델 없이 규칙으로만 확인하고 보냈습니다. 이름·주소 등은 확인하지 못했습니다.',
   maskedByRulesSent: '탐지 모델 없이 규칙으로만 가려서 보냈습니다. 이름·주소 등이 남아 있을 수 있습니다.',
   notReplaced: '입력창의 글을 가린 글로 바꾸지 못해서 보내지 않았습니다. 글을 확인해 주세요.',
   unmasked: (n: number) => `가리지 않은 개인정보 ${n}곳이 있습니다.`,
@@ -450,6 +449,7 @@ export const SITE = {
   uncheckedHint: 'Enter 다시 확인, Esc 고치기',
   uncheckedKeys: 'Enter를 누르면 다시 확인하고, Esc를 누르면 보내지 않습니다.',
   notSentYet: '개인정보 확인을 마치지 못해서 아직 보내지 않았습니다.',
+  namesNotChecked: '탐지 모델이 준비되지 않아 이름·주소 등은 확인하지 못했습니다. 글을 살펴본 뒤에 보내세요.',
   checkAgain: '다시 확인',
 };
 

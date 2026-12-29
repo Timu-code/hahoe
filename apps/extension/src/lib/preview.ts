@@ -275,10 +275,10 @@ export function confirmSend(o: Omit<PreviewOptions, 'files'>): Promise<SendChoic
   ]);
 }
 
-/** Say that a message could not be checked, and ask whether to try again (Enter), send it as it is, or edit it (Escape). */
-export function confirmUnchecked(text: string, anchor: Element): Promise<'again' | 'send' | 'edit'> {
+/** Say why a message could not be checked, and ask whether to try again (Enter), send it as it is, or edit it (Escape). */
+export function confirmUnchecked(text: string, summary: string, anchor: Element): Promise<'again' | 'send' | 'edit'> {
   return open<'again' | 'send' | 'edit'>(
-    { text, marks: [], summary: SITE.notSentYet, anchor },
+    { text, marks: [], summary, anchor },
     'unchecked',
     [
       { label: SITE.edit, value: 'edit' },

@@ -110,11 +110,19 @@ export const PING = 'hahoe-ping';
  */
 export const SITE_REQUESTS: ReadonlySet<string> = new Set<keyof Requests>(['warmup', 'missing', 'paste', 'check', 'restore', 'standIns', 'pages', 'openPanel']);
 
-/** Requests from the background script to the offscreen document */
+/** How long a paste waits for a model before it is masked with what is there */
+export const MODEL_WAIT_MS = 30_000;
+/**
+ * The same for a message being sent, when the model only has to load. What the rules found is shown after it, so
+ * it is well below the time the page gives the whole check (send-check.ts).
+ */
+export const SEND_WAIT_MS = 8_000;
+
+/** Requests from the background script to the offscreen document. `wait`: how long a text waits for a model, in ms. */
 export type OffscreenRequest =
   | { target: 'offscreen'; type: 'status' }
   | { target: 'offscreen'; type: 'pages'; id: string; step: PagesStep }
-  | { target: 'offscreen'; type: 'detect'; text: string; dictionary: string; channel: string; waitForModel: boolean };
+  | { target: 'offscreen'; type: 'detect'; text: string; dictionary: string; channel: string; wait: number };
 
 /** With the language of the screens, which the offscreen document cannot look up */
 export type OffscreenMessage = OffscreenRequest & { screens: Finds };

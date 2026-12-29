@@ -120,7 +120,7 @@ test.describe('with Korean screens', () => {
     expect((await press(page, 'mask', '담당자는 강하늘 님입니다.'))[1]).toEqual(notice('mask', '1곳을 가려 붙여넣었습니다', expect.any(String)));
 
     await site.turn('up');
-    expect((await press(page, 'mask', TEXT))[0]).toEqual(['paste', { id: 7, text: expect.stringMatching(/^Please call \[이름\d\] at \[전화1\] about/) }]);
+    expect((await press(page, 'mask', TEXT))[0]).toEqual(['paste', { id: 7, text: expect.stringMatching(/^Please call \[이름\d\] at \[전화\d\] about/) }]);
   });
 
   test('waits a minute for a slow download, and says so even without the notices', async ({ context, page }) => {

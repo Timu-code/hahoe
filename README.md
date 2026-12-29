@@ -9,7 +9,7 @@
 
 **[설치 없이 데모 써 보기](https://hahoe.timu.kr/)** · [크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [윈도우 프로그램](#윈도우-프로그램) · [쓰는 법](docs/usage.md) · [English](README.en.md)
 
-[![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![탐지 모델](https://img.shields.io/badge/%ED%83%90%EC%A7%80%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![탐지 모델](https://img.shields.io/badge/%ED%83%90%EC%A7%80%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-e8b000?logo=huggingface)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue?logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 <img src="docs/assets/demo.webp" alt="데모 페이지에 글을 붙여넣자 이름, 계좌번호, 전화번호가 자리표시자로 바뀌어 대응표에 모이고, [이름1]로 온 AI 답변이 원래 값과 맞는 조사로 되돌아오는 화면" width="880">
 
@@ -45,11 +45,48 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## 특징
 
-- **'이/가' 같은 조사까지 맞춘다.** 답변에 `[이름1]이`라고 와도 `김철수가`로 바꾼다.
-- **서버가 없다.** 찾고 가리고 되돌리는 일을 모두 내 기기에서 하고, 이용 통계도 모으지 않는다.
-- **이름과 주소도 찾는다.** 번호처럼 모양이 정해진 값은 규칙으로 찾는다.\
-  이름과 주소는 기기 안에서 도는 AI 모델([한국어](https://huggingface.co/Timu-code/hahoe-ko-pii-ner), [영어](https://huggingface.co/Timu-code/hahoe-en-pii-ner))로 찾는다.
-- **파일도 가린다.** Word(DOCX), 한글(HWPX), PDF, 그림, 텍스트 파일의 가린 사본을 만든다. [안 되는 파일](#알아-둘-것)도 있다.
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features/particles-dark.svg">
+  <img src="docs/assets/features/particles.svg" width="420" alt="AI의 답변 '[이름1]이 환불을 요청했습니다'가 '김철수가 환불을 요청했습니다'로 되돌아온다">
+</picture>
+
+**'이/가' 같은 조사까지 맞춘다.** 답변에 `[이름1]이`라고 와도 `김철수가`로 바꾼다.
+
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features/no-server-dark.svg">
+  <img src="docs/assets/features/no-server.svg" width="420" alt="찾기, 가리기, 되돌리기가 모두 내 기기 안에 있다">
+</picture>
+
+**서버가 없다.** 찾고 가리고 되돌리는 일을 모두 내 기기에서 하고, 이용 통계도 모으지 않는다.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features/finds-dark.svg">
+  <img src="docs/assets/features/finds.svg" width="420" alt="전화번호는 규칙으로, 이름과 주소는 AI 모델로 찾아 자리표시자로 바꾼다">
+</picture>
+
+**이름과 주소도 찾는다.** 번호처럼 모양이 정해진 값은 규칙으로 찾는다. 이름과 주소는 기기 안에서 도는 AI 모델([한국어](https://huggingface.co/Timu-code/hahoe-ko-pii-ner), [영어](https://huggingface.co/Timu-code/hahoe-en-pii-ner))로 찾는다.
+
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features/files-dark.svg">
+  <img src="docs/assets/features/files.svg" width="420" alt="DOCX, HWPX, PDF, 그림, 텍스트 파일에서 개인정보가 있는 줄이 가려진다">
+</picture>
+
+**파일도 가린다.** Word(DOCX), 한글(HWPX), PDF, 그림, 텍스트 파일의 가린 사본을 만든다. [안 되는 파일](#알아-둘-것)도 있다.
+
+</td>
+</tr>
+</table>
 
 ## 알아 둘 것
 

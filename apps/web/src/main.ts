@@ -1525,7 +1525,8 @@ function resetAll() {
   mappingFile?.cancel();
   if (saving) setOpened(null);
   else opened = null;
-  setCommitted(new MaskSession(PACK));
+  // The count goes on, so an answer from before never gets the value of someone else
+  setCommitted(new MaskSession(PACK, committed.numbers));
   ownValues = false;
   overrides.clear();
   scanned = '';

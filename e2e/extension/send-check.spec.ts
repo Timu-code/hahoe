@@ -417,7 +417,7 @@ test('a warning comes back once the question that took its place is answered', a
   await expect.poll(() => toastText(page)).toContain('대응표에 없는');
 });
 
-test('warns after sending when the model failed, since names were not looked for', async ({ context }) => {
+test('asks before sending when the model failed, since names were not looked for', async ({ context }) => {
   const page = await context.newPage();
   await page.goto(SITES[0]!.home);
   await context.serviceWorkers()[0]!.evaluate(() => {
@@ -426,8 +426,31 @@ test('warns after sending when the model failed, since names were not looked for
   });
   await typeInto(page, '#editor', '이번 주 회의록을 세 줄로 줄여 주세요.');
   await page.keyboard.press('Enter');
+  await expect.poll(() => previewText(page)).toContain('이름·주소 등은 확인하지 못했습니다');
+  expect(await sent(page)).toEqual([]);
+  await clickInPreview(page, '그대로 보내기');
   await expect.poll(() => sent(page)).toHaveLength(1);
-  await expect.poll(() => toastText(page)).toContain('탐지 모델 없이 규칙으로만 확인하고 보냈습니다');
+});
+
+test('shows what the rules found when the model takes long to load', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(SITES[0]!.home);
+  // Answers only once the wait it is given is over, with what the rules found by then
+  await context.serviceWorkers()[0]!.evaluate(() => {
+    type Asked = { text?: string; wait?: number };
+    const { runtime } = (self as unknown as { chrome: { runtime: { sendMessage: (m: Asked) => Promise<unknown> } } }).chrome;
+    runtime.sendMessage = async ({ text = '', wait = 0 }) => {
+      await new Promise((r) => setTimeout(r, wait));
+      const start = text.indexOf('010-1234-5678');
+      const spans = start < 0 ? [] : [{ start, end: start + 13, type: 'PHONE', text: '010-1234-5678', source: 'rule', score: 1 }];
+      return { spans, models: { ko: 'loading' } };
+    };
+  });
+  await typeInto(page, '#editor', '010-1234-5678로 전화해 주세요');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => previewText(page), { timeout: 20_000 }).toContain('보내기 전에 확인');
+  expect(await previewText(page)).toContain('010-1234-5678');
+  expect(await sent(page)).toEqual([]);
 });
 
 test('the send button is checked too', async ({ context }) => {

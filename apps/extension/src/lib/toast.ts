@@ -29,7 +29,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let hideAfter = 0;
 /** The notice that shows, and when it goes (0: it stays) */
 let current: { text: string; kind: ToastKind; until: number; anchor?: Element | null } | null = null;
-/** A warning or error that waits for a box over it to close, with the time it had left, enough to read it */
+/** A warning or error that waits for a box over it to close, or for the news of something going on to end, with the time it had left, enough to read it */
 let aside: { text: string; kind: ToastKind; left: number; anchor?: Element | null } | null = null;
 
 function svg(viewBox: string, size: number, shapes: Record<string, string>[]): SVGSVGElement {
@@ -56,6 +56,7 @@ let leaving: Animation | undefined;
 
 /** Let the notice go when its time is over or the user closed it */
 function leave(): void {
+  aside = null;
   if (!box || calm()) return hide();
   leaving = box.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, 20px) scale(0.9)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
   leaving.onfinish = hide;
@@ -78,11 +79,14 @@ export function discard(): void {
 
 /** Make room for a box where the notice is. News goes; a warning or an error comes back with bringBack(). */
 export function setAside(): void {
-  if (current && current.kind !== 'info') {
-    const { text, kind, until, anchor } = current;
-    aside = { text, kind, anchor, left: until && Math.max(READ_MS, until - Date.now()) };
-  }
+  keepWarning();
   hide();
+}
+
+function keepWarning(): void {
+  if (!current || current.kind === 'info') return;
+  const { text, kind, until, anchor } = current;
+  aside = { text, kind, anchor, left: until && Math.max(READ_MS, until - Date.now()) };
 }
 
 export function bringBack(): void {
@@ -91,9 +95,12 @@ export function bringBack(): void {
   if (a) notify(a.text, a.kind, a.left, a.anchor);
 }
 
-/** Hide the notice if it still says text, so a notice that waits for news does not stay when none comes */
+/** Hide the notice if it still says text, so a notice that waits for news does not stay when none comes. A warning it was over is back. */
 export function dismiss(text: string): void {
-  if (box && box.style.display !== 'none' && message.textContent === text) hide();
+  if (box && box.style.display !== 'none' && message.textContent === text) {
+    hide();
+    bringBack();
+  }
 }
 
 function ensureBox(): HTMLDivElement {
@@ -261,7 +268,9 @@ export function notify(text: string, kind: ToastKind = 'info', ms = 5000, anchor
   el.style.transform = 'translateX(-50%)';
   place(el, anchor);
   hideAfter = ms;
-  aside = null;
+  // Something going on is said over a warning only for as long as it lasts
+  if (kind === 'info' && !ms) keepWarning();
+  else aside = null;
   current = { text, kind, anchor, until: ms && Date.now() + ms };
   clearTimeout(timer);
   leaving?.cancel();

@@ -22,7 +22,8 @@ You only need the part for where you use it.
 
 ### Check before sending
 
-If there is unmasked personal data in the input box, the extension asks before sending whether to mask it.
+If there is unmasked personal data in the input box, the extension asks before sending whether to mask it.\
+It also asks first when the detection model is not ready and names and addresses could not be checked.
 
 <img src="../assets/usage/send.en.png" alt="The window that asks before sending. It shows the unmasked name and phone number in yellow, with buttons to edit, to send as it is, and to mask and send" width="640">
 
