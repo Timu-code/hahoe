@@ -4,6 +4,7 @@
  * All of them are marked `aside`, so they give way to every other find (detectAll in @hahoe/core).
  */
 import type { Span } from '@hahoe/core';
+import { clockApart } from '@hahoe/ko';
 import { DAY } from './rules';
 
 const x = String.raw;
@@ -80,7 +81,7 @@ export function findAside(text: string, model: readonly Span[], found: readonly 
     if (last && s.start < last.end) last.end = Math.max(last.end, s.end);
     else days.push({ ...s });
   }
-  days.forEach(add);
+  days.flatMap((d) => clockApart(text, d)).forEach(add);
   for (const [type, pattern] of PATTERNS) {
     for (const m of text.matchAll(pattern)) if (isMeant(type, m[0])) add({ start: m.index, end: m.index + m[0].length, type, source: 'model', score: 0.6 });
   }

@@ -168,3 +168,25 @@ describe('fields', () => {
     expect(found('asset,serial,user\nLAP-3308,5CG3308XQ,fnwosu')).not.toContain('USER_ID LAP-3308');
   });
 });
+
+describe('passwords and ids', () => {
+  it.each([
+    ['Password: "Blue lake 1739"', ['SECRET Blue lake 1739']],
+    ["The wifi password is 'Blue lake 1739'.", ['SECRET Blue lake 1739']],
+    ['Passphrase: "correct horse battery staple"', ['SECRET correct horse battery staple']],
+    ['"password": "must be 8 characters"', []],
+    ['password: "is required"', []],
+  ])('reads a password in quotes whole: %s', (text, expected) => {
+    expect(found(text)).toEqual(expected);
+  });
+
+  it('finds ids of six and eight digits in a column, which may look like days', () => {
+    for (const id of ['10001', '100001', '1000001', '10000001']) expect(found(`Employee ID,Department\n${id},Sales`), id).toEqual([`GENERIC_ID ${id}`]);
+  });
+
+  it('is done with a long run of digits at once', () => {
+    const start = performance.now();
+    found(`id: ${'1'.repeat(100)}x`);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});

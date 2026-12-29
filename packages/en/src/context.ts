@@ -188,8 +188,8 @@ const CODE_AT_END = /(?:^|[ ,])(\d{4,6}|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|[A-Z]\d
 
 /** The postal code of an address that stands in the text, on its own: 'payroll still had 5010' */
 function codesOfAddresses(text: string, found: readonly Span[], add: Add) {
-  for (const s of found) {
-    const code = s.type === 'ADDRESS' ? CODE_AT_END.exec(text.slice(s.start, s.end))?.[1] : undefined;
+  const codes = new Set(found.map((s) => (s.type === 'ADDRESS' ? CODE_AT_END.exec(text.slice(s.start, s.end))?.[1] : undefined)));
+  for (const code of codes) {
     if (!code || /^(?:19|20)\d\d$/.test(code)) continue;
     for (let i = text.indexOf(code); i >= 0; i = text.indexOf(code, i + 1)) {
       if (/[\p{L}\p{N}$€£¥.,-]/u.test(text[i - 1] ?? ' ') || /^(?:[\p{L}\p{N}-]|[.,]\d)/u.test(text.slice(i + code.length, i + code.length + 2))) continue;
