@@ -2,7 +2,9 @@
 
 [한국어](../../train/README.md) · English
 
-This is how to make [hahoe-ko-pii-ner](https://huggingface.co/Timu-code/hahoe-ko-pii-ner), the model that finds names and addresses.\
+This is how to make [hahoe-ko-pii-ner](https://huggingface.co/Timu-code/hahoe-ko-pii-ner), the model that finds names and addresses in Korean text.\
+The model for English is [at the end](#the-model-for-english).
+
 It is the public model [atonlee/koelectra-ko-pii-ner](https://huggingface.co/atonlee/koelectra-ko-pii-ner), trained further on Korean dialogue.\
 The original model masked common words as names, such as the slang words 존심 ("pride") and 현타 ("reality check").
 
@@ -66,3 +68,33 @@ These are the results of both models on KDPII test, with the same rules.
 | Trained model | 13 | 36 |
 
 The rules have changed since. The numbers now are in the [evaluation](evaluation.md).
+
+## The model for English
+
+[hahoe-en-pii-ner](https://huggingface.co/Timu-code/hahoe-en-pii-ner) is [MiniLM-L12](https://huggingface.co/microsoft/MiniLM-L12-H384-uncased), trained on English text.\
+Three large models learn first. The small one then learns from the labels in the data and from the answers of the large ones.
+
+1. Download the six public datasets into `eval/external/en/`.\
+   Their names, versions and licenses are in [public.py](../../train/en/public.py) and [bundle.py](../../train/en/bundle.py).
+
+2. Make the training data from them and from the sentences in `train/en/`, and pack it into one zip.\
+   Run the first line with a Python that has pandas and pyarrow.
+
+   ```sh
+   python train/en/public.py
+   train/.venv/Scripts/python train/en/prepare.py
+   train/.venv/Scripts/python train/en/prepare.py --tokens
+   train/.venv/Scripts/python train/en/bundle.py
+   ```
+
+3. On a machine with a GPU, unzip `train/out/en/hahoe-en.zip` and run `python run.py`.\
+   It downloads the base models, 2.1 GB.
+
+4. Unzip the `results.zip` it writes, convert the `minilm12` folder in it to ONNX and evaluate it.\
+   `--pack` stores the weights in 4 bits, which halves the file.
+
+   ```sh
+   train/.venv/Scripts/python train/export.py minilm12 hahoe/en1 \
+     --valid train/out/en/data/valid-texts.jsonl --pack train/out/en/data/train.jsonl
+   HAHOE_MODEL=hahoe/en1 npm run eval:en -- en0
+   ```
