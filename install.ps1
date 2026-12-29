@@ -769,6 +769,9 @@ try {
     }
 
     if ($Do -eq 'install') {
+      # Never an older one in its place
+      $have = Get-Installed
+      if (($have -as [version]) -and $release -and (Test-Newer $have $release.Version)) { Tell (Text 'Hahoe가 설치되어 있습니다 ({0}). 최신 판입니다' $have); return }
       try { if ($why) { throw $why }; if (Install $release) { Ask-ToOpen } } catch { Tell-Failure $_ }
       return
     }
