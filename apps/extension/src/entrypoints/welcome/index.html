@@ -14,10 +14,11 @@
   -->
   <body>
     <main>
-      <p class="wordmark">
-        <span class="bracket" aria-hidden="true">[</span>하회<span class="bracket" aria-hidden="true">]</span>
-        <span class="latin">Hahoe</span>
-      </p>
+      <!-- The mark (src/lib/mark.ts) -->
+      <svg class="mark" viewBox="9 9 46 46" width="104" height="104" aria-hidden="true">
+        <path fill="#4f5d9f" d="M11 22.72C11 15.27 14.47 11.8 21.92 11.8L28.71 11.8C30 11.8 30.6 12.4 30.6 13.69L30.6 18.31C30.6 19.6 30 20.2 28.71 20.2L25.42 20.2C22.27 20.2 20.8 21.67 20.8 24.82L20.8 33.08C20.8 36.23 22.27 37.7 25.42 37.7L28.71 37.7C30 37.7 30.6 38.3 30.6 39.59L30.6 44.21C30.6 45.5 30 46.1 28.71 46.1L28.74 46.1A3.5 3.5 0 0 0 26.47 46.94L20.6 51.94A1.57 1.57 0 0 1 18 50.74L18 46.1L17.93 46.1C13.2 46.1 11 43.9 11 39.17Z" />
+        <path fill="#f0cb7c" d="M33.4 13.69C33.4 12.4 34 11.8 35.29 11.8L42.08 11.8C49.53 11.8 53 15.27 53 22.72L53 35.18C53 42.63 49.53 46.1 42.08 46.1L35.29 46.1C34 46.1 33.4 45.5 33.4 44.21L33.4 39.59C33.4 38.3 34 37.7 35.29 37.7L38.58 37.7C41.73 37.7 43.2 36.23 43.2 33.08L43.2 24.82C43.2 21.67 41.73 20.2 38.58 20.2L35.29 20.2C34 20.2 33.4 19.6 33.4 18.31Z" />
+      </svg>
 
       <h1>Hahoe를 설치했습니다</h1>
       <p class="lead">
@@ -26,27 +27,27 @@
       </p>
 
       <figure class="sample">
-        <div class="mine">
-          <span class="label">내가 쓴 글</span>
-          <p><mark>김철수</mark> 고객님(<mark>010-1234-5678</mark>)께서 환불을 요청하셨습니다.</p>
-        </div>
-        <div class="ai">
-          <span class="label">AI가 보는 글</span>
-          <p><span class="ph"><i>[</i>이름1<i>]</i></span> 고객님(<span class="ph"><i>[</i>전화1<i>]</i></span>)께서 환불을 요청하셨습니다.</p>
-        </div>
+        <p class="caption">내가 쓴 글</p>
+        <p class="bubble own"><mark>김철수</mark> 고객님(<mark>010-1234-5678</mark>)께서 환불을 요청하셨습니다.</p>
+        <p class="caption">AI가 보는 글</p>
+        <p class="bubble masked"><span class="ph"><i>[</i>이름1<i>]</i></span> 고객님(<span class="ph"><i>[</i>전화1<i>]</i></span>)께서 환불을 요청하셨습니다.</p>
       </figure>
 
       <h2>시작하기</h2>
       <ol class="steps">
         <li>
-          이미 열어 둔 ChatGPT, Claude, Gemini 탭을 새로고침해 주세요.
+          <strong>열어 둔 ChatGPT, Claude, Gemini 탭을 새로고침해 주세요.</strong>
           <span>새로고침하기 전에는 그 탭에서 붙여넣기와 파일 올리기를 막습니다.</span>
         </li>
         <li>
-          평소처럼 붙여넣거나 파일을 올리면 개인정보가 자리표시자로 바뀌어 들어갑니다. 직접 친 글은 보내기 전에 확인합니다.
-          <span>모든 개인정보를 찾는다고 보장하지는 않으니, 보내기 전에 가린 글과 그림을 확인해 주세요.</span>
+          <strong>평소처럼 붙여넣거나 파일을 올리세요.</strong>
+          <span>개인정보가 자리표시자로 바뀌어 들어가고, 직접 친 글은 보내기 전에 확인합니다.<br />
+          모든 개인정보를 찾는다고 보장하지는 않으니, 보내기 전에 가린 글과 그림을 확인해 주세요.</span>
         </li>
-        <li>답변을 복사하면 자리표시자가 원래 값으로 돌아오고, 자리표시자에 마우스를 올리면 원래 값이 보입니다.</li>
+        <li>
+          <strong>답변을 복사하면 원래 값으로 돌아옵니다.</strong>
+          <span>자리표시자에 마우스를 올리면 원래 값이 보입니다.</span>
+        </li>
       </ol>
       <p class="aside">
         툴바의 Hahoe 아이콘을 누르면 사이드&nbsp;패널이 열립니다.<br />

@@ -1,4 +1,4 @@
-/* The welcome page: the tokens (assets/tokens.css) set as a short sheet to read once */
+/* The welcome page, to read once: what the extension does as two bubbles, what to do, and what stays where */
 :root {
   font-size: 16px;
 }
@@ -14,7 +14,7 @@ html body {
 }
 
 main {
-  max-width: 640px;
+  max-width: 796px;
   margin: 0 auto;
   padding: 48px 24px 64px;
 }
@@ -40,19 +40,22 @@ li {
   text-wrap: pretty;
 }
 
-.wordmark {
-  font-size: 21px;
+.mark {
+  display: block;
+  margin-left: -4px;
 }
 
 h1 {
-  margin-top: 40px;
-  font-size: 32px;
-  letter-spacing: -0.03em;
+  margin-top: 8px;
+  font-size: 36px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
 }
 
 .lead {
   margin-top: 12px;
-  font-size: 18px;
+  color: var(--muted);
+  font-size: 17px;
 }
 
 /* On a narrow window the lead's two halves no longer fit a line each, so let it flow */
@@ -62,77 +65,80 @@ h1 {
   }
 }
 
+/* The first half is longer than a line in English */
+:lang(en) .lead br {
+  display: none;
+}
+
 h2 {
-  margin-top: 48px;
+  margin-top: 52px;
   font-size: 20px;
+  font-weight: 680;
 }
 
 h2 + * {
   margin-top: 16px;
 }
 
-/* The one sentence, as written and as the AI sees it */
+/* The one sentence, as written and as the AI sees it, in the bubbles of the side panel */
 .sample {
   display: grid;
-  gap: 8px;
-  margin-top: 32px;
+  justify-items: end;
+  margin-top: 36px;
 }
 
-.sample > div {
-  display: grid;
-  gap: 6px;
-  padding: 16px 20px;
-  border-radius: 16px;
-}
-
-.sample .mine {
-  background: var(--window);
-}
-
-.sample .ai {
-  background: var(--wash);
-}
-
-.sample .label {
+.caption {
+  padding: 0 6px 4px;
   color: var(--muted);
   font-size: 14px;
 }
 
-.sample .mine .label {
-  color: var(--muted);
+.bubble + .caption {
+  margin-top: 14px;
 }
 
-/* As the side panel draws them: a value that stays here, and the placeholder that goes out */
-mark {
-  padding: 1px 6px;
-  border-radius: 7px;
-  background: var(--value);
-  color: var(--value-ink);
-  font-weight: 650;
+.bubble {
+  padding: 14px 20px;
+  border-radius: 24px 24px 6px 24px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
+.bubble.own {
+  background: var(--own);
+  box-shadow: none;
+  color: var(--own-ink);
+}
+
+mark,
 .ph {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--tag);
   color: var(--tag-ink);
   font-weight: 650;
 }
 
+mark {
+  background: var(--own-value);
+  color: inherit;
+}
+
 .ph i {
-  color: var(--bracket);
   font-style: normal;
-  font-weight: 750;
 }
 
 /* It plays once: the values are found, and what the AI sees comes up without them */
 @media (prefers-reduced-motion: no-preference) {
-  .sample .mine mark {
+  .own mark {
     animation: mark-up 0.45s 0.5s cubic-bezier(0.3, 0, 0.1, 1) backwards;
   }
 
-  .sample .mine mark + mark {
+  .own mark + mark {
     animation-delay: 0.85s;
   }
 
-  .sample .ai {
+  .masked {
     animation: ai-in 0.7s 1.3s var(--spring) backwards;
   }
 
@@ -153,16 +159,37 @@ mark {
   }
 }
 
-/* Steps: what to do, then a quieter line on why */
+/* What to do, and under it what there is to know */
 .steps {
   display: grid;
-  gap: 16px;
-  padding-left: 24px;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
 }
 
-.steps li::marker {
+.steps li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  padding: 16px 4px;
+  border-top: 1px solid var(--line);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  grid-row: 1 / span 2;
   color: var(--tag-ink);
-  font-weight: 600;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.steps strong {
+  font-weight: 650;
+}
+
+.steps span {
+  grid-column: 2;
 }
 
 .steps span,
@@ -173,26 +200,23 @@ mark {
   font-size: 15px;
 }
 
-.steps span {
-  display: block;
-  margin-top: 2px;
-}
-
 .aside {
-  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 
 /* Promises: a short statement, then what it means, as in the demo page's footer */
 .promises {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 22px 36px;
 }
 
 .promises strong {
   display: block;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .more {
