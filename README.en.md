@@ -9,7 +9,7 @@
 
 **[Try the demo without installing](https://hahoe.timu.kr/)** · [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [Windows program](#windows-program) · [User guide](docs/en/usage.md) · [한국어](README.md)
 
-[![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![Detection model](https://img.shields.io/badge/model-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![Detection model for English](https://img.shields.io/badge/model-hahoe--en--pii--ner-e8b000?logo=huggingface)](https://huggingface.co/Timu-code/hahoe-en-pii-ner) [![Detection model for Korean](https://img.shields.io/badge/model-hahoe--ko--pii--ner-e8b000?logo=huggingface)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue?logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 <img src="docs/assets/demo.en.webp" alt="The demo page: the name, address and phone number in a pasted text are replaced with placeholders, the mapping lists both, and an AI answer with [NAME1] in it comes back with the original values" width="880">
 
@@ -48,14 +48,48 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## Features
 
-- **No server.** Finding, masking and restoring all happen on your device, and no usage statistics are collected.
-- **Finds names and addresses too.** Values with a fixed format, such as phone numbers, are found with rules.\
-  Names and addresses are found with AI models that run on your device, one for [English](https://huggingface.co/Timu-code/hahoe-en-pii-ner) and one for [Korean](https://huggingface.co/Timu-code/hahoe-ko-pii-ner).
-- **Masks files.** It makes masked copies of Word (DOCX), PDF, picture and text files.\
-  HWPX files from Hancom Office, a Korean office suite, work too. Some files [cannot be masked](#good-to-know).
-- **Adjusts Korean particles.**\
-  Short endings on Korean nouns change with the sound before them, much as "a" becomes "an".\
-  When an answer in Korean says `[이름1]이`, it comes back as `김철수가`: `이` becomes `가` to fit the name.
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features/no-server-dark.en.svg">
+  <img src="docs/assets/features/no-server.en.svg" width="420" alt="Find, mask and restore, all on your device">
+</picture>
+
+**No server.** Finding, masking and restoring all happen on your device, and no usage statistics are collected.
+
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features/finds-dark.en.svg">
+  <img src="docs/assets/features/finds.en.svg" width="420" alt="Rules find a phone number, the AI model finds a name and an address, and placeholders replace all three">
+</picture>
+
+**Finds names and addresses too.** Values with a fixed format, such as phone numbers, are found with rules. Names and addresses are found with AI models that run on your device, one for [English](https://huggingface.co/Timu-code/hahoe-en-pii-ner) and one for [Korean](https://huggingface.co/Timu-code/hahoe-ko-pii-ner).
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features/files-dark.en.svg">
+  <img src="docs/assets/features/files.en.svg" width="420" alt="Lines with personal data are masked in DOCX, PDF, picture, text and HWPX files">
+</picture>
+
+**Masks files.** It makes masked copies of Word (DOCX), PDF, picture and text files. HWPX files from Hancom Office, a Korean office suite, work too. Some files [cannot be masked](#good-to-know).
+
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/features/particles-dark.en.svg">
+  <img src="docs/assets/features/particles.en.svg" width="420" alt="The AI's answer in Korean, [이름1]이, comes back as 김철수가">
+</picture>
+
+**Adjusts Korean particles.** Short endings on Korean nouns change with the sound before them, much as "a" becomes "an". When an answer in Korean says `[이름1]이`, it comes back as `김철수가`: `이` becomes `가` to fit the name.
+
+</td>
+</tr>
+</table>
 
 ## Good to know
 
