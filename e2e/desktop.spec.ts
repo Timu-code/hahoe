@@ -39,6 +39,9 @@ test('says why nothing was pasted or copied', async ({ page }) => {
   await expect(page.locator('#recent-start')).toBeVisible();
   // A newer press speaks for itself
   expect(await press(page, 'mask', '010-2222-3333', { paste: 'replaced' })).toHaveLength(1);
+  // Something else was copied while it waited: Ctrl+V would paste that, as it is
+  expect((await press(page, 'mask', '010-2222-3333', { paste: 'taken' }))[1]).toEqual(notice('fail', '붙여넣지 않았습니다', '그사이 다른 글이 복사되었습니다. 보낼 글을 다시 복사하고 눌러 주세요.'));
+  await expect(page.locator('#shelf li')).toHaveCount(0);
   // Nobody has read the clipboard yet: the masked text stays there, so its values stay in the mapping
   expect((await press(page, 'mask', '최민호 대리', { paste: 'unread' }))[1]).toEqual(notice('fail', '아직 붙여넣어지지 않았습니다', expect.stringContaining('Ctrl+V')));
   await expect(page.locator('#shelf li')).toHaveCount(1);
@@ -206,8 +209,16 @@ test('changes a shortcut, and keeps the old one when the new one cannot be used'
   await page.reload();
   await expect(page.locator('#recent-start')).toContainText('CtrlShiftM');
 
-  // Escape gives up without closing the settings
+  // On a German keyboard the letter Y is where Z is here, and Windows goes by the letter
   await openSettings(page, '단축키');
+  await page.click('#key-mask');
+  await page.locator('#key-mask').dispatchEvent('keydown', { key: 'y', code: 'KeyZ', ctrlKey: true, altKey: true, bubbles: true });
+  await expect(page.locator('#key-mask')).toHaveText('CtrlAltY');
+  await page.click('#key-mask');
+  await page.locator('#key-mask').dispatchEvent('keydown', { key: 'ㅡ', code: 'KeyM', ctrlKey: true, shiftKey: true, bubbles: true });
+  await expect(page.locator('#key-mask')).toHaveText('CtrlShiftM');
+
+  // Escape gives up without closing the settings
   await page.click('#key-mask');
   await page.keyboard.press('Escape');
   await expect(page.locator('#key-mask')).toHaveText('CtrlShiftM');
@@ -340,7 +351,9 @@ test('keeps writing made-up values after the program starts again, and restores 
   await page.getByRole('switch', { name: '가명으로 바꾸기' }).check();
   await page.reload();
   await expect.poll(async () => (await calls(page)).map(([c]) => c)).toContain('set_shortcuts');
-  const [paste] = await press(page, 'mask', '연락처 010-2222-3333');
+  const [paste, said] = await press(page, 'mask', '연락처 010-2222-3333');
+  // It says what was masked, which a made-up value does not show
+  expect(said).toEqual(notice('mask', '1곳을 가려 붙여넣었습니다', expect.stringContaining('전화 1.')));
   const { text } = paste![1] as { text: string };
   expect(text).toMatch(/^연락처 010-0000-\d{4}$/);
   expect((await press(page, 'restore', text.replaceAll('-', ' ')))[0]).toEqual(['copy', expect.objectContaining({ text: '연락처 010-2222-3333' })]);
@@ -526,19 +539,6 @@ test('text copied by hand also stays out of the clipboard history', async ({ pag
   expect(await asked(page)).toEqual([['copy', { text: expect.stringContaining('[전화1]') }]]);
 });
 
-test('a file still being read when the user starts over does not come back', async ({ page }) => {
-  await press(page, 'mask', '강하늘 님께 알려 주세요.');
-  await page.click('#tab-manual');
-  await page.evaluate(() => {
-    const read = Blob.prototype.arrayBuffer;
-    Blob.prototype.arrayBuffer = async function () {
-      await new Promise((done) => Object.assign(window, { letGo: done }));
-      return read.call(this);
-    };
-  });
-  await page.setInputFiles('#file-input', { name: 'memo.txt', mimeType: 'text/plain', buffer: Buffer.from('최민호 대리') });
-  await page.click('#reset');
-  await page.click('#reset-yes');
 test('text dragged out of the last paste takes no value along', async ({ page }) => {
   await press(page, 'mask', '강하늘 님께 알려 주세요.');
   const dragged = await page.locator('#recent-text').evaluate((view) => {
@@ -566,6 +566,19 @@ test('a cut that ends late deletes nothing in another box', async ({ page }) => 
   for (const box of ['#source', '#answer']) await expect(page.locator(box)).toHaveValue('새벽 프로젝트');
 });
 
+test('a file still being read when the user starts over does not come back', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  await page.click('#tab-manual');
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = async function () {
+      await new Promise((done) => Object.assign(window, { letGo: done }));
+      return read.call(this);
+    };
+  });
+  await page.setInputFiles('#file-input', { name: 'memo.txt', mimeType: 'text/plain', buffer: Buffer.from('최민호 대리') });
+  await page.click('#reset');
+  await page.click('#reset-yes');
   await page.evaluate(() => (window as unknown as { letGo(): void }).letGo());
   await page.waitForTimeout(300);
   await expect(page.locator('#source')).toHaveValue('');

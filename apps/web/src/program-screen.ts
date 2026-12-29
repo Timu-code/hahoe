@@ -9,7 +9,7 @@ import { placeholderParts } from '@hahoe/ui/marks';
 import { calm, hop, SPRING } from '@hahoe/ui/motion';
 import { onlyTextLeaves } from '@hahoe/ui/only-text';
 import { setUpSheet, useAppWording } from './app-screen';
-import { appWindow, copyText, hearShortcuts, notify, openInstaller, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
+import { appWindow, copyText, hearShortcuts, NoModel, notify, openInstaller, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
 export interface ProgramScreen {
   /** The tab with the last paste is in front, where the mapping only shows what was sent */
@@ -64,9 +64,11 @@ function store(key: string, value: string | null) {
 
 /** The keys pressed, as the program takes them, or null while only Ctrl, Alt or Shift is down */
 function pressed(e: KeyboardEvent): string | null {
-  const key = /^(?:Key([A-Z])|Digit(\d)|(F\d{1,2}))$/.exec(e.code);
+  // Windows goes by the letter, which stands on another key on a German or French keyboard. Where a key gives none, as in
+  // Hangul or with Alt Gr, its place says which it is.
+  const key = /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : /^(?:Key([A-Z])|Digit(\d)|(F\d{1,2}))$/.exec(e.code)?.slice(1).find(Boolean);
   if (!key) return null;
-  return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key[1] ?? key[2] ?? key[3]].filter(Boolean).join('+');
+  return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join('+');
 }
 
 /** The header is the title bar, with buttons for the window at its end */
@@ -295,13 +297,16 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     document.addEventListener(type, (e) => {
       const box = document.activeElement;
       const typed = box instanceof HTMLTextAreaElement || box instanceof HTMLInputElement;
-      const text = typed ? box.value.slice(box.selectionStart ?? 0, box.selectionEnd ?? 0) : (getSelection()?.toString() ?? '');
+      const [from, to] = typed ? [box.selectionStart ?? 0, box.selectionEnd ?? 0] : [0, 0];
+      const text = typed ? box.value.slice(from, to) : (getSelection()?.toString() ?? '');
+      // What is selected goes only if it still is: the user may be in another box by then
+      const same = () => typed && document.activeElement === box && box.selectionStart === from && box.selectionEnd === to && box.value.slice(from, to) === text;
       // The masked text has its own way (main.ts)
       if (e.defaultPrevented || !text) return;
       e.preventDefault();
       void copyText(text).then(
         // Only once it is on the clipboard, and so that Ctrl+Z brings it back
-        () => type === 'cut' && typed && box.value.slice(box.selectionStart ?? 0, box.selectionEnd ?? 0) === text && document.execCommand('delete'),
+        () => type === 'cut' && same() && document.execCommand('delete'),
         () => notify('fail', PROGRAM.notCopied, PROGRAM.clipboardBusy),
       );
     });
@@ -429,14 +434,9 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     } catch (err) {
       console.error(err);
       back?.();
-      sayRecent(PROGRAM.recopyFailed, true);
+      sayRecent(err instanceof NoModel ? err.message : PROGRAM.recopyFailed, true);
     }
   });
-  draw();
-
-  // On the first screen, and in the guide of the first start
-  for (const id of ['practice', 'guide-practice']) {
-    byId(id).addEventListener('click', async () => {
   // Dragged into another program, it would take the values along
   onlyTextLeaves(
     () => recentText,
@@ -445,6 +445,11 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       return way === 'copy' ? null : selected;
     },
   );
+  draw();
+
+  // On the first screen, and in the guide of the first start
+  for (const id of ['practice', 'guide-practice']) {
+    byId(id).addEventListener('click', async () => {
       const copied = await copyText(PROGRAM.practice).then(() => true, () => false);
       byId(`${id}-note`).textContent = !copied
         ? PROGRAM.tryAgain

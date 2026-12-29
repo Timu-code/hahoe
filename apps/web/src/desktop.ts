@@ -5,6 +5,7 @@
  */
 import type { MaskedSpan } from '@hahoe/core';
 import { PROGRAM } from '@hahoe/texts';
+import { PACK } from '@hahoe/ui/language';
 
 interface Tauri {
   core: { invoke<T>(command: string, args?: object): Promise<T> };
@@ -103,6 +104,7 @@ export const copyText = (text: string) => tauri().core.invoke<void>('copy', { te
 const WHY: Record<string, string> = {
   moved: PROGRAM.moved,
   newer: PROGRAM.newer,
+  taken: PROGRAM.taken,
   keys: PROGRAM.keysHeld,
   clipboard: PROGRAM.clipboardBusy,
 };
@@ -132,11 +134,11 @@ export const startsWithWindows = (on?: boolean) => tauri().core.invoke<boolean>(
 /** Ends the program, or shows its window to ask the user first */
 export const quit = (sure: boolean) => void tauri().core.invoke('quit', { sure });
 
-/** What was masked, by kind: "이름 2, 전화 1". A value masked in part has no kind to read, and shows itself in part. */
+/** What was masked, by kind: "이름 2, 전화 1". A made-up value does not say its kind. */
 function kinds(spans: readonly MaskedSpan[]): string {
   const count = new Map<string, number>();
-  for (const { tag } of spans) {
-    const kind = /^\[(\D+)\d+\]$/.exec(tag)?.[1] ?? PROGRAM.partly;
+  for (const { tag, type } of spans) {
+    const kind = /^\[(\D+)\d+\]$/.exec(tag)?.[1] ?? PACK.label(type);
     count.set(kind, (count.get(kind) ?? 0) + 1);
   }
   return [...count].map(([kind, n]) => PROGRAM.kind(kind, n)).join(', ');
