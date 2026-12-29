@@ -364,6 +364,30 @@ test('tiles still moving go on from where they are when the mapping changes agai
   expect(jump).toBeLessThan(2);
 });
 
+test('values on their way to the mapping never widen the page of a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.addInitScript(() => {
+    localStorage.setItem('hahoe-model', 'off');
+    const seen = Object.assign(window, { widest: 0, flown: false });
+    const look = () => {
+      seen.widest = Math.max(seen.widest, document.documentElement?.scrollWidth ?? 0);
+      seen.flown ||= [...document.querySelectorAll('#shelf .tile')].some((el) => el.getAnimations().length > 0);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.goto('/');
+  // The value at the right end of the text goes to the left, under it
+  await maskText(page, '아래 고객 문의에 보낼 답장을 써 줘. 환불은 국민은행 123456-78-901234 계좌로 부탁드려요. 연락은 010-1234-5678로 주세요.');
+  await expect(page.locator('#shelf li:not([inert])')).toHaveCount(2);
+  await page.waitForFunction(() => [...document.querySelectorAll('#shelf .tile')].every((el) => el.getAnimations().length === 0));
+  const seen = await page.evaluate(() => {
+    const { widest, flown } = window as unknown as { widest: number; flown: boolean };
+    return { widest, flown };
+  });
+  expect(seen).toEqual({ widest: 390, flown: true });
+});
+
 test('the picture of the question fits its window on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');

@@ -73,6 +73,11 @@ em {
   outline-offset: 2px;
 }
 
+/* On a phone a value on its way to the mapping can reach past the edge. Safari would widen the page for it. */
+main {
+  overflow-x: clip;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
