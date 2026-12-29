@@ -107,7 +107,7 @@ const WHY: Record<string, string> = {
   clipboard: PROGRAM.clipboardBusy,
 };
 
-/** The colour and the sign of a notice: what goes to the AI, what stays here, and what went wrong */
+/** The sign of a notice: what goes to the AI, what stays here, and what went wrong */
 type Kind = 'mask' | 'restore' | 'info' | 'busy' | 'warn' | 'fail';
 
 /** Says something in the corner of the screen. Never a value. */
@@ -116,6 +116,9 @@ export const notify = (kind: Kind, title: string, detail = '') =>
 
 /** What the program says by itself follows the screens: the menu of its tray and of the installer */
 export const speakEnglish = () => void tauri().core.invoke('speak_english');
+
+/** Opens the page again, which clears the mapping. The program refuses it otherwise (reopen in main.rs). */
+export const reopen = () => void tauri().core.invoke('reopen');
 
 export const appWindow = () => tauri().window.getCurrentWindow();
 export const version = () => tauri().app.getVersion();

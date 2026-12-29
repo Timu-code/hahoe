@@ -118,26 +118,11 @@
 
           <section id="recent" class="recent program-only" aria-labelledby="h-recent">
             <div id="recent-start">
-              <h2>단축키 두 개로 씁니다</h2>
-              <dl>
-                <dt>가려서 붙여넣기<small>글을 복사하고 AI 입력란에서</small></dt>
-                <dd class="keys" data-keys="mask"></dd>
-                <dt>되돌려 복사<small>AI 답변을 복사한 뒤 어디서나</small></dt>
-                <dd class="keys" data-keys="restore"></dd>
-              </dl>
-              <div class="first-try">
-                <button type="button" id="practice" class="add" aria-describedby="practice-note">연습용 글 복사</button>
-                <p id="practice-note" class="note" role="status">지어낸 글로 먼저 해 보세요.</p>
-              </div>
+              <h2>글을 복사하고 <br />붙여넣을 곳에서 누르세요</h2>
+              <p id="start-keys" class="keys big" data-keys="mask"></p>
+              <button type="button" id="practice" class="ghost" aria-describedby="practice-note">연습용 글 복사</button>
+              <p id="practice-note" class="note" role="status">지어낸 글로 먼저 해 보세요.</p>
               <p class="note always">그냥 Ctrl+V를 누르면 원문이 그대로 붙습니다. <br />다 찾지는 못하니 보내기 전에 확인해 주세요.</p>
-              <!-- Open in a window with room for it (src/program-screen.ts) -->
-              <details id="good-to-know" class="note">
-                <summary>알아 둘 것</summary>
-                <ul>
-                  <li>창을 닫아도 단축키는 켜져 있습니다. 끝내기는 작업 표시줄 오른쪽 아이콘에 있습니다.</li>
-                  <li>끝내면 대응표가 지워져, 그&nbsp;전에 받은 답변은 되돌릴 수 없습니다.</li>
-                </ul>
-              </details>
             </div>
             <div id="recent-last" hidden>
               <div class="panel-head">
@@ -311,9 +296,9 @@
       </section>
 
       <p id="shortcut-note" class="note program-only" role="status" data-warn="true" hidden></p>
-      <p id="program-keys" class="program-keys program-only" hidden>
-        <span><span class="keys" data-keys="mask"></span> 가려서 붙여넣기</span>
-        <span><span class="keys" data-keys="restore"></span> 되돌려 복사</span>
+      <p id="program-keys" class="program-keys program-only">
+        <span>가려서 붙여넣기 <span class="keys" data-keys="mask"></span></span>
+        <span>되돌려 복사 <span class="keys" data-keys="restore"></span></span>
       </p>
 
       <div class="state">
@@ -749,6 +734,48 @@
       <div class="actions">
         <button type="button" id="quit-no" class="ghost" autofocus>취소</button>
         <button type="button" id="quit-yes" class="danger">끝내기</button>
+      </div>
+    </dialog>
+
+    <!-- The Windows program only: its first start (src/guide.ts) -->
+    <dialog id="guide" class="guide" tabindex="-1">
+      <p class="wordmark" aria-hidden="true"><span class="bracket">[</span>하회<span class="bracket">]</span> <span class="latin">Hahoe</span></p>
+      <div class="guide-steps" aria-live="polite">
+        <section data-step="1">
+          <svg class="guide-mark" viewBox="9 9 46 46" width="104" height="104" aria-hidden="true">
+            <path fill="#4f5d9f" d="M11 22.72C11 15.27 14.47 11.8 21.92 11.8L28.71 11.8C30 11.8 30.6 12.4 30.6 13.69L30.6 18.31C30.6 19.6 30 20.2 28.71 20.2L25.42 20.2C22.27 20.2 20.8 21.67 20.8 24.82L20.8 33.08C20.8 36.23 22.27 37.7 25.42 37.7L28.71 37.7C30 37.7 30.6 38.3 30.6 39.59L30.6 44.21C30.6 45.5 30 46.1 28.71 46.1L28.74 46.1A3.5 3.5 0 0 0 26.47 46.94L20.6 51.94A1.57 1.57 0 0 1 18 50.74L18 46.1L17.93 46.1C13.2 46.1 11 43.9 11 39.17Z" />
+            <path fill="#f0cb7c" d="M33.4 13.69C33.4 12.4 34 11.8 35.29 11.8L42.08 11.8C49.53 11.8 53 15.27 53 22.72L53 35.18C53 42.63 49.53 46.1 42.08 46.1L35.29 46.1C34 46.1 33.4 45.5 33.4 44.21L33.4 39.59C33.4 38.3 34 37.7 35.29 37.7L38.58 37.7C41.73 37.7 43.2 36.23 43.2 33.08L43.2 24.82C43.2 21.67 41.73 20.2 38.58 20.2L35.29 20.2C34 20.2 33.4 19.6 33.4 18.31Z" />
+          </svg>
+          <h2 id="h-guide-1">이름은 여기 두고, <br />대화만 보내세요</h2>
+          <p>AI에 보낼 글은 가리고, 답변은 원래대로 되돌립니다.</p>
+          <div id="guide-choices" class="guide-rows"></div>
+        </section>
+        <section data-step="2" hidden>
+          <h2 id="h-guide-2">단축키 두 개만 <br />기억하세요</h2>
+          <p>이&nbsp;창을 닫아 두어도 쓸 수 있습니다.</p>
+          <div class="guide-rows">
+            <div class="line"><span>가려서 붙여넣기<small>글을 복사하고 AI 입력란에서</small></span><span class="keys" data-keys="mask"></span></div>
+            <div class="line"><span>되돌려 복사<small>AI 답변을 복사한 뒤 어디서나</small></span><span class="keys" data-keys="restore"></span></div>
+          </div>
+          <p class="note">그냥 Ctrl+V를 누르면 원문이 그대로 붙습니다.</p>
+        </section>
+        <section data-step="3" hidden>
+          <h2 id="h-guide-3">이렇게 바뀝니다</h2>
+          <p>AI에는 아래 글만 보입니다.</p>
+          <div class="message sent"><small>복사한 글</small><div id="guide-before" class="bubble own"></div></div>
+          <div class="message sent"><small>붙여넣은 글</small><div id="guide-after" class="bubble"></div></div>
+          <button type="button" id="guide-practice" class="ghost" aria-describedby="guide-practice-note">연습용 글 복사</button>
+          <p id="guide-practice-note" class="note" role="status">지어낸 글로 먼저 해 보세요.</p>
+        </section>
+      </div>
+      <div class="guide-foot">
+        <div id="guide-dots" class="guide-dots">
+          <button type="button" aria-label="1단계"></button>
+          <button type="button" aria-label="2단계"></button>
+          <button type="button" aria-label="3단계"></button>
+        </div>
+        <button type="button" id="guide-skip" class="ghost">건너뛰기</button>
+        <button type="button" id="guide-next" class="primary">다음</button>
       </div>
     </dialog>
 

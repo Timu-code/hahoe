@@ -19,7 +19,9 @@ export interface Fake {
 }
 
 /** Opens the page as the window of the program does, once it listens to the shortcuts */
-export async function openProgram(page: Page) {
+export async function openProgram(page: Page, { firstStart = false } = {}) {
+  // Otherwise the guide of the first start lies over the window (apps/web/src/guide.ts)
+  if (!firstStart) await page.addInitScript(() => localStorage.setItem('hahoe-guide', 'done'));
   await page.addInitScript(() => {
     const fake: Fake = { calls: [], pasted: [], hear: {}, refuse: {}, taken: [], maximized: false, startsWithWindows: false };
     const invoke = async (command: string, args?: object) => {

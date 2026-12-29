@@ -35,7 +35,8 @@ import { setUpModels } from '@hahoe/ui/models';
 import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyIn, glide, hop, oneByOne, placeOf, pop } from '@hahoe/ui/motion';
 import { modelMissing } from '@hahoe/ui/site-files';
 import { isAppScreen, setUpAppScreen, setUpSheet } from './app-screen';
-import { copyText, desktop, NoModel, speakEnglish } from './desktop';
+import { copyText, desktop, NoModel, reopen, speakEnglish } from './desktop';
+import { setUpGuide } from './guide';
 import { offerInstall } from './install';
 import { installed, keepOn, savedMapping, saveMapping, setKeep } from './keep';
 import { startModels } from './model-client';
@@ -1594,7 +1595,8 @@ setUpLanguageChoice(
   () => {
     // The example comes again in the new language, as on the first visit
     if (!app && els.source.value === EXAMPLE) localStorage.removeItem(VISITED);
-    location.reload();
+    if (desktop) reopen();
+    else location.reload();
   },
 );
 if (!app && !desktop) {
@@ -1611,6 +1613,7 @@ copyCommand.addEventListener('click', async () => {
 });
 if (desktop) {
   if (OFFERED && LANGUAGE === 'en') speakEnglish();
+  setUpGuide();
   const { words, standIns } = savedOptions(enabledTypes, partialTypes);
   committed.standIns = standInsBox.checked = standIns;
   els.dictionary.value = words ?? '';

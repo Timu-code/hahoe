@@ -257,6 +257,8 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
 
   // Ending the program clears the mapping, so it asks while there is one
   const quitSheet = byId<HTMLDialogElement>('quit-sheet');
+  /** The first start (guide.ts). Whoever uses a shortcut meanwhile sees what came of it. */
+  const guide = byId<HTMLDialogElement>('guide');
   byId('quit-yes').addEventListener('click', () => quit(true));
   byId('quit-no').addEventListener('click', () => quitSheet.close());
 
@@ -347,7 +349,6 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   function draw() {
     byId('recent-start').hidden = last !== null;
     byId('recent-last').hidden = last === null;
-    byId('program-keys').hidden = last === null;
     recentText.replaceChildren();
     pick('');
     if (!last) return;
@@ -432,22 +433,19 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   });
   draw();
 
-  // A small window has room for the two shortcuts and the first try, and the rest a press away
-  const goodToKnow = byId<HTMLDetailsElement>('good-to-know');
-  const roomy = matchMedia('(min-height: 740px), (min-width: 861px)');
-  const fit = () => (goodToKnow.open = roomy.matches);
-  roomy.addEventListener('change', fit);
-  fit();
-
-  const practice = byId<HTMLButtonElement>('practice');
-  practice.addEventListener('click', async () => {
-    const copied = await copyText(PROGRAM.practice).then(() => true, () => false);
-    byId('practice-note').textContent = !copied
-      ? PROGRAM.tryAgain
-      : masks
-        ? PROGRAM.tryNow(keys.mask.replaceAll('+', '\u00a0+\u00a0'))
-        : on.checked ? PROGRAM.tryChange : PROGRAM.tryTurnOn;
-  });
+  // On the first screen, and in the guide of the first start
+  for (const id of ['practice', 'guide-practice']) {
+    byId(id).addEventListener('click', async () => {
+      const copied = await copyText(PROGRAM.practice).then(() => true, () => false);
+      byId(`${id}-note`).textContent = !copied
+        ? PROGRAM.tryAgain
+        : masks
+          ? PROGRAM.tryNow(keys.mask.replaceAll('+', '\u00a0+\u00a0'))
+          : on.checked ? PROGRAM.tryChange : PROGRAM.tryTurnOn;
+      // The keys to press now, one after the other
+      if (copied && masks) [...byId('start-keys').children].forEach((key, i) => hop(key, i * 90));
+    });
+  }
 
   void hearShortcuts({
     mask: hooks.mask,
@@ -456,6 +454,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
     startOver: hooks.startOver,
     talks: () => talk.checked,
     pasted(masked) {
+      guide.close();
       last = { ...masked, at: Date.now() };
       draw();
       recentText.querySelectorAll('mark').forEach((m, i) => i < 40 && hop(m, i * 45));
@@ -473,6 +472,7 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
       void apply();
     },
     showLast() {
+      guide.close();
       show('recent');
       hooks.turned();
     },

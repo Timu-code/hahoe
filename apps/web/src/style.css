@@ -3830,9 +3830,14 @@ kbd {
 .program-keys {
   flex: none;
   display: grid;
-  gap: 4px;
+  gap: 6px;
   padding: 12px 18px 0;
   font-size: 13.5px;
+}
+
+.program-keys > span {
+  display: flex;
+  justify-content: space-between;
 }
 
 #key-mask[data-waiting],
@@ -3926,28 +3931,6 @@ kbd {
   font-size: 13px;
 }
 
-.recent dl {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 14px 12px;
-  margin: 8px 0 4px;
-  font-weight: 650;
-}
-
-.recent dl small {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.recent dl kbd {
-  padding: 0 9px;
-  font-size: 13px;
-  line-height: 26px;
-}
-
 #recent-text {
   flex: 0 1 auto;
   align-self: end;
@@ -3981,6 +3964,7 @@ kbd {
 
 /* Before the first paste the mapping is empty, and the room is for what to do */
 :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])) .recent {
+  flex: 1;
   max-height: none;
 }
 
@@ -3988,41 +3972,218 @@ kbd {
   flex: none;
 }
 
-.first-try {
+#recent-start {
+  align-items: center;
+  gap: 4px;
+  margin-block: auto;
+  text-align: center;
+}
+
+#recent-start h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.keys.big {
+  gap: 6px;
+  margin: 18px 0 20px;
+}
+
+.keys.big kbd {
+  min-width: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  box-shadow:
+    0 3px 0 var(--wash-deep),
+    inset 0 0 0 1px var(--line);
+  font-size: 18px;
+  line-height: 50px;
+}
+
+#recent-start .ghost {
+  min-height: 40px;
+  padding: 6px 18px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+#recent-start .always {
+  margin-top: 14px;
+}
+
+/* The first start (src/guide.ts), over the whole window */
+.guide {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 20px 18px;
+  border: 0;
+  outline: 0;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.guide[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+:root[data-desktop] .guide .wordmark {
+  flex: none;
+  height: 48px;
+  line-height: 48px;
+}
+
+.guide .window-bar {
+  left: 0;
+}
+
+.guide-steps {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.guide-steps section {
+  width: min(420px, 100%);
+  margin: auto;
+  padding: 8px 1px;
+}
+
+.guide-mark {
+  display: block;
+  margin: 0 0 10px -4px;
+}
+
+.guide h2 {
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+
+.guide h2 + p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.guide-rows {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.guide-rows .line {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.guide-rows small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+
+.guide-rows + .note {
+  margin-top: 14px;
+}
+
+.guide .message {
+  margin-top: 18px;
+}
+
+.guide .bubble {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.guide .bubble mark {
+  cursor: default;
+}
+
+#guide-practice {
+  display: block;
+  min-height: 40px;
+  margin: 20px auto 4px;
+  padding: 6px 18px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+#guide-practice-note {
+  text-align: center;
+}
+
+.guide-foot {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 4px;
+  width: min(420px, 100%);
+  margin: 0 auto;
+  padding-top: 12px;
 }
 
-.recent .first-try > :is(.add, .note) {
-  align-self: center;
-  margin: 0;
+.guide-dots {
+  display: flex;
+  margin-right: auto;
 }
 
-.recent .always {
-  margin-top: 10px;
+/* A dot is small, and what takes the press is not */
+.guide-dots button {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 32px;
+  padding: 0;
 }
 
-#good-to-know {
-  margin-top: 4px;
+.guide-dots button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--wash-deep);
+  transition: width 0.25s;
 }
 
-#good-to-know summary {
-  align-self: start;
-  width: fit-content;
-  padding: 4px 0;
-  cursor: pointer;
+.guide-dots [aria-current]::before {
+  width: 22px;
+  background: var(--ink);
 }
 
-#good-to-know ul {
-  margin: 2px 0 0;
-  padding-left: 18px;
-  list-style: disc;
+.guide-foot .primary {
+  min-width: 104px;
+  min-height: 44px;
 }
 
-#good-to-know li + li {
-  margin-top: 4px;
+/* The two brackets come together */
+@media (prefers-reduced-motion: no-preference) {
+  .guide-mark path {
+    animation: meet 0.7s var(--spring, ease-out) backwards;
+  }
+
+  .guide-mark path:first-child {
+    --from: -14px;
+  }
+
+  .guide-mark path:last-child {
+    --from: 14px;
+  }
+}
+
+@keyframes meet {
+  from {
+    transform: translateX(var(--from));
+    opacity: 0;
+  }
 }
 
 /* A page as it will be saved: the page scrolls, the buttons stay */
@@ -4251,23 +4412,12 @@ kbd {
   }
 }
 
-/* A very low window keeps the room for the text and its values */
-@media (max-height: 560px) and (max-width: 860px) {
-  .program-keys,
-  :root[data-desktop='recent'] .mapping-head p {
+/* Under the first screen, the mapping is one line while it is empty */
+@media (max-width: 860px) {
+  :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) .mapping-head p {
     display: none;
   }
 
-  .recent dl {
-    row-gap: 8px;
-    margin-top: 2px;
-  }
-
-  .recent .always {
-    margin-top: 4px;
-  }
-
-  /* Still empty, the mapping is one line, which leaves room for the state of the model below it */
   :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) .mapping {
     grid-template: auto / auto minmax(0, 1fr) auto;
     align-items: center;
@@ -4278,6 +4428,11 @@ kbd {
   :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) .mapping-body {
     grid-area: 1 / 2;
     align-self: center;
+  }
+
+  .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) .mapping-empty {
+    margin: 0;
+    padding: 0;
   }
 
   :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) .mapping-file {
@@ -4297,6 +4452,73 @@ kbd {
   /* The one line has room for one button, and there is nothing to save yet */
   :root[data-desktop='recent'] .tool:has(#recent-start:not([hidden])):has(#reset[hidden]) #export-mapping:disabled {
     display: none;
+  }
+}
+
+/* A very low window keeps the room for the text and its values */
+@media (max-height: 560px) and (max-width: 860px) {
+  :root:has(#recent-last:not([hidden])) .program-keys,
+  :root:has(#status[data-state='error']) .program-keys,
+  :root[data-desktop='recent'] .mapping-head p {
+    display: none;
+  }
+
+  #recent-start {
+    gap: 0;
+  }
+
+  #recent-start h2 {
+    font-size: 19px;
+  }
+
+  #recent-start .ghost {
+    min-height: 36px;
+    padding-block: 4px;
+  }
+
+  .keys.big {
+    margin: 6px 0 10px;
+  }
+
+  .keys.big kbd {
+    min-width: 44px;
+    font-size: 16px;
+    line-height: 40px;
+  }
+
+  #recent-start .always {
+    margin-top: 2px;
+  }
+
+  .guide-mark {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 4px;
+  }
+
+  .guide h2 {
+    font-size: 24px;
+  }
+
+  .guide-rows,
+  .guide .message {
+    margin-top: 12px;
+  }
+
+  .guide .message {
+    margin-top: 6px;
+  }
+
+  .guide .bubble {
+    padding: 8px 14px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  #guide-practice {
+    min-height: 36px;
+    margin-top: 12px;
+    padding-block: 4px;
   }
 
   /* With values in it, it takes the room it needs from what to do, which scrolls */
@@ -4373,6 +4595,10 @@ kbd {
   .program-keys {
     display: flex;
     gap: 28px;
+  }
+
+  .program-keys > span {
+    gap: 10px;
   }
 }
 

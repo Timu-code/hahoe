@@ -457,6 +457,16 @@ export const PROGRAM = {
   /** Made up, for a first try */
   practice:
     '아래 문의에 보낼 답장을 써 줘.\n안녕하세요, 김하늘입니다. 이사를 해서 배송지를 바꾸고 싶어요. 새 주소는 서울시 마포구 월드컵로 12입니다. 바뀌면 010-1234-5678이나 haneul.kim@example.com으로 알려 주세요.',
+  /** From the practice text, for the guide: a value with what stands for it */
+  shown: [
+    ['안녕하세요, '],
+    ['김하늘', '[이름1]'],
+    ['입니다. 이사를 해서 배송지를 바꾸고 싶어요. 새 주소는 '],
+    ['서울시 마포구 월드컵로 12', '[주소1]'],
+    ['입니다.'],
+  ] as [text: string, tag?: string][],
+  next: '다음',
+  begin: '시작하기',
   kind: (kind: string, n: number) => `${kind} ${n}`,
   partly: '일부만 가림',
   nothingToSave: '가린 글을 붙여넣거나 복사하면 내보낼 수 있습니다',

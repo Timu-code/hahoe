@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { lockMapping, MaskSession } from '@hahoe/core';
 import { ko } from '@hahoe/ko';
 import { notice, openProgram, press, type Fake } from './program';
@@ -404,21 +404,14 @@ test('keeps what to mask for the next time, and the words only when asked', asyn
   expect(await page.evaluate(() => localStorage.getItem('hahoe-options'))).not.toContain('새벽프로젝트');
 });
 
-test('fits the start screen in the smallest window, with the rest a press away', async ({ page }) => {
-  const notes = page.locator('#good-to-know');
+test('fits the start screen in the smallest window', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 520 });
-  await expect(notes).not.toHaveAttribute('open');
   await page.click('#practice');
+  await expect(page.locator('#practice-note')).toContainText('Ctrl');
   expect(await page.locator('#recent-start').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
-  // Never folded away: what would send the plain text
-  await expect(page.getByText('원문이 그대로 붙습니다')).toBeInViewport({ ratio: 1 });
-  await expect(notes.locator('summary')).toBeInViewport({ ratio: 1 });
-  await notes.locator('summary').click();
-  await expect(notes).toHaveAttribute('open');
-  await page.setViewportSize({ width: 420, height: 760 });
-  await expect(notes).toHaveAttribute('open');
-  await page.setViewportSize({ width: 360, height: 520 });
-  await expect(notes).not.toHaveAttribute('open');
+  for (const text of ['원문이 그대로 붙습니다', '가린 값이 여기에 모입니다']) await expect(page.locator('main').getByText(text)).toBeInViewport({ ratio: 1 });
+  // Both shortcuts, and the way to take a mapping back
+  for (const id of ['#program-keys', '#import-mapping']) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
 });
 
 test('the buttons of the window never cover the settings, whatever the switch says', async ({ page }) => {
@@ -429,7 +422,7 @@ test('the buttons of the window never cover the settings, whatever the switch sa
     await expect(page.locator('#switch-state')).toHaveText(['켜짐', '하나만 켜짐', '안 켜짐'][taken.length]!);
     for (const width of [360, 415, 416, 420, 480, 481, 860, 861]) {
       await page.setViewportSize({ width, height: 520 });
-      const [settings, bar, name, state] = await Promise.all(['#open-settings', '#window-smallest', '.wordmark', '#switch-label'].map(async (id) => (await page.locator(id).boundingBox())!));
+      const [settings, bar, name, state] = await Promise.all(['#open-settings', '#window-smallest', '.top .wordmark', '#switch-label'].map(async (id) => (await page.locator(id).boundingBox())!));
       expect(settings!.x + settings!.width, `${width}, ${taken.length} taken`).toBeLessThanOrEqual(bar!.x);
       expect(name!.x + name!.width).toBeLessThanOrEqual(state!.x);
     }
@@ -569,4 +562,86 @@ test('pastes nothing while the model cannot be loaded, unless the user turned it
   await openSettings(page, '찾기');
   await page.uncheck('#use-model');
   expect((await press(page, 'mask', '최민호(010-4444-5555)'))[1]).toEqual(notice('warn', '1곳을 가려 붙여넣었습니다', expect.stringContaining('탐지 모델 없이')));
+});
+
+test.describe('the first start', () => {
+  const guide = (page: Page) => page.locator('#guide');
+  test.beforeEach(async ({ page }) => {
+    // Each opens a page of its own, on which nothing is stored yet
+    await page.close();
+  });
+  const first = async (context: BrowserContext, stored: Record<string, string> = {}) => {
+    const page = await context.newPage();
+    // A step that is still coming in counts as wider
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript((stored) => {
+      if (sessionStorage.getItem('began')) return;
+      sessionStorage.setItem('began', 'yes');
+      localStorage.clear();
+      for (const [key, value] of Object.entries(stored)) localStorage.setItem(key, value);
+    }, stored);
+    await openProgram(page, { firstStart: true });
+    return page;
+  };
+
+  test('goes through three steps once, at every size of the window', async ({ context }) => {
+    const page = await first(context);
+    for (const [width, height] of [[360, 520], [404, 661], [1100, 760]] as const) {
+      await page.setViewportSize({ width, height });
+      for (const step of [1, 2, 3]) {
+        await page.getByRole('button', { name: `${step}단계` }).click();
+        await expect(page.locator(`#guide [data-step="${step}"]`)).toBeVisible();
+        expect(await page.locator('.guide-steps').evaluate((el) => el.scrollWidth - el.clientWidth), `${width}, step ${step}`).toBeLessThanOrEqual(0);
+        await expect(page.locator('#guide-next')).toBeInViewport({ ratio: 1 });
+      }
+    }
+    await page.getByRole('button', { name: '1단계' }).click();
+    await page.click('#guide-next');
+    await expect(guide(page).getByText('가려서 붙여넣기')).toBeVisible();
+    await expect(guide(page)).toContainText('CtrlAltV');
+    await page.click('#guide-next');
+    await expect(page.locator('#guide-skip')).toBeHidden();
+    await page.click('#guide-next');
+    await expect(guide(page)).toBeHidden();
+    await expect(page.locator('#recent-start')).toBeVisible();
+    await page.reload();
+    await expect(page.locator('#recent-start')).toBeVisible();
+    await expect(guide(page)).toBeHidden();
+  });
+
+  test('shows what the practice text turns into, and steps aside for it', async ({ context }) => {
+    const page = await first(context);
+    await page.getByRole('button', { name: '3단계' }).click();
+    const [before, after] = await Promise.all(['#guide-before', '#guide-after'].map((id) => page.locator(id).textContent()));
+    await page.click('#guide-practice');
+    await expect(page.locator('#guide-practice-note')).toContainText('Ctrl');
+    const text = (await calls(page)).at(-1)![1]!.text!;
+    expect(text).toContain(before!);
+    expect((await press(page, 'mask', text))[0]![1]!.text).toContain(after!);
+    await expect(guide(page)).toBeHidden();
+    await expect(page.locator('#recent-last')).toBeVisible();
+  });
+
+  test('keeps the look chosen in it, and can be left at once', async ({ context }) => {
+    const page = await first(context);
+    // Only a build with more than one language asks for one
+    await expect(page.locator('#guide-choices select')).toHaveCount(process.env.HAHOE_ENGLISH ? 2 : 1);
+    await page.selectOption('#guide-look', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.click('#guide-skip');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(guide(page)).toBeHidden();
+  });
+
+  test('comes again when the program ended in it, and never for who has used an earlier version', async ({ context }) => {
+    const page = await first(context);
+    await expect(guide(page)).toBeVisible();
+    await page.reload();
+    await expect(guide(page)).toBeVisible();
+    await page.close();
+    const earlier = await first(context, { 'hahoe-options': '{}' });
+    await expect(earlier.locator('#recent-start')).toBeVisible();
+    await expect(guide(earlier)).toBeHidden();
+  });
 });

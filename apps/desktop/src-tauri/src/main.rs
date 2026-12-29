@@ -79,6 +79,19 @@ fn speak_english(app: AppHandle) -> tauri::Result<()> {
     app.try_state::<Tray>().map_or(Ok(()), |tray| tray.name(&app))
 }
 
+/// Whether the page may open: at the start, and again when it asks for it
+struct MayOpen(AtomicBool);
+
+/// Opens the page again in another language. It asks only while the mapping is empty, as this clears it.
+#[tauri::command]
+fn reopen(app: AppHandle) -> tauri::Result<()> {
+    // The page says when it is in English
+    IN_ENGLISH.store(false, Ordering::SeqCst);
+    app.try_state::<Tray>().map_or(Ok(()), |tray| tray.name(&app))?;
+    app.state::<MayOpen>().0.store(true, Ordering::SeqCst);
+    main_window(&app).reload()
+}
+
 fn main_window(app: &AppHandle) -> WebviewWindow {
     app.get_webview_window("main").expect("the main window lives as long as the program")
 }
@@ -246,7 +259,7 @@ fn copy(app: AppHandle, jobs: State<Jobs>, id: Option<u64>, text: String) -> Res
 struct Note {
     title: String,
     detail: String,
-    /// The colour and the sign (notice.html): mask, restore, info, busy, warn or fail
+    /// The sign (notice.html): mask, restore, info, busy, warn or fail
     kind: String,
     dark: bool,
 }
@@ -388,7 +401,7 @@ fn open_in_browser(url: &str) {
 }
 
 fn build_windows(app: &AppHandle) -> tauri::Result<()> {
-    let opened = AtomicBool::new(false);
+    let handle = app.clone();
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Hahoe")
         .inner_size(420.0, 700.0)
@@ -399,8 +412,8 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .disable_drag_drop_handler()
         // Shown below, once it is where it was
         .visible(false)
-        // Only the first load: a refresh would clear the mapping, and then no answer could be restored
-        .on_navigation(move |url| url.host_str() == Some("tauri.localhost") && !opened.swap(true, Ordering::SeqCst))
+        // Not a refresh by the user: it would clear the mapping, and then no answer could be restored
+        .on_navigation(move |url| url.host_str() == Some("tauri.localhost") && handle.state::<MayOpen>().0.swap(false, Ordering::SeqCst))
         .on_new_window(|url, _| {
             open_in_browser(url.as_str());
             NewWindowResponse::Deny
@@ -561,11 +574,12 @@ fn main() {
             }
             page.header("Content-Type", "text/html; charset=utf-8").body(include_bytes!("notice.html").to_vec()).expect("a fixed response")
         })
+        .manage(MayOpen(AtomicBool::new(true)))
         .manage(Jobs::default())
         .manage(Lending::default())
         .manage(Shortcuts::default())
         .manage(Asked::default())
-        .invoke_handler(tauri::generate_handler![speak_english, heard, set_shortcuts, paste, copy, notice, starts_with_windows, open_installer, quit])
+        .invoke_handler(tauri::generate_handler![speak_english, reopen, heard, set_shortcuts, paste, copy, notice, starts_with_windows, open_installer, quit])
         .setup(|app| {
             // None was running
             if std::env::args().any(|a| a == QUIT) {

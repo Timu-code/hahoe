@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test';
 import { ENGLISH_PATHS } from '@hahoe/en/model-files';
 import { notice, openProgram, press, type Fake } from './program';
+import { openSettings } from './settings';
 
 // The window of the Windows program in a build with English, which holds the model for Korean and downloads the other one:
 //   export HAHOE_ENGLISH=1 TAURI_ENV_PLATFORM=windows E2E_DIST=dist-program
@@ -189,6 +190,32 @@ test.describe('with Korean screens', () => {
     await site.turn('down');
     await expect(page.locator('#status')).toHaveAttribute('data-state', 'error');
     await expect(page.locator('#status-tip')).toContainText('영어 탐지 모델을 받지 못했습니다. 인터넷 연결을 확인하고 1분쯤 뒤에 글을 고치면 다시 받습니다.');
+  });
+});
+
+test.describe('with Korean screens at first', () => {
+  test.use({ locale: 'ko-KR' });
+
+  test('changes the language at once while nothing is lost, and otherwise with the next start', async ({ page }) => {
+    await openProgram(page, { firstStart: true });
+    const reopened = async () => {
+      await expect.poll(() => asked(page)).toContain('reopen');
+      // As the program does
+      await page.reload();
+    };
+    await page.selectOption('#guide-language', { label: 'English' });
+    await reopened();
+    await expect(page.locator('#guide h2').first()).toHaveText(/Keep the names here/);
+    expect(await asked(page)).toContain('speak_english');
+    await page.click('#guide-skip');
+
+    await press(page, 'mask', '담당자는 강하늘 님입니다.');
+    await openSettings(page, 'Display');
+    await page.selectOption('#language', { label: '한국어' });
+    await expect(page.locator('#language-note')).toHaveText('Hahoe를 끝내고 다시 켜면 바뀝니다.');
+    expect(await asked(page)).not.toContain('reopen');
+    await page.reload();
+    await expect(page.locator('#recent-start h2')).toHaveText(/글을 복사하고/);
   });
 });
 

@@ -28,8 +28,8 @@ const choices = () => [['', SHARED.system], ...Object.entries(NAMES)].map(([code
 
 /**
  * Puts the choice into the settings, and a list of the languages into the header of the page. The page opens
- * again (reopen) in the new language, at once when nothing would be lost. The program cannot be refreshed, so
- * there it takes the next start.
+ * again (reopen) in the new language, at once when nothing would be lost. The program does not ask to clear
+ * anything: there it otherwise takes the next start.
  */
 export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, reopen: () => void): void {
   if (!OFFERED) return;
@@ -64,7 +64,7 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
       return false;
     }
     const changes = next !== LANGUAGE;
-    if (changes && !desktop && !wouldLose()) {
+    if (changes && !wouldLose()) {
       reopen();
       return true;
     }
