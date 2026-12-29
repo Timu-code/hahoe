@@ -5,15 +5,13 @@
   <img src="docs/assets/wordmark-on-light.svg" alt="하회 Hahoe" width="240">
 </picture>
 
-**Masks the names, phone numbers and other personal data in Korean text you send to an AI,<br>and puts the real ones back in the answer. All on your own device.**
+**Masks names, phone numbers and other personal data in text before you send it to an AI,<br>and puts the original values back in the answer. All on your own device.**
 
 **[Try the demo without installing](https://hahoe.timu.kr/)** · [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [Windows program](#windows-program) · [User guide](docs/en/usage.md) · [한국어](README.md)
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![Detection model](https://img.shields.io/badge/model-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<img src="docs/assets/demo.webp" alt="The demo page: a customer inquiry is pasted and masked, its name, phone number and email move down into the mapping, and an AI answer with [이름1] in it comes back with the original values and matching particles" width="880">
-
-<sub>The demo, with made-up values. Its screens are in Korean for now.</sub>
+<img src="docs/assets/demo.en.webp" alt="The demo page: the name, address and phone number in a pasted text are replaced with placeholders, the mapping lists both, and an AI answer with [NAME1] in it comes back with the original values" width="880">
 
 </div>
 
@@ -21,7 +19,7 @@
 <picture>
   <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.en.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.en.svg">
-  <img src="docs/assets/example.en.svg" width="880" alt="What you write: Our customer Kim Cheolsu (010-1234-5678) asked for a refund. What the AI gets: Our customer [Name1] ([Phone1]) asked for a refund. What the AI answers: [Name1] asked for a refund. The phone number is [Phone1]. What you read: Kim Cheolsu asked for a refund. The phone number is 010-1234-5678. The sentences are in Korean, and the particle 이 changes to 가 to fit the name.">
+  <img src="docs/assets/example.en.svg" width="880" alt="What you write: Our customer Emily Carter (212-555-0147) wants a refund. What the AI gets: Our customer [NAME1] ([PHONE1]) wants a refund. What the AI answers: [NAME1] wants a refund. The phone number is [PHONE1]. What you read: Emily Carter wants a refund. The phone number is 212-555-0147.">
 </picture>
 </p>
 
@@ -34,14 +32,15 @@ Hahoe puts a mask on your personal data in the same way.
 | Where you use it | What you need |
 |---|---|
 | ChatGPT, Claude, Gemini<br>in the browser | **[Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>Text you paste is masked, and an answer you copy is restored |
-| Anywhere you paste on Windows<br>(ChatGPT app, Slack, email, etc.) | **[Windows program](#windows-program)**<br>Ctrl+Alt+V pastes what you copied, masked. Ctrl+Alt+C restores an answer |
-| Phones, any other AI service,<br>or without installing | **[Demo](https://hahoe.timu.kr/)**<br>Paste text into a web page to mask it, and restore the answer there |
+| Anywhere you paste on Windows<br>(ChatGPT app, Slack, email, etc.) | **[Windows program](#windows-program)**<br>Ctrl+Alt+V pastes what you copied, masked. Ctrl+Alt+C restores an answer you copied |
+| On a phone, with any other AI<br>service, or without installing | **[Demo](https://hahoe.timu.kr/)**<br>Paste text into a web page to mask it, and restore the answer there |
 
 ### Windows program
 
-Open PowerShell, the command window of Windows, from the Start menu. Paste this command and press Enter.\
-In the menu that opens, choose 설치 (install). Use the same command to update or remove the program.\
-It runs on 64-bit Windows 10 or later, without administrator rights. The menu and the program are in Korean.
+Open PowerShell, a command window that comes with Windows, from the Start menu.\
+Paste this command and press Enter. In the menu that opens, choose Install.\
+Use the same command to update or remove the program.\
+It runs on 64-bit Windows 10 or later, without administrator rights.
 
 ```powershell
 irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
@@ -49,28 +48,29 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## Features
 
-- **Adjusts Korean particles.**\
-  These noun endings change with the sound before them, much as "a" becomes "an" before a vowel.\
-  When an answer says `[이름1]이`, it comes back as `김철수가`.
 - **No server.** Finding, masking and restoring all happen on your device, and no usage statistics are collected.
 - **Finds names and addresses too.** Values with a fixed format, such as phone numbers, are found with rules.\
-  Names and addresses are found with a [Korean AI model](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) that runs on your device.
+  Names and addresses are found with AI models that run on your device, one for [English](https://huggingface.co/Timu-code/hahoe-en-pii-ner) and one for [Korean](https://huggingface.co/Timu-code/hahoe-ko-pii-ner).
 - **Masks files.** It makes masked copies of Word (DOCX), PDF, picture and text files.\
   HWPX files from Hancom Office, a Korean office suite, work too. Some files [cannot be masked](#good-to-know).
+- **Adjusts Korean particles.**\
+  Short endings on Korean nouns change with the sound before them, much as "a" becomes "an".\
+  When an answer in Korean says `[이름1]이`, it comes back as `김철수가`: `이` becomes `가` to fit the name.
 
 ## Good to know
 
 - **Check the masked text yourself before you send it.** Hahoe does not promise to find everything.\
-  On public Korean dialogues, it fully masks 883 of 906 pieces of personal data, or 97.5% ([evaluation](docs/en/evaluation.md)).
+  In made-up English texts, it fully masks 504 of 524 pieces of personal data (96.2%).\
+  In public Korean dialogues, it fully masks 883 of 906 (97.5%). See the [evaluation](docs/en/evaluation.md).
 - **Excel, DOC, GIF and HWP files cannot be masked.** Even with the Chrome extension, the original is uploaded as it is.\
   Save Excel as CSV, DOC as DOCX, and HWP (the older Hancom Office format) as HWPX, and they can be masked.\
   Pictures inside a document cannot be masked.
-- **For now Hahoe is made for Korean text.** Its screens are in Korean too.\
-  English, Japanese and other languages will be added.
+- **Hahoe is made for English and Korean text.** Its screens come in both languages too.\
+  In text in other languages, it may miss names and addresses. Japanese and other languages will be added.
 
 ## More
 
-- **To learn more:** [user guide](docs/en/usage.md), [evaluation](docs/en/evaluation.md), [changelog](docs/en/CHANGELOG.md), and in Korean only, [roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc) and [privacy policy](https://hahoe.timu.kr/privacy.html)
+- **To learn more:** [user guide](docs/en/usage.md), [evaluation](docs/en/evaluation.md), [changelog](docs/en/CHANGELOG.md), [privacy policy](https://hahoe.timu.kr/privacy.en.html), and in Korean only, the [roadmap](https://github.com/Timu-code/hahoe/milestones?sort=title&direction=asc)
 - **If you find a problem:** report missed data and bugs as an [issue](https://github.com/Timu-code/hahoe/issues/new/choose), in English or Korean.\
   Report security problems [in private](docs/en/SECURITY.md).
 - **To change something yourself:** [Contributing](docs/en/CONTRIBUTING.md), [Training the detection model](docs/en/training.md)
@@ -78,6 +78,6 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 ## License
 
 The code is under the [MIT](LICENSE) license.\
-The licenses of the bundled detection model (Apache-2.0) and libraries are in the [NOTICE](NOTICE).\
+The licenses of the detection models (Apache-2.0) and libraries are in the [NOTICE](NOTICE).\
 ChatGPT, Claude and Gemini are trademarks of their owners.\
 Hahoe is a personal project and is not affiliated with these companies.
