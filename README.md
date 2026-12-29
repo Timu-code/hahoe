@@ -11,7 +11,7 @@
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![탐지 모델](https://img.shields.io/badge/%ED%83%90%EC%A7%80%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-ffd21e)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<img src="docs/assets/demo.webp" alt="데모 페이지에 글을 붙여넣자 이름, 주소, 전화번호가 자리표시자로 바뀌어 대응표에 모이고, [이름1]로 온 AI 답변이 원래 값과 맞는 조사로 되돌아오는 화면" width="880">
+<img src="docs/assets/demo.webp" alt="데모 페이지에 글을 붙여넣자 이름, 계좌번호, 전화번호가 자리표시자로 바뀌어 대응표에 모이고, [이름1]로 온 AI 답변이 원래 값과 맞는 조사로 되돌아오는 화면" width="880">
 
 </div>
 
@@ -19,7 +19,7 @@
 <picture>
   <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.svg">
-  <img src="docs/assets/example.svg" width="880" alt="내가 쓴 글: 김철수 고객님(010-1234-5678)께서 환불을 요청하셨습니다. AI가 받는 글: [이름1] 고객님([전화1])께서 환불을 요청하셨습니다. AI의 답변: [이름1]이 환불을 요청했습니다. 연락처는 [전화1]입니다. 되돌린 답변: 김철수가 환불을 요청했습니다. 연락처는 010-1234-5678입니다.">
+  <img src="docs/assets/example.svg" width="880" alt="내가 쓴 글: 김철수 님께 답장을 써 줘. 문의는 010-1234-5678로 받아. AI가 받는 글: [이름1] 님께 답장을 써 줘. 문의는 [전화1]로 받아. AI의 답변: [이름1] 님, 안녕하세요. 문의는 [전화1]으로 해 주세요. 되돌린 답변: 김철수 님, 안녕하세요. 문의는 010-1234-5678로 해 주세요.">
 </picture>
 </p>
 

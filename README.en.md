@@ -19,7 +19,7 @@
 <picture>
   <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.en.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.en.svg">
-  <img src="docs/assets/example.en.svg" width="880" alt="What you write: Our customer Emily Carter (212-555-0147) wants a refund. What the AI gets: Our customer [NAME1] ([PHONE1]) wants a refund. What the AI answers: [NAME1] wants a refund. The phone number is [PHONE1]. What you read: Emily Carter wants a refund. The phone number is 212-555-0147.">
+  <img src="docs/assets/example.en.svg" width="880" alt="What you write: Write a reply to Emily Carter. Questions go to 212-555-0147. What the AI gets: Write a reply to [NAME1]. Questions go to [PHONE1]. What the AI answers: Dear [NAME1], please call [PHONE1] with any questions. What you read: Dear Emily Carter, please call 212-555-0147 with any questions.">
 </picture>
 </p>
 
