@@ -75,14 +75,6 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        // Android lists the installed app in its share sheet. The text comes as a form post that only the
-        // service worker answers (src/sw.ts), so it stays out of the address and never reaches the server.
-        share_target: {
-          action: './share',
-          method: 'POST',
-          enctype: 'application/x-www-form-urlencoded',
-          params: { title: 'title', text: 'text', url: 'url' },
-        },
         background_color: '#fcfcfe',
         theme_color: '#fcfcfe',
         // Drawn from the logo by scripts/app-icons.mjs

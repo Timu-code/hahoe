@@ -10,7 +10,7 @@
  * what reads pictures and PDFs (up to 20 MB), are saved the first time the page loads them, so a visitor who turns the model off never downloads them,
  * not even when a new version replaces them.
  *
- * It also takes the text shared to the installed app from another app (share_target in vite.config.ts).
+ * It also catches the text that Android may still share to an app installed before 0.8.0, and drops it.
  */
 import { clientsClaim } from 'workbox-core';
 import { addPlugins, cleanupOutdatedCaches, precacheAndRoute, type PrecacheEntry } from 'workbox-precaching';
@@ -24,11 +24,6 @@ interface WaitingEvent extends Event {
 interface RequestEvent extends WaitingEvent {
   request: Request;
   respondWith(response: Response | Promise<Response>): void;
-}
-interface PostedEvent extends WaitingEvent {
-  data: unknown;
-  /** A page has its address; another service worker or a message port has none */
-  source: { url?: string; postMessage(message: unknown): void } | null;
 }
 
 /** The response with the isolation headers. Every file the page loads is its own, so require-corp blocks nothing. */
@@ -69,56 +64,16 @@ async function modelFile(event: RequestEvent, key: string): Promise<Response> {
 }
 
 /**
- * Text shared from another app. Android posts it to the app as a form, and only this worker answers the
- * post: GitHub Pages cannot take one, and a GET would put the text in the address and the history.
- * The worker opens the page and hands the text over once the page asks, so it is never saved or sent.
+ * Up to 0.7.2 the installed app was in the share sheet of Android, which posts the text to this address. Nothing keeps such a
+ * post from the server when the worker is gone, as after the data of the browser was cleared, so the app no longer asks
+ * for it. One installed before stays in the sheet until Android has its new manifest: what comes until then ends here,
+ * unread, and the app opens without it.
  */
 const SHARE = new URL('share', self.registration.scope).href;
-let shareWaiting: { text: Promise<string>; done: () => void } | null = null;
-
-function sharedText(form: FormData): string {
-  const field = (name: string) => {
-    const value = form.get(name);
-    return typeof value === 'string' ? value.trim() : '';
-  };
-  const text = field('text');
-  // Apps often repeat the subject or the link in the text
-  return [field('title'), text, field('url')].filter((part, i) => part && (i === 1 || !text.includes(part))).join('\n');
-}
-
-function receiveShare(event: RequestEvent) {
-  const text = event.request.formData().then(sharedText, () => '');
-  event.respondWith(Response.redirect(`${self.registration.scope}#shared`, 303));
-  event.waitUntil(
-    new Promise<void>((resolve) => {
-      shareWaiting?.done();
-      // Dropped if the page never asks for it
-      const timer = setTimeout(() => done(), 60_000);
-      const done = () => {
-        clearTimeout(timer);
-        if (shareWaiting?.done === done) shareWaiting = null;
-        resolve();
-      };
-      shareWaiting = { text, done };
-    }),
-  );
-}
-
-// The page opened with #shared asks for the text (src/share.ts). It gets an empty one if none is waiting.
-// Only a page of this app gets it: other projects on the same site can message this worker too.
-self.addEventListener('message', (e: Event) => {
-  const event = e as PostedEvent;
-  const source = event.source;
-  if (event.data !== 'share-ready' || !source?.url?.startsWith(self.registration.scope)) return;
-  const waiting = shareWaiting;
-  shareWaiting = null;
-  const text = waiting ? waiting.text : Promise.resolve('');
-  event.waitUntil(text.then((t) => source.postMessage({ type: 'shared', text: t })).finally(() => waiting?.done()));
-});
 
 self.addEventListener('fetch', (e) => {
   const event = e as RequestEvent;
-  if (event.request.method === 'POST' && event.request.url === SHARE) return receiveShare(event);
+  if (event.request.method === 'POST' && event.request.url === SHARE) return event.respondWith(Response.redirect(self.registration.scope, 303));
   const key = modelFiles.get(event.request.url);
   if (key && event.request.method === 'GET') event.respondWith(modelFile(event, key));
 });

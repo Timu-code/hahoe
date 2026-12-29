@@ -52,7 +52,6 @@ import { setUpLook } from './look';
 import { setUpPlaces } from './places';
 import { setUpSettings } from './settings';
 import { setUpScenes } from './scenes';
-import { sharedText } from './share';
 
 translatePage(PAGE_IN_ENGLISH);
 // Hidden until now (public/theme.js)
@@ -664,19 +663,6 @@ function playAnswer() {
 
 /** Whether text holds Hahoe's placeholders, in any language, as an AI answer to masked text does */
 const holdsPlaceholders = (text: string) => restorations(text, new MaskSession(PACK)).unknown.length > 0;
-
-/**
- * Whether shared text is an AI answer. A text of the user's own may hold the same forms, such as [URL1] for a source:
- * with none of them in the mapping and personal data in the text, it is taken for one to mask. So is one that has a
- * made-up name of the mapping in it, which may as well be a real person.
- */
-async function isAnswer(text: string): Promise<boolean> {
-  const marked = holdsPlaceholders(text);
-  if (!marked && committed.standInsIn(text).length === 0) return false;
-  if (marked && restorations(text, committed).found.length > 0) return true;
-  const found = committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules]));
-  return !found.some((s) => enabledTypes.has(s.type));
-}
 
 /** Draws the answer with the original values back in their places, and a particle that had to change marked */
 function drawRestored() {
@@ -1697,7 +1683,6 @@ function firstVisit(): boolean {
   }
 }
 
-const fromShare = location.hash === '#shared';
 render();
 models.turn(els.useModel.checked);
 if (els.useModel.checked) void models.load(needed);
@@ -1707,19 +1692,4 @@ else {
   void runDetection();
 }
 // A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
-if (!app && !desktop && !fromShare && firstVisit()) playExample();
-// Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
-// text is masked, and the page shows the result and its copy button.
-void sharedText().then(async (text) => {
-  if (text === null) return;
-  if (await isAnswer(text)) {
-    els.answer.value = text;
-    app?.show('restore');
-    showRestored();
-    els.restorePanel.scrollIntoView({ block: 'nearest' });
-  } else {
-    app?.show('mask');
-    takeText(text);
-    els.maskPanel.scrollIntoView({ block: 'nearest' });
-  }
-});
+if (!app && !desktop && firstVisit()) playExample();

@@ -96,7 +96,7 @@ To see it again, press "Try an example".
 - **Keep the mapping:** when you switch to the AI app, the phone may close Hahoe, and the mapping is gone with it.\
   To prevent this, turn on "Keep the mapping while I switch apps".\
   You find it below the mapping in the installed app.
-- **Mask from the share menu:** on Android, choose Hahoe in the share menu of another app to mask or restore text right away.
+- **Use the buttons:** in the installed app, "Paste" inserts the text you copied, and "Share" passes the masked text to an AI app.
 
 ## The mapping
 
