@@ -380,6 +380,10 @@ describe('maskFile on Word files', () => {
       expect(nameText(name)).toHaveLength(name.length - 4);
       expect(nameText(name)).not.toMatch(/\d/);
     }
+    // A birth date is no such time, and an address keeps its underscore
+    expect(nameText('생년월일_20041015.txt')).toBe('생년월일 20041015');
+    expect(nameText('DOB_2001-04-15.txt')).toBe('DOB 2001-04-15');
+    expect(nameText('이력서_hong_gd@example.com.txt')).toBe('이력서 hong_gd@example.com');
     // A number that only starts like a day stays
     expect(nameText('2026122212345 010-1234-5678.txt')).toBe('2026122212345 010-1234-5678');
   });
@@ -554,5 +558,76 @@ describe('rewriteZip', () => {
     expect(files.get('a.xml')).toMatchObject({ method: 8 });
     expect(files.get('a.xml')!.data.toString()).toBe('<a>[이름1]</a>');
     expect(files.get('b.png')!.data.toString()).toBe('png');
+  });
+});
+
+describe('what a file may hide', () => {
+  const RELS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const relationships = (...all: [string, string, string, string?][]) =>
+    `<Relationships xmlns="${RELS}">${all.map(([id, type, target, mode]) => `<Relationship Id="${id}" Type="${R}/${type}" Target="${target}"${mode ? ` TargetMode="${mode}"` : ''}/>`).join('')}</Relationships>`;
+
+  it('reads the parts of a Word file by their relationships, whatever their names', async () => {
+    const original = makeZip({
+      '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>',
+      '_rels/.rels': relationships(['rId1', 'officeDocument', 'word/document2.xml']),
+      'word/document2.xml': wordPart('document', `<w:body>${wordParagraph('본문의 홍길동')}</w:body>`),
+      'word/_rels/document2.xml.rels': relationships(['rId1', 'header', 'header.xml']),
+      'word/header.xml': wordPart('hdr', wordParagraph('머리말 홍길동')),
+    });
+    const { text, file } = await maskValues('a.docx', original, [NAME]);
+    expect(text).toBe('머리말 홍길동\n\n본문의 홍길동');
+    expect(allText(file.bytes)).not.toContain('홍길동');
+  });
+
+  it('refuses a Word file that holds a whole document of another format', async () => {
+    const bytes = makeDocx(wordParagraph('월간 보고'), { extra: { 'word/_rels/document.xml.rels': relationships(['rId9', 'aFChunk', 'afchunk.htm']), 'word/afchunk.htm': '<p>hong@example.com</p>' } });
+    await expect(textFromFile({ name: 'a.docx', bytes })).rejects.toMatchObject({ reason: 'unknown' });
+  });
+
+  it.each([
+    'mailto:help@example.com?cc=hong@example.com',
+    'mailto:help@example.com,hong@example.com',
+    'mailto:?to=hong@example.com',
+    'https://wa.me/821012345678',
+    'https://example.com/form?email=hong%40example.com',
+  ])('leaves no address in a link that the text does not show: %s', async (link) => {
+    const body = `<w:p><w:hyperlink xmlns:r="${R}" r:id="rId1"><w:r><w:t>문의 help@example.com</w:t></w:r></w:hyperlink></w:p>`;
+    const original = makeDocx(body, { extra: { 'word/_rels/document.xml.rels': relationships(['rId1', 'hyperlink', link, 'External']) } });
+    const { file } = await maskValues('a.docx', original, []);
+    expect(allText(file.bytes)).not.toMatch(/hong|821012345678/);
+  });
+
+  it('puts the pieces of a field code together', async () => {
+    const run = (inner: string) => `<w:r>${inner}</w:r>`;
+    const body = `<w:p>${run('<w:fldChar w:fldCharType="begin"/>')}${run('<w:instrText> HYPERLINK "mailto:ho</w:instrText>')}${run('<w:instrText>ng@example.com" </w:instrText>')}${run('<w:fldChar w:fldCharType="separate"/>')}${run('<w:t>메일</w:t>')}${run('<w:fldChar w:fldCharType="end"/>')}</w:p>`;
+    const { file } = await maskValues('a.docx', makeDocx(body), []);
+    expect(textOf(file.bytes, 'word/document.xml')).not.toMatch(/ho<|ng@example/);
+  });
+
+  it('masks a value split in what an older Hangul shows instead', async () => {
+    const section = '<hp:p><hp:run><hp:switch><hp:case><hp:t>hong@example.com</hp:t></hp:case><hp:default><hp:t>hong@</hp:t><hp:t>example.com</hp:t></hp:default></hp:switch></hp:run></hp:p>';
+    const { file } = await maskValues('a.hwpx', makeHwpx({ section0: section }), [EMAIL]);
+    expect(textOf(file.bytes, 'Contents/section0.xml')).not.toMatch(/hong@|example\.com/);
+  });
+
+  it('reads a text of an older Western Windows, and still one of a Korean one', async () => {
+    const western = new Uint8Array([...'Name: Mary O'].map((c) => c.charCodeAt(0)).concat(0x92, ...[...'Neill, Jos'].map((c) => c.charCodeAt(0)), 0xe9));
+    expect((await textFromFile({ name: 'a.txt', bytes: western })).text).toBe('Name: Mary O’Neill, José');
+    expect((await textFromFile({ name: 'a.txt', bytes: new Uint8Array([0xc8, 0xab, 0xb1, 0xe6, 0xb5, 0xbf]) })).text).toBe('홍길동');
+  });
+
+  it('refuses a zip whose entries share their bytes', () => {
+    const bytes = makeZip({ 'a.txt': 'x'.repeat(5000) }, { deflate: false });
+    const view = new DataView(bytes.buffer);
+    const at = bytes.length - 22 - (46 + 5);
+    const directory = bytes.slice(at, bytes.length - 22);
+    const twice = new Uint8Array(bytes.length + directory.length);
+    twice.set(bytes.subarray(0, bytes.length - 22));
+    directory.set([98], 46); // b.txt
+    twice.set(directory, bytes.length - 22);
+    twice.set(bytes.subarray(bytes.length - 22), bytes.length - 22 + directory.length);
+    new DataView(twice.buffer).setUint16(twice.length - 22 + 10, 2, true);
+    expect(view.getUint32(at, true)).toBe(0x02014b50);
+    expect(() => readZip(twice)).toThrow();
   });
 });

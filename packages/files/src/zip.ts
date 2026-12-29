@@ -66,6 +66,8 @@ export function readZip(bytes: Uint8Array<ArrayBuffer>): Map<string, ZipEntry> {
     });
     at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
   }
+  // Entries that share their bytes, which a copy would hold as often as they are named
+  if ([...entries.values()].reduce((n, e) => n + e.compressed, 0) > bytes.length) throw new ZipBroken();
   return entries;
 }
 
