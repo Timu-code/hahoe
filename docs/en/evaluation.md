@@ -34,7 +34,8 @@ v0, v1 and v2 were made for this evaluation, with made-up values. The results of
 | WNUT-17 test | 1,287 public posts and comments | 429 | 84.6% (363) | 33 |
 
 The texts of en0 to en4 and the values in them are made up.\
-[WNUT-17](https://github.com/leondz/emerging_entities_17) holds texts that people really wrote. Only names are marked in it, so only names are counted.
+[WNUT-17](https://github.com/leondz/emerging_entities_17) holds texts that people really wrote.\
+Several kinds of names are marked in it, and only those of people are counted.
 
 ## Common mistakes
 
@@ -54,6 +55,8 @@ The texts of en0 to en4 and the values in them are made up.\
 - With v0, v1 and v2 as well as en0, en2 and en4, the rules were fixed while looking at the mistakes.
 
 ## Measuring it yourself
+
+The first time, run `npm install` and then `npm run fetch-model`.
 
 ```
 npm run eval                  # v0

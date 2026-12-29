@@ -61,7 +61,7 @@ npm run fetch-model   # 탐지 모델 등 받기 (처음 한 번)
    | 이름 | 적을 것 |
    |---|---|
    | `id` | 규칙의 이름. 다른 규칙과 겹치지 않게 짓는다 |
-   | `type` | 종류. [labels.ts](packages/ko/src/labels.ts)에 있는 것을 쓴다. 맞는 것이 없으면 여기와 [english.ts](packages/ko/src/english.ts)에 더한다 |
+   | `type` | 종류. [labels.ts](packages/ko/src/labels.ts)에 있는 것을 쓴다. 맞는 것이 없으면 여기와 [english.ts](packages/ko/src/english.ts)에 더한다. 설정에 나오려면 `labels.ts`의 `TYPE_GROUPS`에, 처음부터 가리려면 `DEFAULT_TYPES`에도 넣는다 |
    | `pattern` | JavaScript 정규식 |
    | `score` | 0에서 1 사이의 점수. 여러 규칙이 같은 곳을 찾으면 점수가 높은 것을 쓴다 |
    | `validate` | 체크섬을 보는 함수의 이름([validators.ts](packages/ko/src/validators.ts)). 없어도 된다 |

@@ -63,7 +63,7 @@ Most new number formats need only one more rule.
    | Name | What to write |
    |---|---|
    | `id` | The name of the rule, different from all the others |
-   | `type` | The kind. Use one from [labels.ts](../../packages/ko/src/labels.ts). If none fits, add one there and to [english.ts](../../packages/ko/src/english.ts) |
+   | `type` | The kind. Use one from [labels.ts](../../packages/ko/src/labels.ts). If none fits, add one there and to [english.ts](../../packages/ko/src/english.ts). Add it to `TYPE_GROUPS` in `labels.ts` to list it in the settings, and to `DEFAULT_TYPES` to mask it from the start |
    | `pattern` | A JavaScript regular expression |
    | `score` | A score from 0 to 1. When several rules find the same place, the one with the higher score is used |
    | `validate` | The name of a function that checks a checksum ([validators.ts](../../packages/ko/src/validators.ts)). Can be left out |

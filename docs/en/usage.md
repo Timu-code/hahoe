@@ -18,7 +18,9 @@ You only need the part for where you use it.
 2. Paste into the input box as usual. Emily Carter goes in as `[NAME1]`. Check that nothing was missed, then send it.
 3. Copy the answer: use the site's copy button, or select the text and copy it.\
    In the copied text `[NAME1]` is Emily Carter again.\
-   On the page it stays `[NAME1]`, and hovering over it shows Emily Carter.
+   On the page it stays `[NAME1]`, and hovering over it shows Emily Carter.\
+   If you allowed the site to read the clipboard, the copied text stays masked.\
+   Paste it under "AI answer" in the side panel to restore it.
 
 ### Check before sending
 
@@ -38,7 +40,7 @@ HWP is the older format of Hancom Office, a Korean office suite, and HWPX is the
 
 | File | The copy that is uploaded |
 |---|---|
-| DOCX, HWPX, text files | A file with only the personal data masked and the formatting kept. Pictures inside a document stay unmasked |
+| DOCX, HWPX, text files | A file with only the personal data masked and the formatting kept. Pictures, charts and attached files inside a document stay unmasked |
 | PNG, JPG, WebP, BMP | The picture with the personal data painted over |
 | PDF | A PDF with each page turned into a picture and the personal data painted over |
 
@@ -62,7 +64,10 @@ It can also mask what you send to a person rather than an AI.
 
 1. Install it with [one command](../../README.en.md#windows-program). Use the same command to update or remove it.
 2. Copy the text you want to send, and press **Ctrl+Alt+V** in the input box. The masked text is pasted.\
-   A plain Ctrl+V pastes the text unmasked.
+   A plain Ctrl+V pastes the text unmasked.\
+   Masking an English text for the first time takes a little longer, because the detection model for English (18 MB) is downloaded.\
+   If the download fails, nothing is pasted the first time and a notice says why.\
+   After that the text is pasted with a warning that names and addresses may have been missed.
 3. Copy the answer with Ctrl+C, then press **Ctrl+Alt+C**. The copied text is restored. Now paste it where you need it.
 
 - **If something was missed or masked by mistake:** fix it in the program's window.\
@@ -75,7 +80,8 @@ It can also mask what you send to a person rather than an AI.
 ## Demo
 
 The [demo](https://hahoe.timu.kr/) is a web page you use without installing anything.\
-When you open it, an example with made-up values shows how a text is masked and an answer restored.
+The first time you open it, an example with made-up values shows how a text is masked and an answer restored.\
+To see it again, press "Try an example".
 
 1. Paste text under "Your text", or open a file with "Open file". It is masked right away.\
    Check the masked text: click anything that was masked by mistake to unmask it, and select anything that was missed to mask it.
@@ -113,13 +119,13 @@ If you forget the password, the file cannot be opened.
 |---|---|
 | Person | Name, date of birth, blood type, religion |
 | Contact | Phone number, email, address, postal code, links that show who someone is |
-| ID and registration numbers | National ID numbers such as US Social Security, UK National Insurance and Korean resident registration numbers, passport and driver's license numbers, license plates, Korean business registration numbers |
+| ID and registration numbers | National ID numbers such as US Social Security, UK National Insurance and Korean resident and foreigner registration numbers, i-PIN (Korea's online ID number), passport and driver's license numbers, license plates, Korean business registration numbers |
 | Money | Card number, expiry date and CVC, bank account number |
 | Accounts | User ID, password, member number, IP address, API keys and tokens |
 
 ### What you can change in the settings
 
-- **What to mask:** names of companies and organizations, departments, positions, places and dates are masked only if you turn them on.\
+- **What to mask:** names of companies and organizations, departments, positions, majors, places, dates, times and quantities are masked only if you turn them on.\
   You can turn off kinds you do not want masked.
 - **Words always masked:** list the names of projects or business partners, and they are masked as `[PRIVATE1]`.
 - **Masking only a part:** keeps the city and state of an address and only the year of a birth date, and masks the rest.
