@@ -12,6 +12,7 @@ export const SHARED = {
   /** The language or the theme that the device is set to */
   system: '시스템 설정',
   languageNow: '지금 바꾸기',
+  languageSwitch: '바꾸기',
   settings: '설정',
   back: '돌아가기',
   cancel: '취소',
@@ -111,6 +112,7 @@ interface DrawnTalk {
 /** The demo page, the installed app and the page in the Windows program */
 export const PAGE = {
   languageLater: '이 페이지를 다음에 열 때 바뀝니다. 지금 바꾸면 적은 글이 지워지고, 저장하지 않은 대응표도 사라집니다.',
+  languageAsk: '한국어로 바꿀까요?\n적은 글과 대응표가 지워집니다.',
   languageNotKept: '브라우저가 저장을 막아 언어를 바꾸지 못했습니다.',
   example: `아래 고객 문의에 보낼 답장을 써 줘.
 안녕하세요, 지난주에 환불을 신청한 김철수입니다. 환불은 국민은행 123456-78-901234 계좌로 부탁드려요.
@@ -211,6 +213,7 @@ export const PAGE = {
   savedOver: '저장하는 사이에 글이나 가릴 것이 바뀌어 앞 파일은 저장하지 않았습니다.',
   fileKept: (what: string) => `가린 파일을 저장했습니다. ${what}는 그대로 들어 있어 그 안의 개인정보는 가리지 못했습니다. 보내기 전에 확인하세요.`,
   fileSavedForApp: '가린 파일을 저장했습니다. AI 앱에 이\u00a0파일을 올리세요.',
+  fileNameByRules: '파일 이름은 탐지 모델 없이 찾았으니, 사람 이름이 남아 있지 않은지 확인하세요.',
   fileSavedForChat: '가린 파일을 저장했습니다. AI 채팅에 이\u00a0파일을 올리세요.',
   saveFailed: '파일을 저장하지 못했습니다. 가린 글을 복사해 쓰세요.',
 

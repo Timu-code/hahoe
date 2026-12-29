@@ -11,13 +11,6 @@ const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getEl
 const ARROW = (d: string) =>
   `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
 
-let open: (part: string) => void = () => {};
-/** Opens the settings at a part of them */
-export function openSettingsAt(part: string): void {
-  byId('open-settings').click();
-  open(part);
-}
-
 /** `says` has the line under the name of each part: what is chosen there */
 export function setUpSettings(slim: boolean, says: Readonly<Record<string, () => string>>): void {
   const box = byId('settings-parts');
@@ -71,6 +64,5 @@ export function setUpSettings(slim: boolean, says: Readonly<Record<string, () =>
   // Whatever changes in here is done by the time its event gets up to the box
   for (const type of ['input', 'change', 'click']) box.addEventListener(type, tell);
   byId('open-settings').addEventListener('click', () => (slim ? show(null) : tell()));
-  open = (name) => show(parts.find((part) => part.dataset.part === name)!);
   show(slim ? null : parts[0]!);
 }

@@ -216,6 +216,34 @@ button.danger:hover:enabled {
   outline-offset: 2px;
 }
 
+/* Hangs from the header, whose right end is where the list is */
+.language-ask {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 10px;
+  display: grid;
+  gap: 14px;
+  width: min(330px, 100% - 32px);
+  padding: 18px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px -14px var(--shade-deep);
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.language-ask[hidden] {
+  display: none;
+}
+
+.language-ask button {
+  padding: 8px 16px;
+  font-size: 15px;
+}
+
 /* The button shows where it goes: the moon on a light page, the sun on a dark one */
 #theme .sun,
 :root[data-theme='dark'] #theme .moon {

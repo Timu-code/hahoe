@@ -792,7 +792,11 @@ function setCommitted(session: MaskSession) {
 }
 
 /** Fixes the mapping behind the masked text once it goes to the AI */
+/** Whether the mapping has a value of another text than the example */
+let ownValues = false;
+
 function commitSession() {
+  ownValues ||= scanned !== EXAMPLE;
   setCommitted(pending.clone());
   sent = true;
   updateMaskedNote();
@@ -1106,6 +1110,7 @@ async function maskNext(text: string, settle: () => void, current: () => boolean
   const session = committed.clone();
   const result = mask(text, found.filter((s) => isOn(text, s)), session, { partial: partialTypes });
   setCommitted(session);
+  ownValues = true;
   // The text in the panel may have given a number away that is now taken
   render();
   const undo = () => {
@@ -1402,7 +1407,11 @@ async function saveMaskedFile() {
     saveFile(copy);
     const kept = keptAsIs(copy);
     if (kept) noteFile(PAGE.fileKept(kept), true);
-    else noteFile(app ? PAGE.fileSavedForApp : PAGE.fileSavedForChat);
+    else {
+      const saved = app ? PAGE.fileSavedForApp : PAGE.fileSavedForChat;
+      const unsure = !!more.length && !['ready', 'off'].includes(models.state(more));
+      noteFile(unsure ? `${saved} ${PAGE.fileNameByRules}` : saved, unsure);
+    }
   } catch (err) {
     if (!(err instanceof UnreadableFile || err instanceof TextChanged)) console.error(err);
     if (err instanceof UnreadableFile) noteFile(UNREADABLE[err.reason], true);
@@ -1494,6 +1503,7 @@ function bringBack() {
   gone = { ...was, opened: null };
   forget();
   setCommitted(was.committed);
+  ownValues = true;
   for (const [key, on] of was.overrides) overrides.set(key, on);
   opened = was.opened;
   els.answer.value = was.answer;
@@ -1516,6 +1526,7 @@ function resetAll() {
   if (saving) setOpened(null);
   else opened = null;
   setCommitted(new MaskSession(PACK));
+  ownValues = false;
   overrides.clear();
   scanned = '';
   detected = spans = [];
@@ -1562,6 +1573,7 @@ mappingFile = setUpMappingFile({
     // Nothing added can still be made-up names for values that are here
     if (result.clashes === 0) {
       setCommitted(next);
+      ownValues = true;
       render();
     }
     return result;
@@ -1569,6 +1581,7 @@ mappingFile = setUpMappingFile({
   replace(data) {
     resetAll();
     setCommitted(MaskSession.fromMapping(PACK, data));
+    ownValues = true;
     render();
   },
   download: saveFile,
@@ -1590,7 +1603,12 @@ setUpLanguageChoice(
   desktop,
   () => {
     const text = els.source.value.trim();
-    return (text !== '' && text !== EXAMPLE) || (els.answer.value.trim() !== '' && els.answer.value !== demoAnswer) || (committed.size > 0 && !keepOn());
+    return (
+      (text !== '' && text !== EXAMPLE) ||
+      (els.answer.value.trim() !== '' && els.answer.value !== demoAnswer) ||
+      (committed.size > 0 && ownValues && !keepOn()) ||
+      (els.dictionary.value.trim() !== '' && !keepWords.checked)
+    );
   },
   () => {
     // The example comes again in the new language, as on the first visit
