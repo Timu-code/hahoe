@@ -32,7 +32,7 @@ v0, v1, v2는 지어낸 값으로 직접 만든 글이다. 세트별 결과와 �
 | WNUT-17 test | 공개 게시물과 댓글 1,287개 | 429 | 84.6% (363) | 33 |
 
 en0부터 en4까지는 글도 값도 지어낸 것이다.\
-[WNUT-17](https://github.com/leondz/emerging_entities_17)은 사람들이 실제로 쓴 글이고, 이름만 표시되어 있어 이름만 센다.
+[WNUT-17](https://github.com/leondz/emerging_entities_17)은 사람들이 실제로 쓴 글이다. 표시된 여러 종류 가운데 사람 이름만 센다.
 
 ## 자주 틀리는 곳
 
@@ -50,6 +50,8 @@ en0부터 en4까지는 글도 값도 지어낸 것이다.\
 - v0, v1, v2와 en0, en2, en4는 틀린 곳을 보면서 규칙을 고친 세트다.
 
 ## 직접 재 보기
+
+처음이라면 먼저 `npm install`과 `npm run fetch-model`을 차례로 돌린다.
 
 ```
 npm run eval                  # v0

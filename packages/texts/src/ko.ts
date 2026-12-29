@@ -472,11 +472,11 @@ export const PROGRAM = {
   next: '다음',
   begin: '시작하기',
   kind: (kind: string, n: number) => `${kind} ${n}`,
-  partly: '일부만 가림',
   nothingToSave: '가린 글을 붙여넣거나 복사하면 내보낼 수 있습니다',
 
   // Why it did not paste or copy
   moved: '창이나 입력란이 바뀌었습니다. 붙여넣을 곳을 누르고 다시 해 보세요.',
+  taken: '그사이 다른 글이 복사되었습니다. 보낼 글을 다시 복사하고 눌러 주세요.',
   newer: '그사이 다른 글이 복사되어 그대로 두었습니다. 답변을 다시 복사하고 눌러 주세요.',
   keysHeld: '키가 눌린 채로 있습니다. 단축키에서 손을 떼고 다시 해 보세요.',
   clipboardBusy: '다른 프로그램이 클립보드를 쓰고 있습니다. 잠시 뒤 다시 해 보세요.',

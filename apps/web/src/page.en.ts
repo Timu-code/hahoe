@@ -173,8 +173,8 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   'Word, 한글(HWPX), PDF, 그림, 텍스트 파일을 가린 사본으로 바꾸고, AI가 만든 문서 파일은 되돌립니다.':
     'Word, PDF, picture, text and Hancom Office (HWPX) files become masked copies, and documents the AI makes are restored.',
   '휴대폰에서도 씁니다': 'Works on a phone too',
-  '안드로이드에 앱으로 설치하면 공유 메뉴에 나타납니다. 한 번 열어 두면 인터넷이 없어도 됩니다.':
-    'Installed as an app on Android, it shows up in the share menu. Once you have opened it, it works without the internet.',
+  '휴대폰에 앱으로 설치하면 가린 글을 공유 버튼으로 AI 앱에 바로 넘깁니다. 한 번 열어 두면 인터넷이 없어도 됩니다.':
+    'Install Hahoe as an app, and its share button passes the masked text straight to an AI app. Once you have opened it, it works without the internet.',
 
   // The people made up for the page, and a number that is set aside for made-up people
   김철수: 'Emily Carter',

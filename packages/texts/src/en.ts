@@ -450,11 +450,11 @@ export const PROGRAM: typeof ko.PROGRAM = {
   next: 'Next',
   begin: 'Start',
   kind: (kind, n) => `${kind} × ${n}`,
-  partly: 'Masked in part',
   nothingToSave: 'Paste or copy masked text first, then you can export',
 
   // Why it did not paste or copy
   moved: 'The window or the text box changed. Click where you want to paste and try again.',
+  taken: 'Other text was copied in the meantime. Copy the text you want to send, then press the shortcut again.',
   newer: 'Other text was copied in the meantime, so it was left alone. Copy the answer again and press the shortcut.',
   keysHeld: 'The keys are still held down. Let go of the shortcut and try again.',
   clipboardBusy: 'Another program is using the clipboard. Try again in a moment.',

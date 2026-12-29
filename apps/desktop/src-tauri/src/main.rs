@@ -217,13 +217,14 @@ fn lend(app: &AppHandle, id: u64, text: &str, tell: &mpsc::Sender<Result<(), &'s
         return Err(why);
     }
     // Windows keeps the keys from a program that runs as administrator, and does not always say so. Either way the
-    // text is not read, and the user can paste it.
+    // text is not read, and the user can paste it. Not when they copied something else since: that would be pasted, unmasked.
+    let unread = || if clipboard::sequence() == ours { "unread" } else { "taken" };
     if !keys::press_paste() {
-        return Err("unread");
+        return Err(unread());
     }
     // Not read: the program stands still, or has nowhere to put a text. The masked text stays on the clipboard, since
     // the original would be pasted if it reads it after all.
-    let reader = read.recv_timeout(Duration::from_secs(3)).map_err(|_| "unread")?;
+    let reader = read.recv_timeout(Duration::from_secs(3)).map_err(|_| unread())?;
     let _ = tell.send(Ok(()));
     // Some programs read it twice. When it was another program that read it, such as a clipboard manager, it is not
     // known when the one in front does: it gets more time, and must at least answer.

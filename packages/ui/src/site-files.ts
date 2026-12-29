@@ -20,6 +20,8 @@ const CACHE = 'hahoe-ocr-models';
 
 /** A download that is not done by then is given up. One that came to a stop would go on for ever, and never be tried again. */
 const GIVE_UP_MS = 10 * 60_000;
+/** The old address has to answer by then, or the new one is asked. A big file may take as long as it needs after that. */
+const ANSWER_MS = 20_000;
 
 /** Every file, by its path under the site, with its SHA-256 */
 export const SITE_FILES: ReadonlyMap<string, string> = new Map([...OCR_PATHS, ...ENGLISH_PATHS]);
@@ -70,21 +72,24 @@ export async function siteFile(path: string): Promise<ArrayBuffer> {
     if ((await sha256(bytes)) === want) return bytes;
     await cache.delete(url);
   }
-  // For both addresses together
-  const signal = AbortSignal.timeout(GIVE_UP_MS);
-  const bytes = await download(DEMO_SITE, path, want, signal).catch(() => download(NEW_SITE, path, want, signal));
+  const late = new AbortController();
+  const timer = setTimeout(() => late.abort(), ANSWER_MS);
+  const bytes = await download(DEMO_SITE, path, want, AbortSignal.any([AbortSignal.timeout(GIVE_UP_MS), late.signal]), () => clearTimeout(timer))
+    .finally(() => clearTimeout(timer))
+    .catch(() => download(NEW_SITE, path, want, AbortSignal.timeout(GIVE_UP_MS)));
   await cache.put(url, new Response(bytes));
   // What an earlier version used is of no use any more
   for (const old of await cache.keys()) if (!SITE_FILES.has(old.url.slice(DEMO_SITE.length))) await cache.delete(old);
   return bytes;
 }
 
-async function download(site: string, path: string, want: string, signal: AbortSignal): Promise<ArrayBuffer> {
+async function download(site: string, path: string, want: string, signal: AbortSignal, answered = () => {}): Promise<ArrayBuffer> {
   let res: Response;
   let bytes: ArrayBuffer;
   try {
     // No cookies, no referrer: the request says no more than which file
     res = await fetch(site + path, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal });
+    answered();
     bytes = await res.arrayBuffer();
   } catch (err) {
     throw new DownloadFailed(path, err instanceof Error ? err.message : String(err));

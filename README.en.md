@@ -98,7 +98,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
   In public Korean dialogues, it fully masks 883 of 906 (97.5%). See the [evaluation](docs/en/evaluation.md).
 - **Excel, DOC, GIF and HWP files cannot be masked.** Even with the Chrome extension, the original is uploaded as it is.\
   Save Excel as CSV, DOC as DOCX, and HWP (the older Hancom Office format) as HWPX, and they can be masked.\
-  Pictures inside a document cannot be masked.
+  Pictures, charts and attached files inside a document cannot be masked.
 - **Hahoe is made for English and Korean text.** Its screens come in both languages too.\
   In text in other languages, it may miss names and addresses. Japanese and other languages will be added.
 

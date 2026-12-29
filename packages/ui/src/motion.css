@@ -103,7 +103,6 @@ button.copied::before {
     --stroke: color-mix(in srgb, var(--wash-deep), var(--primary) 22%);
   }
 
-  button.add,
   .mapping button.ghost {
     --stroke: color-mix(in srgb, var(--value), var(--bracket) 25%);
   }

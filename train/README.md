@@ -72,7 +72,8 @@ KDPII v2에는 평가에 쓰는 test 문장이 들어 있어 쓰지 않는다.
 [hahoe-en-pii-ner](https://huggingface.co/Timu-code/hahoe-en-pii-ner)는 [MiniLM-L12](https://huggingface.co/microsoft/MiniLM-L12-H384-uncased)를 영어 글로 학습한 것이다.\
 큰 모델 셋이 먼저 배우고, 작은 모델은 데이터의 표시와 큰 모델의 답을 함께 배운다.
 
-1. 공개 데이터 여섯 가지를 `eval/external/en/`에 받는다. 이름과 판, 라이선스는 [public.py](en/public.py)와 [bundle.py](en/bundle.py)에 있다.
+1. 공개 데이터 여섯 가지를 `eval/external/en/`에 받는다. 이름과 판, 라이선스는 [public.py](en/public.py)와 [bundle.py](en/bundle.py)에 있다.\
+   데이터에서 표시가 빠진 곳을 짚는 [공개 모델](https://huggingface.co/onnx-community/bert-small-pii-detection-ONNX)의 `config.json`, `tokenizer.json`, `onnx/model_quantized.onnx`는 `eval/external/models/public/bert-small-pii/`에 받는다.
 
 2. 공개 데이터와 `train/en/`의 문장으로 학습 데이터를 만들어 zip 하나로 묶는다.\
    첫 줄은 pandas와 pyarrow가 있는 파이썬으로 돌린다.

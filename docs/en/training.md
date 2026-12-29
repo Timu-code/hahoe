@@ -75,7 +75,8 @@ The rules have changed since. The numbers now are in the [evaluation](evaluation
 Three large models learn first. The small one then learns from the labels in the data and from the answers of the large ones.
 
 1. Download the six public datasets into `eval/external/en/`.\
-   Their names, versions and licenses are in [public.py](../../train/en/public.py) and [bundle.py](../../train/en/bundle.py).
+   Their names, versions and licenses are in [public.py](../../train/en/public.py) and [bundle.py](../../train/en/bundle.py).\
+   Also download `config.json`, `tokenizer.json` and `onnx/model_quantized.onnx` of [the public model](https://huggingface.co/onnx-community/bert-small-pii-detection-ONNX) that flags values left unmarked in the data to `eval/external/models/public/bert-small-pii/`.
 
 2. Make the training data from them and from the sentences in `train/en/`, and pack it into one zip.\
    Run the first line with a Python that has pandas and pyarrow.

@@ -10,7 +10,7 @@
 - [ ] `npm test`
 - [ ] `npm run build && npm run build:extension`
 - [ ] `npm run e2e -- --project=chrome --project=extension`
-- [ ] 규칙이나 탐지 모델을 바꿨다면 `npm run eval`
+- [ ] 규칙이나 탐지 모델을 바꿨다면 바꾸기 전과 뒤에 그 언어의 평가(`npm run eval`, 영어는 `npm run eval:en`)
 
 ## 한계
 

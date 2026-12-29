@@ -30,6 +30,7 @@ import { LANGUAGE, PAGE, PROGRAM, SHARED } from '@hahoe/texts';
 import { createRules, inParts, languagesFor } from '@hahoe/ui/detectors';
 import { restoreAiFile, saveFile } from '@hahoe/ui/files';
 import { KINDS, PACK, translatePage } from '@hahoe/ui/language';
+import { onlyTextLeaves } from '@hahoe/ui/only-text';
 import { keyOf, linkTwins, placeholderParts, spanTitle, stepMark } from '@hahoe/ui/marks';
 import { setUpModels } from '@hahoe/ui/models';
 import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyIn, glide, hop, oneByOne, placeOf, pop } from '@hahoe/ui/motion';
@@ -51,7 +52,6 @@ import { setUpLook } from './look';
 import { setUpPlaces } from './places';
 import { setUpSettings } from './settings';
 import { setUpScenes } from './scenes';
-import { sharedText } from './share';
 
 translatePage(PAGE_IN_ENGLISH);
 // Hidden until now (public/theme.js)
@@ -602,6 +602,8 @@ function toggle(s: Span) {
 function takeText(text: string) {
   forget();
   stopDemo();
+  // A file still being read does not take its place
+  openings++;
   els.source.value = text;
   drawn = null;
   sent = false;
@@ -617,6 +619,7 @@ function clearSource() {
   noteSource('');
   noteFile('');
   setPicked('');
+  setOpened(null);
   takeText('');
   els.source.focus();
 }
@@ -637,6 +640,7 @@ function playExample() {
   noteSource('');
   noteFile('');
   if (els.answer.value === demoAnswer) clearAnswer();
+  setOpened(null);
   takeText(EXAMPLE);
   if (!els.answer.value.trim()) demo = 'due';
 }
@@ -659,19 +663,6 @@ function playAnswer() {
 
 /** Whether text holds Hahoe's placeholders, in any language, as an AI answer to masked text does */
 const holdsPlaceholders = (text: string) => restorations(text, new MaskSession(PACK)).unknown.length > 0;
-
-/**
- * Whether shared text is an AI answer. A text of the user's own may hold the same forms, such as [URL1] for a source:
- * with none of them in the mapping and personal data in the text, it is taken for one to mask. So is one that has a
- * made-up name of the mapping in it, which may as well be a real person.
- */
-async function isAnswer(text: string): Promise<boolean> {
-  const marked = holdsPlaceholders(text);
-  if (!marked && committed.standInsIn(text).length === 0) return false;
-  if (marked && restorations(text, committed).found.length > 0) return true;
-  const found = committed.notOwn(text, await detectAll(text, [dictionaryDetector(), rules]));
-  return !found.some((s) => enabledTypes.has(s.type));
-}
 
 /** Draws the answer with the original values back in their places, and a particle that had to change marked */
 function drawRestored() {
@@ -794,7 +785,7 @@ function setCommitted(session: MaskSession) {
 }
 
 /** Whether the mapping has a value of another text than the example */
-let ownValues = false;
+let ownValues = committed.size > 0;
 
 /** Fixes the mapping behind the masked text once it goes to the AI */
 function commitSession() {
@@ -1222,15 +1213,18 @@ els.preview.addEventListener('focusin', (e) => {
   for (const m of els.preview.querySelectorAll('mark')) m.tabIndex = m === mark ? 0 : -1;
 });
 // Copying by hand gives what is masked too: nothing until the scan is done, and never a value still on its way
-els.preview.addEventListener('copy', (e) => {
-  e.preventDefault();
-  if (scanning || drawn === null) return;
-  const text = waiting.size > 0 ? maskedText : getSelection()!.toString();
-  // The program copies by its own way, which stays out of the clipboard history of Windows
-  if (program) void copyText(text).catch(() => sayNotCopied(els.maskedNote));
-  else e.clipboardData?.setData('text/plain', text);
-  commitSession();
-});
+onlyTextLeaves(
+  () => els.preview,
+  (selected, way) => {
+    if (scanning || drawn === null) return null;
+    const text = waiting.size > 0 ? maskedText : selected;
+    commitSession();
+    if (!program || way === 'drag') return text;
+    // The program copies by its own way, which stays out of the clipboard history of Windows
+    void copyText(text).catch(() => sayNotCopied(els.maskedNote));
+    return null;
+  },
+);
 els.copyMasked.addEventListener('click', () => {
   commitSession();
   void copy(maskedText, els.copyMasked, SHARED.maskedCopied).then((ok) => {
@@ -1383,7 +1377,8 @@ async function saveMaskedFile() {
   const text = scanned;
   /** The mapping of the file. The one at hand is made anew when a setting changes during the save. */
   const own = pending.clone();
-  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), own, { partial: partialTypes });
+  const maskNow = (session: MaskSession) => mask(text, spans.filter((s) => isOn(text, s)), session, { partial: partialTypes }).spans;
+  const masked = maskNow(own);
   const begun = starts;
   const file = opened;
   const { pages } = file;
@@ -1393,12 +1388,13 @@ async function saveMaskedFile() {
     if (pages) {
       // Reading a picture can go wrong, so the user looks at what goes out, and paints over what was missed
       file.painted ??= [];
-      if (!(await reviewPages(pages, masked, file.painted))) return;
+      if (!(await reviewPages(pages, masked, file.painted, () => begun === starts && opened === file))) return;
     }
     const title = nameText(file.name);
     // The name may be in another language than the text
     const more = languagesFor(title, LANGUAGE).filter((l) => !needed.includes(l));
     if (more.length) await models.load(more);
+    const hadModel = models.state(needed) === 'ready';
     const found = inParts(title, await findSpans(title), partialTypes).filter((s) => isOn(title, s));
     const name = maskName(file.name, mask(title, found, own, { partial: partialTypes }).spans);
     const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
@@ -1406,7 +1402,10 @@ async function saveMaskedFile() {
     // Its placeholders join those of the settings as they are now, unless one stands for something else there
     const session = pending.clone();
     const { clashes } = session.adopt(own.toMapping());
-    if (opened !== file || els.source.value !== file.text || clashes) return noteFile(PAGE.savedOver, true);
+    // Found since, as when the model has arrived: it would be masked on screen and not in the file, or stay in its name
+    const late = scanning || (!hadModel && models.state(needed) === 'ready');
+    const missed = late || maskNow(pending.clone()).some((s) => !masked.some((m) => m.start <= s.start && s.end <= m.end));
+    if (opened !== file || els.source.value !== file.text || clashes || missed) return noteFile(PAGE.savedOver, true);
     pending = session;
     commitSession();
     saveFile(copy);
@@ -1415,7 +1414,9 @@ async function saveMaskedFile() {
     else {
       const saved = app ? PAGE.fileSavedForApp : PAGE.fileSavedForChat;
       const unsure = !!more.length && !['ready', 'off'].includes(models.state(more));
-      noteFile(unsure ? `${saved} ${PAGE.fileNameByRules}` : saved, unsure);
+      // The text of the file itself went without the model
+      if (['loading', 'failed'].includes(models.state(needed))) noteFile(`${saved} ${SHARED.failedNote}`, true);
+      else noteFile(unsure ? `${saved} ${PAGE.fileNameByRules}` : saved, unsure);
     }
   } catch (err) {
     if (!(err instanceof UnreadableFile || err instanceof TextChanged)) console.error(err);
@@ -1682,7 +1683,6 @@ function firstVisit(): boolean {
   }
 }
 
-const fromShare = location.hash === '#shared';
 render();
 models.turn(els.useModel.checked);
 if (els.useModel.checked) void models.load(needed);
@@ -1692,19 +1692,4 @@ else {
   void runDetection();
 }
 // A first visitor sees the example masked; after that the page opens ready to paste. The app always does.
-if (!app && !desktop && !fromShare && firstVisit()) playExample();
-// Opened by sharing text from another app. An AI answer holding placeholders is restored, any other
-// text is masked, and the page shows the result and its copy button.
-void sharedText().then(async (text) => {
-  if (text === null) return;
-  if (await isAnswer(text)) {
-    els.answer.value = text;
-    app?.show('restore');
-    showRestored();
-    els.restorePanel.scrollIntoView({ block: 'nearest' });
-  } else {
-    app?.show('mask');
-    takeText(text);
-    els.maskPanel.scrollIntoView({ block: 'nearest' });
-  }
-});
+if (!app && !desktop && firstVisit()) playExample();

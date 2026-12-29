@@ -21,8 +21,8 @@ interface Box {
 const inside = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const newMark = () => Object.assign(document.createElement('div'), { className: 'page-mark' });
 
-/** Shows the pages, adding to `painted` what the user paints. Answers whether to save. */
-export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted: PageBox[]): Promise<boolean> {
+/** Shows the pages, adding to `painted` what the user paints. Answers whether to save. Shows nothing if they are not `wanted` any more. */
+export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted: PageBox[], wanted: () => boolean): Promise<boolean> {
   const sheet = byId<HTMLDialogElement>('pages-sheet');
   const view = byId('page-view');
   const undo = byId<HTMLButtonElement>('page-undo');
@@ -31,6 +31,7 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
   const save = byId<HTMLButtonElement>('page-save');
   const over = new AbortController();
   const { signal } = over;
+  let fail = (_: unknown) => {};
   let page = 0;
   let canvas: HTMLCanvasElement | undefined;
   let drawing = 0;
@@ -46,9 +47,18 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
     drop();
     before.disabled = page === 0;
     after.disabled = page === pages.count - 1;
-    byId('page-count').textContent = `${page + 1} / ${pages.count}`;
-    const next = await pages.paint(page, spans, painted);
+    // Nobody can have looked at a page that is not there yet
+    if (Number(canvas?.dataset.page) !== page) save.disabled = true;
+    let next: HTMLCanvasElement;
+    try {
+      next = await pages.paint(page, spans, painted);
+    } catch (err) {
+      if (mine === drawing && !signal.aborted) fail(err);
+      return;
+    }
     if (mine !== drawing || signal.aborted) return;
+    byId('page-count').textContent = `${page + 1} / ${pages.count}`;
+    save.disabled = false;
     next.setAttribute('role', 'img');
     next.setAttribute('aria-label', PAGE.maskedPage(page + 1));
     next.dataset.page = String(page);
@@ -66,6 +76,12 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
 
   return new Promise((resolve, reject) => {
     let saving = false;
+    fail = (err) => {
+      over.abort();
+      if (sheet.open) sheet.close();
+      view.replaceChildren();
+      reject(err as Error);
+    };
     const listen = <K extends keyof HTMLElementEventMap>(el: HTMLElement, type: K, on: (e: HTMLElementEventMap[K]) => void) => el.addEventListener(type, on, { signal });
 
     listen(before, 'click', () => turn(-1));
@@ -74,6 +90,8 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
       const last = painted.findLastIndex((b) => b.page === Number(canvas?.dataset.page));
       if (last < 0) return;
       painted.splice(last, 1);
+      // The picture still shows what is no longer painted
+      save.disabled = true;
       void draw();
     });
     listen(save, 'click', () => {
@@ -169,16 +187,15 @@ export function reviewPages(pages: Pages, spans: readonly MaskedSpan[], painted:
     listen(view, 'focusout', () => drop());
 
     byId('page-turn').hidden = pages.count === 1;
-    draw().then(
-      () => {
-        if (signal.aborted) return;
-        sheet.showModal();
-        save.focus();
-      },
-      (err: unknown) => {
+    void draw().then(() => {
+      if (signal.aborted) return;
+      if (!wanted()) {
         over.abort();
-        reject(err as Error);
-      },
-    );
+        view.replaceChildren();
+        return resolve(false);
+      }
+      sheet.showModal();
+      save.focus();
+    });
   });
 }

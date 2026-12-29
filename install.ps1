@@ -442,8 +442,9 @@ function Get-Value([string] $Key, [string] $Name) { (Get-ItemProperty -LiteralPa
 
 function Get-Installed {
   if (-not (Test-Path -LiteralPath $Exe)) { return $null }
-  $v = Get-Value $AppKey 'DisplayVersion'
-  if (-not $v) { $v = (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion }
+  # The program itself first: an installation that was cut off may have left the version of the one before in the registry
+  $v = (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion
+  if (-not $v) { $v = Get-Value $AppKey 'DisplayVersion' }
   if ($v) { "$v" } else { Text '알 수 없음' }
 }
 
@@ -567,6 +568,10 @@ function Install([object] $Release) {
   if (-not $Release) { Stop-Here (Text '아직 받을 수 있는 윈도우 프로그램이 없습니다. https://github.com/Timu-code/hahoe/releases 에서 소식을 볼 수 있습니다.') }
   $before = Get-Installed
   $title = Text 'Hahoe {0} 설치' $Release.Version
+  # What a first installation that fails must not leave behind: it would look installed
+  $added = @(@($Exe, $Script, $Link) | Where-Object { -not (Test-Path -LiteralPath $_) })
+  $listed = Test-Path -LiteralPath $AppKey
+  $stays = $false
   Show-Job $title
 
   Begin (Text '이 PC 확인')
@@ -618,10 +623,15 @@ function Install([object] $Release) {
     # From here on the new one stays. Its version comes after: the old program may still be put back until then.
     Remove-File $Old
     Set-ItemProperty -LiteralPath $AppKey -Name 'DisplayVersion' -Value $Release.Version
+    $stays = $true
     Done $Dir
   } finally {
     # Also after Ctrl+C
     Restore-Old
+    if (-not $stays) {
+      foreach ($f in $added) { try { Remove-File $f } catch { } }
+      if (-not $listed -and (Test-Path -LiteralPath $AppKey)) { try { Remove-Item -LiteralPath $AppKey -Recurse -Force } catch { } }
+    }
     foreach ($f in $New, "$Script.new") { try { Remove-File $f } catch { } }
     foreach ($f in $Own, $Dir) { try { Remove-Empty $f } catch { } }
   }

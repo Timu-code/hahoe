@@ -29,8 +29,7 @@
 
       <p class="lead">
         Hahoe does not collect personal data.<br />
-        The text you type or paste is processed only on your device. It is not sent to anyone, including the maker of
-        Hahoe.
+        The text you type or paste is processed only on your device, and the maker of Hahoe does not receive it.
       </p>
       <p>
         This policy covers the Hahoe demo page (also when installed as an app on a phone or a PC), the Hahoe extension for Chrome
@@ -45,7 +44,7 @@
       </p>
       <h3>Demo page and installed app</h3>
       <ul>
-        <li>Text you type or paste, and on Android, text you share with the installed app</li>
+        <li>Text you type or paste</li>
         <li>Files you open to mask (DOCX, PDF, pictures, text, and HWPX from Korea’s Hancom Office). Only the text is taken out of them and put on the page. The masked copy is made on your device and downloaded.</li>
         <li>Files you open to restore (DOCX, XLSX, PPTX, HWPX, text). The copy with the original values is made on your device and downloaded.</li>
         <li>What you enter under "Words to always mask"</li>
@@ -85,11 +84,6 @@
             <th scope="row">Text you entered, and masked text</th>
             <td data-label="Where">The tab’s memory</td>
             <td data-label="When it is deleted">When you close the tab</td>
-          </tr>
-          <tr>
-            <th scope="row">Shared text <span class="row-note">Until the page receives it</span></th>
-            <td data-label="Where">The memory of the service worker, the part of the site that runs in the background</td>
-            <td data-label="When it is deleted">When the page receives it, or after 1 minute if it does not</td>
           </tr>
           <tr>
             <th scope="row">Mapping <span class="row-note">And the last number used for placeholders</span></th>
@@ -226,15 +220,17 @@
 
       <h2>What is sent</h2>
       <p>
-        Hahoe does not send the text you type, the files you open, the masked text and files or the mapping anywhere. It uses no
-        analytics, no ads and no error reporting.
+        The maker of Hahoe does not receive the text you type, the files you open, the masked text and files or the mapping. Hahoe
+        uses no analytics, no ads and no error reporting. It hands masked text and files only to the AI site or app you choose.
       </p>
       <p>
         The extension sends requests for one thing only: models, which it downloads once each from the site of this demo page
         (GitHub Pages). The detection model for English (18 MB) is downloaded when you first mask an English text or, if Hahoe
         is shown in English, as soon as you open the side panel or use a text box on one of the three sites. It is not
         downloaded while the switch for the detection model is off. The models that read text in pictures and PDFs (about 15 MB) are downloaded when you first upload a picture or a PDF. These requests hold only the fixed addresses of the model
-        files, and no text, files or cookies. As with any other website, GitHub may log things such as your IP address. The files
+        files, and no text, files or cookies. As with any other website, GitHub may log things such as your IP address. If a file
+        cannot be downloaded from GitHub Pages, it is downloaded from hahoe.timu.kr, another address of this demo, and Cloudflare may
+        then log such things too. The files
         stay inside the extension, which uses them only after checking them against values it was built with.
       </p>
       <p>
@@ -246,7 +242,8 @@
         model for English (18 MB) once from the site of this demo page (GitHub Pages) and keeps it on this PC. That happens when
         you first mask an English text or, if Hahoe is shown in English, when you first start the program. It is not
         downloaded while the switch for the detection model is off. The request holds only the fixed addresses of the model
-        files, and no text, files or cookies, and GitHub may log your IP address as described above. The program uses the files
+        files, and no text, files or cookies. If the model cannot be downloaded from GitHub Pages, the program downloads it from
+        hahoe.timu.kr. GitHub and Cloudflare may log things such as your IP address, as described above. The program uses the files
         only after checking them against values it was built with.
       </p>
       <p>
@@ -277,7 +274,7 @@
           Hahoe does not get these logs.
         </li>
         <li>
-          If you open hahoe.timu.kr, Cloudflare forwards you to the demo page. Cloudflare may then log things such as your IP address
+          If you open hahoe.timu.kr, or a model is downloaded from that address, Cloudflare forwards the request to the demo page. Cloudflare may then log things such as your IP address
           too, under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.
         </li>
         <li>If you install from the Chrome Web Store, Chrome and the Chrome Web Store handle the installation and the updates.</li>

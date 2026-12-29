@@ -14,6 +14,7 @@
   import { keyOf, linkTwins, spanTitle, stepMark } from '@hahoe/ui/marks';
   import { MODELS_OFF, stateOf, type ModelStates } from '@hahoe/ui/models';
   import { BRING_BACK_MS, calm, cheer, drop } from '@hahoe/ui/motion';
+  import { onlyTextLeaves } from '@hahoe/ui/only-text';
   import Settings from '../../components/Settings.svelte';
   import ThemeButton from '../../components/ThemeButton.svelte';
   import { ask, type ModelStatus } from '../../lib/messages';
@@ -214,13 +215,15 @@
   }
 
   /**
-   * Copied by hand. Only the text goes out: the marks around it carry the values they stand for (data-twin, title),
-   * and the browser would copy those along as HTML. Nothing does while an older result is on screen.
+   * Copied or dragged by hand: only the text goes out (only-text.ts), and nothing while an older result is on screen
    */
-  async function onManualCopy(e: ClipboardEvent) {
-    e.preventDefault();
-    if (scanning || failed || !current) return;
-    e.clipboardData?.setData('text/plain', getSelection()!.toString());
+  function takeSelected(selected: string): string | null {
+    if (scanning || failed || !current) return null;
+    void commitSelected();
+    return selected;
+  }
+
+  async function commitSelected() {
     const shown = draft.masked;
     notCopied = '';
     try {
@@ -485,6 +488,7 @@
   onMount(() => {
     reopenInLanguage(() => (source.trim() !== '' && source !== PANEL.example) || answer.trim() !== '');
     linkTwins();
+    onlyTextLeaves(() => maskedView, takeSelected);
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as ModelStatus | null)?.type !== 'model-status') return;
       const before = models;
@@ -643,7 +647,7 @@
           <span class="count" id="count-masked" aria-live="polite">{segs.length && spans.length ? SHARED.maskedOf(spans.length, draft.spans.length) : ''}</span>
         </div>
         <!-- One line on purpose: the bubble keeps white space, so template indentation would show -->
-        <div class="bubble view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={(e) => void onManualCopy(e)}>{#if segs.length === 0}<span class="placeholder">{failed ? '' : PANEL.finding}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
+        <div class="bubble view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView}>{#if segs.length === 0}<span class="placeholder">{failed ? '' : PANEL.finding}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
               class={seg.on ? 'on' : 'off'}
               data-twin={scanned.slice(s.start, s.end)}
               role="button"
