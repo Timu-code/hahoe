@@ -355,6 +355,13 @@ describe('maskFile on Word files', () => {
     expect(file.name).toBe('[이름1] 이력서 (가림).docx');
   });
 
+  it('leaves the digit of a placeholder in the file name alone', async () => {
+    const { file } = await maskValues('주문_[수량1]_kg.docx', makeDocx(wordParagraph('1 kg')), [['1', 'QUANTITY']]);
+    expect(file.name).toBe('주문_[수량1]_kg (가림).docx');
+    const weight = await maskValues('몸무게_72_kg_1720.docx', makeDocx(wordParagraph('72 kg')), [['72', 'QUANTITY']]);
+    expect(weight.file.name).toBe('몸무게_[수량1]_kg_1720 (가림).docx');
+  });
+
   it('masks what is found in the file name alone', () => {
     const name = '홍길동_계약서 v1.2.docx';
     const { spans } = mask(nameText(name), spansOf(nameText(name), [NAME]), new MaskSession(ko));

@@ -67,6 +67,8 @@ npm run fetch-model   # 탐지 모델 등 받기 (처음 한 번)
    | `validate` | 체크섬을 보는 함수의 이름([validators.ts](packages/ko/src/validators.ts)). 없어도 된다 |
    | `context` | 값 가까이에 있어야 하는 낱말. 없어도 된다.<br>예: `{ "window": 12, "before": ["보안코드"] }`는 앞 12글자 안에 "보안코드"가 있을 때만 찾는다 |
 
+   영어 글에서 찾는 규칙은 [rules.ts](packages/en/src/rules.ts)에 같은 꼴로 더하고, 예는 [영어 규칙의 시험](packages/en/test/rules.test.ts)에 더한다.
+
 2. 찾아야 할 예와, 숫자가 하나 더 붙은 번호처럼 찾으면 안 되는 예를 [rules.test.ts](packages/ko/test/rules.test.ts)에 더한다.
 3. 고치기 전과 뒤에 [평가](docs/evaluation.md#직접-재-보기)를 돌려, 놓치거나 잘못 가린 곳이 늘지 않았는지 견준다.
 

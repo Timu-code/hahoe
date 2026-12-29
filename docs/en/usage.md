@@ -102,6 +102,7 @@ When you open it, an example with made-up values shows how a text is masked and 
 | Windows program | When you quit the program. Closing only the window keeps it |
 | Demo | When you close or reload the tab |
 
+"Start over" clears the mapping in all three.\
 To restore answers later, save the mapping as a password-protected file with "Export".\
 When you want to restore an answer, open that file with "Import".\
 If you forget the password, the file cannot be opened.
@@ -118,7 +119,7 @@ If you forget the password, the file cannot be opened.
 
 ### What you can change in the settings
 
-- **Kinds to mask:** names of companies and organizations, departments, positions, places and dates are masked only if you turn them on.\
+- **What to mask:** names of companies and organizations, departments, positions, places and dates are masked only if you turn them on.\
   You can turn off kinds you do not want masked.
 - **Words always masked:** list the names of projects or business partners, and they are masked as `[PRIVATE1]`.
 - **Masking only a part:** keeps the city and state of an address and only the year of a birth date, and masks the rest.

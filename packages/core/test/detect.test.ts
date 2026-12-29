@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDictionaryDetector, detectAll, lengthenSpans, mergeSpans, spreadSpans, type Detector, type Span } from '../src/index';
+import { createDictionaryDetector, detectAll, leftBehind, lengthenSpans, mergeSpans, spreadSpans, type Detector, type Span } from '../src/index';
 
 const span = (start: number, end: number, type: string, source: Span['source'], score = 0.9): Span => ({
   start,
@@ -206,6 +206,34 @@ describe('spreadSpans', () => {
   });
 });
 
+describe('leftBehind', () => {
+  const left = (masked: string, text: string, ...parts: string[]) => leftBehind(masked, text, parts.map((p) => at(text, p, 'QUANTITY', 'model')));
+
+  it('finds a value that a masked text still holds', () => {
+    expect(left('[EMAIL1], 72 kg', 'a@example.org, 72 kg', 'a@example.org', '72')).toBe(true);
+    expect(left('[이름1] 님 홍길동 님', '홍길동 님', '홍길동')).toBe(true);
+    expect(left('[이름1] 님', '홍길동 님', '홍길동')).toBe(false);
+  });
+
+  it('does not hold up a long text with thousands of values', () => {
+    const values = Array.from({ length: 4000 }, (_, i) => `${i % 2 ? '' : 'a'}${i + 10_000}`);
+    const text = values.join(' ');
+    const masked = values.map((_, i) => `[ZIPCODE${i + 1}]`).join(' ');
+    let from = 0;
+    const spans = values.map((v) => ({ ...at(text, v, 'ZIPCODE', 'rule'), start: from, end: (from += v.length + 1) - 1 }));
+    const start = performance.now();
+    expect(leftBehind(masked, text, spans)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it('takes no digit of a placeholder or of a longer number for it, nor a place that was never found', () => {
+    expect(left('I weigh [QUANTITY1] kg.', 'I weigh 1 kg.', '1')).toBe(false);
+    expect(left('[QUANTITY1] kg in 1450', '45 kg in 1450', '45')).toBe(false);
+    expect(left('[QUANTITY1] kg in room 1', '1 kg in room 1', '1')).toBe(false);
+    expect(left('1 kg in room 1', '1 kg in room 1', '1')).toBe(true);
+  });
+});
+
 describe('lengthenSpans', () => {
   const text = '성명: 이진이\n이진이가 문의했습니다. 이진이는 환불을 원합니다.';
   const [labelled, first, second] = [span(4, 7, 'NAME', 'rule'), span(8, 10, 'NAME', 'model'), span(21, 23, 'NAME', 'model')];
@@ -234,6 +262,19 @@ describe('lengthenSpans', () => {
 });
 
 describe('detectAll', () => {
+  it('lets what is found aside change nothing of the other finds', async () => {
+    const text = 'Email sales@example.org, ask about sales at noon, and at noon.';
+    const at = (part: string) => [text.indexOf(part), text.indexOf(part) + part.length] as const;
+    const rules: Detector = { name: 'r', source: 'rule', detect: () => [span(...at('sales@example.org'), 'EMAIL', 'rule')] };
+    const aside = (type: string, part: string) => ({ ...span(...at(part), type, 'model'), aside: true });
+    const model: Detector = { name: 'm', source: 'model', detect: () => [aside('ORGANIZATION', 'example.org'), aside('TIME', 'noon')] };
+    const words = createDictionaryDetector([{ text: 'example.org' }]);
+    const without = await detectAll(text, [rules, words]);
+    const found = await detectAll(text, [rules, words, model]);
+    expect(found.filter((s) => !s.aside)).toEqual(without);
+    expect(found.filter((s) => s.aside).map((s) => text.slice(s.start, s.end))).toEqual(['noon', 'noon']);
+  });
+
   it('masks a name at the very end of a text that also has a longer one', async () => {
     const text = '담당 남궁민수, 문의는 김하늘';
     const model: Detector = { name: 'model', source: 'model', detect: (t) => [at(t, '남궁민수', 'NAME', 'model'), at(t, '김하늘', 'NAME', 'model')] };

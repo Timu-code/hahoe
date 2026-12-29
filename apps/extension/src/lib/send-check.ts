@@ -18,7 +18,7 @@
  * text it would send; the ones this script makes to send again are left to the page that way too.
  * Enter while an input method is composing (Korean, for one) only ends the composition: it is left alone.
  */
-import type { Span } from '@hahoe/core';
+import { leftBehind, type Span } from '@hahoe/core';
 import { SITE } from '@hahoe/texts';
 import type { ModelState } from '@hahoe/ui/models';
 import { ask, waitsForDownload } from './messages';
@@ -335,7 +335,7 @@ export function checkSends(options: SendCheckOptions): void {
     // Never send a value the user chose to mask: an editor may have left it beside the masked text
     const now = textIn(box);
     if (movedOn(now)) return;
-    if (found.spans.some((s) => now.includes(text.slice(s.start, s.end)))) {
+    if (leftBehind(now, text, found.spans)) {
       notify(SITE.notReplaced, 'error', 10_000, box);
       box.focus();
       return;

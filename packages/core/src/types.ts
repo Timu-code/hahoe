@@ -12,6 +12,11 @@ export interface Span {
   score: number;
   /** The value is also an everyday word (Will, Grace): it is masked where it was found, and not wherever it stands */
   once?: boolean;
+  /**
+   * A kind that only masks when the user turns it on, found beside the others. It never takes the place of another find:
+   * a day that is somebody's birthday elsewhere in the text stays a birthday here, also while dates are turned off.
+   */
+  aside?: boolean;
 }
 
 export interface Detector {

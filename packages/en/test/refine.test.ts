@@ -11,7 +11,8 @@ function refined(text: string, ...finds: readonly (readonly [type: string, part:
     from = start + part.length;
     return { start, end: from, type, source: 'model', score };
   });
-  const out = refineEnglishSpans(text, spans);
+  // The kinds that a user turns on have tests of their own (aside.test.ts)
+  const out = refineEnglishSpans(text, spans).filter((s) => !s.aside);
   for (let i = 1; i < out.length; i++) expect(out[i]!.start).toBeGreaterThanOrEqual(out[i - 1]!.end);
   return out.map((s) => `${s.type} ${text.slice(s.start, s.end)}`);
 }

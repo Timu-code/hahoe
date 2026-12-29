@@ -69,6 +69,8 @@ Most new number formats need only one more rule.
    | `validate` | The name of a function that checks a checksum ([validators.ts](../../packages/ko/src/validators.ts)). Can be left out |
    | `context` | Words that must be near the value. Can be left out.<br>Example: `{ "window": 12, "before": ["보안코드"] }` finds a value only if 보안코드 (security code) is within the 12 characters before it |
 
+   Rules for English text have the same form. They are in [rules.ts](../../packages/en/src/rules.ts), and their examples are in [the tests for English](../../packages/en/test/rules.test.ts).
+
 2. Add examples that must be found and examples that must not, such as a number with one digit more, to [rules.test.ts](../../packages/ko/test/rules.test.ts).
 3. Run the [evaluation](evaluation.md#measuring-it-yourself) before and after the change, and check that the number of missed and wrongly masked places does not go up.
 
