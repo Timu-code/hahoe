@@ -1073,16 +1073,9 @@ test('saves the opened file masked, and puts its placeholders in the mapping', a
   await expect(note).toBeHidden();
 });
 
-test('does not save a file whose names were found only while it was being made', async ({ page }) => {
-  const held: Record<string, () => void> = {};
+test('does not save a file whose names were found only while it was being made', async ({ page, request }) => {
   // The model for English is needed for the name of the file alone
-  for (const l of ['ko', 'en']) {
-    const go = new Promise<void>((resolve) => (held[l] = resolve));
-    await page.route(new RegExp(`hahoe-${l}-pii-ner.*\\.onnx`), async (route) => {
-      await go;
-      await route.continue();
-    });
-  }
+  for (const l of ['ko', 'en']) await request.post(`/__e2e/hold/${l}`);
   await page.goto('/');
   const file = { name: 'Quarterly report of the team.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(wordParagraph('담당자는 이서연입니다. 연락처는 010-1234-5678입니다.'))) };
   await page.locator('#file-input').setInputFiles(file);
@@ -1090,9 +1083,9 @@ test('does not save a file whose names were found only while it was being made',
   let saved = 0;
   page.on('download', () => saved++);
   await page.click('#save-masked');
-  held.ko!();
+  await request.post('/__e2e/let/ko');
   await expect(page.locator('#preview')).toHaveText('담당자는 [이름1]입니다. 연락처는 [전화1]입니다.');
-  held.en!();
+  await request.post('/__e2e/let/en');
   await expect(page.locator('#file-note')).toHaveText(/앞 파일은 저장하지 않았습니다/);
   expect(saved).toBe(0);
   // Saved again, the name is masked in it as well
@@ -1102,13 +1095,8 @@ test('does not save a file whose names were found only while it was being made',
   expect((await textFromFile({ name: file.name, bytes })).text).toBe('담당자는 [이름1]입니다. 연락처는 [전화1]입니다.');
 });
 
-test('does not save a file under a name that was looked at before the model came', async ({ page }) => {
-  let go = () => {};
-  const held = new Promise<void>((resolve) => (go = resolve));
-  await page.route(/hahoe-ko-pii-ner.*\.onnx/, async (route) => {
-    await held;
-    await route.continue();
-  });
+test('does not save a file under a name that was looked at before the model came', async ({ page, request }) => {
+  await request.post('/__e2e/hold/ko');
   await page.goto('/');
   // The text of the file has no name, only what it is called
   const file = { name: '담당자는 이서연입니다.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(wordParagraph('연락처는 010-1234-5678입니다.'))) };
@@ -1118,8 +1106,8 @@ test('does not save a file under a name that was looked at before the model came
   await page.click('#save-masked');
   expect((await early).suggestedFilename().normalize('NFC')).toContain('이서연');
   await expect(page.locator('#file-note')).toHaveText(/탐지 모델 없이 규칙으로만/);
-  go();
-  await expect(page.locator('#status')).toHaveAttribute('data-state', 'ready');
+  await request.post('/__e2e/let/ko');
+  await waitUntilReady(page);
   const late = page.waitForEvent('download');
   await page.click('#save-masked');
   expect((await late).suggestedFilename().normalize('NFC')).toBe('담당자는 [이름1]입니다 (가림).docx');
