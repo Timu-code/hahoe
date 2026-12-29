@@ -234,6 +234,18 @@ test.describe('with the models', () => {
       await expect(page.locator('#restored')).toHaveText('We mailed it to 214 Maple Street, Springfield, IL 62704.');
     });
 
+    test('masks the kinds that are off at first once they are turned on', async ({ page }) => {
+      await page.goto('/');
+      await isReady(page);
+      const text = 'Emily Carter, a sales manager at Northwind Logistics, flew to Chicago on March 3, 2026.';
+      await maskText(page, text);
+      await expect(page.locator('#preview')).toHaveText(text.replace('Emily Carter', '[NAME1]'));
+      await openSettings(page, 'What to mask');
+      for (const kind of ['Organization', 'Place', 'Date', 'Position']) await page.locator('#types').getByLabel(kind, { exact: true }).check();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#preview')).toHaveText('[NAME1], a [POSITION1] at [ORGANIZATION1], flew to [PLACE1] on [DATE1].');
+    });
+
     test('writes made-up names and numbers once asked, and restores a name the AI shortened', async ({ page }) => {
       await page.goto('/');
       await isReady(page);

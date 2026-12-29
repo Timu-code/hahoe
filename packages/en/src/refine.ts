@@ -1,5 +1,6 @@
 import type { Span } from '@hahoe/core';
 import { joinAddresses, joinParts } from './address';
+import { ASIDE, findAside } from './aside';
 import { fromContext } from './context';
 import { type Field, readFields } from './fields';
 import { readsAsName } from './keys';
@@ -33,7 +34,10 @@ export function refineEnglishSpans(text: string, spans: readonly Span[]): Span[]
     return inPlace(fields, s) && looksRight(text, s, value);
   });
   const found = joinAddresses(text, kept);
-  return joinOverlaps([...found, ...fromContext(text, found, fields)]).map((s) => (s.type === 'NAME' && ALSO_WORDS.has(text.slice(s.start, s.end).toLowerCase()) ? { ...s, once: true } : s));
+  const all = joinOverlaps([...found, ...fromContext(text, found, fields)])
+    .filter((s) => !ASIDE.has(s.type))
+    .map((s) => (s.type === 'NAME' && ALSO_WORDS.has(text.slice(s.start, s.end).toLowerCase()) ? { ...s, once: true } : s));
+  return [...all, ...findAside(text, shaped, all)].sort((a, b) => a.start - b.start);
 }
 
 /** A package and its version: Mako==1.3.5, lodash@4.17 */

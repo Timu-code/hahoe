@@ -35,6 +35,10 @@ describe('a long row of one character does not hold up', () => {
 
   it.each([
     ['marks behind a site of a known name', `Emily Carter wrote https://www.emily-carter.dev/${row('!')}x`],
+    ['ranks', `Emily Carter wrote ${row('senior ', N / 7)}`],
+    ['fields of work', `Emily Carter wrote ${row('sales and ', N / 10)}`],
+    ['digits', `Emily Carter wrote ${row('1')}`],
+    ['numbers with commas', `Emily Carter wrote ${row('1,', N / 2)}`],
     ['spaces behind a time', `Emily Carter wrote\n0${row(' ')}!`],
   ])('what the finds tell of the rest: %s', (_, text) => {
     const name: Span = { start: 0, end: 'Emily Carter'.length, type: 'NAME', source: 'model', score: 0.9 };
