@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -74,6 +74,12 @@ try {
   assert.deepEqual([files(), readdirSync(start)], [[], []], 'a file that is not the one on GitHub leaves nothing behind');
 
   release.digest = undefined;
+  // Something else stands where the link goes: a first installation that fails halfway is not taken for one later on
+  mkdirSync(join(start, 'Hahoe.lnk'));
+  assert.doesNotMatch(await setup('install'), /설치를 마쳤습니다/);
+  assert.deepEqual([files(), readdirSync(start), await value('Uninstall\\Hahoe', 'DisplayName')], [[], ['Hahoe.lnk'], '']);
+  rmdirSync(join(start, 'Hahoe.lnk'));
+
   assert.match(await setup('install'), /Hahoe 0\.7\.0\s+설치를 마쳤습니다/);
   assert.deepEqual([files(), readdirSync(start)], [installed, ['Hahoe.lnk']]);
   assert.equal(await leadsTo(), realpathSync.native(join(dir, 'Hahoe.exe')));
@@ -82,7 +88,8 @@ try {
   assert.match(await value('Uninstall\\Hahoe', 'UninstallString'), /^powershell\.exe -NoProfile -Command "& \(.+\) -Do remove -Language ko"$/);
   assert.equal(await value('Run', 'Hahoe'), '', 'it never starts with Windows unasked');
 
-  release = { version: '0.7.1', digest: `sha256:${'0'.repeat(64)}` };
+  // Newer than the program itself, whose own version counts: an older one is never put in its place
+  release = { version: '8.0.0', digest: `sha256:${'0'.repeat(64)}` };
   await setup('install');
   assert.ok(readFileSync(join(dir, 'Hahoe.exe')).equals(program), 'an update that fails leaves the program as it was');
   assert.equal(await value('Uninstall\\Hahoe', 'DisplayVersion'), '0.7.0');
@@ -98,9 +105,9 @@ try {
   const ended = new Promise((done) => open.on('exit', done));
   await new Promise((done) => setTimeout(done, 4000));
   assert.ok(running());
-  assert.match(inEnglish(await setup('install', '-Language en')), /Updated\s+Hahoe\s+0\.7\.0\s+to\s+0\.7\.1/);
+  assert.match(inEnglish(await setup('install', '-Language en')), /Updated\s+Hahoe\s+\d+\.\d+\.\d+\s+to\s+8\.0\.0/);
   assert.equal(await ended, 0, 'it ends by itself, not by force');
-  assert.equal(await value('Uninstall\\Hahoe', 'DisplayVersion'), '0.7.1');
+  assert.equal(await value('Uninstall\\Hahoe', 'DisplayVersion'), '8.0.0');
   assert.deepEqual(files(), installed);
 
   // The PC went off between the two moves of an update: the old program is back at the next start, whatever comes of it
