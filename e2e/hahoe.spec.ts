@@ -1108,6 +1108,102 @@ test('saves the opened file masked, and puts its placeholders in the mapping', a
   await expect(note).toBeHidden();
 });
 
+test('does not save a file whose names were found only while it was being made', async ({ page }) => {
+  const held: Record<string, () => void> = {};
+  // The model for English is needed for the name of the file alone
+  for (const l of ['ko', 'en']) {
+    const go = new Promise<void>((resolve) => (held[l] = resolve));
+    await page.route(new RegExp(`hahoe-${l}-pii-ner.*\\.onnx`), async (route) => {
+      await go;
+      await route.continue();
+    });
+  }
+  await page.goto('/');
+  const file = { name: 'Quarterly report of the team.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(wordParagraph('담당자는 이서연입니다. 연락처는 010-1234-5678입니다.'))) };
+  await page.locator('#file-input').setInputFiles(file);
+  await expect(page.locator('#preview')).toHaveText('담당자는 이서연입니다. 연락처는 [전화1]입니다.');
+  let saved = 0;
+  page.on('download', () => saved++);
+  await page.click('#save-masked');
+  held.ko!();
+  await expect(page.locator('#preview')).toHaveText('담당자는 [이름1]입니다. 연락처는 [전화1]입니다.');
+  held.en!();
+  await expect(page.locator('#file-note')).toHaveText(/앞 파일은 저장하지 않았습니다/);
+  expect(saved).toBe(0);
+  // Saved again, the name is masked in it as well
+  const download = page.waitForEvent('download');
+  await page.click('#save-masked');
+  const bytes = new Uint8Array(await readFile(await (await download).path()));
+  expect((await textFromFile({ name: file.name, bytes })).text).toBe('담당자는 [이름1]입니다. 연락처는 [전화1]입니다.');
+});
+
+test('does not save a file under a name that was looked at before the model came', async ({ page }) => {
+  let go = () => {};
+  const held = new Promise<void>((resolve) => (go = resolve));
+  await page.route(/hahoe-ko-pii-ner.*\.onnx/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/');
+  // The text of the file has no name, only what it is called
+  const file = { name: '담당자는 이서연입니다.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDocx(wordParagraph('연락처는 010-1234-5678입니다.'))) };
+  await page.locator('#file-input').setInputFiles(file);
+  await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
+  const early = page.waitForEvent('download');
+  await page.click('#save-masked');
+  expect((await early).suggestedFilename().normalize('NFC')).toContain('이서연');
+  await expect(page.locator('#file-note')).toHaveText(/탐지 모델 없이 규칙으로만/);
+  go();
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'ready');
+  const late = page.waitForEvent('download');
+  await page.click('#save-masked');
+  expect((await late).suggestedFilename().normalize('NFC')).toBe('담당자는 [이름1]입니다 (가림).docx');
+});
+
+test('saves a file with a value masked in part only', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await openSettings(page, '바꾸는 방식');
+  await page.getByRole('switch', { name: /태어난 해/ }).check();
+  await page.keyboard.press('Escape');
+  const docx = makeDocx(wordParagraph('생년월일: 1990년 3월 5일'));
+  await page.locator('#file-input').setInputFiles({ name: '신청서.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(docx) });
+  await expect(page.locator('#preview')).toHaveText('생년월일: 1990년 [생년월일1]');
+  const download = page.waitForEvent('download');
+  await page.click('#save-masked');
+  const bytes = new Uint8Array(await readFile(await (await download).path()));
+  expect((await textFromFile({ name: '신청서.docx', bytes })).text).toBe('생년월일: 1990년 [생년월일1]');
+});
+
+test('a file that is still being read does not take the place of the example', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles('e2e/fixtures/inquiry.pdf');
+  await expect(page.locator('#source-note')).not.toBeEmpty();
+  await page.click('#example');
+  const example = await page.locator('#source').inputValue();
+  expect(example).not.toBe('');
+  await page.waitForTimeout(5000);
+  await expect(page.locator('#source')).toHaveValue(example);
+  await expect(page.locator('#save-masked')).toBeHidden();
+});
+
+test('text dragged out of the masked text takes no value along', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await maskText(page, '연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
+  await expect(page.locator('#preview mark.held')).toHaveCount(0);
+  const dragged = await page.locator('#preview').evaluate((view) => {
+    getSelection()!.selectAllChildren(view);
+    const data = new DataTransfer();
+    data.setData('text/html', view.innerHTML);
+    view.dispatchEvent(new DragEvent('dragstart', { dataTransfer: data, bubbles: true, cancelable: true }));
+    return { types: [...data.types], text: data.getData('text/plain') };
+  });
+  expect(dragged).toEqual({ types: ['text/plain'], text: '연락처는 [전화1]입니다.' });
+});
+
 test('puts the placeholders of a saved file in the mapping, whatever was changed during the save', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');
@@ -1562,8 +1658,12 @@ test('paints on the page that shows, also when the next one is on its way', asyn
   await page.locator('#page-view').evaluate((view) => {
     document.querySelector<HTMLElement>('#page-after')!.click();
     for (let i = 0; i < 2; i++) view.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    // Not to be saved unseen
+    document.querySelector<HTMLElement>('#page-view')!.dataset.closed = String(document.querySelector<HTMLButtonElement>('#page-save')!.disabled);
   });
+  await expect(page.locator('#page-view')).toHaveAttribute('data-closed', 'true');
   await expect(canvas).toHaveAttribute('aria-label', '가린 모습 2쪽');
+  await expect(page.locator('#page-save')).toBeEnabled();
   await expect(undo).toBeHidden();
   await page.click('#page-before');
   await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
@@ -1587,6 +1687,14 @@ test('paints on the page that shows, also when the next one is on its way', asyn
   });
   await expect(canvas).toHaveAttribute('aria-label', '가린 모습 2쪽');
   await expect(undo).toBeVisible();
+  // Nor to be saved while the picture still shows what was taken back
+  const open = await page.evaluate(() => {
+    document.querySelector<HTMLElement>('#page-undo')!.click();
+    return !document.querySelector<HTMLButtonElement>('#page-save')!.disabled;
+  });
+  expect(open).toBe(false);
+  await expect(undo).toBeHidden();
+  await expect(page.locator('#page-save')).toBeEnabled();
   await page.click('#page-before');
   await expect(canvas).toHaveAttribute('aria-label', '가린 모습 1쪽');
   await expect(undo).toBeHidden();

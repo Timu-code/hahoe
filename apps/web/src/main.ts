@@ -603,6 +603,8 @@ function toggle(s: Span) {
 function takeText(text: string) {
   forget();
   stopDemo();
+  // A file still being read does not take its place
+  openings++;
   els.source.value = text;
   drawn = null;
   sent = false;
@@ -618,6 +620,7 @@ function clearSource() {
   noteSource('');
   noteFile('');
   setPicked('');
+  setOpened(null);
   takeText('');
   els.source.focus();
 }
@@ -638,6 +641,7 @@ function playExample() {
   noteSource('');
   noteFile('');
   if (els.answer.value === demoAnswer) clearAnswer();
+  setOpened(null);
   takeText(EXAMPLE);
   if (!els.answer.value.trim()) demo = 'due';
 }
@@ -795,7 +799,7 @@ function setCommitted(session: MaskSession) {
 }
 
 /** Whether the mapping has a value of another text than the example */
-let ownValues = false;
+let ownValues = committed.size > 0;
 
 /** Fixes the mapping behind the masked text once it goes to the AI */
 function commitSession() {
@@ -1387,7 +1391,8 @@ async function saveMaskedFile() {
   const text = scanned;
   /** The mapping of the file. The one at hand is made anew when a setting changes during the save. */
   const own = pending.clone();
-  const { spans: masked } = mask(text, spans.filter((s) => isOn(text, s)), own, { partial: partialTypes });
+  const maskNow = (session: MaskSession) => mask(text, spans.filter((s) => isOn(text, s)), session, { partial: partialTypes }).spans;
+  const masked = maskNow(own);
   const begun = starts;
   const file = opened;
   const { pages } = file;
@@ -1397,12 +1402,13 @@ async function saveMaskedFile() {
     if (pages) {
       // Reading a picture can go wrong, so the user looks at what goes out, and paints over what was missed
       file.painted ??= [];
-      if (!(await reviewPages(pages, masked, file.painted))) return;
+      if (!(await reviewPages(pages, masked, file.painted, () => begun === starts && opened === file))) return;
     }
     const title = nameText(file.name);
     // The name may be in another language than the text
     const more = languagesFor(title, LANGUAGE).filter((l) => !needed.includes(l));
     if (more.length) await models.load(more);
+    const hadModel = models.state(needed) === 'ready';
     const found = inParts(title, await findSpans(title), partialTypes).filter((s) => isOn(title, s));
     const name = maskName(file.name, mask(title, found, own, { partial: partialTypes }).spans);
     const copy = await (pages ? pages.save(name, masked, file.painted) : maskFile({ ...file, name }, text, masked));
@@ -1410,7 +1416,10 @@ async function saveMaskedFile() {
     // Its placeholders join those of the settings as they are now, unless one stands for something else there
     const session = pending.clone();
     const { clashes } = session.adopt(own.toMapping());
-    if (opened !== file || els.source.value !== file.text || clashes) return noteFile(PAGE.savedOver, true);
+    // Found since, as when the model has arrived: it would be masked on screen and not in the file, or stay in its name
+    const late = scanning || (!hadModel && models.state(needed) === 'ready');
+    const missed = late || maskNow(pending.clone()).some((s) => !masked.some((m) => m.start <= s.start && s.end <= m.end));
+    if (opened !== file || els.source.value !== file.text || clashes || missed) return noteFile(PAGE.savedOver, true);
     pending = session;
     commitSession();
     saveFile(copy);
@@ -1419,7 +1428,9 @@ async function saveMaskedFile() {
     else {
       const saved = app ? PAGE.fileSavedForApp : PAGE.fileSavedForChat;
       const unsure = !!more.length && !['ready', 'off'].includes(models.state(more));
-      noteFile(unsure ? `${saved} ${PAGE.fileNameByRules}` : saved, unsure);
+      // The text of the file itself went without the model
+      if (['loading', 'failed'].includes(models.state(needed))) noteFile(`${saved} ${SHARED.failedNote}`, true);
+      else noteFile(unsure ? `${saved} ${PAGE.fileNameByRules}` : saved, unsure);
     }
   } catch (err) {
     if (!(err instanceof UnreadableFile || err instanceof TextChanged)) console.error(err);
