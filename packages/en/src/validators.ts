@@ -1,5 +1,6 @@
 import type { Validator } from '@hahoe/core';
 import { validators as korean } from '@hahoe/ko';
+import { withoutEnd } from './trim';
 
 const digitsOf = (s: string) => s.replace(/\D/g, '');
 const joined = (s: string) => s.replace(/[\s.-]/g, '').toUpperCase();
@@ -117,7 +118,8 @@ const NOT_SECRET = new Set(
 
 /** A password as people write one: it has a digit or a symbol in it, or is no word that is said about passwords */
 export const saidPassword: Validator = (value) => {
-  const v = value.replace(/[.,;:!?)]+$|\*\*$/, '');
+  const cut = withoutEnd(value, /[.,;:!?)]/);
+  const v = cut === value && value.endsWith('**') ? value.slice(0, -2) : cut;
   return v.length >= 3 && /[\p{L}\p{N}]|[^-=+_*#|~]/u.test(v) && !NOT_SECRET.has(v.toLowerCase()) && !/^(?:x{3,}|\*+|•+|\.+|<.*>|\{.*\}|\$\{?.*|process\.env.*|os\.environ.*|your.*)$/i.test(v);
 };
 

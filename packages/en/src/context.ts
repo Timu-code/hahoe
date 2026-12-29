@@ -2,6 +2,7 @@ import type { Span } from '@hahoe/core';
 import { type Field } from './fields';
 import { kindOfKey, readsAsName } from './keys';
 import { usesCapitals } from './names';
+import { withoutEnd } from './trim';
 import { ALSO_WORDS, FIRST_WORDS, NOT_NAMES } from './words';
 
 /** What the finds tell of the rest of the text: who else speaks in a chat, what else stands in a column of names, whose login 'gcooper' is */
@@ -116,16 +117,16 @@ function logins(text: string, names: readonly string[], add: Add) {
   }
   if (!made.size) return;
   for (const m of text.matchAll(/(?<![\p{L}\p{N}@._/-])[a-z][a-z._-]{3,30}\d{0,4}(?![\p{L}\p{N}@_-]|\.\p{L})/gu)) {
-    const value = m[0].replace(/[._-]+$/, '');
+    const value = withoutEnd(m[0], /[._-]/);
     if (made.has(value.replace(/[\d._-]/g, ''))) add(m.index, m.index + value.length, 'USER_ID', 0.8);
   }
   // Their own site: www.dana-merritt.dev
   for (const m of text.matchAll(/(?<![\p{L}\p{N}@._/-])(?:https?:\/\/)?(?:www\.)?([a-z][a-z-]{5,40})\.(?:[a-z]{2,}\.)?[a-z]{2,}(?:\/[^\s<>()"'`,;]*)?(?![\p{L}\p{N}@])/giu)) {
-    if (sites.has(simple(m[1]!))) add(m.index, m.index + m[0].replace(/[.,:;!?]+$/, '').length, 'URL', 0.8);
+    if (sites.has(simple(m[1]!))) add(m.index, m.index + withoutEnd(m[0], /[.,:;!?]/).length, 'URL', 0.8);
   }
   // Their page on any site: example.com/fleet/drivers/dana-merritt
   for (const m of text.matchAll(/(?<![\p{L}\p{N}@._/-])(?:https?:\/\/|www\.)[^\s<>()"'`,;]{4,300}/giu)) {
-    if (m[0].split(/[/?=&#]/).slice(1).some((part) => sites.has(simple(part)))) add(m.index, m.index + m[0].replace(/[.,:;!?]+$/, '').length, 'URL', 0.8);
+    if (m[0].split(/[/?=&#]/).slice(1).some((part) => sites.has(simple(part)))) add(m.index, m.index + withoutEnd(m[0], /[.,:;!?]/).length, 'URL', 0.8);
   }
 }
 

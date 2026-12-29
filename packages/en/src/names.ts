@@ -90,7 +90,7 @@ const alone = (text: string, start: number, end: number) =>
 export function usesCapitals(text: string): boolean {
   let up = 0;
   let all = 0;
-  for (const m of text.matchAll(/(?:^|\n|[.!?] )[ \t>*•-]*(?:\[?\d[\d:./, apmAPM-]*\]?[ \t]+)?(?:[^:\n]{1,30}: )?(\p{L})/gu)) {
+  for (const m of text.matchAll(/(?:^|\n|[.!?] )[ \t>*•-]*(?:\[?\d[\d:./, apmAPM-]{0,40}\]?[ \t]{1,8})?(?:[^:\n]{1,30}: )?(\p{L})/gu)) {
     all++;
     if (isCapital(m[1])) up++;
   }
