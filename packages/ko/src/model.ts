@@ -76,7 +76,9 @@ export async function createModelDetector(opts: ModelDetectorOptions = {}): Prom
   const uncased = idsOf('A').join() === idsOf('a').join();
   const typed = model.config.type_vocab_size > PLAIN_TYPES;
 
-  async function detectChunk(text: string): Promise<Span[]> {
+  async function detectChunk(asWritten: string): Promise<Span[]> {
+    // Written out in a text, these would be signs to the model and not words. As long as before, so each place stays.
+    const text = asWritten.replace(/\[(CLS|SEP|MASK|PAD|UNK)\]/g, '($1)');
     const inputs = tokenizer(text);
     // In a row of marks every character is a token. Cut off at the limit, the values behind it would never be looked at.
     if (inputs.input_ids.dims[1] > MAX_TOKENS) return detectPieces(text, Math.ceil(text.length / 2));

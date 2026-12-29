@@ -31,6 +31,12 @@ describe('dates, which a user turns on', () => {
     expect(dates(particle, span(particle, '2025년 12월 24일이', 'DATE'))).toEqual(['2025년 12월 24일']);
   });
 
+  it('leave the time behind them to its own kind', () => {
+    const text = '회의는 2026-12-29 10:00입니다. 사번 482913';
+    const found = refineModelSpans(text, [span(text, '2026-12-29 10:00', 'DATE'), span(text, '사번', 'NAME')]);
+    expect(found.map((s) => `${s.type} ${text.slice(s.start, s.end)}`)).toEqual(['DATE 2026-12-29', 'TIME 10:00']);
+  });
+
   it('do not hold up a long list of them', () => {
     const row = '3월 3일 오후 ';
     const text = row.repeat(16_000);

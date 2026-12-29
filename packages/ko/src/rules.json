@@ -157,8 +157,8 @@
   {
     "id": "labeled-name-latin",
     "type": "NAME",
-    "note": "Name in Latin letters after a label: '카드 소유자: HONG SEOYEON', '영문 HA YUNSEO', 'Name: Jane Doe'",
-    "pattern": "(?:성명|이름|성함|영문\\s?(?:이름|성명|명)?|소유자|명의|예금주|Name|NAME|Guest|GUEST|Cardholder|Card holder)\\s*(?:[:：]\\s*)?([A-Z][A-Za-z]+(?:[ -][A-Z][A-Za-z]+){1,3})(?![A-Za-z])",
+    "note": "Name in Latin letters after a label: '카드 소유자: HONG SEOYEON', '영문 HA YUNSEO', 'Name: Jane Doe', 'Name: Anne de la Cruz'",
+    "pattern": "(?:성명|이름|성함|영문\\s?(?:이름|성명|명)?|소유자|명의|예금주|Name|NAME|Guest|GUEST|Cardholder|Card holder)\\s*(?:[:：]\\s*)?((?:[A-ZÀ-ÖØ-Þ]['’])?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]+(?:[ -](?:(?:de|da|do|dos|del|della|di|la|le|van|von|der|den|ter|bin|binti|al|el|y) )*(?:[A-ZÀ-ÖØ-Þ]['’])?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]+){1,3})(?![A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]|['’]\\p{L})",
     "group": 1,
     "score": 0.85
   },
@@ -229,7 +229,8 @@
     "type": "MAJOR",
     "note": "Major (경영학과 졸업, 기계과 2학년), off by default. '수학과 과학' (maths and science) is left alone: after 학과 only a particle or a school word may follow, and a shorter name like 기계과 needs a word such as 학년 or 졸업 after it.",
     "pattern": "(?<![가-힣])(?:[가-힣]{1,10}학과(?=[을를에이로]|\\s?(?:[1-6]\\s?학년|졸업|출신|학생|동기|선배|후배|교수|조교|전공|재학|수석|신입생|과대|복학|휴학|입학|편입|다니|다녀|다닌|다녔|나왔|나와|나온|갔|붙|합격|지원)|[,.)!?]|$|\\s(?![가-힣]))|[가-힣]{2,6}(?<![님들])과(?=(?:에서|를|을|에)?\\s?(?:[1-6]\\s?학년|졸업|출신|학생|동기|선배|후배|교수|조교|전공|재학|수석|신입생|과대|복학|휴학|입학|편입)))",
-    "score": 0.75
+    "score": 0.75,
+    "aside": true
   },
   {
     "id": "labeled-id",
@@ -242,8 +243,8 @@
   {
     "id": "labeled-secret",
     "type": "SECRET",
-    "note": "Password after its label: '비밀번호: sunflower!0915', 'password=…', '공동현관 비밀번호는 #7429*'. The value needs a digit or a symbol, so code such as 'password: string' or 'password_hash' stays visible.",
-    "pattern": "(?:(?<![A-Za-z])(?:password|Password|PASSWORD|passwd|pwd|PW|pw)(?![A-Za-z_])|비밀번호|비번|패스워드|암호(?!화))(?:\\s?(?:는|은|가))?\\s*(?:[:：=]\\s*)?['\"]?((?![:=@])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[A-Za-z0-9])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[0-9!@#$%^&*+=?~|])[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]{4,64}(?<![.:;?]))",
+    "note": "Password after its label: '비밀번호: sunflower!0915', 'password=…', '공동현관 비밀번호는 #7429*'. The value needs a digit or a symbol, so code such as 'password: string' or 'password_hash' stays visible. One with Hangul counts only in quotes: '비밀번호: \"푸른 호수 1739\"'.",
+    "pattern": "(?:(?<![A-Za-z])(?:password|Password|PASSWORD|passwd|pwd|PW|pw)(?![A-Za-z_])|비밀번호|비번|패스워드|암호(?!화))(?:\\s?(?:는|은|가))?\\s*(?:[:：=]\\s*)?['\"“‘]?((?<=['\"“‘])(?=[^'\"“”‘’\\n]{0,63}\\d)(?![^'\"“”‘’\\n]*(?:이상|이하|자리|글자|입력|필요|조합|[다요]\\.?['\"”’]))[^\\s'\"“”‘’]*[가-힣][^\\s'\"“”‘’]*(?: [^\\s'\"“”‘’]+){0,5}(?=['\"”’])|(?![:=@])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[A-Za-z0-9])(?=[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]*[0-9!@#$%^&*+=?~|])[A-Za-z0-9!@#$%^&*_+\\-=.?~|:;/\\\\]{4,64}(?<![.:;?]))",
     "group": 1,
     "score": 0.85
   },

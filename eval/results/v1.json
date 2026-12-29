@@ -128,7 +128,7 @@
         "value": "1988-11-02",
         "start": 102,
         "end": 112,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "member-list",
@@ -176,7 +176,7 @@
         "value": "2001. 7. 9.",
         "start": 192,
         "end": 203,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "member-list",
@@ -1837,7 +1837,7 @@
         "value": "1988-11-02",
         "start": 102,
         "end": 112,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "member-list",
@@ -1885,7 +1885,7 @@
         "value": "2001. 7. 9.",
         "start": 192,
         "end": 203,
-        "status": "missed"
+        "status": "caught"
       },
       {
         "doc": "member-list",
