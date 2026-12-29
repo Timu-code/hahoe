@@ -23,9 +23,7 @@ it('answers a scan that a newer one replaced during its last stretch as stopped'
 });
 
 it('opens the model for English only once its files are there', async () => {
-  // As in a build that offers English
   vi.resetModules();
-  vi.stubGlobal('__HAHOE_ENGLISH__', true);
   const createModelDetector = vi.fn();
   vi.doMock('@hahoe/ko/model', () => ({ createModelDetector }));
   const download = vi.fn(async () => {}).mockRejectedValueOnce(new Error('offline'));

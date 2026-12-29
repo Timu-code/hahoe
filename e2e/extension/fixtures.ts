@@ -8,6 +8,7 @@ import { SITES } from '../../apps/extension/src/lib/sites';
 
 /** The part of the extension API that scriptReady calls inside the panel page */
 declare const chrome: {
+  storage: { local: { set(items: Record<string, unknown>): Promise<void> } };
   tabs: {
     query(q: { url: string[] }): Promise<{ id?: number }[]>;
     sendMessage(tabId: number, msg: unknown): Promise<unknown>;
@@ -67,20 +68,25 @@ export async function cacheOcrModels(context: BrowserContext, extensionId: strin
   await cacheFiles(context, extensionId, models.flatMap(({ id, revision, files }) => Object.keys(files).map((name) => `models/${id}/${revision}/${name}`)));
 }
 
-/** The model for English texts, which only a build with English asks for */
+/** The model for English texts */
 export async function cacheEnglishModel(context: BrowserContext, extensionId: string) {
   const { default: model } = await import('../../packages/en/src/model-files.json', { with: { type: 'json' } });
   await cacheFiles(context, extensionId, Object.keys(model.files).map((name) => `models/${model.id}-${model.revision.slice(0, 7)}/${name}`));
 }
 
+/** The locale of the tests only reaches pages. The scripts without a page would follow the system the tests run on. */
+const inKorean = (context: BrowserContext) => context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ language: 'ko' }));
+
 export const test = base.extend<{ context: BrowserContext; extensionId: string }>({
   context: async ({}, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
+      locale: 'ko-KR',
       args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`, NO_DEMO_SITE],
     });
     // Out of the way of the tabs the tests open
     await (await welcomePage(context)).close();
+    await inKorean(context);
     await use(context);
     await context.close();
   },
@@ -157,6 +163,7 @@ export async function launchWithoutExtension({ keepWelcome = false } = {}) {
   const profile = await mkdtemp(join(tmpdir(), 'hahoe-e2e-'));
   const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
+    locale: 'ko-KR',
     args: ['--enable-unsafe-extension-debugging', '--remote-debugging-port=0', NO_DEMO_SITE],
     // Playwright turns extensions off unless it loads them itself
     ignoreDefaultArgs: ['--disable-extensions'],
@@ -183,7 +190,11 @@ export async function launchWithoutExtension({ keepWelcome = false } = {}) {
     socket.send(JSON.stringify({ id, method: 'Extensions.loadUnpacked', params: { path: extensionDir } }));
     const { result, error } = await reply;
     if (!result) throw new Error(`Could not load the extension: ${error?.message}`);
-    if (installs++ === 0 && !keepWelcome) await (await welcomePage(context)).close();
+    if (installs++ === 0) {
+      const welcome = await welcomePage(context);
+      await inKorean(context);
+      if (!keepWelcome) await welcome.close();
+    }
     return result.id;
   }
   async function close() {

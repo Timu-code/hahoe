@@ -5,10 +5,10 @@ import { ENGLISH_PATHS } from '@hahoe/en/model-files';
 import { notice, openProgram, press, type Fake } from './program';
 import { openSettings } from './settings';
 
-// The window of the Windows program in a build with English, which holds the model for Korean and downloads the other one:
-//   export HAHOE_ENGLISH=1 TAURI_ENV_PLATFORM=windows E2E_DIST=dist-program
+// English in the window of the Windows program, which holds the model for Korean and downloads the other one:
+//   export TAURI_ENV_PLATFORM=windows E2E_DIST=dist-program
 //   npm run build -w @hahoe/web -- --outDir dist-program && npx playwright test e2e/desktop-english.spec.ts --project=chrome
-test.skip(!process.env.HAHOE_ENGLISH || !process.env.E2E_DIST, 'needs the page as the program holds it, with English');
+test.skip(!process.env.E2E_DIST, 'needs the page as the program holds it');
 test.use({ viewport: { width: 404, height: 661 } });
 
 const TEXT = 'Please call Emily Carter at 212-555-0147 about the late delivery.';

@@ -5,7 +5,6 @@
 import type { Span } from '@hahoe/core';
 import { detectInBoth, ENGLISH_MODEL, type Finds } from '@hahoe/en';
 import { createModelDetector, type ModelDetector } from '@hahoe/ko/model';
-import { OFFERED } from '@hahoe/texts/language';
 
 /** download: gets the files of the model for English, for the extension and the Windows program, which come without them */
 export function createModels(download: () => Promise<void> = async () => {}) {
@@ -17,8 +16,8 @@ export function createModels(download: () => Promise<void> = async () => {}) {
   const current = new Map<string, AbortController>();
   return {
     async load(language: Finds): Promise<void> {
-      if (OFFERED && language === 'en') await download();
-      models[language] = await createModelDetector(OFFERED && language === 'en' ? ENGLISH_MODEL : {});
+      if (language === 'en') await download();
+      models[language] = await createModelDetector(language === 'en' ? ENGLISH_MODEL : {});
     },
 
     /** Spans in text, or null if a newer call on the same channel replaced this one before it finished. */
@@ -29,7 +28,7 @@ export function createModels(download: () => Promise<void> = async () => {}) {
       const { signal } = controller;
       current.set(channel, controller);
       try {
-        const found = await (OFFERED ? detectInBoth(models, text, screens, { signal }) : models.ko!.detect(text, { signal }));
+        const found = await detectInBoth(models, text, screens, { signal });
         // The last stretch of a text runs to its end, also once the scan is stopped
         return signal.aborted ? null : found;
       } catch (err) {

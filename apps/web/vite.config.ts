@@ -5,10 +5,8 @@ import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { PAGE_IN_ENGLISH } from './src/page.en';
 
-/** English screens, and finding in English texts, are not offered yet (packages/texts/src/language.ts) */
-const ENGLISH = process.env.HAHOE_ENGLISH === '1';
 /** About the page, as in its head */
-const DESCRIPTION = 'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.';
+const DESCRIPTION = 'AI 채팅에 보내는 한국어·영어 글과 파일의 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.';
 /** This build is for the window of the Windows program (beforeBuildCommand in apps/desktop/src-tauri/tauri.conf.json) */
 const PROGRAM = process.env.TAURI_ENV_PLATFORM !== undefined;
 
@@ -21,7 +19,7 @@ const PROGRAM = process.env.TAURI_ENV_PLATFORM !== undefined;
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
-  `connect-src 'self'${PROGRAM && ENGLISH ? ' https://timu-code.github.io https://hahoe.timu.kr' : ''}`,
+  `connect-src 'self'${PROGRAM ? ' https://timu-code.github.io https://hahoe.timu.kr' : ''}`,
   "style-src 'self'",
   "img-src 'self' data:",
   // blob: for the model worker, which inherits this policy (see src/blob-worker.ts)
@@ -38,14 +36,6 @@ function csp(): Plugin {
     transformIndexHtml(html) {
       return html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
     },
-  };
-}
-
-/** The policy in English is a page of its own (privacy.en.html). Without it nothing leads there. */
-function koreanPolicyOnly(): Plugin {
-  return {
-    name: 'hahoe-korean-policy-only',
-    transformIndexHtml: (html) => html.replace(/\s*<a class="other-language".*?<\/a>/, ''),
   };
 }
 
@@ -67,7 +57,6 @@ export default defineConfig({
   base: './',
   plugins: [
     csp(),
-    !ENGLISH && koreanPolicyOnly(),
     PROGRAM && koreanOnly(),
     VitePWA({
       // src/offline.ts registers the service worker itself, so it can wait for it before loading the model
@@ -79,7 +68,10 @@ export default defineConfig({
         name: 'Hahoe 하회',
         short_name: 'Hahoe',
         // A browser that does not know the Korean variant shows the English one to everybody
-        ...(ENGLISH ? { description: PAGE_IN_ENGLISH[DESCRIPTION], description_localized: { ko: DESCRIPTION }, lang: 'en' } : { description: DESCRIPTION, lang: 'ko' }),
+        description: PAGE_IN_ENGLISH[DESCRIPTION],
+        lang: 'en',
+        // Not in the plugin's types yet
+        ...{ description_localized: { ko: DESCRIPTION } },
         start_url: './',
         scope: './',
         display: 'standalone',
@@ -121,7 +113,6 @@ export default defineConfig({
       },
     }),
   ],
-  define: { __HAHOE_ENGLISH__: ENGLISH },
   // The model worker uses code splitting, which needs ES module output
   worker: { format: 'es' },
   resolve: {
@@ -140,7 +131,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('index.html', import.meta.url)),
         privacy: fileURLToPath(new URL('privacy.html', import.meta.url)),
-        ...(ENGLISH && { privacyInEnglish: fileURLToPath(new URL('privacy.en.html', import.meta.url)) }),
+        privacyInEnglish: fileURLToPath(new URL('privacy.en.html', import.meta.url)),
       },
     },
     // The transformers.js chunk (about 490 KB) only loads in the model worker, so raise the warning limit

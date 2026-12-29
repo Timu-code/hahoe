@@ -1,14 +1,12 @@
 /**
  * Models that do not ship inside the extension or the Windows program, as many people never need them. The extension goes
- * without those that read pictures, which would double its size, and both without the one for English texts, in a build that
- * has English. They are downloaded from the demo site when first needed, checked against the SHA-256 that the extension or
+ * without those that read pictures, which would double its size, and both without the one for English texts. They are downloaded from the demo site when first needed, checked against the SHA-256 that the extension or
  * the program was built with, and kept in its cache.
  * Only these fixed files are requested. Nothing of the user goes along.
  */
 import type { Finds } from '@hahoe/en';
 import { ENGLISH_PATHS } from '@hahoe/en/model-files';
 import { OCR_PATHS } from '@hahoe/files/ocr-model';
-import { OFFERED } from '@hahoe/texts/language';
 
 /** The demo site, which serves the same files (scripts/fetch-model.mjs). In the CSP's connect-src of both too. */
 export const DEMO_SITE = 'https://timu-code.github.io/hahoe/';
@@ -24,7 +22,7 @@ const CACHE = 'hahoe-ocr-models';
 const GIVE_UP_MS = 10 * 60_000;
 
 /** Every file, by its path under the site, with its SHA-256 */
-export const SITE_FILES: ReadonlyMap<string, string> = OFFERED ? new Map([...OCR_PATHS, ...ENGLISH_PATHS]) : OCR_PATHS;
+export const SITE_FILES: ReadonlyMap<string, string> = new Map([...OCR_PATHS, ...ENGLISH_PATHS]);
 
 /** A file could not be downloaded or did not match */
 export class DownloadFailed extends Error {
@@ -50,14 +48,14 @@ export async function haveFiles(paths: Iterable<string>): Promise<boolean> {
 
 /** Whether a model for these languages has to be downloaded first. The one for Korean ships with both. */
 export const modelMissing = async (languages: readonly Finds[]): Promise<boolean> =>
-  OFFERED && languages.includes('en') && !(await haveFiles(ENGLISH_PATHS.keys()));
+  languages.includes('en') && !(await haveFiles(ENGLISH_PATHS.keys()));
 
 /**
  * Gets the files of the model for English into the cache, before Transformers.js looks for them: once a file was not there,
  * it takes it for missing as long as it runs, and a later try would fail as well. Throws DownloadFailed.
  */
 export async function downloadEnglish(): Promise<void> {
-  if (OFFERED) for (const path of ENGLISH_PATHS.keys()) if (!(await haveFiles([path]))) await siteFile(path);
+  for (const path of ENGLISH_PATHS.keys()) if (!(await haveFiles([path]))) await siteFile(path);
 }
 
 /** One of the files, from the cache or else downloaded. Throws DownloadFailed. */

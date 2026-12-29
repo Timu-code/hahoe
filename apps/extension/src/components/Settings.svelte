@@ -6,7 +6,7 @@
   import { SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
   import { DEFAULT_TYPES, LABELS, PARTIAL_TYPES } from '@hahoe/ko';
-  import { LANGUAGE, languageOf, OFFERED, PANEL, SHARED, textsIn } from '@hahoe/texts';
+  import { LANGUAGE, languageOf, PANEL, SHARED, textsIn } from '@hahoe/texts';
   import { saveFile } from '@hahoe/ui/files';
   import { KINDS } from '@hahoe/ui/language';
   import { calm, fadeOver, SPRING } from '@hahoe/ui/motion';
@@ -41,6 +41,9 @@
   let keepDictionary = $state(false);
   /** '' for the browser's language */
   let language = $state('');
+  /** What is said about a change is in the language asked for: whoever asks for it may not read this one */
+  const next = $derived(languageOf(language));
+  const asked = $derived(textsIn(next));
   /** Each language by its own name, for those who read no other */
   const LANGUAGES: Readonly<Record<string, string>> = { ko: '한국어', en: 'English' };
   /** '' for what Chrome shows */
@@ -295,7 +298,7 @@
     <div class="line">
       <label for="use-model">{PANEL.useModel}</label>
       <input id="use-model" type="checkbox" role="switch" aria-describedby="use-model-hint" bind:checked={useModel} onchange={() => void save(store.setSwitch('useModel', useModel))} />
-      <p id="use-model-hint" class="hint">{useModel ? (OFFERED ? `${SHARED.howFound} ${PANEL.modelsFrom}` : SHARED.howFound) : PANEL.rulesHint}</p>
+      <p id="use-model-hint" class="hint">{useModel ? `${SHARED.howFound} ${PANEL.modelsFrom}` : PANEL.rulesHint}</p>
     </div>
     <div class="line">
       <label for="dictionary">{PANEL.always}</label>
@@ -363,21 +366,16 @@
 
   <section data-part="screen" hidden={part !== 'screen'} aria-labelledby="settings-screen">
     {@render head('screen')}
-    {#if OFFERED}
-      <!-- What is said about the change is in the language asked for: whoever asks for it may not read this one -->
-      {@const next = languageOf(language)}
-      {@const asked = textsIn(next)}
-      <div class="line language-row">
-        <label for="settings-language">{SHARED.language}</label>
-        <select id="settings-language" aria-describedby="language-note" bind:value={language} onchange={() => void setLanguageChoice(language)}>
-          <option value="">{SHARED.system}</option>
-          {#each Object.entries(LANGUAGES) as [code, name] (code)}<option value={code} lang={code}>{name}</option>{/each}
-        </select>
-        <!-- Still here in the old language: the panel holds a text, so it did not open again by itself (reopenInLanguage) -->
-        <p id="language-note" class="hint" role="status" lang={next}>{next === LANGUAGE ? '' : asked.PANEL.languageLater}</p>
-        {#if next !== LANGUAGE}<button type="button" class="ghost" lang={next} onclick={() => location.reload()}>{asked.SHARED.languageNow}</button>{/if}
-      </div>
-    {/if}
+    <div class="line language-row">
+      <label for="settings-language">{SHARED.language}</label>
+      <select id="settings-language" aria-describedby="language-note" bind:value={language} onchange={() => void setLanguageChoice(language)}>
+        <option value="">{SHARED.system}</option>
+        {#each Object.entries(LANGUAGES) as [code, name] (code)}<option value={code} lang={code}>{name}</option>{/each}
+      </select>
+      <!-- Still here in the old language: the panel holds a text, so it did not open again by itself (reopenInLanguage) -->
+      <p id="language-note" class="hint" role="status" lang={next}>{next === LANGUAGE ? '' : asked.PANEL.languageLater}</p>
+      {#if next !== LANGUAGE}<button type="button" class="ghost" lang={next} onclick={() => location.reload()}>{asked.SHARED.languageNow}</button>{/if}
+    </div>
     <div class="line">
       <label for="look">{PANEL.theme}</label>
       <select id="look" bind:value={theme} onchange={() => fadeOver(() => chooseTheme(theme))}>

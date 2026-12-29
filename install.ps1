@@ -41,10 +41,8 @@ $Me = $MyInvocation.MyCommand.ScriptBlock.ToString()
 
 # --- Words -----------------------------------------------------------------------------------------------------
 
-# Korean on a Korean Windows, English on any other. Not offered yet, as on the screens (packages/texts/src/language.ts):
-# until it is, only the program gets English, by asking for it.
-$Offered = $false
-$English = if ($Language) { $Language -eq 'en' } else { $Offered -and $PSUICulture -notlike 'ko*' }
+# Korean on a Korean Windows, English on any other, as on the screens. The program says which it is in.
+$English = if ($Language) { $Language -eq 'en' } else { $PSUICulture -notlike 'ko*' }
 
 # The English of each text, by the Korean where it is said. No apostrophes: PowerShell takes the curly ones for quotes too.
 $InEnglish = @{

@@ -16,8 +16,7 @@ import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { findPlaceholders } from '@hahoe/core';
 import { standInsInBoth } from '@hahoe/en/stand-ins';
-import { standInFinder as koreanFinder } from '@hahoe/ko/stand-ins';
-import { OFFERED, SITE } from '@hahoe/texts';
+import { SITE } from '@hahoe/texts';
 import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
 import { followLanguage } from '../lib/language';
 import { ask, PING, waitsForDownload } from '../lib/messages';
@@ -92,7 +91,7 @@ export default defineContentScript({
     /** Show masked pastes before they go in, if the user asked for it */
     const previewing = watchSwitch('pastePreview');
     window.addEventListener('keydown', previewKeys, true);
-    const standInFinder = OFFERED ? standInsInBoth.standInFinder : koreanFinder;
+    const { standInFinder } = standInsInBoth;
     /** Made-up values in the mapping, asked for when the user comes back to the page and after each paste, upload or message masked here */
     let findMadeUp = standInFinder([]);
     let loadingMadeUp = Promise.resolve();

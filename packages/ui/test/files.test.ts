@@ -32,7 +32,6 @@ describe('restoreAiFile', () => {
 
   it('says why in the language of the screens by then', async () => {
     vi.resetModules();
-    vi.stubGlobal('__HAHOE_ENGLISH__', true);
     vi.stubGlobal('navigator', { languages: ['ko-KR'] });
     const [texts, files] = [await import('@hahoe/texts'), await import('../src/files')];
     const why = async () => (await files.restoreAiFile(file('%PDF-1.7', '답변.pdf'), session)).note;

@@ -11,7 +11,7 @@ import { browser, type Browser } from 'wxt/browser';
 import type { MaskedSpan, Span, StandIn } from '@hahoe/core';
 import type { Finds } from '@hahoe/en';
 import type { Unreadable } from '@hahoe/files';
-import { OFFERED, type Language } from '@hahoe/texts/language';
+import type { Language } from '@hahoe/texts/language';
 import type { ModelState, ModelStates } from '@hahoe/ui/models';
 
 /**
@@ -147,8 +147,8 @@ export async function ask<K extends keyof Requests>(req: Requests[K]['req'] & { 
   return res as Requests[K]['res'];
 }
 
-/** Whether masking this text waits for a download. Never in a build without English: the model for Korean ships with the extension. */
-export const waitsForDownload = async (text: string): Promise<boolean> => OFFERED && (await ask({ type: 'missing', text })).missing;
+/** Whether masking this text waits for a download. Never for Korean, whose model ships with the extension. */
+export const waitsForDownload = async (text: string): Promise<boolean> => (await ask({ type: 'missing', text })).missing;
 
 /** Ask the offscreen document, retrying while it is still starting up and has no listener yet. */
 export async function askOffscreen<R>(req: OffscreenMessage): Promise<R> {

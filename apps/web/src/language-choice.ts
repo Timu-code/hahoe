@@ -2,7 +2,7 @@
  * The language chosen in the settings of the page, the installed app and the Windows program. main.ts imports
  * this before everything else, so that every text is already in it. Only the choice is stored.
  */
-import { languageOf, LANGUAGE, OFFERED, SHARED, textsIn, type Language } from '@hahoe/texts';
+import { languageOf, LANGUAGE, SHARED, textsIn, type Language } from '@hahoe/texts';
 import { useLanguage } from '@hahoe/ui/language';
 import { openSettingsAt } from './settings';
 
@@ -16,7 +16,7 @@ function chosen(): string | null {
   }
 }
 
-if (OFFERED) useLanguage(languageOf(chosen()));
+useLanguage(languageOf(chosen()));
 
 /** Each language by its own name, for those who read no other */
 const NAMES: Readonly<Record<Language, string>> = { ko: '한국어', en: 'English' };
@@ -32,7 +32,6 @@ const choices = () => [['', SHARED.system], ...Object.entries(NAMES)].map(([code
  * anything: there it otherwise takes the next start.
  */
 export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, reopen: () => void): void {
-  if (!OFFERED) return;
   const row = Object.assign(document.createElement('div'), { className: 'line language-row' });
   const label = Object.assign(document.createElement('label'), { htmlFor: 'language', textContent: SHARED.language });
   const select = Object.assign(document.createElement('select'), { id: 'language' });

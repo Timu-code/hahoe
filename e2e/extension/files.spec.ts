@@ -5,6 +5,7 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
 import {
+  cacheEnglishModel,
   cacheOcrModels,
   clickInPreview,
   drop,
@@ -344,6 +345,8 @@ function reportPdf() {
 
 test('uploads a PDF anew with nothing in it to mask too, and leaves behind what shows on no page', async ({ context, page, extensionId }, testInfo) => {
   await cacheOcrModels(context, extensionId);
+  // The PDF is in English
+  await cacheEnglishModel(context, extensionId);
   await page.goto(SITES[1]!.home);
   const original = reportPdf();
   const hidden = await open(original);
@@ -363,6 +366,8 @@ test('uploads a PDF anew with nothing in it to mask too, and leaves behind what 
 
 test('masks a name that only the file name has, and leaves the time of a screenshot in it', async ({ context, page, extensionId }, testInfo) => {
   await cacheOcrModels(context, extensionId);
+  // The PDF is in English
+  await cacheEnglishModel(context, extensionId);
   await page.goto(SITES[1]!.home);
   await page.locator('#upload').setInputFiles(await onDisk(testInfo, { '김민수_상담.txt': '내일 다시 연락드리기로 함', '박서연_보고서.pdf': reportPdf(), '캡처 2026-12-22 110203.txt': '회의록' }));
   const [text, pdf, shot] = await received(page, 3);

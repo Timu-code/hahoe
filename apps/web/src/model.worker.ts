@@ -5,7 +5,6 @@
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
 import { wasmThreads } from '@hahoe/ko/model';
-import { OFFERED } from '@hahoe/texts/language';
 import { createModels } from '@hahoe/ui/model-worker';
 import { downloadEnglish, SITE_FILES, siteFile } from '@hahoe/ui/site-files';
 import { startThreadsFromBlob } from './blob-worker';
@@ -36,7 +35,7 @@ const api = {
     const resolve = (path: string) => new URL(path, opts.base);
     env.fetch = async (input, init) => {
       const path = String(input);
-      return OFFERED && downloads && SITE_FILES.has(path) ? new Response(await siteFile(path)) : fetch(resolve(path), init);
+      return downloads && SITE_FILES.has(path) ? new Response(await siteFile(path)) : fetch(resolve(path), init);
     };
     // Cache Storage keys hit the same problem, so wrap the cache transformers.js would open itself.
     env.useBrowserCache = false;

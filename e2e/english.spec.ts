@@ -1,11 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { openSettings } from './settings';
 
-// The page in English is only in a build made for it:
-// HAHOE_ENGLISH=1 npm run build && HAHOE_ENGLISH=1 npx playwright test e2e/english.spec.ts --project=chrome
-test.skip(!process.env.HAHOE_ENGLISH, 'the default build is in Korean only');
-test.use({ locale: 'ko-KR' });
-
 /** The page without the models, which these tests do not need */
 const openWithRules = async (page: Page) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));

@@ -6,7 +6,7 @@
 export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   // The head and the header
   'Hahoe · 붙여넣기 전에 개인정보 가리기': 'Hahoe · Mask personal data before you paste',
-  'AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.':
+  'AI 채팅에 보내는 한국어·영어 글과 파일의 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다.':
     'Masks personal data inside your browser, in the English and Korean text and files you send to an AI chat, and puts it back in the answer.',
   '본문으로 건너뛰기': 'Skip to the main content',
   '이 페이지': 'This page',
@@ -304,11 +304,11 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '모든 처리는 이 PC 안에서 합니다.': 'Everything happens on this PC.',
   '처음 한 번만 내려받습니다': 'Downloads only the first time',
   '인터넷 없이도 됩니다': 'Works without the internet',
-  '탐지 모델(14.7MB)과 실행 파일을 이 사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.':
+  '실행 파일과 탐지 모델을 이 사이트에서 받아 브라우저에 저장합니다. 모델은 그 언어의 글에 처음 필요할 때 받습니다(한국어 14.7MB, 영어 18MB). 받아 둔 뒤에는 인터넷 없이도 됩니다.':
     'The program files and the detection models come from this site and are kept in the browser. Each model is downloaded the first time a text needs it: 18 MB for English, 14.7 MB for Korean. Once downloaded, they work without the internet.',
-  '탐지 모델(14.7MB)과 실행 파일을 받아 이 기기에 저장합니다. 다음부터는 인터넷 없이도 열립니다.':
+  '실행 파일과 탐지 모델을 받아 이 기기에 저장합니다. 모델은 그 언어의 글에 처음 필요할 때 받습니다(한국어 14.7MB, 영어 18MB). 받아 둔 뒤에는 인터넷 없이도 됩니다.':
     'The program files and the detection models are kept on this device. Each model is downloaded the first time a text needs it: 18 MB for English, 14.7 MB for Korean. Once downloaded, they work without the internet.',
-  '탐지 모델과 실행 파일이 프로그램에 들어 있어 따로 내려받지 않습니다.': 'The program comes with the detection model for Korean and every file it needs to run. The one for English (18 MB) is downloaded once, when it is first needed. After that, it works without the internet.',
+  '프로그램에는 한국어 탐지 모델과 실행 파일이 들어 있습니다. 영어 탐지 모델(18MB)은 처음 필요할 때 한 번 받고, 그다음부터는 인터넷 없이도 됩니다.': 'The program comes with the detection model for Korean and every file it needs to run. The one for English (18 MB) is downloaded once, when it is first needed. After that, it works without the internet.',
   '모든 개인정보를 찾는다고 보장하지 않습니다': 'There is no guarantee that all personal data is found',
   '보내기 전에 가린 글을 한 번 더 확인하세요.': 'Check the masked text once more before you send it.',
   '소스 코드를 공개합니다': 'The source code is public',
@@ -326,7 +326,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   'Hahoe는 아무 데도 보내지 않습니다. 가린 글을 AI 채팅에 넣고 보내면 그 글은 AI 회사의 서버로 갑니다. 이름과 번호는 자리표시자로 바뀐 채로 갑니다.':
     'Hahoe does not send it anywhere. When you put the masked text into an AI chat and send it, that text goes to the AI company’s servers, with placeholders in place of the masked values.',
   '모든 개인정보를 찾아 주나요?': 'Does it find all personal data?',
-  '아닙니다. 공개 한국어 대화에서 906곳 가운데 883곳(97.5%)을 다 가렸습니다. 영어로 쓴 이름이나 날짜만 적은 생년월일은 놓치기 쉬우니, 보내기 전에 한 번 확인해 주세요.':
+  '아닙니다. 공개 한국어 대화에서는 906곳 가운데 883곳(97.5%), 지어낸 영어 글에서는 524곳 가운데 504곳(96.2%)을 다 가렸습니다. 한국어 글 속의 영어 이름이나 날짜만 적은 생년월일은 놓치기 쉬우니, 보내기 전에 한 번 확인해 주세요.':
     'No. In 122 made-up English texts it fully masked 504 of 524 pieces of personal data (96.2%). Customer, employee and license numbers are the easiest to miss, so check the text before you send it.',
   '답변을 나중에 되돌릴 수 있나요?': 'Can I restore an answer later?',
   '대응표가 남아 있어야 합니다. 나중에 쓰려면 대응표의 ‘내보내기’로 암호를 건 파일을 저장해 두고, 되돌릴 때 ‘가져오기’로 여세요. 암호를 잊으면 열 수 없습니다.':
@@ -335,10 +335,10 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   'Word(DOCX), 한글(HWPX), PDF, 그림, 텍스트 파일입니다. 엑셀은 CSV로, HWP는 HWPX로, DOC는 DOCX로 저장하면 가릴 수 있습니다. 문서에 넣은 그림은 가리지 못합니다.':
     'Word (DOCX), PDF, picture and text files, and HWPX files from Korea’s Hancom Office. Save an Excel file as CSV or an old DOC file as DOCX, and it can be masked too. Pictures inside a document are not masked.',
   '인터넷 없이도 되나요?': 'Does it work without the internet?',
-  '됩니다. 이 페이지는 처음 한 번 탐지 모델(14.7MB)을 받아 두고, 크롬 확장과 윈도우 프로그램에는 들어 있습니다. 그림과 PDF의 글자를 읽는 파일(약 15MB)은 처음 열 때 받습니다.':
+  '됩니다. 이 페이지는 탐지 모델(한국어 14.7MB, 영어 18MB)을 처음 필요할 때 한 번 받아 둡니다. 크롬 확장과 윈도우 프로그램에는 한국어 모델이 들어 있고, 영어 모델만 받습니다. 그림과 PDF의 글자를 읽는 파일(약 15MB)은 처음 열 때 받습니다.':
     'Yes, once the detection model for English (18 MB) has been downloaded the first time it is needed. The files that read text in pictures and PDFs (about 15 MB) are downloaded the first time you open a picture or a PDF.',
   '영어로 쓴 글도 되나요?': 'Which languages does it work with?',
-  '전화번호나 이메일처럼 모양이 정해진 값은 가립니다. 이름과 주소는 지금 한국어 글에 맞춰져 있습니다.':
+  '됩니다. 한국어와 영어가 섞인 글도 됩니다. 다른 언어에서는 이메일처럼 모양이 정해진 값은 찾아도, 이름과 주소는 놓칠 수 있습니다.':
     'English and Korean, even mixed in one text. In other languages it still finds values with a fixed format, such as email addresses, but it may miss names and addresses.',
   '윈도우가 설치를 막으면 어떻게 하나요?': 'What if Windows blocks the install?',
   '만든 사람을 증명하는 코드 서명이 없어서 윈도우나 백신이 막을 수 있습니다. 그때는 이 페이지나 크롬 확장을 쓰세요.':
@@ -350,7 +350,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '제3자 라이선스': 'Third-party licenses',
   'Rust 라이브러리 라이선스': 'Rust library licenses',
   '문제 알리기': 'Report a problem',
-  '탐지 모델': 'Detection model',
+  '탐지 모델': 'Detection models',
 
   // The installed app on a phone
   붙여넣기: 'Paste',

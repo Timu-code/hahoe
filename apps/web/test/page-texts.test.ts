@@ -109,10 +109,9 @@ describe('the chosen language', () => {
     vi.unstubAllGlobals();
     vi.resetModules();
   });
-  /** The texts as in a build with English, for a browser that asks for these languages */
+  /** The texts for a browser that asks for these languages */
   async function offered(...languages: string[]) {
     vi.resetModules();
-    vi.stubGlobal('__HAHOE_ENGLISH__', true);
     vi.stubGlobal('navigator', { languages });
     return { texts: await import('@hahoe/texts'), page: await import('@hahoe/ui/language') };
   }
@@ -130,12 +129,6 @@ describe('the chosen language', () => {
     expect([texts.LANGUAGE, texts.SHARED.cancel, page.KINDS.name('NAME'), page.PACK.label('NAME')]).toEqual(['en', 'Cancel', 'Name', 'NAME']);
     page.useLanguage('ko');
     expect([texts.LANGUAGE, texts.SHARED.cancel, page.KINDS.name('NAME'), page.PACK.label('NAME')]).toEqual(['ko', '취소', '이름', '이름']);
-  });
-
-  it('changes nothing in a build that offers Korean only', async () => {
-    const texts = await import('@hahoe/texts');
-    texts.setLanguage('en');
-    expect([texts.languageOf('en'), texts.LANGUAGE, texts.SHARED.cancel]).toEqual(['ko', 'ko', '취소']);
   });
 });
 

@@ -46,7 +46,7 @@ const run = (command) =>
   });
 const places = `-From http://127.0.0.1:${server.address().port}/releases -Dir ${quote(dir)} -Data ${quote(data)} -Menu ${quote(start)} -Keys ${quote(key)}`;
 /** As irm | iex runs it: from its text, inside the session of the user, which goes on after it */
-const setup = async (job, more = '') => {
+const setup = async (job, more = '-Language ko') => {
   const said = await run(`Set-StrictMode -Version Latest; & ([scriptblock]::Create([IO.File]::ReadAllText(${quote(menu)}))) -Do ${job} -Yes ${places} ${more}; 'the session goes on'; "left behind: $(Get-Command Uninstall -CommandType Function -ErrorAction SilentlyContinue)|$ErrorActionPreference"`);
   assert.match(said, /the session goes on\s+left behind: \|Continue/, said);
   return said;
@@ -79,7 +79,7 @@ try {
   assert.equal(await leadsTo(), realpathSync.native(join(dir, 'Hahoe.exe')));
   assert.ok(readFileSync(join(dir, 'Hahoe.exe')).equals(program));
   assert.equal(await value('Uninstall\\Hahoe', 'DisplayVersion'), '0.7.0');
-  assert.match(await value('Uninstall\\Hahoe', 'UninstallString'), /^powershell\.exe -NoProfile -Command "& \(.+\) -Do remove"$/);
+  assert.match(await value('Uninstall\\Hahoe', 'UninstallString'), /^powershell\.exe -NoProfile -Command "& \(.+\) -Do remove -Language ko"$/);
   assert.equal(await value('Run', 'Hahoe'), '', 'it never starts with Windows unasked');
 
   release = { version: '0.7.1', digest: `sha256:${'0'.repeat(64)}` };

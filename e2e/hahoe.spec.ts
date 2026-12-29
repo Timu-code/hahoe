@@ -618,7 +618,7 @@ test('turns the model off and on again, and keeps the choice on this device', as
   const model = page.getByRole('switch', { name: '이름과 주소를 탐지 모델로 찾기' });
   await model.uncheck();
   await expect(page.locator('#status')).toHaveAttribute('data-state', 'off');
-  await expect(page.locator('#options-meta')).toHaveText('23종류 가림, 탐지 모델 끔');
+  await expect(page.locator('#options-meta')).toHaveText('24종류 가림, 탐지 모델 끔');
   // The worker is stopped, so the model's memory is freed
   await expect.poll(() => page.workers().length).toBe(0);
   await page.keyboard.press('Escape');
@@ -634,7 +634,7 @@ test('turns the model off and on again, and keeps the choice on this device', as
 
   await model.check();
   await waitUntilReady(page);
-  await expect(page.locator('#options-meta')).toHaveText('23종류 가림');
+  await expect(page.locator('#options-meta')).toHaveText('24종류 가림');
   await page.keyboard.press('Escape');
   await maskSample(page);
 });
@@ -656,7 +656,7 @@ test('describes the app to install, with icons that open offline', async ({ page
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   const url = new URL(href!, page.url()).href;
   const manifest = await (await request.get(url)).json();
-  expect(manifest).toMatchObject({ name: 'Hahoe 하회', short_name: 'Hahoe', lang: 'ko', start_url: './', scope: './', display: 'standalone' });
+  expect(manifest).toMatchObject({ name: 'Hahoe 하회', short_name: 'Hahoe', lang: 'en', start_url: './', scope: './', display: 'standalone' });
   expect(manifest.share_target).toEqual({
     action: './share',
     method: 'POST',
@@ -722,9 +722,12 @@ test('the numbers on the page are those of the last evaluation', async ({ page }
   expect(kinds.reduce((sum, n) => sum + parseInt(n), 0)).toBe(left);
 });
 
-test('links the source code from the header, in a tab of its own', async ({ page }) => {
+test('links the source code from the header, in a tab of its own', async ({ page, isMobile }) => {
   await page.goto('/');
-  const link = page.locator('header').getByRole('link', { name: 'GitHub에서 소스 코드 보기' });
+  // On a phone the choice of the language takes its place, and the link stands at the end of the page
+  const link = isMobile
+    ? page.locator('.credits').getByRole('link', { name: 'GitHub', exact: true })
+    : page.locator('header').getByRole('link', { name: 'GitHub에서 소스 코드 보기' });
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', 'https://github.com/Timu-code/hahoe');
   await expect(link).toHaveAttribute('target', '_blank');
@@ -888,7 +891,7 @@ test('says what the closed options hold and goes back to the default kinds', asy
   await page.goto('/');
   const meta = page.locator('#options-meta');
   const back = page.getByRole('button', { name: '기본값으로 되돌리기' });
-  await expect(meta).toHaveText('23종류 가림');
+  await expect(meta).toHaveText('24종류 가림');
 
   await openSettings(page, '가릴 종류');
   await expect(back).toBeHidden();
@@ -896,17 +899,17 @@ test('says what the closed options hold and goes back to the default kinds', asy
   await name.uncheck();
   await turnTo(page, '찾기');
   await page.getByRole('textbox', { name: '항상 가릴 말' }).fill('새벽 프로젝트, 한빛상사');
-  await expect(meta).toHaveText('22종류와 말 2개 가림');
+  await expect(meta).toHaveText('23종류와 말 2개 가림');
   // So does the list of the parts
   const list = page.getByRole('navigation', { name: '설정' });
   await expect(list).toContainText('탐지 모델 켬, 항상 가릴 말 2개');
-  await expect(list).toContainText('22종류');
+  await expect(list).toContainText('23종류');
   await turnTo(page, '가릴 종류');
 
   await back.click();
   await expect(name).toBeChecked();
   await expect(back).toBeHidden();
-  await expect(meta).toHaveText('23종류와 말 2개 가림');
+  await expect(meta).toHaveText('24종류와 말 2개 가림');
   await expect(page.getByRole('checkbox', { name: '주민번호' })).toBeFocused();
 });
 

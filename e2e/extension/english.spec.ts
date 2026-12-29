@@ -3,10 +3,6 @@ import type { BrowserContext } from '@playwright/test';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { box, cacheEnglishModel, cacheOcrModels, drop, expect, openPanel, paste, previewText, readClipboard, received, sent, serveSites, test, toastText, typeInto } from './fixtures';
 
-// The extension in English is only in a build made for it:
-// HAHOE_ENGLISH=1 npm run build:extension && HAHOE_ENGLISH=1 npx playwright test english --project=extension
-test.skip(!process.env.HAHOE_ENGLISH, 'the default build is in Korean only');
-
 declare const chrome: {
   storage: { local: { set(items: Record<string, unknown>): Promise<void> } };
   offscreen: { closeDocument(): Promise<void> };
@@ -18,12 +14,8 @@ test.beforeEach(({ context, extensionId }) => cacheEnglishModel(context, extensi
 /** As before the first English text */
 const forgetModel = (context: BrowserContext) => context.serviceWorkers()[0]!.evaluate(() => caches.delete('hahoe-ocr-models'));
 
-/** The browser of the tests may be in either language */
-const startInKorean = (context: BrowserContext) => context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ language: 'ko' }));
-
 test('a language chosen in the settings turns the pages and the AI sites that are open', async ({ context, page, extensionId }) => {
   await serveSites(context);
-  await startInKorean(context);
   const [options, panel] = [await context.newPage(), await context.newPage()];
   await options.goto(`chrome-extension://${extensionId}/options.html`);
   await panel.goto(`chrome-extension://${extensionId}/sidepanel.html`);
@@ -46,7 +38,6 @@ test('a language chosen in the settings turns the pages and the AI sites that ar
 });
 
 test('a side panel with a text in it says in the language asked for what a change clears', async ({ context, page, extensionId }) => {
-  await startInKorean(context);
   await page.goto(`chrome-extension://${extensionId}/sidepanel.html`);
   await page.locator('textarea').first().fill('정민준 고객님');
   await page.locator('.gear').click();
@@ -60,7 +51,6 @@ test('a side panel with a text in it says in the language asked for what a chang
 
 test('reads a paste with the model of its own language, whatever the screens are in', async ({ context, page }) => {
   await serveSites(context);
-  await startInKorean(context);
   await page.goto(SITES[0]!.home);
   // The names are found by a model only
   await paste(page, '#editor', 'Hi, this is Daniel Brooks. Please call Emily Carter at 212-555-0147 about 214 Maple Street, Springfield, IL 62704.');
@@ -71,7 +61,6 @@ test('reads a paste with the model of its own language, whatever the screens are
 
 test('downloads the model with the first English text, and goes on without it when it cannot', async ({ context, page, extensionId }) => {
   await serveSites(context);
-  await startInKorean(context);
   await forgetModel(context);
   await page.goto(SITES[0]!.home);
   // The demo site hangs up in the tests (fixtures.ts), so the download fails. Every notice on the way:
@@ -102,7 +91,6 @@ test('downloads the model with the first English text, and goes on without it wh
 
 test('a typed message waits for the model when it has to be downloaded first', async ({ context, page }) => {
   await serveSites(context);
-  await startInKorean(context);
   await forgetModel(context);
   await page.goto(SITES[0]!.home);
   await context.serviceWorkers()[0]!.evaluate(() => {
@@ -119,7 +107,6 @@ test('a typed message waits for the model when it has to be downloaded first', a
 
 test('a typed message waits for the model also when that only has to be opened', async ({ context, page }) => {
   await serveSites(context);
-  await startInKorean(context);
   await page.goto(SITES[0]!.home);
   // Only the model finds the name, and this is the first English text. Without the model the message would go out at once.
   await typeInto(page, '#editor', 'Please tell Emily Carter that the parcel is late.');
@@ -129,7 +116,6 @@ test('a typed message waits for the model also when that only has to be opened',
 });
 
 test('the side panel stays ready when a new offscreen document has not opened the model for its text', async ({ context, page, extensionId }) => {
-  await startInKorean(context);
   await openPanel(page, extensionId);
   await page.locator('textarea').first().fill('Please call Emily Carter at 212-555-0147.');
   await expect(box(page, 'h-masked')).toHaveText('Please call [이름1] at [전화1].');

@@ -26,7 +26,7 @@ import {
 import type { Finds } from '@hahoe/en';
 import type { PageBox, Pages } from '@hahoe/files/pages';
 import { DEFAULT_TYPES, PARTIAL_TYPES } from '@hahoe/ko';
-import { LANGUAGE, OFFERED, PAGE, PROGRAM, SHARED } from '@hahoe/texts';
+import { LANGUAGE, PAGE, PROGRAM, SHARED } from '@hahoe/texts';
 import { createRules, inParts, languagesFor } from '@hahoe/ui/detectors';
 import { restoreAiFile, saveFile } from '@hahoe/ui/files';
 import { KINDS, PACK, translatePage } from '@hahoe/ui/language';
@@ -1038,7 +1038,7 @@ function modelSwitchOn(): boolean {
 function syncModelHint() {
   els.modelHint.textContent = els.useModel.checked
     ? desktop
-      ? PAGE.modelHintProgram + (OFFERED ? ' ' + PAGE.modelsInProgram : '')
+      ? `${PAGE.modelHintProgram} ${PAGE.modelsInProgram}`
       : SHARED.howFound
     : desktop
       ? PAGE.rulesHintProgram
@@ -1612,7 +1612,7 @@ copyCommand.addEventListener('click', async () => {
   if (!(await copy(byId('install-command').textContent!, copyCommand, PAGE.commandCopied))) sayNotCopied(byId('command-note'));
 });
 if (desktop) {
-  if (OFFERED && LANGUAGE === 'en') speakEnglish();
+  if (LANGUAGE === 'en') speakEnglish();
   setUpGuide();
   const { words, standIns } = savedOptions(enabledTypes, partialTypes);
   committed.standIns = standInsBox.checked = standIns;

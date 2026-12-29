@@ -6,7 +6,6 @@
 import { expose } from 'comlink';
 import { env } from '@huggingface/transformers';
 import { wasmThreads } from '@hahoe/ko/model';
-import { OFFERED } from '@hahoe/texts/language';
 import { createModels } from '@hahoe/ui/model-worker';
 import { downloadEnglish, SITE_FILES, siteFile } from '@hahoe/ui/site-files';
 
@@ -19,7 +18,7 @@ const api = {
     env.localModelPath = 'models/';
     env.fetch = async (input, init) => {
       const path = String(input);
-      return OFFERED && SITE_FILES.has(path) ? new Response(await siteFile(path)) : fetch(new URL(path, base), init);
+      return SITE_FILES.has(path) ? new Response(await siteFile(path)) : fetch(new URL(path, base), init);
     };
     // The files are already on disk in the extension or in its cache, so no second copy in Cache Storage
     env.useBrowserCache = false;

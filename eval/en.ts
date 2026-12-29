@@ -1,8 +1,8 @@
 /**
  * Score what finds personal data in English texts.
- *   npx tsx eval/en.ts en0                             what a build with English does: the rules and models of both languages
+ *   npx tsx eval/en.ts en0                             what Hahoe does: the rules and models of both languages
  *   HAHOE_MODEL=hahoe/en1 npx tsx eval/en.ts en0       the same with another English model, from train/export.py
- *   npx tsx eval/en.ts en0 korean                      only the Korean rules and model, as in a build without English
+ *   npx tsx eval/en.ts en0 korean                      only the Korean rules and model
  *   npx tsx eval/en.ts en0 public/bert-small-pii       the English rules and somebody else's token-classification model,
  *                                                      as it is, from eval/external/models/
  * The sets: en0, en2 and en4 to work with; en1 and en3, held out, so only their totals are printed and nothing is tuned to their

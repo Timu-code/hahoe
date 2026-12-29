@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENGLISH_PATHS } from '@hahoe/en/model-files';
 import { OCR_PATHS } from '@hahoe/files/ocr-model';
-import { DEMO_SITE, DownloadFailed, haveFiles, NEW_SITE, siteFile } from '../src/site-files';
+import { DEMO_SITE, DownloadFailed, haveFiles, modelMissing, NEW_SITE, SITE_FILES, siteFile } from '../src/site-files';
 
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
@@ -101,30 +101,20 @@ describe('the files that are downloaded', () => {
 
   it('asks for no other file', async () => {
     await expect(siteFile('models/Timu-code/hahoe-ko-pii-ner/onnx/model_quantized.onnx')).rejects.toThrow('Not a file');
-    await expect(siteFile([...ENGLISH_PATHS.keys()][0]!)).rejects.toThrow('Not a file');
     expect(fetched).toEqual([]);
   });
 
-  describe('in a build with English', () => {
-    let files: typeof import('../src/site-files');
-    beforeEach(async () => {
-      vi.stubGlobal('__HAHOE_ENGLISH__', true);
-      vi.resetModules();
-      files = await import('../src/site-files');
-    });
+  it('has the model for English among them, in a folder of its revision that transformers.js finds', () => {
+    expect([...SITE_FILES.keys()]).toEqual([...OCR_PATHS.keys(), ...ENGLISH_PATHS.keys()]);
+    // An id with a third part would be looked for without models/ before it
+    for (const p of ENGLISH_PATHS.keys()) expect(p).toMatch(/^models\/Timu-code\/hahoe-en-pii-ner-[0-9a-z]{3,7}\/(config|tokenizer|tokenizer_config|onnx\/model_quantized)\.(json|onnx)$/);
+  });
 
-    it('has the model for English among them, in a folder of its revision that transformers.js finds', () => {
-      expect([...files.SITE_FILES.keys()]).toEqual([...OCR_PATHS.keys(), ...ENGLISH_PATHS.keys()]);
-      // An id with a third part would be looked for without models/ before it
-      for (const p of ENGLISH_PATHS.keys()) expect(p).toMatch(/^models\/Timu-code\/hahoe-en-pii-ner-[0-9a-z]{3,7}\/(config|tokenizer|tokenizer_config|onnx\/model_quantized)\.(json|onnx)$/);
-    });
-
-    it('says whether the model for a text has to be downloaded first', async () => {
-      expect(await files.modelMissing(['ko'])).toBe(false);
-      expect(await files.modelMissing(['ko', 'en'])).toBe(true);
-      for (const p of ENGLISH_PATHS.keys()) store.stored.set(DEMO_SITE + p, new ArrayBuffer(1));
-      expect(await files.modelMissing(['ko', 'en'])).toBe(false);
-      expect(fetched).toEqual([]);
-    });
+  it('says whether the model for a text has to be downloaded first', async () => {
+    expect(await modelMissing(['ko'])).toBe(false);
+    expect(await modelMissing(['ko', 'en'])).toBe(true);
+    for (const p of ENGLISH_PATHS.keys()) store.stored.set(DEMO_SITE + p, new ArrayBuffer(1));
+    expect(await modelMissing(['ko', 'en'])).toBe(false);
+    expect(fetched).toEqual([]);
   });
 });

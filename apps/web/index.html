@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fcfcfe" />
-    <meta name="description" content="AI 채팅에 보내는 글과 파일의 한국어 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다." />
+    <meta name="description" content="AI 채팅에 보내는 한국어·영어 글과 파일의 개인정보를 브라우저 안에서 가리고, 답변은 조사까지 맞춰 되돌립니다." />
     <!-- Inline so the icon never costs a request: the page must work offline and send nothing it does not need -->
     <link
       rel="icon"
@@ -22,7 +22,7 @@
   <body>
     <a class="skip web-only" href="#panel-mask">본문으로 건너뛰기</a>
     <header class="top" data-tauri-drag-region="deep">
-      <p class="wordmark"><span class="bracket" aria-hidden="true">[</span>하회<span class="bracket" aria-hidden="true">]</span> <span class="latin">Hahoe</span></p>
+      <p class="wordmark"><span class="bracket" aria-hidden="true">[</span><span lang="ko">하회</span><span class="bracket" aria-hidden="true">]</span> <span class="latin">Hahoe</span></p>
       <nav class="top-links web-only" aria-label="이 페이지">
         <a href="#how">쓰는 법</a>
         <a href="#where">쓰는 곳</a>
@@ -43,7 +43,7 @@
         <a class="icon-button github web-only" href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer" aria-label="GitHub에서 소스 코드 보기" title="GitHub에서 소스 코드 보기">
           <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>
         </a>
-        <!-- Only in a build with more than one language (src/language-choice.ts) -->
+        <!-- Filled by src/language-choice.ts -->
         <span class="icon-button languages web-only" hidden>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -406,7 +406,7 @@
                     <path fill="currentColor" d="M33.6 4.6h7.4v4.8h-7.4zM45.8 5.4c1 .3 1.4.9 1.4 1.6s-.4 1.3-1.4 1.6z" />
                   </svg>
                 </div>
-                <p class="phone-top"><span><i>[</i>하회<i>]</i> Hahoe</span><span>대응표 <em>2</em></span><span>설정</span></p>
+                <p class="phone-top"><span><i>[</i><span lang="ko">하회</span><i>]</i> Hahoe</span><span>대응표 <em>2</em></span><span>설정</span></p>
                 <div class="phone-view">
                   <div class="message sent"><small>내 글</small><div class="bubble own"><span class="value">이서연</span> 님께 보낼 예약 확인 문자를 써 줘. 문의 번호는 <span class="value">010-1234-5678</span>이야.</div></div>
                   <div class="message sent"><small><span>2곳 중 2곳 가림</span> AI에 보낼 글</small><div class="bubble sent"><b>[이름1]</b> 님께 보낼 예약 확인 문자를 써 줘. 문의 번호는 <b>[전화1]</b>이야.</div></div>
@@ -501,7 +501,7 @@
           </p>
           <p>
             <strong data-app-text="처음 한&nbsp;번만 내려받습니다" data-program-text="인터넷 없이도 됩니다">처음 한&nbsp;번만 내려받습니다</strong>
-            <span data-program-text="탐지&nbsp;모델과 실행&nbsp;파일이 프로그램에 들어 있어 따로 내려받지 않습니다." data-app-text="탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 받아 이&nbsp;기기에 저장합니다. 다음부터는 인터넷 없이도 열립니다.">탐지&nbsp;모델(14.7MB)과 실행&nbsp;파일을 이&nbsp;사이트에서 받아 브라우저에 저장합니다. 다음부터는 인터넷 없이도 열립니다.</span>
+            <span data-program-text="프로그램에는 한국어 탐지&nbsp;모델과 실행&nbsp;파일이 들어 있습니다. 영어 탐지&nbsp;모델(18MB)은 처음 필요할 때 한&nbsp;번 받고, 그다음부터는 인터넷 없이도 됩니다." data-app-text="실행&nbsp;파일과 탐지&nbsp;모델을 받아 이&nbsp;기기에 저장합니다. 모델은 그 언어의 글에 처음 필요할 때 받습니다(한국어 14.7MB, 영어 18MB). 받아&nbsp;둔&nbsp;뒤에는 인터넷 없이도 됩니다.">실행&nbsp;파일과 탐지&nbsp;모델을 이&nbsp;사이트에서 받아 브라우저에 저장합니다. 모델은 그 언어의 글에 처음 필요할 때 받습니다(한국어 14.7MB, 영어 18MB). 받아&nbsp;둔&nbsp;뒤에는 인터넷 없이도 됩니다.</span>
           </p>
           <p>
             <strong>모든 개인정보를 찾는다고 보장하지 않습니다</strong>
@@ -538,7 +538,7 @@
           </details>
           <details>
             <summary>모든 개인정보를 찾아 주나요?</summary>
-            <p>아닙니다. 공개 한국어 대화에서 906곳 가운데 883곳(97.5%)을 다 가렸습니다. 영어로 쓴 이름이나 날짜만 적은 생년월일은 놓치기 쉬우니, 보내기 전에 한&nbsp;번 확인해 주세요.</p>
+            <p>아닙니다. 공개 한국어 대화에서는 906곳 가운데 883곳(97.5%), 지어낸 영어 글에서는 524곳 가운데 504곳(96.2%)을 다 가렸습니다. 한국어 글 속의 영어 이름이나 날짜만 적은 생년월일은 놓치기 쉬우니, 보내기 전에 한&nbsp;번 확인해 주세요.</p>
           </details>
           <details>
             <summary>답변을 나중에 되돌릴 수 있나요?</summary>
@@ -550,11 +550,11 @@
           </details>
           <details>
             <summary>인터넷 없이도 되나요?</summary>
-            <p>됩니다. 이 페이지는 처음 한&nbsp;번 탐지 모델(14.7MB)을 받아 두고, 크롬 확장과 윈도우 프로그램에는 들어 있습니다. 그림과 PDF의 글자를 읽는 파일(약 15MB)은 처음 열 때 받습니다.</p>
+            <p>됩니다. 이 페이지는 탐지&nbsp;모델(한국어 14.7MB, 영어 18MB)을 처음 필요할 때 한&nbsp;번 받아 둡니다. 크롬 확장과 윈도우 프로그램에는 한국어 모델이 들어 있고, 영어 모델만 받습니다. 그림과 PDF의 글자를 읽는 파일(약 15MB)은 처음 열 때 받습니다.</p>
           </details>
           <details>
             <summary>영어로 쓴 글도 되나요?</summary>
-            <p>전화번호나 이메일처럼 모양이 정해진 값은 가립니다. 이름과 주소는 지금 한국어 글에 맞춰져 있습니다.</p>
+            <p>됩니다. 한국어와 영어가 섞인 글도 됩니다. 다른 언어에서는 이메일처럼 모양이 정해진 값은 찾아도, 이름과 주소는 놓칠 수 있습니다.</p>
           </details>
           <details>
             <summary>윈도우가 설치를 막으면 어떻게 하나요?</summary>
@@ -569,7 +569,7 @@
         <a class="program-only" href="program-third-party-notices.txt" target="_blank" rel="noreferrer">Rust 라이브러리 라이선스</a>
         <a href="https://github.com/Timu-code/hahoe/issues/new/choose" target="_blank" rel="noreferrer">문제 알리기</a>
         <a href="https://github.com/Timu-code/hahoe" target="_blank" rel="noreferrer">GitHub</a>
-        <span>탐지 모델 <a href="https://huggingface.co/Timu-code/hahoe-ko-pii-ner" target="_blank" rel="noreferrer">hahoe-ko-pii-ner</a> (Apache-2.0)</span>
+        <span>탐지 모델 <a href="https://huggingface.co/Timu-code/hahoe-ko-pii-ner" target="_blank" rel="noreferrer">hahoe-ko-pii-ner</a>, <a href="https://huggingface.co/Timu-code/hahoe-en-pii-ner" target="_blank" rel="noreferrer">hahoe-en-pii-ner</a> (Apache-2.0)</span>
       </p>
     </footer>
 
@@ -739,7 +739,7 @@
 
     <!-- The Windows program only: its first start (src/guide.ts) -->
     <dialog id="guide" class="guide" tabindex="-1">
-      <p class="wordmark" aria-hidden="true"><span class="bracket">[</span>하회<span class="bracket">]</span> <span class="latin">Hahoe</span></p>
+      <p class="wordmark" aria-hidden="true"><span class="bracket">[</span><span lang="ko">하회</span><span class="bracket">]</span> <span class="latin">Hahoe</span></p>
       <div class="guide-steps" aria-live="polite">
         <section data-step="1">
           <svg class="guide-mark" viewBox="9 9 46 46" width="104" height="104" aria-hidden="true">

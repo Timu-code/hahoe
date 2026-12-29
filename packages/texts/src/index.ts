@@ -1,12 +1,11 @@
-/** What Hahoe says on screen, in the language of this build, browser and user (language.ts) */
+/** What Hahoe says on screen, in the language of the browser and the user (language.ts) */
 import * as en from './en';
 import * as ko from './ko';
-import { languageOf, OFFERED, type Language } from './language';
+import { languageOf, type Language } from './language';
 
 export let LANGUAGE: Language = languageOf(null);
 
-// OFFERED first: a build without English then leaves out its texts
-const english = OFFERED && LANGUAGE === 'en';
+const english = LANGUAGE === 'en';
 
 export let SHARED = english ? en.SHARED : ko.SHARED;
 export let PAGE = english ? en.PAGE : ko.PAGE;
@@ -16,16 +15,15 @@ export let PROGRAM = english ? en.PROGRAM : ko.PROGRAM;
 export let FILES = english ? en.FILES : ko.FILES;
 
 /** The texts of one language, whichever the screens are in */
-export const textsIn = (language: Language) => (OFFERED && language === 'en' ? en : ko);
+export const textsIn = (language: Language) => (language === 'en' ? en : ko);
 
 /**
  * Turns the texts to another language. Whoever reads one from here afterwards gets the new one, so a text is
  * read when it is shown and not kept in a constant of a module.
  */
 export function setLanguage(language: Language): void {
-  if (!OFFERED) return;
   LANGUAGE = language;
   ({ SHARED, PAGE, PANEL, SITE, PROGRAM, FILES } = textsIn(language));
 }
 
-export { languageOf, OFFERED, pickLanguage, type Language } from './language';
+export { languageOf, pickLanguage, type Language } from './language';

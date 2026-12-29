@@ -1,22 +1,18 @@
 /** What follows the language of the screens besides the texts: the names of the kinds and of placeholders, and the texts written in the HTML pages */
 import { standInsInBoth } from '@hahoe/en/stand-ins';
-import { ENGLISH_KINDS, ko, koInEnglish, KOREAN_KINDS, type KindTexts } from '@hahoe/ko';
-import { LANGUAGE, OFFERED, setLanguage, type Language } from '@hahoe/texts';
-
-/** Without the kind that is found in English texts only, for a build that does not look at those (detectors.ts) */
-const inKoreanTexts = (kinds: KindTexts): KindTexts => ({ ...kinds, groups: kinds.groups.map(([title, types]) => [title, types.filter((t) => t !== 'NATIONAL_ID')]) });
+import { ENGLISH_KINDS, ko, koInEnglish, KOREAN_KINDS } from '@hahoe/ko';
+import { LANGUAGE, setLanguage, type Language } from '@hahoe/texts';
 
 const kindsIn = (language: Language) => (language === 'en' ? ENGLISH_KINDS : KOREAN_KINDS);
 /** The kinds as the options list them */
-export let KINDS = OFFERED ? kindsIn(LANGUAGE) : inKoreanTexts(KOREAN_KINDS);
+export let KINDS = kindsIn(LANGUAGE);
 
 const packIn = (language: Language) => ({ ...(language === 'en' ? koInEnglish : ko), ...standInsInBoth });
 /** New placeholders are written in the language of the screens. Both are read back in either. */
-export let PACK = OFFERED ? packIn(LANGUAGE) : ko;
+export let PACK = packIn(LANGUAGE);
 
 /** Turns the texts, the names of the kinds and new placeholders to another language */
 export function useLanguage(language: Language): void {
-  if (!OFFERED) return;
   setLanguage(language);
   KINDS = kindsIn(language);
   PACK = packIn(language);
@@ -31,7 +27,7 @@ export const keyOfText = (text: string) => text.replace(/\s+/g, ' ').trim();
  * Korean. Called before anything else reads or changes the page.
  */
 export function translatePage(texts: Readonly<Record<string, string>>): void {
-  if (!OFFERED || LANGUAGE !== 'en') return;
+  if (LANGUAGE !== 'en') return;
   document.documentElement.lang = 'en';
   const nodes = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
   for (let node = nodes.nextNode() as Text | null; node; node = nodes.nextNode() as Text | null) {

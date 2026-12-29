@@ -624,8 +624,7 @@ test.describe('the first start', () => {
 
   test('keeps the look chosen in it, and can be left at once', async ({ context }) => {
     const page = await first(context);
-    // Only a build with more than one language asks for one
-    await expect(page.locator('#guide-choices select')).toHaveCount(process.env.HAHOE_ENGLISH ? 2 : 1);
+    await expect(page.locator('#guide-choices select')).toHaveCount(2);
     await page.selectOption('#guide-look', 'dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.click('#guide-skip');
