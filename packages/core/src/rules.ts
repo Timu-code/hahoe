@@ -20,6 +20,8 @@ export interface RuleSpec {
    * before it, or a word from `after` after it (생년월일 1990. 1. 1. / 1990. 1. 1.생).
    */
   context?: { before?: string[]; after?: string[]; window: number };
+  /** Gives way to every other find, for a kind that is off by default (Span.aside) */
+  aside?: boolean;
   /** Description for people reading the rules */
   note?: string;
 }
@@ -69,7 +71,7 @@ export function createRuleDetector(
             if (spec.invalidScore === undefined) continue;
             score = spec.invalidScore;
           }
-          out.push({ start, end: start + value.length, type: spec.type, source: 'rule', score });
+          out.push({ start, end: start + value.length, type: spec.type, source: 'rule', score, ...(spec.aside && { aside: true }) });
         }
       }
       return out;
@@ -82,11 +84,21 @@ export interface DictionaryEntry {
   type?: string;
 }
 
+/**
+ * How a word may stand in a text: Hangul from a Mac may be broken into its letters while the text is not, and
+ * a file name is read with spaces for its underscores (nameText in @hahoe/files)
+ */
+function formsOf(word: string): string[] {
+  const whole = word.normalize('NFC');
+  return [...new Set([word, whole, whole.length > 4 ? whole.replace(/(?<=[^\s_])_(?=[^\s_])/g, ' ') : whole])];
+}
+
 /** Find every occurrence of the words the user registered. */
 export function createDictionaryDetector(entries: readonly DictionaryEntry[], defaultType = 'CUSTOM'): Detector {
   const words = entries
     .map((e) => ({ text: e.text.trim(), type: e.type ?? defaultType }))
-    .filter((e) => e.text.length > 0);
+    .filter((e) => e.text.length > 0)
+    .flatMap((e) => formsOf(e.text).map((text) => ({ ...e, text })));
   return {
     name: 'dictionary',
     source: 'user',

@@ -215,6 +215,14 @@ describe('leftBehind', () => {
     expect(left('[이름1] 님', '홍길동 님', '홍길동')).toBe(false);
   });
 
+  it('does not take what was put in for a value for one', () => {
+    const text = 'Please send 1 kg to test@example.org';
+    const spans = [at(text, '1', 'QUANTITY', 'model'), at(text, 'test@example.org', 'EMAIL', 'rule')];
+    const masked = 'Please send [QUANTITY1] kg to mail1@example.com';
+    expect(leftBehind(masked, text, spans, ['[QUANTITY1]', 'mail1@example.com'])).toBe(false);
+    expect(leftBehind(`${masked} 1`, text, spans, ['[QUANTITY1]', 'mail1@example.com'])).toBe(true);
+  });
+
   it('does not hold up a long text with thousands of values', () => {
     const values = Array.from({ length: 4000 }, (_, i) => `${i % 2 ? '' : 'a'}${i + 10_000}`);
     const text = values.join(' ');
