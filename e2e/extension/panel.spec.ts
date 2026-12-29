@@ -361,12 +361,12 @@ test('goes on counting after the browser restarts, so an old answer never gets t
   expect(disk.numbers).toEqual({ PHONE: 2 });
   expect(JSON.stringify(disk)).not.toContain('9876');
 
-  // Starting over is a new count
+  // Starting over clears the values, and the count goes on
   await openMapping(page);
   await page.getByRole('button', { name: '새로 시작' }).click();
   await page.getByRole('alert').getByRole('button', { name: '지우기' }).click();
   await expect(box(page, 'h-source')).toHaveValue('');
-  await maskAs('연락처는 010-5555-1234입니다.', '[전화1]');
+  await maskAs('연락처는 010-5555-1234입니다.', '[전화3]');
 });
 
 test('swaps the conversation for the settings behind the gear button and gives focus back', async ({ page, extensionId }) => {
@@ -653,9 +653,9 @@ test('saves the mapping to a file locked with a password, and takes it back afte
   await expect(box(page, 'h-restored')).toHaveText('010-1234-5678로 연락하세요');
 
   // Where [전화1] holds another number now, it asks before it clears what is here
-  await openMapping(page);
-  await page.getByRole('button', { name: '새로 시작' }).click();
-  await page.getByRole('alert').getByRole('button', { name: '지우기' }).click();
+  // As in another browser, which has neither the values nor the count
+  await page.evaluate(() => Promise.all([chrome.storage.session.clear(), chrome.storage.local.clear()]));
+  await openPanel(page, extensionId);
   await box(page, 'h-source').fill('번호 010-9999-8888');
   await expect(box(page, 'h-masked')).toHaveText(/\[전화1\]/);
   await page.getByRole('button', { name: '복사', exact: true }).first().click();

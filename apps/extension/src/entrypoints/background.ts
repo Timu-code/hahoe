@@ -198,7 +198,8 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
     case 'commit':
       return { masked: (await commit(req.text, req.spans)).masked };
     case 'reset':
-      await serial(() => store.setMapping(new MaskSession(PACK)));
+      // The count goes on, so an answer from before never gets the value of someone else
+      await serial(async () => store.setMapping(new MaskSession(PACK, (await store.getMapping()).numbers)));
       return {};
     case 'adopt':
       return serial(async () => {

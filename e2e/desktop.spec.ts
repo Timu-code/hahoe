@@ -494,11 +494,11 @@ test('goes on counting after a restart, so an old answer never gets the value of
   expect((await press(page, 'mask', '최민호 대리'))[0]).toEqual(['paste', { id: 7, text: '[이름2] 대리' }]);
   // Only numbers are kept
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('최민호');
-  // Starting over is a new count
+  // Starting over clears the values, and the count goes on
   await page.click('#tab-manual');
   await page.click('#reset');
   await page.click('#reset-yes');
-  expect((await press(page, 'mask', '김지훈 부장'))[0]).toEqual(['paste', { id: 7, text: '[이름1] 부장' }]);
+  expect((await press(page, 'mask', '김지훈 부장'))[0]).toEqual(['paste', { id: 7, text: '[이름3] 부장' }]);
 });
 
 test('text copied by hand also stays out of the clipboard history', async ({ page }) => {

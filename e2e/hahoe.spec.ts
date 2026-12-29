@@ -1111,10 +1111,11 @@ test('saves the opened file masked, and puts its placeholders in the mapping', a
 test('puts the placeholders of a saved file in the mapping, whatever was changed during the save', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');
-  const open = async () => {
+  /** The count goes on after starting over */
+  const open = async (first: number) => {
     const docx = makeDocx(wordParagraph('대표 02-345-6789, 담당 010-1234-5678'));
     await page.locator('#file-input').setInputFiles({ name: '연락처.docx', mimeType: 'application/octet-stream', buffer: Buffer.from(docx) });
-    await expect(page.locator('#preview')).toHaveText('대표 [전화1], 담당 [전화2]');
+    await expect(page.locator('#preview')).toHaveText(`대표 [전화${first}], 담당 [전화${first + 1}]`);
   };
   const phones = page.locator('#types').getByLabel('전화', { exact: true });
   /** Saves, and clicks this before the file is ready */
@@ -1125,7 +1126,7 @@ test('puts the placeholders of a saved file in the mapping, whatever was changed
     });
 
   // The placeholders stay the same without this kind, so the file is saved and an answer about it can be restored
-  await open();
+  await open(1);
   const download = page.waitForEvent('download');
   await saveThen(phones);
   await download;
@@ -1137,19 +1138,19 @@ test('puts the placeholders of a saved file in the mapping, whatever was changed
   await page.click('#reset');
   await page.click('#reset-yes');
   await phones.evaluate((el: HTMLElement) => el.click());
-  await open();
+  await open(3);
   await saveThen(page.locator('#preview mark').first());
   await expect(page.locator('#file-note')).toHaveText(/앞 파일은 저장하지 않았습니다/);
-  await expect(page.locator('#preview')).toHaveText('대표 02-345-6789, 담당 [전화1]');
+  await expect(page.locator('#preview')).toHaveText('대표 02-345-6789, 담당 [전화3]');
 
   // Made-up values switched on: the placeholders in the file still stand for the same numbers
   await page.click('#reset');
-  await open();
+  await open(3);
   const another = page.waitForEvent('download');
   await saveThen(page.locator('#stand-ins'));
   await another;
-  await expect(page.locator('#preview')).not.toContainText('[전화1]');
-  await restoreText(page, '[전화2]로 연락하세요');
+  await expect(page.locator('#preview')).not.toContainText('[전화3]');
+  await restoreText(page, '[전화4]로 연락하세요');
   await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하세요');
 });
 
@@ -1252,9 +1253,9 @@ async function showSteps(page: Page, tab: 'mask' | 'restore') {
   if (await onAppScreen(page)) await page.click(`#tab-${tab}`);
 }
 
-async function maskAndCopyPhone(page: Page) {
+async function maskAndCopyPhone(page: Page, number = 1) {
   await maskText(page, '연락처는 010-1234-5678입니다.');
-  await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
+  await expect(page.locator('#preview')).toHaveText(`연락처는 [전화${number}]입니다.`);
   await page.click('#copy-masked');
   await expect(page.locator('#shelf')).toContainText('010-1234-5678');
 }
@@ -1289,14 +1290,14 @@ test('keeps the mapping when the installed app opens again, only once asked to',
   await restoreText(page, '[전화1]에 연락하세요.');
   await expect(page.locator('#restored')).toHaveText('010-1234-5678에 연락하세요.');
 
-  // Starting over and turning it off both remove what was kept
+  // Starting over and turning it off both remove the values that were kept
   await openMapping(page);
   await page.click('#reset');
   await page.click('#reset-yes');
-  expect(await keptMapping(page)).toBeNull();
+  expect(JSON.parse((await keptMapping(page))!)).toMatchObject({ entries: [], numbers: { PHONE: 1 } });
   await closeMapping(page);
   await showSteps(page, 'mask');
-  await maskAndCopyPhone(page);
+  await maskAndCopyPhone(page, 2);
   expect(await keptMapping(page)).toContain('010-1234-5678');
   await openMapping(page);
   await keep.uncheck();
@@ -1795,8 +1796,7 @@ test('saves the mapping to a file locked with a password, and takes it back afte
   await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하고 minjun.kim@example.com으로 보내 주세요');
 
   // Where [전화1] is another number now, it asks before it clears what is here
-  await page.click('#reset');
-  await page.click('#reset-yes');
+  await page.reload();
   await maskText(page, '번호 010-9999-8888');
   await page.click('#copy-masked');
   await page.locator('#import-mapping-file').setInputFiles(path);
