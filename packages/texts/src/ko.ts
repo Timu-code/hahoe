@@ -114,13 +114,13 @@ interface DrawnTalk {
 export const PAGE = {
   languageLater: '이 페이지를 다음에 열 때 바뀝니다. 지금 바꾸면 적은 글이 지워지고, 저장하지 않은 대응표도 사라집니다.',
   languageNotKept: '브라우저가 저장을 막아 언어를 바꾸지 못했습니다.',
-  example: `아래 회의 메모를 할 일 목록으로 정리해 줘.
-김철수가 금요일까지 견적서를 보내기로 함. 거래처 연락처는 010-1234-5678.
-계약금은 국민은행 123456-78-901234로 받고, 입금 확인은 이서연이 맡음.`,
-  /** The values in it that the answer below needs: who sends, the account, who checks it */
-  exampleValues: ['김철수', '123456-78-901234', '이서연'],
-  exampleAnswer: (sender: string, account: string, checker: string) =>
-    `할 일을 정리했습니다.\n1. ${sender}이 금요일까지 거래처에 견적서를 보냅니다.\n2. ${checker}가 ${account} 계좌에 계약금이 들어왔는지 확인합니다.`,
+  example: `아래 고객 문의에 보낼 답장을 써 줘.
+안녕하세요, 지난주에 환불을 신청한 김철수입니다. 환불은 국민은행 123456-78-901234 계좌로 부탁드려요.
+연락은 010-1234-5678로 주세요.`,
+  /** The values in it, which the answer below needs: the name, where the refund goes, the phone number */
+  exampleValues: ['김철수', '123456-78-901234', '010-1234-5678'],
+  exampleAnswer: (customer: string, paidTo: string, phone: string) =>
+    `${customer} 고객님, 안녕하세요.\n말씀하신 국민은행 ${paidTo} 계좌로 환불해 드리겠습니다.\n처리가 끝나면 ${phone}로 알려 드리겠습니다.`,
   /** The conversations that are only drawn (places.ts): the text, all that is personal in it, and an answer with the placeholders of those in their order */
   onChrome: {
     text: `최유나 지원자에게 보낼 면접 안내 메일을 써 줘.
@@ -138,9 +138,9 @@ export const PAGE = {
     answer: ([customer, visitor, address, phone]) =>
       `${customer} 님, 안녕하세요.\n내일 오후 2시에 ${visitor} 기사가 ${address}로 방문합니다.\n도착하기 전에 ${phone}로 전화드리겠습니다.`,
   } as DrawnTalk,
-  /** Names to put back into one answer: the particles after them change */
+  /** Names to put back into one answer, here about a contest: the particle after them changes */
   names: ['김철수', '이서연', '정민준', '최유나'],
-  namesAnswer: '발표는 [이름1]이 맡고, 자료는 [이름1]과 디자인팀이 함께 만듭니다.',
+  namesAnswer: '심사위원 전원의 추천으로 [이름1]이 대상을 받았습니다.',
   thisPc: '이\u00a0PC',
   thisDevice: '이\u00a0기기',
 
@@ -232,11 +232,12 @@ export const PAGE = {
 /** The side panel and the options page of the extension */
 export const PANEL = {
   languageLater: '사이드\u00a0패널을 다음에 열 때 바뀝니다. 지금 바꾸면 패널에 적은 글이\u00a0지워집니다.',
-  example: `안녕하세요, 고객지원팀 이서연입니다.
-홍길동 고객님(010-1234-5678, gildong.hong@example.com)께서 3월 12일에 주문한 상품의 환불을 요청하셨습니다.
+  example: `안녕하세요, 고객지원팀 이서연입니다. 아래 고객 메일에 보낼 답장 초안을 써 주세요.
+
+홍길동입니다. 3월 12일에 주문한 상품을 환불받고 싶습니다.
 환불 계좌: 국민은행 123456-78-901234 (예금주: 홍길동)
-배송지: 서울특별시 마포구 독막로 999 3층
-홍길동 고객님께 보낼 안내 메일 초안을 써 주세요.`,
+반품 수거 주소: 서울특별시 마포구 독막로 999 3층
+연락처: 010-1234-5678, gildong.hong@example.com`,
 
   // The steps
   source: '원문',
@@ -451,7 +452,7 @@ export const PROGRAM = {
   languageLater: 'Hahoe를 끝내고 다시 켜면 바뀝니다.',
   /** Made up, for a first try */
   practice:
-    '김하늘 고객님(010-1234-5678)께 보낼 배송 지연 안내 메일을 써 줘. 배송지는 서울시 마포구 월드컵로 12, 이메일은 haneul.kim@example.com이야.',
+    '아래 문의에 보낼 답장을 써 줘.\n안녕하세요, 김하늘입니다. 이사를 해서 배송지를 바꾸고 싶어요. 새 주소는 서울시 마포구 월드컵로 12입니다. 바뀌면 010-1234-5678이나 haneul.kim@example.com으로 알려 주세요.',
   kind: (kind: string, n: number) => `${kind} ${n}`,
   partly: '일부만 가림',
   nothingToSave: '가린 글을 붙여넣거나 복사하면 내보낼 수 있습니다',

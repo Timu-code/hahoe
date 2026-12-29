@@ -491,7 +491,7 @@ test('hands out a made-up text for a first try', async ({ page }) => {
   await page.getByRole('button', { name: '연습용 글 복사' }).click();
   await expect(page.locator('#practice-note')).toContainText('Ctrl + Alt + V');
   const text = (await calls(page)).at(-1)![1]!.text!;
-  expect((await press(page, 'mask', text))[0]![1]!.text).toMatch(/^\[이름1\] 고객님\(\[전화1\]\).*\[주소1\].*\[이메일1\]/);
+  expect((await press(page, 'mask', text))[0]![1]!.text).toMatch(/안녕하세요, \[이름1\]입니다\..*\[주소1\]입니다\..*\[전화1\]이나 \[이메일1\]으로/s);
 });
 
 test('goes on counting after a restart, so an old answer never gets the value of someone else', async ({ page }) => {

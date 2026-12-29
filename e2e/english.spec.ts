@@ -146,14 +146,14 @@ test.describe('with the models', () => {
     test('masks its example with the model for English alone, and puts the answer back', async ({ page, request }) => {
       await page.goto('/');
       await speaks(page, 'en');
-      const masked = /customer \[NAME1\] \(\[PHONE1\]\)\.\s.* check to \[ADDRESS1\]\.\s.* as \[NAME2\] from/;
+      const masked = /this is \[NAME1\]\. .* check to \[ADDRESS1\]\.\s.* number is \[PHONE1\]\./;
       await expect(page.locator('#preview')).toHaveText(masked);
       await isReady(page);
       await expect(page.locator('#preview')).toHaveText(masked);
       expect(await downloaded(request)).toEqual({ ko: 0, en: 1 });
 
       await expect(page.locator('#restored')).toContainText('Dear Emily Carter,');
-      await expect(page.locator('#restored')).toContainText('to 214 Maple Street, Springfield, IL 62704 yesterday');
+      await expect(page.locator('#restored')).toContainText('check to 214 Maple Street, Springfield, IL 62704.');
 
       // A Korean text brings its model
       await maskText(page, '정민준 고객님께 010-9999-8888로 연락해 줘.');
@@ -182,8 +182,8 @@ test.describe('with the models', () => {
       await openSettings(page, 'How values are replaced');
       await page.getByRole('switch', { name: 'Made-up values' }).check();
       await page.keyboard.press('Escape');
-      await expect(page.locator('#preview')).toHaveText(/customer [A-Z][a-z]+ [A-Z][a-z]+ \(\d{3}-555-01\d\d\)\.\s.*\sSign it as [A-Z][a-z]+ [A-Z][a-z]+ from/);
-      const [, first, last] = /customer (\w+) (\w+)/.exec(await page.locator('#preview').innerText())!;
+      await expect(page.locator('#preview')).toHaveText(/this is [A-Z][a-z]+ [A-Z][a-z]+\. .*\sMy phone number is \d{3}-555-01\d\d\./);
+      const [, first, last] = /this is (\w+) (\w+)/.exec(await page.locator('#preview').innerText())!;
       expect([first, last]).not.toContain('Emily');
       await page.click('#copy-masked');
       await page.fill('#answer', `Dear Ms. ${last},\nHi ${first}! ${last}, ${first}`);

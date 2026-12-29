@@ -51,12 +51,12 @@ test('plays the example on the first visit only, masked as the model masks it', 
   const context = await browser.newContext({ baseURL });
   const page = await context.newPage();
   await page.goto('/');
-  const masked = '아래 회의 메모를 할 일 목록으로 정리해 줘. [이름1]가 금요일까지 견적서를 보내기로 함. 거래처 연락처는 [전화1]. 계약금은 국민은행 [계좌번호1]로 받고, 입금 확인은 [이름2]이 맡음.';
+  const masked = '아래 고객 문의에 보낼 답장을 써 줘. 안녕하세요, 지난주에 환불을 신청한 [이름1]입니다. 환불은 국민은행 [계좌번호1] 계좌로 부탁드려요. 연락은 [전화1]로 주세요.';
   await expect(page.locator('#preview')).toHaveText(masked);
-  await expect(page.locator('#shelf li')).toHaveCount(4);
+  await expect(page.locator('#shelf li')).toHaveCount(3);
 
-  // An answer to it comes in by itself, restored with fitting particles
-  await expect(page.locator('#restored')).toContainText('김철수가 금요일까지 거래처에 견적서를 보냅니다. 2. 이서연이 123456-78-901234 계좌에');
+  // An answer to it comes in by itself, restored
+  await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요. 말씀하신 국민은행 123456-78-901234 계좌로 환불해 드리겠습니다.');
   await expect(page.locator('#restored-count')).toHaveText('3곳을 되돌렸습니다');
 
   await page.reload();
@@ -66,7 +66,7 @@ test('plays the example on the first visit only, masked as the model masks it', 
   await waitUntilReady(page);
   await page.click('#example');
   await expect(page.locator('#preview')).toHaveText(masked);
-  await expect(page.locator('#restored')).toContainText('이서연이 123456');
+  await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
   // The example is only there to look at: a text of one's own starts from an empty box, and its answer goes too
   await page.click('#clear-source');
   for (const box of ['#source', '#answer']) await expect(page.locator(box)).toHaveValue('');
@@ -1170,12 +1170,12 @@ test.describe('on a phone', () => {
     expect(await fits()).toBe(true);
 
     await page.tap('#example');
-    await expect(page.locator('#preview')).toContainText('[이름2]');
+    await expect(page.locator('#preview')).toContainText('[이름1]');
     await page.tap('#copy-masked');
-    await expect(page.locator('#shelf')).toContainText('이서연');
+    await expect(page.locator('#shelf')).toContainText('김철수');
     await page.tap('#answer');
-    await page.keyboard.insertText('[이름2]님께 연락했습니다.');
-    await expect(page.locator('#restored')).toHaveText('이서연님께 연락했습니다.');
+    await page.keyboard.insertText('[이름1]님께 연락했습니다.');
+    await expect(page.locator('#restored')).toHaveText('김철수님께 연락했습니다.');
     expect(await fits()).toBe(true);
 
     await page.goto('privacy.html');

@@ -136,9 +136,9 @@ const here = desktop ? PAGE.thisPc : app ? PAGE.thisDevice : SHARED.thisBrowser;
 const again = desktop ? PAGE.restartToLoad : PAGE.refreshToLoad;
 
 const EXAMPLE = PAGE.example;
-/** The names in it. A first visitor sees the example before the model has arrived, masked as the model masks it. */
+/** The name in it. A first visitor sees the example before the model has arrived, masked as the model masks it. */
 const exampleNames: Detector = {
-  ...createDictionaryDetector([PAGE.exampleValues[0]!, PAGE.exampleValues[2]!].map((text) => ({ text, type: 'NAME' }))),
+  ...createDictionaryDetector([{ text: PAGE.exampleValues[0]!, type: 'NAME' }]),
   name: 'example',
 };
 
@@ -777,8 +777,8 @@ function exampleAnswer(): string | null {
   if (scanned !== EXAMPLE) return null;
   const tags = PAGE.exampleValues.map((v) => pending.entries.find((e) => e.original === v && [...masks.values()].some((m) => m.tag === e.tag))?.tag);
   if (tags.some((t) => !t)) return null;
-  const [customer, paidTo, sender] = tags;
-  return PAGE.exampleAnswer(customer!, paidTo!, sender!);
+  const [customer, paidTo, phone] = tags;
+  return PAGE.exampleAnswer(customer!, paidTo!, phone!);
 }
 
 /** Puts another mapping in the place of the fixed one, and keeps what outlasts the page */

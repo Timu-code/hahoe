@@ -104,12 +104,12 @@ export const SHARED: typeof ko.SHARED = {
 export const PAGE: typeof ko.PAGE = {
   languageLater: 'This changes the next time you open the page. If you change it now, the text you typed and any unsaved mapping are cleared.',
   languageNotKept: 'The language could not be changed, because the browser blocks saving.',
-  example: `Write a refund email to our customer Emily Carter (212-555-0147).
-Yesterday we mailed the refund check to 214 Maple Street, Springfield, IL 62704.
-Sign it as John Smith from customer support.`,
-  exampleValues: ['Emily Carter', '214 Maple Street, Springfield, IL 62704', 'John Smith'],
-  exampleAnswer: (customer, address, sender) =>
-    `Dear ${customer},\nWe mailed your refund check to ${address} yesterday. Please allow a few days for it to arrive.\nBest regards,\n${sender}, customer support`,
+  example: `Reply to this customer message.
+Hi, this is Emily Carter. I returned my order last week. Please mail the refund check to 214 Maple Street, Springfield, IL 62704.
+My phone number is 212-555-0147.`,
+  exampleValues: ['Emily Carter', '214 Maple Street, Springfield, IL 62704', '212-555-0147'],
+  exampleAnswer: (customer, paidTo, phone) =>
+    `Dear ${customer},\nThank you for your message. We will mail your refund check to ${paidTo}.\nIf we have any questions, we will call you at ${phone}.`,
   onChrome: {
     text: `Write an email that invites Maria Garcia to a job interview.
 It is on March 12 at 2 p.m., and the address to write to is maria@example.com.
@@ -431,7 +431,7 @@ export const SITE: typeof ko.SITE = {
 export const PROGRAM: typeof ko.PROGRAM = {
   startsAlong: (on) => (on ? 'Starts with Windows' : 'Does not start with Windows'),
   languageLater: 'This changes once you quit Hahoe and start it again.',
-  practice: 'Write a delivery delay notice to our customer Emily Carter (212-555-0147). The delivery goes to 214 Maple Street, Springfield, IL 62704, and the customer’s email address is emily.carter@example.com.',
+  practice: 'Reply to this message.\nHi, this is Emily Carter. I moved, so please send my order to 214 Maple Street, Springfield, IL 62704. You can reach me at 212-555-0147 or emily.carter@example.com.',
   kind: (kind, n) => `${kind} × ${n}`,
   partly: 'Masked in part',
   nothingToSave: 'Paste or copy masked text first, then you can export',
