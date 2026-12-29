@@ -146,7 +146,7 @@ test.describe('with the models', () => {
     test('masks its example with the model for English alone, and puts the answer back', async ({ page, request }) => {
       await page.goto('/');
       await speaks(page, 'en');
-      const masked = /this is \[NAME1\]\. .* check to \[ADDRESS1\]\.\s.* number is \[PHONE1\]\./;
+      const masked = /this is \[NAME1\]\. .* check to \[ADDRESS1\]\.\s.* call me at \[PHONE1\]\./;
       await expect(page.locator('#preview')).toHaveText(masked);
       await isReady(page);
       await expect(page.locator('#preview')).toHaveText(masked);
@@ -182,7 +182,7 @@ test.describe('with the models', () => {
       await openSettings(page, 'How values are replaced');
       await page.getByRole('switch', { name: 'Made-up values' }).check();
       await page.keyboard.press('Escape');
-      await expect(page.locator('#preview')).toHaveText(/this is [A-Z][a-z]+ [A-Z][a-z]+\. .*\sMy phone number is \d{3}-555-01\d\d\./);
+      await expect(page.locator('#preview')).toHaveText(/this is [A-Z][a-z]+ [A-Z][a-z]+\. .*\sYou can call me at \d{3}-555-01\d\d\./);
       const [, first, last] = /this is (\w+) (\w+)/.exec(await page.locator('#preview').innerText())!;
       expect([first, last]).not.toContain('Emily');
       await page.click('#copy-masked');

@@ -22,7 +22,7 @@ export const WELCOME_IN_ENGLISH: Readonly<Record<string, string>> = {
   '새로고침하기 전에는 그 탭에서 붙여넣기와 파일 올리기를 막습니다.': 'Until you do, pasting and uploading files are blocked in those tabs.',
   '평소처럼 붙여넣거나 파일을 올리세요.': 'Paste text or upload files as usual.',
   '개인정보가 자리표시자로 바뀌어 들어가고, 직접 친 글은 보내기 전에 확인합니다.':
-    'Personal data is replaced with placeholders, and text you type yourself is checked before it is sent.',
+    'Personal data is replaced with placeholders, and text you type into the chat is checked before it is sent.',
   '모든 개인정보를 찾는다고 보장하지는 않으니, 보내기 전에 가린 글과 그림을 확인해 주세요.': 'There is no guarantee that all personal data is found, so check the masked text and pictures before you send them.',
   '답변을 복사하면 원래 값으로 돌아옵니다.': 'Copy an answer to get the original values back.',
   '자리표시자에 마우스를 올리면 원래 값이 보입니다.': 'Hover over a placeholder to see its original value.',
@@ -41,7 +41,7 @@ export const WELCOME_IN_ENGLISH: Readonly<Record<string, string>> = {
     'It is the table that links placeholders to original values. It is gone when you close the browser or the extension is updated, so restore your answers before that.',
   '항상 가릴 말은 원할 때만 저장합니다': 'Words to always mask are saved only if you want',
   '사이드 패널에서 "항상 가릴 말을 이 기기에 저장"을 켰을 때만 이 기기의 디스크에 둡니다(암호화하지 않음).':
-    'They are kept on this device’s disk only when you turn on "Save the words to always mask on this device" in the side panel (not encrypted).',
+    'The words are kept on this device’s disk only when you turn on "Save the words to always mask on this device" in the side panel (not encrypted).',
   '읽지 못하는 파일은 그대로 올라갑니다': 'Files it cannot read are uploaded as they are',
   'DOCX, HWPX, PDF, 그림, 텍스트 파일은 가린 사본으로 바꿔 올리지만, HWP나 GIF 같은 다른 파일은 가리지 않습니다.':
     'DOCX, PDF, picture, text and HWPX (Korea’s Hancom Office) files are swapped for a masked copy, but other files, such as GIF or the older HWP, are not masked.',

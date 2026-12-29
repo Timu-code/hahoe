@@ -719,7 +719,7 @@ const keepTip = () =>
   installed() && !keepOn() ? ' ' + PAGE.keepTip : '';
 
 function restoredParts(r: Restoration): Node[] {
-  const value = Object.assign(document.createElement('span'), { className: 'value', textContent: r.value });
+  const value = Object.assign(document.createElement('span'), { className: r.value.length > 24 ? 'value long' : 'value', textContent: r.value });
   value.dataset.twin = r.value;
   const particle = r.text.slice(r.value.length);
   return particle ? [value, Object.assign(document.createElement('u'), { textContent: particle })] : [value];

@@ -562,6 +562,11 @@ button.danger:hover:enabled {
   margin-right: auto;
 }
 
+.tool-bar .ghost {
+  flex: none;
+  white-space: nowrap;
+}
+
 .tool-bar .ghost,
 .message-head .ghost,
 .mapping-file .ghost,
@@ -572,6 +577,23 @@ button.danger:hover:enabled {
   color: var(--muted);
   font-size: 14px;
   font-weight: 550;
+}
+
+@media (max-width: 560px) {
+  .tool-bar {
+    gap: 2px;
+    padding: 0 8px 0 16px;
+  }
+
+  .tool-bar .ghost {
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  .tool-bar :is(.ghost, .status) {
+    font-size: 13px;
+  }
 }
 
 .panel {
@@ -1179,6 +1201,12 @@ mark,
   font-weight: 680;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
+}
+
+/* As a box of its own, an address as wide as the bubble leaves its full stop alone on the next line */
+#restored .value.long {
+  display: inline;
+  box-decoration-break: clone;
 }
 
 mark {
