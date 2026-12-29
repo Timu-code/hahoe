@@ -8,11 +8,9 @@ import { createDictionaryDetector, detectAll, type Detector } from '@hahoe/core'
 import type { Finds } from '@hahoe/en';
 import { createRules, languagesFor } from '@hahoe/ui/detectors';
 import { setUpModels, type LoadOptions } from '@hahoe/ui/models';
-import { OFFSCREEN_IDLE, serve, type ModelStatus, type OffscreenMessage, type Requests } from '../../lib/messages';
+import { MODEL_WAIT_MS, OFFSCREEN_IDLE, serve, type ModelStatus, type OffscreenMessage, type Requests } from '../../lib/messages';
 import { startModels } from '../../lib/model-client';
 
-/** How long a paste waits for a model before it is masked with what is there */
-const MODEL_WAIT_MS = 30_000;
 /**
  * The model for English is downloaded at first, which may take longer than that, or fail for the time without a
  * connection. So no text waits for it past that long after it began to load, and one that comes later tries again.
@@ -40,17 +38,17 @@ const models = setUpModels(startModels, () => {
 // The background script opens this document with ?model=off when the user turned the models off
 models.turn(new URLSearchParams(location.search).get('model') !== 'off');
 const load = (languages: readonly Finds[]) => models.load(languages, languages.includes('en') ? DOWNLOADED : {});
-const inTime = (loaded: Promise<void>) => Promise.race([loaded, new Promise<void>((r) => setTimeout(r, MODEL_WAIT_MS))]);
+const inTime = (loaded: Promise<void>, wait: number) => Promise.race([loaded, new Promise<void>((r) => setTimeout(r, wait))]);
 
 const dictionary = (words: string): Detector => createDictionaryDetector(words.split(/[,，\n]/).map((text) => ({ text })));
 
 async function detect(req: Extract<OffscreenMessage, { type: 'detect' }>): Promise<Requests['detect']['res']> {
   const needed = languagesFor(req.text, req.screens);
   const loaded = load(needed);
-  if (req.waitForModel) {
-    await inTime(loaded);
+  if (req.wait) {
+    await inTime(loaded, req.wait);
     // The model that ships with the extension finds some of the names in English too
-    if (needed.includes('en') && models.state(needed) !== 'ready') await inTime(load(['ko']));
+    if (needed.includes('en') && models.state(needed) !== 'ready') await inTime(load(['ko']), req.wait);
   }
   const base = [dictionary(req.dictionary), rules];
   const { running: ner, states } = models;

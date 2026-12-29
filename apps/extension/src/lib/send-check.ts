@@ -68,14 +68,17 @@ const textIn = (box: HTMLElement) =>
 
 /**
  * Without the model a clean answer may still miss names and addresses, so it is checked again at sending,
- * and the user is told. Not if they turned the model off themselves.
+ * and the user is asked first. Not if they turned the model off themselves.
  */
 const settled = (model: ModelState) => model === 'ready' || model === 'off';
+
+/** Nothing was found, but only the rules have looked */
+class NamesNotChecked extends Error {}
 
 /** A check or masking with no answer by then counts as failed. One thread takes about 0.5 ms a character, so 2 ms leaves room. */
 const limit = (text: string, start: number) => start + text.length * 2;
 const CHECK_START = 10_000;
-/** Masking also waits for the model to load */
+/** Masking also waits for the model to load, and so does the check of a message being sent */
 const MASK_START = 30_000;
 
 /** The answer, or an error when it does not come in time. One that comes later is not used. */
@@ -238,13 +241,15 @@ export function checkSends(options: SendCheckOptions): void {
     const movedOn: MovedOn = (now = text) => !box.isConnected || textIn(box) !== now || (entered !== from && entered !== box);
     try {
       for (let found = known; ; found = null) {
+        let why = SITE.notSentYet;
         try {
           return await checkAndSend(box, text, found, movedOn);
         } catch (err) {
-          console.error(err);
+          if (err instanceof NamesNotChecked) why = SITE.namesNotChecked;
+          else console.error(err);
         }
         if (movedOn()) return;
-        const choice = await asked(confirmUnchecked(text, box));
+        const choice = await asked(confirmUnchecked(text, why, box));
         if (choice === 'edit') next = null;
         if (movedOn()) return;
         if (choice === 'edit') {
@@ -276,7 +281,7 @@ export function checkSends(options: SendCheckOptions): void {
     }
   }
 
-  /** Check a stopped message and do what the user picks. Throws if it could not be checked or masked. */
+  /** Check a stopped message and do what the user picks. Throws if it could not be checked in full or masked. */
   async function checkAndSend(box: HTMLElement, text: string, known: Checked | null, movedOn: MovedOn) {
     let found = known;
     if (!found) {
@@ -285,7 +290,7 @@ export function checkSends(options: SendCheckOptions): void {
       // Not over the notice that a changed text is checked next
       const slow = setTimeout(() => next || notify(doing, 'info', 0, box), 300);
       // The check comes after the wait for the download, with the time it always has
-      const r = await within(limit(text, download ? MASK_START + CHECK_START : CHECK_START), ask({ type: 'check', text, send: true })).finally(() => {
+      const r = await within(limit(text, download ? MASK_START + CHECK_START : MASK_START), ask({ type: 'check', text, send: true })).finally(() => {
         clearTimeout(slow);
         dismiss(doing);
       });
@@ -294,8 +299,8 @@ export function checkSends(options: SendCheckOptions): void {
     if (movedOn()) return;
     const rulesOnly = !settled(found.model);
     if (found.spans.length === 0) {
-      const gone = await sendAgain(box, text, movedOn);
-      if (gone && rulesOnly) notify(SITE.sentByRules, 'warn', 10_000, box);
+      if (rulesOnly) throw new NamesNotChecked();
+      await sendAgain(box, text, movedOn);
       return;
     }
     const question = confirmSend({

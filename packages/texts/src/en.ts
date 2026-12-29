@@ -201,7 +201,7 @@ The number to call before it ships is 212-555-0147.`,
   savedOver: 'The text or what to mask changed while the file was being saved, so it was not saved.',
   fileKept: (what) => `Masked file saved. It still contains ${what}, unchanged, and personal data in there could not be masked. Check before you send it.`,
   fileSavedForApp: 'Masked file saved. Upload this file to the AI app.',
-  fileNameByRules: 'The file name was checked without the detection model, so make sure no names are left in it.',
+  fileNameByRules: 'The file name was checked without the detection model, so make sure it does not still contain anyone’s name.',
   fileSavedForChat: 'Masked file saved. Upload this file to the AI chat.',
   saveFailed: 'Could not save the file. Copy the masked text and use that.',
 
@@ -416,7 +416,6 @@ export const SITE: typeof ko.SITE = {
   // The check before a message is sent
   checking: 'Checking for personal data before sending…',
   checkingAgain: 'Still checking, now with your changes…',
-  sentByRules: 'Checked with rules only, without the detection model, and sent. Names, addresses and the like were not checked.',
   maskedByRulesSent: 'Masked with rules only, without the detection model, and sent. Names, addresses and the like may still be there.',
   notReplaced: 'Could not swap the text in the message box for the masked text, so it was not sent. Check the text.',
   unmasked: (n) => `There is unmasked personal data in ${count(n, 'place')}.`,
@@ -431,6 +430,7 @@ export const SITE: typeof ko.SITE = {
   uncheckedHint: 'Enter to check again, Esc to edit',
   uncheckedKeys: 'Press Enter to check again, or Esc to go back without sending.',
   notSentYet: 'The check for personal data did not finish, so the message has not been sent yet.',
+  namesNotChecked: 'The detection model is not ready, so names, addresses and the like were not checked. Look through the text before you send it.',
   checkAgain: 'Check again',
 };
 

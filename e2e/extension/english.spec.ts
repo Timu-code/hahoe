@@ -6,7 +6,7 @@ import { box, cacheEnglishModel, cacheOcrModels, drop, expect, openPanel, paste,
 declare const chrome: {
   storage: { local: { set(items: Record<string, unknown>): Promise<void> } };
   offscreen: { closeDocument(): Promise<void> };
-  runtime: { sendMessage(msg: { type?: string; waitForModel?: boolean }): Promise<{ models?: Record<string, string> }> };
+  runtime: { sendMessage(msg: { type?: string; wait?: number }): Promise<{ models?: Record<string, string> }> };
 };
 
 /** The tests cannot reach the demo site, so the model lies where the extension keeps it once it was downloaded */
@@ -94,7 +94,7 @@ test('a typed message waits for the model when it has to be downloaded first', a
   await forgetModel(context);
   await page.goto(SITES[0]!.home);
   await context.serviceWorkers()[0]!.evaluate(() => {
-    const answer = ({ waitForModel }: { waitForModel?: boolean }) => ({ spans: [], models: { en: waitForModel ? 'ready' : 'loading' } });
+    const answer = ({ wait }: { wait?: number }) => ({ spans: [], models: { en: wait ? 'ready' : 'loading' } });
     chrome.runtime.sendMessage = async (msg) => answer(msg);
   });
   await typeInto(page, '#editor', 'Please make the minutes of this week shorter.');
