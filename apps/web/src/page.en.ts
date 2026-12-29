@@ -279,8 +279,8 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '주로 ‘명세서’ 같은 낱말을 이름으로 본 것': '18 of them taken for names',
   '다른 글에서는': 'On other texts',
   '까다롭게 지어낸 문서 24개': '1,287 public posts and comments',
-  '95.2%': '84.6%',
-  '105곳 가운데 100곳을 다 가림': 'names only: 363 of 429 fully masked',
+  '97.1%': '84.6%',
+  '105곳 가운데 102곳을 다 가림': 'names only: 363 of 429 fully masked',
   '공개 한국어 대화 458개로 쟀습니다. 탐지 모델이 배운 것과 같은 종류의 대화라, 다른 글에서는 더 놓칠 수 있습니다.':
     'The 96.2% was measured on 122 made-up English texts that were kept aside while the rules and the model were made. What people really write is more varied, so it may miss more in other texts. In public Korean conversations it fully masked 883 of 906 places (97.5%).',
   '보내기 전에 생년월일과 이름을 한 번 더 확인해 주세요.': 'Check names and numbers once more before you send.',

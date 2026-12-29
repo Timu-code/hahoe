@@ -13,7 +13,7 @@ They were measured with the default settings, which use the rules and the detect
 |---|---|---:|---:|---:|
 | KDPII test | 458 public Korean dialogues | 906 | **97.5%** (883) | 46 |
 | v0 | 16 work texts | 78 | 100% (78) | 0 |
-| v1 | 24 texts that are hard to mask | 105 | 95.2% (100) | 2 |
+| v1 | 24 texts that are hard to mask | 105 | 97.1% (102) | 2 |
 | v2 | 8 texts pasted while developing software | 19 | 100% (19) | 11 |
 
 - **Fully masked:** places masked without a single character left.\
