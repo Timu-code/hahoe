@@ -489,10 +489,11 @@ export default defineContentScript({
           });
           // The user saw what was masked, so no notice follows
           if (!yes) return;
-          if (!editor.contains(deepActiveElement())) caret();
+          await caret();
           insert(editor, target, r.masked);
           return;
         }
+        await caret();
         insert(editor, target, r.masked);
         if (r.model === 'off') {
           // The user turned the model off and knows what that means, so this is news, not a warning

@@ -78,25 +78,37 @@ export function caretAt(editor: HTMLElement, x: number, y: number): void {
 }
 
 /**
- * Remember where the caret is in a text box or editor. The returned function focuses it again with
- * the caret back in place, for when something else took focus meanwhile.
+ * Remember where the caret is in a text box or editor. The returned function focuses it again and puts the caret, or the
+ * selection the text is to replace, back in place: something else may have taken focus meanwhile, or the user selected
+ * another part of the text, which the paste would overwrite. Once the text itself has changed that place says nothing any
+ * more. The text then goes where the user is, after what they have selected.
  */
-export function saveCaret(editor: HTMLElement): () => void {
+export function saveCaret(editor: HTMLElement): () => Promise<void> {
   if (editor instanceof HTMLTextAreaElement || editor instanceof HTMLInputElement) {
-    const { selectionStart: start, selectionEnd: end } = editor;
-    return () => {
-      editor.focus();
-      if (start !== null) editor.setSelectionRange(start, end ?? start);
+    const { selectionStart: start, selectionEnd: end, value } = editor;
+    return async () => {
+      if (!editor.contains(deepActiveElement())) editor.focus();
+      if (start === null) return;
+      if (editor.value === value) editor.setSelectionRange(start, end ?? start);
+      else editor.setSelectionRange(editor.selectionEnd, editor.selectionEnd);
     };
   }
+  const before = editor.textContent;
   const selection = getSelection();
   const range = selection?.rangeCount && editor.contains(selection.getRangeAt(0).startContainer) ? selection.getRangeAt(0).cloneRange() : null;
-  return () => {
-    editor.focus();
-    if (!range) return;
+  return async () => {
+    if (!editor.contains(deepActiveElement())) editor.focus();
     const now = getSelection();
-    now?.removeAllRanges();
-    now?.addRange(range);
+    if (!now) return;
+    if (range && editor.textContent === before && editor.contains(range.startContainer)) {
+      const at = now.rangeCount ? now.getRangeAt(0) : null;
+      if (at && at.compareBoundaryPoints(Range.START_TO_START, range) === 0 && at.compareBoundaryPoints(Range.END_TO_END, range) === 0) return;
+      now.removeAllRanges();
+      now.addRange(range);
+    } else if (!now.isCollapsed && editor.contains(now.focusNode)) now.collapseToEnd();
+    else return;
+    // Editors such as ProseMirror keep a selection of their own, and learn of this one from an event that comes a moment later
+    await new Promise((done) => setTimeout(done, 20));
   };
 }
 

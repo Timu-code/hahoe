@@ -71,6 +71,42 @@ test('masks a paste into a plain text box', async ({ page }) => {
   expect(await seen(page)).toEqual([]);
 });
 
+/** Holds the masking of a paste until it is let go */
+const holdPaste = (context: BrowserContext) =>
+  context.serviceWorkers()[0]!.evaluate(() => {
+    const w = self as unknown as { letGo: () => void; chrome: { runtime: { sendMessage: (m: unknown) => Promise<unknown> } } };
+    const send = w.chrome.runtime.sendMessage.bind(w.chrome.runtime);
+    const gone = new Promise<void>((r) => (w.letGo = r));
+    w.chrome.runtime.sendMessage = async (m) => {
+      await gone;
+      return send(m);
+    };
+  });
+const letGo = (context: BrowserContext) => context.serviceWorkers()[0]!.evaluate(() => (self as unknown as { letGo: () => void }).letGo());
+
+for (const [kind, at, selector] of [
+  ['a plain text box', 0, '#plain'],
+  ['an editor that reads pastes itself', 1, '#editor'],
+  ['an editor that leaves pastes to the browser', 2, '#editor'],
+] as const) {
+  test(`overwrites nothing that is selected while the paste is masked, in ${kind}`, async ({ context, page }) => {
+    await page.goto(SITES[at]!.home);
+    const box = page.locator(selector);
+    const text = () => box.evaluate((el) => (el instanceof HTMLTextAreaElement ? el.value : (el as HTMLElement).innerText.trim()));
+    // The first paste opens the model
+    await paste(page, selector, '앞 010-1234-5678 뒤 ');
+    await expect.poll(text).toContain('[전화1]');
+    await holdPaste(context);
+    await page.keyboard.press('End');
+    await page.evaluate((t) => navigator.clipboard.writeText(t), '메일 hong@example.com');
+    await page.keyboard.press('ControlOrMeta+V');
+    await expect.poll(() => toastText(page)).toContain('가리는 중');
+    await page.keyboard.press('ControlOrMeta+A');
+    await letGo(context);
+    await expect.poll(text).toMatch(/^앞 \[전화1\] 뒤\s?메일 \[이메일1\]$/);
+  });
+}
+
 test('masks values that hold characters a reader does not see', async ({ page }) => {
   await page.goto(SITES[0]!.home);
   // A zero-width space, the loose letters of a Mac file name and an emoji right before a name
