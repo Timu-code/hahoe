@@ -15,7 +15,38 @@ export function refineModelSpans(text: string, spans: readonly Span[]): Span[] {
     const s = retype(text, cutIp(text, widenLink(text, widen(text, cutEmail(text, cutParticle(text, trim(text, span)))))));
     if (s.end > s.start && keep(text, s)) out.push(s);
   }
-  return joinAddresses(text, wholeNames(text, joinOverlaps(out)));
+  return writtenDates(text, joinAddresses(text, wholeNames(text, joinOverlaps(out))));
+}
+
+const DATE =
+  /(?<![\p{L}\p{N}./-])(?:(?:(?:19|20)\d{2}|['’]?\d{2})년 ?(?:0?[1-9]|1[0-2])월(?: ?(?:[12]\d|3[01]|0?[1-9])일)?|(?:0?[1-9]|1[0-2])월 ?(?:[12]\d|3[01]|0?[1-9])일|(?:19|20)\d{2}(?:[-/](?:0?[1-9]|1[0-2])[-/](?:[12]\d|3[01]|0?[1-9])|\. ?(?:0?[1-9]|1[0-2])\. ?(?:[12]\d|3[01]|0?[1-9])\.?))(?![\d/-]|\.\d)/gu;
+
+const PARTICLE = /^(?:[이가은는을를에의도로과와]|까지|부터|에[는도서]|이[다고며면]|쯤|경)$/;
+
+/**
+ * Dates are only masked when the user turns them on. The model passes over many that are written in full, or finds one
+ * syllable of them (the 월 of 2026년 3월 3일). They give way to every other find.
+ */
+function writtenDates(text: string, spans: Span[]): Span[] {
+  const taken = new Uint8Array(text.length);
+  for (const s of spans) if (s.type !== 'DATE') taken.fill(1, s.start, s.end);
+  const written = [...text.matchAll(DATE)]
+    .map((m): Span => ({ start: m.index, end: m.index + m[0].length, type: 'DATE', source: 'model', score: 0.6, aside: true }))
+    .filter((d) => !taken.subarray(d.start, d.end).includes(1));
+  if (!written.length) return spans;
+  const dates: Span[] = [];
+  /** Where the last one that is written in full ends */
+  let whole = 0;
+  for (const s of [...spans.filter((s) => s.type === 'DATE'), ...written].sort((a, b) => a.start - b.start)) {
+    const last = dates.at(-1);
+    if (last && s.start < last.end) dates[dates.length - 1] = { ...last, end: Math.max(last.end, s.end), aside: true };
+    else dates.push({ ...s });
+    if (s.aside) whole = s.end;
+    // The model takes the particle with it: 24일이
+    const now = dates.at(-1)!;
+    if (whole > now.start && PARTICLE.test(text.slice(whole, now.end))) now.end = whole;
+  }
+  return [...spans.filter((s) => s.type !== 'DATE'), ...dates].sort((a, b) => a.start - b.start);
 }
 
 /**

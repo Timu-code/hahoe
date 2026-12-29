@@ -234,6 +234,19 @@ describe('lengthenSpans', () => {
 });
 
 describe('detectAll', () => {
+  it('lets what is found aside change nothing of the other finds', async () => {
+    const text = 'Email sales@example.org, ask about sales at noon, and at noon.';
+    const at = (part: string) => [text.indexOf(part), text.indexOf(part) + part.length] as const;
+    const rules: Detector = { name: 'r', source: 'rule', detect: () => [span(...at('sales@example.org'), 'EMAIL', 'rule')] };
+    const aside = (type: string, part: string) => ({ ...span(...at(part), type, 'model'), aside: true });
+    const model: Detector = { name: 'm', source: 'model', detect: () => [aside('ORGANIZATION', 'example.org'), aside('TIME', 'noon')] };
+    const words = createDictionaryDetector([{ text: 'example.org' }]);
+    const without = await detectAll(text, [rules, words]);
+    const found = await detectAll(text, [rules, words, model]);
+    expect(found.filter((s) => !s.aside)).toEqual(without);
+    expect(found.filter((s) => s.aside).map((s) => text.slice(s.start, s.end))).toEqual(['noon', 'noon']);
+  });
+
   it('masks a name at the very end of a text that also has a longer one', async () => {
     const text = '담당 남궁민수, 문의는 김하늘';
     const model: Detector = { name: 'model', source: 'model', detect: (t) => [at(t, '남궁민수', 'NAME', 'model'), at(t, '김하늘', 'NAME', 'model')] };

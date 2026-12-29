@@ -9,7 +9,43 @@ const span = (text: string, part: string, type: string, score = 0.9): Span => {
   return { start, end: start + part.length, type, source: 'model', score };
 };
 const refined = (text: string, ...spans: Span[]) =>
-  refineModelSpans(text, spans).map((s) => ({ type: s.type, value: text.slice(s.start, s.end) }));
+  refineModelSpans(text, spans)
+    .filter((s) => !s.aside)
+    .map((s) => ({ type: s.type, value: text.slice(s.start, s.end) }));
+
+describe('dates, which a user turns on', () => {
+  const dates = (text: string, ...spans: Span[]) => refineModelSpans(text, spans).filter((s) => s.type === 'DATE').map((s) => text.slice(s.start, s.end));
+
+  it('are whole where the model finds one syllable or passes over them', () => {
+    const text = '회의는 2026년 3월 3일에 한다.';
+    expect(dates(text, span(text, '월', 'DATE'))).toEqual(['2026년 3월 3일']);
+    expect(dates('2026년 3월에 이사했고 납기는 2026. 4. 30.까지, 점검은 2026-05-02와 11월 5일이다.')).toEqual(['2026년 3월', '2026. 4. 30.', '2026-05-02', '11월 5일']);
+  });
+
+  it('keep what the model found beyond the written part, but not a particle', () => {
+    const after = '오는2026년 3월 3일에 만나요.';
+    expect(dates(after, span(after, '2026년 3월 3일', 'DATE'))).toEqual(['2026년 3월 3일']);
+    const weekday = '회의는 2026년 3월 3일화요일에 열립니다.';
+    expect(dates(weekday, span(weekday, '일화요일', 'DATE'))).toEqual(['2026년 3월 3일화요일']);
+    const particle = '계약일은 2025년 12월 24일이다.';
+    expect(dates(particle, span(particle, '2025년 12월 24일이', 'DATE'))).toEqual(['2025년 12월 24일']);
+  });
+
+  it('do not hold up a long list of them', () => {
+    const row = '3월 3일 오후 ';
+    const text = row.repeat(16_000);
+    const times = Array.from({ length: 16_000 }, (_, i): Span => ({ start: i * row.length + 6, end: i * row.length + 8, type: 'TIME', source: 'model', score: 0.9 }));
+    const start = performance.now();
+    expect(refineModelSpans(text, times)).toHaveLength(32_000);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it('leave a birthday to its kind, and numbers alone', () => {
+    const text = '생일은 1995년 10월 19일';
+    expect(refineModelSpans(text, [span(text, '1995년 10월 19일', 'BIRTHDATE')]).map((s) => s.type)).toEqual(['BIRTHDATE']);
+    expect(dates('버전 2026.4.30.1, 번호 010-2026-04-30, 13월 40일')).toEqual([]);
+  });
+});
 
 describe('refineModelSpans', () => {
   it('widens a span that stops inside a Latin word', () => {

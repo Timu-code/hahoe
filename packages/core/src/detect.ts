@@ -66,12 +66,13 @@ const stronger = (a: Span, b: Span) => (PRIORITY[a.source] - PRIORITY[b.source] 
  * a name found once after a label or by the model would otherwise stay readable elsewhere.
  * Copies fill only text no span covers, longer values first, and skip values of one character, values that are
  * everyday words too (`once`), and places inside a longer word ('이상' in '괴이상', 'kim1' in 'kim12').
+ * Only the values of `from` are copied.
  */
-export function spreadSpans(text: string, spans: readonly Span[]): Span[] {
+export function spreadSpans(text: string, spans: readonly Span[], from: readonly Span[] = spans): Span[] {
   const covered = new Uint8Array(text.length);
   const best = new Map<string, Span>();
-  for (const s of spans) {
-    covered.fill(1, s.start, s.end);
+  for (const s of spans) covered.fill(1, s.start, s.end);
+  for (const s of from) {
     const value = text.slice(s.start, s.end);
     const had = best.get(value);
     if ([...value].length > 1 && !s.once && (!had || stronger(s, had))) best.set(value, s);
@@ -127,11 +128,20 @@ export function lengthenSpans(text: string, spans: readonly Span[]): Span[] {
   return out;
 }
 
+/** Finds that are settled, with those marked `aside` where they leave room for them */
+function addAside(text: string, settled: Span[], spans: readonly Span[]): Span[] {
+  const aside = spans.filter((s) => s.aside);
+  if (!aside.length) return settled;
+  const all = mergeSpans(text, aside, settled);
+  return spreadSpans(text, all, all.filter((s) => s.aside));
+}
+
 async function find(text: string, detectors: readonly Detector[]): Promise<Span[]> {
   const all = (await Promise.all(detectors.map((d) => d.detect(text)))).flat();
   const words = all.filter((s) => s.source === 'user');
   // The user's words are found everywhere already. They come last, so that a value they cut is still copied whole.
-  const found = lengthenSpans(text, spreadSpans(text, mergeSpans(text, all.filter((s) => s.source !== 'user'))));
+  const others = all.filter((s) => s.source !== 'user');
+  const found = addAside(text, lengthenSpans(text, spreadSpans(text, mergeSpans(text, others.filter((s) => !s.aside)))), others);
   return words.length ? mergeSpans(text, [...words, ...found]) : found;
 }
 
@@ -150,5 +160,7 @@ export async function detectAll(text: string, detectors: readonly Detector[]): P
   /** For each character, the end of the value that a rule or a word finds there in the text as it is */
   const ends = new Uint32Array(text.length);
   for (const s of asIs) if (s.source !== 'model') ends.fill(s.end, s.start, s.end);
-  return mergeSpans(text, asIs, found.filter((s) => s.source === 'user' || s.end > ends[s.start]!));
+  const both = found.filter((s) => s.source === 'user' || s.end > ends[s.start]!);
+  const settled = mergeSpans(text, asIs.filter((s) => !s.aside), both.filter((s) => !s.aside));
+  return addAside(text, settled, [...both, ...asIs]);
 }
