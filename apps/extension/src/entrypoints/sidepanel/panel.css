@@ -164,6 +164,7 @@ button.danger:hover:enabled {
 }
 
 button.add {
+  --stroke: color-mix(in srgb, var(--value), var(--bracket) 25%);
   overflow: hidden;
   text-overflow: ellipsis;
   background: var(--value);
