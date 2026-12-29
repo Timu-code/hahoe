@@ -30,6 +30,7 @@ import { LANGUAGE, PAGE, PROGRAM, SHARED } from '@hahoe/texts';
 import { createRules, inParts, languagesFor } from '@hahoe/ui/detectors';
 import { restoreAiFile, saveFile } from '@hahoe/ui/files';
 import { KINDS, PACK, translatePage } from '@hahoe/ui/language';
+import { onlyTextLeaves } from '@hahoe/ui/only-text';
 import { keyOf, linkTwins, placeholderParts, spanTitle, stepMark } from '@hahoe/ui/marks';
 import { setUpModels } from '@hahoe/ui/models';
 import { BRING_BACK_MS, calm, cheer, drop as dropTiles, fadeOver, fillFrom, flyIn, glide, hop, oneByOne, placeOf, pop } from '@hahoe/ui/motion';
@@ -1222,15 +1223,18 @@ els.preview.addEventListener('focusin', (e) => {
   for (const m of els.preview.querySelectorAll('mark')) m.tabIndex = m === mark ? 0 : -1;
 });
 // Copying by hand gives what is masked too: nothing until the scan is done, and never a value still on its way
-els.preview.addEventListener('copy', (e) => {
-  e.preventDefault();
-  if (scanning || drawn === null) return;
-  const text = waiting.size > 0 ? maskedText : getSelection()!.toString();
-  // The program copies by its own way, which stays out of the clipboard history of Windows
-  if (program) void copyText(text).catch(() => sayNotCopied(els.maskedNote));
-  else e.clipboardData?.setData('text/plain', text);
-  commitSession();
-});
+onlyTextLeaves(
+  () => els.preview,
+  (selected, way) => {
+    if (scanning || drawn === null) return null;
+    const text = waiting.size > 0 ? maskedText : selected;
+    commitSession();
+    if (!program || way === 'drag') return text;
+    // The program copies by its own way, which stays out of the clipboard history of Windows
+    void copyText(text).catch(() => sayNotCopied(els.maskedNote));
+    return null;
+  },
+);
 els.copyMasked.addEventListener('click', () => {
   commitSession();
   void copy(maskedText, els.copyMasked, SHARED.maskedCopied).then((ok) => {

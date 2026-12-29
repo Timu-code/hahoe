@@ -248,6 +248,14 @@ test('masks a word the detection missed once it is selected', async ({ page, ext
     return { byBrowser: !event.defaultPrevented, types: [...data.types], text: data.getData('text/plain') };
   });
   expect(taken).toEqual({ byBrowser: false, types: ['text/plain'], text: selected });
+  // Dragged into a mail as well, where the browser has put its own copy already
+  const dragged = await box(page, 'h-masked').evaluate((view) => {
+    const data = new DataTransfer();
+    data.setData('text/html', view.innerHTML);
+    view.dispatchEvent(new DragEvent('dragstart', { dataTransfer: data, bubbles: true, cancelable: true }));
+    return { types: [...data.types], text: data.getData('text/plain') };
+  });
+  expect(dragged).toEqual({ types: ['text/plain'], text: selected });
   await openSettings(page, '찾기');
   await expect(page.getByRole('textbox', { name: /항상 가릴 말/ })).toHaveValue('회비');
 });

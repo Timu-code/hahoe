@@ -539,6 +539,33 @@ test('a file still being read when the user starts over does not come back', asy
   await page.setInputFiles('#file-input', { name: 'memo.txt', mimeType: 'text/plain', buffer: Buffer.from('최민호 대리') });
   await page.click('#reset');
   await page.click('#reset-yes');
+test('text dragged out of the last paste takes no value along', async ({ page }) => {
+  await press(page, 'mask', '강하늘 님께 알려 주세요.');
+  const dragged = await page.locator('#recent-text').evaluate((view) => {
+    getSelection()!.selectAllChildren(view);
+    const data = new DataTransfer();
+    data.setData('text/html', view.innerHTML);
+    view.dispatchEvent(new DragEvent('dragstart', { dataTransfer: data, bubbles: true, cancelable: true }));
+    return { types: [...data.types], text: data.getData('text/plain') };
+  });
+  expect(dragged).toEqual({ types: ['text/plain'], text: '[이름1] 님께 알려 주세요.' });
+});
+
+test('a cut that ends late deletes nothing in another box', async ({ page }) => {
+  await page.click('#tab-manual');
+  await page.fill('#source', '새벽 프로젝트');
+  await page.fill('#answer', '새벽 프로젝트');
+  await page.locator('#source').selectText();
+  await page.evaluate(() => {
+    document.execCommand('cut');
+    // Before the program has answered
+    document.querySelector<HTMLTextAreaElement>('#answer')!.select();
+  });
+  await expect.poll(async () => (await calls(page)).at(-1)).toEqual(['copy', { text: '새벽 프로젝트' }]);
+  await page.waitForTimeout(200);
+  for (const box of ['#source', '#answer']) await expect(page.locator(box)).toHaveValue('새벽 프로젝트');
+});
+
   await page.evaluate(() => (window as unknown as { letGo(): void }).letGo());
   await page.waitForTimeout(300);
   await expect(page.locator('#source')).toHaveValue('');

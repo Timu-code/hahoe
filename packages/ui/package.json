@@ -15,6 +15,7 @@
     "./models": "./src/models.ts",
     "./motion": "./src/motion.ts",
     "./motion.css": "./src/motion.css",
+    "./only-text": "./src/only-text.ts",
     "./settings.css": "./src/settings.css",
     "./site-files": "./src/site-files.ts",
     "./tokens.css": "./src/tokens.css"

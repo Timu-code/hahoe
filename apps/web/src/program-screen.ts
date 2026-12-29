@@ -7,6 +7,7 @@ import type { MaskedSpan } from '@hahoe/core';
 import { PROGRAM, SHARED } from '@hahoe/texts';
 import { placeholderParts } from '@hahoe/ui/marks';
 import { calm, hop, SPRING } from '@hahoe/ui/motion';
+import { onlyTextLeaves } from '@hahoe/ui/only-text';
 import { setUpSheet, useAppWording } from './app-screen';
 import { appWindow, copyText, hearShortcuts, notify, openInstaller, quit, setShortcuts, startsWithWindows, version, type Masked, type ShortcutHooks, type Shortcuts } from './desktop';
 
@@ -436,6 +437,14 @@ export function setUpProgramScreen(hooks: Hooks): ProgramScreen {
   // On the first screen, and in the guide of the first start
   for (const id of ['practice', 'guide-practice']) {
     byId(id).addEventListener('click', async () => {
+  // Dragged into another program, it would take the values along
+  onlyTextLeaves(
+    () => recentText,
+    (selected, way) => {
+      if (way === 'copy') void copyText(selected).catch(() => notify('fail', PROGRAM.notCopied, PROGRAM.clipboardBusy));
+      return way === 'copy' ? null : selected;
+    },
+  );
       const copied = await copyText(PROGRAM.practice).then(() => true, () => false);
       byId(`${id}-note`).textContent = !copied
         ? PROGRAM.tryAgain
