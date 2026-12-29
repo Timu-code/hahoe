@@ -4,7 +4,6 @@
  */
 import { languageOf, LANGUAGE, SHARED, textsIn, type Language } from '@hahoe/texts';
 import { useLanguage } from '@hahoe/ui/language';
-import { openSettingsAt } from './settings';
 
 const KEY = 'hahoe-language';
 
@@ -28,8 +27,8 @@ const choices = () => [['', SHARED.system], ...Object.entries(NAMES)].map(([code
 
 /**
  * Puts the choice into the settings, and a list of the languages into the header of the page. The page opens
- * again (reopen) in the new language, at once when nothing would be lost. The program does not ask to clear
- * anything: there it otherwise takes the next start.
+ * again (reopen) in the new language, at once when nothing would be lost. Otherwise the header asks under its
+ * list, and the settings under theirs. The program does not ask: there it takes the next start.
  */
 export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, reopen: () => void): void {
   const row = Object.assign(document.createElement('div'), { className: 'line language-row' });
@@ -50,7 +49,7 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
    * Keeps the choice and says whether the page opens again. If it does not, the row says what there is to know,
    * in the language asked for: whoever asks for it may not read the one on screen.
    */
-  const change = (): boolean => {
+  const change = (sure = false): boolean => {
     const next = languageOf(select.value);
     const said = textsIn(next);
     note.lang = now.lang = next;
@@ -63,7 +62,7 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
       return false;
     }
     const changes = next !== LANGUAGE;
-    if (changes && !wouldLose()) {
+    if (changes && (sure || !wouldLose())) {
       reopen();
       return true;
     }
@@ -85,14 +84,48 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
   inHeader.title = SHARED.language;
   inHeader.setAttribute('aria-label', SHARED.language);
   inHeader.parentElement!.hidden = false;
-  inHeader.addEventListener('change', () => {
-    select.value = inHeader.value;
-    if (change()) return;
-    follow();
-    if (inHeader.value === select.value) return;
-    // The page holds a text: the settings ask before it is cleared. Closed, they give the focus back to the list.
+  const ask = document.getElementById('language-ask')!;
+  const [said, no, yes] = [ask.querySelector('p')!, ask.querySelector<HTMLButtonElement>('.ghost')!, ask.querySelector<HTMLButtonElement>('.primary')!];
+  let asked = '';
+  const close = () => {
+    ask.hidden = true;
     inHeader.focus();
-    openSettingsAt('screen');
-    note.focus();
+  };
+  const changeFromHeader = (sure: boolean) => {
+    select.value = asked;
+    if (change(sure)) return;
+    follow();
+    // Only a browser that keeps nothing comes this far with another language
+    if (languageOf(asked) === LANGUAGE) return;
+    said.textContent = note.textContent;
+    yes.hidden = true;
+    ask.hidden = false;
+    no.focus();
+  };
+  inHeader.addEventListener('change', () => {
+    asked = inHeader.value;
+    ask.hidden = true;
+    const next = languageOf(asked);
+    const words = textsIn(next);
+    ask.lang = next;
+    no.textContent = words.SHARED.cancel;
+    yes.textContent = words.SHARED.languageSwitch;
+    if (next === LANGUAGE || !wouldLose()) return changeFromHeader(false);
+    // Nothing is kept before the answer, so that a no leaves everything as it was
+    inHeader.value = shown;
+    said.textContent = words.PAGE.languageAsk;
+    yes.hidden = false;
+    ask.hidden = false;
+    no.focus();
+  });
+  yes.addEventListener('click', () => changeFromHeader(true));
+  no.addEventListener('click', close);
+  ask.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+  // Whoever goes on elsewhere has said no
+  document.addEventListener('pointerdown', (e) => {
+    if (!ask.contains(e.target as Node)) ask.hidden = true;
+  });
+  ask.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !ask.contains(e.relatedTarget as Node)) ask.hidden = true;
   });
 }

@@ -41,20 +41,83 @@ test('turns to the other language from the header at once, while only the exampl
   expect(await fits(page)).toBe(true);
 });
 
-test('asks in the language asked for before it clears a text', async ({ page }) => {
+test('asks under the list, in the language asked for, before it clears a text', async ({ page }) => {
   await openWithRules(page);
   await page.fill('#answer', '답변입니다');
-  await page.selectOption('#page-language', 'en');
-  await expect(page.locator('#language-note')).toBeFocused();
-  await expect(page.locator('#language-note')).toContainText('the text you typed');
-  await page.keyboard.press('Escape');
-  await speaks(page, 'ko');
-  await expect(page.locator('#answer')).toHaveValue('답변입니다');
+  const question = page.getByRole('alertdialog', { name: 'Switch to English?' });
+  const ask = () => page.selectOption('#page-language', 'en');
+  await ask();
+  await expect(question).toContainText('The text you typed');
+  await expect(question.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await expect(page.locator('#settings-sheet')).toBeHidden();
+  await expect(question).toBeInViewport({ ratio: 1 });
+  expect(await fits(page)).toBe(true);
 
-  await page.selectOption('#page-language', 'en');
-  await page.getByRole('button', { name: 'Change now' }).click();
+  // Each way to say no leaves everything as it was, also for the next time the page opens
+  await page.keyboard.press('Escape');
+  await expect(question).toBeHidden();
+  await expect(page.locator('#page-language')).toBeFocused();
+  await ask();
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await ask();
+  await page.locator('.lede').click();
+  await expect(question).toBeHidden();
+  await ask();
+  await question.getByRole('button', { name: 'Switch' }).focus();
+  await page.locator('#answer').focus();
+  await expect(question).toBeHidden();
+  await expect(page.locator('#answer')).toHaveValue('답변입니다');
+  await expect(page.locator('#page-language')).toHaveValue('');
+  await page.reload();
+  await speaks(page, 'ko');
+
+  await page.fill('#answer', '답변입니다');
+  await ask();
+  await question.getByRole('button', { name: 'Switch' }).click();
   await speaks(page, 'en');
   await expect(page.locator('#answer')).toHaveValue('');
+});
+
+test('does not ask when there is only the example, also once it was copied', async ({ page }) => {
+  await openWithRules(page);
+  await expect(page.locator('#preview')).toContainText('[전화1]');
+  await page.click('#copy-masked');
+  await expect(page.locator('#shelf .tile')).not.toHaveCount(0);
+  await chooseAndReopen(page, '#page-language', 'en');
+  await speaks(page, 'en');
+});
+
+test('asks when only the mapping or the words always masked would be lost', async ({ page }) => {
+  await openWithRules(page);
+  const question = page.getByRole('alertdialog');
+  // A value of the example is the user's own in another text
+  const example = await page.locator('#source').inputValue();
+  const phone = /010-\d{4}-\d{4}/.exec(example)![0];
+  await page.fill('#source', `연락처는 ${phone}입니다`);
+  await expect(page.locator('#preview')).toContainText('[전화1]입니다');
+  await page.click('#copy-masked');
+  await expect(page.locator('#shelf .tile')).toHaveCount(1);
+  await page.fill('#source', '');
+  await page.selectOption('#page-language', 'en');
+  await expect(question).toBeVisible();
+
+  await page.reload();
+  await page.fill('#source', '');
+  await openSettings(page, '찾기');
+  await page.fill('#dictionary', '난초');
+  await page.keyboard.press('Escape');
+  await page.selectOption('#page-language', 'en');
+  await expect(question).toBeVisible();
+});
+
+test('asks in the settings under their own list', async ({ page }) => {
+  await openWithRules(page);
+  await page.fill('#answer', '답변입니다');
+  await openSettings(page, '화면');
+  await page.selectOption('#language', 'en');
+  await expect(page.locator('#language-note')).toContainText('the text you typed');
+  await page.getByRole('button', { name: 'Change now' }).click();
+  await speaks(page, 'en');
 });
 
 test('opens the privacy policy in the language of the page, and each one leads to the other', async ({ page, context }) => {

@@ -1,6 +1,7 @@
 import type { Span } from '@hahoe/core';
 import { addressEnd } from './address';
 import { fits, kindOfKey, plainKey, readsAsName } from './keys';
+import { withoutEnd } from './trim';
 import { validators } from './validators';
 import { ALSO_WORDS, NOT_NAMES } from './words';
 
@@ -23,13 +24,14 @@ interface Cell {
   text: string;
 }
 
-const MARKS = /^[\s"'“”‘’`*_|]+|[\s"'“”‘’`*_|,;]+$/g;
+const LEAD = /^[\s"'“”‘’`*_|]*/;
+const TAIL = /[\s"'“”‘’`*_|,;]/;
 
 /** The cell without the spaces, quotes and stars around its value */
 function cell(text: string, start: number, end: number): Cell {
   const raw = text.slice(start, end);
-  const lead = /^[\s"'“”‘’`*_|]*/.exec(raw)![0].length;
-  const value = raw.replace(MARKS, '');
+  const lead = LEAD.exec(raw)![0].length;
+  const value = withoutEnd(raw.slice(lead), TAIL);
   return { start: start + lead, end: start + lead + value.length, text: value };
 }
 
@@ -162,7 +164,7 @@ const PAIR = new RegExp(
   String.raw`(?<![\p{L}\p{N}_.'’/-])(${KEY})(?:["'”’\x60]|\*{1,2}|_{2})?[ \t]*(?:\([^()\n]{1,20}\)[ \t]*)?(?::(?!//)|=>?|\|)[ \t]*(?:(?:\*{1,2}|_{2})[ \t]*)?(?:"([^"\n]{1,160})"|'([^'\n]{1,160})'|“([^”\n]{1,160})”|\x60([^\x60\n]{1,160})\x60|([^\s"'“”\x60\n][^\n"“”\x60|;&{}<>]{0,160}))`,
   'dgu',
 );
-const TAG = /<([\p{L}_][\p{L}\p{N}_:.-]{1,39})(?:\s[^<>]{0,200})?>\s*([^<>\n]{1,160}?)\s*<\//dgu;
+const TAG = /<([\p{L}_][\p{L}\p{N}_:.-]{1,39})(?:\s[^<>]{0,200})?>([^<>]{1,400})<\//dgu;
 
 function pairs(text: string, next: () => number): Field[] {
   const out: Field[] = [];
@@ -186,7 +188,10 @@ function pairs(text: string, next: () => number): Field[] {
     // The last words before the mark are the key: 'thanks! patient name: …'
     add(m[1]!, start, end, i < 6);
   }
-  for (const m of text.matchAll(TAG)) add(m[1]!, ...m.indices![2]!, true);
+  for (const m of text.matchAll(TAG)) {
+    const value = m[2]!.trim();
+    if (value.length <= 160 && !value.includes('\n')) add(m[1]!, ...m.indices![2]!, true);
+  }
   return out;
 }
 
@@ -201,7 +206,7 @@ function contacts(text: string, next: () => number): Field[] {
   for (const m of text.matchAll(CONTACT)) {
     const key = m[1]!.toUpperCase();
     const start = m.index + m[0].length - m[2]!.length;
-    const parts = key === 'N' ? split(text, start, start + m[2]!.length, ';') : [m[2]!.replace(/;+\s*$/, '')].map((v) => cell(text, start + /^;*/.exec(v)![0].length, start + v.length));
+    const parts = key === 'N' ? split(text, start, start + m[2]!.length, ';') : [cell(text, start + /^;*/.exec(m[2]!)![0].length, start + m[2]!.length)];
     for (const c of parts) if (c.text) out.push({ start: c.start, end: c.end, key, kind: CONTACT_KINDS[key]!, record });
   }
   return out;
@@ -211,7 +216,7 @@ function contacts(text: string, next: () => number): Field[] {
 function cutValue(c: Cell, kind: string) {
   const end = (kind === 'ADDRESS' ? / {2,}|\t| (?:[-–—(]|(?:phone|tel|mobile|email|dob|ssn)\b)/i : /,? {2,}|\t|,(?! (?:\p{Lu}[\p{L}'’.-]+$|(?:19|20)\d\d))| [-–—([]|(?<!(?:^|[ .])(?:\p{Lu}|Mr|Mrs|Ms|Mx|Dr|Prof|Rev|St|Jr|Sr|[A-Z][a-z]{2}))\. |\)/u).exec(c.text);
   if (end) c.text = c.text.slice(0, end.index);
-  c.text = c.text.replace(/[\s,.;:)\]}]+$/, '');
+  c.text = withoutEnd(c.text, /[\s,.;:)\]}]/);
   c.end = c.start + c.text.length;
 }
 

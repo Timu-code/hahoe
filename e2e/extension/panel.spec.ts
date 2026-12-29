@@ -240,6 +240,14 @@ test('masks a word the detection missed once it is selected', async ({ page, ext
     return getSelection()!.toString();
   });
   expect(selected).toBe('[비공개1]는 [전화1]로 문의, [비공개1] 안내');
+  // Copied so, nothing else goes along: the marks hold the values, and a rich copy would take them out
+  const taken = await box(page, 'h-masked').evaluate((view) => {
+    const data = new DataTransfer();
+    const event = new ClipboardEvent('copy', { clipboardData: data, bubbles: true, cancelable: true });
+    view.dispatchEvent(event);
+    return { byBrowser: !event.defaultPrevented, types: [...data.types], text: data.getData('text/plain') };
+  });
+  expect(taken).toEqual({ byBrowser: false, types: ['text/plain'], text: selected });
   await openSettings(page, '찾기');
   await expect(page.getByRole('textbox', { name: /항상 가릴 말/ })).toHaveValue('회비');
 });

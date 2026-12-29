@@ -54,7 +54,7 @@ interface Name {
 /** One word is a first name unless `isLast` says otherwise */
 function nameParts(name: string, isLast: (word: string) => boolean): Name | null {
   if (!NAME.test(name)) return null;
-  const [front = '', ...rest] = name.trim().split(/\s*,\s*/u);
+  const [front = '', ...rest] = name.split(',').map((part) => part.trim());
   const back = rest.filter((part) => part && !SUFFIX.test(part)).join(' ');
   const words = (back || front).split(/\s+/u);
   while (words.length > 1 && SUFFIX.test(words.at(-1)!)) words.pop();

@@ -213,8 +213,14 @@
     if (sent) void show('answer');
   }
 
-  /** Copied by hand: the text is already on the clipboard, so only say if it no longer matches */
-  async function onManualCopy() {
+  /**
+   * Copied by hand. Only the text goes out: the marks around it carry the values they stand for (data-twin, title),
+   * and the browser would copy those along as HTML. Nothing does while an older result is on screen.
+   */
+  async function onManualCopy(e: ClipboardEvent) {
+    e.preventDefault();
+    if (scanning || failed || !current) return;
+    e.clipboardData?.setData('text/plain', getSelection()!.toString());
     const shown = draft.masked;
     notCopied = '';
     try {
@@ -336,6 +342,10 @@
       await ask({ type: 'reset' });
     } catch (err) {
       console.error(err);
+      // The mapping is still there, and so is all that was typed
+      for (const [key, on] of was.overrides) overrides.set(key, on);
+      setSource(was.source);
+      answer = was.answer;
       resetFailed = true;
       return;
     }
@@ -633,7 +643,7 @@
           <span class="count" id="count-masked" aria-live="polite">{segs.length && spans.length ? SHARED.maskedOf(spans.length, draft.spans.length) : ''}</span>
         </div>
         <!-- One line on purpose: the bubble keeps white space, so template indentation would show -->
-        <div class="bubble view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={() => void onManualCopy()}>{#if segs.length === 0}<span class="placeholder">{failed ? '' : PANEL.finding}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
+        <div class="bubble view" role="group" aria-labelledby="h-masked" aria-describedby="preview-hint" aria-busy={scanning} bind:this={maskedView} oncopy={(e) => void onManualCopy(e)}>{#if segs.length === 0}<span class="placeholder">{failed ? '' : PANEL.finding}</span>{/if}{#each segs as seg, i (i)}{#if seg.span === undefined}{seg.text}{:else}{@const s = spans[seg.span]!}<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role --><mark
               class={seg.on ? 'on' : 'off'}
               data-twin={scanned.slice(s.start, s.end)}
               role="button"

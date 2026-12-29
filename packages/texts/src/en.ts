@@ -12,6 +12,7 @@ export const SHARED: typeof ko.SHARED = {
   language: 'Language (언어)',
   system: 'System',
   languageNow: 'Change now',
+  languageSwitch: 'Switch',
   settings: 'Settings',
   back: 'Back',
   cancel: 'Cancel',
@@ -101,6 +102,7 @@ export const SHARED: typeof ko.SHARED = {
 /** The demo page, the installed app and the page in the Windows program */
 export const PAGE: typeof ko.PAGE = {
   languageLater: 'This changes the next time you open the page. If you change it now, the text you typed and any unsaved mapping are cleared.',
+  languageAsk: 'Switch to English?\nThe text you typed and the mapping will be cleared.',
   languageNotKept: 'The language could not be changed, because the browser blocks saving.',
   example: `Reply to this customer message.
 Hi, this is Emily Carter. I returned my order last week. Please mail the refund check to 214 Maple Street, Springfield, IL 62704.
@@ -199,6 +201,7 @@ The number to call before it ships is 212-555-0147.`,
   savedOver: 'The text or what to mask changed while the file was being saved, so it was not saved.',
   fileKept: (what) => `Masked file saved. It still contains ${what}, unchanged, and personal data in there could not be masked. Check before you send it.`,
   fileSavedForApp: 'Masked file saved. Upload this file to the AI app.',
+  fileNameByRules: 'The file name was checked without the detection model, so make sure no names are left in it.',
   fileSavedForChat: 'Masked file saved. Upload this file to the AI chat.',
   saveFailed: 'Could not save the file. Copy the masked text and use that.',
 
