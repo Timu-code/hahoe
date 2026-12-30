@@ -5,9 +5,9 @@
   <img src="docs/assets/wordmark-on-light.svg" alt="하회 Hahoe" width="240">
 </picture>
 
-**Masks names, phone numbers and other personal data in text before you send it to an AI,<br>and puts the original values back in the answer. All on your own device.**
+**Masks names and phone numbers in text before you send it to an AI,<br>then restores the original values in the answer. Masking and restoring both happen on your device.**
 
-**[Try the demo without installing](https://hahoe.timu.kr/)** · [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [Windows program](#windows-program) · [User guide](docs/en/usage.md) · [한국어](README.md)
+**[Try it in your browser, no installation needed](https://hahoe.timu.kr/)** · [Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [Windows program](#windows-program) · [User guide](docs/en/usage.md) · [한국어](README.md)
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![Korean model](https://img.shields.io/badge/Korean%20model-hahoe--ko--pii--ner-e8b000?logo=huggingface)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![English model](https://img.shields.io/badge/English%20model-hahoe--en--pii--ner-e8b000?logo=huggingface)](https://huggingface.co/Timu-code/hahoe-en-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue?logo=opensourceinitiative&logoColor=white)](LICENSE)
 
@@ -28,6 +28,8 @@ Villagers wore them in a play that made fun of nobles and monks. A mask hides th
 Hahoe puts a mask on your personal data in the same way.
 
 ## Getting started
+
+The web demo detects personal data in both Korean and English text. In version 0.7.2, the Chrome extension and the Windows program detect it only in Korean text.
 
 | Where you use it | What you need |
 |---|---|

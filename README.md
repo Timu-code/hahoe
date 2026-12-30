@@ -5,9 +5,9 @@
   <img src="docs/assets/wordmark-on-light.svg" alt="하회 Hahoe" width="240">
 </picture>
 
-**AI에게 보낼 글에서 이름, 전화번호 같은 개인정보를 가리고,<br>받은 답변은 원래 이름과 번호로 되돌린다. 모두 내 기기 안에서 한다.**
+**AI에게 보낼 글에서 이름과 전화번호를 가리고,<br>받은 답변에서는 원래 값으로 되돌린다. 모두 내 기기에서 한다.**
 
-**[설치 없이 데모 써 보기](https://hahoe.timu.kr/)** · [크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [윈도우 프로그램](#윈도우-프로그램) · [쓰는 법](docs/usage.md) · [English](README.en.md)
+**[설치 없이 웹에서 써 보기](https://hahoe.timu.kr/)** · [크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) · [윈도우 프로그램](#윈도우-프로그램) · [쓰는 법](docs/usage.md) · [English](README.en.md)
 
 [![CI](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/hahoe/actions/workflows/ci.yml) [![크롬 웹 스토어](https://img.shields.io/chrome-web-store/v/ganpmjmbefafefagmjfgibgimjifmaeg?label=%ED%81%AC%EB%A1%AC%20%EC%9B%B9%20%EC%8A%A4%ED%86%A0%EC%96%B4&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg) [![한국어 모델](https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4%20%EB%AA%A8%EB%8D%B8-hahoe--ko--pii--ner-e8b000?logo=huggingface)](https://huggingface.co/Timu-code/hahoe-ko-pii-ner) [![영어 모델](https://img.shields.io/badge/%EC%98%81%EC%96%B4%20%EB%AA%A8%EB%8D%B8-hahoe--en--pii--ner-e8b000?logo=huggingface)](https://huggingface.co/Timu-code/hahoe-en-pii-ner) [![license](https://img.shields.io/badge/license-MIT-blue?logo=opensourceinitiative&logoColor=white)](LICENSE)
 
@@ -26,6 +26,8 @@
 Hahoe(하회)라는 이름은 안동 하회탈에서 따왔다. 개인정보에 탈을 씌워 보낸다는 뜻이다.
 
 ## 시작하기
+
+웹 데모에서는 한국어와 영어 개인정보를 찾는다. 크롬 확장과 윈도우 프로그램 0.7.2에서는 한국어 개인정보를 찾는다.
 
 | 쓰는 곳 | 필요한 것 |
 |---|---|
