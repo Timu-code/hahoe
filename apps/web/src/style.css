@@ -3749,6 +3749,11 @@ input[type='password'] {
     flex: 1 0 100%;
   }
 
+  /* In the installed app too, see above */
+  .message-head:has(#h-answer > :last-child:not([hidden])) #restore-file {
+    display: none;
+  }
+
 }
 
 @media (max-width: 440px) {

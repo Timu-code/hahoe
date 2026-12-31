@@ -302,8 +302,8 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '앱으로 설치': 'Install as an app',
   '브라우저 메뉴에서 ‘홈 화면에 추가’⁠를 누르세요.': 'Choose ‘Add to Home Screen’ in the browser menu.',
   '입력한 글은 어디에도 보내지 않습니다': 'What you type is not sent anywhere',
-  '모든 처리는 이 브라우저 안에서 합니다. 한 번 열어 두면 인터넷을 끊어도 그대로 가려지고, 개발자 도구의 네트워크 탭에서도 확인할 수 있습니다.':
-    'Everything happens in this browser. Once you have opened the page, masking keeps working with the internet disconnected. You can also check in the network tab of the developer tools.',
+  '모든 처리는 이 브라우저 안에서 합니다. 탐지 모델을 받은 뒤에는 인터넷을 끊어도 그대로 가려지고, 개발자 도구의 네트워크 탭에서도 확인할 수 있습니다.':
+    'Everything happens in this browser. Once the detection model is downloaded, masking keeps working with the internet disconnected. You can also check in the network tab of the developer tools.',
   '모든 처리는 이 기기 안에서 합니다.': 'Everything happens on this device.',
   '모든 처리는 이 PC 안에서 합니다.': 'Everything happens on this PC.',
   '처음 한 번만 내려받습니다': 'Downloads only the first time',

@@ -656,6 +656,12 @@ test('says that it goes on without a connection, so that anyone can try it', asy
 
   await context.setOffline(false);
   await expect(page.locator('#status-title')).toHaveText('탐지 모델 준비됨');
+  // Masked anew with a connection, so it is no longer true
+  await openSettings(page, '찾기');
+  await page.locator('#dictionary').fill('메일은');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#preview')).toContainText('[비공개1]');
+  await expect(page.locator('#masked-note')).not.toContainText('인터넷');
 });
 
 test('turns the model off and on again, and keeps the choice on this device', async ({ page }) => {
@@ -899,6 +905,8 @@ test('a text pasted into the example takes its place, and its answer goes', asyn
   await page.goto('/');
   await waitUntilReady(page);
   await page.click('#example');
+  // The text pushes the answer down as it comes in
+  await expect(page.locator('#preview')).toContainText('[전화1]');
   await page.locator('#answer').scrollIntoViewIfNeeded();
   await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
   await page.evaluate(() => navigator.clipboard.writeText('민서야, 내일 과제 같이 하자.'));
@@ -919,6 +927,8 @@ test('a text pasted beside the boxes goes into the one it belongs to', async ({ 
     await page.keyboard.press('ControlOrMeta+V');
   };
   await page.click('#example');
+  // The text pushes the answer down as it comes in
+  await expect(page.locator('#preview')).toContainText('[전화1]');
   await page.locator('#answer').scrollIntoViewIfNeeded();
   await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
   // What came with the page is called so

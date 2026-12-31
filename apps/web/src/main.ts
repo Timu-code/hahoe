@@ -360,7 +360,8 @@ async function runDetection() {
   // Values still on their way are not there yet, so they go on moving. In a text that is being written, only the new ones move.
   const before = new Set(drawn === null ? [] : [...masked()].filter((key) => !waiting.has(key)));
   const copied = sent && scanned === text ? { text: maskedText, count: masks.size } : null;
-  if (drawn !== text) maskedOffline = !navigator.onLine;
+  // Looked at again with a connection, as after a setting changed, it no longer says so
+  maskedOffline = !navigator.onLine && (maskedOffline || drawn !== text);
   scanned = text;
   detected = found;
   spans = inParts(text, found, partialTypes);
