@@ -84,6 +84,7 @@ The first time you open it, an example with made-up values shows how a text is m
 To see it again, press "Try an example".
 
 1. Paste text under "Your text", or open a file with "Open file". It is masked right away.\
+   On a computer you can press Ctrl+V anywhere on the page, without clicking the box first. You can paste the AI's answer the same way.\
    Check the masked text: click anything that was masked by mistake to unmask it, and select anything that was missed to mask it.
 2. Copy the masked text and paste it into the AI chat. For a file, save the masked copy and upload that.\
    Do not close or reload the demo tab until you have restored the answer.

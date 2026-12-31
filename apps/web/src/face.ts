@@ -4,10 +4,10 @@ import { calm, pop } from '@hahoe/ui/motion';
 /** Longer values would push the brackets apart too far */
 const MOST = 14;
 
-let show: ((value: string, tag: string) => void) | null = null;
+let show: ((value: string | null, tag: string) => void) | null = null;
 
-/** Has the mark take in a value of the text. Nothing happens where the mark is not on the page. */
-export const faceHolds = (value: string, tag: string) => show?.(value, tag);
+/** Has the mark take in a value of the text, or show only its placeholder. Nothing happens where the mark is not on the page. */
+export const faceHolds = (value: string | null, tag: string) => show?.(value, tag);
 
 export function setUpFace(example: readonly [value: string, tag: string]) {
   if (calm()) return;
@@ -23,16 +23,17 @@ export function setUpFace(example: readonly [value: string, tag: string]) {
     face.style.setProperty('--room', `${inside.offsetWidth + 20}px`);
   };
   const shut = () => face.classList.remove('open');
-  const hold = (value: string, tag: string, stays = false) => {
-    if (value.length > MOST) return;
+  const hold = (value: string | null, tag: string, stays = false) => {
+    if (value && value.length > MOST) return;
     stop();
-    put(value);
+    // The brackets are those of the mark
+    const name = tag.replace(/^\[|\]$/g, '');
+    put(value ?? name);
     face.classList.add('open');
     timers.push(
       setTimeout(() => {
-        // The brackets are those of the mark
-        put(tag.replace(/^\[|\]$/g, ''));
-        pop(inside);
+        put(name);
+        if (value) pop(inside);
         if (!stays) timers.push(setTimeout(shut, 1200));
       }, 850),
     );

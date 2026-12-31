@@ -92,6 +92,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   // Masking
   '예시 보기': 'See an example',
   '내 글': 'Your text',
+  '고객 문의 예시': 'Example message',
   'AI에 보낼 글': 'Text for the AI',
   '가린 글이 여기에 나옵니다': 'The masked text appears here',
   복사: 'Copy',
@@ -132,6 +133,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '되돌린 답변': 'Restored answer',
   '되돌린 답변이 여기에 나옵니다': 'The restored answer appears here',
   'AI 답변': 'AI answer',
+  '미리 써 둔 답변': 'Example answer',
   '새 답변': 'New answer',
   '파일 되돌리기': 'Restore file',
   'AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다.':

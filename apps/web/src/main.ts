@@ -286,6 +286,10 @@ function syncButtons() {
   const hasText = text.trim() !== '';
   const hasAnswer = els.answer.value.trim() !== '';
   els.clearSource.hidden = !hasText;
+  const [own, example] = byId('h-source').children as unknown as HTMLElement[];
+  own!.hidden = !(example!.hidden = text !== EXAMPLE);
+  const [answered, prepared] = byId('h-answer').children as unknown as HTMLElement[];
+  answered!.hidden = !(prepared!.hidden = demoAnswer === null || els.answer.value !== demoAnswer);
   // The example is not the visitor's own text: this button is where their own goes in
   els.clearSource.textContent = text === EXAMPLE ? PAGE.insertOwn : PAGE.clearText;
   els.example.hidden = hasText && text !== EXAMPLE;
@@ -584,7 +588,8 @@ function drop(keys: readonly string[]) {
   drawMapping();
   app?.sync();
   const shown = spans.find((s) => keyOf(scanned, s) === keys[0] && masks.has(s.end));
-  if (shown) faceHolds(scanned.slice(shown.start, shown.end), masks.get(shown.end)!.tag);
+  // Of the visitor's own text the mark shows the placeholder only: large over the page, a name is easily read by others
+  if (shown) faceHolds(scanned === EXAMPLE ? scanned.slice(shown.start, shown.end) : null, masks.get(shown.end)!.tag);
   keys.forEach((key, i) => flyIn(tileOf(key), from[i]!, 3, Math.min(i * 30, 300)));
 }
 
@@ -1207,6 +1212,25 @@ els.dictionary.addEventListener('input', () => {
   els.source.addEventListener('input', (e) => {
     if (whole && (e as InputEvent).inputType === 'insertFromPaste') takeText(els.source.value);
     whole = false;
+  });
+}
+// Pasted beside the boxes, a text goes where it belongs: one with placeholders is an answer. In the program the shortcuts do this.
+if (!program) {
+  document.addEventListener('paste', (e) => {
+    if (e.defaultPrevented || document.querySelector('dialog[open], #language-ask:not([hidden])')) return;
+    if ((e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return;
+    const text = e.clipboardData?.getData('text/plain') ?? '';
+    if (!text.trim()) return;
+    const box = holdsPlaceholders(text) || restorations(text, pending).found.length > 0 ? els.answer : els.source;
+    // In the other tab of the app, or behind the drawings of the extension and the program
+    if (box.offsetParent === null) return;
+    e.preventDefault();
+    box.focus({ preventScroll: true });
+    box.select();
+    // Unlike a new value, this can be undone with Ctrl+Z
+    document.execCommand('insertText', false, text);
+    if (box === els.source) takeText(box.value);
+    box.closest('.panel')!.scrollIntoView({ block: 'nearest' });
   });
 }
 els.clearSource.addEventListener('click', clearSource);
