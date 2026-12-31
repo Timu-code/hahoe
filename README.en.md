@@ -23,6 +23,19 @@
 </picture>
 </p>
 
+## Why Hahoe
+
+Hand an AI a customer message or an email, and it gets other people's names and phone numbers too.\
+In a [2026 survey by the Korea Press Foundation](https://journalist.or.kr/news/article.html?no=61638) (article in Korean), 37.2% of people in Korea who use generative AI said they had entered someone else's personal data, such as names, photos or conversations.
+
+Data entered this way has already caused trouble.
+
+- In New South Wales, Australia, a temporary staff member uploaded data on 2,031 people from a flood recovery program to an AI tool that had not been approved. The state authority [reported it as a data breach](https://www.nsw.gov.au/departments-and-agencies/nsw-reconstruction-authority/resilient-homes-program-data-breach).
+- In July 2026, Claude chats that people had shared by link [showed up in Google search](https://techcrunch.com/2026/07/27/psa-your-claude-shared-chats-and-artifacts-may-have-ended-up-on-google/). Some reportedly held health records, or the names and phone numbers of children.
+
+If you change the name to "Customer A" first, you have to look up who that was when the answer comes.\
+Hahoe masks the personal data before you send it and puts it back in the answer for you.
+
 Hahoe (하회, "ha-hweh") takes its name from the centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal) of Hahoe, a village in Andong, Korea.\
 Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
 Hahoe puts a mask on your personal data in the same way.
