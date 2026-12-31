@@ -48,7 +48,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '이 브라우저': 'in this browser',
   '이 기기': 'on this device',
   '이 PC': 'on this PC',
-  '밖으로 나가지 않습니다.': 'and is not sent anywhere.',
+  '밖으로 나가지 않습니다.': 'only.',
 
   // Where else it works
   '이 페이지에서': 'On this page',
@@ -142,7 +142,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '되돌린 답변 복사': 'Copy restored answer',
 
   // The state
-  '탐지 모델 준비 중': 'Getting the detection model ready',
+  '탐지 모델 준비 중': 'Preparing model',
   '처음 한 번은 탐지 모델(14.7MB)을 받아': 'The detection model (18 MB) is downloaded once and kept',
   '이 브라우저에': 'in this browser',
   '이 기기에': 'on this device',

@@ -47,7 +47,7 @@ export const SHARED: typeof ko.SHARED = {
 
   // The detection model
   howFound: 'Rules find values with a fixed format, such as phone numbers. The detection model finds names and addresses.',
-  modelLoading: 'Getting the detection model ready',
+  modelLoading: 'Preparing model',
   modelFailed: 'Could not load the detection model',
   readyDetail: (where) => `Rules find values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. The detection model finds values that depend on context, such as names and addresses. All of it happens ${where}.`,
   rulesOnlyDetail: 'Only rules are used. Values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers, are still masked, but names and addresses may be missed. Check the text yourself before you send it.',

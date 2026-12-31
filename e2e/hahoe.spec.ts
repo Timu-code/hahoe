@@ -1412,6 +1412,18 @@ test.describe('on a phone', () => {
     expect(await fits()).toBe(true);
   });
 
+  test('shows the whole text for the AI on the first screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await page.goto('/');
+    await page.click('#example');
+    await expect(page.locator('#preview')).toContainText('[전화1]');
+    await page.evaluate(() => scrollTo(0, 0));
+    const last = page.locator('#preview mark').last();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    // The steps have no line of their own here, but a screen reader still names them
+    await expect(page.locator('.step', { hasText: '가리기' })).toHaveCSS('position', 'absolute');
+  });
+
   test('keeps text boxes at 16px or more, so Safari on iPhone does not zoom in when one is tapped', async ({ page }) => {
     await page.goto('/');
     const small = await page.evaluate(() =>
