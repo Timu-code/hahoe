@@ -216,6 +216,21 @@
     "score": 0.85
   },
   {
+    "id": "birthdate-six-labeled",
+    "type": "BIRTHDATE",
+    "note": "Six digits right after a word for a birth date, as forms ask for it: '생년월일: 900101', '생년월일(6자리) 900101'. Anywhere else six digits may be an amount or an order number. On the next line they stand alone: under a row of headings, the first column may be another number.",
+    "pattern": "(?:생\\s?년\\s?월\\s?일|출생(?:연월일|년월일|일자?)|(?<![가-힣])생일|(?:주민(?:등록)?\\s?번호|민증|민번)\\s?앞\\s?(?:번호|자리)?|DOB|[Dd]ate of [Bb]irth)(?:\\s?(?:6|여섯)\\s?자리|\\s?[(（][^()（）]{1,12}[)）])?(?:은|는|이)?[\"'”’\\]】]?[^\\S\\n]*(?:[:：][^\\S\\n]*)?(?:\\n[^\\S\\n]*(?=\\d{6}[^\\S\\n]*(?:\\n|$)))?[\"'“‘]?(\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01]))(?!\\d| ?(?:원|개|명|점)(?:$|[^가-힣]|[은는이가을를의에씩만]))",
+    "group": 1,
+    "score": 0.85
+  },
+  {
+    "id": "birthdate-six-suffix",
+    "type": "BIRTHDATE",
+    "note": "Six digits followed by a word for born: '900101생', '900101 출생'. Not '241205 생일 할인'.",
+    "pattern": "(?<![\\d.,-])\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?=\\s?(?:생(?:$|[^가-힣]|[이으에입인])|출생))",
+    "score": 0.85
+  },
+  {
     "id": "birthdate-age",
     "type": "BIRTHDATE",
     "note": "A full date followed by an age: '1995년 10월 19일, 29살이요', '1990.1.1 (만 35세)'",
