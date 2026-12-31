@@ -120,8 +120,9 @@ export const PAGE = {
 연락은 010-1234-5678로 주세요.`,
   /** The values in it, which the answer below needs: the name, where the refund goes, the phone number */
   exampleValues: ['김철수', '123456-78-901234', '010-1234-5678'],
+  // "으로" is what goes with the placeholder. It turns into "로" with the number, so the example shows that too.
   exampleAnswer: (customer: string, paidTo: string, phone: string) =>
-    `${customer} 고객님, 안녕하세요.\n말씀하신 국민은행 ${paidTo} 계좌로 환불해 드리겠습니다.\n처리가 끝나면 ${phone}로 알려 드리겠습니다.`,
+    `${customer} 고객님, 안녕하세요.\n말씀하신 국민은행 ${paidTo} 계좌로 환불해 드리겠습니다.\n처리가 끝나면 ${phone}${phone.startsWith('[') ? '으로' : '로'} 알려 드리겠습니다.`,
   /** The conversations that are only drawn (places.ts): the text, all that is personal in it, and an answer with the placeholders of those in their order */
   onChrome: {
     text: `최유나 지원자에게 보낼 면접 안내 메일을 써 줘.
@@ -446,6 +447,8 @@ export const SITE = {
   sendHint: 'Enter 가려서 보내기, Esc 고치기',
   sendKeys: 'Enter를 누르면 가려서 보내고, Esc를 누르면 보내지 않습니다.',
   edit: '고치기',
+  sendUnmasked: '개인정보 포함해 보내기',
+  /** Where the check did not end, so nobody knows what is in it */
   sendAsIs: '그대로 보내기',
   maskAndSend: '가려서 보내기',
   uncheckedTitle: '확인하지 못했습니다',

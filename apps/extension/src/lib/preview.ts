@@ -270,7 +270,7 @@ export function preview(o: PreviewOptions): Promise<boolean> {
 export function confirmSend(o: Omit<PreviewOptions, 'files'>): Promise<SendChoice> {
   return open<SendChoice>(o, 'send', [
     { label: SITE.edit, value: 'edit' },
-    { label: SITE.sendAsIs, value: 'send' },
+    { label: SITE.sendUnmasked, value: 'send' },
     { label: SITE.maskAndSend, value: 'mask' },
   ]);
 }
@@ -305,6 +305,8 @@ export function previewKeys(e: KeyboardEvent): void {
   }
   e.preventDefault();
   e.stopImmediatePropagation();
+  // A key still held down from before the box opened, as the Enter that was to send the text, is no answer to it
+  if (e.repeat) return;
   const focused = [...buttons.children].indexOf(root.activeElement!);
   close(!yes ? 0 : focused < 0 ? choices - 1 : focused);
 }

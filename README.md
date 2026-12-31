@@ -15,13 +15,7 @@
 
 </div>
 
-<p align="center">
-<picture>
-  <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.svg">
-  <img src="docs/assets/example.svg" width="880" alt="내가 쓴 글: 김철수 님께 답장을 써 줘. 문의는 010-1234-5678로 받아. AI가 받는 글: [이름1] 님께 답장을 써 줘. 문의는 [전화1]로 받아. AI의 답변: [이름1] 님, 안녕하세요. 문의는 [전화1]으로 해 주세요. 되돌린 답변: 김철수 님, 안녕하세요. 문의는 010-1234-5678로 해 주세요.">
-</picture>
-</p>
+Hahoe(하회)라는 이름은 안동 하회탈에서 따왔다. 개인정보에 탈을 씌워 보낸다는 뜻이다.
 
 ## 왜 필요한가
 
@@ -36,7 +30,13 @@ AI에 고객 문의나 메일을 맡기면 다른 사람의 이름과 전화번�
 그렇다고 이름을 "고객 A"로 바꿔 보내면, 답변을 받은 뒤 고객 A가 누구인지 다시 찾아야 한다.\
 Hahoe는 보낼 때 개인정보를 가리고, 답변에서 되돌리는 일까지 대신한다.
 
-Hahoe(하회)라는 이름은 안동 하회탈에서 따왔다. 개인정보에 탈을 씌워 보낸다는 뜻이다.
+<p align="center">
+<picture>
+  <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.svg">
+  <img src="docs/assets/example.svg" width="880" alt="내가 쓴 글: 김철수 님께 답장을 써 줘. 문의는 010-1234-5678로 받아. AI가 받는 글: [이름1] 님께 답장을 써 줘. 문의는 [전화1]로 받아. AI의 답변: [이름1] 님, 안녕하세요. 문의는 [전화1]으로 해 주세요. 되돌린 답변: 김철수 님, 안녕하세요. 문의는 010-1234-5678로 해 주세요.">
+</picture>
+</p>
 
 ## 시작하기
 
@@ -47,6 +47,8 @@ Hahoe(하회)라는 이름은 안동 하회탈에서 따왔다. 개인정보에 
 | 브라우저로 여는<br>ChatGPT, Claude, Gemini | **[크롬 확장 프로그램](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>평소처럼 붙여넣으면 가려지고, 답변을 복사하면 원래대로 돌아온다 |
 | 윈도우에서 글을 붙여넣는 모든 곳<br>(ChatGPT 앱, 카카오톡, 메일 등) | **[윈도우 프로그램](#윈도우-프로그램)**<br>복사한 글을 Ctrl+Alt+V로 가려서 붙여넣고, 복사한 답변은 Ctrl+Alt+C로 되돌린다 |
 | 휴대폰, 그 밖의 AI 서비스,<br>설치하고 싶지 않을 때 | **[데모](https://hahoe.timu.kr/)**<br>웹 페이지에 붙여넣어 가리고, 답변도 그 자리에서 되돌린다 |
+
+어디서 쓰든, 보내기 전에 가린 글을 한번 확인한다. [놓치는 것](#알아-둘-것)도 있다.
 
 ### 윈도우 프로그램
 
@@ -105,13 +107,14 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## 알아 둘 것
 
-- **보내기 전에 가린 글을 직접 확인해야 한다.** 모두 찾아 준다고 보장하지 않는다.\
+- **개인정보를 모두 찾지는 못한다.** 그래서 보내기 전에 직접 확인해야 한다.\
   공개된 한국어 대화에서는 개인정보 906곳 가운데 883곳(97.5%)을 온전히 가린다.\
   지어낸 영어 글에서는 524곳 가운데 504곳(96.2%)이다([평가](docs/evaluation.md)).
 - **엑셀, HWP, DOC, GIF 파일은 가리지 못한다.** 확장 프로그램이 있어도 원본이 그대로 올라간다.\
   엑셀은 CSV로, HWP는 HWPX로, DOC는 DOCX로 저장하면 가릴 수 있다. 문서에 넣은 그림, 차트, 첨부 파일은 가리지 못한다.
-- **한국어와 영어 글에 맞춰져 있다.** 화면도 두 언어로 볼 수 있다.\
-  다른 언어의 글에서는 이름과 주소를 놓칠 수 있다. 일본어 등은 앞으로 더한다.
+- **브라우저나 프로그램을 끄면 그 전에 받은 답변은 되돌릴 수 없다.** 무엇을 무엇으로 바꿨는지 적어 둔 대응표가 지워지기 때문이다.\
+  데모에서는 탭을 닫거나 새로 고쳐도 지워진다. 나중에 되돌리려면 [대응표를 파일로 저장해](docs/usage.md#대응표) 둔다.
+- **한국어나 영어가 아닌 글에서는 이름과 주소를 놓칠 수 있다.** 일본어 등은 앞으로 더한다.
 
 ## 더 보기
 

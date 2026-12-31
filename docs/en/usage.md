@@ -27,7 +27,7 @@ You only need the part for where you use it.
 If there is unmasked personal data in the input box, the extension asks before sending whether to mask it.\
 It also asks first when the detection model is not ready and names and addresses could not be checked.
 
-<img src="../assets/usage/send.en.png" alt="The window that asks before sending. It shows the unmasked name and phone number in yellow, with buttons to edit, to send as it is, and to mask and send" width="640">
+<img src="../assets/usage/send.en.png" alt="The window that asks before sending. It shows the unmasked name and phone number in yellow, with buttons to edit, to send unmasked, and to mask and send" width="640">
 
 ### Uploading files
 
@@ -84,6 +84,7 @@ The first time you open it, an example with made-up values shows how a text is m
 To see it again, press "Try an example".
 
 1. Paste text under "Your text", or open a file with "Open file". It is masked right away.\
+   On a computer you can press Ctrl+V anywhere on the page, without clicking the box first. You can paste the AI's answer the same way.\
    Check the masked text: click anything that was masked by mistake to unmask it, and select anything that was missed to mask it.
 2. Copy the masked text and paste it into the AI chat. For a file, save the masked copy and upload that.\
    Do not close or reload the demo tab until you have restored the answer.

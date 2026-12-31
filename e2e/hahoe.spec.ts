@@ -885,6 +885,53 @@ test('a text pasted into the example takes its place, and its answer goes', asyn
   await expect(page.locator('#answer')).toHaveValue('');
 });
 
+test('a text pasted beside the boxes goes into the one it belongs to', async ({ page, context, browserName, isMobile }) => {
+  test.skip(browserName !== 'chromium' || isMobile, 'Only Chromium lets a test write to the clipboard, and a phone has no keyboard');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await waitUntilReady(page);
+  const pasteOnPage = async (text: string) => {
+    await page.evaluate((t) => ((document.activeElement as HTMLElement).blur(), navigator.clipboard.writeText(t)), text);
+    await page.keyboard.press('ControlOrMeta+V');
+  };
+  await page.click('#example');
+  await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
+  // What came with the page is called so
+  await expect(page.locator('#h-source')).toHaveText('고객 문의 예시', { useInnerText: true });
+  await expect(page.locator('#h-answer')).toHaveText('미리 써 둔 답변', { useInnerText: true });
+
+  await pasteOnPage('연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#source')).toHaveValue('연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#answer')).toHaveValue('');
+  await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
+  await expect(page.locator('#h-source')).toHaveText('내 글', { useInnerText: true });
+  await expect(page.locator('#h-answer')).toHaveText('AI 답변', { useInnerText: true });
+
+  await pasteOnPage('[전화1]로 연락하세요.');
+  await expect(page.locator('#source')).toHaveValue('연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하세요.');
+
+  // A text that was there comes back with Ctrl+Z
+  await pasteOnPage('메일은 minjun.kim@example.com입니다.');
+  await expect(page.locator('#preview')).toContainText('[이메일1]');
+  await page.keyboard.press('ControlOrMeta+Z');
+  await expect(page.locator('#source')).toHaveValue('연락처는 010-1234-5678입니다.');
+});
+
+test('the mark over the headline never shows a value of the visitor\'s own text', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await page.evaluate(() => {
+    const inside = document.querySelector('#face b')!;
+    const seen = ((window as unknown as { seen: string[] }).seen = []) as string[];
+    new MutationObserver(() => seen.push(inside.textContent!)).observe(inside, { childList: true, characterData: true, subtree: true });
+  });
+  await maskText(page, '담당자는 이서연입니다.');
+  await expect(page.locator('#shelf')).toContainText('이서연');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toContain('이름1');
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).not.toContain('이서연');
+});
+
 test('a value left readable in one text is masked again in the next', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);
@@ -1292,7 +1339,7 @@ test('saves a file the AI made with its placeholders back, and says what it cann
   await input.setInputFiles(docx(wordParagraph('[전화1]')));
   await expect(note).toHaveText(/^대응표가 비어 있어 되돌리지 못했습니다\./);
   // Nothing came back, so neither the title nor the button says it did
-  await expect(page.locator('#h-answer')).toHaveText('AI 답변');
+  await expect(page.locator('#h-answer')).toHaveText('AI 답변', { useInnerText: true });
   await expect(page.locator('#copy-restored')).toHaveText(isMobile ? '답변 복사' : '복사');
 
   await maskText(page, '연락처는 010-1234-5678입니다.');

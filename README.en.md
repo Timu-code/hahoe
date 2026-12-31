@@ -15,13 +15,9 @@
 
 </div>
 
-<p align="center">
-<picture>
-  <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.en.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.en.svg">
-  <img src="docs/assets/example.en.svg" width="880" alt="What you write: Write a reply to Emily Carter. Questions go to 212-555-0147. What the AI gets: Write a reply to [NAME1]. Questions go to [PHONE1]. What the AI answers: Dear [NAME1], please call [PHONE1] with any questions. What you read: Dear Emily Carter, please call 212-555-0147 with any questions.">
-</picture>
-</p>
+Hahoe (하회, "ha-hweh") takes its name from the centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal) of Hahoe, a village in Andong, Korea.\
+Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
+Hahoe puts a mask on your personal data in the same way.
 
 ## Why Hahoe
 
@@ -36,9 +32,13 @@ Data entered this way has already caused trouble.
 If you change the name to "Customer A" first, you have to look up who that was when the answer comes.\
 Hahoe masks the personal data before you send it and puts it back in the answer for you.
 
-Hahoe (하회, "ha-hweh") takes its name from the centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal) of Hahoe, a village in Andong, Korea.\
-Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
-Hahoe puts a mask on your personal data in the same way.
+<p align="center">
+<picture>
+  <source media="(max-width: 700px)" width="400" srcset="docs/assets/example-narrow.en.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/example-dark.en.svg">
+  <img src="docs/assets/example.en.svg" width="880" alt="What you write: Write a reply to Emily Carter. Questions go to 212-555-0147. What the AI gets: Write a reply to [NAME1]. Questions go to [PHONE1]. What the AI answers: Dear [NAME1], please call [PHONE1] with any questions. What you read: Dear Emily Carter, please call 212-555-0147 with any questions.">
+</picture>
+</p>
 
 ## Getting started
 
@@ -49,6 +49,8 @@ The web demo detects personal data in both Korean and English text. In version 0
 | ChatGPT, Claude, Gemini<br>in the browser | **[Chrome extension](https://chromewebstore.google.com/detail/hahoe/ganpmjmbefafefagmjfgibgimjifmaeg)**<br>Text you paste is masked, and an answer you copy is restored |
 | Anywhere you paste on Windows<br>(ChatGPT app, Slack, email, etc.) | **[Windows program](#windows-program)**<br>Ctrl+Alt+V pastes what you copied, masked. Ctrl+Alt+C restores an answer you copied |
 | On a phone, with any other AI<br>service, or without installing | **[Demo](https://hahoe.timu.kr/)**<br>Paste text into a web page to mask it, and restore the answer there |
+
+Always look over the masked text before you send it. Hahoe [can miss some personal data](#good-to-know).
 
 ### Windows program
 
@@ -108,14 +110,15 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## Good to know
 
-- **Check the masked text yourself before you send it.** Hahoe does not promise to find everything.\
+- **Hahoe does not find all personal data.** That is why you should check the masked text yourself before you send it.\
   In made-up English texts, it fully masks 504 of 524 pieces of personal data (96.2%).\
   In public Korean dialogues, it fully masks 883 of 906 (97.5%). See the [evaluation](docs/en/evaluation.md).
 - **Excel, DOC, GIF and HWP files cannot be masked.** Even with the Chrome extension, the original is uploaded as it is.\
   Save Excel as CSV, DOC as DOCX, and HWP (the older Hancom Office format) as HWPX, and they can be masked.\
   Pictures, charts and attached files inside a document cannot be masked.
-- **Hahoe is made for English and Korean text.** Its screens come in both languages too.\
-  In text in other languages, it may miss names and addresses. Japanese and other languages will be added.
+- **Once you close the browser or the program, earlier answers can no longer be restored.** The mapping, the list of what was replaced with what, is deleted.\
+  In the demo, the mapping is also deleted when you close or reload the tab. To restore an answer later, [save the mapping to a file](docs/en/usage.md#the-mapping).
+- **In text that is neither English nor Korean, it may miss names and addresses.** Japanese and other languages will be added.
 
 ## More
 

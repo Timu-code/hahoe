@@ -3667,6 +3667,22 @@ input[type='password'] {
   }
 }
 
+/* On the narrowest phones the state gets a line of its own, or it would break in the middle of words. The answer that
+   came with the example leaves no room for the button that restores a file, and there is none to restore yet. */
+@media (max-width: 360px) {
+  .tool-bar {
+    flex-wrap: wrap;
+  }
+
+  .tool-bar .status-wrap {
+    flex: 1 0 100%;
+  }
+
+  .message-head:has(#h-answer > :last-child:not([hidden])) #restore-file {
+    display: none;
+  }
+}
+
 @media (max-width: 440px) {
   .top-actions:has(.languages:not([hidden])) .store {
     display: none;
