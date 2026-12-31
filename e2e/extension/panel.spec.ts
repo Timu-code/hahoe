@@ -5,7 +5,7 @@ import { textFromFile } from '@hahoe/files';
 import { ko } from '@hahoe/ko';
 import { SITES } from '../../apps/extension/src/lib/sites';
 import { makeDocx, wordParagraph } from '../../packages/files/test/make-documents';
-import { box, expect, isWelcome, launchWithoutExtension, openPanel, openSettings, openMapping, openPart, test, welcomePage } from './fixtures';
+import { box, cacheEnglishModel, expect, isWelcome, launchWithoutExtension, openPanel, openSettings, openMapping, openPart, test, welcomePage } from './fixtures';
 
 /** The part of the extension API these tests call inside the panel page */
 declare const chrome: {
@@ -19,7 +19,7 @@ declare const chrome: {
     };
   };
   sidePanel: { getPanelBehavior(): Promise<{ openPanelOnActionClick?: boolean }> };
-  storage: Record<'local' | 'session', { get(key: string | null): Promise<Record<string, unknown>>; clear(): Promise<void> }>;
+  storage: Record<'local' | 'session', { get(key: string | null): Promise<Record<string, unknown>>; set(items: Record<string, unknown>): Promise<void>; clear(): Promise<void> }>;
 };
 
 test('opens the side panel from the toolbar button and reaches only the three AI sites', async ({ page, extensionId }) => {
@@ -688,4 +688,38 @@ test('a value left readable in one text is masked again in the next', async ({ p
   await page.getByRole('button', { name: '지우기' }).click();
   await source.fill('담당자 번호는 010-1234-5678입니다.');
   await expect(masked).toHaveText('담당자 번호는 [전화1]입니다.');
+});
+
+test('says once after an update that English is read too, and shows it', async ({ page, context, extensionId }) => {
+  await cacheEnglishModel(context, extensionId);
+  await openPanel(page, extensionId);
+  const news = page.getByRole('region', { name: '이제 영어 글도 가립니다' });
+  await expect(page.getByRole('button', { name: '예시 넣어 보기' })).toBeVisible();
+  await expect(news).toBeHidden();
+
+  const untold = () => context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ news: true }));
+  await untold();
+  await page.reload();
+  await expect(news).toContainText('18MB');
+  // The panel of a second window goes along
+  const second = await context.newPage();
+  await openPanel(second, extensionId);
+  const newsThere = second.getByRole('region', { name: '이제 영어 글도 가립니다' });
+  await expect(newsThere).toBeVisible();
+  await news.getByRole('button', { name: '닫기' }).click();
+  await expect(news).toBeHidden();
+  await expect(newsThere).toBeHidden();
+  await second.close();
+  await expect(box(page, 'h-source')).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole('button', { name: '예시 넣어 보기' })).toBeVisible();
+  await expect(news).toBeHidden();
+
+  await untold();
+  await page.reload();
+  await news.getByRole('button', { name: '영어 예시 넣어 보기' }).click();
+  await expect(page.locator('#part-masked .view')).toContainText('[이름1]');
+  await expect(page.locator('#part-masked .view')).toContainText('[주소1]');
+  await page.reload();
+  await expect(news).toBeHidden();
 });

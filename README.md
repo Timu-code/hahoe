@@ -20,12 +20,14 @@ Hahoe(하회)라는 이름은 안동 하회탈에서 따왔다. 개인정보에 
 ## 왜 필요한가
 
 AI에 고객 문의나 메일을 맡기면 다른 사람의 이름과 전화번호도 함께 들어간다.\
-[한국언론진흥재단의 2026년 조사](https://journalist.or.kr/news/article.html?no=61638)에서는 생성형 AI 이용자의 37.2%가 다른 사람의 이름, 사진, 대화 내용 같은 개인정보를 넣어 봤다고 답했다.
+[한국언론진흥재단의 2026년 조사](https://journalist.or.kr/news/article.html?no=61638)에서는 생성형 AI 이용자의 37.2%가 다른 사람의 개인정보를 넣어 봤다고 답했다.
 
 그렇게 넣은 정보가 문제가 된 일도 있다.
 
-- 호주 뉴사우스웨일스주에서는 임시로 일하던 직원이 수해 주민 2,031명의 정보가 든 자료를 승인받지 않은 AI 도구에 올렸고, 주 정부가 이를 [개인정보 유출 사고로 알렸다](https://www.nsw.gov.au/departments-and-agencies/nsw-reconstruction-authority/resilient-homes-program-data-breach).
-- 2026년 7월에는 공유 링크로 만든 Claude 대화가 [구글 검색에 나타났다](https://www.wikitree.co.kr/articles/1148780). 진료 기록이나 아이의 이름과 전화번호가 든 대화도 있었다고 보도됐다.
+- 호주에서는 주 정부의 임시 직원이 수해 주민 2,031명의 정보를 승인받지 않은 AI 도구에 올렸다.\
+  주 정부는 이를 [개인정보 유출 사고로 알렸다](https://www.nsw.gov.au/departments-and-agencies/nsw-reconstruction-authority/resilient-homes-program-data-breach).
+- 2026년 7월에는 공유 링크로 만든 Claude 대화가 [구글 검색에 나타났다](https://www.wikitree.co.kr/articles/1148780).\
+  진료 기록이나 아이의 이름과 전화번호가 든 대화도 있었다고 보도됐다.
 
 그렇다고 이름을 "고객 A"로 바꿔 보내면, 답변을 받은 뒤 고객 A가 누구인지 다시 찾아야 한다.\
 Hahoe는 보낼 때 개인정보를 가리고, 답변에서 되돌리는 일까지 대신한다.
@@ -79,7 +81,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
   <img src="docs/assets/features/no-server.svg" width="420" alt="찾기, 가리기, 되돌리기가 모두 내 기기 안에 있다">
 </picture>
 
-**서버가 없다.** 찾고 가리고 되돌리는 일을 모두 내 기기에서 하고, 이용 통계도 모으지 않는다.
+**서버가 없다.** 찾고 가리고 되돌리는 일을 모두 내 기기에서 하고, 이용 통계도 모으지 않는다. [인터넷을 끊고 쓰는 영상](docs/assets/offline.mp4)도 있다.
 
 </td>
 </tr>
@@ -111,8 +113,10 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
   공개된 한국어 대화에서는 개인정보 906곳 가운데 883곳(97.5%)을 온전히 가린다.\
   지어낸 영어 글에서는 524곳 가운데 504곳(96.2%)이다([평가](docs/evaluation.md)).
 - **엑셀, HWP, DOC, GIF 파일은 가리지 못한다.** 확장 프로그램이 있어도 원본이 그대로 올라간다.\
-  엑셀은 CSV로, HWP는 HWPX로, DOC는 DOCX로 저장하면 가릴 수 있다. 문서에 넣은 그림, 차트, 첨부 파일은 가리지 못한다.
-- **브라우저나 프로그램을 끄면 그 전에 받은 답변은 되돌릴 수 없다.** 무엇을 무엇으로 바꿨는지 적어 둔 대응표가 지워지기 때문이다.\
+  엑셀은 CSV로, HWP는 HWPX로, DOC는 DOCX로 저장하면 가릴 수 있다.\
+  문서에 넣은 그림, 차트, 첨부 파일은 가리지 못한다.
+- **브라우저나 프로그램을 끄면 그 전에 받은 답변은 되돌릴 수 없다.**\
+  무엇을 무엇으로 바꿨는지 적어 둔 대응표가 지워지기 때문이다.\
   데모에서는 탭을 닫거나 새로 고쳐도 지워진다. 나중에 되돌리려면 [대응표를 파일로 저장해](docs/usage.md#대응표) 둔다.
 - **한국어나 영어가 아닌 글에서는 이름과 주소를 놓칠 수 있다.** 일본어 등은 앞으로 더한다.
 

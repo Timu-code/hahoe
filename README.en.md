@@ -22,12 +22,15 @@ Hahoe puts a mask on your personal data in the same way.
 ## Why Hahoe
 
 Hand an AI a customer message or an email, and it gets other people's names and phone numbers too.\
-In a [2026 survey by the Korea Press Foundation](https://journalist.or.kr/news/article.html?no=61638) (article in Korean), 37.2% of people in Korea who use generative AI said they had entered someone else's personal data, such as names, photos or conversations.
+In a [2026 survey by the Korea Press Foundation](https://journalist.or.kr/news/article.html?no=61638) (in Korean), 37.2% of generative AI users in Korea\
+said they had given an AI someone else's personal data.
 
 Data entered this way has already caused trouble.
 
-- In New South Wales, Australia, a temporary staff member uploaded data on 2,031 people from a flood recovery program to an AI tool that had not been approved. The state authority [reported it as a data breach](https://www.nsw.gov.au/departments-and-agencies/nsw-reconstruction-authority/resilient-homes-program-data-breach).
-- In July 2026, Claude chats that people had shared by link [showed up in Google search](https://techcrunch.com/2026/07/27/psa-your-claude-shared-chats-and-artifacts-may-have-ended-up-on-google/). Some reportedly held health records, or the names and phone numbers of children.
+- In Australia, a temp put data on 2,031 people in a flood recovery program into an unapproved AI tool.\
+  The state agency in charge [reported it as a data breach](https://www.nsw.gov.au/departments-and-agencies/nsw-reconstruction-authority/resilient-homes-program-data-breach).
+- In July 2026, Claude chats that people had shared by link [showed up in Google search](https://techcrunch.com/2026/07/27/psa-your-claude-shared-chats-and-artifacts-may-have-ended-up-on-google/).\
+  Some reportedly held health records, or the names and phone numbers of children.
 
 If you change the name to "Customer A" first, you have to look up who that was when the answer comes.\
 Hahoe masks the personal data before you send it and puts it back in the answer for you.
@@ -73,7 +76,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
   <img src="docs/assets/features/no-server.en.svg" width="420" alt="Find, mask and restore, all on your device">
 </picture>
 
-**No server.** Finding, masking and restoring all happen on your device, and no usage statistics are collected.
+**No server.** Finding, masking and restoring all happen on your device, and no usage statistics are collected. [A short video](docs/assets/offline.en.mp4) shows it working with the internet off.
 
 </td>
 <td width="50%" valign="top">
@@ -110,15 +113,17 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## Good to know
 
-- **Hahoe does not find all personal data.** That is why you should check the masked text yourself before you send it.\
+- **Hahoe does not find all personal data.** Check the masked text yourself before you send it.\
   In made-up English texts, it fully masks 504 of 524 pieces of personal data (96.2%).\
   In public Korean dialogues, it fully masks 883 of 906 (97.5%). See the [evaluation](docs/en/evaluation.md).
-- **Excel, DOC, GIF and HWP files cannot be masked.** Even with the Chrome extension, the original is uploaded as it is.\
-  Save Excel as CSV, DOC as DOCX, and HWP (the older Hancom Office format) as HWPX, and they can be masked.\
+- **Excel, DOC, GIF and HWP files cannot be masked.** The Chrome extension lets them through unmasked.\
+  Excel files can be masked once saved as CSV, DOC as DOCX, and HWP (Hancom Office) as HWPX.\
   Pictures, charts and attached files inside a document cannot be masked.
-- **Once you close the browser or the program, earlier answers can no longer be restored.** The mapping, the list of what was replaced with what, is deleted.\
-  In the demo, the mapping is also deleted when you close or reload the tab. To restore an answer later, [save the mapping to a file](docs/en/usage.md#the-mapping).
-- **In text that is neither English nor Korean, it may miss names and addresses.** Japanese and other languages will be added.
+- **Once you close the browser or the program, earlier answers can no longer be restored.**\
+  The mapping, the list of what was replaced with what, is deleted.\
+  In the demo, closing or reloading the tab deletes it too. To restore an answer later, [save the mapping to a file](docs/en/usage.md#the-mapping).
+- **In text that is neither English nor Korean, it may miss names and addresses.**\
+  Japanese and other languages will be added.
 
 ## More
 

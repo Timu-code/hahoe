@@ -48,6 +48,8 @@ interface LocalData {
   partialTypes: string[];
   /** Made-up values instead of placeholders for names, phone numbers and e-mail addresses */
   standIns: boolean;
+  /** What an update brought is still to be told in the side panel (lib/news.ts) */
+  news: true;
   /** The highest number given to each type of placeholder */
   numbers: Record<string, number>;
 }
@@ -94,6 +96,17 @@ export async function setKeepDictionary(keep: boolean, dictionary: string): Prom
 
 /** On/off settings, and what each is until the user changes it */
 const SWITCH_DEFAULTS = { autoMask: true, autoRestore: true, useModel: true, doneNotices: true, pastePreview: false, placeholderPeek: true, sendCheck: true, standIns: false };
+/** Whether there is news to tell, now and each time that changes: another window may have it closed */
+export function watchNews(cb: (untold: boolean) => void): void {
+  const read = async () => cb((await local('news')).news === true);
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.news) void read();
+  });
+  void read();
+}
+export const setNews = (untold: boolean) =>
+  untold ? browser.storage.local.set({ news: true } satisfies Partial<LocalData>) : browser.storage.local.remove('news');
+
 export type Switch = keyof typeof SWITCH_DEFAULTS;
 
 export const getSwitch = async (key: Switch) => (await local(key))[key] ?? SWITCH_DEFAULTS[key];

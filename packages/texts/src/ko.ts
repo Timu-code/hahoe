@@ -249,6 +249,10 @@ export const PANEL = {
   // The steps
   source: '보낼 글',
   tryExample: '예시 넣어 보기',
+  news: '이제 영어 글도 가립니다',
+  newsNote: '영어 글의 이름과 주소도 찾습니다. 영어 탐지 모델(18MB)은 영어 글에 처음 필요할 때 한 번만 받습니다.',
+  newsTry: '영어 예시 넣어 보기',
+  newsClose: '닫기',
   masked: '가린 글',
   clear: '지우기',
   pasteSource: 'AI에게 보낼 글을 붙여넣으세요',

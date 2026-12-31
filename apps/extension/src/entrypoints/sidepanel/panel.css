@@ -395,6 +395,25 @@ input::placeholder,
   align-self: center;
 }
 
+/* What an update brought, in the place of the example */
+.news {
+  flex: none;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--wash);
+  line-height: 1.6;
+}
+
+.news h2 {
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+.news p {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
 /* A file is held over the answer: where it goes, over all that is in it */
 .message[data-drop]::after {
   content: attr(data-drop);

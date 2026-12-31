@@ -15,6 +15,7 @@ import { askOffscreen, MODEL_WAIT_MS, OFFSCREEN_IDLE, PING, SEND_WAIT_MS, serve,
 import { followLanguage, languageReady } from '../lib/language';
 import { markRanges } from '../lib/marks';
 import { SITES } from '../lib/sites';
+import { bringsEnglish } from '../lib/news';
 import * as store from '../lib/store';
 
 const OFFSCREEN = 'offscreen.html';
@@ -302,8 +303,9 @@ export default defineBackground(() => {
   // The toolbar button opens the side panel instead of a popup
   void browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   // Say what text Hahoe handles and where it stays, once, on install (not on updates)
-  browser.runtime.onInstalled.addListener(({ reason }) => {
+  browser.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
     if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/welcome.html') });
+    if (reason === 'update' && previousVersion && bringsEnglish(previousVersion, browser.runtime.getManifest().version)) void store.setNews(true);
   });
   void coverOpenTabs();
   store.onSwitchChange('useModel', () => void closeIfStale());
