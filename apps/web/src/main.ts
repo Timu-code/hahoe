@@ -195,6 +195,8 @@ let stopDropping = () => {};
 let picked = '';
 /** The masked text on screen has been copied or shared */
 let sent = false;
+/** How many more values were masked in it after that, as when the model arrives late: the copy still has them */
+let foundLate: number | null = null;
 
 /** Mapping fixed when the masked text is copied. The installed app may have kept it (src/keep.ts). */
 let committed = desktop ? new MaskSession(PACK, savedNumbers()) : savedMapping(PACK);
@@ -300,7 +302,7 @@ function syncButtons() {
   els.newAnswer.hidden = !hasAnswer;
   els.copyRestored.hidden = !hasAnswer;
   const demoShown = els.answer.value === demoAnswer;
-  els.copyMasked.classList.toggle('soft', sent || (hasAnswer && !demoShown) || !els.saveMasked.hidden);
+  els.copyMasked.classList.toggle('soft', foundLate === null && (sent || (hasAnswer && !demoShown) || !els.saveMasked.hidden));
   els.copyRestored.classList.toggle('soft', demoShown);
   els.restorePanel.classList.toggle('next', sent && !hasAnswer);
 
@@ -313,10 +315,12 @@ function updateMaskedNote() {
   const state = models.state(needed);
   const hasText = els.source.value.trim() !== '';
   // The example comes out the same before the model has arrived
-  const warn = hasText && !scanning && state !== 'ready' && !(state === 'loading' && els.source.value === EXAMPLE);
+  const late = hasText && !scanning && foundLate !== null;
+  const warn = late || (hasText && !scanning && state !== 'ready' && !(state === 'loading' && els.source.value === EXAMPLE));
   let note = '';
   if (!hasText) note = '';
   else if (scanning) note = PAGE.scanning;
+  else if (late) note = SHARED.foundLate(foundLate!);
   else if (warn && state === 'loading') note = SHARED.loadingNote;
   else if (warn && state === 'failed') note = SHARED.failedNote;
   else if (warn) note = PAGE.modelOffNote;
@@ -344,12 +348,20 @@ async function runDetection() {
   const settled = drawn === text && sameSpans(detected, found);
   // Values still on their way are not there yet, so they go on moving. In a text that is being written, only the new ones move.
   const before = new Set(drawn === null ? [] : [...masked()].filter((key) => !waiting.has(key)));
+  const copied = sent && scanned === text ? { text: maskedText, count: masks.size } : null;
   scanned = text;
   detected = found;
   spans = inParts(text, found, partialTypes);
   setScanning(false);
   // Found the same again, as when the model arrives: what is on screen stays, with any value still moving
   if (!settled) render(before);
+  if (copied && copied.text !== maskedText) {
+    sent = false;
+    foundLate = masks.size - copied.count;
+    updateMaskedNote();
+    syncButtons();
+    announce(SHARED.foundLate(foundLate));
+  }
   if (demo === 'due' && text === EXAMPLE) playAnswer();
 }
 
@@ -594,6 +606,9 @@ function toggle(s: Span) {
   // In a long text nothing flies: finding the two places has the browser lay out all of it twice
   const from = isLong(scanned) ? null : placeOf(on ? tileOf(key) : writtenOf(key) ?? markOf(key));
   overrides.set(key, !on);
+  // What was copied is another text now
+  sent = false;
+  updateMaskedNote();
   render();
   if (!on) closeOn(new Set([key]));
   if (from) flyIn(on ? markOf(key) : tileOf(key), from, on ? -3 : 3);
@@ -608,6 +623,9 @@ function takeText(text: string) {
   els.source.value = text;
   drawn = null;
   sent = false;
+  foundLate = null;
+  // What was left readable in the last text may belong to someone else in this one. The program keeps to what it said (leave).
+  if (!program) for (const [key, on] of overrides) if (!on) overrides.delete(key);
   scanDue = true;
   drawWritten();
   void runDetection();
@@ -794,6 +812,7 @@ function commitSession() {
   ownValues ||= scanned !== EXAMPLE;
   setCommitted(pending.clone());
   sent = true;
+  foundLate = null;
   updateMaskedNote();
   drawMapping();
   syncButtons();
@@ -1163,6 +1182,7 @@ const onEdit = () => {
   runId++;
   scanDue = true;
   sent = false;
+  foundLate = null;
   setScanning(true);
   detectSoon();
 };
@@ -1176,10 +1196,14 @@ els.dictionary.addEventListener('input', () => {
   syncOptions();
   onEdit();
 });
-// A text pasted into an empty box, or over all of it, is a whole new one
+// A text pasted into an empty box, or over all of it, is a whole new one. So is one pasted anywhere into the example.
 {
   let whole = false;
-  els.source.addEventListener('paste', () => (whole = els.source.selectionStart === 0 && els.source.selectionEnd === els.source.value.length));
+  els.source.addEventListener('paste', () => {
+    const { value, selectionStart, selectionEnd } = els.source;
+    if (value === EXAMPLE && selectionStart === selectionEnd) els.source.select();
+    whole = els.source.selectionStart === 0 && els.source.selectionEnd === value.length;
+  });
   els.source.addEventListener('input', (e) => {
     if (whole && (e as InputEvent).inputType === 'insertFromPaste') takeText(els.source.value);
     whole = false;
@@ -1227,6 +1251,16 @@ onlyTextLeaves(
     return null;
   },
 );
+// Under each other, as on a phone, the two buttons say which text they copy
+if (!app && !program) {
+  const stacked = matchMedia('(max-width: 860px)');
+  const name = () => {
+    els.copyMasked.textContent = stacked.matches ? PAGE.copyMaskedText : SHARED.copy;
+    els.copyRestored.textContent = stacked.matches ? PAGE.copyAnswer : SHARED.copy;
+  };
+  stacked.addEventListener('change', name);
+  name();
+}
 els.copyMasked.addEventListener('click', () => {
   commitSession();
   void copy(maskedText, els.copyMasked, SHARED.maskedCopied).then((ok) => {
@@ -1522,11 +1556,11 @@ function bringBack() {
   forget();
   setCommitted(was.committed);
   ownValues = true;
-  for (const [key, on] of was.overrides) overrides.set(key, on);
   opened = was.opened;
   els.answer.value = was.answer;
   landed = Infinity;
   takeText(was.source);
+  for (const [key, on] of was.overrides) overrides.set(key, on);
   sent = was.sent;
   updateMaskedNote();
   render();

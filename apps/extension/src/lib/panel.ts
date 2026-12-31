@@ -187,15 +187,18 @@ export function modelStatus(model: ModelState, download = false): { title: strin
  * The note under the masked text. It also warns while only the rules are running, once there is text
  * to check: an empty panel has nothing to warn about.
  * failed: finding went wrong, so the masked text cannot be trusted and copying is off.
+ * foundLate: how many more values were masked after the text was copied, which the copy still has.
  */
 export function maskedNote(
   scanning: boolean,
   model: ModelState,
   failed = false,
   empty = false,
+  foundLate: number | null = null,
 ): { text: string; warn: boolean } {
   if (failed) return { text: PANEL.failed, warn: true };
   if (scanning) return { text: PANEL.findingAgain, warn: false };
+  if (!empty && foundLate !== null) return { text: SHARED.foundLate(foundLate), warn: true };
   if (!empty && model === 'loading') {
     return { text: SHARED.loadingNote, warn: true };
   }

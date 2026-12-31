@@ -99,7 +99,9 @@
   const restored = $derived(restoreAnswer(answer, committed, draft.session));
   /** The user's text, with the values that are masked marked in it */
   const typed = $derived(typedRuns(source, scanned, spans, draft.spans));
-  const note = $derived(maskedNote(scanning, modelState, failed, !source.trim()));
+  /** How many more values were masked after the text was copied, as when a model arrives late: the copy still has them */
+  let foundLate = $state<number | null>(null);
+  const note = $derived(maskedNote(scanning, modelState, failed, !source.trim(), foundLate));
 
   let maskedView = $state<HTMLElement>();
   /** The masked text on screen was copied, so the AI's answer is what comes next */
@@ -127,8 +129,8 @@
   async function runDetection() {
     const id = ++runId;
     const text = source;
+    const was = sent && scanned === text ? { text: draft.masked, count: draft.spans.length } : null;
     scanning = true;
-    sent = false;
     try {
       const r = text.trim() ? await ask({ type: 'detect', text, dictionary, channel }) : { spans: [], models };
       if (id !== runId || r.spans === null) return; // a newer scan has started
@@ -136,10 +138,17 @@
       scanned = text;
       detected = r.spans;
       failed = false;
+      if (!was) sent = false;
+      else if (was.text !== draft.masked) {
+        sent = false;
+        foundLate = draft.spans.length - was.count;
+        announce(SHARED.foundLate(foundLate));
+      }
     } catch (err) {
       if (id !== runId) return;
       console.error(err);
       failed = true;
+      sent = false;
     }
     scanning = false;
     if (follow) void show('masked');
@@ -151,13 +160,21 @@
     // A scan under way is of the text before this edit, so its result no longer counts
     runId++;
     scanning = true;
+    foundLate = null;
     notCopied = '';
     clearTimeout(timer);
     timer = setTimeout(() => void runDetection(), 200);
   }
 
+  /** What was left readable in the last text may belong to someone else in this one */
+  function maskAll() {
+    for (const [key, on] of overrides) if (!on) overrides.delete(key);
+  }
+
   function setSource(text: string) {
     source = text;
+    maskAll();
+    foundLate = null;
     notCopied = '';
     void runDetection();
   }
@@ -210,6 +227,7 @@
     }
     conflict = '';
     sent = await copy(masked, 'masked');
+    if (sent) foundLate = null;
     // The answer is what comes next
     if (sent) void show('answer');
   }
@@ -310,8 +328,8 @@
     if (!gone) return;
     const was = gone;
     gone = null;
-    for (const [key, on] of was.overrides) overrides.set(key, on);
     setSource(was.source);
+    for (const [key, on] of was.overrides) overrides.set(key, on);
     answer = was.answer;
     let back = true;
     try {
@@ -346,8 +364,8 @@
     } catch (err) {
       console.error(err);
       // The mapping is still there, and so is all that was typed
-      for (const [key, on] of was.overrides) overrides.set(key, on);
       setSource(was.source);
+      for (const [key, on] of was.overrides) overrides.set(key, on);
       answer = was.answer;
       resetFailed = true;
       return;
@@ -620,6 +638,7 @@
           onbeforeinput={onBeforeInput}
           oninput={() => {
             onEdit();
+            if (pastingAll) maskAll();
             follow = pastingAll;
             pastingAll = false;
           }}

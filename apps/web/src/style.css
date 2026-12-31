@@ -3475,6 +3475,16 @@ input[type='password'] {
     align-items: flex-start;
   }
 
+  /* Clear of the copy button, which says what it copies here. The count goes under the heading where it has no room. */
+  :root:not([data-app], [data-desktop]) .panel .message-head:has(.count) {
+    flex-wrap: wrap;
+    padding-right: 142px;
+  }
+
+  :root:not([data-app], [data-desktop]) .panel.receiving .message-head:has(.count) {
+    padding-right: 112px;
+  }
+
   .bubble {
     padding: 11px 16px;
   }
