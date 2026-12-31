@@ -221,6 +221,12 @@ button.danger:hover:enabled {
   outline-offset: 2px;
 }
 
+/* The header is always in view, but it stands where the page leaves room for it (scroll-padding-top). Without this the
+   page would scroll away under it each time something in it is focused. */
+.top :is(a, button, select, option) {
+  scroll-margin-top: -104px;
+}
+
 /* Hangs from the header, whose right end is where the list is */
 .language-ask {
   position: absolute;

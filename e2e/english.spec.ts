@@ -41,6 +41,43 @@ test('turns to the other language from the header at once, while only the exampl
   expect(await fits(page)).toBe(true);
 });
 
+test('a language picked from the open list asks about a text of one\'s own, with the page where it was', async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== 'chromium' || isMobile, 'Only here a test can pick from the open list with the keyboard');
+  await openWithRules(page);
+  await page.fill('#source', '연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#preview')).toContainText('[전화1]');
+  const down = await page.evaluate(() => {
+    scrollTo({ top: 1500, behavior: 'instant' });
+    return scrollY;
+  });
+  expect(down).toBeGreaterThan(1000);
+  const list = (await page.locator('.languages').boundingBox())!;
+  await page.mouse.click(list.x + list.width / 2, list.y + list.height / 2);
+  for (const key of ['ArrowDown', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
+  // The list takes the focus back as it closes, which must not count as going on elsewhere
+  await expect(page.locator('#language-ask .ghost')).toBeFocused();
+  await expect(page.locator('#language-ask')).toContainText('Switch to English?');
+  // Some room, as the boxes above may still change their height. The header used to move it by hundreds.
+  expect(Math.abs((await page.evaluate(() => scrollY)) - down)).toBeLessThan(60);
+  await page.click('#language-ask .primary');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('focus in the header leaves the page where it is', async ({ page }) => {
+  await openWithRules(page);
+  // Read in one go and without the smooth scroll, so that nothing else on the page can move it in between
+  const moved = await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    return ['#page-language', '#theme'].map((id) => {
+      scrollTo(0, 1500);
+      const before = scrollY;
+      document.querySelector<HTMLElement>(id)!.focus();
+      return [before > 1000, scrollY - before];
+    });
+  });
+  expect(moved).toEqual([[true, 0], [true, 0]]);
+});
+
 test('asks under the list, in the language asked for, before it clears a text', async ({ page }) => {
   await openWithRules(page);
   await page.fill('#answer', '답변입니다');
