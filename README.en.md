@@ -23,6 +23,10 @@
 </picture>
 </p>
 
+Hahoe (하회, "ha-hweh") takes its name from the centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal) of Hahoe, a village in Andong, Korea.\
+Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
+Hahoe puts a mask on your personal data in the same way.
+
 ## Why Hahoe
 
 Hand an AI a customer message or an email, and it gets other people's names and phone numbers too.\
@@ -35,10 +39,6 @@ Data entered this way has already caused trouble.
 
 If you change the name to "Customer A" first, you have to look up who that was when the answer comes.\
 Hahoe masks the personal data before you send it and puts it back in the answer for you.
-
-Hahoe (하회, "ha-hweh") takes its name from the centuries-old [wooden masks](https://en.wikipedia.org/wiki/Hahoetal) of Hahoe, a village in Andong, Korea.\
-Villagers wore them in a play that made fun of nobles and monks. A mask hides the face, not the words.\
-Hahoe puts a mask on your personal data in the same way.
 
 ## Getting started
 
