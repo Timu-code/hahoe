@@ -717,6 +717,22 @@ test('makes room for the next text once an answer was copied, and tells when a v
   await expect(page.locator('#part-restored .note')).toHaveText('앞에서 보낸 글의 개인정보가 들어 있습니다. 이 답변에 맞는지 확인하세요: 010-1234-5678');
 });
 
+test('does not give the number of a placeholder typed in one text to a value of the next', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const source = page.getByRole('textbox', { name: '보낼 글' });
+  // The mapping holds a value already, so that only its numbers change
+  await source.fill('고객 전화 010-2222-3333');
+  await expect(box(page, 'h-masked')).toHaveText('고객 전화 [전화1]');
+  await page.getByRole('button', { name: '복사', exact: true }).first().click();
+  await source.fill('고객 전화 [전화2]');
+  await expect(box(page, 'h-masked')).toHaveText('고객 전화 [전화2]');
+  await page.getByRole('textbox', { name: 'AI 답변' }).fill('[전화2]로 연락하세요.');
+  await page.getByRole('button', { name: '복사', exact: true }).last().click();
+  await page.getByRole('button', { name: '다음 글' }).click();
+  await source.fill('고객 전화 010-1234-5678');
+  await expect(box(page, 'h-masked')).toHaveText('고객 전화 [전화3]');
+});
+
 test('says once after an update that English is read too, and shows it', async ({ page, context, extensionId }) => {
   await cacheEnglishModel(context, extensionId);
   await openPanel(page, extensionId);

@@ -469,10 +469,15 @@ export function restorations(text: string, session: MaskSession): { found: Resto
  * masked, since what comes back may be written in another way (E. Carter), or be a part of another value.
  */
 export function fromEarlier(answer: string, session: MaskSession, own: ReadonlySet<string>): string[] {
+  const others = restorations(answer, session).found.filter((r) => !own.has(r.value));
+  // Mostly there are none, and a session of a large mapping takes seconds to make
+  if (!others.length) return [];
   const all = session.toMapping();
   const only = MaskSession.fromMapping(session.pack, { ...all, entries: all.entries.filter((e) => own.has(e.original)) });
-  const known = new Set(restorations(answer, only).found.map((r) => r.start));
-  return [...new Set(restorations(answer, session).found.filter((r) => !known.has(r.start)).map((r) => r.value))];
+  // The same words for the same value: of Arden Whitlock (Jane Doe), Arden may also be the Arden Penhallow of this text
+  const placeOf = (r: Restoration) => `${r.start} ${r.written} ${r.value}`;
+  const known = new Set(restorations(answer, only).found.map(placeOf));
+  return [...new Set(others.filter((r) => !known.has(placeOf(r))).map((r) => r.value))];
 }
 
 /** Turn placeholders in an AI answer back into the original values, as restorations() finds them. */

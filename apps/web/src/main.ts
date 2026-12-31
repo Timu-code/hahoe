@@ -741,8 +741,9 @@ function drawRestored() {
     els.restored.classList.toggle('long', isLong(answer));
 
     const left = [...new Set(unknown)];
-    // A text without a value of its own, such as "make it shorter", goes on with the one before
-    const earlier = masks.size ? fromEarlier(answer, pending, new Set(spans.map((s) => scanned.slice(s.start, s.end)))) : [];
+    // A text without a value of its own, such as "make it shorter", goes on with the one before. A value masked in part
+    // (inParts) is in the mapping as that part.
+    const earlier = masks.size ? fromEarlier(answer, pending, new Set([...spans, ...masks.values()].map((s) => scanned.slice(s.start, s.end)))) : [];
     let warn = left.length > 0 || earlier.length > 0;
     let note = '';
     if (pending.size === 0 && holdsPlaceholders(answer)) {
@@ -822,8 +823,9 @@ function newAnswer() {
 
 /** Makes room for the next text. The mapping stays, so earlier answers can still be restored. */
 function nextText() {
-  // Until something is copied for the AI, the mapping is only that of the text on screen
-  if (pending.size > committed.size) commitSession();
+  // Until something is copied for the AI, the mapping is only that of the text on screen. Even without a value of its
+  // own, the text may hold placeholders whose numbers no later value may get (goPast).
+  if (scanned) commitSession();
   newAnswer();
   app?.show('mask');
   clearSource();

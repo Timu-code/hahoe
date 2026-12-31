@@ -1,4 +1,4 @@
-import { escapeRe, mask, MaskSession, restore, type Span } from '@hahoe/core';
+import { escapeRe, fromEarlier, mask, MaskSession, restore, type Span } from '@hahoe/core';
 import { koInEnglish } from '@hahoe/ko';
 import { describe, expect, it } from 'vitest';
 import { standInsInBoth } from '../src/stand-ins';
@@ -29,6 +29,15 @@ describe('made-up values for English texts', () => {
     expect(sent).toMatch(/^(\p{Lu}\p{L}+ \p{Lu}\p{L}+) called from \d{3}-555-01\d\d and left mail1@example\.com\. \1 is back on Monday\.$/u);
     expect(sent).not.toMatch(/Emily|Carter|212|acme/i);
     expect(restore(sent, s)).toEqual({ text, restored: 4, unknown: [] });
+  });
+
+  it('tells a name of an earlier text from one of this text that begins with the same word', () => {
+    const { s, shown } = masked('Jane Doe', names('Jane Doe'));
+    mask('Jane Smith', spans('Jane Smith', names('Jane Smith')), s);
+    const [doe, smith] = [shown('Jane Doe'), shown('Jane Smith')];
+    expect(doe.split(' ')[0]).toBe(smith.split(' ')[0]);
+    expect(fromEarlier(`${doe} is approved.`, s, new Set(['Jane Smith']))).toEqual(['Jane Doe']);
+    expect(fromEarlier(`${smith} is approved.`, s, new Set(['Jane Smith']))).toEqual([]);
   });
 
   it('finds a name however an AI writes it', () => {

@@ -96,7 +96,9 @@
   /** Nothing is shown of a text that is still to be scanned, so it cannot be copied before it is masked */
   const current = $derived(source === scanned);
   const segs = $derived(current ? segments(scanned, spans, draft.spans) : []);
-  const restored = $derived(restoreAnswer(answer, committed, draft.session, draft.spans.length ? new Set(spans.map((s) => scanned.slice(s.start, s.end))) : undefined));
+  /** A value masked in part is in the mapping as that part */
+  const own = $derived(new Set([...spans, ...draft.spans].map((s) => scanned.slice(s.start, s.end))));
+  const restored = $derived(restoreAnswer(answer, committed, draft.session, draft.spans.length ? own : undefined));
   /** The answer whose restored text was copied last, and the text it is about: both are done with, so the next text can come */
   let taken = $state.raw<{ answer: string; text: string } | null>(null);
   /** The user's text, with the values that are masked marked in it */
@@ -249,10 +251,13 @@
 
   /** Makes room for the next text. The mapping stays, so earlier answers can still be restored. */
   async function nextText() {
-    // Until something is copied for the AI, there is only the mapping of the text on screen
-    if (!committed.size && draft.spans.length) {
+    // Until something is copied for the AI, there is only the mapping of the text on screen. Even without a value of
+    // its own, the text may hold placeholders whose numbers no later value may get (goPast).
+    if (scanned) {
       try {
         await commit();
+        // Without a new value there is no news of it (onMappingChange), but the numbers may have gone on
+        committed = await store.getMapping();
       } catch (err) {
         return notStored(err);
       }
