@@ -1,4 +1,4 @@
-import { readdirSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
@@ -39,6 +39,40 @@ function csp(): Plugin {
   };
 }
 
+/** Where the page is. A link preview takes no relative address for its picture. */
+const SITE = 'https://timu-code.github.io/hahoe/';
+
+/** The card that a messenger or a feed shows for a link to the page. Nothing in the page loads the picture. */
+function linkPreview(): Plugin {
+  const picture = 'link-preview.png';
+  const card = {
+    'og:type': 'website',
+    'og:site_name': 'Hahoe 하회',
+    'og:title': '붙여넣기 전에 개인정보 가리기',
+    'og:description': DESCRIPTION,
+    'og:url': SITE,
+    'og:image': SITE + picture,
+    'og:image:width': '1280',
+    'og:image:height': '640',
+    'og:image:alt': '김철수는 여기 두고 [이름1]만 보내세요',
+    'og:locale': 'ko_KR',
+  };
+  return {
+    name: 'hahoe-link-preview',
+    apply: 'build',
+    transformIndexHtml: (_html, { path }) =>
+      path !== '/index.html'
+        ? []
+        : [
+            ...Object.entries(card).map(([property, content]) => ({ tag: 'meta', attrs: { property, content } })),
+            { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+          ],
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: picture, source: readFileSync(fileURLToPath(new URL(picture, import.meta.url))) });
+    },
+  };
+}
+
 /** The program holds the model for Korean, the default, and downloads those of other languages when they are needed */
 function koreanOnly(): Plugin {
   let models: string;
@@ -57,7 +91,7 @@ export default defineConfig({
   base: './',
   plugins: [
     csp(),
-    PROGRAM && koreanOnly(),
+    PROGRAM ? koreanOnly() : linkPreview(),
     VitePWA({
       // src/offline.ts registers the service worker itself, so it can wait for it before loading the model
       injectRegister: false,
