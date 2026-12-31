@@ -1430,6 +1430,14 @@ test('makes room for the next text, and tells when its answer has a value of the
   await expect(page.locator('#restore-note')).toBeHidden();
 });
 
+test('has the films that the README links to', async ({ request }) => {
+  for (const name of ['offline.mp4', 'offline.en.mp4']) {
+    const film = await request.get(`/${name}`);
+    expect(film.ok()).toBe(true);
+    expect((await film.body()).subarray(4, 8).toString()).toBe('ftyp');
+  }
+});
+
 test('has a card with a picture for the messenger a link is sent in, and never loads it itself', async ({ page, request }) => {
   await page.goto('/');
   const card = (name: string) => page.locator(`meta[property="og:${name}"]`).getAttribute('content');

@@ -73,6 +73,22 @@ function linkPreview(): Plugin {
   };
 }
 
+/**
+ * The films that the README links to. GitHub offers a film in a repository as a download only, while from here the
+ * browser plays it. Nothing in the page loads them.
+ */
+function films(): Plugin {
+  return {
+    name: 'hahoe-films',
+    apply: 'build',
+    generateBundle() {
+      for (const fileName of ['offline.mp4', 'offline.en.mp4']) {
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(fileURLToPath(new URL(`../../docs/assets/${fileName}`, import.meta.url))) });
+      }
+    },
+  };
+}
+
 /** The program holds the model for Korean, the default, and downloads those of other languages when they are needed */
 function koreanOnly(): Plugin {
   let models: string;
@@ -91,7 +107,7 @@ export default defineConfig({
   base: './',
   plugins: [
     csp(),
-    PROGRAM ? koreanOnly() : linkPreview(),
+    PROGRAM ? koreanOnly() : [linkPreview(), films()],
     VitePWA({
       // src/offline.ts registers the service worker itself, so it can wait for it before loading the model
       injectRegister: false,
