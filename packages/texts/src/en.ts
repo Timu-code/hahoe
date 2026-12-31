@@ -47,7 +47,7 @@ export const SHARED: typeof ko.SHARED = {
 
   // The detection model
   howFound: 'Rules find values with a fixed format, such as phone numbers. The detection model finds names and addresses.',
-  modelLoading: 'Getting the detection model ready',
+  modelLoading: 'Preparing model',
   modelFailed: 'Could not load the detection model',
   readyDetail: (where) => `Rules find values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. The detection model finds values that depend on context, such as names and addresses. All of it happens ${where}.`,
   rulesOnlyDetail: 'Only rules are used. Values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers, are still masked, but names and addresses may be missed. Check the text yourself before you send it.',
@@ -140,6 +140,9 @@ The number to call before it ships is 212-555-0147.`,
   modelDownload: (where, megabytes) => `The detection model (${megabytes} MB) is downloaded once and kept ${where}.`,
   meanwhile: 'Until it is ready, rules still mask values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. Names and addresses are found once the detection model is ready.',
   modelReady: 'Detection model ready',
+  modelReadyOffline: 'Ready to use offline',
+  tryOffline: 'See for yourself: disconnect from the internet and paste some text. Personal data in it is still masked.',
+  maskedOffline: 'Masked without an internet connection.',
   modelOff: 'Detection model off',
   modelOffDetail: 'Rules mask values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. Most names and addresses are missed, so check the text yourself before you send it.',
   modelStopped: 'The detection model stopped',

@@ -3667,8 +3667,79 @@ input[type='password'] {
   }
 }
 
-/* On the narrowest phones the state gets a line of its own, or it would break in the middle of words. The answer that
-   came with the example leaves no room for the button that restores a file, and there is none to restore yet. */
+/* A phone in the hand. The first screen holds the text and what the AI gets, so that a visitor sees what Hahoe does
+   without scrolling. The mark is in the header as well, and the numbers of the steps go beside the headings. */
+@media (max-width: 560px) {
+  :root:not([data-app], [data-desktop]) :is(.face, .roomy, .intro .narrow) {
+    display: none;
+  }
+
+  :root:not([data-app], [data-desktop]) .intro h1 {
+    font-size: 24px;
+    text-wrap: balance;
+  }
+
+  :root:not([data-app], [data-desktop]) .lede {
+    margin-top: 6px;
+  }
+
+  :root:not([data-app], [data-desktop]) .tool {
+    margin-top: 12px;
+  }
+
+  :root:not([data-app], [data-desktop]) :is(.sending, .receiving) {
+    padding-top: 10px;
+  }
+
+  /* Still there for screen readers */
+  :root:not([data-app], [data-desktop]) .step {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :root:not([data-app], [data-desktop]) :is(#h-source, #h-answer) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  :root:not([data-app], [data-desktop]) :is(#h-source, #h-answer)::before {
+    content: '1';
+    content: '1' / '';
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--page);
+    font-size: 13px;
+    font-weight: 680;
+  }
+
+  :root:not([data-app], [data-desktop]) #h-answer::before {
+    content: '2';
+    content: '2' / '';
+  }
+
+  /* The answer that came with the example leaves no room for it, and there is no file to restore yet */
+  :root:not([data-app], [data-desktop]) .message-head:has(#h-answer > :last-child:not([hidden])) #restore-file {
+    display: none;
+  }
+}
+
+/* No room for the numbers beside the longest heading */
+@media (max-width: 340px) {
+  :root:not([data-app], [data-desktop]) :is(#h-source, #h-answer)::before {
+    display: none;
+  }
+}
+
+/* On the narrowest phones the state gets a line of its own, or it would break in the middle of words */
 @media (max-width: 360px) {
   .tool-bar {
     flex-wrap: wrap;
@@ -3678,9 +3749,11 @@ input[type='password'] {
     flex: 1 0 100%;
   }
 
+  /* In the installed app too, see above */
   .message-head:has(#h-answer > :last-child:not([hidden])) #restore-file {
     display: none;
   }
+
 }
 
 @media (max-width: 440px) {

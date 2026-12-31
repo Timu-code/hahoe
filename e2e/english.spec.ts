@@ -97,7 +97,7 @@ test('asks under the list, in the language asked for, before it clears a text', 
   await ask();
   await question.getByRole('button', { name: 'Cancel' }).click();
   await ask();
-  await page.locator('.lede').click();
+  await page.locator('#h-masked').click();
   await expect(question).toBeHidden();
   await ask();
   await question.getByRole('button', { name: 'Switch' }).focus();
@@ -247,6 +247,7 @@ test.describe('with the models', () => {
       await expect(page.locator('#preview')).toHaveText(masked);
       expect(await downloaded(request)).toEqual({ ko: 0, en: 1 });
 
+      await page.locator('#answer').scrollIntoViewIfNeeded();
       await expect(page.locator('#restored')).toContainText('Dear Emily Carter,');
       await expect(page.locator('#restored')).toContainText('check to 214 Maple Street, Springfield, IL 62704.');
 

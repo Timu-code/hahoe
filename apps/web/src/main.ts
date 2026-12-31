@@ -231,6 +231,8 @@ const partialTypes = new Set<string>();
 /** Per-value on/off choices the user clicked. Key: type + value */
 const overrides = new Map<string, boolean>();
 let runId = 0;
+/** The text on screen was masked while there was no connection. One that was there before says nothing about it. */
+let maskedOffline = false;
 
 const isOn = (text: string, s: Span) => overrides.get(keyOf(text, s)) ?? enabledTypes.has(s.type);
 /** A text too long for its bubble scrolls inside it, where a moving value would be cut off */
@@ -252,7 +254,10 @@ const downloads = (languages: readonly Finds[]) => desktop && languages.includes
 function showModelState() {
   const state = models.state(needed);
   if (state === 'off') setStatus(PAGE.modelOff, PAGE.modelOffDetail, 'off');
-  else if (state === 'ready') setStatus(PAGE.modelReady, SHARED.readyDetail(here), 'ready');
+  else if (state === 'ready') {
+    // Without a connection it goes on as before, which anyone can try who doubts that nothing is sent
+    setStatus(navigator.onLine ? PAGE.modelReady : PAGE.modelReadyOffline, `${SHARED.readyDetail(here)} ${desktop ? '' : PAGE.tryOffline}`.trim(), 'ready');
+  }
   else if (state === 'loading') {
     const missing = needed.filter((l) => models.state([l]) !== 'ready' && (!desktop || downloads([l])));
     const coming = missing.length ? PAGE.modelDownload(here, missing.reduce((sum, l) => sum + WEIGHS[l], 0)) : PAGE.modelOpening;
@@ -264,6 +269,8 @@ function showModelState() {
   else setStatus(SHARED.modelFailed, SHARED.rulesOnlyDetail + ' ' + again, 'error');
   updateMaskedNote();
 }
+
+for (const change of ['online', 'offline']) addEventListener(change, showModelState);
 
 const dictionaryWords = () => els.dictionary.value.split(/[,，\n]/).filter((w) => w.trim());
 
@@ -329,7 +336,7 @@ function updateMaskedNote() {
   else if (warn && state === 'failed') note = SHARED.failedNote;
   else if (warn) note = PAGE.modelOffNote;
   else if (sent) note = app ? PAGE.nextInApp : PAGE.nextInChat;
-  else note = PAGE.addMissed;
+  else note = maskedOffline && state === 'ready' ? `${PAGE.maskedOffline} ${PAGE.addMissed}` : PAGE.addMissed;
   els.maskedNote.textContent = note;
   els.maskedNote.dataset.warn = String(warn);
   els.maskedNote.hidden = !note;
@@ -353,6 +360,8 @@ async function runDetection() {
   // Values still on their way are not there yet, so they go on moving. In a text that is being written, only the new ones move.
   const before = new Set(drawn === null ? [] : [...masked()].filter((key) => !waiting.has(key)));
   const copied = sent && scanned === text ? { text: maskedText, count: masks.size } : null;
+  // Looked at again with a connection, as after a setting changed, it no longer says so
+  maskedOffline = !navigator.onLine && (maskedOffline || drawn !== text);
   scanned = text;
   detected = found;
   spans = inParts(text, found, partialTypes);
@@ -366,7 +375,7 @@ async function runDetection() {
     syncButtons();
     announce(SHARED.foundLate(foundLate));
   }
-  if (demo === 'due' && text === EXAMPLE) playAnswer();
+  if (demo === 'due' && text === EXAMPLE) answerInView.observe(els.answer);
 }
 
 /** If the model fails, carry on with the rules and say so. */
@@ -654,8 +663,16 @@ let demoTimer: ReturnType<typeof setTimeout> | undefined;
 /** The answer that came with the example */
 let demoAnswer: string | null = null;
 
+/** On a phone, or in a low window, the answer lies below the first screen. It waits there until it can be seen coming in. */
+const answerInView = new IntersectionObserver((entries) => {
+  if (!entries.some((e) => e.isIntersecting) || demo !== 'due') return;
+  answerInView.disconnect();
+  playAnswer();
+});
+
 function stopDemo() {
   clearTimeout(demoTimer);
+  answerInView.disconnect();
   demo = null;
   els.answerMarks.parentElement!.classList.remove('typing');
 }
