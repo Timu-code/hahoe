@@ -73,7 +73,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
   <img src="docs/assets/features/no-server.en.svg" width="420" alt="Find, mask and restore, all on your device">
 </picture>
 
-**No server.** Finding, masking and restoring all happen on your device, and no usage statistics are collected.
+**No server.** Finding, masking and restoring all happen on your device, and no usage statistics are collected. [A short video](docs/assets/offline.en.mp4) shows it working with the internet off.
 
 </td>
 <td width="50%" valign="top">
