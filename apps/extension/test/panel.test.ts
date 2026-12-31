@@ -138,8 +138,19 @@ describe('restoreAnswer', () => {
     expect(restoreAnswer('감사합니다.', new MaskSession(ko), draft).note).toBe('되돌릴 자리표시자가 없습니다.');
   });
 
+  it('names the values of an earlier text, but not while the text on screen has none of its own', () => {
+    const { session } = maskDraft('연락처 010-9999-0000', [{ start: 4, end: 17, type: 'PHONE', source: 'rule', score: 1 }], choices(), draft);
+    const next = restoreAnswer('[이름1]님, [전화2]로 연락드리겠습니다. [이름9]', session, session, new Set(['010-9999-0000']));
+    expect(next).toMatchObject({
+      note: '앞에서 보낸 글의 개인정보가 들어 있습니다. 이 답변에 맞는지 확인하세요: 김철수\n대응표에 없는 자리표시자는 그대로 두었습니다: [이름9]',
+      mixed: true,
+    });
+    expect(restoreAnswer('[이름1]님', session, session, new Set(['김철수', '010-1234-5678']))).toMatchObject({ note: '', mixed: false });
+    expect(restoreAnswer('[이름1]님', session, session)).toMatchObject({ note: '', mixed: false });
+  });
+
   it('says nothing for an empty answer', () => {
-    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ typed: [], text: '', parts: [], count: 0, note: '', warn: false });
+    expect(restoreAnswer('', new MaskSession(ko), draft)).toEqual({ typed: [], text: '', parts: [], count: 0, note: '', warn: false, mixed: false });
   });
 });
 

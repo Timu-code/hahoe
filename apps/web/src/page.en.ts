@@ -135,6 +135,8 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   'AI 답변': 'AI answer',
   '미리 써 둔 답변': 'Example answer',
   '새 답변': 'New answer',
+  '다음 글': 'Next text',
+  '글과 답변을 비웁니다. 대응표는 그대로 둡니다.': 'Clears the text and the answer. The mapping stays.',
   '파일 되돌리기': 'Restore file',
   'AI가 만든 파일(DOCX, XLSX, PPTX, HWPX, 텍스트)의 자리표시자를 원래 값으로 바꾼 사본을 저장합니다. 파일은 어디에도 보내지 않습니다.':
     'Saves a copy of a file the AI made (DOCX, XLSX, PPTX, text, or HWPX from Korea’s Hancom Office) with the original values in place of the placeholders. The file is not sent anywhere.',

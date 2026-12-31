@@ -1224,6 +1224,12 @@ input::placeholder {
   font-size: 15px;
 }
 
+#next-text {
+  background: var(--wash);
+  color: var(--ink);
+  font-size: 14px;
+}
+
 .message .actions .primary {
   padding: 8px 18px;
   border-radius: 10px;
@@ -1390,6 +1396,8 @@ u.turned {
 
 .note {
   max-width: 560px;
+  /* The restored answer may have two things to say, each on its own line */
+  white-space: pre-line;
   margin-top: 6px;
   padding: 0 6px;
 }

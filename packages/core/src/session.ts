@@ -463,6 +463,18 @@ export function restorations(text: string, session: MaskSession): { found: Resto
   return { found, unknown };
 }
 
+/**
+ * The values put back that are none of `own`, the values of the text the answer should be about. An earlier text had
+ * them: in a chat that went on with the next customer, the AI may name the one before. Each is looked up as it was
+ * masked, since what comes back may be written in another way (E. Carter), or be a part of another value.
+ */
+export function fromEarlier(answer: string, session: MaskSession, own: ReadonlySet<string>): string[] {
+  const all = session.toMapping();
+  const only = MaskSession.fromMapping(session.pack, { ...all, entries: all.entries.filter((e) => own.has(e.original)) });
+  const known = new Set(restorations(answer, only).found.map((r) => r.start));
+  return [...new Set(restorations(answer, session).found.filter((r) => !known.has(r.start)).map((r) => r.value))];
+}
+
 /** Turn placeholders in an AI answer back into the original values, as restorations() finds them. */
 export function restore(text: string, session: MaskSession, options: RestoreOptions = {}): RestoreResult {
   const escape = options.escape ?? ((v: string) => v);
