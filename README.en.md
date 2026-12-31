@@ -110,15 +110,17 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
 
 ## Good to know
 
-- **Hahoe does not find all personal data.** That is why you should check the masked text yourself before you send it.\
+- **Hahoe does not find all personal data.** Check the masked text yourself before you send it.\
   In made-up English texts, it fully masks 504 of 524 pieces of personal data (96.2%).\
   In public Korean dialogues, it fully masks 883 of 906 (97.5%). See the [evaluation](docs/en/evaluation.md).
-- **Excel, DOC, GIF and HWP files cannot be masked.** Even with the Chrome extension, the original is uploaded as it is.\
-  Save Excel as CSV, DOC as DOCX, and HWP (the older Hancom Office format) as HWPX, and they can be masked.\
+- **Excel, DOC, GIF and HWP files cannot be masked.** The Chrome extension lets the original through.\
+  To mask them, save Excel as CSV, DOC as DOCX and HWP (Hancom Office) as HWPX.\
   Pictures, charts and attached files inside a document cannot be masked.
-- **Once you close the browser or the program, earlier answers can no longer be restored.** The mapping, the list of what was replaced with what, is deleted.\
-  In the demo, the mapping is also deleted when you close or reload the tab. To restore an answer later, [save the mapping to a file](docs/en/usage.md#the-mapping).
-- **In text that is neither English nor Korean, it may miss names and addresses.** Japanese and other languages will be added.
+- **Once you close the browser or the program, earlier answers can no longer be restored.**\
+  The mapping, the list of what was replaced with what, is deleted.\
+  In the demo, closing or reloading the tab deletes it too. To restore later, [save the mapping to a file](docs/en/usage.md#the-mapping).
+- **In text that is neither English nor Korean, it may miss names and addresses.**\
+  Japanese and other languages will be added.
 
 ## More
 
