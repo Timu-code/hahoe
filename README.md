@@ -81,7 +81,7 @@ irm https://raw.githubusercontent.com/Timu-code/hahoe/main/install.ps1 | iex
   <img src="docs/assets/features/no-server.svg" width="420" alt="찾기, 가리기, 되돌리기가 모두 내 기기 안에 있다">
 </picture>
 
-**서버가 없다.** 찾고 가리고 되돌리는 일을 모두 내 기기에서 하고, 이용 통계도 모으지 않는다. [인터넷을 끊고 쓰는 영상](docs/assets/offline.mp4)도 있다.
+**서버가 없다.** 찾고 가리고 되돌리는 일을 모두 내 기기에서 하고, 이용 통계도 모으지 않는다. [인터넷을 끊고 쓰는 영상](https://hahoe.timu.kr/offline.mp4)도 있다.
 
 </td>
 </tr>
