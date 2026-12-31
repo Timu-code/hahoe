@@ -30,6 +30,8 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   켜짐: 'on',
   대응표: 'Mapping',
   'GitHub에서 소스 코드 보기': 'See the source code on GitHub',
+  '도움이 됐다면': 'If this helped,',
+  'GitHub에 별을 남겨 주세요': 'give Hahoe a star on GitHub',
   '어두운 화면': 'Dark mode',
   '어두운 화면으로 바꾸기': 'Switch to dark mode',
   '이 페이지를 앱으로 설치하기': 'Install this page as an app',

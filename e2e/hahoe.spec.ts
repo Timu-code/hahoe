@@ -742,12 +742,9 @@ test('the numbers on the page are those of the last evaluation', async ({ page }
   expect(kinds.reduce((sum, n) => sum + parseInt(n), 0)).toBe(left);
 });
 
-test('links the source code from the header, in a tab of its own', async ({ page, isMobile }) => {
+test('links the source code from the header, in a tab of its own', async ({ page }) => {
   await page.goto('/');
-  // On a phone the choice of the language takes its place, and the link stands at the end of the page
-  const link = isMobile
-    ? page.locator('.credits').getByRole('link', { name: 'GitHub', exact: true })
-    : page.locator('header').getByRole('link', { name: 'GitHub에서 소스 코드 보기' });
+  const link = page.locator('header').getByRole('link', { name: 'GitHub에서 소스 코드 보기' });
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', 'https://github.com/Timu-code/hahoe');
   await expect(link).toHaveAttribute('target', '_blank');
@@ -820,6 +817,43 @@ test('says so when the browser would not copy, instead of 복사됨', async ({ p
   await page.evaluate(() => (document.execCommand = () => true));
   await page.click('#copy-restored');
   await expect(page.locator('#restore-note')).not.toContainText('복사하지 못했습니다');
+});
+
+test('asks for a star once, after an answer of the visitor was copied', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {};
+  });
+  await maskText(page, '연락처는 010-1234-5678입니다.');
+  const star = page.locator('#star-note');
+  // Nothing came back in this one
+  await restoreText(page, '확인했습니다.');
+  await page.click('#copy-restored');
+  await expect(star).toBeHidden();
+  await restoreText(page, '[전화1]로 전화하세요.');
+  await expect(page.locator('#restored')).toHaveText('010-1234-5678로 전화하세요.');
+  await expect(star).toBeHidden();
+  await page.click('#copy-restored');
+  await expect(star).toHaveText('도움이 됐다면 GitHub에 별을 남겨 주세요');
+  // Beside the conversation on a computer, under the answer on a phone
+  await expect(page.locator(isMobile ? '#message-restored #star-note' : '.mapping #star-note')).toBeVisible();
+  await expect(star.getByRole('link')).toHaveAttribute('href', 'https://github.com/Timu-code/hahoe');
+  await restoreText(page, '[전화1]');
+  await expect(star).toBeHidden();
+  await page.click('#copy-restored');
+  await expect(star).toBeHidden();
+});
+
+test('says that names follow while the model is on its way', async ({ page, request }) => {
+  await request.post('/__e2e/hold/ko');
+  await page.goto('/');
+  await maskText(page, '담당자는 이서연입니다. 연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#preview')).toHaveText('담당자는 이서연입니다. 연락처는 [전화1]입니다.');
+  await expect(page.locator('#masked-note')).toHaveText(/준비되면 이름과 주소도 이어서 가립니다/);
+  await request.post('/__e2e/let/ko');
+  await expect(page.locator('#preview')).toHaveText('담당자는 [이름1]입니다. 연락처는 [전화1]입니다.');
+  await expect(page.locator('#masked-note')).not.toHaveText(/준비되면/);
 });
 
 test('offers to install the app only when the browser can', async ({ page }) => {

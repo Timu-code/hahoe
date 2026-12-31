@@ -1555,6 +1555,23 @@ u.turned {
   order: 2;
 }
 
+/* The line about a star stands at the foot of the column, away from the conversation */
+.mapping:has(> #star-note:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+
+.mapping:has(> #star-note:not([hidden])) > * {
+  flex: none;
+}
+
+.mapping > #star-note {
+  order: 3;
+  margin-top: auto;
+  padding: 20px 0 0;
+  font-size: 13.5px;
+}
+
 .confirm {
   display: grid;
   gap: 14px;
@@ -3611,8 +3628,8 @@ input[type='password'] {
   }
 }
 
-/* A very narrow window on a computer, or a page zoomed in: both links are in the footer, too */
-@media (max-width: 440px) and (hover: hover) {
+/* A very narrow screen, or a page zoomed in: the link is in the footer, too */
+@media (max-width: 359px) {
   .github {
     display: none;
   }
@@ -3624,8 +3641,9 @@ input[type='password'] {
   }
 }
 
-/* The language takes a place of its own. What gives way to it is on the page further down, too. */
-@media (max-width: 600px) {
+/* The language takes a place of its own. What gives way to it is on the page further down, too: first GitHub, and once
+   the store has gone there is room for it again. */
+@media (min-width: 441px) and (max-width: 600px) {
   .top-actions:has(.languages:not([hidden])) .github {
     display: none;
   }
