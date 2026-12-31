@@ -52,7 +52,7 @@ export const SHARED: typeof ko.SHARED = {
   readyDetail: (where) => `Rules find values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers. The detection model finds values that depend on context, such as names and addresses. All of it happens ${where}.`,
   rulesOnlyDetail: 'Only rules are used. Values with a fixed format, such as phone numbers, emails, Social Security numbers and card numbers, are still masked, but names and addresses may be missed. Check the text yourself before you send it.',
   modelNotDownloaded: 'The detection model for English could not be downloaded. Check your internet connection. Editing your text about a minute later starts the download again.',
-  loadingNote: 'The detection model is still loading, so most names, addresses and the like are missed for now. Be sure to check before you send.',
+  loadingNote: 'Names and addresses will also be masked as soon as the detection model is ready. If you send the text before then, be sure to check it yourself.',
   failedNote: 'Without the detection model only rules are used, so most names, addresses and the like are missed. Be sure to check before you send.',
 
   // Found values

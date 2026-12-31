@@ -94,6 +94,7 @@ const els = {
   newAnswer: byId<HTMLButtonElement>('new-answer'),
   copyRestored: byId<HTMLButtonElement>('copy-restored'),
   restoreNote: byId('restore-note'),
+  starNote: byId('star-note'),
   restoreFile: byId<HTMLButtonElement>('restore-file'),
   restoreInput: byId<HTMLInputElement>('restore-input'),
   answerNote: byId('answer-note'),
@@ -671,6 +672,7 @@ function drawRestored() {
   returning = [];
   els.restoredCount.textContent = '';
   els.restoreNote.textContent = '';
+  els.starNote.hidden = true;
   const { found, unknown } = restorations(answer, pending);
   restorable = found.length;
   drawBehind(els.answerMarks, els.answer, found.map((r) => ({ start: r.start, end: r.start + r.written.length, twin: r.value })), 'stands');
@@ -1245,6 +1247,9 @@ els.shelf.addEventListener('click', (e) => {
   if (document.activeElement === document.body) (els.shelf.querySelector('button') ?? document.querySelector<HTMLElement>('dialog[open] .sheet-close'))?.focus();
 });
 
+/** The line about a star on GitHub was shown in this visit */
+let starShown = false;
+
 els.newAnswer.addEventListener('click', newAnswer);
 els.copyRestored.addEventListener('click', () => {
   // What is copied is the whole answer, so the rest of it shows at once
@@ -1255,6 +1260,13 @@ els.copyRestored.addEventListener('click', () => {
   }
   void copy(restoredText, els.copyRestored, restorable ? SHARED.restoredCopied : SHARED.answerCopied).then((ok) => {
     const failedBefore = els.restoreNote.textContent!.startsWith(NOT_COPIED);
+    // Not kept for the next visit: nothing is stored for it
+    if (ok && restorable && !starShown && els.answer.value !== demoAnswer) {
+      starShown = true;
+      // Under the answer only where the mapping has no column of its own
+      if (!matchMedia('(max-width: 860px)').matches) document.querySelector('.mapping')!.append(els.starNote);
+      els.starNote.hidden = false;
+    }
     if (ok && !failedBefore) return;
     // Show the restored answer, which is what the user would select and copy by hand, with its own note
     stopReturning();
