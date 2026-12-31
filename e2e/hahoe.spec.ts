@@ -796,7 +796,7 @@ test('hands out the command that installs the program, the same one everywhere',
   expect(await page.evaluate(() => getSelection()!.toString())).toBe(command);
 });
 
-test('says so when the browser would not copy, instead of 복사됨', async ({ page }) => {
+test('says so when the browser would not copy, instead of 복사됨', async ({ page, isMobile }) => {
   await page.goto('/');
   await waitUntilReady(page);
   await maskText(page, '연락처는 010-1234-5678입니다.');
@@ -806,7 +806,7 @@ test('says so when the browser would not copy, instead of 복사됨', async ({ p
   });
   await page.click('#copy-masked');
   await expect(page.locator('#masked-note')).toHaveText('복사하지 못했습니다. 글을 선택해 직접 복사해 주세요.');
-  await expect(page.locator('#copy-masked')).toHaveText('복사');
+  await expect(page.locator('#copy-masked')).toHaveText(isMobile ? '가린 글 복사' : '복사');
 
   // What to copy by hand is the restored answer, not the one as it came, and its own warning stays
   await restoreText(page, '[전화1]과 [전화9]');
@@ -854,6 +854,50 @@ test('says that names follow while the model is on its way', async ({ page, requ
   await request.post('/__e2e/let/ko');
   await expect(page.locator('#preview')).toHaveText('담당자는 [이름1]입니다. 연락처는 [전화1]입니다.');
   await expect(page.locator('#masked-note')).not.toHaveText(/준비되면/);
+});
+
+test('asks to copy again when more was found after the copy', async ({ page, request }) => {
+  await request.post('/__e2e/hold/ko');
+  await page.goto('/');
+  await maskText(page, '담당자는 이서연입니다. 연락처는 010-1234-5678입니다.');
+  const copy = page.locator('#copy-masked');
+  await copy.click();
+  await expect(copy).toHaveClass(/soft/);
+  await request.post('/__e2e/let/ko');
+  await expect(page.locator('#masked-note')).toHaveText('복사한 뒤 1곳을 더 가렸습니다. 다시 복사해 주세요.');
+  await expect(copy).not.toHaveClass(/soft/);
+  await copy.click();
+  await expect(page.locator('#masked-note')).toHaveText('AI 채팅에 붙여넣고, 받은 답변을 아래 AI 답변에 넣으세요.');
+});
+
+test('a text pasted into the example takes its place, and its answer goes', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium lets a test write to the clipboard');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await waitUntilReady(page);
+  await page.click('#example');
+  await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
+  await page.evaluate(() => navigator.clipboard.writeText('민서야, 내일 과제 같이 하자.'));
+  await page.focus('#source');
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect(page.locator('#source')).toHaveValue('민서야, 내일 과제 같이 하자.');
+  await expect(page.locator('#answer')).toHaveValue('');
+});
+
+test('a value left readable in one text is masked again in the next', async ({ page }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await maskText(page, '대표번호는 010-1234-5678입니다.');
+  await page.locator('#preview mark').click();
+  await expect(page.locator('#preview')).toHaveText('대표번호는 010-1234-5678입니다.');
+  // Still readable while the same text is written on
+  await page.locator('#source').press('End');
+  await page.keyboard.insertText(' 참고하세요.');
+  await expect(page.locator('#preview')).toHaveText('대표번호는 010-1234-5678입니다. 참고하세요.');
+  await page.click('#clear-source');
+  await maskText(page, '이서연 고객님 번호는 010-1234-5678입니다.');
+  await expect(page.locator('#preview')).toHaveText('[이름1] 고객님 번호는 [전화1]입니다.');
 });
 
 test('offers to install the app only when the browser can', async ({ page }) => {
@@ -1237,7 +1281,7 @@ test('puts the placeholders of a saved file in the mapping, whatever was changed
   await expect(page.locator('#restored')).toHaveText('010-1234-5678로 연락하세요');
 });
 
-test('saves a file the AI made with its placeholders back, and says what it cannot restore', async ({ page }) => {
+test('saves a file the AI made with its placeholders back, and says what it cannot restore', async ({ page, isMobile }) => {
   await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
   await page.goto('/');
   const input = page.locator('#restore-input');
@@ -1249,7 +1293,7 @@ test('saves a file the AI made with its placeholders back, and says what it cann
   await expect(note).toHaveText(/^대응표가 비어 있어 되돌리지 못했습니다\./);
   // Nothing came back, so neither the title nor the button says it did
   await expect(page.locator('#h-answer')).toHaveText('AI 답변');
-  await expect(page.locator('#copy-restored')).toHaveText('복사');
+  await expect(page.locator('#copy-restored')).toHaveText(isMobile ? '답변 복사' : '복사');
 
   await maskText(page, '연락처는 010-1234-5678입니다.');
   await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
@@ -1284,7 +1328,9 @@ test.describe('on a phone', () => {
     await expect(page.locator('#preview')).toContainText('[이름1]');
     await page.tap('#copy-masked');
     await expect(page.locator('#shelf')).toContainText('김철수');
-    await page.tap('#answer');
+    // The answer that comes with the example would otherwise come in while this one is written
+    await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
+    await page.tap('#new-answer');
     await page.keyboard.insertText('[이름1]님께 연락했습니다.');
     await expect(page.locator('#restored')).toHaveText('김철수님께 연락했습니다.');
     expect(await fits()).toBe(true);

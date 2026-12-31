@@ -677,3 +677,15 @@ test('saves the mapping to a file locked with a password, and takes it back afte
   await expect(page.locator('.shelf')).not.toContainText('010-9999-8888');
   await expect(page.locator('.shelf')).toContainText('010-1234-5678');
 });
+
+test('a value left readable in one text is masked again in the next', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const source = box(page, 'h-source');
+  const masked = box(page, 'h-masked');
+  await source.fill('대표번호는 010-1234-5678입니다.');
+  await masked.getByRole('button').click();
+  await expect(masked).toHaveText('대표번호는 010-1234-5678입니다.');
+  await page.getByRole('button', { name: '지우기' }).click();
+  await source.fill('담당자 번호는 010-1234-5678입니다.');
+  await expect(masked).toHaveText('담당자 번호는 [전화1]입니다.');
+});

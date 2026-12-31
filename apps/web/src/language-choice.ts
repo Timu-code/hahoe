@@ -89,7 +89,12 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
   let asked = '';
   const close = () => {
     ask.hidden = true;
-    inHeader.focus();
+    inHeader.focus({ preventScroll: true });
+  };
+  /** Shows the question. The list takes the focus back as it closes, just after the change, so the answer gets it after that. */
+  const open = () => {
+    ask.hidden = false;
+    setTimeout(() => ask.hidden || no.focus({ preventScroll: true }));
   };
   const changeFromHeader = (sure: boolean) => {
     select.value = asked;
@@ -99,8 +104,7 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
     if (languageOf(asked) === LANGUAGE) return;
     said.textContent = note.textContent;
     yes.hidden = true;
-    ask.hidden = false;
-    no.focus();
+    open();
   };
   inHeader.addEventListener('change', () => {
     asked = inHeader.value;
@@ -115,17 +119,16 @@ export function setUpLanguageChoice(desktop: boolean, wouldLose: () => boolean, 
     inHeader.value = shown;
     said.textContent = words.PAGE.languageAsk;
     yes.hidden = false;
-    ask.hidden = false;
-    no.focus();
+    open();
   });
   yes.addEventListener('click', () => changeFromHeader(true));
   no.addEventListener('click', close);
   ask.addEventListener('keydown', (e) => e.key === 'Escape' && close());
-  // Whoever goes on elsewhere has said no
+  // Whoever goes on elsewhere has said no. The list it hangs from is not elsewhere.
   document.addEventListener('pointerdown', (e) => {
     if (!ask.contains(e.target as Node)) ask.hidden = true;
   });
   ask.addEventListener('focusout', (e) => {
-    if (e.relatedTarget && !ask.contains(e.relatedTarget as Node)) ask.hidden = true;
+    if (e.relatedTarget && e.relatedTarget !== inHeader && !ask.contains(e.relatedTarget as Node)) ask.hidden = true;
   });
 }
