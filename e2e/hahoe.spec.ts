@@ -1084,6 +1084,7 @@ test('masks a birth date in part once asked, and restores an answer that names i
   await page.click('#copy-masked');
   await restoreText(page, 'Born on 1990년 [BIRTHDATE1], or [생년월일1]');
   await expect(page.locator('#restored')).toHaveText('Born on 1990년 3월 5일, or 3월 5일');
+  await expect(page.locator('#restore-note')).toBeHidden(); // it is a value of this text, not of an earlier one
   await openSettings(page, '바꾸는 방식');
   await page.getByRole('button', { name: '기본값으로 되돌리기' }).click();
   await expect(partial).not.toBeChecked();
@@ -1428,6 +1429,16 @@ test('makes room for the next text, and tells when its answer has a value of the
   // A text without a value of its own goes on with the one before
   await maskText(page, '더 짧게 써 주세요.');
   await expect(page.locator('#restore-note')).toBeHidden();
+});
+
+test('does not give the number of a placeholder typed in one text to a value of the next', async ({ page }) => {
+  await page.goto('/');
+  await maskText(page, '고객 전화 [전화1]');
+  await restoreText(page, '[전화1]로 연락하세요.');
+  await page.click('#copy-restored');
+  await page.click('#next-text');
+  await maskText(page, '고객 전화 010-1234-5678');
+  await expect(page.locator('#preview')).toHaveText('고객 전화 [전화2]');
 });
 
 test('has the films that the README links to', async ({ request }) => {
