@@ -55,7 +55,10 @@ test('plays the example on the first visit only, masked as the model masks it', 
   await expect(page.locator('#preview')).toHaveText(masked);
   await expect(page.locator('#shelf li')).toHaveCount(3);
 
-  // An answer to it comes in by itself, restored
+  // An answer to it comes in by itself, restored, but not before it can be seen
+  await page.waitForTimeout(3000);
+  await expect(page.locator('#answer')).toHaveValue('');
+  await page.locator('#answer').scrollIntoViewIfNeeded();
   await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요. 말씀하신 국민은행 123456-78-901234 계좌로 환불해 드리겠습니다.');
   await expect(page.locator('#restored-count')).toHaveText('3곳을 되돌렸습니다');
 
@@ -66,6 +69,7 @@ test('plays the example on the first visit only, masked as the model masks it', 
   await waitUntilReady(page);
   await page.click('#example');
   await expect(page.locator('#preview')).toHaveText(masked);
+  await page.locator('#answer').scrollIntoViewIfNeeded();
   await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
   // The example is only there to look at: a text of one's own starts from an empty box, and its answer goes too
   await page.click('#clear-source');
@@ -635,6 +639,25 @@ test('downloads the model and runtime once, then opens and detects offline', asy
   await maskSample(page);
 });
 
+test('says that it goes on without a connection, so that anyone can try it', async ({ page, context }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  await expect(page.locator('#status-tip')).toContainText('인터넷을 끊고 글을 넣어도 그대로 가려지니');
+  await maskText(page, '김철수 님 번호는 010-1234-5678입니다.');
+  await expect(page.locator('#masked-note')).toHaveText('놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.');
+
+  await context.setOffline(true);
+  await expect(page.locator('#status-title')).toHaveText('인터넷 없이 준비됨');
+  // Masked before, so nothing is said about it
+  await expect(page.locator('#masked-note')).not.toContainText('인터넷');
+  await maskText(page, '이영희 님 메일은 minjun.kim@example.com입니다.');
+  await expect(page.locator('#preview')).toContainText('[이메일1]');
+  await expect(page.locator('#masked-note')).toHaveText('인터넷 연결 없이 가렸습니다. 놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.');
+
+  await context.setOffline(false);
+  await expect(page.locator('#status-title')).toHaveText('탐지 모델 준비됨');
+});
+
 test('turns the model off and on again, and keeps the choice on this device', async ({ page }) => {
   await page.goto('/');
   await waitUntilReady(page);
@@ -876,6 +899,7 @@ test('a text pasted into the example takes its place, and its answer goes', asyn
   await page.goto('/');
   await waitUntilReady(page);
   await page.click('#example');
+  await page.locator('#answer').scrollIntoViewIfNeeded();
   await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
   await page.evaluate(() => navigator.clipboard.writeText('민서야, 내일 과제 같이 하자.'));
   await page.focus('#source');
@@ -895,6 +919,7 @@ test('a text pasted beside the boxes goes into the one it belongs to', async ({ 
     await page.keyboard.press('ControlOrMeta+V');
   };
   await page.click('#example');
+  await page.locator('#answer').scrollIntoViewIfNeeded();
   await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
   // What came with the page is called so
   await expect(page.locator('#h-source')).toHaveText('고객 문의 예시', { useInnerText: true });
@@ -1376,6 +1401,7 @@ test.describe('on a phone', () => {
     await page.tap('#copy-masked');
     await expect(page.locator('#shelf')).toContainText('김철수');
     // The answer that comes with the example would otherwise come in while this one is written
+    await page.locator('#answer').scrollIntoViewIfNeeded();
     await expect(page.locator('#restored')).toContainText('김철수 고객님, 안녕하세요.');
     await page.tap('#new-answer');
     await page.keyboard.insertText('[이름1]님께 연락했습니다.');

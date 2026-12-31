@@ -247,6 +247,7 @@ test.describe('with the models', () => {
       await expect(page.locator('#preview')).toHaveText(masked);
       expect(await downloaded(request)).toEqual({ ko: 0, en: 1 });
 
+      await page.locator('#answer').scrollIntoViewIfNeeded();
       await expect(page.locator('#restored')).toContainText('Dear Emily Carter,');
       await expect(page.locator('#restored')).toContainText('check to 214 Maple Street, Springfield, IL 62704.');
 
