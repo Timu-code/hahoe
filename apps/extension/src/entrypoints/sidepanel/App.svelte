@@ -7,7 +7,7 @@
   import { browser } from 'wxt/browser';
   import { MaskSession, type Span } from '@hahoe/core';
   import { DEFAULT_TYPES } from '@hahoe/ko';
-  import { LANGUAGE, PANEL, SHARED, SITE } from '@hahoe/texts';
+  import { LANGUAGE, PANEL, SHARED, SITE, textsIn } from '@hahoe/texts';
   import { inParts, languagesFor } from '@hahoe/ui/detectors';
   import { restoreAiFile, saveFile } from '@hahoe/ui/files';
   import { KINDS, PACK } from '@hahoe/ui/language';
@@ -177,6 +177,14 @@
     foundLate = null;
     notCopied = '';
     void runDetection();
+  }
+
+  /** What an update brought is told until one of its buttons is pressed */
+  let news = $state(false);
+  function closeNews() {
+    news = false;
+    void store.setNews(false);
+    sourceBox?.focus();
   }
 
   function onSelect() {
@@ -504,7 +512,7 @@
   }
 
   onMount(() => {
-    reopenInLanguage(() => (source.trim() !== '' && source !== PANEL.example) || answer.trim() !== '');
+    reopenInLanguage(() => (source.trim() !== '' && source !== PANEL.example && source !== textsIn('en').PANEL.example) || answer.trim() !== '');
     linkTwins();
     onlyTextLeaves(() => maskedView, takeSelected);
     browser.runtime.onMessage.addListener((msg: unknown) => {
@@ -520,6 +528,7 @@
       committed = s;
     });
     void store.getMapping().then((mapping) => (committed = mapping));
+    store.watchNews((untold) => (news = untold));
     void loadChoices();
     store.onSettingsChange(() => void loadChoices());
     // Turning the model on or off replaces the document that runs it (see the background script),
@@ -655,6 +664,13 @@
 
     {#if gone}
       <button type="button" class="soft offer undo" onclick={() => void bringBack()}>{SHARED.bringBack}</button>
+    {:else if !source && !answer && news}
+      <section class="news" aria-labelledby="h-news">
+        <h2 id="h-news">{PANEL.news}</h2>
+        <p>{PANEL.newsNote}</p>
+        <button type="button" class="primary" onclick={() => (closeNews(), (follow = true), setSource(textsIn('en').PANEL.example))}>{PANEL.newsTry}</button>
+        <button type="button" class="ghost" onclick={closeNews}>{PANEL.newsClose}</button>
+      </section>
     {:else if !source && !answer}
       <button type="button" class="soft offer" onclick={() => ((follow = true), setSource(PANEL.example))}>{PANEL.tryExample}</button>
     {/if}
