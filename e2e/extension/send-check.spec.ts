@@ -81,8 +81,25 @@ test('the user can send it as it is, or go back and edit it', async ({ context }
 
   await page.locator('#send').click();
   await expect.poll(() => previewText(page)).toContain('보내기 전에 확인');
-  await clickInPreview(page, '그대로 보내기');
+  await clickInPreview(page, '개인정보 포함해 보내기');
   await expect.poll(() => sent(page)).toEqual([MESSAGE]);
+});
+
+test('an Enter that is held down sends nothing until it is pressed again', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(SITES[0]!.home);
+  await typeInto(page, '#editor', MESSAGE);
+  await page.keyboard.down('Enter');
+  await expect.poll(() => previewText(page)).toContain('보내기 전에 확인');
+  // Pressed again without being let go, a key repeats
+  for (let i = 0; i < 5; i++) await page.keyboard.down('Enter');
+  expect(await previewText(page)).toContain('보내기 전에 확인');
+  expect(await sent(page)).toEqual([]);
+
+  await page.keyboard.up('Enter');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => sent(page)).toHaveLength(1);
+  expect((await sent(page))[0]).toContain('[전화1]');
 });
 
 test('Enter on a button reached with Tab picks that button', async ({ context }) => {
@@ -309,7 +326,7 @@ test('a text sent as it is from one box is asked about again in another', async 
   await typeInto(page, '#editor', MESSAGE);
   await page.keyboard.press('Enter');
   await expect.poll(() => previewText(page)).toContain('보내기 전에 확인');
-  await clickInPreview(page, '그대로 보내기');
+  await clickInPreview(page, '개인정보 포함해 보내기');
   await expect.poll(() => sent(page)).toEqual([MESSAGE]);
   await page.locator('#plain').focus();
   await page.keyboard.press('Enter');

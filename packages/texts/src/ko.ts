@@ -447,6 +447,8 @@ export const SITE = {
   sendKeys: 'Enter를 누르면 가려서 보내고, Esc를 누르면 보내지 않습니다.',
   edit: '고치기',
   sendAsIs: '그대로 보내기',
+  sendUnmasked: '개인정보 포함해 보내기',
+  /** Where the check did not end, so nobody knows what is in it */
   maskAndSend: '가려서 보내기',
   uncheckedTitle: '확인하지 못했습니다',
   uncheckedHint: 'Enter 다시 확인, Esc 고치기',

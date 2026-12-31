@@ -427,6 +427,7 @@ export const SITE: typeof ko.SITE = {
   sendHint: 'Enter to mask and send, Esc to edit',
   sendKeys: 'Press Enter to mask it and send it, or Esc to go back without sending.',
   edit: 'Edit',
+  sendUnmasked: 'Send unmasked',
   sendAsIs: 'Send as it is',
   maskAndSend: 'Mask and send',
   uncheckedTitle: 'Could not check',

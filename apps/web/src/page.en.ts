@@ -218,7 +218,7 @@ export const PAGE_IN_ENGLISH: Readonly<Record<string, string>> = {
   '보내기 전에 확인': 'Check before sending',
   '가리지 않은 개인정보 2곳이 있습니다.': 'There is unmasked personal data in 2 places.',
   고치기: 'Edit',
-  '그대로 보내기': 'Send as it is',
+  '개인정보 포함해 보내기': 'Send unmasked',
   '가려서 보내기': 'Mask and send',
   복사됨: 'Copied',
   '글을 넣으면 바로 가려집니다. 복사해서 AI에 붙여넣으세요.': 'Your text is masked as soon as you put it in. Copy the masked text into your AI chat.',

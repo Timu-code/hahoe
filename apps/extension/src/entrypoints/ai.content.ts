@@ -422,6 +422,9 @@ export default defineContentScript({
       return editor;
     }
 
+    /** Where an answer to what was just masked gets its values back */
+    const wayBack = async () => (restoring.on && !(await siteMayReadClipboard()) ? SITE.restoresOnCopy : SITE.restoreInPanel);
+
     async function restoreCopy(id: number, copied: Copied) {
       if (!restoring.on) return;
       await loadingMadeUp;
@@ -468,6 +471,8 @@ export default defineContentScript({
       const target = where instanceof Element && editableFrom(where) === editor ? where : editor;
       if (e instanceof DragEvent) caretAt(editor, e.clientX, e.clientY);
       const caret = saveCaret(editor);
+      // Asked now, so that the notice after the paste comes at once and never over one that came later
+      const way = wayBack();
       let slow: ReturnType<typeof setTimeout> | undefined;
       try {
         const download = await waitsForDownload(text);
@@ -502,7 +507,7 @@ export default defineContentScript({
         } else if (r.model !== 'ready') {
           notify(download ? SITE.notDownloaded : SITE.noModelPasted, 'warn', 10_000, editor);
         } else if (r.count > 0) {
-          const back = restoring.on ? SITE.restoresOnCopy : SITE.restoreInPanel;
+          const back = await way;
           done(`${SITE.masked(r.count)} ${back}`, editor);
         } else {
           done(SITE.pastedAsIs, editor);
@@ -549,6 +554,7 @@ export default defineContentScript({
           return;
         }
         const busy = files.some((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf') ? SITE.maskingPdf : SITE.masking;
+        const way = wayBack();
         let downloading = false;
         const say = (what: string) => {
           downloading = true;
@@ -603,7 +609,7 @@ export default defineContentScript({
           what = download ? SITE.notDownloaded : SITE.noModelUploaded;
           warn = true;
         } else if (count > 0) {
-          const back = restoring.on ? SITE.restoresOnCopy : SITE.restoreInPanel;
+          const back = await way;
           what = `${SITE.filesUploaded(n, count)} ${back}`;
         } else {
           what = SITE.filesUploaded(n, 0);

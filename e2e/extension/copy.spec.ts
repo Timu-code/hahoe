@@ -66,6 +66,8 @@ test('does not restore copies on a site that may read the clipboard', async ({ c
   // The site could read the restored values back, so the copy keeps its placeholders
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(SITES[0]!.home).origin });
   await chatWithAnswer(page);
+  // The notice after the paste says so beforehand
+  await expect.poll(() => toastText(page)).toContain('답변은 사이드 패널에서 되돌릴 수 있습니다.');
   await page.evaluate(() => getSelection()!.selectAllChildren(document.getElementById('answer')!));
   await page.keyboard.press('ControlOrMeta+C');
   expect(await clipboardText(page)).toContain('[이름1] 고객님께 [전화1]로 연락드리겠습니다.');
