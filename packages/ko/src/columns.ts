@@ -19,6 +19,7 @@ const KINDS: readonly (readonly [type: string, head: RegExp, value: RegExp])[] =
 ];
 /** A head is short and holds no number of its own */
 const HEAD = /^[\p{L}#*][\p{L}\p{N} _./()*#·-]{0,24}$/u;
+const kindOf = (head: string) => KINDS.find(([, is]) => is.test(head.replace(/[\s*_]/g, '')));
 const RULER = /^[\s|:=+-]+$/;
 /** Heads and rows longer than this are text */
 const MAX_LINE = 1000;
@@ -63,8 +64,9 @@ export function createColumnDetector(): Detector {
           if (!head.text.includes(mark)) continue;
           const heads = cellsOf(head.text, head.start, mark);
           if (!heads.every((h) => !h.text || HEAD.test(h.text))) continue;
-          const kinds = heads.map((h) => KINDS.find(([, is]) => is.test(h.text.replace(/[\s*_]/g, ''))));
+          const kinds = heads.map((h) => kindOf(h.text));
           if (!kinds.some(Boolean)) continue;
+          let next: typeof kinds = [];
           let n = i + 1;
           for (; n < lines.length; n++) {
             const line = lines[n]!;
@@ -72,9 +74,11 @@ export function createColumnDetector(): Detector {
             const cells = line.text.length > MAX_LINE ? [] : cellsOf(line.text, line.start, mark);
             // A row may leave out its last cells, or end with one mark more
             if (cells.length < 2 || cells.length > heads.length + 1) break;
+            // The heads of a next table, or a row such as 여권,, in this one: from here on a cell may be of either
+            if (cells.every((c) => !c.text || HEAD.test(c.text)) && cells.some((c) => kindOf(c.text))) next = cells.map((c) => kindOf(c.text));
             cells.forEach((c, at) => {
-              const [type, , value] = kinds[at] ?? [];
-              if (type && value!.test(c.text) && notPlaceholder(c.text)) out.push({ start: c.start, end: c.start + c.text.length, type, source: 'rule', score: 0.86 });
+              const kind = [next[at], kinds[at]].find((k) => k?.[2].test(c.text));
+              if (kind && notPlaceholder(c.text)) out.push({ start: c.start, end: c.start + c.text.length, type: kind[0], source: 'rule', score: 0.86 });
             });
           }
           i = n - 1;
