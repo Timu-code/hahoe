@@ -690,6 +690,33 @@ test('a value left readable in one text is masked again in the next', async ({ p
   await expect(masked).toHaveText('담당자 번호는 [전화1]입니다.');
 });
 
+test('makes room for the next text once an answer was copied, and tells when a value of the one before comes back', async ({ page, extensionId }) => {
+  await openPanel(page, extensionId);
+  const source = page.getByRole('textbox', { name: '보낼 글' });
+  const answer = page.getByRole('textbox', { name: 'AI 답변' });
+  const copy = page.getByRole('button', { name: '복사', exact: true });
+  const next = page.getByRole('button', { name: '다음 글' });
+  // Restored without the masked text ever copied: the mapping is kept all the same
+  await source.fill('연락처는 010-1234-5678입니다.');
+  await expect(box(page, 'h-masked')).toHaveText('연락처는 [전화1]입니다.');
+  await answer.fill('[전화1]로 연락드리겠습니다.');
+  await expect(next).toBeHidden();
+  await copy.last().click();
+  // Another text in its place is not done with
+  await source.fill('연락처는 010-1111-2222입니다.');
+  await expect(next).toBeHidden();
+  await source.fill('연락처는 010-1234-5678입니다.');
+  await expect(box(page, 'h-masked')).toHaveText('연락처는 [전화1]입니다.');
+  await next.click();
+  await expect(source).toBeFocused();
+  for (const text of [source, answer]) await expect(text).toHaveValue('');
+
+  await source.fill('연락처는 010-9876-5432입니다.');
+  await expect(box(page, 'h-masked')).toHaveText('연락처는 [전화2]입니다.');
+  await answer.fill('[전화1]로 연락드리겠습니다.');
+  await expect(page.locator('#part-restored .note')).toHaveText('앞에서 보낸 글의 개인정보가 들어 있습니다. 이 답변에 맞는지 확인하세요: 010-1234-5678');
+});
+
 test('says once after an update that English is read too, and shows it', async ({ page, context, extensionId }) => {
   await cacheEnglishModel(context, extensionId);
   await openPanel(page, extensionId);

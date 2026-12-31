@@ -2,6 +2,7 @@ import { setUpLanguageChoice } from './language-choice';
 import {
   createDictionaryDetector,
   detectAll,
+  fromEarlier,
   mask,
   MaskSession,
   restorations,
@@ -92,6 +93,7 @@ const els = {
   restored: byId('restored'),
   restoredCount: byId('restored-count'),
   newAnswer: byId<HTMLButtonElement>('new-answer'),
+  nextText: byId<HTMLButtonElement>('next-text'),
   copyRestored: byId<HTMLButtonElement>('copy-restored'),
   restoreNote: byId('restore-note'),
   starNote: byId('star-note'),
@@ -206,6 +208,8 @@ let pending = committed.clone();
 let mappingFile: ReturnType<typeof setUpMappingFile> | undefined;
 
 let restoredText = '';
+/** The answer whose restored text was copied last, and the text it is about: both are done with, so the next text can come */
+let taken: { answer: string; text: string } | null = null;
 /** How many placeholders of the answer have a value */
 let restorable = 0;
 /** How many values are back in the answer; the others still show their placeholder */
@@ -311,6 +315,7 @@ function syncButtons() {
   els.saveMasked.textContent = opened?.pages ? PAGE.checkAndSave : PAGE.saveFile;
 
   els.newAnswer.hidden = !hasAnswer;
+  els.nextText.hidden = !hasAnswer || els.answer.value !== taken?.answer || text !== taken.text || els.answer.value === demoAnswer;
   els.copyRestored.hidden = !hasAnswer;
   const demoShown = els.answer.value === demoAnswer;
   els.copyMasked.classList.toggle('soft', foundLate === null && (sent || (hasAnswer && !demoShown) || !els.saveMasked.hidden));
@@ -320,6 +325,9 @@ function syncButtons() {
   els.reset.hidden = pending.size === 0 && !hasAnswer && !hasText && !program?.holds();
   app?.sync();
 }
+
+/** A phone or a tablet, where going to the AI leaves this tab behind, and closing it is a swipe */
+const touch = matchMedia('(hover: none) and (pointer: coarse)');
 
 /** The note under the masked text warns while only the rules are running, and otherwise says what comes next */
 function updateMaskedNote() {
@@ -335,7 +343,7 @@ function updateMaskedNote() {
   else if (warn && state === 'loading') note = SHARED.loadingNote;
   else if (warn && state === 'failed') note = SHARED.failedNote;
   else if (warn) note = PAGE.modelOffNote;
-  else if (sent) note = app ? PAGE.nextInApp : PAGE.nextInChat;
+  else if (sent) note = app ? PAGE.nextInApp : !desktop && touch.matches ? `${PAGE.nextInChat} ${PAGE.keepTab}` : PAGE.nextInChat;
   else note = maskedOffline && state === 'ready' ? `${PAGE.maskedOffline} ${PAGE.addMissed}` : PAGE.addMissed;
   els.maskedNote.textContent = note;
   els.maskedNote.dataset.warn = String(warn);
@@ -733,7 +741,9 @@ function drawRestored() {
     els.restored.classList.toggle('long', isLong(answer));
 
     const left = [...new Set(unknown)];
-    let warn = left.length > 0;
+    // A text without a value of its own, such as "make it shorter", goes on with the one before
+    const earlier = masks.size ? fromEarlier(answer, pending, new Set(spans.map((s) => scanned.slice(s.start, s.end)))) : [];
+    let warn = left.length > 0 || earlier.length > 0;
     let note = '';
     if (pending.size === 0 && holdsPlaceholders(answer)) {
       // The mapping is gone: the page was opened again, by a share or after the phone closed it
@@ -741,6 +751,7 @@ function drawRestored() {
       note = SHARED.emptyMapping + keepTip();
     } else if (left.length) note = SHARED.leftAsIs(left.join(' '));
     else if (!found.length) note = SHARED.nothingToRestore;
+    if (earlier.length) note = `${SHARED.fromEarlier(earlier)}\n${note}`.trim();
     els.restoreNote.textContent = note;
     els.restoreNote.dataset.warn = String(warn);
     if (found.length && landed >= found.length) sayRestored(found.length);
@@ -798,6 +809,7 @@ function showRestored(move = true) {
 
 function clearAnswer() {
   els.answer.value = '';
+  taken = null;
   noteAnswer('');
   showRestored();
 }
@@ -806,6 +818,15 @@ function newAnswer() {
   stopDemo();
   clearAnswer();
   els.answer.focus();
+}
+
+/** Makes room for the next text. The mapping stays, so earlier answers can still be restored. */
+function nextText() {
+  // Until something is copied for the AI, the mapping is only that of the text on screen
+  if (pending.size > committed.size) commitSession();
+  newAnswer();
+  app?.show('mask');
+  clearSource();
 }
 
 /** An answer to try with the example, written with the placeholders its values have now, while all are masked */
@@ -1326,6 +1347,7 @@ els.shelf.addEventListener('click', (e) => {
 let starShown = false;
 
 els.newAnswer.addEventListener('click', newAnswer);
+els.nextText.addEventListener('click', nextText);
 els.copyRestored.addEventListener('click', () => {
   // What is copied is the whole answer, so the rest of it shows at once
   if (returning.length > 0) {
@@ -1333,6 +1355,7 @@ els.copyRestored.addEventListener('click', () => {
     landed = Infinity;
     drawRestored();
   }
+  const both = { answer: els.answer.value, text: els.source.value };
   void copy(restoredText, els.copyRestored, restorable ? SHARED.restoredCopied : SHARED.answerCopied).then((ok) => {
     const failedBefore = els.restoreNote.textContent!.startsWith(NOT_COPIED);
     // Not kept for the next visit: nothing is stored for it
@@ -1341,6 +1364,10 @@ els.copyRestored.addEventListener('click', () => {
       // Under the answer only where the mapping has no column of its own
       if (!matchMedia('(max-width: 860px)').matches) document.querySelector('.mapping')!.append(els.starNote);
       els.starNote.hidden = false;
+    }
+    if (ok) {
+      taken = both;
+      syncButtons();
     }
     if (ok && !failedBefore) return;
     // Show the restored answer, which is what the user would select and copy by hand, with its own note

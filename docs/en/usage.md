@@ -88,7 +88,8 @@ To see it again, press "Try an example".
    Check the masked text: click anything that was masked by mistake to unmask it, and select anything that was missed to mask it.
 2. Copy the masked text and paste it into the AI chat. For a file, save the masked copy and upload that.\
    Do not close or reload the demo tab until you have restored the answer.
-3. Paste the AI's answer under "AI answer" in the demo. It is restored right away. Copy the restored answer.
+3. Paste the AI's answer under "AI answer" in the demo. It is restored right away. Copy the restored answer.\
+   To go on with another text, press "Next text", which appears once you have copied.
 
 ### On a phone
 

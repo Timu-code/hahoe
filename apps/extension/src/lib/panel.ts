@@ -3,7 +3,7 @@
  * TypeScript 7 cannot type-check .svelte files (svelte-check needs the TypeScript 5 API), so the
  * component only wires these functions to the screen.
  */
-import { mask, MaskSession, restorations, type MaskedSpan, type Span, type TaggedEntry } from '@hahoe/core';
+import { fromEarlier, mask, MaskSession, restorations, type MaskedSpan, type Span, type TaggedEntry } from '@hahoe/core';
 import { PANEL, SHARED } from '@hahoe/texts';
 import { KINDS } from '@hahoe/ui/language';
 import { keyOf } from '@hahoe/ui/marks';
@@ -127,14 +127,18 @@ export interface Restored {
   note: string;
   /** Some placeholders were not in the mapping, so the answer is not fully restored */
   warn: boolean;
+  /** It has values of an earlier text, which may belong to someone else */
+  mixed: boolean;
 }
 
 /**
  * Before the first copy, restore with the draft mapping shown on screen. The note names the placeholders
- * left as they were.
+ * left as they were, and the values of an earlier text. `own` has those of the text on
+ * screen, if any of them are masked.
  */
-export function restoreAnswer(answer: string, committed: MaskSession, draft: MaskSession): Restored {
-  const { found, unknown } = restorations(answer, committed.size > 0 ? committed : draft);
+export function restoreAnswer(answer: string, committed: MaskSession, draft: MaskSession, own?: ReadonlySet<string>): Restored {
+  const session = committed.size > 0 ? committed : draft;
+  const { found, unknown } = restorations(answer, session);
   const parts: RestoredPart[] = [];
   let pos = 0;
   for (const r of found) {
@@ -147,8 +151,10 @@ export function restoreAnswer(answer: string, committed: MaskSession, draft: Mas
   let note = '';
   if (left.length) note = SHARED.leftAsIs(left.join(' '));
   else if (answer && !found.length) note = SHARED.nothingToRestore;
+  const earlier = own ? fromEarlier(answer, session, own) : [];
+  if (earlier.length) note = `${SHARED.fromEarlier(earlier)}\n${note}`.trim();
   const typed = runsOf(answer, found.map((r) => ({ start: r.start, end: r.start + r.written.length, twin: r.value })));
-  return { text: parts.map((p) => p.text).join(''), parts, typed, count: found.length, note, warn: left.length > 0 };
+  return { text: parts.map((p) => p.text).join(''), parts, typed, count: found.length, note, warn: left.length > 0, mixed: earlier.length > 0 };
 }
 
 /**

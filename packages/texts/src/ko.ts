@@ -71,6 +71,10 @@ export const SHARED = {
   emptyMapping: '대응표가 비어 있어 되돌리지 못했습니다.',
   nothingToRestore: '되돌릴 자리표시자가 없습니다.',
   leftAsIs: (tags: string) => `대응표에 없는 자리표시자는 그대로 두었습니다: ${tags}`,
+  fromEarlier: (values: readonly string[]) =>
+    `앞에서 보낸 글의 개인정보가 들어 있습니다. 이 답변에 맞는지 확인하세요: ${values.slice(0, 3).join(', ')}${values.length > 3 ? ` 외 ${values.length - 3}개` : ''}`,
+  nextText: '다음 글',
+  nextTextTip: '글과 답변을 비웁니다. 대응표는 그대로 둡니다.',
   fileRestored: (name: string, n: number, more: string) => `${name}의 자리표시자 ${n}곳을 되돌려 저장했습니다.${more}`,
   fileNothing: (name: string, more: string) => `${name}에 되돌릴 자리표시자가 없습니다.${more}`,
   restorePdf: 'PDF 파일은 되돌리지 못합니다. AI에게 DOCX 파일로 만들어 달라고 하세요.',
@@ -175,6 +179,7 @@ export const PAGE = {
   modelOffNote: '탐지 모델을 꺼서 이름·주소 등은 대부분 놓칩니다. 보내기 전에 꼭\u00a0확인하세요.',
   nextInApp: 'AI 앱에 붙여넣고, 답변을 받으면 되돌리기에 넣으세요.',
   nextInChat: 'AI 채팅에 붙여넣고, 받은 답변을 아래 AI 답변에 넣으세요.',
+  keepTab: '이\u00a0탭을 닫으면 답변을 되돌릴 수 없으니 열어\u00a0두세요.',
   addMissed: '놓친 말이 있으면 그 말을 선택해 더할 수 있습니다.',
   commandCopied: '설치 명령을 복사했습니다. PowerShell에 붙여넣고 Enter를 누르세요.',
   nothingFound: '찾은 곳 없음',

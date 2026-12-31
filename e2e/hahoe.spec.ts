@@ -896,7 +896,7 @@ test('asks to copy again when more was found after the copy', async ({ page, req
   await expect(page.locator('#masked-note')).toHaveText('복사한 뒤 1곳을 더 가렸습니다. 다시 복사해 주세요.');
   await expect(copy).not.toHaveClass(/soft/);
   await copy.click();
-  await expect(page.locator('#masked-note')).toHaveText('AI 채팅에 붙여넣고, 받은 답변을 아래 AI 답변에 넣으세요.');
+  await expect(page.locator('#masked-note')).toContainText('AI 채팅에 붙여넣고, 받은 답변을 아래 AI 답변에 넣으세요.');
 });
 
 test('a text pasted into the example takes its place, and its answer goes', async ({ page, context, browserName }) => {
@@ -1394,6 +1394,51 @@ test('saves a file the AI made with its placeholders back, and says what it cann
   await expect(note).toHaveText(/^PDF 파일은 되돌리지 못합니다\./);
   await page.locator('#answer').fill('[전화1]');
   await expect(note).toBeHidden();
+});
+
+test('makes room for the next text, and tells when its answer has a value of the one before', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await waitUntilReady(page);
+  // Restored without the masked text ever copied: the mapping is kept all the same
+  await maskText(page, '연락처는 010-1234-5678입니다.');
+  await restoreText(page, '[전화1]로 연락드리겠습니다.');
+  const next = page.locator('#next-text');
+  await expect(next).toBeHidden();
+  await page.click('#copy-restored');
+  // Another text in its place is not done with
+  await maskText(page, '연락처는 010-1111-2222입니다.');
+  await expect(next).toBeHidden();
+  await maskText(page, '연락처는 010-1234-5678입니다.');
+  await expect(page.locator('#preview')).toHaveText('연락처는 [전화1]입니다.');
+  await next.click();
+  await expect(page.locator('#source')).toBeFocused();
+  for (const box of ['#source', '#answer']) await expect(page.locator(box)).toHaveValue('');
+  await expect(next).toBeHidden();
+
+  // The mapping stayed
+  await maskText(page, '연락처는 010-9876-5432입니다.');
+  await page.click('#copy-masked');
+  // Going to the AI on a phone leaves the tab behind
+  if (isMobile) await expect(page.locator('#masked-note')).toContainText('탭을 닫으면 답변을 되돌릴 수 없으니');
+  await restoreText(page, '[전화2]로 연락드리겠습니다.');
+  await expect(page.locator('#restored')).toHaveText('010-9876-5432로 연락드리겠습니다.');
+  await expect(page.locator('#restore-note')).toBeHidden();
+  await restoreText(page, '[전화1]로 연락드리겠습니다.');
+  await expect(page.locator('#restore-note')).toHaveText('앞에서 보낸 글의 개인정보가 들어 있습니다. 이 답변에 맞는지 확인하세요: 010-1234-5678');
+  // A text without a value of its own goes on with the one before
+  await maskText(page, '더 짧게 써 주세요.');
+  await expect(page.locator('#restore-note')).toBeHidden();
+});
+
+test('has a card with a picture for the messenger a link is sent in, and never loads it itself', async ({ page, request }) => {
+  await page.goto('/');
+  const card = (name: string) => page.locator(`meta[property="og:${name}"]`).getAttribute('content');
+  expect(await card('title')).toBe('붙여넣기 전에 개인정보 가리기');
+  expect(await card('image')).toBe(`${await card('url')}link-preview.png`);
+  const picture = await request.get('/link-preview.png');
+  expect(picture.ok()).toBe(true);
+  const bytes = await picture.body();
+  expect(`${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`).toBe(`${await card('image:width')}x${await card('image:height')}`);
 });
 
 // The android and iphone projects emulate a phone's screen, touch and user agent, not the phone itself.

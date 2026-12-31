@@ -672,6 +672,11 @@ mark.on i:last-child {
   padding-top: 0;
 }
 
+/* The restored answer may have two things to say, each on its own line */
+.note {
+  white-space: pre-line;
+}
+
 .note:empty {
   display: none;
 }

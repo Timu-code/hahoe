@@ -1,4 +1,4 @@
-import { escapeRe, mask, MaskSession, restore, type Span } from '@hahoe/core';
+import { escapeRe, fromEarlier, mask, MaskSession, restore, type Span } from '@hahoe/core';
 import { describe, expect, it } from 'vitest';
 import { finalSound, ko } from '../src/index';
 
@@ -15,6 +15,26 @@ function session() {
 }
 
 const shownFor = (s: MaskSession, original: string) => s.entries.find((e) => e.original === original)!.shown!;
+
+describe('values of an earlier text in an answer', () => {
+  const spanOf = (text: string, value: string, type: string): Span => ({ start: text.indexOf(value), end: text.indexOf(value) + value.length, type, source: 'model', score: 0.9 });
+
+  it('tells a value from one it is a part of', () => {
+    const s = new MaskSession(ko);
+    mask('1990년 1월 5일', [spanOf('1990년 1월 5일', '1월 5일', 'BIRTHDATE')], s);
+    mask('2000년 11월 5일', [spanOf('2000년 11월 5일', '11월 5일', 'BIRTHDATE')], s);
+    expect(fromEarlier('2000년 [생년월일1]', s, new Set(['11월 5일']))).toEqual(['1월 5일']);
+    expect(fromEarlier('2000년 [생년월일2]', s, new Set(['11월 5일']))).toEqual([]);
+  });
+
+  it('knows a made-up name of this text that the AI broke over two lines', () => {
+    const s = session();
+    mask('홍길동입니다', [spanOf('홍길동입니다', '홍길동', 'NAME')], s);
+    const [surname, given] = [shownFor(s, '홍길동').slice(0, 1), shownFor(s, '홍길동').slice(1)];
+    expect(fromEarlier(`${surname}\n${given}님`, s, new Set(['홍길동']))).toEqual([]);
+    expect(fromEarlier(`${surname}${given}님`, s, new Set(['김민지']))).toEqual(['홍길동']);
+  });
+});
 
 describe('stand-ins', () => {
   const text = '홍길동이 010-1234-5678로 연락했고 hong@naver.com을 남겼다. 홍길동은 내일 온다.';

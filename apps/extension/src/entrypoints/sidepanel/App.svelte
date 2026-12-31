@@ -96,7 +96,9 @@
   /** Nothing is shown of a text that is still to be scanned, so it cannot be copied before it is masked */
   const current = $derived(source === scanned);
   const segs = $derived(current ? segments(scanned, spans, draft.spans) : []);
-  const restored = $derived(restoreAnswer(answer, committed, draft.session));
+  const restored = $derived(restoreAnswer(answer, committed, draft.session, draft.spans.length ? new Set(spans.map((s) => scanned.slice(s.start, s.end))) : undefined));
+  /** The answer whose restored text was copied last, and the text it is about: both are done with, so the next text can come */
+  let taken = $state.raw<{ answer: string; text: string } | null>(null);
   /** The user's text, with the values that are masked marked in it */
   const typed = $derived(typedRuns(source, scanned, spans, draft.spans));
   /** How many more values were masked after the text was copied, as when a model arrives late: the copy still has them */
@@ -240,6 +242,25 @@
     if (sent) void show('answer');
   }
 
+  async function copyRestored() {
+    const both = { answer, text: source };
+    if (await copy(restored.text, 'restored')) taken = both;
+  }
+
+  /** Makes room for the next text. The mapping stays, so earlier answers can still be restored. */
+  async function nextText() {
+    // Until something is copied for the AI, there is only the mapping of the text on screen
+    if (!committed.size && draft.spans.length) {
+      try {
+        await commit();
+      } catch (err) {
+        return notStored(err);
+      }
+    }
+    clearTexts();
+    sourceBox?.focus();
+  }
+
   /**
    * Copied or dragged by hand: only the text goes out (only-text.ts), and nothing while an older result is on screen
    */
@@ -318,6 +339,7 @@
     scanned = '';
     detected = [];
     answer = '';
+    taken = null;
     fileNote = null;
     conflict = '';
     sent = false;
@@ -803,14 +825,17 @@
           >
         </div>
         <div class="bubble view" role="group" aria-labelledby="h-restored">{#each restored.parts as part, i (i)}{#if part.value === undefined}{part.text}{:else}<span class="value" data-twin={part.value}>{part.value}</span>{#if part.text !== part.value}<u>{part.text.slice(part.value.length)}</u>{/if}{/if}{/each}</div>
-        <p class="note" data-warn={restored.warn || notCopied === 'restored'}>{notCopied === 'restored' ? `${COPY_FAILED} ` : ''}{restored.note}</p>
+        <p class="note" id="note-restored" aria-live="polite" data-warn={restored.warn || restored.mixed || notCopied === 'restored'}>{notCopied === 'restored' ? `${COPY_FAILED} ` : ''}{restored.note}</p>
         <button
           type="button"
           class={['wide', 'primary', { copied: copied === 'restored' }]}
-          aria-describedby="h-restored count-restored"
+          aria-describedby="h-restored count-restored note-restored"
           disabled={!restored.text}
-          onclick={() => void copy(restored.text, 'restored')}>{copied === 'restored' ? SHARED.copied : SHARED.copy}</button
+          onclick={() => void copyRestored()}>{copied === 'restored' ? SHARED.copied : SHARED.copy}</button
         >
+        {#if answer === taken?.answer && source === taken.text}
+          <button type="button" class="wide soft" title={SHARED.nextTextTip} onclick={() => void nextText()}>{SHARED.nextText}</button>
+        {/if}
       </section>
     {/if}
   </div>
