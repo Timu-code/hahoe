@@ -1627,7 +1627,8 @@ u.turned {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  max-width: 1120px;
+  /* As wide as the tool above it */
+  width: min(1120px, 100% - 80px);
   margin: 12px auto 0;
   color: var(--muted);
   font-size: 14px;
@@ -3486,6 +3487,7 @@ input[type='password'] {
   }
 
   .state {
+    width: auto;
     margin-inline: 8px;
   }
 
