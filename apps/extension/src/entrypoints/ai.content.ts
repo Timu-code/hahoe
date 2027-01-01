@@ -145,7 +145,7 @@ export default defineContentScript({
     });
 
     let lastGesture = -Infinity;
-    /** What was selected at the last copy */
+    /** What was selected, when the last click or key made a copy of it */
     let selected: Copied | null = null;
     // Copies are restored after the fact, so unlike pastes they work in a tab the script was added to late.
     // The page's copy goes through untouched (with placeholders); the restored text then replaces it.
@@ -167,7 +167,16 @@ export default defineContentScript({
     // A site's copy button writes the clipboard right after the click, key press or copy that asked for it.
     // The page can send COPIED itself, so it only counts that soon after a real one.
     for (const type of ['click', 'keydown']) {
-      window.addEventListener(type, (e) => e.isTrusted && (lastGesture = performance.now()), true);
+      window.addEventListener(
+        type,
+        (e) => {
+          if (!e.isTrusted) return;
+          lastGesture = performance.now();
+          // A button may copy another answer that reads the same
+          selected = null;
+        },
+        true,
+      );
     }
     document.addEventListener(COPIED, (e) => {
       const id = ++copies;

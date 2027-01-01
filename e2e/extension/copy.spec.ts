@@ -203,6 +203,24 @@ test('brings back the name from a selection when the site takes the link out of 
   await pageNeverSawOriginals(page);
 });
 
+test('does not give a copied answer the number of a selection that reads the same', async ({ page }) => {
+  await chatWithAnswer(page);
+  await page.evaluate(() => {
+    const answer = document.getElementById('answer')!;
+    answer.innerHTML = '<p><a href="[전화1]">이름1</a></p>';
+    getSelection()!.selectAllChildren(answer);
+  });
+  await page.keyboard.press('ControlOrMeta+C');
+  await expect.poll(() => clipboardText(page)).toBe('홍길동(010-1234-5678)');
+  await page.evaluate(() => {
+    document.getElementById('answer')!.innerHTML = '<p>이름1</p>';
+  });
+  await page.locator('#copy-rich').click();
+  await page.waitForTimeout(500);
+  expect(await clipboardText(page)).toBe('이름1');
+  await pageNeverSawOriginals(page);
+});
+
 test('leaves a placeholder in the address of a link or a picture alone, but not in a mail link', async ({ page }) => {
   await chatWithAnswer(page);
   await page.evaluate(() => {
