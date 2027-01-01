@@ -15,11 +15,14 @@ const LINK = /<(a|span(?=[^<>]*\sdata-copy-unwrap))\b((?:"[^"]*"|'[^']*'|[^'"<>]
 const HREF = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
-const plain = (html: string) => html.split(/<[^<>]*>/).join('').replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name: string) => ENTITIES[name]!);
+const unescaped = (text: string) => text.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name: string) => ENTITIES[name]!);
+const plain = (html: string) => unescaped(html.split(/<[^<>]*>/).join(''));
 
 /** Tags that stand inside a word. Any other one ends it: two cells of a table are not one word. */
 const INLINE = /^<\/?(?:a|b|code|em|font|i|mark|s|small|span|strong|sub|sup|u|wbr)\b/i;
-const readable = (html: string) => plain(html.replace(/<[^<>]*>/g, (tag) => (INLINE.test(tag) ? '' : '\n')));
+/** What the HTML says, to count words in. Every second part of the split is a tag. */
+const readable = (html: string) =>
+  unescaped(html.split(/(<[^<>]*>)/).map((part, i) => (i % 2 === 0 ? part : INLINE.test(part) ? '' : '\n')).join(''));
 
 function placesOf(word: string, text: string): number[] {
   const places: number[] = [];
