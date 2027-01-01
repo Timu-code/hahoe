@@ -472,12 +472,13 @@ test('a pasted answer gets back the placeholders that an AI site turned into a l
   for (const where of ['#answer', 'body']) {
     await page.locator('#answer').fill('');
     await page.evaluate((where) => {
-      const data = new DataTransfer();
-      data.setData('text/plain', '이메일1로 보내세요');
-      data.setData('text/html', '<a href="https://chatgpt.com/[%EC%A0%84%ED%99%941]">이메일1</a>로 보내세요');
+      const paste = new ClipboardEvent('paste', { clipboardData: new DataTransfer(), bubbles: true, cancelable: true });
+      // Firefox drops what is in the data before it becomes part of the event
+      paste.clipboardData!.setData('text/plain', '이메일1로 보내세요');
+      paste.clipboardData!.setData('text/html', '<a href="https://chatgpt.com/[%EC%A0%84%ED%99%941]">이메일1</a>로 보내세요');
       const at = document.querySelector<HTMLElement>(where)!;
       at.focus();
-      at.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+      at.dispatchEvent(paste);
     }, where);
     await expect(page.locator('#answer')).toHaveValue('[이메일1]([전화1])로 보내세요');
     await expect(page.locator('#restored')).toHaveText('hong@example.com(010-1234-5678)로 보내세요');
