@@ -47,6 +47,8 @@ use windows::{
 struct Job {
     id: u64,
     text: String,
+    /// The HTML beside it, for an answer
+    html: String,
     /// Another program held the clipboard, so it could not be read
     busy: bool,
 }
@@ -128,13 +130,16 @@ fn ask_page(app: &AppHandle, event: &'static str) {
         }
         // Pressed twice in a row: the first paste gives the clipboard back before it is read again
         let lending = app.state::<Lending>();
-        let text = {
+        let (text, html) = {
             let _done = lending.0.lock().unwrap();
             // Before the text: a copy made in between is then seen as newer, not as the one that was read
             app.state::<Jobs>().read.store(clipboard::sequence(), Ordering::SeqCst);
-            clipboard::read_text(owner(&app))
+            let text = clipboard::read_text(owner(&app));
+            // Only an answer needs it: a link may hide a placeholder
+            let html = if event == "restore" { clipboard::read_html(owner(&app)) } else { String::new() };
+            (text, html)
         };
-        let _ = app.emit_to("main", event, Job { id, busy: text.is_err(), text: text.unwrap_or_default() });
+        let _ = app.emit_to("main", event, Job { id, busy: text.is_err(), text: text.unwrap_or_default(), html });
         thread::sleep(PATIENCE);
         // A newer press looks after itself
         let jobs = app.state::<Jobs>();

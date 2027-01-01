@@ -464,6 +464,26 @@ test('a pasted text is shown masked at once, and a scan outlived by an edit chan
   await expect(page.locator('#shelf')).toContainText('010-3333-4444');
 });
 
+test('a pasted answer gets back the placeholders that an AI site turned into a link', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hahoe-model', 'off'));
+  await page.goto('/');
+  await maskText(page, '이메일: hong@example.com, 연락처: 010-1234-5678');
+  await expect(page.locator('#preview')).toContainText('[전화1]');
+  for (const where of ['#answer', 'body']) {
+    await page.locator('#answer').fill('');
+    await page.evaluate((where) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', '이메일1로 보내세요');
+      data.setData('text/html', '<a href="https://chatgpt.com/[%EC%A0%84%ED%99%941]">이메일1</a>로 보내세요');
+      const at = document.querySelector<HTMLElement>(where)!;
+      at.focus();
+      at.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, where);
+    await expect(page.locator('#answer')).toHaveValue('[이메일1]([전화1])로 보내세요');
+    await expect(page.locator('#restored')).toHaveText('hong@example.com(010-1234-5678)로 보내세요');
+  }
+});
+
 test('asks before clearing the mapping and keeps it when the question is turned down', async ({ page }) => {
   await page.goto('/');
   // Nothing to copy yet

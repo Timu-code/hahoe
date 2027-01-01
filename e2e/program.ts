@@ -52,15 +52,15 @@ export async function openProgram(page: Page, { firstStart = false } = {}) {
 }
 
 /** Presses a shortcut with this text on the clipboard. Returns what the page asked for, without the note that it is working. */
-export async function press(page: Page, name: 'mask' | 'restore', text: string, refuse: Record<string, string> = {}, busy = false): Promise<Call[]> {
+export async function press(page: Page, name: 'mask' | 'restore', text: string, refuse: Record<string, string> = {}, busy = false, html = ''): Promise<Call[]> {
   const calls = await page.evaluate(
-    async ([name, text, refuse, busy]) => {
+    async ([name, text, refuse, busy, html]) => {
       const { fake } = window as unknown as { fake: Fake };
       Object.assign(fake, { calls: [], refuse });
-      await fake.hear[name]!({ payload: { id: 7, text, busy } });
+      await fake.hear[name]!({ payload: { id: 7, text, html, busy } });
       return fake.calls;
     },
-    [name, text, refuse, busy] as const,
+    [name, text, refuse, busy, html] as const,
   );
   // It says at once that it heard the shortcut
   expect(calls.shift()).toEqual(['heard', { id: 7 }]);

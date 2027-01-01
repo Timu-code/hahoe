@@ -26,6 +26,8 @@ interface AppWindow {
 interface Job {
   id: number;
   text: string;
+  /** The HTML beside it, for an answer */
+  html: string;
   /** Another program held the clipboard, so it could not be read */
   busy: boolean;
 }
@@ -59,7 +61,7 @@ export interface ShortcutHooks {
    * more. Throws when it could not be checked, and then nothing is pasted.
    */
   mask(text: string, wanted?: () => boolean): Promise<Masked | null>;
-  restore(text: string): { text: string; found: number; left: number };
+  restore(text: string, html: string): { text: string; found: number; left: number };
   /** Whether a model has to be downloaded first for this text */
   downloads(text: string): Promise<boolean>;
   /** A masked text went into another program */
@@ -221,11 +223,11 @@ export async function hearShortcuts(hooks: ShortcutHooks): Promise<void> {
     else say('info', done, PROGRAM.checkOnce);
   });
 
-  await event.listen<Job>('restore', async ({ payload: { id, text, busy } }) => {
+  await event.listen<Job>('restore', async ({ payload: { id, text, html, busy } }) => {
     heard(id);
     newest = Math.max(newest, id);
     if (busy) return say('fail', PROGRAM.clipboardUnread, WHY.clipboard);
-    const { text: restored, found, left } = hooks.restore(text);
+    const { text: restored, found, left } = hooks.restore(text, html);
     if (found === 0) {
       return left > 0
         ? say('fail', PROGRAM.notRestored, PROGRAM.unmapped)

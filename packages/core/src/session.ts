@@ -1,3 +1,4 @@
+import { placeholderInAddress } from './links';
 import type { LanguagePack, Span, StandIn, StandInFound, StandInGiver } from './types';
 
 /** One value in the mapping: the n-th placeholder of its type */
@@ -210,6 +211,11 @@ export class MaskSession {
       this.pattern = new RegExp(`(?:\\\\(?=[^\\\\\\]］】]*\\\\[\\]］】]))?[\\[［【]\\s*(${names})\\s*(\\d+)\\s*\\\\?[\\]］】]`, 'giu');
     }
     return this.pattern;
+  }
+
+  /** Whether a placeholder stands for a value here */
+  knows(placeholder: string): boolean {
+    return [...placeholder.matchAll(this.placeholders)].some((m) => !!this.lookup(m[1]!, Number(m[2])));
   }
 
   /** What gives made-up values for a text, unlike anything in it or in this mapping. null while they are off. */
@@ -441,6 +447,13 @@ export function restorations(text: string, session: MaskSession): { found: Resto
   const places: StandInFound[] = session.standInsIn(text);
   for (const m of text.matchAll(session.placeholders)) {
     places.push({ start: m.index, end: m.index + m[0].length, value: session.lookup(m[1]!, Number(m[2]))?.original ?? null });
+  }
+  // [이름1]([전화1]) as Gemini's copy button writes it: the address became a search for it
+  for (const m of text.matchAll(/(?<=\]\()https:\/\/www\.google\.com\/search\?q=[^)\s]+(?=\))/g)) {
+    const tag = placeholderInAddress(m[0], session);
+    const [known] = tag ? tag.matchAll(session.placeholders) : [];
+    const value = known && session.lookup(known[1]!, Number(known[2]))?.original;
+    if (value) places.push({ start: m.index, end: m.index + m[0].length, value });
   }
   places.sort((a, b) => a.start - b.start);
   let pos = 0;

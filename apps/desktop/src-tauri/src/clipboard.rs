@@ -73,6 +73,13 @@ pub fn read_text(owner: HWND) -> Result<String, Busy> {
     Ok(String::from_utf16_lossy(&units))
 }
 
+/// The HTML on the clipboard, with the lines Windows puts above it, empty when there is none
+pub fn read_html(owner: HWND) -> String {
+    let Some(_open) = Open::new(owner) else { return String::new() };
+    let bytes = get(unsafe { RegisterClipboardFormatW(w!("HTML Format")) }).unwrap_or_default();
+    String::from_utf8_lossy(&bytes).trim_end_matches('\0').to_owned()
+}
+
 /// Why nothing was put on the clipboard
 #[derive(Debug, PartialEq)]
 pub enum Refused {
@@ -286,6 +293,7 @@ mod tests {
             assert!(put(html, "<b>김하늘</b>".as_bytes()));
         }
         assert_eq!(read_text(me).as_deref(), Ok("김하늘 😀"));
+        assert_eq!(read_html(me), "<b>김하늘</b>");
 
         let (before, ours) = replace_text(me, "[이름1] 😀", None).unwrap();
         assert_eq!(read_text(me).as_deref(), Ok("[이름1] 😀"));

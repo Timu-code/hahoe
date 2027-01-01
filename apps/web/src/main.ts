@@ -6,6 +6,7 @@ import {
   mask,
   MaskSession,
   restorations,
+  unlink,
   type Detector,
   type MaskedSpan,
   type Restoration,
@@ -1192,7 +1193,8 @@ async function maskNext(text: string, settle: () => void, current: () => boolean
   return { source: text, text: result.masked, spans: result.spans, rulesOnly: !ner, withoutEnglish: !complete, keep: settle, undo, leave, current };
 }
 
-function restoreForShortcut(text: string) {
+function restoreForShortcut(copied: string, html: string) {
+  const { text } = unlink(copied, html, committed);
   const { found, unknown } = restorations(text, committed);
   let restored = '';
   let pos = 0;
@@ -1254,12 +1256,23 @@ els.dictionary.addEventListener('input', () => {
     whole = false;
   });
 }
+/** The text of a paste, with the placeholders back that an AI site turned into a link */
+const pastedAnswer = (e: ClipboardEvent): string => {
+  const [text, html] = ['text/plain', 'text/html'].map((type) => e.clipboardData?.getData(type) ?? '') as [string, string];
+  return unlink(text, html, pending).text;
+};
+els.answer.addEventListener('paste', (e) => {
+  const text = pastedAnswer(e);
+  if (text === e.clipboardData?.getData('text/plain')) return;
+  e.preventDefault();
+  document.execCommand('insertText', false, text);
+});
 // Pasted beside the boxes, a text goes where it belongs: one with placeholders is an answer. In the program the shortcuts do this.
 if (!program) {
   document.addEventListener('paste', (e) => {
     if (e.defaultPrevented || document.querySelector('dialog[open], #language-ask:not([hidden])')) return;
     if ((e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return;
-    const text = e.clipboardData?.getData('text/plain') ?? '';
+    const text = pastedAnswer(e);
     if (!text.trim()) return;
     const box = holdsPlaceholders(text) || restorations(text, pending).found.length > 0 ? els.answer : els.source;
     // In the other tab of the app, or behind the drawings of the extension and the program
