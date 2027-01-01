@@ -17,6 +17,16 @@ const HREF = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
 const plain = (html: string) => html.split(/<[^<>]*>/).join('').replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name: string) => ENTITIES[name]!);
 
+/** Tags that stand inside a word. Any other one ends it: two cells of a table are not one word. */
+const INLINE = /^<\/?(?:a|b|code|em|font|i|mark|s|small|span|strong|sub|sup|u|wbr)\b/i;
+const readable = (html: string) => plain(html.replace(/<[^<>]*>/g, (tag) => (INLINE.test(tag) ? '' : '\n')));
+
+function placesOf(word: string, text: string): number[] {
+  const places: number[] = [];
+  for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) places.push(at);
+  return places;
+}
+
 /** An address as the AI wrote it, without what the site made of it */
 function written(address: string): string {
   try {
@@ -51,8 +61,10 @@ function isPlaceholder(text: string, session: MaskSession): boolean {
 
 /** A copied text with its HTML, both with the placeholders back that were turned into links */
 export function unlink(text: string, html: string, session: MaskSession): { text: string; html: string } {
-  /** What to write in the text, by where it is */
-  const changes: { start: number; end: number; put: string }[] = [];
+  /** The links with a placeholder, by where they are in what the HTML says */
+  const links: { at: number; word: string; put: string; named: boolean }[] = [];
+  let said = '';
+  let read = 0;
   const linked = html.replace(LINK, (link, _tag: string, attributes: string, open: string, label: string, close: string, at: number) => {
     const target = placeholderInAddress(addressIn(attributes), session);
     const word = plain(label).trim();
@@ -61,17 +73,37 @@ export function unlink(text: string, html: string, session: MaskSession): { text
     if (!word || (!target && !named)) return link;
     const shown = named ? `[${word}]` : word;
     const address = target && target !== shown ? `(${target})` : '';
-    // The same word can be elsewhere in the text, so it is looked for by how often it came before
-    let start = -1;
-    for (let n = plain(html.slice(0, at)).split(word).length; n > 0; n--) {
-      start = text.indexOf(word, start + 1);
-      if (start < 0) break;
-    }
-    // After a bracket it is Markdown, which still has all of it
-    if (start >= 0 && text[start - 1] !== '[') changes.push({ start, end: start + word.length, put: shown + address });
+    said += readable(html.slice(read, at));
+    read = at;
+    links.push({ at: said.length, word, put: shown + address, named });
     const inner = `${open}${named ? label.replace(word, shown) : label}${close}`;
-    return target ? inner + address : link.replace(`${open}${label}${close}`, () => inner);
+    if (target) return inner + address;
+    // Only what is shown: the address may hold the same word
+    const end = link.lastIndexOf('</');
+    return link.slice(0, end - `${open}${label}${close}`.length) + inner + link.slice(end);
   });
+  said += readable(html.slice(read));
+
+  /** What to write in the text, by where it is */
+  const changes: { start: number; end: number; put: string }[] = [];
+  const words = new Map<string, { inHtml: number[]; inText: number[]; next: number; sure: boolean }>();
+  for (const { at, word, put, named } of links) {
+    let places = words.get(word);
+    if (!places) {
+      const inHtml = placesOf(word, said);
+      const inText = placesOf(word, text);
+      // The same word can be elsewhere, so it is found by how often it came before. When the text has it more or less
+      // often than the HTML, such as the numbers of a list, that could be the place of someone else's value. A name
+      // that always has the same value beside it is right at any of its places.
+      const sure = inHtml.length === inText.length || (named && links.every((l) => l.word !== word || l.put === put));
+      words.set(word, (places = { inHtml, inText, next: 0, sure }));
+    }
+    if (!places.sure) continue;
+    while (places.inHtml[places.next]! < at) places.next++;
+    const start = places.inText[places.next];
+    // After a bracket it is Markdown, which still has all of it
+    if (start !== undefined && text[start - 1] !== '[') changes.push({ start, end: start + word.length, put });
+  }
   let pos = 0;
   let out = '';
   for (const c of changes.sort((a, b) => a.start - b.start)) {
