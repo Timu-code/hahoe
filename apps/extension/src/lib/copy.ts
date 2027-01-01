@@ -2,6 +2,7 @@
  * DOM side of restoring copied text on AI sites. Shared by the paste script and the clipboard watcher
  * in the page's world, so it must not use extension APIs.
  */
+import { hasLinked } from '@hahoe/core';
 import { deepActiveElement } from './paste';
 
 /** Sent by the clipboard watcher (ai-clipboard.content.ts) with what the page wrote to the clipboard */
@@ -37,6 +38,15 @@ export function copiedContent(): Copied | null {
   const box = document.createElement('div');
   for (let i = 0; i < selection.rangeCount; i++) box.append(selection.getRangeAt(i).cloneContents());
   return { text: selection.toString(), html: box.innerHTML };
+}
+
+/**
+ * What the page wrote for a selection, with the HTML of the selection if only that still has the placeholders that
+ * became links. Claude takes them out of the copy it writes (2027-01).
+ */
+export function withLinksOf(selected: Copied | null, copied: Copied): Copied {
+  if (!selected?.html || hasLinked(copied.html ?? '') || !hasLinked(selected.html)) return copied;
+  return selected.text.trim() === copied.text.trim() ? { text: copied.text, html: selected.html } : copied;
 }
 
 /**

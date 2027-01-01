@@ -175,6 +175,34 @@ test('after an update, only the new script answers a copy in a tab that was open
   }
 });
 
+test('brings back placeholders that the site turned into a link', async ({ page }) => {
+  await chatWithAnswer(page);
+  // [이름1]([전화1]) is a link in Markdown
+  await page.evaluate(() => (document.getElementById('answer')!.innerHTML = '<p>문의는 <a href="[전화1]"><span>이름1</span></a>에게 주세요.</p>'));
+  await page.locator('#copy-rich').click();
+  await expect.poll(() => clipboardText(page)).toBe('문의는 홍길동(010-1234-5678)에게 주세요.');
+  expect(await clipboardHtml(page)).toContain('<span>홍길동</span>(010-1234-5678)에게');
+  await page.evaluate(() => getSelection()!.selectAllChildren(document.getElementById('answer')!));
+  await page.evaluate(() => (window.written = []));
+  await page.keyboard.press('ControlOrMeta+C');
+  await expect.poll(() => toastText(page)).toContain('2곳을 원래 값으로');
+  expect(await clipboardText(page)).toBe('문의는 홍길동(010-1234-5678)에게 주세요.');
+  await pageNeverSawOriginals(page);
+});
+
+test('brings back the name from a selection when the site takes the link out of the copy', async ({ page }) => {
+  await chatWithAnswer(page);
+  await page.evaluate(() => {
+    (window as Window & { unwrapCopies?: boolean }).unwrapCopies = true;
+    const answer = document.getElementById('answer')!;
+    answer.innerHTML = '<p>문의는 <span data-copy-unwrap="" style="color: inherit">이름1</span>에게 주세요.</p>';
+    getSelection()!.selectAllChildren(answer);
+  });
+  await page.keyboard.press('ControlOrMeta+C');
+  await expect.poll(() => clipboardText(page)).toBe('문의는 홍길동에게 주세요.');
+  await pageNeverSawOriginals(page);
+});
+
 test('leaves a placeholder in the address of a link or a picture alone, but not in a mail link', async ({ page }) => {
   await chatWithAnswer(page);
   await page.evaluate(() => {

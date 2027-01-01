@@ -14,10 +14,10 @@
  */
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
-import { findPlaceholders } from '@hahoe/core';
+import { findPlaceholders, hasLinked } from '@hahoe/core';
 import { standInsInBoth } from '@hahoe/en/stand-ins';
 import { SITE } from '@hahoe/texts';
-import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, writeClipboard, type Copied } from '../lib/copy';
+import { COPIED, copiedContent, parseCopied, siteMayReadClipboard, withLinksOf, writeClipboard, type Copied } from '../lib/copy';
 import { followLanguage } from '../lib/language';
 import { ask, PING, waitsForDownload } from '../lib/messages';
 import { caretAt, deepActiveElement, editableFrom, insert, isPasteKey, realTarget, saveCaret, textOf } from '../lib/paste';
@@ -145,6 +145,8 @@ export default defineContentScript({
     });
 
     let lastGesture = -Infinity;
+    /** What was selected at the last copy */
+    let selected: Copied | null = null;
     // Copies are restored after the fact, so unlike pastes they work in a tab the script was added to late.
     // The page's copy goes through untouched (with placeholders); the restored text then replaces it.
     window.addEventListener(
@@ -155,7 +157,7 @@ export default defineContentScript({
         lastGesture = performance.now();
         // If the site puts its own version on the clipboard instead (Markdown, for example), the page
         // world script reports it right after (COPIED), and that later copy replaces this one.
-        const copied = copiedContent();
+        const copied = (selected = copiedContent());
         setTimeout(() => {
           if (copied) void restoreCopy(id, copied);
         });
@@ -171,7 +173,7 @@ export default defineContentScript({
       const id = ++copies;
       if (performance.now() - lastGesture > GESTURE_MS) return;
       const copied = parseCopied((e as CustomEvent<unknown>).detail);
-      if (copied) void restoreCopy(id, copied);
+      if (copied) void restoreCopy(id, withLinksOf(selected, copied));
     });
 
     /** Where the drag under way began, if on this page */
@@ -428,7 +430,7 @@ export default defineContentScript({
     async function restoreCopy(id: number, copied: Copied) {
       if (!restoring.on) return;
       await loadingMadeUp;
-      if (id !== copies || findWritten(copied.text).length === 0) return;
+      if (id !== copies || (findWritten(copied.text).length === 0 && !hasLinked(copied.html ?? ''))) return;
       if (orphaned()) {
         // The newer copy restores it
         if (!replaced) notify(SITE.copyUpdated, 'warn', 10_000);

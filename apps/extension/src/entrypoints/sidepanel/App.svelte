@@ -5,7 +5,7 @@
   import { onMount, tick } from 'svelte';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
   import { browser } from 'wxt/browser';
-  import { MaskSession, type Span } from '@hahoe/core';
+  import { MaskSession, unlink, type Span } from '@hahoe/core';
   import { DEFAULT_TYPES } from '@hahoe/ko';
   import { LANGUAGE, PANEL, SHARED, SITE, textsIn } from '@hahoe/texts';
   import { inParts, languagesFor } from '@hahoe/ui/detectors';
@@ -57,6 +57,17 @@
   function onBeforeInput(e: InputEvent & { currentTarget: HTMLTextAreaElement }) {
     const box = e.currentTarget;
     pastingAll = e.inputType === 'insertFromPaste' && box.selectionStart === 0 && box.selectionEnd === box.value.length;
+  }
+  /** An AI site may have turned placeholders into links. Only the HTML of the copy still has all of them. */
+  function pasteAnswer(e: ClipboardEvent & { currentTarget: HTMLTextAreaElement }) {
+    const box = e.currentTarget;
+    const copied = e.clipboardData?.getData('text/plain') ?? '';
+    const { text } = unlink(copied, e.clipboardData?.getData('text/html') ?? '', committed.size > 0 ? committed : draft.session);
+    if (text === copied) return;
+    e.preventDefault();
+    const all = box.selectionStart === 0 && box.selectionEnd === box.value.length;
+    document.execCommand('insertText', false, text);
+    if (all) void show('restored');
   }
   /** The text was pasted in, so the masked one is shown once it is there */
   let follow = false;
@@ -806,6 +817,7 @@
           aria-labelledby="h-answer"
           spellcheck="false"
           placeholder={PANEL.pasteAnswer}
+          onpaste={pasteAnswer}
           onbeforeinput={onBeforeInput}
           oninput={() => {
             fileNote = null;

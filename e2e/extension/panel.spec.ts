@@ -189,6 +189,16 @@ test('goes on to what comes of a paste, with its copy button in view however lon
   await paste('h-answer', '[전화1]로 연락하세요');
   await expect(box(page, 'h-restored')).toBeVisible();
   await expect(box(page, 'h-restored')).toHaveText('010-1234-5678로 연락하세요');
+
+  // An AI site took [전화번호]([전화1]) for a link, so only the HTML of the copy has the placeholder
+  await box(page, 'h-answer').evaluate((el) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '전화번호로 연락하세요');
+    data.setData('text/html', '<a href="[전화1]">전화번호</a>로 연락하세요');
+    (el as HTMLTextAreaElement).select();
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(box(page, 'h-restored')).toHaveText('전화번호(010-1234-5678)로 연락하세요');
 });
 
 // 360 px, the narrowest Chrome makes the panel, at 200% zoom

@@ -27,6 +27,12 @@ test('masks a paste and restores the answer with the same mapping', async ({ pag
   ]);
 });
 
+test('restores an answer whose placeholders became a link', async ({ page }) => {
+  await press(page, 'mask', '담당자는 강하늘(010-2222-3333)입니다.');
+  const html = 'Version:0.9\r\nStartHTML:0000000105\r\nSourceURL:https://chatgpt.com/\r\n<html><body>\r\n<!--StartFragment--><p>문의는 <a href="https://chatgpt.com/[%EC%A0%84%ED%99%941]"><span>이름1</span></a>에게</p><!--EndFragment-->\r\n</body>\r\n</html>';
+  expect((await press(page, 'restore', '문의는 이름1에게', {}, false, html))[0]).toEqual(['copy', { id: 7, text: '문의는 강하늘(010-2222-3333)에게' }]);
+});
+
 test('says why nothing was pasted or copied', async ({ page }) => {
   expect(await press(page, 'mask', ' ')).toEqual([notice('fail', '클립보드에 가릴 글이 없습니다', '글을 먼저 복사하고 다시 눌러 주세요.')]);
   expect(await press(page, 'restore', '안녕하세요')).toEqual([notice('fail', '되돌릴 자리표시자가 없습니다', 'AI 답변을 먼저 복사하고 다시 눌러 주세요.')]);

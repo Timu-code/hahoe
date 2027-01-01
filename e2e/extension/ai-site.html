@@ -87,6 +87,14 @@
         e.clipboardData.setData('text/plain', '> ' + getSelection().toString());
       });
 
+      // Like Claude, which leaves the tags around a link without an address out of a copy: on when a test sets window.unwrapCopies
+      document.addEventListener('copy', (e) => {
+        if (!window.unwrapCopies) return;
+        e.preventDefault();
+        e.clipboardData.setData('text/html', getSelection().toString());
+        e.clipboardData.setData('text/plain', getSelection().toString());
+      });
+
       /** Every paste or drop of text the page's own listeners saw */
       window.seen = [];
       const textIn = (data) => [data?.getData('text/plain'), data?.getData('text/html')].filter(Boolean).join('\n');

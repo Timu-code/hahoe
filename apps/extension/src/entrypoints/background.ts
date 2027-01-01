@@ -4,7 +4,7 @@
  */
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { findPlaceholders, mask, MaskSession, restore, type MaskedSpan, type PlaceholderAt, type Span } from '@hahoe/core';
+import { findPlaceholders, mask, MaskSession, restore, unlink, type MaskedSpan, type PlaceholderAt, type Span } from '@hahoe/core';
 import { LABELS, labels } from '@hahoe/ko';
 import { LANGUAGE } from '@hahoe/texts';
 import { inParts, languagesFor } from '@hahoe/ui/detectors';
@@ -206,8 +206,9 @@ async function handle(req: Exclude<Request, { type: 'openPanel' }>): Promise<Req
       return viaOffscreen<PagesAnswer>({ target: 'offscreen', type: 'pages', id: req.id, step: req.step });
     case 'restore': {
       const session = await store.getMapping();
-      const r = restore(req.text, session);
-      const rich = req.html === undefined ? undefined : restoreHtml(req.html, session);
+      const { text, html: linked } = unlink(req.text, req.html ?? '', session);
+      const r = restore(text, session);
+      const rich = req.html === undefined ? undefined : restoreHtml(linked, session);
       // A placeholder split over tags stays in the HTML. Then only the plain text goes out, with every value in it.
       const html = rich && rich.restored >= r.restored ? rich.text : undefined;
       return { text: r.text, html, restored: r.restored, unknown: r.unknown.length };
