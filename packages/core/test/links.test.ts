@@ -81,4 +81,11 @@ describe('a link made of two placeholders', () => {
     unlink('이름'.repeat(5000), html, session);
     expect(performance.now() - started).toBeLessThan(1000);
   });
+
+  it('does not slow down on long runs of tags and brackets', () => {
+    const started = performance.now();
+    for (const piece of ['<a', '<a>', '<span', '<a "', '<a><b>']) hasLinked(piece.repeat(50_000));
+    hasLinked(`<a href="${'<'.repeat(200_000)}">이름1</a>`);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
 });

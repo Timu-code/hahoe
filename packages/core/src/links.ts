@@ -7,12 +7,15 @@ import { findPlaceholders, type MaskSession } from './session';
 /** What the sites make of such an address: resolved against the page, or a search for it (Gemini) */
 const MADE_OF = /^(?:https:\/\/(?:chatgpt\.com|claude\.ai|gemini\.google\.com)\/(?:[^?#]*\/)?|https:\/\/www\.google\.com\/search\?q=([^&]*).*)/;
 
-/** A link, or what Claude leaves of one in a selection, around nothing but text */
-const LINK = /<(a|span(?=[^>]*\sdata-copy-unwrap))\b((?:"[^"]*"|'[^']*'|[^'">])*)>((?:<\w[^>]*>)*)([^<]+)((?:<\/\w+>)*?)<\/\1>/gi;
+/**
+ * A link, or what Claude leaves of one in a selection, around nothing but text. Each part stops at the next < and only
+ * a few tags may stand inside, so that a long run of them does not take the square of its length.
+ */
+const LINK = /<(a|span(?=[^<>]*\sdata-copy-unwrap))\b((?:"[^"]*"|'[^']*'|[^'"<>])*)>((?:<\w[^<>]*>){0,8})([^<]+)((?:<\/\w+>)*?)<\/\1>/gi;
 const HREF = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
-const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name: string) => ENTITIES[name]!);
+const plain = (html: string) => html.split(/<[^<>]*>/).join('').replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, name: string) => ENTITIES[name]!);
 
 /** An address as the AI wrote it, without what the site made of it */
 function written(address: string): string {
